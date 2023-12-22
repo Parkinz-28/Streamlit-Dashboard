@@ -314,6 +314,8 @@ function GatorDataModel(props) {
             paddingRight: "14px"
         }
     }));
+
+    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const classes = useStyles();
     const { t } = useTranslation();
     const cellStyling = (nodeType) => {
@@ -325,9 +327,9 @@ function GatorDataModel(props) {
                     return `${classes.tableCell}`
                  }
             case taskNodeTypes.integrator: 
-               if( props?.pulledStatus ===  integratorStatus.Available|| props?.pulledStatus ===  integratorStatus.Outdated) {
+               if( pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) {
                     return `${classes.tableCellOutdated}`;
-               } else if (props?.pulledStatus ===  integratorStatus.Latest){
+               } else if (pulledStatus ===  integratorStatus.Latest){
                     return `${classes.tableCellPublished}`;
                }else{
                  return `${classes.tableCell}`;
@@ -343,9 +345,9 @@ function GatorDataModel(props) {
                     return `${classes.modelInputStyle}`
                  }
             case taskNodeTypes.integrator: 
-               if( props?.pulledStatus ===  integratorStatus.Available|| props?.pulledStatus ===  integratorStatus.Outdated) {
+               if( pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) {
                     return `${classes.modelInputStyleOutdatedDataInt}`;
-               } else if (props?.pulledStatus ===  integratorStatus.Latest){
+               } else if (pulledStatus ===  integratorStatus.Latest){
                     return `${classes.modelInputStylePublished}`;
                }else{
                  return `${classes.modelInputStyle}`;
@@ -426,7 +428,7 @@ function GatorDataModel(props) {
                                         true) : null;
                                     return (
                                         <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
-                                            <div className={cellStyling(props?.nodeType)}>
+                                            <div className={cellStyling(nodeType)}>
                                                 {gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
@@ -441,7 +443,7 @@ function GatorDataModel(props) {
                                                                     handleBindNavigation(e, gatorDataValues[cellData]);
                                                                 }}
                                                                 onContextMenu={(event) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
+                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled) {
                                                                         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
                                                                     }
                                                                 }}
@@ -481,13 +483,13 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
-                                                                startIcon={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
-                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isDisabled}
+                                                                startIcon={props.tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 onClick={() => {
                                                                         handleBinidngBtnClick(column, param);
                                                                 }}
                                                                 tabIndex={-1}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isReadyOnly}
+                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                             ></HvButton>
                                                             {gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
@@ -496,7 +498,7 @@ function GatorDataModel(props) {
                                                                 <span className={classes.spanSpace}></span>}
                                                             <HvInput
                                                                 defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
-                                                                className={inputStyling(props?.nodeType)}
+                                                                className={inputStyling(nodeType)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
@@ -504,7 +506,7 @@ function GatorDataModel(props) {
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isDisabled || props?.isReadyOnly}
+                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
                                                                 onBlur={(e) => {
                                                                     if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
@@ -513,7 +515,7 @@ function GatorDataModel(props) {
                                                                 }}
                                                             />
                                                             <HvLabel
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isReadyOnly}
+                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                                 id="parameterLabel"
                                                                 label={param.guiunit}
                                                                 className={classes.labelParameter}

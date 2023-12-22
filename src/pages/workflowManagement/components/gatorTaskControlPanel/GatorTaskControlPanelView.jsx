@@ -61,7 +61,6 @@ function GatorTaskControlPanelView(props) {
     closeDownload,
     pulledStatus,
     getUpdatedDataForIntegrator,
-    releaseNotes,
     releaseStatus,
     pulledVersion,
     setPublishDialog,
@@ -284,6 +283,7 @@ function GatorTaskControlPanelView(props) {
 
   const classes = useStyles();
   const { t } = useTranslation();
+  let { node, isProjectArchived, workspaceId, taskInstanceId, tableId} = props;
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
@@ -311,7 +311,7 @@ function GatorTaskControlPanelView(props) {
         >
           <div
             className={
-              statusBorderStyle(props.node?.type)
+              statusBorderStyle(node?.type)
             }
           ></div>
           <HvContainer className={classes.panelHeader}>
@@ -328,12 +328,12 @@ function GatorTaskControlPanelView(props) {
                   xxsTitle: classes.nodeTileStyle,
                 }}
               >
-                {props?.node?.data?.label}
+                {node?.data?.label}
               </HvTypography>
               <HvTag
                 className={classes.tagHeight}
                 label={
-                  props.node?.type === taskNodeTypes.integrator
+                  node?.type === taskNodeTypes.integrator
                     ? "Study Integration"
                     : "Study Aggregation"
                 }
@@ -368,16 +368,16 @@ function GatorTaskControlPanelView(props) {
                   className={classes.taskGroupTitle}
                   variant="highlightText"
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName}
+                  {t("DerivedFrom")}: {node?.data?.taskName}
                 </HvTypography>
                 <HvTypography variant="normalText">
-                  {props?.node?.data?.description}
+                  {node?.data?.description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
                   variant="normalText"
                 >
-                  {t("version")} {props?.node?.data?.version}
+                  {t("version")} {node?.data?.version}
                 </HvTypography>
               </Popper>
             </div>
@@ -402,7 +402,7 @@ function GatorTaskControlPanelView(props) {
                   </HvTypography>
                 </HvButton>
               ) : ''}
-              {!isLoading && !isPublished && !props?.isProjectArchived && props.node?.type === taskNodeTypes.aggregator && (tabelStatus === aggregatorPanelStatus.Draft ?
+              {!isLoading && !isPublished && !isProjectArchived && node?.type === taskNodeTypes.aggregator && (tabelStatus === aggregatorPanelStatus.Draft ?
                 <HvButton
                   id={t("Edit")}
                   startIcon={<Edit color={"atmo1"} />}
@@ -414,7 +414,7 @@ function GatorTaskControlPanelView(props) {
                   startIcon={<CompletedStep color={"atmo1"} />}
                   onClick={saveData}>{t("Done")}
                 </HvButton>)}
-                {!isLoading && !props?.isProjectArchived && props.node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && 
+                {!isLoading && !isProjectArchived && node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && 
                 (
                   <div style={{display: 'flex', gap:6}}>
                     { pulledStatus !== integratorStatus.Latest &&
@@ -497,7 +497,7 @@ function GatorTaskControlPanelView(props) {
           </HvContainer>
           {isLoading ?
             <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly || props.node?.type === taskNodeTypes.integrator} tabelStatus={tabelStatus} isDisabled={props?.isProjectArchived} pulledStatus={pulledStatus} nodeType={props?.node?.type}/>}
+            <GatorDataModel isReadyOnly={isReadyOnly || node?.type === taskNodeTypes.integrator} tabelStatus={tabelStatus} isDisabled={isProjectArchived} pulledStatus={pulledStatus} nodeType={node?.type}/>}
         </HvPanel>
       )}
       {openSaveConfirmation && (
@@ -513,10 +513,10 @@ function GatorTaskControlPanelView(props) {
         <ExportGatorTableToExcel
           openExportDialog={openExportDialog}
           closeExportDialog={closeDownload}
-          workspaceId={props?.workspaceId}
-          aggregatorinstanceid={props?.taskInstanceId}
-          aggregatorTaskInstanceName={props?.node?.data?.label}
-          aggregatorTableId= {props.tableId}
+          workspaceId={workspaceId}
+          aggregatorinstanceid={taskInstanceId}
+          aggregatorTaskInstanceName={node?.data?.label}
+          aggregatorTableId= {tableId}
         />
       )}
       { openPublishDialog &&
