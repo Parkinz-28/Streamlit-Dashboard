@@ -298,6 +298,7 @@ function GatorTaskControlPanelView(props) {
       }
     }
   }
+  let renderIcon =  pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
   return (
     <>
       {displayPanel && (
@@ -434,7 +435,7 @@ function GatorTaskControlPanelView(props) {
                         {releaseStatus}
                       </HvTypography>
                       <img alt="" 
-                      src={ pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : ""}
+                      src={renderIcon}
                       />
                     </div>}
                     <HvButton
@@ -510,7 +511,7 @@ function GatorTaskControlPanelView(props) {
           workspaceId={workspaceId}
           aggregatorTaskInstanceId={taskInstanceId}
           aggregatorTaskInstanceName={node?.data?.label}
-          aggregatorTableId= {props.tableId}
+          aggregatorTableId= {tableId}
         />
       )}
       { openPublishDialog &&

@@ -60,7 +60,6 @@ const ReleaseNotesView = (props) => {
     }
   );
   return (
-    <>
       <HvDialog
         disableBackdropClick
         id="publishDialog"
@@ -76,12 +75,6 @@ const ReleaseNotesView = (props) => {
             <HvTypography className={styling.releaseNotes}>{releaseNotes}</HvTypography>
         </HvDialogContent>
       </HvDialog>
-    </>
   );
-};
-GatorDataModel.propTypes = {
-  isReadyOnly: PropTypes.bool,
-  isDisabled: PropTypes.bool,
-  tabelStatus: PropTypes.string
 };
 export default React.memo(ReleaseNotesView);
