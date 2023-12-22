@@ -25,7 +25,8 @@ function CheckBoxControl(props) {
     <HvCheckBox
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={defaultValue}
-      disabled={(currentExecutingStatus || readOnly || isPublished || checkBoxEnable) ? true : false}
+      disabled={checkBoxEnable}
+      readOnly={currentExecutingStatus || readOnly || isPublished}
       onChange={(e) => {
         checkBoxChange(e?.target?.checked, e?.type);
       }}

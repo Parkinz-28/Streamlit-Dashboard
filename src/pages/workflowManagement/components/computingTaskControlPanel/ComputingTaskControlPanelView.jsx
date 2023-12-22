@@ -150,7 +150,7 @@ function ComputingTaskControlPanelView(props) {
     selectedNodeStatus === taskExecutionStatus.Queued ||
     executionStatus === taskExecutionStatus.Calculating;
 
-  const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed);
+  const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -633,8 +633,7 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                    {!isViewerRole &&
-                    !props.isProjectArchived &&
+                    {
                       isVectorValidationRequired &&
                       props.taskId !== MMT_TASKID ? (
                       <HvButton
@@ -665,8 +664,6 @@ function ComputingTaskControlPanelView(props) {
                       ""
                     )}
                     {
-                    !isViewerRole &&  
-                    !props.isProjectArchived &&
                       !loadingInOut &&
                       // Commenting showFormulaIcon Formula for automation testing
                       // showFormulaIcon &&
@@ -825,6 +822,7 @@ function ComputingTaskControlPanelView(props) {
                         workspaceId={props.workspaceId}
                         taskInstanceId={props.taskInstanceId}
                         panelToggle={panelToggle}
+                        taskName={props?.node?.data?.label}
                        />
                   : (
                     <OutputDataModelTable
@@ -895,6 +893,7 @@ function ComputingTaskControlPanelView(props) {
           setSearchParams={props.setSearchParams}
           executionStatus={executionStatus}
           taskLabel={props?.node?.data?.label}
+          isProjectArchived={props.isProjectArchived}
         ></VectorGeneratorView>
       )}
       {showFormulaDialog && (
@@ -949,6 +948,7 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
+  node: PropTypes.object,
 };
 ComputingTaskControlPanelView.defaultProps = {
   isProjectArchived: false,

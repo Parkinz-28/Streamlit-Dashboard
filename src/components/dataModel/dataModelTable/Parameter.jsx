@@ -167,6 +167,8 @@ function Parameter(props) {
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={readOnly}
             currentExecutingStatus={currentExecutingStatus}
+            isPreliminaryApproved={isPreliminaryApproved}
+            isProjectArchived={workspaceOutdated === ARCHIVED}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
           />
         </div>

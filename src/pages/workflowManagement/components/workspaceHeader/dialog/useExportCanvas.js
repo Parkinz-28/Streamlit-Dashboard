@@ -6,7 +6,7 @@ import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getExportCanvasToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { useLazyQuery } from "@apollo/client";
-import { GETNODENAME } from "@core/services/dataService/workSpace/queries";
+import { GETNODENAME, GET_AGGREGATOR_NODE } from "@core/services/dataService/workSpace/queries";
 import { useParams } from "react-router-dom";
 import { CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, UNINITIALISED } from "@core/constants";
 import { REPLACEBACKSLASH } from "@core/utilities/regex";
@@ -20,18 +20,34 @@ const useExportCanvas = (props) => {
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { urlProjectId, studyShortName } = useParams();
     const [showAlertMsg, setShowAlertMsg] = useState(false);
+    const [isIndeterminate,setIsIndeterminate] = useState(false)
+    const [isAggregatorCheckAll, setIsAggregatorCheckAll] = useState(false);
+    const [isIndeterminateCheckAll, setIsIndeterminateCheckAll] = useState(false);
+    const [isTransposeChecked, setIsTransposeChecked] = useState(false)
+    const [isAggregatorIndeterminate,setIsAggregatorIndeterminate] = useState(false)
+    const [selectedAggreItems, setSelectedAggreItems] = useState()
 
     const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
+    const [getAggregatorNode , { data: aggregatorNodeName, loading: aggregatorNodesLoading }] = useLazyQuery(GET_AGGREGATOR_NODE, { fetchPolicy: 'network-only' })
+
     const closeExportCanvas = () => {
         props.closeDialog();
     }
     let nodeDetails = nodeName;
-
     useEffect(() => {
         getNodeDetails({
             variables: { "workspaceId": workspaceId, "projectId": urlProjectId }
-        })
+        });
+        getAggregatorNode({
+            variables: { "workspaceid": workspaceId}
+        });
     }, [workspaceId, urlProjectId, props.stage, props.studyID])
+
+    useEffect(()=>{
+        if(aggregatorNodeName !== undefined){
+            setSelectedAggreItems(aggregatorNodeName?.fn_get_aggregator_node_details)
+        }
+    },[aggregatorNodeName])
 
     const handleCheckboxClick = (e, val) => {
         const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status !== UNINITIALISED).filter(val => val === true);
@@ -47,11 +63,19 @@ const useExportCanvas = (props) => {
         setSelectedItems(sortedList);
         setIsCheckAll(updatedSelectedItems.length === initialisedNodeCB.length);
         setShowAlertMsg(false);
+        const indeterminateValue = !((updatedSelectedItems.length === 0) || (updatedSelectedItems.length === initialisedNodeCB.length));
+        setIsIndeterminate(indeterminateValue)
+        
     }
-
     const onExportClick = () => {
         const projectName = nodeDetails?.project?.map(projName => projName?.project_name).join('')
-        if(selectedItems.length === 0) {
+         const aggregatorName = selectedAggreItems?.filter((item) =>  item.selectedItem).map((item) => ({
+            "aggregatorTaskInstanceId": item.aggregator_instance_id,
+            "aggregatorTableId": item.aggregator_table_id,
+            "aggregatorTaskInstanceName": item.aggregator_node_name,
+            "isTransposeChecked": isTransposeChecked
+         }))
+        if(selectedItems.length === 0 && aggregatorName.length === 0) {
             setIsLoading(false);
             setShowAlertMsg(true);
         } 
@@ -61,7 +85,8 @@ const useExportCanvas = (props) => {
           projectName: projectName,
           studyId: props.studyID,
           version: workSpaceSliceInfo?.majorVersion?.toString(),
-          taskInstanceInfo: selectedItems
+          taskInstanceInfo: selectedItems,
+          "gatorTaskInstanceInfo": aggregatorName
         }
         setIsLoading(true);
         getToken(instance, sasApiRequest).then((data) => {
@@ -105,8 +130,65 @@ const useExportCanvas = (props) => {
             setSelectedItems([]); //deselect
         }
         setShowAlertMsg(false);
+        setIsIndeterminate(false)
     }
+    const aggregatorCheckboxClick = (e,val)=>{
+        const aggregatorNode = selectedAggreItems?.map((item) => {
+            if(item?.aggregator_instance_id === val.aggregator_instance_id){
+                return {...item, selectedItem: !item.selectedItem}}
+            else {
+                 return item
+            }})
+        setSelectedAggreItems(aggregatorNode) 
+        const updatedSelectedItems = aggregatorNode?.filter(item=> item.selectedItem).length
+        setIsAggregatorCheckAll(updatedSelectedItems === aggregatorNode.length);
+        setIsAggregatorIndeterminate( updatedSelectedItems === aggregatorNode.length ? false : updatedSelectedItems !== 0);
+        setShowAlertMsg(false);
+    }
+    const handleAggrgatorSelectAll = ()=>{
+        setIsAggregatorCheckAll(!isAggregatorCheckAll);
+        if(!isAggregatorCheckAll){
+            const selectBoxAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null){
+              return {...item,selectedItem: true}}})
+              setSelectedAggreItems(selectBoxAll);
+          } else {
+            const diSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null){
+              return {...item,selectedItem: false}}})
+              setSelectedAggreItems(diSelectAll);
+          }
+          setShowAlertMsg(false);
+          setIsAggregatorIndeterminate(false)
+    }
+    const handleSingleSelect = (e,val)=>{
+        const aggregatorNode = selectedAggreItems?.map((item) => {
+            if(item?.aggregator_instance_id === val.aggregator_instance_id){
+                return {...item, selected: !item.selected}}
+               else {
+                 return item
+               }})
+               setSelectedAggreItems(aggregatorNode);
+        const updatedSelectedItems = aggregatorNode?.filter(item=> item.selected).length
+        setIsIndeterminateCheckAll(updatedSelectedItems === 0 ? false : aggregatorNode.length !== updatedSelectedItems);
+        setIsTransposeChecked(aggregatorNode.length === updatedSelectedItems);
+    }
+    const handleTransposeClick = () => {
+        setIsTransposeChecked(!isTransposeChecked);
+        if (!isTransposeChecked) {
+            const selectedTranspose = selectedAggreItems?.map((item) => {
+                if (item?.aggregator_instance_id !== null) {
+                    return { ...item, selected: true }
+                }})
+            setSelectedAggreItems(selectedTranspose);
+        } else {
+            const diSelectedTranspose = selectedAggreItems?.map((item) => {
+                if (item?.aggregator_instance_id !== null) {
+                    return { ...item, selected: false }
+                }})
+            setSelectedAggreItems(diSelectedTranspose);
+        }
+       setIsIndeterminateCheckAll(false)
 
+    }
     return {
         closeExportCanvas,
         handleCheckboxClick,
@@ -117,7 +199,19 @@ const useExportCanvas = (props) => {
         selectedItems,
         nodeDetails,
         nodesLoading,
-        showAlertMsg
+        showAlertMsg,
+        isIndeterminate,
+        aggregatorNodeName,
+        aggregatorCheckboxClick,
+        selectedAggreItems,
+        aggregatorNodesLoading,
+        handleAggrgatorSelectAll,
+        isAggregatorCheckAll,
+        handleSingleSelect,
+        isIndeterminateCheckAll,
+        isTransposeChecked,
+        handleTransposeClick,
+        isAggregatorIndeterminate
     }
 }
 

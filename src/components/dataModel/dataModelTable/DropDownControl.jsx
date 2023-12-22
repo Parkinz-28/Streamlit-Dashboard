@@ -3,6 +3,7 @@ import { updateControlPanelValues } from "@pages/workflowManagement/components/w
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import useStyles from './styles';
+import PropTypes from "prop-types";
 function DropDownControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
@@ -13,7 +14,9 @@ function DropDownControl(props) {
     dropDownOptions,
     readOnly,
     isEnabled,
-    currentExecutingStatus
+    currentExecutingStatus,
+    isPreliminaryApproved,
+    isProjectArchived
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -21,8 +24,8 @@ function DropDownControl(props) {
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      disabled={ (currentExecutingStatus && !props.aggregatorPanel) || isPublished ? true : isEnabled}
-      readOnly={readOnly}
+      disabled={isEnabled}
+      readOnly={readOnly || (currentExecutingStatus && !props.aggregatorPanel) || isPublished || isPreliminaryApproved || isProjectArchived}
 
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
@@ -49,5 +52,11 @@ function DropDownControl(props) {
     />
   );
 }
+
+DropDownControl.propTypes = {
+  aggregatorPanel: PropTypes.bool,
+  isPreliminaryApproved: PropTypes.bool,
+  isProjectArchived: PropTypes.bool
+};
 
 export default DropDownControl;

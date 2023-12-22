@@ -52,7 +52,7 @@ const useExportGatorTableToExcel = (props) => {
     } 
         let payload = {
           workspaceId: props.workspaceId,
-          aggregatorInstanceId: props.taskInstanceId,
+          aggregatorTaskInstanceId: props.aggregatorTaskInstanceId,
           aggregatorTableId: props.aggregatorTableId,
           aggregatorTaskInstanceName: props.aggregatorTaskInstanceName,
           isTransposeChecked: isTransposeChecked,

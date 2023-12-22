@@ -25,10 +25,12 @@ const useVectorGenerator = (props) => {
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     const { t } = useTranslation();
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
     const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
+    const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
     useEffect(() => {
         validateForm();
         if (isFormDirty) {
@@ -463,6 +465,8 @@ const useVectorGenerator = (props) => {
     }
 
     return {
+        executionStatusFlag,
+        isViewerRole,
         parameterValuseErrors,
         onOKClick,
         onCloseVectorGenerator,

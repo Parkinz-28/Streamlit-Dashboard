@@ -425,7 +425,7 @@
   "PublicProjectMessage": "A public project is visible for everyone.",
   "PublicTemplate": "Public Template",
   "PublicProject": "Public Project",
-  "SELECTATLEASTONENODE": "A minimum of one node needs to be selected",
+  "SelectAtLeastOneNode": "A minimum of one node needs to be selected",
   "DataValidation": "Data Validation",
   "Private": "Private",
   "Public": "Public",
@@ -451,5 +451,6 @@
   "Columns": "Columns",
   "ExportTableToExcel": "Export Table To Excel",
   "Transpose": "Transpose",
-  "SelectAtleastOneColumn": "Select at least one column"
+  "SelectAtleastOneColumn": "Select at least one column",
+  "NoParametres": "NO PARAMETERS"
 }
