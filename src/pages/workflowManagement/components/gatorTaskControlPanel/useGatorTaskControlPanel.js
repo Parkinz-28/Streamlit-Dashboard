@@ -131,10 +131,23 @@ const useGatorTaskControlPanel = (props) => {
           aliases : {},
           formulas: {
             variables: [
-              {variableName: "Test1", variableValue: 123, isBinding: false, errors: ""},
-              {variableName: "Test1", variableValue: 123, isBinding: true, errors: ""}
+              {variableName: "Test1", variableValue: 123, isBinding: false, error: null},
+              {variableName: "Test1", variableValue: 123, isBinding: true, error: null}
             ],
-            parameters: []
+            parameters: [
+              {
+                expressionName: "MCP General Information.Ppcc",
+                expressionFormula: "Test2",
+                expressionValue: null,
+                error: null,
+              },
+              {
+                expressionName: "MCP General Information.Ma_min",
+                expressionFormula: "Test1",
+                expressionValue: null,
+                error: null,
+              }
+            ]
           }
         },
         aggregatorinstanceid: props.taskInstanceId,
