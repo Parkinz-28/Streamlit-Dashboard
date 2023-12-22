@@ -441,6 +441,7 @@ function GatorTaskControlPanelView(props) {
           formulaWindowDisplay={openFormulaDialog}
           updateFormulaWindowDisplay={setOpenFormulaDialog}
           metaData={InputMetadata}
+          tabelStatus={tabelStatus}
         ></FormulasWindow>
       )}
     </>

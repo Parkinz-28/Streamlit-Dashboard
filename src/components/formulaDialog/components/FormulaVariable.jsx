@@ -13,6 +13,8 @@ import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import { FLOAT, AMPERSAND } from "@core/constants";
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import { aggregatorPanelStatus } from "@core/enums";
 
 function FormulaVariable(props) {
   const theme = useTheme();
@@ -105,7 +107,7 @@ function FormulaVariable(props) {
     setBindingItemData,
     sourceNodeName,
     setSourceNodeName,
-    bindingButtonClickHandler,
+    bindingPopupVisibility,
     selectedTaskNodeDetails,
     availableNodesForBinding,
     workSpaceId,
@@ -113,7 +115,12 @@ function FormulaVariable(props) {
     removeVariableCLickHandler,
     updateVariableName,
     updateVariableValue,
-    validateAllVariables
+    validateAllVariables,
+    handleBindingRightClick,
+    anchorEl,
+    setAnchorEl,
+    onEditBindingHandler,
+    onDeleteBindingHandler
   } = useFormulaVariable(props);
 
   return (
@@ -142,11 +149,11 @@ function FormulaVariable(props) {
                 // onClick={(e) => {
                 //     handleBindNavigation(e, gatorDataValues[cellData]);
                 // }}
-                // onContextMenu={(event) => {
-                //     if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
-                //         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
-                //     }
-                // }}
+                onContextMenu={(event) => {
+                  if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                    handleBindingRightClick(event)
+                  }
+                }}
               >
                 {AMPERSAND}
               </HvTypography>
@@ -181,7 +188,7 @@ function FormulaVariable(props) {
               className={classes.bindingButton}
               category="ghost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
-              onClick={bindingButtonClickHandler}
+              onClick={() => bindingPopupVisibility(true)}
               tabIndex={-1}
             ></HvButton>
             <HvInput
@@ -226,10 +233,26 @@ function FormulaVariable(props) {
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data?.tableId}
           boundDataCallBack={boundDataCallBack}
-          title={props.variableDetails?.variableName}
+          title={props.variableDetails?.variableName ?? ""}
           valueType={FLOAT}
         ></DataBindingView>
       )}
+      <EditDataBindingPopup
+        displayEdit={true}
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+        id="popper"
+        bindingItemData={bindingItemData}
+        setOpenDataBindingDialog={setOpenDataBindingDialog}
+        // path={boundedPath}
+        // modelData={props.modelData}
+        // handleIsDirty={() => { }}
+        // inputMetaData={props.inputMetaData}
+        inputMetaData={{}}
+        onEdit={onEditBindingHandler}
+        onDelete={onDeleteBindingHandler}
+        // targetTaskId={selectedTaskNodeDetails?.data.taskId}
+      />
     </>
   );
 }

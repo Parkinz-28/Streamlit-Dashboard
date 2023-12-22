@@ -239,6 +239,8 @@ function FormulasWindow(props) {
     showValidationIcons,
     resetIconDisplay,
     resetParameterValues,
+    aliasesList,
+    setAliasesList
   } = useFormulasWindow(props);
 
   return (
@@ -274,6 +276,9 @@ function FormulasWindow(props) {
                 variableDetails={variable}
                 resetIconDisplay={resetIconDisplay}
                 resetParameterValues={resetParameterValues}
+                aliasesList={aliasesList}
+                setAliasesList={setAliasesList}
+                tabelStatus={props.tabelStatus}
               />
             ))}
             <HvButton

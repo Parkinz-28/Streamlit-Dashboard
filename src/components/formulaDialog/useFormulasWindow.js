@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 const useFormulasWindow = (props) => {
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
-  const [aliasesList, setAliasesList] = useState([]);
+  const [aliasesList, setAliasesList] = useState({});
   const [isFormulaWindowDirty, setIsFormulaWindowDirty] = useState(false);
   const [dropDownOptions, setDropDownOptions] = useState([]);
   const [showValidationIcons, setShowValidationIcons] = useState(false);
@@ -13,8 +13,8 @@ const useFormulasWindow = (props) => {
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
   useEffect(() => {
-    if (props.metaData?.aliases?.length) {
-      setAliasesList([...(props.metaData?.aliases ?? [])]);
+    if (Object.keys(props.metaData?.aliases)?.length) {
+      setAliasesList(JSON.parse(JSON.stringify(props.metaData?.aliases)));
     }
     if (props.metaData?.formulas?.variables?.length) {
       setVariablesList([...(props.metaData?.formulas?.variables ?? [])]);
@@ -24,6 +24,7 @@ const useFormulasWindow = (props) => {
     }
   }, []);
 
+  console.log(props.metaData)
   useEffect(() => {
     let dropDownValues = [];
     gatorData?.columns?.forEach((columns) => {
@@ -159,6 +160,8 @@ const useFormulasWindow = (props) => {
     showValidationIcons,
     resetIconDisplay,
     resetParameterValues,
+    aliasesList,
+    setAliasesList
   };
 };
 
