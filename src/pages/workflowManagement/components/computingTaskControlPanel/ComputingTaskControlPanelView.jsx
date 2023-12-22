@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
@@ -149,7 +150,7 @@ function ComputingTaskControlPanelView(props) {
     selectedNodeStatus === taskExecutionStatus.Queued ||
     executionStatus === taskExecutionStatus.Calculating;
 
-  const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed);
+  const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -345,7 +346,7 @@ function ComputingTaskControlPanelView(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
   );
-
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (
@@ -423,7 +424,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {!props.isProjectArchived &&
+              {!isViewerRole && !props.isProjectArchived &&
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton
@@ -474,7 +475,7 @@ function ComputingTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!props.isProjectArchived && !loadingInOut && (
+              {!props.isProjectArchived && !loadingInOut && !isViewerRole && (
                 <SaveDraftView
                   workspaceId={props.workspaceId}
                   taskName={props?.node?.data?.label}
@@ -632,7 +633,7 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                    {!props.isProjectArchived &&
+                    {
                       isVectorValidationRequired &&
                       props.taskId !== MMT_TASKID ? (
                       <HvButton
@@ -662,7 +663,7 @@ function ComputingTaskControlPanelView(props) {
                     ) : (
                       ""
                     )}
-                    {!props.isProjectArchived &&
+                    {
                       !loadingInOut &&
                       // Commenting showFormulaIcon Formula for automation testing
                       // showFormulaIcon &&
@@ -892,6 +893,7 @@ function ComputingTaskControlPanelView(props) {
           setSearchParams={props.setSearchParams}
           executionStatus={executionStatus}
           taskLabel={props?.node?.data?.label}
+          isProjectArchived={props.isProjectArchived}
         ></VectorGeneratorView>
       )}
       {showFormulaDialog && (
@@ -944,9 +946,11 @@ function ComputingTaskControlPanelView(props) {
     </>
   );
 }
-
 ComputingTaskControlPanelView.propTypes = {
+  isProjectArchived: PropTypes.bool,
   node: PropTypes.object,
 };
-
+ComputingTaskControlPanelView.defaultProps = {
+  isProjectArchived: false,
+};
 export default React.memo(ComputingTaskControlPanelView);

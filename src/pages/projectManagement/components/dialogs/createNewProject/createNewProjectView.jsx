@@ -26,6 +26,7 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
+import { useSelector } from "react-redux";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -319,13 +320,7 @@ function CreateNewProject(props) {
     if (stations?.length > 2){element?.scrollIntoView();}
   }, [stations]);
 
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
-  
-  const isViewerRole = !roleData?.some(
-    (element) =>
-      element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() ||
-      element?.toLowerCase() === t("Engineer").toLowerCase()
-  );
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   
   let studiesData = studyData?.map((study, index) => {
     return (

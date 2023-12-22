@@ -30,6 +30,7 @@ const useBinding = (props) => {
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
 
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -188,7 +189,8 @@ const useBinding = (props) => {
         displayErrorToast,
         availableNodesForBinding,
         selectedTaskNodeDetails,
-        displayEdit
+        displayEdit,
+        isViewerRole
     };
 }
 

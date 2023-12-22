@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDropdown,
@@ -315,8 +316,7 @@ const WorkspaceHeaderView = (props) => {
     },
   ];
 
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
-  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() || element?.toLowerCase() === t("Engineer").toLowerCase());
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
   return (
     <>
@@ -358,7 +358,7 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         <div className={classes.workspaceDetailsRight}>
-          {!props.isProjectArchived && !outdatedPopup && !isPublished ? (
+          {!props.isProjectArchived && !outdatedPopup && !isPublished && !isViewerRole ? (
             <div className={classes.workspaceSave}>
               <HvButton
                 id={"save-Button"}
@@ -421,7 +421,7 @@ const WorkspaceHeaderView = (props) => {
             })}
             hasTooltips={true}
           ></HvDropdown>
-          {!props.isProjectArchived && (
+          {!props.isProjectArchived && !isViewerRole && (
             <>
               <HvButton
                 id="new-version-btn"
@@ -522,5 +522,11 @@ const WorkspaceHeaderView = (props) => {
       <LoaderView loader={loader}/>
     </>
   );
+};
+WorkspaceHeaderView.propTypes = {
+  isProjectArchived: PropTypes.bool,
+};
+WorkspaceHeaderView.defaultProps = {
+  isProjectArchived: false,
 };
 export default React.memo(WorkspaceHeaderView);

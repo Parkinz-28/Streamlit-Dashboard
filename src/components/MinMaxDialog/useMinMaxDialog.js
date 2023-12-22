@@ -20,8 +20,8 @@ const useMinMaxDialog = (props) => {
   const [openSubTask, setOpenSubTask] = useState(false);
   const [taskSelected, setTaskSelected] = useState(false);
   const [parameter, setParameter] = useState([]);
-  const [selectSubTaskChecked, setSelectSubChecked] = useState([]);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [selectSubTaskChecked, setSelectSubTaskChecked] = useState([]);
+  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [getTaskDetailsOut, { loading }] = useLazyQuery(
     GET_TASK_DETAILS_OUTPUT,
@@ -135,13 +135,13 @@ const useMinMaxDialog = (props) => {
           }))
           .sort((a, b) => a.label.localeCompare(b.label));
       setSelectSubTask(subTask);
-      setSelectSubChecked([]);
+      setSelectSubTaskChecked([]);
       getTaskDetailsOutput(filteredData);
       setIsDirty(true);
     } else {
       setSelectSubTask([]);
       setTaskSelected(false);
-      setSelectSubChecked([]);
+      setSelectSubTaskChecked([]);
     }
   };
 
@@ -172,7 +172,7 @@ const useMinMaxDialog = (props) => {
     });
     setSelectSubTask(selected);
     const getFiltered = selected.filter((v) => v.selected);
-    setSelectSubChecked(getFiltered);
+    setSelectSubTaskChecked(getFiltered);
     setIsDirty(true);
     setValue("subTask", getFiltered, { shouldValidate: true });
   };
@@ -283,13 +283,8 @@ const useMinMaxDialog = (props) => {
     const error = Object.keys(errors).length;
     if (error) {
       return;
-    } else {
-      if (
-        taskSelected &&
-        selectSubTaskChecked.length > 0 &&
-        selectedParameter.length > 0
-      ) {
-        getCanvasDetails.createEdgesFunction(
+    } else if (taskSelected && selectSubTaskChecked.length > 0 && selectedParameter.length > 0){
+          getCanvasDetails.createEdgesFunction(
           selectSubTaskChecked,
           selectedParameter.length
         );
@@ -300,7 +295,6 @@ const useMinMaxDialog = (props) => {
           props.handleSaveClick();
         }, 300);
       }
-    }
   };
 
   /**
@@ -323,7 +317,7 @@ const useMinMaxDialog = (props) => {
    */
   const onMinMaxCloseClick = () => {
     if (isDirty && !outdatedPopup) {
-      setConfirmationDialog(true);
+      setOpenConfirmationDialog(true);
     } else {
       props.closeDialog();
     }
@@ -363,9 +357,6 @@ const useMinMaxDialog = (props) => {
     return ValueArr;
   };
 
-  const sorceNodeIds = selectSubTask.map((getId) => getId.id);
-  const taskIds = selectSubTask.map((getTaskId) => getTaskId.taskid);
-  const Label = selectSubTask.map((getLabel) => getLabel.label);
   const selectedParameters = getSelectedData(parameter);
 
   const payload = {
@@ -412,7 +403,7 @@ const useMinMaxDialog = (props) => {
     parametercheckedChange,
     loading,
     openConfirmationDialog,
-    setConfirmationDialog,
+    setOpenConfirmationDialog,
     setIsDirty,
     onConfirmationClick,
     handlePanel,

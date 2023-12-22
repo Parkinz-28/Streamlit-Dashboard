@@ -85,7 +85,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $taskInstanceId: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!) {
-  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_in: "false"}, value_type: {_eq: $value_type}}) {
+  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_eq: false}, value_type: {_eq: $value_type}}) {
   origin
   type
   group_order
@@ -227,10 +227,9 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
 export const GET_AGGREGATOR_DATA = gql`
 query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
+    gator_type
     aggregator_table_id
     aggregator_data_model
-    publish_ts
-    release_notes
     station_id
     station_name
     station_short_name
@@ -240,7 +239,10 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     aggregator_instance_data
     aggregator_instance_metadata
     aggregator_instance_status
+    publish_ts
+    publish_release_notes
+    publish_type
+    pulled_workspace_version
+    pulled_status
   }
 }`
-
-

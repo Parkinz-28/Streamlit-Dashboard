@@ -80,6 +80,7 @@ const useFormulasDialog = (props) => {
     LIPL: "",
     SIPL: ""
   }
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
     useQuery(PREDEFINED_LIPL_SIPL_LIST, {
       variables: {
@@ -1000,6 +1001,7 @@ const useFormulasDialog = (props) => {
   };
 
   return {
+    isViewerRole,
     displayEdit,
     formulaVariables,
     addVariableClickHandler,
