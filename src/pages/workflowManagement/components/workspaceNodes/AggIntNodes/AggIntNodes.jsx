@@ -96,7 +96,6 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 const AggIntNodes = (props) => {
-  console.log(props);
   const classes = useStyles();
   const { statusData } = useAggIntNodes(props);
   return (

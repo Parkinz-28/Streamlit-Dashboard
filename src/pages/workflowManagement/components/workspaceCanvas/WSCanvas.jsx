@@ -146,7 +146,6 @@ const WSCanvas = (props) => {
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const displayControlPanel = () => {
-        console.log(selectedNode);
         const expandDescription = searchParams.get("expand");
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 

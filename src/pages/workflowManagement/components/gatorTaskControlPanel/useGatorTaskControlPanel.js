@@ -105,7 +105,6 @@ const useGatorTaskControlPanel = (props) => {
         study_id: studyId
       }
     }).then((res) => {
-      console.log(res);
       dispatch(setUpdatePullClicked(true));
     })
   }

@@ -322,9 +322,9 @@ function GatorDataModel(props) {
                  }
             break;
             case taskNodeTypes.integrator: 
-               if( props?.pulledStatus === "Available" || props?.pulledStatus === "Outdated") {
+               if( props?.pulledStatus ===  integratorStatus.Available|| props?.pulledStatus ===  integratorStatus.Outdated) {
                     return `${classes.tableCellOutdated}`;
-               } else if (props?.pulledStatus === "Latest"){
+               } else if (props?.pulledStatus ===  integratorStatus.Latest){
                     return `${classes.tableCellPublished}`;
                }else{
                  return `${classes.tableCell}`;
@@ -342,9 +342,9 @@ function GatorDataModel(props) {
                  }
             break;
             case taskNodeTypes.integrator: 
-               if( props?.pulledStatus === "Available" || props?.pulledStatus === "Outdated") {
+               if( props?.pulledStatus ===  integratorStatus.Available|| props?.pulledStatus ===  integratorStatus.Outdated) {
                     return `${classes.modelInputStyleOutdatedDataInt}`;
-               } else if (props?.pulledStatus === "Latest"){
+               } else if (props?.pulledStatus ===  integratorStatus.Latest){
                     return `${classes.modelInputStylePublished}`;
                }else{
                  return `${classes.modelInputStyle}`;

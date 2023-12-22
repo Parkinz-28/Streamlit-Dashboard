@@ -21,7 +21,6 @@ const useAggIntNodes = (props) => {
       }
     }
   );
-    console.log(statusData,"status");
   useEffect(() => {
     if (
       statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== undefined
