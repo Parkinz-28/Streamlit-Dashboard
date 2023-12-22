@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
 
@@ -55,12 +56,23 @@ const InputParameterDropDown = (props) => {
             ]
       }
       value={props.parameterName}
-      disabled={!props.isLastParameter}
+      disabled={!props.isLastParameter || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
       readOnly={!props.isLastParameter}
       onChange={(seletedParameter) => {
         props.onChange(seletedParameter);
       }}
     />
   );
+};
+InputParameterDropDown.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
+
+InputParameterDropDown.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(InputParameterDropDown);

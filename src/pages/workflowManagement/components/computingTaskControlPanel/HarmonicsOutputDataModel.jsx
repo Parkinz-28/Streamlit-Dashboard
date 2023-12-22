@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme) => ({
     },
     panelstyle: {
         marginTop: 200,
-        marginLeft: 350
+        marginLeft: 360
     },
     panelButtonstyle: {
         marginTop: 30,

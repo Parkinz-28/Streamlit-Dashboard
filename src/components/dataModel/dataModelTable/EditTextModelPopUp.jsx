@@ -49,6 +49,10 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogAction: {
     padding: "6px",
+    "& .HvButton-ghostDisabled": {
+      color: theme.hv.palette.accent.acce1,
+      pointerEvents: "none"
+    }
   },
   editTextAreaStyle: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,

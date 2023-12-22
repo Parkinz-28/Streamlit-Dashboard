@@ -122,7 +122,7 @@ function CalculateButton(props) {
     <>
       {!calculating && (
         <>
-          {props.newCalculateButtonVisible && !props.isProjectArchived? (
+          {!isViewerRole && props.newCalculateButtonVisible && !props.isProjectArchived? (
             <HvButton
               id="new_calculation"
               category="ghost"
@@ -155,7 +155,7 @@ function CalculateButton(props) {
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {(executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
+          {!isViewerRole && (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
             <HvDropDownMenu
               id="download_dropdown"
               keepOpened={false}

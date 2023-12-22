@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
@@ -12,6 +13,7 @@ import InputParameterDropDown from "../InputParameterDropDown/InputParameterDrop
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
 import { SOURCEVALUE, FLOAT } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -58,6 +60,21 @@ const useStyles = makeStyles((theme) => ({
   },
   addBtnCss: {
     marginLeft: "8px",
+  },
+  content: {
+    minHeight: "55vh",
+    overflow: "hidden",
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    marginLeft: "45%",
+    paddingBottom: "6px",
+    paddingTop: "120px",
+  },
+  textPadding: {
+    padding: "10px",
+    marginTop:"20px"
+  },
+  imagePadding: {
+    padding: "15px",
   },
 }));
 
@@ -135,6 +152,9 @@ const InputParametersContainer = (props) => {
                 updateAllInputsValidations={props.updateAllInputsValidations}
                 paramterType={paramterType}
                 setIsFormDirty={props.setIsFormDirty}
+                isViewerRole={props.isViewerRole}
+                executionStatusFlag={props.executionStatusFlag}
+                isProjectArchived= {props.isProjectArchived}
               />
             </>
           );
@@ -156,19 +176,24 @@ const InputParametersContainer = (props) => {
               values={values}
               isLastParameter={isLastParameter}
               onChange={props.onLastParameterChange}
+              isViewerRole={props.isViewerRole}
+              executionStatusFlag={props.executionStatusFlag}
+              isProjectArchived= {props.isProjectArchived}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
+            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
               category="ghost"
               startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
-            ></HvButton>
+            ></HvButton>}
           </div>
           <div className={classes.parameterClose}>
+            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               category="ghost"
               icon
@@ -178,6 +203,7 @@ const InputParametersContainer = (props) => {
             >
               <CloseXS iconSize="S"></CloseXS>
             </HvButton>
+           }
           </div>
         </div>
         <div className={classes.hasErrorContainer}>
@@ -200,11 +226,35 @@ const InputParametersContainer = (props) => {
           variant="highlightText"
           className={classes.parameterTitle}
         >
-          {t("Parameter")}
+          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole) && sourceParameterNames.length === 0 ?
+          <div className={classes.content}>
+            <img
+              className={classes.imagePadding}
+              src={ICONS.NOPARAMETERS}
+              alt={`${t("NoParametres")}`}
+            />
+            <HvTypography
+              className={classes.textPadding}
+              variant="disabledText"
+            >
+              {t("NoParametres")}
+            </HvTypography>
+          </div> : t("Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>
     </>
   );
+};
+InputParametersContainer.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
+
+InputParametersContainer.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(InputParametersContainer);
