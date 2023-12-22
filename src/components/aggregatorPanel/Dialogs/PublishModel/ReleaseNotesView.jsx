@@ -62,9 +62,9 @@ const ReleaseNotesView = (props) => {
       <HvDialog
         disableBackdropClick
         id="publishDialog"
-        open={props.openPublishDialog}
+        open={props?.openPublishDialog}
         className={styling.dialogPopUp}
-        onClose={props.closeDialog}
+        onClose={props?.closeDialog}
       >
         <HvDialogTitle className={styling.outputStatus}>
             <HvTypography id={"output-status"} classes={{root: styling.outputStatusTextColor}}>{t("Result") + " " + releaseStatus}</HvTypography>
