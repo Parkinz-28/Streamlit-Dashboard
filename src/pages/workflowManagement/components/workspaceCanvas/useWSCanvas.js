@@ -392,7 +392,9 @@ const useWSCanvas = (props) => {
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
                 dispatch(resetButtons());
-                isUpdatePullClicked ? dispatch(setUpdatePullClicked(false)) : "";
+                if(isUpdatePullClicked){
+                    dispatch(setUpdatePullClicked(false));
+                }
             });
     }
 

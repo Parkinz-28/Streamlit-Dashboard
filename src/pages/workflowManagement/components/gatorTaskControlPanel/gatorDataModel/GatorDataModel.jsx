@@ -184,11 +184,6 @@ function GatorDataModel(props) {
             color: theme.hv.palette.accent.acce1,
             background: theme.hv.palette.semantic.sema20,
         },
-        tableCellOutdated:{
-            display: "flex",
-            color: theme.hv.palette.accent.acce1,
-            background: theme.hv.palette.semantic.sema20,
-        },
         cellBorder: {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
         },
@@ -329,7 +324,6 @@ function GatorDataModel(props) {
                  } else{
                     return `${classes.tableCell}`
                  }
-            break;
             case taskNodeTypes.integrator: 
                if( props?.pulledStatus ===  integratorStatus.Available|| props?.pulledStatus ===  integratorStatus.Outdated) {
                     return `${classes.tableCellOutdated}`;
@@ -338,7 +332,6 @@ function GatorDataModel(props) {
                }else{
                  return `${classes.tableCell}`;
                }
-               break;
         }
     }
     const inputStyling = (nodeType) => {
@@ -349,7 +342,6 @@ function GatorDataModel(props) {
                  } else{
                     return `${classes.modelInputStyle}`
                  }
-            break;
             case taskNodeTypes.integrator: 
                if( props?.pulledStatus ===  integratorStatus.Available|| props?.pulledStatus ===  integratorStatus.Outdated) {
                     return `${classes.modelInputStyleOutdatedDataInt}`;
@@ -358,7 +350,6 @@ function GatorDataModel(props) {
                }else{
                  return `${classes.modelInputStyle}`;
                }
-               break;
         }
     }
     const update = (value, param, column) => {
