@@ -28,8 +28,7 @@ const ExportGatorTableToExcel = (props) => {
       },
     },
     dialogAction: {
-      margin: "0 20px",
-      padding: "20px 0",
+      padding: "16px 16px 16px 0",
     },
     dialogBorder: {
       padding: "10px !important",
@@ -79,6 +78,9 @@ const ExportGatorTableToExcel = (props) => {
     },
     loadingStyle:{
        padding: "0 2px 0 2px" 
+    },
+    selectAll: {
+      paddingRight: 20
     }
   }));
 
@@ -159,7 +161,7 @@ const ExportGatorTableToExcel = (props) => {
           <div className={styling.showCheckbox}>
             {displayTransposeCheckbox()}
           </div>
-          <div>{displaySelectAllCheckbox()}</div>
+          <div className={styling.selectAll}>{displaySelectAllCheckbox()}</div>
         </HvTypography>
         <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SelectAtleastOneColumn")}</HvWarningText> : null}</>
         {selectedItems?.map((item) => {

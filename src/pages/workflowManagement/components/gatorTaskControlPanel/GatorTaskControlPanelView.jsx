@@ -18,7 +18,6 @@ import {
   Info,
   CompletedStep,
   Edit,
-  Download,
   Report
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
@@ -27,7 +26,7 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
-import { DOWNLOAD_ASSETS, EXPORT_TO_CSV } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "@components/aggregatorPanel/Dialogs/PublishModel/ReleaseNotesView";
@@ -460,13 +459,8 @@ function GatorTaskControlPanelView(props) {
                 keepOpened={false}
                 dataList={[
                   {
-                    label: t("DownloadAssets"),
-                    name: DOWNLOAD_ASSETS,
-                    icon: <Download />,
-                  },
-                  {
-                    label: t("ExportGatorTable"),
-                    name: EXPORT_TO_CSV,
+                    label: t("ExportTableToExcel"),
+                    name: EXPORT_TABLE_TO_EXCEL,
                     icon: <Report />,
                   },
                 ]}
@@ -514,9 +508,9 @@ function GatorTaskControlPanelView(props) {
           openExportDialog={openExportDialog}
           closeExportDialog={closeDownload}
           workspaceId={workspaceId}
-          aggregatorinstanceid={taskInstanceId}
+          aggregatorTaskInstanceId={taskInstanceId}
           aggregatorTaskInstanceName={node?.data?.label}
-          aggregatorTableId= {tableId}
+          aggregatorTableId= {props.tableId}
         />
       )}
       { openPublishDialog &&

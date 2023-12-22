@@ -46,7 +46,6 @@ const useGatorTaskControlPanel = (props) => {
   );
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
-
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);
