@@ -945,4 +945,8 @@ function ComputingTaskControlPanelView(props) {
   );
 }
 
+ComputingTaskControlPanelView.propTypes = {
+  node: PropTypes.object,
+};
+
 export default React.memo(ComputingTaskControlPanelView);
