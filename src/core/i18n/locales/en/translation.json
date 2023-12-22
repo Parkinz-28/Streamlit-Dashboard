@@ -451,5 +451,6 @@
   "Columns": "Columns",
   "ExportTableToExcel": "Export Table To Excel",
   "Transpose": "Transpose",
-  "SelectAtleastOneColumn": "Select at least one column"
+  "SelectAtleastOneColumn": "Select at least one column",
+  "NoParametres": "NO PARAMETERS"
 }

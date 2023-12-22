@@ -359,7 +359,7 @@ const FormulasDialog = (props) => {
                       onChange={(e, val) => updateVariableName(val, index)}
                       className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                       onBlur={(e, val) => {
-                        if (props.currentNodeStatus !== taskExecutionStatus.Success) {
+                        if (!isViewerRole && !props.isProjectArchived && props.currentNodeStatus !== taskExecutionStatus.Success) {
                           variableNameOnBlurHandler(val, index)
                         }
                       }}
@@ -510,7 +510,7 @@ const FormulasDialog = (props) => {
                   variant="secondaryGhost"
                   onClick={() => removeVariableClickHandler(index)}
                   disabled={
-                    props.isProjectArchived ||
+                    isViewerRole || props.isProjectArchived ||
                     props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                   }
@@ -709,7 +709,7 @@ const FormulasDialog = (props) => {
                         startIcon={<Add />}
                         variant="secondary"
                         className={
-                          isViewerRole || props.currentNodeStatus ===
+                          props.isProjectArchived || isViewerRole || props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
                             props.currentNodeStatus === taskExecutionStatus.Failed
                             ? classes.btnDisplayNone
@@ -762,7 +762,7 @@ const FormulasDialog = (props) => {
                 variant="secondary"
                 startIcon={<Close />}
                 className={
-                  isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
@@ -785,7 +785,7 @@ const FormulasDialog = (props) => {
                 variant="secondary"
                 onClick={evaluateClickHandler}
                 className={
-                  isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
@@ -803,7 +803,7 @@ const FormulasDialog = (props) => {
               </HvButton>
               <HvButton
                 className={
-                  isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""

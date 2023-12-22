@@ -13,6 +13,7 @@ import InputParameterDropDown from "../InputParameterDropDown/InputParameterDrop
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
 import { SOURCEVALUE, FLOAT } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -59,6 +60,21 @@ const useStyles = makeStyles((theme) => ({
   },
   addBtnCss: {
     marginLeft: "8px",
+  },
+  content: {
+    minHeight: "55vh",
+    overflow: "hidden",
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    marginLeft: "45%",
+    paddingBottom: "6px",
+    paddingTop: "120px",
+  },
+  textPadding: {
+    padding: "10px",
+    marginTop:"20px"
+  },
+  imagePadding: {
+    padding: "15px",
   },
 }));
 
@@ -210,7 +226,20 @@ const InputParametersContainer = (props) => {
           variant="highlightText"
           className={classes.parameterTitle}
         >
-          {t("Parameter")}
+          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole) && sourceParameterNames.length === 0 ?
+          <div className={classes.content}>
+            <img
+              className={classes.imagePadding}
+              src={ICONS.NOPARAMETERS}
+              alt={`${t("NoParametres")}`}
+            />
+            <HvTypography
+              className={classes.textPadding}
+              variant="disabledText"
+            >
+              {t("NoParametres")}
+            </HvTypography>
+          </div> : t("Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>
