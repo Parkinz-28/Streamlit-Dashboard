@@ -284,7 +284,6 @@ function GatorTaskControlPanelView(props) {
 
   const classes = useStyles();
   const { t } = useTranslation();
-  console.log("pulledStatus",pulledStatus);
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
