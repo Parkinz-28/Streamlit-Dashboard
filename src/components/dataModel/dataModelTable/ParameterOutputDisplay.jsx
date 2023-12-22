@@ -26,14 +26,9 @@ function ParameterOutputDisplay(props) {
         parameterKey
       ]
   );
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
 
   const handleEditTextClick = () => {
     setShowTextModel(true);
-  }
-
-  const handleCancelDialog = () => {
-    setShowTextModel(false);
   }
 
   return (
