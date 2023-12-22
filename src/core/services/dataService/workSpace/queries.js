@@ -224,6 +224,16 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
   }
 }`
 
+export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid: Int!) {
+  fn_get_aggregator_node_details(args: {workspaceid: $workspaceid}) {
+    aggregator_instance_id
+    aggregator_instance_status
+    aggregator_node_name
+    aggregator_table_id
+  }
+}`
+
+
 export const GET_AGGREGATOR_DATA = gql`
 query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {

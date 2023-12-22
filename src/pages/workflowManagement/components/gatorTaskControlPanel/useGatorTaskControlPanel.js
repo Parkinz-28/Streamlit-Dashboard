@@ -39,7 +39,6 @@ const useGatorTaskControlPanel = (props) => {
     }
   );
   const [isLoading, setIsLoading] = useState(false);
-
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);

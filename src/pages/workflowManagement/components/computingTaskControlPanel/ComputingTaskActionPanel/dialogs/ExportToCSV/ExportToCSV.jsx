@@ -400,7 +400,7 @@ const ExportToCSV = (props) => {
           >
             {checkboxChecked === false && Object.keys(outputObjectLength).length ===0 ? t("Export")
              : 
-             isLoading ? t("EXPORTING") : t("Export")}
+             isLoading ? t("Exporting") : t("Export")}
           </HvButton>
         </HvDialogActions>
       </HvDialog>
