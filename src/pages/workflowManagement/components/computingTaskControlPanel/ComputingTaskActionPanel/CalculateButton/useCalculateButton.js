@@ -71,11 +71,11 @@ const useCalculateButton = (props) => {
       dispatch(resetCalculationTrigger());
     }
   }, [shouldTriggerCalculation])
-  
+
   const handleCalculate = () => {
     props.setOutputToggle(false);
     if (!props.saveButtonStatus) {
-      props.handleSaveClick(props.checkIsValid);
+      props.handleSaveClick();
     }
     else {
       props.checkIsValid();
@@ -103,7 +103,7 @@ const useCalculateButton = (props) => {
       props.setIsLoading(false);
       if (res?.data?.fn_new_calculation[0]?.is_outdated) {
         displayErrorSnackBar(t("failedNewCalculateMessage"));
-      }else{
+      } else {
         props.setUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at);
         props.handlePanelResponseData(res, null);
       }
@@ -119,7 +119,7 @@ const useCalculateButton = (props) => {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
       "executionInputJson": cleanedInputData,
-      "InputMetadata": {...inputMetaData,vectorMaxValues},
+      "InputMetadata": { ...inputMetaData, vectorMaxValues },
       "ClientUpdatedAt": props.updatedAt
     }
     setCalculating(true);
