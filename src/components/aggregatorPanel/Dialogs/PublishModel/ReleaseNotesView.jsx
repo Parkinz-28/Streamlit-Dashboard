@@ -77,4 +77,9 @@ const ReleaseNotesView = (props) => {
       </HvDialog>
   );
 };
+
+ReleaseNotesView.propTypes = {
+  openPublishDialog: PropTypes.bool,
+  closeDialog: PropTypes.func,
+};
 export default React.memo(ReleaseNotesView);

@@ -315,7 +315,7 @@ function GatorDataModel(props) {
         }
     }));
 
-    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType, modelData} = props;
+    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const classes = useStyles();
     const { t } = useTranslation();
     const cellStyling = (nodeType) => {
@@ -567,7 +567,6 @@ function GatorDataModel(props) {
                 id="popper"
                 bindingItemData={bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
-                modelData={modelData}
                 inputMetaData={inputMetaDataDetails?.aliases}
                 setUnitValue={setUnitValue}
                 onEdit={onEditBindingHandler}
@@ -582,6 +581,8 @@ function GatorDataModel(props) {
 GatorDataModel.propTypes = {
     isReadyOnly: PropTypes.bool,
     isDisabled: PropTypes.bool,
-    tabelStatus: PropTypes.string
+    tabelStatus: PropTypes.string,
+    pulledStatus: PropTypes.string,
+    nodeType: PropTypes.string
 };
 export default React.memo(GatorDataModel);

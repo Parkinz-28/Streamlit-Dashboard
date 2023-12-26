@@ -298,7 +298,10 @@ function GatorTaskControlPanelView(props) {
       }
     }
   }
-  let renderIcon =  pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
+
+  let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
+  let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
+
   return (
     <>
       {displayPanel && (
