@@ -238,20 +238,25 @@ export const GET_AGGREGATOR_DATA = gql`
 query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
     gator_type
+    gator_type
     aggregator_table_id
     aggregator_data_model
+    
     station_id
     station_name
     station_short_name
     study_id
     study_name
+    
     aggregator_data_model
     aggregator_instance_data
     aggregator_instance_metadata
     aggregator_instance_status
+
     publish_ts
     publish_release_notes
     publish_type
+    
     pulled_workspace_version
     pulled_status
   }

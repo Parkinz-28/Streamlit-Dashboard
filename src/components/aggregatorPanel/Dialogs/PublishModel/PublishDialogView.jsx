@@ -191,6 +191,7 @@ const PublishDialogView = (props) => {
           onConfirmation={onConfirmationClick}
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setOpenConfirmationDialog}
+          messageId={t("OnCancelConfimationMessage")}
         />
       )}
     </>

@@ -26,6 +26,7 @@ import {
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
+import { taskNodeTypes, integratorStatus } from "@core/enums";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -123,6 +124,38 @@ function GatorDataModel(props) {
                 },
             },
         },
+        modelInputStyleOutdatedDataInt: {
+            width: 150,
+            marginLeft: 0,
+            paddingBottom: 3,
+            height: 30,
+            paddingRight: 2,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-input": {
+                height: "6px",
+                textAlign: "right",
+                marginLeft: 5,
+                marginRight: 5,
+                "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
+                background: theme.hv.palette.semantic.sema20,
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 29,
+                    marginTop: 1,
+                    backgroundColor: theme.hv.palette.semantic.sema20,
+                },
+            },
+            "& .HvBaseInput-readOnly": {
+                "& .HvBaseInput-inputRootFocused": {
+                    boxShadow: "none",
+                    outline: "none",
+                },
+            },
+        },
         bindingButton: {
             minWidth: "45px"
         },
@@ -145,6 +178,11 @@ function GatorDataModel(props) {
                 color: theme.hv.palette.accent.acce1,
                 pointerEvents: "none"
               }
+        },
+        tableCellOutdated:{
+            display: "flex",
+            color: theme.hv.palette.accent.acce1,
+            background: theme.hv.palette.semantic.sema20,
         },
         cellBorder: {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
@@ -276,9 +314,46 @@ function GatorDataModel(props) {
             paddingRight: "14px"
         }
     }));
+
+    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const classes = useStyles();
     const { t } = useTranslation();
-
+    const cellStyling = (nodeType) => {
+        switch(nodeType){
+            case taskNodeTypes.aggregator: 
+                if(isPublished){ 
+                    return `${classes.tableCellPublished}`
+                 } else{
+                    return `${classes.tableCell}`
+                 }
+            case taskNodeTypes.integrator: 
+               if( pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) {
+                    return `${classes.tableCellOutdated}`;
+               } else if (pulledStatus ===  integratorStatus.Latest){
+                    return `${classes.tableCellPublished}`;
+               }else{
+                 return `${classes.tableCell}`;
+               }
+        }
+    }
+    const inputStyling = (nodeType) => {
+        switch(nodeType){
+            case taskNodeTypes.aggregator: 
+                if(isPublished){ 
+                    return `${classes.modelInputStylePublished}`
+                 } else{
+                    return `${classes.modelInputStyle}`
+                 }
+            case taskNodeTypes.integrator: 
+               if( pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) {
+                    return `${classes.modelInputStyleOutdatedDataInt}`;
+               } else if (pulledStatus ===  integratorStatus.Latest){
+                    return `${classes.modelInputStylePublished}`;
+               }else{
+                 return `${classes.modelInputStyle}`;
+               }
+        }
+    }
     const update = (value, param, column) => {
         setTempText((prevState) => {
             let v = prevState[`${column}-${param}`];
@@ -346,15 +421,15 @@ function GatorDataModel(props) {
                             {
                                 gatorData.columns.map((column, index) => {
                                     let cellData = `${column.key}-${param.key}`;
-                                    let sourceNodeId = resolveAliases(gatorDataValues[cellData]?.value, inputMetaDataDetails, SOURCENODEID);
+                                    let sourceNodeId = gatorDataValues !== null ? resolveAliases(gatorDataValues[cellData]?.value, inputMetaDataDetails, SOURCENODEID): undefined;
                                     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, availableNodesForBinding);
-                                    let resolvedValue = resolveAlias(gatorDataValues[cellData]?.value,
+                                    let resolvedValue =  gatorDataValues !== null ? resolveAlias(gatorDataValues[cellData]?.value,
                                         inputMetaDataDetails?.aliases,
-                                        true);
+                                        true) : null;
                                     return (
-                                        <td className={gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
-                                            <div className={isPublished? classes.tableCellPublished : classes.tableCell}>
-                                                {hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
+                                        <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
+                                            <div className={cellStyling(nodeType)}>
+                                                {gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
@@ -368,7 +443,7 @@ function GatorDataModel(props) {
                                                                     handleBindNavigation(e, gatorDataValues[cellData]);
                                                                 }}
                                                                 onContextMenu={(event) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft && !props?.isDisabled) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled) {
                                                                         handleBindingRightClick(event, gatorDataValues[cellData], cellData, param);
                                                                     }
                                                                 }}
@@ -408,39 +483,39 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 style={{ padding: 0 }}
                                                                 category="ghost"
-                                                                startIcon={props.tabelStatus === aggregatorPanelStatus.Draft ? "" : <img alt="" src={ICONS.BIND} />}
-                                                                disabled={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isDisabled}
+                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 onClick={() => {
                                                                         handleBinidngBtnClick(column, param);
                                                                 }}
                                                                 tabIndex={-1}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                             ></HvButton>
-                                                            {gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
+                                                            {gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
                                                                     <img src={ICONS.WARNINGTRIANGLE} />
                                                                 </HvTooltip> :
                                                                 <span className={classes.spanSpace}></span>}
                                                             <HvInput
-                                                                defaultValue={hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues[cellData]?.value}
-                                                                className={isPublished? classes.modelInputStylePublished : classes.modelInputStyle}
+                                                                defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
+                                                                className={inputStyling(nodeType)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft || props?.isDisabled}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
                                                                 onBlur={(e) => {
-                                                                    if(props.tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
                                                                 }}
                                                             />
                                                             <HvLabel
-                                                                readOnly={props.tabelStatus === aggregatorPanelStatus.Draft}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                                 id="parameterLabel"
                                                                 label={param.guiunit}
                                                                 className={classes.labelParameter}
@@ -492,7 +567,6 @@ function GatorDataModel(props) {
                 id="popper"
                 bindingItemData={bindingItemData}
                 setOpenDataBindingDialog={setOpenDataBindingDialog}
-                modelData={props.modelData}
                 inputMetaData={inputMetaDataDetails?.aliases}
                 setUnitValue={setUnitValue}
                 onEdit={onEditBindingHandler}
@@ -507,6 +581,8 @@ function GatorDataModel(props) {
 GatorDataModel.propTypes = {
     isReadyOnly: PropTypes.bool,
     isDisabled: PropTypes.bool,
-    tabelStatus: PropTypes.string
+    tabelStatus: PropTypes.string,
+    pulledStatus: PropTypes.string,
+    nodeType: PropTypes.string
 };
 export default React.memo(GatorDataModel);
