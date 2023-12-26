@@ -78,7 +78,6 @@ function ParameterInputDisplay(props) {
     onDeleteBindingHandler,
     showTextModel,
     setShowTextModel,
-    workSpaceNodes,
     workSpaceId,
     sourceNodeName,
     setSourceNodeName,

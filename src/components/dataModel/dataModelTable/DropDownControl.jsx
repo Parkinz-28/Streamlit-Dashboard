@@ -14,7 +14,9 @@ function DropDownControl(props) {
     dropDownOptions,
     readOnly,
     isEnabled,
-    currentExecutingStatus
+    currentExecutingStatus,
+    isPreliminaryApproved,
+    isProjectArchived
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -52,7 +54,9 @@ function DropDownControl(props) {
 }
 
 DropDownControl.propTypes = {
-  aggregatorPanel: PropTypes.bool
+  aggregatorPanel: PropTypes.bool,
+  isPreliminaryApproved: PropTypes.bool,
+  isProjectArchived: PropTypes.bool
 };
 
 export default DropDownControl;

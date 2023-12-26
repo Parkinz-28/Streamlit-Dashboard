@@ -1,9 +1,6 @@
 import { makeStyles } from "@mui/styles";
-import {
-    HvLoading, HvTypography
-  } from "@hitachivantara/uikit-react-core";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
-import { Deploy } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 
 const iconAnimation = keyframes`

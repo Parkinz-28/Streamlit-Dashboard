@@ -15,9 +15,9 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 const usePublishDialog = (props) => {
     const { t } = useTranslation();
     const [isDirty, setIsDirty] = useState(false);
-    const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [publishApproveToggle, setPublishApproveToggle] = useState(false);
-    const [releaseNote,setReleaseNotes] = useState("");
+    const [releaseNote,setReleaseNote] = useState("");
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const workSpaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const releasedNotes = useSelector((store) => store.workSpaceSaveInfo.releaseNotes);
@@ -47,7 +47,7 @@ const usePublishDialog = (props) => {
 
     const onPublishCloseClick = () => {
         if (isDirty === true) {
-            setConfirmationDialog(true);
+            setOpenConfirmationDialog(true);
         }
         else {
             props.closeDialog();
@@ -64,7 +64,7 @@ const usePublishDialog = (props) => {
 
     const getReleaseNotes = (e) => {
         setValue("releaseNotes", e.target.value, { shouldValidate: true });
-        setReleaseNotes(e.target.value);
+        setReleaseNote(e.target.value);
         if (e.target.value !== "" && !isPublished) {
             setIsDirty(true);
         }
@@ -98,7 +98,7 @@ const usePublishDialog = (props) => {
           }
         )
           .then((res) => {
-            setReleaseNotes("");
+            setReleaseNote("");
             displaySuccessSnackBar(t("dataPublished"))
             setTimeout(() => {
               props?.setLoader(false);
@@ -114,7 +114,7 @@ const usePublishDialog = (props) => {
             }, 1000);
            })
           .catch((error) => {
-            setReleaseNotes("");
+            setReleaseNote("");
             props?.setPublishDialog(false);
           });
       };
@@ -140,7 +140,7 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus
+        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus
     };
 }
 
