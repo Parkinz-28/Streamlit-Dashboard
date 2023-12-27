@@ -1,8 +1,10 @@
+import { getFilteredParameters } from "@core/utilities/misc";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 const useFormulaExpression = (props) => {
 
+  const [filteredDropDownOptions, setFilteredDropDownOptions] = useState(props.dropDownOptions);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -12,17 +14,30 @@ const useFormulaExpression = (props) => {
 
   const updateValue = (value, ind, key) => {
     const updatedList = props.expressionList.map((expression, index) => {
-      if(index === ind){
-        return { ...expression, [key] : value, expressionValue: null }
+      if (index === ind) {
+        if (typeof value === "object") {
+          return {
+            ...expression,
+            [key]: value?.label,
+            expressionValue: null,
+            expressionUnit: value?.unit,
+            expressionPath: value?.pathKey,
+          };
+        } else return { ...expression, [key]: value, expressionValue: null };
       }
-      return { ...expression, expressionValue: null }
+      return { ...expression, expressionValue: null };
     });
     props.setExpressionList([...updatedList]);
     props.resetIconDisplay();
-  }
+  };
 
   const updateDropDownValue = (event) => {
-    updateValue(event.label, props.index, "expressionName");
+    updateValue(event, props.index, "expressionName");
+    const updatedList = filteredDropDownOptions.map((dropDownOption) => {
+      if (dropDownOption?.label === event?.label) return { ...dropDownOption, selected: true };
+      else return { ...dropDownOption, selected: false }
+    });
+    setFilteredDropDownOptions([...updatedList]);
   }
 
   const removeExpressionClickHandler = () => {
@@ -40,7 +55,8 @@ const useFormulaExpression = (props) => {
     gatorData,
     updateDropDownValue,
     removeExpressionClickHandler,
-    updateParameterFormula
+    updateParameterFormula,
+    filteredDropDownOptions
   };
 };
 

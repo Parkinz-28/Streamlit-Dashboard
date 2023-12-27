@@ -17,6 +17,8 @@ import FormulaVariable from "./components/FormulaVariable";
 import FormulaExpression from "./components/FormulaExpression";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { aggregatorPanelStatus } from "@core/enums";
+import EmptyVariable from "./components/EmptyVariable";
+import EmptyExpression from "./components/EmptyExpression";
 
 function FormulasWindow(props) {
   const theme = useTheme();
@@ -269,7 +271,7 @@ function FormulasWindow(props) {
             <HvTypography className={classes.variableAndExpressionLabelStyles}>
               {t("Variables")}
             </HvTypography>
-            {variablesList.map((variable, index) => (
+            {variablesList?.length ? variablesList.map((variable, index) => (
               <FormulaVariable
                 key={index}
                 index={index}
@@ -282,7 +284,7 @@ function FormulasWindow(props) {
                 setAliasesList={setAliasesList}
                 tabelStatus={props.tabelStatus}
               />
-            ))}
+            )) : <EmptyVariable/>}
             {isNew && (
               <HvButton
                 id="add-variable-btn"
@@ -316,7 +318,7 @@ function FormulasWindow(props) {
                 {t("Value")}
               </HvTypography>
             </div>
-            {expressionList.map((expression, index) => (
+            {expressionList?.length ? expressionList.map((expression, index) => (
               <FormulaExpression
                 key={index}
                 index={index}
@@ -329,7 +331,7 @@ function FormulasWindow(props) {
                 resetIconDisplay={resetIconDisplay}
                 tabelStatus={props.tabelStatus}
               />
-            ))}
+            )) : <EmptyExpression/>}
             {isNew && expressionList.length < dropDownOptions.length && (
               <HvButton
                 variant="secondary"

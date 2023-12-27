@@ -43,7 +43,7 @@ const useFormulasWindow = (props) => {
           selected: false,
           searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
           unit: parameters?.guiunit === "" ? null : parameters?.guiunit,
-          path: `${columns?.key}-${parameters?.key}`
+          pathKey: `${columns?.key}-${parameters?.key}`
         });
       });
     });
@@ -104,7 +104,7 @@ const useFormulasWindow = (props) => {
         expressionValue: null,
         error: null,
         expressionUnit: getFilteredParameters(dropDownOptions, expressionList)[0]?.unit,
-        expressionPath: getFilteredParameters(dropDownOptions, expressionList)[0]?.path,
+        expressionPath: getFilteredParameters(dropDownOptions, expressionList)[0]?.pathKey,
       },
     ]);
   };
