@@ -93,8 +93,10 @@ import Danger from "./Danger.svg"
 import Deploy from "./Deploy.svg";
 import DocBlue from "./DocBlue.svg";
 import AggregatorTask from "./AggregatorTask.svg";
+import NoParameters from "./NoParameters.svg";
 
 export const ICONS = {
+  NOPARAMETERS:NoParameters,
   DOC: Doc,
   NOPROPERTIES: NoProperties,
   COMPUTINGTASK: ComputingTask,

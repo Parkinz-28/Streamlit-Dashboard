@@ -47,7 +47,8 @@ const initialState = {
   workspaceChangesDoneBy: {},
   workspaceOutdated: "",
   releaseNotes: "",
-  outputStatus: ""
+  outputStatus: "",
+  updatePullClicked: false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -197,6 +198,9 @@ export const workspaceManagementSlice = createSlice({
     setReleaseNotesAndOutputStatus: (state,action) => {
       state.releaseNotes = action.payload?.release_notes;
       state.outputStatus = action.payload?.output_status;
+    },
+    setUpdatePullClicked: (state,action) => {
+      state.updatePullClicked = action.payload;
     }
   },
 });
@@ -248,7 +252,8 @@ export const {
   setonClickSaveDraftButton,
   setWorkspaceUsedBy,
   setWorkSpaceChangesDoneBy,
-  setReleaseNotesAndOutputStatus
+  setReleaseNotesAndOutputStatus,
+  setUpdatePullClicked
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, COMPUTING, ARCHIVED } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -269,10 +269,7 @@ const WorkspaceHeaderView = (props) => {
       </div>
     );
   };
-  const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.some(
-    (item) =>
-      item?.data?.taskType === COMPUTING
-  );
+
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
@@ -310,9 +307,7 @@ const WorkspaceHeaderView = (props) => {
       id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS,
-      disabled:
-        workSpaceNodes?.length === 0 ||
-          (workSpaceNodes?.length > 0 && !isWorkSpaceContainsAggIntOnly),
+      disabled: workSpaceNodes?.length === 0
     },
   ];
 

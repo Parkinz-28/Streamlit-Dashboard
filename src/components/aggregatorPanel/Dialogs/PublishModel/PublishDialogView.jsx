@@ -95,7 +95,7 @@ const PublishDialogView = (props) => {
     parseStatus,
     handleSubmit,
     openConfirmationDialog,
-    setConfirmationDialog,
+    setOpenConfirmationDialog,
     onConfirmationClick,
     publishApproveToggle,
     isPublished,
@@ -190,7 +190,8 @@ const PublishDialogView = (props) => {
         <ConfirmationDialogView
           onConfirmation={onConfirmationClick}
           confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
+          setConfirmationMsg={setOpenConfirmationDialog}
+          messageId={t("OnCancelConfimationMessage")}
         />
       )}
     </>

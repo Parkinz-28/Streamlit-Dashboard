@@ -146,7 +146,6 @@ const WSCanvas = (props) => {
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const displayControlPanel = () => {
-
         const expandDescription = searchParams.get("expand");
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
@@ -171,7 +170,7 @@ const WSCanvas = (props) => {
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case selectedNode?.type === taskNodeTypes.aggregator:
+            case selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator:
                 return (
                     <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
@@ -188,24 +187,6 @@ const WSCanvas = (props) => {
                         isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick} 
                         tableId ={selectedNode?.data?.tableId} />
-                );
-            case expandDescription?.trim()?.startsWith("from"):
-                return (
-                    <WorkspaceIntegratorDrawer
-                        openIntregtorDrawer={openIntregtorDrawer}
-                        setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                        selectedInegratorBtnData={selectedInegratorBtnData}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        creteDynamicAggIntNodes={creteDynamicAggIntNodes}
-                        nodes={nodes}
-                        dataBindingNodes={dataBindingNodes}
-                        handleSaveClick={handleSaveClick}
-                        isProjectArchived={propsisProjectArchived}
-                        setSearchParams={setSearchParams}
-                        searchParams={searchParams}
-                        isPublished={isPublished}
-                        setPanel={setPanel}
-                    />
                 );
             case expandDescription !== null:
                 return (

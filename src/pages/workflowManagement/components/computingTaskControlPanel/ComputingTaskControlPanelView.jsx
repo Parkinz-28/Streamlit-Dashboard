@@ -822,6 +822,7 @@ function ComputingTaskControlPanelView(props) {
                         workspaceId={props.workspaceId}
                         taskInstanceId={props.taskInstanceId}
                         panelToggle={panelToggle}
+                        taskName={props?.node?.data?.label}
                        />
                   : (
                     <OutputDataModelTable
@@ -947,6 +948,7 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
+  node: PropTypes.object,
 };
 ComputingTaskControlPanelView.defaultProps = {
   isProjectArchived: false,

@@ -117,11 +117,11 @@ mutation Create_New_Study_Version ($projectid: Int!, $stagename: String!, $study
 
 export const COPY_DATA_MASTER_TO_LOCAL = gql`
 mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
-    fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
-    workspace_id,
-    source_study_output_id
-    }
+  fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
+    source_workspace_id,
+    target_workspace_id
   }
+}
 `
 export const PUBLISH_AGGREGATOR = gql`
 mutation PublishAggregator($outputstatus:String!,

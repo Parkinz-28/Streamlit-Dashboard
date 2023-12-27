@@ -12,6 +12,9 @@ const initialState = {
     },
     IsAggreInputDirty: false,
     isInputsHasAnyValidationErrors: false,
+    gatorPulledWorkspaceVersion: 0,
+    releaseNotes: "",
+    releaseStatus: ""
 };
 
 
@@ -76,6 +79,12 @@ export const gatorSlice = createSlice({
         resetAggregatorErrors: (state, action) => {
             state.isInputsHasAnyValidationErrors= false;
         },
+        setReleaseNotesAndVersion: (state,action) => {
+            let {version, releaseNotes, releaseStatus} = action.payload;
+            state.gatorPulledWorkspaceVersion = version;
+            state.releaseNotes = releaseNotes;
+            state.releaseStatus = releaseStatus;
+        }
     }
 });
 
@@ -87,7 +96,8 @@ export const {
     removeBindingValueInControlPanel,
     setAggregatorPanelDirty,
     setAggregatorMetaData,
-    resetAggregatorErrors
+    resetAggregatorErrors,
+    setReleaseNotesAndVersion
 } = gatorSlice.actions;
 
 
