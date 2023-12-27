@@ -16,6 +16,8 @@ import { ICONS } from "@assets/icons/icons";
 import { getFilteredParameters } from "@core/utilities/misc";
 
 function FormulaExpression(props) {
+  const isLastParameter = props.index + 1 === props.expressionList.length;
+
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
       minWidth: 45,
@@ -26,7 +28,10 @@ function FormulaExpression(props) {
       display: "flex",
       height: 32,
       color: theme.hv.palette.accent.acce1,
-      background: props.expressionDetails?.expressionValue === null ? theme.hv.palette.atmosphere.atmo3 : theme.hv.palette.semantic.sema7,
+      background:
+        props.expressionDetails?.expressionValue === null
+          ? theme.hv.palette.atmosphere.atmo3
+          : theme.hv.palette.semantic.sema7,
       flexWrap: "wrap",
       alignContent: "center",
       paddingLeft: 5,
@@ -36,7 +41,10 @@ function FormulaExpression(props) {
       textDecoration: "none",
       fontSize: "small",
       textAlign: "right",
-      background: props.expressionDetails?.expressionValue === null ? theme.hv.palette.atmosphere.atmo3 : theme.hv.palette.semantic.sema7,
+      background:
+        props.expressionDetails?.expressionValue === null
+          ? theme.hv.palette.atmosphere.atmo3
+          : theme.hv.palette.semantic.sema7,
       padding: "8px 10px 0px 0px",
       width: 90,
       marginRight: 10,
@@ -83,17 +91,24 @@ function FormulaExpression(props) {
       display: "flex",
       padding: "4px 0px",
     },
+    dropDownStyles: {
+      maxWidth: 160,
+      marginRight: 10,
+      "& .HvDropdown-arrow": {
+        display: isLastParameter ? "" : "none",
+      },
+    },
   }));
   const classes = useStyles();
+
   const {
     inputMetaDataDetails,
     gatorData,
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula,
+    filteredDropDownOptions,
   } = useFormulaExpression(props);
-  const isLastParameter = props.index + 1 === props.expressionList.length
-  const filteredDropDownOptions = getFilteredParameters(props.dropDownOptions, props.expressionList);
 
   return (
     <div style={{ display: "flex", padding: "4px 0px" }}>
@@ -116,7 +131,7 @@ function FormulaExpression(props) {
         value={props.expressionDetails?.expressionName}
         onChange={updateDropDownValue}
         readOnly={!isLastParameter}
-        style={{ maxWidth: 160, marginRight: 10 }}
+        className={classes.dropDownStyles}
         name={props.expressionDetails?.expressionName}
         id={props.expressionDetails?.expressionName}
       ></HvDropdown>

@@ -64,7 +64,7 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(resetAggregatorErrors());
   }, [props.node]);
 
-  const getParameterData = () => {
+    const getParameterData = () => {
     setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
       {
@@ -91,7 +91,12 @@ const useGatorTaskControlPanel = (props) => {
         setPulledStatus((prev) => prev = res?.data?.get_aggregator_table_instance_data[0].pulled_status);
         dispatch(setGatorRenderData(aggregatorDataModel));
         dispatch(setGatorValuesData(aggregatorInstanceData));
-        dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {aliases: {}}));
+        dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {
+          aliases: {},
+          formulas: {
+              variables: [],
+              parameters: [],
+          }}));
         dispatch(setReleaseNotesAndVersion({version: res?.data?.get_aggregator_table_instance_data[0]?.pulled_workspace_version, releaseNotes: res?.data?.get_aggregator_table_instance_data[0]?.publish_release_notes, releaseStatus: res?.data?.get_aggregator_table_instance_data[0]?.publish_type}))
         setIsLoading(false);
       }
@@ -147,29 +152,7 @@ const useGatorTaskControlPanel = (props) => {
     saveAggregatorData({
       variables: {
         workspaceid: props.workspaceId,
-        aggregatorinstancemetadata: {
-          aliases : {},
-          formulas: {
-            variables: [
-              {variableName: "Test1", variableValue: 123, isBinding: false, error: null},
-              {variableName: "Test1", variableValue: 123, isBinding: true, error: null}
-            ],
-            parameters: [
-              {
-                expressionName: "MCP General Information.Ppcc",
-                expressionFormula: "Test2",
-                expressionValue: null,
-                error: null,
-              },
-              {
-                expressionName: "MCP General Information.Ma_min",
-                expressionFormula: "Test1",
-                expressionValue: null,
-                error: null,
-              }
-            ]
-          }
-        },
+        aggregatorinstancemetadata: InputMetadata,
         aggregatorinstanceid: props.taskInstanceId,
         aggregatorinstancedata: gatorDataValues
       }

@@ -1,13 +1,16 @@
 import { EMPTY_VALUE, EMPTY_VAL } from "@core/constants";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
+import { getFilteredParameters } from "@core/utilities/misc";
+import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 
 const useFormulasWindow = (props) => {
   const { instance } = useMsal();
+  const dispatch = useDispatch();
 
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
@@ -17,6 +20,7 @@ const useFormulasWindow = (props) => {
   const [showValidationIcons, setShowValidationIcons] = useState(false);
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
+  const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
 
   useEffect(() => {
     if (Object.keys(props.metaData?.aliases)?.length) {
@@ -39,6 +43,7 @@ const useFormulasWindow = (props) => {
           selected: false,
           searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
           unit: parameters?.guiunit === "" ? null : parameters?.guiunit,
+          path: `${columns?.key}-${parameters?.key}`
         });
       });
     });
@@ -49,9 +54,18 @@ const useFormulasWindow = (props) => {
     props.updateFormulaWindowDisplay(false);
   };
 
+  // const getExpressionName = (expressions, dropDowns) => {
+  //   // addParameterClickHandler;
+  //   const usedExpressions = expressions?.map((expression) => expression?.expressionName)
+  //   const requiredExpressions = dropDowns.filter((dropDown) => !usedExpressions?.includes(dropDown?.label))
+  //   requiredExpressions[0].selected = true
+  //   return requiredExpressions
+  // }
+
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
       // setOpenCloseConfirmationDialog(true);
+      closeFormulaDialog();
     } else {
       closeFormulaDialog();
     }
@@ -85,24 +99,25 @@ const useFormulasWindow = (props) => {
     setExpressionList([
       ...expressionList,
       {
-        expressionName: null,
+        expressionName: getFilteredParameters(dropDownOptions, expressionList)[0]?.label,
         expressionFormula: null,
         expressionValue: null,
         error: null,
-        expressionUnit: null,
+        expressionUnit: getFilteredParameters(dropDownOptions, expressionList)[0]?.unit,
+        expressionPath: getFilteredParameters(dropDownOptions, expressionList)[0]?.path,
       },
     ]);
   };
 
   const evaluateClickHandler = () => {
-    formulaEvaluation();
+    formulaEvaluation(false);
   };
 
   const insetValuesClickHandler = () => {
-    console.log("Insert");
+    formulaEvaluation(true)
   };
 
-  const formulaEvaluation = () => {
+  const formulaEvaluation = (insertBtnClick) => {
     const aliases = Object.entries(aliasesList ?? []).reduce(
       (prev, curr) => ({
         ...prev,
@@ -147,11 +162,31 @@ const useFormulasWindow = (props) => {
                 expressionFormula: value?.formula,
                 expressionValue: value?.value,
                 error: value?.error === "" ? null : value?.error,
-                expressionUnit: expressionList[index]?.expressionUnit
+                expressionUnit: expressionList[index]?.expressionUnit,
+                expressionPath: expressionList[index]?.expressionPath
               };
             });
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
+            const keysToUpdate = updatedList.map((expression) => expression?.expressionPath)
+            if (insertBtnClick) {
+              let formulaUpdateControlPanel = JSON.parse(JSON.stringify(gatorDataValues));
+              for (const key in formulaUpdateControlPanel) {
+                if (formulaUpdateControlPanel[key]?.["isFormulaGenerated"]) {
+                  formulaUpdateControlPanel[key]["isFormulaGenerated"] = false;
+                  formulaUpdateControlPanel[key]["value"] = "";
+                }
+                if(keysToUpdate.includes(key)){
+                  const formulaObject = updatedList?.find((list) => list?.expressionPath === key)
+                  formulaUpdateControlPanel[key]["isFormulaGenerated"] = true;
+                  formulaUpdateControlPanel[key]["value"] = formulaObject?.expressionFormula;
+                  formulaUpdateControlPanel[key]["isBinding"] = false;
+                  formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
+                }
+              }
+              dispatch(updateFormulaValuesInControlPanel({ formulaUpdateControlPanel, aliasesList, variablesList, expressionList: updatedList }));
+              closeFormulaDialog();
+            }
           })
           .catch((error) => {});
       })
