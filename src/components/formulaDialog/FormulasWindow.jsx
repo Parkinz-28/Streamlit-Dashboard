@@ -263,42 +263,46 @@ function FormulasWindow(props) {
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container>
-          <HvGrid
-            item
-            xs={5}
-            style={{ borderRight: "2px solid grey", marginTop: 8 }}
-          >
-            <HvTypography className={classes.variableAndExpressionLabelStyles}>
-              {t("Variables")}
-            </HvTypography>
-            {variablesList?.length ? variablesList.map((variable, index) => (
-              <FormulaVariable
-                key={index}
-                index={index}
-                variablesList={variablesList}
-                setVariablesList={setVariablesList}
-                variableDetails={variable}
-                resetIconDisplay={resetIconDisplay}
-                resetParameterValues={resetParameterValues}
-                aliasesList={aliasesList}
-                setAliasesList={setAliasesList}
-                tabelStatus={props.tabelStatus}
-              />
-            )) : <EmptyVariable/>}
-            {isNew && (
-              <HvButton
-                id="add-variable-btn"
-                variant="secondary"
-                startIcon={<Add />}
-                onClick={addVariableClickHandler}
+          <HvGrid item xs={5} style={{ marginTop: 8 }}>
+            <div style={{ borderRight: "1px solid", minHeight: 272 }}>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}
               >
-                <HvTypography variant="body">
-                  {`${t("AddVariable")}`}
-                </HvTypography>
-              </HvButton>
-            )}
+                {t("Variables")}
+              </HvTypography>
+              {variablesList?.length ? (
+                variablesList.map((variable, index) => (
+                  <FormulaVariable
+                    key={index}
+                    index={index}
+                    variablesList={variablesList}
+                    setVariablesList={setVariablesList}
+                    variableDetails={variable}
+                    resetIconDisplay={resetIconDisplay}
+                    resetParameterValues={resetParameterValues}
+                    aliasesList={aliasesList}
+                    setAliasesList={setAliasesList}
+                    tabelStatus={props.tabelStatus}
+                  />
+                ))
+              ) : (
+                <EmptyVariable />
+              )}
+              {isNew && (
+                <HvButton
+                  id="add-variable-btn"
+                  variant="secondary"
+                  startIcon={<Add />}
+                  onClick={addVariableClickHandler}
+                >
+                  <HvTypography variant="body">
+                    {`${t("AddVariable")}`}
+                  </HvTypography>
+                </HvButton>
+              )}
+            </div>
           </HvGrid>
-          <HvGrid item xs={7}>
+          <HvGrid item xs={7} style={{ marginTop: 8 }}>
             <div style={{ display: "flex" }}>
               <HvTypography
                 className={classes.variableAndExpressionLabelStyles}
@@ -318,20 +322,24 @@ function FormulasWindow(props) {
                 {t("Value")}
               </HvTypography>
             </div>
-            {expressionList?.length ? expressionList.map((expression, index) => (
-              <FormulaExpression
-                key={index}
-                index={index}
-                expressionList={expressionList}
-                setExpressionList={setExpressionList}
-                expressionDetails={expression}
-                dropDownOptions={dropDownOptions}
-                setDropDownOptions={setDropDownOptions}
-                showValidationIcons={showValidationIcons}
-                resetIconDisplay={resetIconDisplay}
-                tabelStatus={props.tabelStatus}
-              />
-            )) : <EmptyExpression/>}
+            {expressionList?.length ? (
+              expressionList.map((expression, index) => (
+                <FormulaExpression
+                  key={index}
+                  index={index}
+                  expressionList={expressionList}
+                  setExpressionList={setExpressionList}
+                  expressionDetails={expression}
+                  dropDownOptions={dropDownOptions}
+                  setDropDownOptions={setDropDownOptions}
+                  showValidationIcons={showValidationIcons}
+                  resetIconDisplay={resetIconDisplay}
+                  tabelStatus={props.tabelStatus}
+                />
+              ))
+            ) : (
+              <EmptyExpression />
+            )}
             {isNew && expressionList.length < dropDownOptions.length && (
               <HvButton
                 variant="secondary"
@@ -340,7 +348,7 @@ function FormulasWindow(props) {
               >
                 Add Parameter
               </HvButton>
-            )}  
+            )}
           </HvGrid>
         </HvGrid>
       </HvDialogContent>
