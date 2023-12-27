@@ -156,20 +156,26 @@ const useFormulasWindow = (props) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            const updatedList = res?.data?.success?.map((value, index) => {
-              return {
+            const errorsList = [];
+            const updatedList = [];
+            res?.data?.success?.forEach((value, index) => {
+              updatedList.push({
                 expressionName: value?.expression,
                 expressionFormula: value?.formula,
                 expressionValue: value?.value,
                 error: value?.error === "" ? null : value?.error,
                 expressionUnit: expressionList[index]?.expressionUnit,
                 expressionPath: expressionList[index]?.expressionPath
-              };
+              });
+              if(value?.error !== ""){
+                errorsList.push(value?.error);
+              }
             });
+            console.log(errorsList, updatedList)
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
-            const keysToUpdate = updatedList.map((expression) => expression?.expressionPath)
-            if (insertBtnClick) {
+            const keysToUpdate = updatedList.map((expression) => expression?.expressionPath);
+            if (insertBtnClick && errorsList?.length === 0) {
               let formulaUpdateControlPanel = JSON.parse(JSON.stringify(gatorDataValues));
               for (const key in formulaUpdateControlPanel) {
                 if (formulaUpdateControlPanel[key]?.["isFormulaGenerated"]) {

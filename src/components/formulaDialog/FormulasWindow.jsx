@@ -327,6 +327,7 @@ function FormulasWindow(props) {
                 setDropDownOptions={setDropDownOptions}
                 showValidationIcons={showValidationIcons}
                 resetIconDisplay={resetIconDisplay}
+                tabelStatus={props.tabelStatus}
               />
             ))}
             {isNew && expressionList.length < dropDownOptions.length && (
