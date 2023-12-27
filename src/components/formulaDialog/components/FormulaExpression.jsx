@@ -100,14 +100,15 @@ function FormulaExpression(props) {
       <HvDropdown
         title={props.expressionDetails?.expressionName}
         values={
-          props.expressionDetails?.expressionName === null
-            ? filteredDropDownOptions
-            : [
+          !isLastParameter
+            ? [
                 {
+                  id: props.expressionDetails?.expressionName,
                   label: props.expressionDetails?.expressionName,
                   selected: true,
                 },
               ]
+            : filteredDropDownOptions
         }
         showSearch
         hasTooltips={true}
@@ -162,7 +163,7 @@ function FormulaExpression(props) {
           <img alt="redColorIcon" src={ICONS.ERRORICON} />
         )
       ) : (
-        <div style={{width: 16}}></div>
+        <div style={{ width: 16 }}></div>
       )}
       <HvButton
         icon

@@ -329,7 +329,7 @@ function FormulasWindow(props) {
                 resetIconDisplay={resetIconDisplay}
               />
             ))}
-            {isNew && (
+            {isNew && expressionList.length < dropDownOptions.length && (
               <HvButton
                 variant="secondary"
                 startIcon={<Add />}
@@ -337,7 +337,7 @@ function FormulasWindow(props) {
               >
                 Add Parameter
               </HvButton>
-            )}
+            )}  
           </HvGrid>
         </HvGrid>
       </HvDialogContent>
