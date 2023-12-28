@@ -23,8 +23,28 @@ import EmptyExpression from "./components/EmptyExpression";
 function FormulasWindow(props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const appStyles = defaultAppStyles();
   const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
+
+  const {
+    cancelClickHandler,
+    variablesList,
+    setVariablesList,
+    addVariableClickHandler,
+    expressionList,
+    setExpressionList,
+    addParameterClickHandler,
+    evaluateClickHandler,
+    insetValuesClickHandler,
+    dropDownOptions,
+    setDropDownOptions,
+    showValidationIcons,
+    resetIconDisplay,
+    resetParameterValues,
+    aliasesList,
+    setAliasesList,
+  } = useFormulasWindow(props);
+
+  const appStyles = defaultAppStyles();
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
       "& .MuiPaper-root": {
@@ -101,7 +121,7 @@ function FormulasWindow(props) {
       textDecoration: "none",
       fontSize: "12px",
       textAlign: "left",
-      paddingTop: "8px",  
+      paddingTop: "8px",
       paddingRight: "12px",
       fontWeight: "normal",
       color: theme.hv.palette.accent.acce1,
@@ -226,26 +246,17 @@ function FormulasWindow(props) {
       border: `1px solid ${theme.hv.palette.accent.acce2}`,
       color: theme.hv.palette.accent.acce2,
     },
+    flexDisplay: {
+      display: "flex",
+    },
+    variableButtonPosition: {
+      justifyContent: variablesList?.length ? "flex-start" : "center",
+    },
+    parameterButtonPosition: {
+      justifyContent: expressionList?.length ? "flex-start" : "center",
+    },
   }));
   const classes = useStyles();
-  const {
-    cancelClickHandler,
-    variablesList,
-    setVariablesList,
-    addVariableClickHandler,
-    expressionList,
-    setExpressionList,
-    addParameterClickHandler,
-    evaluateClickHandler,
-    insetValuesClickHandler,
-    dropDownOptions,
-    setDropDownOptions,
-    showValidationIcons,
-    resetIconDisplay,
-    resetParameterValues,
-    aliasesList,
-    setAliasesList,
-  } = useFormulasWindow(props);
 
   return (
     <HvDialog
@@ -289,16 +300,18 @@ function FormulasWindow(props) {
                 <EmptyVariable />
               )}
               {isNew && (
-                <HvButton
-                  id="add-variable-btn"
-                  variant="secondary"
-                  startIcon={<Add />}
-                  onClick={addVariableClickHandler}
+                <div
+                  className={`${classes.flexDisplay} ${classes.variableButtonPosition}`}
                 >
-                  <HvTypography variant="body">
-                    {`${t("AddVariable")}`}
-                  </HvTypography>
-                </HvButton>
+                  <HvButton
+                    id="add-variable-btn"
+                    variant="secondary"
+                    startIcon={<Add />}
+                    onClick={addVariableClickHandler}
+                  >
+                    {t("AddVariable")}
+                  </HvButton>
+                </div>
               )}
             </div>
           </HvGrid>
@@ -342,13 +355,17 @@ function FormulasWindow(props) {
               <EmptyExpression />
             )}
             {isNew && expressionList.length < dropDownOptions.length && (
-              <HvButton
-                variant="secondary"
-                startIcon={<Add />}
-                onClick={addParameterClickHandler}
+              <div
+                className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
               >
-                Add Parameter
-              </HvButton>
+                <HvButton
+                  variant="secondary"
+                  startIcon={<Add />}
+                  onClick={addParameterClickHandler}
+                >
+                  {t("AddParameter")}
+                </HvButton>
+              </div>
             )}
           </HvGrid>
         </HvGrid>
