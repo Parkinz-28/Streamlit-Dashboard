@@ -42,7 +42,8 @@ function FormulaVariable(props) {
     onEditBindingHandler,
     onDeleteBindingHandler,
     bindedValue,
-    bindedPathValue
+    bindedPathValue,
+    displayEdit
   } = useFormulaVariable(props);
   const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
   
@@ -248,23 +249,21 @@ function FormulaVariable(props) {
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.variableName ?? ""}
           valueType={FLOAT}
+          aliasesData={props.aliasesList}
+          formulaBinding={true}
         ></DataBindingView>
       )}
       <EditDataBindingPopup
-        displayEdit={true}
+        displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         id="popper"
         bindingItemData={bindingItemData}
         setOpenDataBindingDialog={setOpenDataBindingDialog}
-        // path={boundedPath}
-        // modelData={props.modelData}
-        // handleIsDirty={() => { }}
-        // inputMetaData={props.inputMetaData}
-        inputMetaData={{}}
+        setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        // targetTaskId={selectedTaskNodeDetails?.data.taskId}
+        targetTaskId={selectedTaskNodeDetails?.data?.taskId}
       />
     </>
   );

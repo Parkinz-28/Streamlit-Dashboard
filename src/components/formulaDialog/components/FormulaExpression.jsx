@@ -150,6 +150,7 @@ function FormulaExpression(props) {
           id={props.expressionDetails?.expressionName}
         ></HvDropdown>
         <HvInput
+          id="ExpressionFormula"
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}`}

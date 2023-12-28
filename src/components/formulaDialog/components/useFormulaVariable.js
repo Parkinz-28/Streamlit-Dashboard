@@ -1,7 +1,7 @@
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 import { CIRCULAR_CONNECTION, EMPTY_VAL, ALIAS_END, ALIAS_START } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { addDetailsToMetaData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { addDetailsToMetaData, isSourceNodeAvailable } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -16,6 +16,7 @@ const useFormulaVariable = (props) => {
 
   const [anchorEl, setAnchorEl] = useState(null);
 
+  const [displayEdit, setDisplayEdit] = useState(true);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -50,6 +51,24 @@ const useFormulaVariable = (props) => {
     }
   }
 
+  const bindedObject = (value) => {
+    const updatedKey = value?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
+    return props.aliasesList[updatedKey]
+  }
+
+  const bindedValue = (value) => {
+    return (bindedObject(value)?.sourceValue === "null" || bindedObject(value)?.sourceValue === "")
+      ? "null"
+      : bindedObject(value)?.sourceValue;
+  };
+
+  const sourceNodePathName = (id) => {
+    const result = workSpaceNodes?.find((data) => {
+      return data?.id == id;
+    });
+    return result;
+  };
+  
   const removeVariableCLickHandler = () => {
     if(props.variableDetails?.isBinding){
       updateAliasesList({}, true);
@@ -124,62 +143,37 @@ const useFormulaVariable = (props) => {
   console.log(props.aliasesList);
   const handleBindingRightClick = (evt) => {
     evt.preventDefault();
-    console.log(evt)
-    // let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
-    // let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
-    // if(isSourceNodeUndefined){
-    //   setDisplayEdit(true);
-    // }
+    const aliaseData = bindedObject(props.variableDetails?.variableValue);
+    let isSourceNodeUndefined = isSourceNodeAvailable(aliaseData?.sourceNodeId, workSpaceNodes);
+    if(isSourceNodeUndefined){
+      setDisplayEdit(false);
+    }
     setAnchorEl(evt.target.parentElement);
-    // const aliaseData = getAliasesDataWithAlias(obj.value, aliasesData);
-    // const result = workSpaceNodes.find((data) => {
-    //   return data?.id == aliaseData?.sourceNodeId;
-    // });
-    // const parameterValues = {
-    //   value: {
-    //     value: obj.value,
-    //     isBinding: true,
-    //     unit_conversion: {
-    //       operand: 1
-    //     }
-    //   },
-    // };
-    // const pathvalues =aliaseData.path.split(".");
-    // const bindingParameter=pathvalues[pathvalues.length -1];
-    // setSelectedOrder(obj?.order);
-    // setEditOrDeleteIndex(index);
-    // setSelectedParameterName(bindingParameter);
+    const result = workSpaceNodes.find((data) => {
+      return data?.id == aliaseData?.sourceNodeId;
+    });
+    const parameterValues = {
+      value: {
+        value: props.variableDetails?.variableValue,
+        isBinding: true,
+        unit_conversion: {  
+          operand: 1
+        }
+      },
+    };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
   };
 
   const onEditBindingHandler = () => {
-    bindingPopupVisibility(false);
+    bindingPopupVisibility(true);
   }
 
   const onDeleteBindingHandler = () => {
     updateAliasesList({}, true);
     updateValue(null, props.index, "variableValue", false);
   }
-
-  const bindedObject = (value) => {
-    const updatedKey = value?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
-    return props.aliasesList[updatedKey]
-  }
-
-  const bindedValue = (value) => {
-    return (bindedObject(value)?.sourceValue === "null" || bindedObject(value)?.sourceValue === "")
-      ? "null"
-      : bindedObject(value)?.sourceValue;
-  };
-
-  const sourceNodePathName = (id) => {
-    const result = workSpaceNodes?.find((data) => {
-      return data?.id == id;
-    });
-    return result;
-  };
 
   const bindedPathValue = (value) => {
     const requiredObject = bindedObject(value);
@@ -212,7 +206,8 @@ const useFormulaVariable = (props) => {
     onEditBindingHandler,
     onDeleteBindingHandler,
     bindedValue,
-    bindedPathValue
+    bindedPathValue,
+    displayEdit
   };
 };
 
