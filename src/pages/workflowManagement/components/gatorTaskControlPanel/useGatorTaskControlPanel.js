@@ -9,8 +9,11 @@ import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
 
 const useGatorTaskControlPanel = (props) => {
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [getAggregatorData ] = useLazyQuery(
@@ -30,6 +33,7 @@ const useGatorTaskControlPanel = (props) => {
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId,setStudyId] = useState(0);
   const [openPublishDialog,setPublishDialog] = useState(false);
+  const { t } = useTranslation();
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
       const store = state.gatorStore;
@@ -156,8 +160,11 @@ const useGatorTaskControlPanel = (props) => {
         setTableStatus(aggregatorInstanceStatus);
         setReadyOnly(true);
         dispatch(setAggregatorPanelDirty(false));
+        displaySuccessSnackBar(t("Aggregatordatasaved"));
       }
-    })
+    }).catch((error) => {
+      displayErrorSnackBar(t("FailedToSaveData"));
+    });
   }
   }
 

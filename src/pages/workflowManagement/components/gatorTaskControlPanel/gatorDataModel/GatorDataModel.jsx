@@ -522,14 +522,14 @@ function GatorDataModel(props) {
                                                                 className={inputStyling(nodeType)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
-                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(e?.target?.value !== '' && tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
                                                                 onBlur={(e) => {
-                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(e?.target?.value !== '' && tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
