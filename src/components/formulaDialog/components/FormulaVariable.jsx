@@ -17,8 +17,36 @@ import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBind
 import { aggregatorPanelStatus } from "@core/enums";
 
 function FormulaVariable(props) {
-  const theme = useTheme();
+
+  const {
+    openDataBindingDialog,
+    setOpenDataBindingDialog,
+    unitValue,
+    setUnitValue,
+    bindingItemData,
+    setBindingItemData,
+    sourceNodeName,
+    setSourceNodeName,
+    bindingPopupVisibility,
+    selectedTaskNodeDetails,
+    availableNodesForBinding,
+    workSpaceId,
+    boundDataCallBack,
+    removeVariableCLickHandler,
+    updateVariableName,
+    updateVariableValue,
+    validateAllVariables,
+    handleBindingRightClick,
+    anchorEl,
+    setAnchorEl,
+    onEditBindingHandler,
+    onDeleteBindingHandler,
+    bindedValue,
+    bindedPathValue
+  } = useFormulaVariable(props);
   const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
+  
+  const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
       minWidth: 45,
@@ -53,6 +81,7 @@ function FormulaVariable(props) {
       padding: "8px 10px 0px 0px",
       width: 95,
       marginRight: 10,
+      fontStyle: bindedValue(props.variableDetails?.variableValue) === "null" || bindedValue(props.variableDetails?.variableValue) === null ? "italic" : ""
     },
     variableNameStyles: {
       border: isNew
@@ -107,33 +136,6 @@ function FormulaVariable(props) {
     },
   }));
   const classes = useStyles();
-
-  const {
-    openDataBindingDialog,
-    setOpenDataBindingDialog,
-    unitValue,
-    setUnitValue,
-    bindingItemData,
-    setBindingItemData,
-    sourceNodeName,
-    setSourceNodeName,
-    bindingPopupVisibility,
-    selectedTaskNodeDetails,
-    availableNodesForBinding,
-    workSpaceId,
-    boundDataCallBack,
-    removeVariableCLickHandler,
-    updateVariableName,
-    updateVariableValue,
-    validateAllVariables,
-    handleBindingRightClick,
-    anchorEl,
-    setAnchorEl,
-    onEditBindingHandler,
-    onDeleteBindingHandler,
-    bindedValue,
-    bindedPathValue
-  } = useFormulaVariable(props);
 
   return (
     <>

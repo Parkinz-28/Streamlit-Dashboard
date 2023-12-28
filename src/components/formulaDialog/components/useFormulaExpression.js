@@ -1,4 +1,5 @@
 import { getFilteredParameters } from "@core/utilities/misc";
+import { STRING } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -50,13 +51,22 @@ const useFormulaExpression = (props) => {
     updateValue(event.target.value, props.index, "expressionFormula");
   }
 
+  const suggestionListForExpression = (value) => {
+    if (typeof value !== STRING || value.trim() === "") return null;
+    const availableVariables = props.variablesList.filter((variable) => variable?.error === null);
+    const foundValues = [...availableVariables].filter((variable) => variable?.variableName?.toLowerCase().startsWith(value.toLowerCase()));
+    if(foundValues.length === 0) return null;
+    return [...foundValues].map((e, index) => ({ id: index + 1, label: e?.variableName }))
+  }
+
   return {
     inputMetaDataDetails,
     gatorData,
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula,
-    filteredDropDownOptions
+    filteredDropDownOptions,
+    suggestionListForExpression
   };
 };
 

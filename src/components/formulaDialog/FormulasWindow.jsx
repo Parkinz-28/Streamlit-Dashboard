@@ -101,7 +101,7 @@ function FormulasWindow(props) {
       textDecoration: "none",
       fontSize: "12px",
       textAlign: "left",
-      paddingTop: "8px",
+      paddingTop: "8px",  
       paddingRight: "12px",
       fontWeight: "normal",
       color: theme.hv.palette.accent.acce1,
@@ -335,6 +335,7 @@ function FormulasWindow(props) {
                   showValidationIcons={showValidationIcons}
                   resetIconDisplay={resetIconDisplay}
                   tabelStatus={props.tabelStatus}
+                  variablesList={variablesList}
                 />
               ))
             ) : (

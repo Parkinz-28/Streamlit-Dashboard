@@ -52,6 +52,7 @@ function FormulaExpression(props) {
       padding: "8px 10px 0px 0px",
       width: 90,
       marginRight: 10,
+      fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : ""
     },
     parameterFormulaStyles: {
       border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -119,6 +120,7 @@ function FormulaExpression(props) {
     removeExpressionClickHandler,
     updateParameterFormula,
     filteredDropDownOptions,
+    suggestionListForExpression
   } = useFormulaExpression(props);
 
   return (
@@ -154,6 +156,7 @@ function FormulaExpression(props) {
           onInput={(event) => updateParameterFormula(event)}
           value={props.expressionDetails?.expressionFormula ?? ""}
           placeholder="Enter formula"
+          suggestionListCallback={(value) => {suggestionListForExpression(value)}}
         ></HvInput>
         <>
           <HvTypography className={classes.bindedBtnStyle} variant="link">
@@ -174,8 +177,6 @@ function FormulaExpression(props) {
             <HvTypography
               variant="link"
               className={classes.bindedTextStyle}
-              // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-              // ${getBoundedGatorValues(cellData)}`}
             >
               <HvOverflowTooltip
                 data={props.expressionDetails?.expressionValue ?? "--"}

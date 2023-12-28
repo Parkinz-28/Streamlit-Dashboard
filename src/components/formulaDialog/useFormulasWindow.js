@@ -1,4 +1,4 @@
-import { EMPTY_VALUE, EMPTY_VAL } from "@core/constants";
+import { EMPTY_VALUE, EMPTY_VAL, NULL_BINDING } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
@@ -43,7 +43,7 @@ const useFormulasWindow = (props) => {
           selected: false,
           searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
           unit: parameters?.guiunit === "" ? null : parameters?.guiunit,
-          pathKey: `${columns?.key}-${parameters?.key}`
+          pathKey: `${columns?.key}-${parameters?.key}`,
         });
       });
     });
@@ -99,12 +99,12 @@ const useFormulasWindow = (props) => {
     setExpressionList([
       ...expressionList,
       {
-        expressionName: getFilteredParameters(dropDownOptions, expressionList)[0]?.label,
+        expressionName: null,
         expressionFormula: null,
         expressionValue: null,
         error: null,
-        expressionUnit: getFilteredParameters(dropDownOptions, expressionList)[0]?.unit,
-        expressionPath: getFilteredParameters(dropDownOptions, expressionList)[0]?.pathKey,
+        expressionUnit: null,
+        expressionPath: null,
       },
     ]);
   };
@@ -114,7 +114,7 @@ const useFormulasWindow = (props) => {
   };
 
   const insetValuesClickHandler = () => {
-    formulaEvaluation(true)
+    formulaEvaluation(true);
   };
 
   const formulaEvaluation = (insertBtnClick) => {
@@ -162,16 +162,16 @@ const useFormulasWindow = (props) => {
               updatedList.push({
                 expressionName: value?.expression,
                 expressionFormula: value?.formula,
-                expressionValue: value?.value,
-                error: value?.error === "" ? null : value?.error,
+                expressionValue: value?.error === NULL_BINDING ? "null" : value?.value,
+                error: (value?.error === "" || value?.error === NULL_BINDING) ? null : value?.error,
                 expressionUnit: expressionList[index]?.expressionUnit,
-                expressionPath: expressionList[index]?.expressionPath
+                expressionPath: expressionList[index]?.expressionPath,
               });
-              if(value?.error !== ""){
+              if (!(value?.error === "" || value?.error === NULL_BINDING)) {
                 errorsList.push(value?.error);
               }
             });
-            console.log(errorsList, updatedList)
+            console.log(errorsList, updatedList);
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
             const keysToUpdate = updatedList.map((expression) => expression?.expressionPath);
@@ -182,15 +182,24 @@ const useFormulasWindow = (props) => {
                   formulaUpdateControlPanel[key]["isFormulaGenerated"] = false;
                   formulaUpdateControlPanel[key]["value"] = "";
                 }
-                if(keysToUpdate.includes(key)){
-                  const formulaObject = updatedList?.find((list) => list?.expressionPath === key)
+                if (keysToUpdate.includes(key)) {
+                  const formulaObject = updatedList?.find(
+                    (list) => list?.expressionPath === key
+                  );
                   formulaUpdateControlPanel[key]["isFormulaGenerated"] = true;
                   formulaUpdateControlPanel[key]["value"] = formulaObject?.expressionFormula;
                   formulaUpdateControlPanel[key]["isBinding"] = false;
                   formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
                 }
               }
-              dispatch(updateFormulaValuesInControlPanel({ formulaUpdateControlPanel, aliasesList, variablesList, expressionList: updatedList }));
+              dispatch(
+                updateFormulaValuesInControlPanel({
+                  formulaUpdateControlPanel,
+                  aliasesList,
+                  variablesList,
+                  expressionList: updatedList,
+                })
+              );
               closeFormulaDialog();
             }
           })
