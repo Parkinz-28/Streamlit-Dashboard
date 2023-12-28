@@ -195,7 +195,13 @@ function GatorDataModel(props) {
         firstColumn: {
             textAlign: "left",
             minWidth: "120px",
-            fontSize: "14px"
+            fontSize: "14px",
+            position: "sticky",
+            top: 0,
+            left: 0,
+            backgroundColor: theme.hv.palette.atmosphere.atmo1,
+            zIndex: 2,
+            paddingLeft: 7
         },
         inputOutputContainer: {
             marginTop: "5px",
@@ -203,7 +209,9 @@ function GatorDataModel(props) {
             height: "calc(100% - 52px)"
         },
         gatorTable: {
-            borderSpacing: "7px"
+            borderSpacing: "7px",
+            marginTop: -7,
+            marginLeft: -7
         },
         bindingBtnStyle: {
             textDecoration: "none",
@@ -296,7 +304,7 @@ function GatorDataModel(props) {
                 fontWeight: 400,
                 letterSpacing: "0.36px",
                 textOverflow: "ellipsis",
-                overflow: "hidden",
+                paddingLeft: 7
             },
         },
         columnDisplayName: {
@@ -312,6 +320,19 @@ function GatorDataModel(props) {
             display: "flex",
             fontStyle: "normal",
             paddingRight: "14px"
+        },
+        headerStyle:{
+            position: "sticky",
+            left: 0,
+            zIndex: 1,
+            backgroundColor: theme.hv.palette.atmosphere.atmo1,
+        },
+        columnTr: {
+            position: "sticky",
+            top: 0,
+            backgroundColor: theme.hv.palette.atmosphere.atmo1,
+            zIndex: 1,
+            overflow: 'auto'
         }
     }));
 
@@ -396,7 +417,7 @@ function GatorDataModel(props) {
                     <tr>
                         <th className={classes.firstColumn}>{t("Parameters")}</th>
                         {gatorData.columns && gatorData.columns.map((column, index) => (
-                            <th key={index}>
+                            <th key={column.id} className={classes.columnTr}>
                                 <HvTypography className={classes.columnDisplayName} id={`${column.key}${"_"}${"columnName"}`}>
                                     {column.sourceDisplayName}
                                 </HvTypography>
@@ -407,7 +428,7 @@ function GatorDataModel(props) {
                 <tbody>
                     {parameters && parameters.map((param, paramIndex) => (
                         <tr key={paramIndex}>
-                            <td >
+                            <td className={classes.headerStyle}>
                                 <div className={classes.parameterDisplayName}>
                                     <HvTooltip
                                         title={<HvTypography>{param?.sourceDescription}</HvTypography>}
@@ -535,7 +556,14 @@ function GatorDataModel(props) {
 
 
     return (
-        <div className={classes.inputOutputContainer}>
+        <div className={classes.inputOutputContainer} id="inputOutput">
+        <style>
+            {`
+            #inputOutput::-webkit-scrollbar-track{
+            margin-top: 1.9rem;
+            margin-left: 14.5rem;
+            }`}
+        </style>
             {getGatorTable()}
             {openDataBindingDialog && (
                 <DataBindingView
