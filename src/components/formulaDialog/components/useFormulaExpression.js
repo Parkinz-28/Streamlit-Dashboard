@@ -13,6 +13,25 @@ const useFormulaExpression = (props) => {
   const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
+  useEffect(() => {
+    const requiredList = getFilteredParameters(props.dropDownOptions, props.expressionList);
+    setFilteredDropDownOptions([...requiredList]);
+    if (props.expressionList[props.expressionList.length - 1]?.expressionName === null) {
+      const value = requiredList.find((expression) => expression.selected)
+      const updatedList = props.expressionList.map((expression, index) => {
+        if (index === props.expressionList.length - 1)
+          return {
+            ...expression,
+            expressionName: value?.label,
+            expressionUnit: value?.unit,
+            expressionPath: value?.pathKey,
+          };
+        return { ...expression };
+      });
+      props.setExpressionList([...updatedList]);
+    }
+  }, [props.expressionList]);
+
   const updateValue = (value, ind, key) => {
     const updatedList = props.expressionList.map((expression, index) => {
       if (index === ind) {
@@ -56,7 +75,7 @@ const useFormulaExpression = (props) => {
     const availableVariables = props.variablesList.filter((variable) => variable?.error === null);
     const foundValues = [...availableVariables].filter((variable) => variable?.variableName?.toLowerCase().startsWith(value.toLowerCase()));
     if(foundValues.length === 0) return null;
-    return [...foundValues].map((e, index) => ({ id: index + 1, label: e?.variableName }))
+    return foundValues.map((e, index) => ({ id: index + 1, label: e?.variableName }))
   }
 
   return {

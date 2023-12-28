@@ -162,6 +162,17 @@ export const getViewerRole = (roleData) => {
 };
 
 export const getFilteredParameters = (allOptions, selectedParameters) => {
-  const selectedLabels = selectedParameters.map((parameter) => parameter.expressionName)
-  return allOptions.filter((parameter) => !selectedLabels.includes(parameter.label))
-}
+  let selectedParams = selectedParameters?.slice(0, selectedParameters?.length -1);
+  const selectedLabels = (selectedParams ?? []).map(
+    (parameter) => parameter?.expressionName
+  );
+  return allOptions
+    .filter((parameter) => !selectedLabels.includes(parameter?.label))
+    .map((parameter, index) => {
+      if(selectedParameters[selectedParameters?.length - 1]?.expressionName === null && index === 0) {
+        return { ...parameter, selected: true };
+      } else if (selectedParameters[selectedParameters?.length - 1]?.expressionName === parameter?.label) {
+        return { ...parameter, selected: true };
+      } else return { ...parameter, selected: false };
+    });
+};
