@@ -12,7 +12,7 @@ import { ICONS } from "@assets/icons/icons";
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, AMPERSAND } from "@core/constants";
+import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { aggregatorPanelStatus } from "@core/enums";
 
@@ -62,7 +62,7 @@ function FormulaVariable(props) {
               : theme.hv.palette.atmosphere.atmo3
           }`
         : "",
-      width: 160,
+      width: 180,
       marginRight: 10,
     },
     variableValueSectionStyles: {
@@ -131,6 +131,8 @@ function FormulaVariable(props) {
     setAnchorEl,
     onEditBindingHandler,
     onDeleteBindingHandler,
+    bindedValue,
+    bindedPathValue
   } = useFormulaVariable(props);
 
   return (
@@ -151,7 +153,7 @@ function FormulaVariable(props) {
               className={classes.bindedBtnStyle}
               title={
                 <HvTypography>
-                  {props.variableDetails?.variableValue}
+                  {bindedPathValue(props.variableDetails?.variableValue)}
                 </HvTypography>
               }
             >
@@ -170,25 +172,20 @@ function FormulaVariable(props) {
               </HvTypography>
             </HvTooltip>
             <HvTooltip
-            // title={
-            //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
-            //         MIN_CHAR_INPUT_LIMIT_DMT ? (
-            //         <HvTypography className={classes.tooltipStyle}>
-            //             {boundedValue(gatorDataValues[cellData])}
-            //         </HvTypography>
-            //     ) : (
-            //         ""
-            //     )
-            // }
+              title={
+                bindedValue(props.variableDetails?.variableValue)?.toString()?.length >
+                MIN_CHAR_INPUT_LIMIT_DMT ? (
+                  <HvTypography className={classes.tooltipStyle}>
+                    {bindedValue(props.variableDetails?.variableValue)}
+                  </HvTypography>
+                ) : (
+                  ""
+                )
+              }
             >
-              <HvTypography
-                variant="link"
-                className={classes.bindedTextStyle}
-                // className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                // ${getBoundedGatorValues(cellData)}`}
-              >
+              <HvTypography variant="link" className={classes.bindedTextStyle}>
                 <HvOverflowTooltip
-                  data={props.variableDetails?.variableValue}
+                  data={bindedValue(props.variableDetails?.variableValue)}
                 />
               </HvTypography>
             </HvTooltip>

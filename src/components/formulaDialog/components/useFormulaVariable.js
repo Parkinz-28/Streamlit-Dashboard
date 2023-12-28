@@ -4,6 +4,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { addDetailsToMetaData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -24,16 +25,24 @@ const useFormulaVariable = (props) => {
     setOpenDataBindingDialog(value);
   }
 
-  const updateValue = (value, ind, key, binding = false) => {
+  const updateValue = (value, ind, key, binding) => {
     const updatedList = props.variablesList.map((variable, index) => {
-      if(index === ind){
-        return { ...variable, [key] : value, isBinding: binding}
+      if (index === ind) {
+        if (binding !== undefined) {
+          return { ...variable, [key]: value, isBinding: binding };
+        } else return { ...variable, [key]: value };
       }
-      return variable
+      return variable;
     });
     props.setVariablesList([...updatedList]);
     props.resetIconDisplay();
     props.resetParameterValues();
+  };
+
+  const updateAliasesList = (aliasesData, deleteKey = false) => {
+    if(!deleteKey){
+      props.setAliasesList({ ...props.aliasesList , [aliasesData.newKey] : aliasesData.aliasesData})
+    }
   }
 
   const removeVariableCLickHandler = () => {
@@ -93,18 +102,12 @@ const useFormulaVariable = (props) => {
           "",
           "",
           origin
-        )
-        console.log(newAliasesData);
+        );
+        updateAliasesList(newAliasesData, false);
         updateValue(`${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, props.index, "variableValue", true);
+        setUnitValue([]);
+        setSourceNodeName('');
         bindingPopupVisibility(false);
-        // const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
-        // dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
-        // dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-        // setUnitValue([]);
-        // setIsFormulaBinding(false);
-        // setOpenDataBindingPopup(false);
-        // props.setIsDirty(true);
-        // setSourceNodeName('');
       }
     }, 10);
   };
@@ -147,8 +150,31 @@ const useFormulaVariable = (props) => {
   }
 
   const onDeleteBindingHandler = () => {
-    updateValue(null, props.index, "variableValue");
+    updateValue(null, props.index, "variableValue", false);
   }
+
+  const bindedObject = (value) => {
+    const updatedKey = value?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
+    return props.aliasesList[updatedKey]
+  }
+
+  const bindedValue = (value) => {
+    return bindedObject(value)?.sourceValue
+  }
+
+  const sourceNodePathName = (id) => {
+    const result = workSpaceNodes?.find((data) => {
+      return data?.id == id;
+    });
+    return result;
+  };
+
+  const bindedPathValue = (value) => {
+    const requiredObject = bindedObject(value);
+    const result = sourceNodePathName(requiredObject?.sourceNodeId);
+    const requiredValue = convertBindingValueToString(requiredObject?.sourceValue);
+    return `${result?.data?.label}.${requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`
+  };
 
   return {
     openDataBindingDialog,
@@ -172,7 +198,9 @@ const useFormulaVariable = (props) => {
     anchorEl,
     setAnchorEl,
     onEditBindingHandler,
-    onDeleteBindingHandler
+    onDeleteBindingHandler,
+    bindedValue,
+    bindedPathValue
   };
 };
 
