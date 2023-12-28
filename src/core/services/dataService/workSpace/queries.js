@@ -202,8 +202,11 @@ export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspa
   }
 }`
 
-export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!) {
-  fn_get_predefined_templates(args: {studyid: $studyid}, order_by: {template_name: asc, is_public_template: desc}) {
+export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$projectid:Int!) {
+  fn_get_predefined_templates(
+    args: {studyid: $studyid,projectid:$projectid}
+    order_by: {template_name: asc, is_public_template: desc}
+  ) {
     template_id
     template_name
     template_desc
