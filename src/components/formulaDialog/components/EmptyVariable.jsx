@@ -10,6 +10,8 @@ function EmptyVariable() {
     textStyles: {
       textAlign: "center",
       textTransform: "uppercase",
+      fontWeight: 700,
+      color: theme.hv.palette.atmosphere.atmo5
     },
     gridStyles: {
       display: "flex",

@@ -192,11 +192,14 @@ const useFormulasWindow = (props) => {
                   formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
                 }
               }
+              const removingErrors = variablesList?.map((variable) => {
+                return { ...variable, error: null }
+              })
               dispatch(
                 updateFormulaValuesInControlPanel({
                   formulaUpdateControlPanel,
                   aliasesList,
-                  variablesList,
+                  variablesList: removingErrors,
                   expressionList: updatedList,
                 })
               );

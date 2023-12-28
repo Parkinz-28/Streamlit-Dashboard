@@ -270,7 +270,7 @@ function FormulasWindow(props) {
         customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
         className={classes.titleStyle}
       >
-        {`${t("Formulas")}`}
+        {t("Formulas")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container>
@@ -379,10 +379,14 @@ function FormulasWindow(props) {
             onClick={evaluateClickHandler}
             className={classes.evaluateButtonStyles}
             variant="outlined"
+            disabled={!expressionList?.length}
           >
             {t("EvaluateBtnLabel")}
           </HvButton>
-          <HvButton onClick={insetValuesClickHandler}>
+          <HvButton
+            onClick={insetValuesClickHandler}
+            disabled={!expressionList?.length}
+          >
             {t("InsertValuesBtnLabel")}
           </HvButton>
         </HvDialogActions>
