@@ -506,4 +506,5 @@ export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT = "/ExportGatorTableToExcel/ExportGatorTableToExcel";
 export const PROJECT_ADMIN="Administrator";
 export const ENGINEER = "Engineer";
-export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel"
+export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
+export const MARK_SUCCESS = "Success";
