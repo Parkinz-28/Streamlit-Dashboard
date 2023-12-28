@@ -3,14 +3,16 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 
-import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
+import { DISCARD_DRAFT_CHANGES, MARK_AS_COMPLETED } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
-import { DEFAULTVECTORTABNAME } from "@core/constants";
+import { DEFAULTVECTORTABNAME, MARK_SUCCESS } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { cleanInput } from "@core/utilities/clearInput";
+import { useTranslation } from "react-i18next";
 
 const useTSETaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -27,8 +29,12 @@ const useTSETaskControlPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const { t } = useTranslation();  
+  const [isEdit, setIsEdit] = useState(props?.node?.execution_status === t("Success"));
   
   useEffect(() => {
     getTaskDetailsInOut();
@@ -69,6 +75,8 @@ const useTSETaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       handlePanelResponseData(res, null);
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === MARK_SUCCESS)
+      dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
     }).catch((err) => {
       if(err){
         setIsLoading(false);
@@ -218,6 +226,33 @@ const useTSETaskControlPanel = (props) => {
     }, 1000)
   }
 
+  const handleTSENodeClickApi = async (isMarkCompleted)=>{
+    if (!props.saveButton || props.isDirty) {
+      props.handleSaveClick();
+    }
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
+   await markAsCompleted({
+      variables:{
+        "workspace_id": workSpaceSliceInfo?.workSpaceId,
+        "task_instance_id": props.taskInstanceId,
+        "inputjsonbui": cleanedInputData,
+        "input_metadata": selectedTaskNodeDetails?.InputMetadata || {},
+        "mark_complete":isMarkCompleted
+      }
+    }).then((res)=>{
+      setIsEdit(res?.data?.get_task_instance_data[0]?.current_status === t("Success"))
+      dispatch(setNodeExecutionStatus(res?.data?.get_task_instance_data[0]?.current_status));
+    })
+  }
+
+  const handleMarkAsCompleted = async()=>{
+    await handleTSENodeClickApi(true)
+  }
+
+  const handleEditClick = async()=>{
+    await handleTSENodeClickApi(false);
+  }
+
   return {
     anchorEl,
     open,
@@ -234,7 +269,10 @@ const useTSETaskControlPanel = (props) => {
     handleDraftBtnClick,
     setOpenConfirmationDialog,
     openConfirmationDialog,
-    handleDiscardDraft
+    handleDiscardDraft,
+    handleMarkAsCompleted,
+    isEdit,
+    handleEditClick
   };
 };
 

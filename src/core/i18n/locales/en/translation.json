@@ -453,5 +453,8 @@
   "Transpose": "Transpose",
   "SelectAtleastOneColumn": "Select at least one column",
   "NoParametres": "NO PARAMETERS",
-  "NoExpressions": "NO PARAMETERS TO SPECIFY FORMULAS TO"
+  "NoExpressions": "NO PARAMETERS TO SPECIFY FORMULAS TO",
+  "MarkAsCompleted": "Mark as completed",
+  "Aggregatordatasaved": "Aggregator table data saved",
+  "FailedToSaveData": "Failed to save Aggregator table data"
 }

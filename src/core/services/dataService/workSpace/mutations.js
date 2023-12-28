@@ -183,3 +183,20 @@ export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid:
     aggregator_instance_status
   }
 }`
+
+export const MARK_AS_COMPLETED = gql`mutation fn_mark_as_completed($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!, $input_metadata: jsonb!, $mark_complete: Boolean!) {
+  get_task_instance_data: fn_mark_as_completed(
+    args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id, inputjsonbui: $inputjsonbui, inputmetadata: $input_metadata, mark_complete: $mark_complete}
+  ) {
+    current_status
+    prev_execution_out_jsonb
+    prev_execution_status
+    in_jsonb
+    out_jsonb
+    in_metadata
+    is_vector_validation
+    updated_at
+    __typename
+  }
+}
+`

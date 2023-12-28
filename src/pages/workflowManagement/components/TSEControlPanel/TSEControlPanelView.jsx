@@ -9,22 +9,22 @@ import {
   HvContainer,
   HvPanel,
   HvTooltip,
-  HvLoading
+  HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
   Info,
+  CompletedStep,
+  Edit,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import {
-  EXPAND,
-} from "@core/constants";
+import { EXPAND } from "@core/constants";
 
-import TSEDataModel from './datamodel/TSEDataModel';
+import TSEDataModel from "./datamodel/TSEDataModel";
 
 function TSETaskControlPanelView(props) {
   const {
@@ -43,9 +43,12 @@ function TSETaskControlPanelView(props) {
     handleDraftBtnClick,
     setOpenConfirmationDialog,
     openConfirmationDialog,
-    handleDiscardDraft
+    handleDiscardDraft,
+    handleMarkAsCompleted,
+    isEdit,
+    handleEditClick,
   } = useTSEControlPanel(props);
- 
+
   const classes = useStyles();
   const { t } = useTranslation();
 
@@ -119,11 +122,11 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-            {!props?.isProjectArchived &&
+              {!props?.isProjectArchived &&
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton
-                    id= {"discard-draft-btn"}
+                    id={"discard-draft-btn"}
                     className={classes.discardBtn}
                     category="semantic"
                     onClick={() => {
@@ -131,12 +134,16 @@ function TSETaskControlPanelView(props) {
                     }}
                   >
                     <Close iconSize="XS" />
-                    <HvTypography  id= {"discard-draft-btn-text"} variant= { "highlightText" }className="">
+                    <HvTypography
+                      id={"discard-draft-btn-text"}
+                      variant={"highlightText"}
+                      className=""
+                    >
                       {t("DiscardDraft")}
                     </HvTypography>
                   </HvButton>
                 )}
-                {openConfirmationDialog && (
+              {openConfirmationDialog && (
                 <ConfirmationDialogView
                   onConfirmation={handleDiscardDraft}
                   confirmationMsg={openConfirmationDialog}
@@ -144,21 +151,49 @@ function TSETaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-            {!props?.isProjectArchived && !loadingInOut && (
+              {!props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
                 <SaveDraftView
-                handleSaveClick={props?.handleSaveClick}
-                saveButtonStatus={props?.saveButton}
-                isDirty={props?.isDirty }
-                setIsDirty={props?.setIsDirty}
-                handleSaveDraftResponse={handleApiResponse}
-
-                updatedAt = {props?.updatedAt}
-                setUpdatedAt={props?.setUpdatedAt}
+                  handleSaveClick={props?.handleSaveClick}
+                  saveButtonStatus={props?.saveButton}
+                  isDirty={props?.isDirty}
+                  setIsDirty={props?.setIsDirty}
+                  handleSaveDraftResponse={handleApiResponse}
+                  updatedAt={props?.updatedAt}
+                  setUpdatedAt={props?.setUpdatedAt}
                 ></SaveDraftView>
               )}
-              <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
+              {!loadingInOut && !props?.isProjectArchived && (
+                <>
+                  {isEdit !== true  ? (
+                    <HvButton
+                      id={"Mark-Button"}
+                      startIcon={<CompletedStep color={"atmo1"} />}
+                      onClick={handleMarkAsCompleted}
+                    >
+                      {t("MarkAsCompleted")}
+                    </HvButton>
+                  ) : (
+                    <HvButton
+                      id={"Mark-Edit-Button"}
+                      icon
+                      category="ghost"
+                      startIcon={<Edit />}
+                      onClick={handleEditClick}
+                      className= {classes.editBtnStyle}
+                    >
+                      {t("Edit")}
+                    </HvButton>
+                  )}
+                </>
+              )}
+              <HvButton
+                onClick={() => handleExpandPanel(!panelToggle)}
+                id="toggle"
+                icon
+                aria-label="Expand/Collapse"
+              >
                 <img
-                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}       
+                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
                   alt="toggle"
                 />
               </HvButton>
@@ -182,23 +217,20 @@ function TSETaskControlPanelView(props) {
             </div>
           </HvContainer>
           <div className={classes.inputOutputContainer}>
-              <div className={classes.inputOutputItem}>
-                <div className={classes.inputOutputHeader}>
-                  <img src={ICONS.INPUT} alt="tasknode" />
-                  <HvTypography>{t("Inputs")}</HvTypography>
-                </div>
-                <div
-                  className={classes.inputOutputContent}
-                >
-                  
-                  {!loadingInOut && !isLoading ? (
-                    <TSEDataModel></TSEDataModel>
-                  ) : (
-                    <HvLoading className={classes.loader} />
-                  )}
-                </div>
+            <div className={classes.inputOutputItem}>
+              <div className={classes.inputOutputHeader}>
+                <img src={ICONS.INPUT} alt="tasknode" />
+                <HvTypography>{t("Inputs")}</HvTypography>
+              </div>
+              <div className={classes.inputOutputContent}>
+                {!loadingInOut && !isLoading ? (
+                  <TSEDataModel></TSEDataModel>
+                ) : (
+                  <HvLoading className={classes.loader} />
+                )}
               </div>
             </div>
+          </div>
         </HvPanel>
       )}
     </>
@@ -212,7 +244,8 @@ TSETaskControlPanelView.propTypes = {
   isDirty: PropTypes.bool,
   setIsDirty: PropTypes.func,
   updatedAt: PropTypes.string,
-  setUpdatedAt: PropTypes.func 
+  setUpdatedAt: PropTypes.func,
+  handleMarkAsCompleted: PropTypes.func,
 };
 TSETaskControlPanelView.defaultProps = {
   isProjectArchived: false,

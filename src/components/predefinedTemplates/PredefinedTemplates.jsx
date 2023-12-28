@@ -56,6 +56,7 @@ const PredefinedTemplatesPopup = (props) => {
     (appStore) => appStore.predefinedTemplatesStore.canCancel
   );
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
+  const selectedprojectId=useSelector((state)=>state.workspaceStore.selectedProject?.projectId);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
   const useStyles = makeStyles((theme) => ({
@@ -247,6 +248,7 @@ const PredefinedTemplatesPopup = (props) => {
         {
           variables: {
             studyid: selectedStudyId,
+            projectid:selectedprojectId
           },
         },
         {

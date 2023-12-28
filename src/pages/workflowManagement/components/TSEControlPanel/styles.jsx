@@ -76,6 +76,11 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: "auto",
       display: "flex",
     },
+    editBtnStyle:{
+      border: `1px solid ${theme.hv.palette.base.base2}`,
+      padding: "0 10px"
+  
+    }
   }));
 
   export default useStyles; 
