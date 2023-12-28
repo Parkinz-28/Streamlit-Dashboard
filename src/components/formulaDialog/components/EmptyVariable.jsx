@@ -1,16 +1,37 @@
-import { HvGrid, HvTypography } from '@hitachivantara/uikit-react-core'
-import { ICONS } from '@assets/icons/icons'
-import React from 'react'
+import React from "react";
+import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
+import { ICONS } from "@assets/icons/icons";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
 
 function EmptyVariable() {
+  const { t } = useTranslation();
+  const useStyles = makeStyles((theme) => ({
+    textStyles: {
+      textAlign: "center",
+      textTransform: "uppercase",
+    },
+    gridStyles: {
+      display: "flex",
+      justifyContent: "center",
+      paddingBottom: 20,
+    },
+    containerStyles: {
+      padding: 30,
+    },
+  }));
+  const classes = useStyles();
+
   return (
-    <HvGrid style={{minWidth: 350, minHeight: 200}}>
-        <div style={{display: "flex", justifyContent: "center"}}>
-        <img src={ICONS.DATABINDINGAMPERSAND} alt=''></img>
-        </div>
-        <HvTypography style={{textAlign: "center"}}>NO VARIBALES</HvTypography>
+    <HvGrid className={classes.containerStyles}>
+      <HvGrid className={classes.gridStyles}>
+        <img src={ICONS.DATABINDINGAMPERSAND} alt="BindingImage"></img>
+      </HvGrid>
+      <HvTypography className={classes.textStyles}>
+        {t("NoVariable")}
+      </HvTypography>
     </HvGrid>
-  )
+  );
 }
 
-export default EmptyVariable
+export default EmptyVariable;
