@@ -42,10 +42,18 @@ const useFormulaVariable = (props) => {
   const updateAliasesList = (aliasesData, deleteKey = false) => {
     if(!deleteKey){
       props.setAliasesList({ ...props.aliasesList , [aliasesData.newKey] : aliasesData.aliasesData})
+    } else {
+      const aliasesObject = props.aliasesList;
+      const aliasesKey = props.variableDetails?.variableValue?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "")
+      delete aliasesObject?.[aliasesKey];
+      props.setAliasesList({ ...aliasesObject });
     }
   }
 
   const removeVariableCLickHandler = () => {
+    if(props.variableDetails?.isBinding){
+      updateAliasesList({}, true);
+    }
     const updatedList = props.variablesList.filter((variable, ind) => props.index !== ind);
     props.setVariablesList([...updatedList]);
     props.resetIconDisplay();
@@ -107,6 +115,7 @@ const useFormulaVariable = (props) => {
         updateValue(`${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, props.index, "variableValue", true);
         setUnitValue([]);
         setSourceNodeName('');
+        setBindingItemData(null)
         bindingPopupVisibility(false);
       }
     }, 10);
@@ -150,6 +159,7 @@ const useFormulaVariable = (props) => {
   }
 
   const onDeleteBindingHandler = () => {
+    updateAliasesList({}, true);
     updateValue(null, props.index, "variableValue", false);
   }
 
@@ -159,8 +169,10 @@ const useFormulaVariable = (props) => {
   }
 
   const bindedValue = (value) => {
-    return bindedObject(value)?.sourceValue
-  }
+    return (bindedObject(value)?.sourceValue === "null" || bindedObject(value)?.sourceValue === "")
+      ? "null"
+      : bindedObject(value)?.sourceValue;
+  };
 
   const sourceNodePathName = (id) => {
     const result = workSpaceNodes?.find((data) => {
