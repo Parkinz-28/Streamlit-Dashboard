@@ -441,7 +441,7 @@ function GatorDataModel(props) {
                             </td>
                             {
                                 gatorData.columns.map((column, index) => {
-                                    let cellData = `${column.key}-${param.key}`;
+                                    let cellData = `${column.key}.${param.key}`;
                                     let sourceNodeId = gatorDataValues !== null ? resolveAliases(gatorDataValues[cellData]?.value, inputMetaDataDetails, SOURCENODEID): undefined;
                                     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, availableNodesForBinding);
                                     let resolvedValue =  gatorDataValues !== null ? resolveAlias(gatorDataValues[cellData]?.value,

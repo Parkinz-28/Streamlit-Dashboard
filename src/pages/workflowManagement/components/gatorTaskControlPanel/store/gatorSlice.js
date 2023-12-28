@@ -33,7 +33,7 @@ export const gatorSlice = createSlice({
         },
         updatevalues: (state, action) => {
             const { value, param, column } = action.payload;
-            let groupKey = `${column.key}-${param.key}`;
+            let groupKey = `${column.key}.${param.key}`;
             state.gatorDataValues[groupKey].value = value;
             state.IsAggreInputDirty = true;
             let errors = handleErrors(

@@ -35,7 +35,7 @@ const useGatorDataModel = (props) => {
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
         setCurrentParam(param);
-        setColAndRow(`${column.key}-${param.key}`);
+        setColAndRow(`${column.key}.${param.key}`);
         setOpenDataBindingDialog(true);
         setUnitValue((prevValue) => [
             ...prevValue,
