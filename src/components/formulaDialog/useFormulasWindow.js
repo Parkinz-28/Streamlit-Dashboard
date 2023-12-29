@@ -7,6 +7,7 @@ import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { getFilteredParameters } from "@core/utilities/misc";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 
 const useFormulasWindow = (props) => {
   const { instance } = useMsal();
@@ -117,6 +118,18 @@ const useFormulasWindow = (props) => {
     formulaEvaluation(true);
   };
 
+  const validateAllVariables = () => {
+    let errors = [];
+    variablesList.forEach((variable, index) => {
+      const errorMessage = validateVariableName(variable?.variableName ?? "", index, variablesList, [], []);
+      errors.push(errorMessage === "" ? null : errorMessage)
+    })
+    const updatedList = variablesList.map((variable, index) => {
+        return { ...variable, error : errors[index]}
+    });
+    setVariablesList([...updatedList]);
+  }
+
   const formulaEvaluation = (insertBtnClick) => {
     const aliases = Object.entries(aliasesList ?? []).reduce(
       (prev, curr) => ({
@@ -130,22 +143,25 @@ const useFormulasWindow = (props) => {
       {}
     );
     const variablesData = (variablesList ?? []).reduce(
+      (prev, curr) => {
+        if(curr?.variableName !== null){
+          return {
+            ...prev,
+            [curr?.variableName]: curr?.variableValue,
+          }
+        } else return { ...prev }
+        },
+      {}
+    );
+    const expressionData = (expressionList ?? []).reduce(
       (prev, curr) => ({
         ...prev,
-        [curr?.variableName]: curr?.variableValue,
+        [curr?.expressionName]: {
+          formula: curr?.expressionFormula,
+        },
       }),
       {}
     );
-    const expressionData = (expressionList ?? []).reduce((prev, curr) => {
-      if ("expressionFormula" in curr && curr?.expressionFormula !== null) {
-        return {
-          ...prev,
-          [curr?.expressionName]: {
-            formula: curr?.expressionFormula,
-          },
-        };
-      } else return { ...prev };
-    }, {});
     const payload = {
       alias: aliases,
       variables: variablesData,
@@ -158,6 +174,7 @@ const useFormulasWindow = (props) => {
           .then((res) => {
             const errorsList = [];
             const updatedList = [];
+            validateAllVariables();
             res?.data?.success?.forEach((value, index) => {
               updatedList.push({
                 expressionName: value?.expression,
@@ -228,6 +245,7 @@ const useFormulasWindow = (props) => {
     resetParameterValues,
     aliasesList,
     setAliasesList,
+    validateAllVariables
   };
 };
 

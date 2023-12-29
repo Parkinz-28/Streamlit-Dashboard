@@ -35,7 +35,6 @@ function FormulaVariable(props) {
     removeVariableCLickHandler,
     updateVariableName,
     updateVariableValue,
-    validateAllVariables,
     handleBindingRightClick,
     anchorEl,
     setAnchorEl,
@@ -146,7 +145,7 @@ function FormulaVariable(props) {
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles}`}
           onInput={(event) => updateVariableName(event)}
-          onBlur={validateAllVariables}
+          onBlur={props.validateAllVariables}
           value={props.variableDetails?.variableName ?? ""}
           readOnly={!isNew}
         ></HvInput>

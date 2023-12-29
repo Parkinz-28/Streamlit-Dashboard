@@ -86,18 +86,6 @@ const useFormulaVariable = (props) => {
   const updateVariableValue = (event) => {
     updateValue(event.target.value, props.index, "variableValue");
   }
-
-  const validateAllVariables = () => {
-    let errors = [];
-    props.variablesList.forEach((variable, index) => {
-      const errorMessage = validateVariableName(variable?.variableName ?? "", index, props.variablesList, [], []);
-      errors.push(errorMessage === "" ? null : errorMessage)
-    })
-    const updatedList = props.variablesList.map((variable, index) => {
-        return { ...variable, error : errors[index]}
-    });
-    props.setVariablesList([...updatedList]);
-  }
   
   const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
@@ -140,7 +128,6 @@ const useFormulaVariable = (props) => {
     }, 10);
   };
   
-  console.log(props.aliasesList);
   const handleBindingRightClick = (evt) => {
     evt.preventDefault();
     const aliaseData = bindedObject(props.variableDetails?.variableValue);
@@ -199,7 +186,6 @@ const useFormulaVariable = (props) => {
     removeVariableCLickHandler,
     updateVariableName,
     updateVariableValue,
-    validateAllVariables,
     handleBindingRightClick,
     anchorEl,
     setAnchorEl,

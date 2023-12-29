@@ -42,6 +42,7 @@ function FormulasWindow(props) {
     resetParameterValues,
     aliasesList,
     setAliasesList,
+    validateAllVariables
   } = useFormulasWindow(props);
 
   const appStyles = defaultAppStyles();
@@ -255,6 +256,10 @@ function FormulasWindow(props) {
     parameterButtonPosition: {
       justifyContent: expressionList?.length ? "flex-start" : "center",
     },
+    variableSection: { 
+      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      minHeight: 240
+    }
   }));
   const classes = useStyles();
 
@@ -275,7 +280,7 @@ function FormulasWindow(props) {
       <HvDialogContent className={classes.contentStyle}>
         <HvGrid container>
           <HvGrid item xs={5} style={{ marginTop: 8 }}>
-            <div style={{ borderRight: "1px solid", minHeight: 272 }}>
+            <div className={classes.variableSection}>
               <HvTypography
                 className={classes.variableAndExpressionLabelStyles}
               >
@@ -294,6 +299,7 @@ function FormulasWindow(props) {
                     aliasesList={aliasesList}
                     setAliasesList={setAliasesList}
                     tabelStatus={props.tabelStatus}
+                    validateAllVariables={validateAllVariables}
                   />
                 ))
               ) : (
