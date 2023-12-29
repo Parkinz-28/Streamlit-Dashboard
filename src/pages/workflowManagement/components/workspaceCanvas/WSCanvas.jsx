@@ -15,7 +15,7 @@ import TSEControlPanelView from "../TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
-import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
+
 import {
     AGGREGATOR,
     INTEGRATOR,

@@ -14,13 +14,13 @@ import ComputingTaskControlPanelView from "../computingTaskControlPanel/Computin
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
-import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
+// import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
 import {
   EXPAND,
   AGGREGATOR,
   INTEGRATOR,
 } from "@core/constants";
-import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
+// import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -207,7 +207,7 @@ const WorkSpaceCanvas = (props) => {
       />
       <ReactFlowProvider>
         <div className={classes.wrapperStyle}>
-          {openIntregtorDrawer && (
+          {/* {openIntregtorDrawer && (
             <WorkspaceIntegratorDrawer
               openIntregtorDrawer={openIntregtorDrawer}
               setOpenIntregtorDrawer={setOpenIntregtorDrawer}
@@ -222,7 +222,7 @@ const WorkSpaceCanvas = (props) => {
               searchParams={props.searchParams}
               isPublished={props.isPublished}
             />
-          )}
+          )} */}
           <div
             className={`${classes.flowStyle} ${
               isAggregatorPanelOpen ? classes.aggregatorOpened : ""
@@ -302,7 +302,7 @@ const WorkSpaceCanvas = (props) => {
               )}
             </ReactFlow>
           </div>
-          {isAggregatorPanelOpen && (
+          {/* {isAggregatorPanelOpen && (
             <AggregatorPanelView
               handleSaveClick={handleSaveClick}
               isDirty={isDirty}
@@ -318,7 +318,7 @@ const WorkSpaceCanvas = (props) => {
               closAggregatorPanel={closAggregatorPanel}
               unSelectNode={unSelectAllNodes}
             />
-          )}
+          )} */}
           {openDrawer && (
             <WorkspaceDrawer
               reactFlowWrapper={reactFlowWrapper}

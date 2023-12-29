@@ -29,7 +29,7 @@ import PropTypes from "prop-types";
 import {  EXPORT_TABLE_TO_EXCEL } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
-import ReleaseNotesView from "@components/aggregatorPanel/Dialogs/PublishModel/ReleaseNotesView";
+import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 
 function GatorTaskControlPanelView(props) {
   const {

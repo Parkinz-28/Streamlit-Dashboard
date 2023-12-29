@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-
+import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { getExportGatorTableToExcel } from "@core/services/executionService/exportToCsvRequest";
-import { CONTENT_TYPE, HIDDEN_TEXT } from "@core/constants";
+import { CONTENT_TYPE, HIDDEN_TEXT, DOWNLOAD_TEXT } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 
@@ -68,7 +68,6 @@ const useExportGatorTableToExcel = (props) => {
                     const link = document.createElement("a");
                     const url = URL.createObjectURL(blob);
                     link.setAttribute("href", url);
-                    // uncomment the below line with relevant info once api is ready
                     link.setAttribute(DOWNLOAD_TEXT, `${props.aggregatorTaskInstanceName}_${getTimeandDate()}.xlsx`);
                     link.style.visibility = HIDDEN_TEXT;
                     document.body.appendChild(link);
