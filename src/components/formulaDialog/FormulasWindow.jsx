@@ -291,10 +291,11 @@ function FormulasWindow(props) {
                 >
                   {t("Variables")}
                 </HvTypography>
+                {console.log(variablesList)}
                 {variablesList?.length ? (
                   variablesList.map((variable, index) => (
                     <FormulaVariable
-                      key={variable?.variableName}
+                      key={variable?.id}
                       index={index}
                       variablesList={variablesList}
                       setVariablesList={setVariablesList}
@@ -351,7 +352,7 @@ function FormulasWindow(props) {
               {expressionList?.length ? (
                 expressionList.map((expression, index) => (
                   <FormulaExpression
-                    key={expression?.expressionName}
+                    key={expression?.id}
                     index={index}
                     expressionList={expressionList}
                     setExpressionList={setExpressionList}

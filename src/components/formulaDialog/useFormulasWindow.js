@@ -80,6 +80,7 @@ const useFormulasWindow = (props) => {
     setVariablesList([
       ...variablesList,
       {
+        id: (variablesList[variablesList?.length - 1]?.id || 0) + 1,
         variableName: null,
         variableValue: null,
         isBinding: false,
@@ -92,6 +93,7 @@ const useFormulasWindow = (props) => {
     setExpressionList([
       ...expressionList,
       {
+        id: (expressionList[expressionList?.length - 1]?.id || 0) + 1,
         expressionName: null,
         expressionFormula: null,
         expressionValue: null,
@@ -162,14 +164,27 @@ const useFormulasWindow = (props) => {
     );
   }
 
+  const checkNoError = (value) => {
+    return value?.error === "" || value?.error === NULL_BINDING
+  }
+
+  const checkKeyIsPresent = (keysToCheck, key) => {
+    return keysToCheck.includes(key)
+  }
+
+  const checkIsFormulaGenerated = (Obj) => {
+    return Obj?.["isFormulaGenerated"]
+  }
+
+  const insertValues = (isInsertButton, errorsList) => {
+    return isInsertButton && errorsList?.length === 0
+  }
+
   const formulaEvaluation = (insertBtnClick) => {
-    const aliases = returnAliasesData();
-    const variablesData = returnVariablesData();
-    const expressionData = returnExpressionData();
     const payload = {
-      alias: aliases,
-      variables: variablesData,
-      expression: expressionData,
+      alias: returnAliasesData(),
+      variables: returnVariablesData(),
+      expression: returnExpressionData(),
     };
     getToken(instance, sasApiRequest)
       .then((data) => {
@@ -188,22 +203,21 @@ const useFormulasWindow = (props) => {
                 expressionUnit: expressionList[index]?.expressionUnit,
                 expressionPath: expressionList[index]?.expressionPath,
               });
-              if (!(value?.error === "" || value?.error === NULL_BINDING)) {
+              if (!checkNoError(value)) {
                 errorsList.push(value?.error);
               }
             });
-            console.log(errorsList, updatedList);
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
             const keysToUpdate = updatedList.map((expression) => expression?.expressionPath);
-            if (insertBtnClick && errorsList?.length === 0) {
+            if (insertValues(insertBtnClick,errorsList)) {
               let formulaUpdateControlPanel = JSON.parse(JSON.stringify(gatorDataValues));
               for (const key in formulaUpdateControlPanel) {
-                if (formulaUpdateControlPanel[key]?.["isFormulaGenerated"]) {
+                if (checkIsFormulaGenerated(formulaUpdateControlPanel[key])) {
                   formulaUpdateControlPanel[key]["isFormulaGenerated"] = false;
                   formulaUpdateControlPanel[key]["value"] = "";
                 }
-                if (keysToUpdate.includes(key)) {
+                if (checkKeyIsPresent(keysToUpdate, key)) {
                   const formulaObject = updatedList?.find(
                     (list) => list?.expressionPath === key
                   );
