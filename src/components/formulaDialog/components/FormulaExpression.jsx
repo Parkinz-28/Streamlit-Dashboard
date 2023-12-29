@@ -4,17 +4,13 @@ import {
   HvDropdown,
   HvEmptyState,
   HvInput,
-  HvLabel,
   HvOverflowTooltip,
-  HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Close, Fail } from "@hitachivantara/uikit-react-icons";
 import useFormulaExpression from "./useFormulaExpression";
-import { AMPERSAND } from "@core/constants";
 import { makeStyles, useTheme } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
-import { getFilteredParameters } from "@core/utilities/misc";
 import { aggregatorPanelStatus } from "@core/enums";
 
 function FormulaExpression(props) {
@@ -193,5 +189,21 @@ function FormulaExpression(props) {
     </>
   );
 }
+
+FormulaExpression.propTypes = {
+  index: PropTypes.number,
+  expressionList: PropTypes.array,
+  expressionDetails: PropTypes.object,
+  tabelStatus: PropTypes.string,
+  showValidationIcons: PropTypes.bool
+};
+
+FormulaExpression.defaultProps = {
+  index: 0,
+  expressionList: [],
+  expressionDetails: {},
+  tabelStatus: "",
+  showValidationIcons: false
+};
 
 export default React.memo(FormulaExpression);

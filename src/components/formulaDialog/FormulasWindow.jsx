@@ -8,8 +8,7 @@ import {
   HvGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useFormulasWindow from "./useFormulasWindow";
@@ -294,7 +293,7 @@ function FormulasWindow(props) {
                 {variablesList?.length ? (
                   variablesList.map((variable, index) => (
                     <FormulaVariable
-                      key={index}
+                      key={`${variable?.variableName}+${index}`}
                       index={index}
                       variablesList={variablesList}
                       setVariablesList={setVariablesList}
@@ -351,7 +350,7 @@ function FormulasWindow(props) {
               {expressionList?.length ? (
                 expressionList.map((expression, index) => (
                   <FormulaExpression
-                    key={index}
+                  key={`${expression?.expressionName}+${index}`}
                     index={index}
                     expressionList={expressionList}
                     setExpressionList={setExpressionList}
