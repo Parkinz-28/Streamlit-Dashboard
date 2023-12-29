@@ -195,74 +195,39 @@ const useDataBinding = (props) => {
         }));
   };
 
-  const getIntegratorNodeData = (arr, taskValue, selectedTaskDetails) => {
-    arr?.data?.study_id &&
-      (workSpaceSliceInfo.workSpaceId || props.workspaceId) &&
-      getIntegratorDetails(
-        {
-          variables: {
-            targetworkspaceid:
-              workSpaceSliceInfo.workSpaceId || props.workspaceId,
-            source_study_id: arr?.data?.study_id,
-          },
-        },
-        {
-          fetchPolicy: "network-only",
-        }
-      ).then((res) => {
-        setIsTaskLoading(true);
-        let outputData = {};
-        let taskName = taskValue;
-        setValue(BIND_TASK, taskValue);
-        setTaskName(taskName);
-        createParametersForBinding(
-          res?.data?.get_integrator_instance_data[0].in_jsonb,
-          outputData,
-          taskName
-        );
-        setOutput(outputData);
-        let mmtKey;
-        if (selectedTaskDetails?.taskId === MMT_TASKID) {
-          mmtKey = Object.keys(res?.data?.get_task_instance_data[0]?.out_jsonb);
-        }
+  //function for editing the data binding handler
+  const editDataBindingHandler = (result) => {
 
-        let result = [];
-        Object.entries(outputData).forEach((data, index) => {
-          if (data[1]?.value_type) {
-            result.push({
-              label: `${
-                selectedTaskDetails?.taskId === MMT_TASKID
-                  ? data[0]?.startsWith(mmtKey[0])
-                    ? `${mmtKey[0]}-${data[1].displayName}`
-                    : `${mmtKey[1]}-${data[1].displayName}`
-                  : data[1].displayName
-              } (${
-                data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL
-              } ${!props.isMMT && data[1].guiunit ? data[1].guiunit : ""})`,
-              value: `${data[0]}  (${
-                data[1].VALUE?.toString().length > 0 ? data[1].VALUE : EMPTY_VAL
-              } ${data[1].guiunit ? data[1].guiunit : ""})`,
-              value_type: data[1].value_type,
-              index: index,
-              path: data[1]?.path,
-              selected: false,
-            });
+    const selectedTaskDetails = suggestionList.find((data) => {
+      return data?.label.toString().trim() === taskValue.toString().trim();
+    });
+
+    let aliasesData;
+          if (props?.formulaBinding) {
+            aliasesData = getAliasesDataWithAlias(
+              props?.bindingItemData?.value?.value,
+              props.aliasesData
+            );
+          } else {
+            aliasesData = getAliasesData(
+              props?.bindingItemData?.value?.value,
+              props?.isVector || props.isFirstTableSelector
+                ? props.aliasesData
+                : inputMetaDataDetails
+            );
           }
-        });
-        setSuggestionParamList(result);
-        if (isEditBinding === 1) {
-          const aliasesData = getAliasesData(
-            props?.bindingItemData?.value?.value,
-            inputMetaDataDetails
-          );
           let sourceVal;
           if (
             aliasesData?.sourceValue === "" ||
             aliasesData?.sourceValue === null
           ) {
-            sourceVal = EMPTY_VAL;
+            sourceVal = EMPTY_VAL.italics();
           } else {
             sourceVal = aliasesData?.sourceValue;
+          }
+          let editParamGroup = "";
+          if (selectedTaskDetails?.taskId === MMT_TASKID) {
+            editParamGroup = `${aliasesData?.path?.split(".")[0]}-`;
           }
           const editParamValue = `${aliasesData?.path
             ?.split(".")
@@ -270,21 +235,37 @@ const useDataBinding = (props) => {
             !(props.isMMT || sourceVal === null) ? aliasesData?.sourceUnit : ""
           })`;
           const operatorValue =
-            props?.bindingItemData?.value?.unit_conversion?.operator || "*";
+            props?.bindingItemData?.value?.unit_conversion?.operator ||
+            "*";
+          const aliasesPath = aliasesData.path;
+          const aliasesOrigin = aliasesData.origin;
           setSuggestionParamList(
             result.map((obj) => {
-              if (editParamValue === obj?.label) {
+              if (
+                aliasesPath === obj?.path &&
+                aliasesOrigin === obj?.type
+              ) {
                 return { ...obj, selected: true };
               }
               return obj;
             })
           );
+          const paramId = result.filter(
+            (obj) =>
+              aliasesPath === obj?.path && aliasesOrigin === obj?.type
+          )[0].index;
+          const origin = result.filter(
+            (obj) =>
+              aliasesPath === obj?.path && aliasesOrigin === obj?.type
+          )[0].type;
+          setParamId(paramId);
+          setOrigin(origin);
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
           setOperator(operatorValue);
           setValue(t("TargetUnitOperatorValue"), operatorValue);
           let opSeletedList = [];
-          operatorList.map((data) => {
+          operatorList.forEach((data) => {
             opSeletedList.push({
               id: data.id,
               label: data.label,
@@ -297,7 +278,59 @@ const useDataBinding = (props) => {
           );
           setIsEditBinding(null);
           setIsTaskLoading(false);
+  }
+
+
+  const getIntegratorNodeData = (arr, taskValue) => {
+    arr?.data &&
+      (workSpaceSliceInfo.workSpaceId || props.workspaceId) &&
+      getIntegratorDetails(
+        {
+          variables: {
+            aggregatorTaskInstanceId:arr.data.aggregator_instance_id,
+            workspaceId:workSpaceSliceInfo.workSpaceId || props.workspaceId,
+            aggregatorTableId: arr.data.tableId,
+          },
+        },
+        {
+          fetchPolicy: "network-only",
         }
+      ).then((res) => {
+        setIsTaskLoading(true);
+        let taskName = taskValue;
+        setValue(BIND_TASK, taskValue);
+        const data = res?.data?.fn_get_param_list_for_aggregator
+        setTaskName(taskName);
+        setOutput(data);
+        let result = [];
+        result = data?.map((d, index) => {
+          return {
+            label: `${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${convertBindingValueToString(
+              d.value
+            )} ${d?.guiunit ? d?.guiunit : ""})`,
+            value:d.value,
+            value_type: d.value_type,
+            selected: false,
+            disabled: false,
+            type:"integrator",
+            index: index,
+            path:d.cell_key
+          }
+        })
+
+        if (result.length > 0) {
+          setSuggestionParamList(result);
+          setIsTaskLoading(false);
+        }
+
+        if (isEditBinding === 1) {
+          editDataBindingHandler(result)
+        }
+        setIsTaskLoading(false);
+      })
+      .catch((err) => {
+        setParamValue("");
+        setTargetValue(EMPTY_VAL.italics());
         setIsTaskLoading(false);
       });
   };
@@ -314,7 +347,7 @@ const useDataBinding = (props) => {
           arr?.data?.label?.trim() === taskValue?.trim() &&
           arr?.type === taskNodeTypes.integrator
         ) {
-          getIntegratorNodeData(arr, taskValue, selectedTaskDetails);
+          getIntegratorNodeData(arr, taskValue);
         } else if (
           arr?.data?.label?.trim() === taskValue?.trim() &&
           arr?.type === TASK.toLowerCase()
@@ -391,82 +424,7 @@ const useDataBinding = (props) => {
                 setIsTaskLoading(false);
               }
               if (isEditBinding === 1) {
-                let aliasesData;
-                if (props?.formulaBinding) {
-                  aliasesData = getAliasesDataWithAlias(
-                    props?.bindingItemData?.value?.value,
-                    props.aliasesData
-                  );
-                } else {
-                  aliasesData = getAliasesData(
-                    props?.bindingItemData?.value?.value,
-                    props?.isVector || props.isFirstTableSelector
-                      ? props.aliasesData
-                      : inputMetaDataDetails
-                  );
-                }
-                let sourceVal;
-                if (
-                  aliasesData?.sourceValue === "" ||
-                  aliasesData?.sourceValue === null
-                ) {
-                  sourceVal = EMPTY_VAL.italics();
-                } else {
-                  sourceVal = aliasesData?.sourceValue;
-                }
-                let editParamGroup = "";
-                if (selectedTaskDetails?.taskId === MMT_TASKID) {
-                  editParamGroup = `${aliasesData?.path?.split(".")[0]}-`;
-                }
-                const editParamValue = `${aliasesData?.path
-                  ?.split(".")
-                  .pop()} (${sourceVal} ${
-                  !(props.isMMT || sourceVal === null) ? aliasesData?.sourceUnit : ""
-                })`;
-                const operatorValue =
-                  props?.bindingItemData?.value?.unit_conversion?.operator ||
-                  "*";
-                const aliasesPath = aliasesData.path;
-                const aliasesOrigin = aliasesData.origin;
-                setSuggestionParamList(
-                  result.map((obj) => {
-                    if (
-                      aliasesPath === obj?.path &&
-                      aliasesOrigin === obj?.type
-                    ) {
-                      return { ...obj, selected: true };
-                    }
-                    return obj;
-                  })
-                );
-                const paramId = result.filter(
-                  (obj) =>
-                    aliasesPath === obj?.path && aliasesOrigin === obj?.type
-                )[0].index;
-                const origin = result.filter(
-                  (obj) =>
-                    aliasesPath === obj?.path && aliasesOrigin === obj?.type
-                )[0].type;
-                setParamId(paramId);
-                setOrigin(origin);
-                setParamValue(editParamValue);
-                setValue(BIND_PARAM, editParamValue);
-                setOperator(operatorValue);
-                setValue(t("TargetUnitOperatorValue"), operatorValue);
-                let opSeletedList = [];
-                operatorList.forEach((data) => {
-                  opSeletedList.push({
-                    id: data.id,
-                    label: data.label,
-                    selected: data.label === operatorValue,
-                  });
-                });
-                setOperatorList(opSeletedList);
-                setUnitTargetValue(
-                  props?.bindingItemData?.value?.unit_conversion?.operand
-                );
-                setIsEditBinding(null);
-                setIsTaskLoading(false);
+                editDataBindingHandler(result)
               }
               setIsTaskLoading(false);
             })
@@ -485,17 +443,17 @@ const useDataBinding = (props) => {
     }
   }, [taskValue]);
 
-  const setIntegratorParamData = (pVal) => {
-    setPath(output[pVal].path);
-    setValue(BIND_VALUE, output[pVal].VALUE);
-    const targetValue = convertBindingValueToString(output[pVal].VALUE);
+  const setIntegratorParamData = () => {
+    setPath(output[paramId].cell_key);
+    setValue(BIND_VALUE, output[paramId].value);
+    const targetValue = convertBindingValueToString(output[paramId].value);
     const GuiUnit = `${
-      output[pVal].guiunit === undefined ? "" : output[pVal].guiunit
+      output[paramId].guiunit === undefined ? "" : output[paramId].guiunit
     }`;
     setGuiUnit(GuiUnit);
     setTargetValue(targetValue.toString());
     setSourceParamValue(targetValue?.toString());
-    setSourceParamUnitValue(output[pVal].guiunit ? output[pVal].guiunit : "");
+    setSourceParamUnitValue(output[paramId].guiunit ? output[paramId].guiunit : "");
     setUnitTargetValue(1);
   };
 
@@ -524,12 +482,11 @@ const useDataBinding = (props) => {
         setUnitTargetValue(1);
       } else {
         props.nodes?.filter((arr) => {
-
           if (
             arr?.data?.label?.trim() === taskValue?.trim() &&
             arr?.type === taskNodeTypes.integrator
           ) {
-            setIntegratorParamData(pVal);
+            setIntegratorParamData();
           } else if (
             arr?.data?.label?.trim() === taskValue?.trim() &&
             arr?.type === TASK.toLowerCase()
