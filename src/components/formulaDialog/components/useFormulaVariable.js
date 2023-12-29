@@ -1,4 +1,3 @@
-import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 import { CIRCULAR_CONNECTION, EMPTY_VAL, ALIAS_END, ALIAS_START } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { addDetailsToMetaData, isSourceNodeAvailable } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -180,7 +179,6 @@ const useFormulaVariable = (props) => {
   };
 
   const closingFormulaPopup = () => {
-      const parameterValue = props.variableDetails?.variableValue
       const aliaseData = bindedObject(props.variableDetails?.variableValue);
       const result = workSpaceNodes.find((data) => {
         return data?.id == aliaseData?.sourceNodeId;
