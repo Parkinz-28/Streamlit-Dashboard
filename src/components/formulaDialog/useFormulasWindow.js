@@ -200,7 +200,6 @@ const useFormulasWindow = (props) => {
         const token = data?.accessToken;
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
-            const errorsList = [];
             const updatedList = [];
             const keysToUpdate = [];
             validateAllVariables();
@@ -216,10 +215,8 @@ const useFormulasWindow = (props) => {
             });
             updatedList.forEach((value) => {
               keysToUpdate.push(value?.expressionPath);
-              if (!checkNoError(value)) {
-                errorsList.push(value?.error);
-              }
             })
+            const errorsList = updatedList.filter((value) => !checkNoError(value));
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
             if (insertValues(insertBtnClick,errorsList)) {

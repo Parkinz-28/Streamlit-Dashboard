@@ -458,9 +458,6 @@ function GatorDataModel(props) {
                                                         >
                                                             <HvTypography
                                                                 variant="link"
-                                                                // onClick={(e) => {
-                                                                //     handleBindNavigation(e, gatorDataValues[cellData]);
-                                                                // }}
                                                                 >
                                                                 <img alt="formulaIcon" src={ICONS.FORMULAICON} />
                                                             </HvTypography>
@@ -479,7 +476,7 @@ function GatorDataModel(props) {
                                                         >
                                                             <HvTypography
                                                                 variant="link"
-                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+                                                                className={`${isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
                                                                 ${getBoundedGatorValues(cellData)}`}
                                                             >
                                                                 <HvOverflowTooltip
