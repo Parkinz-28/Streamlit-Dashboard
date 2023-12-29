@@ -165,7 +165,7 @@ const useFormulasWindow = (props) => {
   }
 
   const checkNoError = (value) => {
-    return value?.error === "" || value?.error === NULL_BINDING
+    return value?.error === null || value?.error === NULL_BINDING
   }
 
   const checkKeyIsPresent = (keysToCheck, key) => {
@@ -189,23 +189,21 @@ const useFormulasWindow = (props) => {
     else return value?.error;
   }
 
-  const removeFormulaGeneration = (formulaUpdateControlPanel, key) => {
+  const updateValues = (formulaUpdateControlPanel, key, keysToUpdate, updatedList) => {
     if (checkIsFormulaGenerated(formulaUpdateControlPanel[key])) {
       formulaUpdateControlPanel[key]["isFormulaGenerated"] = false;
       formulaUpdateControlPanel[key]["value"] = "";
     }
-  }
-  
-  const updateFormulaValues = () => {
     if (checkKeyIsPresent(keysToUpdate, key)) {
-      const formulaObject = updatedList?.find((list) => list?.expressionPath === key);
+      const formulaObject = updatedList?.find(
+        (list) => list?.expressionPath === key
+      );
       formulaUpdateControlPanel[key]["isFormulaGenerated"] = true;
       formulaUpdateControlPanel[key]["value"] = formulaObject?.expressionFormula;
       formulaUpdateControlPanel[key]["isBinding"] = false;
       formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
     }
-  };
-
+  }
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
       alias: returnAliasesData(),
@@ -239,8 +237,7 @@ const useFormulasWindow = (props) => {
             if (insertValues(insertBtnClick,errorsList)) {
               let formulaUpdateControlPanel = JSON.parse(JSON.stringify(gatorDataValues));
               for (const key in formulaUpdateControlPanel) {
-                removeFormulaGeneration(formulaUpdateControlPanel, key)
-                updateFormulaValues(formulaUpdateControlPanel, key, keysToUpdate, updatedList)
+                updateValues(formulaUpdateControlPanel, key, keysToUpdate, updatedList)
               }
               const removingErrors = variablesList?.map((variable) => {
                 return { ...variable, error: null }
