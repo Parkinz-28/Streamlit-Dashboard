@@ -122,8 +122,8 @@ const useFormulasWindow = (props) => {
     setVariablesList([...updatedList]);
   }
 
-  const formulaEvaluation = (insertBtnClick) => {
-    const aliases = Object.entries(aliasesList ?? []).reduce(
+  const returnAliasesData = () => {
+    return Object.entries(aliasesList ?? []).reduce(
       (prev, curr) => ({
         ...prev,
         [curr[0]]:
@@ -134,7 +134,10 @@ const useFormulasWindow = (props) => {
       }),
       {}
     );
-    const variablesData = (variablesList ?? []).reduce(
+  }
+
+  const returnVariablesData = () => {
+    return (variablesList ?? []).reduce(
       (prev, curr) => {
         if(curr?.variableName !== null){
           return {
@@ -145,7 +148,10 @@ const useFormulasWindow = (props) => {
         },
       {}
     );
-    const expressionData = (expressionList ?? []).reduce(
+  }
+
+  const returnExpressionData = () => {
+    return (expressionList ?? []).reduce(
       (prev, curr) => ({
         ...prev,
         [curr?.expressionName]: {
@@ -154,6 +160,12 @@ const useFormulasWindow = (props) => {
       }),
       {}
     );
+  }
+
+  const formulaEvaluation = (insertBtnClick) => {
+    const aliases = returnAliasesData();
+    const variablesData = returnVariablesData();
+    const expressionData = returnExpressionData();
     const payload = {
       alias: aliases,
       variables: variablesData,

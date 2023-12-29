@@ -11,7 +11,7 @@ const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams(); // NOSONAR
 
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState("");
@@ -106,15 +106,11 @@ const useFormulaVariable = (props) => {
         let pathWithOutNodeLabel = "";
         if (taskName !== "" && taskName !== undefined) {
           let taskIndex = path.indexOf(taskName);
-          if (taskIndex !== -1) {
-            pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
-          }
+          pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
           let index = pathWithOutNodeLabel.indexOf(".");
-          if (index !== -1) {
-            pathWithOutNodeLabel =
-              pathWithOutNodeLabel.slice(0, index) +
-              pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-          }
+          pathWithOutNodeLabel =
+            pathWithOutNodeLabel.slice(0, index) +
+            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
         }
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,

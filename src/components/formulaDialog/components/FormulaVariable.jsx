@@ -90,16 +90,13 @@ function FormulaVariable(props) {
       padding: "8px 10px 0px 0px",
       width: 95,
       marginRight: 10,
-      fontStyle: bindedValue(props.variableDetails?.variableValue) === "null" || bindedValue(props.variableDetails?.variableValue) === null ? "italic" : ""
+      fontStyle:
+        bindedValue(props.variableDetails?.variableValue) === "null" ||
+        bindedValue(props.variableDetails?.variableValue) === null
+          ? "italic"
+          : "",
     },
     variableNameStyles: {
-      border: isNew
-        ? `1px solid ${
-            props.variableDetails?.error
-              ? theme.hv.palette.accent.acce3
-              : theme.hv.palette.atmosphere.atmo3
-          }`
-        : "",
       width: 180,
       marginRight: 10,
     },
@@ -143,6 +140,13 @@ function FormulaVariable(props) {
       display: "flex",
       padding: "4px 0px",
     },
+    borderStyles: {
+      border: `1px solid ${
+        props.variableDetails?.error
+          ? theme.hv.palette.accent.acce3
+          : theme.hv.palette.atmosphere.atmo3
+      }`,
+    },
   }));
   const classes = useStyles();
 
@@ -152,7 +156,7 @@ function FormulaVariable(props) {
         <HvInput
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
-          className={`${classes.inputDefaultStyles} ${classes.variableNameStyles}`}
+          className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
           onInput={(event) => updateVariableName(event)}
           onBlur={props.validateAllVariables}
           value={props.variableDetails?.variableName ?? ""}
