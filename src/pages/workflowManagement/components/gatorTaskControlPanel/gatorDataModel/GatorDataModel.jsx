@@ -487,7 +487,7 @@ function GatorDataModel(props) {
                                                                 <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
                                                             </HvTypography>
                                                         </HvTooltip>
-                                                    </> : hasBinding(gatorDataValues, cellData, isSourceNodeUndefined) ?
+                                                    </> : gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
