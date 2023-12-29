@@ -23,7 +23,6 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 
 
 function FormulasWindow(props) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
 
@@ -51,7 +50,6 @@ function FormulasWindow(props) {
     isFormulaWindowDirty
   } = useFormulasWindow(props);
 
-  const appStyles = defaultAppStyles();
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
       "& .MuiPaper-root": {
@@ -418,5 +416,17 @@ function FormulasWindow(props) {
     </>
   );
 }
+
+FormulasWindow.propTypes = {
+  tabelStatus: PropTypes.string,
+  formulaWindowDisplay: PropTypes.bool,
+  updateFormulaWindowDisplay: PropTypes.func
+};
+
+FormulasWindow.defaultProps = {
+  tabelStatus: "",
+  formulaWindowDisplay: true,
+  updateFormulaWindowDisplay: {}
+};
 
 export default React.memo(FormulasWindow);

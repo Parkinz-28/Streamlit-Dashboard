@@ -55,14 +55,8 @@ function FormulaExpression(props) {
       fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : ""
     },
     parameterFormulaStyles: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
       width: 250,
-      marginRight: 10,
-    },
-    variableValueSectionStyles: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      width: 140,
-      display: "flex",
       marginRight: 10,
     },
     variableValueStyles: {
@@ -144,7 +138,7 @@ function FormulaExpression(props) {
           singleSelectionToggle={false}
           value={props.expressionDetails?.expressionName}
           onChange={updateDropDownValue}
-          readOnly={!isLastParameter}
+          readOnly={!isLastParameter || !isNew}
           className={classes.dropDownStyles}
           name={props.expressionDetails?.expressionName}
           id={props.expressionDetails?.expressionName}
@@ -158,8 +152,8 @@ function FormulaExpression(props) {
           value={props.expressionDetails?.expressionFormula ?? ""}
           placeholder="Enter formula"
           suggestionListCallback={(value) => {suggestionListForExpression(value)}}
+          readOnly={!isNew}
         ></HvInput>
-        <>
           <HvTypography className={classes.bindedBtnStyle} variant="link">
             <img alt="" src={ICONS.FORMULAICON} />
           </HvTypography>
@@ -171,7 +165,6 @@ function FormulaExpression(props) {
                 data={props.expressionDetails?.expressionValue ?? "--"}
               />
             </HvTypography>
-        </>
         {props.showValidationIcons ? (
           props.expressionDetails?.error === null ? (
             <img alt="greenColorIcon" src={ICONS.CORRECTICON} />
@@ -181,14 +174,14 @@ function FormulaExpression(props) {
         ) : (
           <div style={{ width: 16 }}></div>
         )}
-        <HvButton
+        {isNew && <HvButton
           icon
           aria-label="removeExpression"
           onClick={removeExpressionClickHandler}
           style={{ marginLeft: 10 }}
         >
           <Close />
-        </HvButton>
+        </HvButton>}
       </div>
       {isNew && props.expressionDetails?.error && (
         <HvEmptyState
