@@ -189,6 +189,23 @@ const useFormulasWindow = (props) => {
     else return value?.error;
   }
 
+  const removeFormulaGeneration = (formulaUpdateControlPanel, key) => {
+    if (checkIsFormulaGenerated(formulaUpdateControlPanel[key])) {
+      formulaUpdateControlPanel[key]["isFormulaGenerated"] = false;
+      formulaUpdateControlPanel[key]["value"] = "";
+    }
+  }
+  
+  const updateFormulaValues = () => {
+    if (checkKeyIsPresent(keysToUpdate, key)) {
+      const formulaObject = updatedList?.find((list) => list?.expressionPath === key);
+      formulaUpdateControlPanel[key]["isFormulaGenerated"] = true;
+      formulaUpdateControlPanel[key]["value"] = formulaObject?.expressionFormula;
+      formulaUpdateControlPanel[key]["isBinding"] = false;
+      formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
+    }
+  };
+
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
       alias: returnAliasesData(),
@@ -222,19 +239,8 @@ const useFormulasWindow = (props) => {
             if (insertValues(insertBtnClick,errorsList)) {
               let formulaUpdateControlPanel = JSON.parse(JSON.stringify(gatorDataValues));
               for (const key in formulaUpdateControlPanel) {
-                if (checkIsFormulaGenerated(formulaUpdateControlPanel[key])) {
-                  formulaUpdateControlPanel[key]["isFormulaGenerated"] = false;
-                  formulaUpdateControlPanel[key]["value"] = "";
-                }
-                if (checkKeyIsPresent(keysToUpdate, key)) {
-                  const formulaObject = updatedList?.find(
-                    (list) => list?.expressionPath === key
-                  );
-                  formulaUpdateControlPanel[key]["isFormulaGenerated"] = true;
-                  formulaUpdateControlPanel[key]["value"] = formulaObject?.expressionFormula;
-                  formulaUpdateControlPanel[key]["isBinding"] = false;
-                  formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
-                }
+                removeFormulaGeneration(formulaUpdateControlPanel, key)
+                updateFormulaValues(formulaUpdateControlPanel, key, keysToUpdate, updatedList)
               }
               const removingErrors = variablesList?.map((variable) => {
                 return { ...variable, error: null }
