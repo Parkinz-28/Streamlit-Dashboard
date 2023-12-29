@@ -43,8 +43,8 @@ const useGatorDataModel = (props) => {
         ]);
     }
 
-    const hasBinding = (item) => {
-      return item?.isBinding;
+    const hasBinding = (gatorDataValues, cellData, isSourceNodeUndefined) => {
+      return gatorDataValues!== null && gatorDataValues[cellData]?.isBinding && !isSourceNodeUndefined
     };
 
     const hasFormulaValue = (item) => {
