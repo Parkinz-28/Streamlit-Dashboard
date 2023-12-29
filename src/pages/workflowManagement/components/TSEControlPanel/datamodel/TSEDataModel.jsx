@@ -13,54 +13,106 @@ import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { EMPTY_VALUE, OBJECT, DEFAULT_VALUE } from "@core/constants";
+import { EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS } from "@core/constants";
 
 function TSEDataModel() {
   const styling = useStyles();
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
 
-  const addSubGroup = (evt, parentObject, keyPath) => {
-    evt.stopPropagation();
-    const updateDefault = (obj) => {
-      if (typeof obj === OBJECT && obj !== null) {
-        if (DEFAULT_VALUE in obj) {
-          obj.value = obj.defaultValue;
-        }
-        for (const key in obj) {
-          updateDefault(obj[key]);
-        }
+  const getAllSubGroups = (parentObject) => {
+    return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === modelKeys.Group);
+  };
+
+  const getNextOrder = (allSubGroups) => { return allSubGroups.reduce((max, obj) => Math.max(max, obj.order), 0) + 1; };
+
+  const updateDisplayNameAndValue = (obj, nextOrder) => {
+    if (modelKeys.Group in obj || modelKeys.Parameter in obj) {
+      obj.displayName = `${nextOrder} ${obj.displayName.split(' ')[1]}`;
+    }
+    if (DEFAULT_VALUE in obj) {
+      obj.value = obj.defaultValue;
+    }
+  };
+
+  const updateIsEnabled = (obj, key) => {
+    if (obj[key]?.hasOwnProperty(modelKeys.isEnabled)) {
+      obj[key].isEnabled = false;
+      if (key.includes(TSEMODEL_KEYS.INDOOR_ENV_TYPEDAT)) {
+        obj[key].isEnabled = true;
       }
-      return obj;
-    };
-
-    const allSubGroups = Object.values(JSON.parse(JSON.stringify(parentObject)))
-      .filter((item) => item.type === modelKeys.Group)
-      .sort(([__,aitem], [_,bitem]) => aitem.order - bitem.order);
-    const nextOrder = allSubGroups.reduce((max, obj) => Math.max(max, obj.order), 0) + 1;
-
-        const [firstGroupKey, firstGroupValue] = Object.entries(JSON.parse(JSON.stringify(parentObject)))
-      .find(([_,item]) => item.type === modelKeys.Group);
-    const newKey = firstGroupKey.split('-')[0] + '-' + (nextOrder);
-    if (firstGroupValue) {
-      const newObj = updateDefault(firstGroupValue);
-      dispatch(addGroup({ keyPath, key: newKey, value: { ...newObj, order: nextOrder } }))
-      setTimeout(()=>{
-        const element = document.getElementById(newKey);
-        element.scrollIntoView({ behavior:'smooth',block:'end',inline:'nearest'}); 
-      },10)
     }
   }
 
-  const deleteSubGroup = (evt, keyPath,deleteReOrder) => {
+  const updateWithNewKey =(obj,keyparts,nextOrder,key,newKey)=>{
+    if (keyparts.length > 1) {
+      const allowUpdatedisplayName = obj?.actions && obj?.actions?.allowUpdateDisplayName;
+      if(allowUpdatedisplayName){
+        const displayparts = obj.displayName.split(' ');
+        obj.displayName = `${nextOrder} ${displayparts[1]}`
+      }
+      
+      obj[newKey] = obj[key];
+      delete obj[key];
+    }
+  }
+
+  const getFirstGroupKeyAndValue = (parentObject) => {
+    return Object.entries(JSON.parse(JSON.stringify(parentObject))).find(([_, item]) => item.type === modelKeys.Group) || [];
+  };
+
+  const updateDefault = (obj, nextOrder) => {
+    if (typeof obj === OBJECT && obj !== null) {
+      updateDisplayNameAndValue(obj, nextOrder);
+      for (const key in obj) {
+        updateIsEnabled(obj,key);
+        updateDefault(obj[key], nextOrder);
+      }
+    }
+    return obj;
+  };
+
+  const updateKeys = (obj, nextOrder) => {
+    for (let key in obj) {
+      const keyparts = key.split('-');
+      const newKey = keyparts.length > 1 ? `${nextOrder}-${keyparts[1]}` : key;
+      updateWithNewKey(obj, keyparts, nextOrder, key, newKey)
+      if (typeof obj[newKey] === OBJECT && obj[newKey] !== null) {
+        obj[newKey] = updateKeys(obj[newKey], nextOrder);
+      }
+    }
+    return obj;
+  };
+
+  const addSubGroup = (evt, parentObject, keyPath) => {
     evt.stopPropagation();
-    dispatch(deleteGroup({ keyPath,deleteReOrder }))
+    
+    const allSubGroups = getAllSubGroups(parentObject);
+    const nextOrder = getNextOrder(allSubGroups);
+    let [firstGroupKey, firstGroupValue] = getFirstGroupKeyAndValue(parentObject);
+
+    const newKey = `${nextOrder}-${firstGroupKey.split('-')[1]}`;
+    if (firstGroupValue) {
+      firstGroupValue = updateDefault(firstGroupValue,nextOrder);
+      const newObj = updateKeys(firstGroupValue, nextOrder);
+
+      dispatch(addGroup({ keyPath, key: newKey, value: { ...newObj, order: nextOrder } }))
+      setTimeout(() => {
+        const element = document.getElementById(newKey);
+        element.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
+      }, 10)
+    }
+  }
+
+  const deleteSubGroup = (evt, keyPath, deleteReOrder) => {
+    evt.stopPropagation();
+    dispatch(deleteGroup({ keyPath, deleteReOrder }))
   }
 
   const displayParametersByGroup = (parentKeyPath, groupDetails, groupKey, groupPaddingLeft) => {
     const parameters = Object.entries(groupDetails)
       .filter(([_, item]) => item.type === modelKeys.Parameter)
-      .sort(([__,aitem], [_,bitem]) => aitem.order - bitem.order);
+      .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order);
 
     return parameters?.map(([parameterKey, parameter]) => {
       return (
@@ -80,12 +132,12 @@ function TSEDataModel() {
     if (parentObject) {
       const groups = Object.entries(JSON.parse(JSON.stringify(parentObject)))
         .filter(([_, item]) => item.type === modelKeys.Group);
-        return groups
-        .sort(([__,aitem], [_,bitem]) => aitem.order - bitem.order)
+      return groups
+        .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           const keyPath = parentKeyPath.length ? parentKeyPath + '.' + groupKey : groupKey;
-          const canAddGroup = group?.actions && group.actions.add;
-          const canDeleteGroup = group?.actions && group.actions.delete;
+          const canAddGroup = group?.actions && group.actions?.add;
+          const canDeleteGroup = group?.actions && group.actions?.delete;
           const groupPaddingLeft = parentPaddingLeft + 20;
           return (
             <Accordion
@@ -111,11 +163,12 @@ function TSEDataModel() {
                             startIcon={<Add />}
                             variant="secondaryGhost"
                             onClick={(evt) => addSubGroup(evt, group, keyPath)}
+                            disabled={!group.actions.add.isEnabled}
                           >
-                            {group.actions.addLabel}
+                            {group.actions.add.label}
                           </HvButton>
                         }
-                        {canDeleteGroup && groups.length > 1 && <Delete semantic="sema4" onClick={(evt) => deleteSubGroup(evt, keyPath, group.actions.delete_reorder)} />}
+                        {canDeleteGroup && groups.length > 1 && <Delete semantic="sema4" onClick={(evt) => deleteSubGroup(evt, keyPath, group.actions.delete.reorder_groups)} />}
                       </div>
                     </div>
                   </HvGrid>

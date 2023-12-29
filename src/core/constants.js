@@ -460,6 +460,25 @@ export const modelKeys = {
   isVectorGenerated: "isVectorGenerated",
   value: "value"
 };
+export const TSEMODEL_KEYS = {
+  OUTDOOR: "outdoor_conditions",
+  OUTDOOR_PARAMETERS: ['maxi_temp','maxi_24h_avg_temp','mini_temp'],
+  INDOOR: "indoor_equipment_station",
+  MAIN_CIRCUIT: "main_circuit_condition",
+  INDOOR_ENV_TYPE: "indoor_env_type",
+  INDOOR_ENV_TYPEDAT: "indoor_env_typedat",
+  ROOM_HALL:'room',
+  ROOM_HALL_NAME: "room_name",
+  ROOM_HALL_NAMEDAT: "room_namedat",
+  ROOM_HALL_CONDITION: "room_condition",
+  CUSTOM_ROOM_HALL_NAME: "custom_room_name",
+  MATURITYDAT: "maturitydat",
+  CUSTOM: "Custom",
+  PRELIMINARY: "Preliminary",
+  BASE: "Base",
+  DEFAULT_VALUE:"defaultValue",
+  ACTIONS_ADD_ENABLED:'actions.add.isEnabled'
+}
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "project_name_unique_idx";

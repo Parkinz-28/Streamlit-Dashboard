@@ -163,6 +163,7 @@ function Parameter(props) {
             groupKey={groupKey}
             parameterKey={parameterKey}
             valueKey={datDisplay}
+            keyPath={keyPath}
             selectedDropDownValue={parameterDetails[datDisplay]?.value}
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={readOnly}
@@ -194,6 +195,7 @@ function Parameter(props) {
               groupKey={groupKey}
               parameterKey={parameterKey}
               valueKey={modelKeys.value}
+              keyPath={keyPath}
               selectedDropDownValue={parameterDetails?.value?.value}
               dropDownOptions={parameterDetails?.value?.options}
               readOnly={readOnly}
@@ -254,6 +256,7 @@ function Parameter(props) {
                 groupKey={groupKey}
                 parameterKey={parameterKey}
                 valueKey={"guiunit"}
+                keyPath={keyPath}
                 selectedDropDownValue={parameterDetails["guiunit"]?.value}
                 dropDownOptions={parameterDetails["guiunit"]?.options}
                 readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2}

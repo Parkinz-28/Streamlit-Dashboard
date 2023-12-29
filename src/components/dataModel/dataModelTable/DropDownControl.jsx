@@ -15,6 +15,7 @@ function DropDownControl(props) {
     readOnly,
     isEnabled,
     currentExecutingStatus,
+    keyPath,
     isPreliminaryApproved,
     isProjectArchived
   } = props;
@@ -40,6 +41,7 @@ function DropDownControl(props) {
           updateControlPanelValues({
             groupKey: groupKey,
             parameterKey: parameterKey,
+            keyPath:keyPath+'.'+valueKey+'.value',
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
@@ -56,7 +58,8 @@ function DropDownControl(props) {
 DropDownControl.propTypes = {
   aggregatorPanel: PropTypes.bool,
   isPreliminaryApproved: PropTypes.bool,
-  isProjectArchived: PropTypes.bool
+  isProjectArchived: PropTypes.bool,
+  keyPath: PropTypes.string
 };
 
 export default DropDownControl;

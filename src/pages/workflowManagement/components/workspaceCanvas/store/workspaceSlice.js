@@ -6,6 +6,7 @@ import {
   deleteKeyFromPath,
   updateAllParameterErrors,
   setModelPathValue,
+  handleTSERules,
   DisableAllParameters,
   handleErrors,
   updateBindingErrors,
@@ -171,7 +172,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
       state.canvas.selectedNode.Input.default_Value =
-        action.payload.default_value || {};
+        action.payload.default_value ||  {};
       if (
         !shouldDisable &&
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
@@ -222,6 +223,7 @@ export const workspaceSlice = createSlice({
             keyPath,
             value
           );
+          state.canvas.selectedNode.Input.Input_jsonb=handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,keyPath,state.canvas.selectedNode.Input.default_Value)
           return;
         }
       const paramObject =

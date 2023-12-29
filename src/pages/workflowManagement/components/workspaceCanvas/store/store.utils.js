@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER } from '@core/constants';
+import { TSEMODEL_KEYS, EMPTY_VALUE, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -337,9 +337,9 @@ export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
 export const reOrderObjects = (obj, deletedOrderNumber) => {
   Object.keys(obj).map((key) => {
     if (typeof obj[key] === OBJECT && obj[key].hasOwnProperty(ORDER) && obj[key].order >= deletedOrderNumber ) {
-      const constantPart = key.split('-')[0];
+      const constantPart = key.split('-')[1];
       const orderNumber = obj[key].order - 1;
-      const newKey = `${constantPart}-${orderNumber}`;
+      const newKey = `${orderNumber}-${constantPart}`;
       obj[newKey] = {
         ...obj[key],
         order: orderNumber
@@ -351,6 +351,178 @@ export const reOrderObjects = (obj, deletedOrderNumber) => {
     return key;
   })
   return obj;
+}
+
+export const getValueByPath = (model, path) => {
+  return path?.split('.')
+  .reduce((acc,key) => (acc[key] !== undefined) ? acc[key] : undefined, model)
+}
+
+const getMaturityPath = (path, selectedIndex) => {
+  const { MATURITYDAT } = TSEMODEL_KEYS;
+
+  const maturitydatKey = MATURITYDAT;
+  const arr = path.split('.');
+  if (arr.length < 2) return arr;
+  const newArray = [...arr];
+  newArray[newArray.length - 2] = selectedIndex === undefined ? maturitydatKey : `${selectedIndex}-${maturitydatKey}`;
+  return newArray.join('.');
+};
+
+const enableAllControls = (model) => {
+  if (typeof model !== OBJECT || model === null) return model;
+  for (const key in model) {
+    if (model.hasOwnProperty(key)) {
+      if (key === modelKeys.isEnabled && model[key] === false) {
+        model[key] = true;
+      } else {
+        model[key] = enableAllControls(model[key]);
+      }
+    }
+  }
+  return model;
+};
+
+const checkOutdoorTempConditions = (model) => {
+  const { OUTDOOR, OUTDOOR_PARAMETERS,DEFAULT_VALUE} = TSEMODEL_KEYS;
+  const [maxi_temp, maxi_24h_avg_temp, mini_temp] = OUTDOOR_PARAMETERS;
+  for (let key of OUTDOOR_PARAMETERS) {
+      const userValue = model[OUTDOOR][key][VALUE][VALUE];
+      const defaultValue = model[OUTDOOR][key][VALUE][DEFAULT_VALUE];
+      if (userValue === '') {
+          return [false, false];
+      } switch (key) {
+          case maxi_temp: 
+          case maxi_24h_avg_temp: if (userValue > defaultValue) {
+              return [true, false];
+          } break;
+          case mini_temp: if (userValue < defaultValue) {
+              return [true, false];
+          } break;
+      }
+  } return [true, true];
+};
+
+const handleOutdoorConditions = (model,path) => {
+  const { OUTDOOR_PARAMETERS, INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ACTIONS_ADD_ENABLED } = TSEMODEL_KEYS;
+  const [isOutDoorTempConditionsHasEntries] = checkOutdoorTempConditions(model);
+  if (OUTDOOR_PARAMETERS.some((value) => path.includes(value))) {
+      model = setModelPathValue(model, `${INDOOR}.${ACTIONS_ADD_ENABLED}`, isOutDoorTempConditionsHasEntries);
+      if (isOutDoorTempConditionsHasEntries) {
+          const selectedIndex = 1;
+          if (selectedIndex) {
+              let envtype = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`][`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+              if (envtype[modelKeys.isEnabled] === false && envtype[VALUE] === EMPTY_VALUE) {
+                  envtype[modelKeys.isEnabled] = true;
+              }
+          }
+      }
+  }
+  return model;
+};
+
+const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
+  const {INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, CUSTOM } = TSEMODEL_KEYS;
+
+  if (path.includes(INDOOR_ENV_TYPE)) {
+      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+      let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
+      let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+      let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
+      if (selectedIndex) {
+          envtype[modelKeys.isEnabled] = false;
+          room[modelKeys.isEnabled] = true;
+          const halls = defaultValues.find((dv) => dv.env === envtype[VALUE])?.halls;
+          const selectedHalls = getRoomNamesRecursive(model[INDOOR]);
+          const filteredHalls = halls.map((hall) => hall.hallName).filter((name) => !selectedHalls.includes(name));
+          room.options = [...filteredHalls, CUSTOM];
+      }
+  }
+  return model;
+};
+
+const updateDefaultValues = (paramDefaults, mainCircuit, roomCondition) => {
+  for (const key in paramDefaults) {
+    if (paramDefaults.hasOwnProperty(key) && mainCircuit.hasOwnProperty(key)) {
+      mainCircuit[key][VALUE][VALUE] = paramDefaults[key];
+    } 
+    if (paramDefaults.hasOwnProperty(key) && roomCondition.hasOwnProperty(key)) {
+      roomCondition[key][VALUE][VALUE] = paramDefaults[key];
+    }
+  }
+}
+
+const handleRoomNameChange = (model,path,defaultValues) => {
+  const { INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, ROOM_HALL_CONDITION, CUSTOM_ROOM_HALL_NAME, CUSTOM } = TSEMODEL_KEYS;
+ 
+  if (path.includes(ROOM_HALL_NAMEDAT)) {
+    const [isOutDoorTempConditionsMet] = checkOutdoorTempConditions(model).reverse();
+      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+      let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
+      let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
+      let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+      let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
+      enableAllControls(mainCircuit);
+      enableAllControls(roomCondition);
+      if (isOutDoorTempConditionsMet) {
+          const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
+          if (paramDefaults) {
+              Object.keys(paramDefaults).forEach((key) => {
+                  const newkey = `${selectedIndex}-${key}`;
+                  paramDefaults[newkey] = paramDefaults[key];
+                  delete paramDefaults[key];
+              });
+              enableAllControls(mainCircuit);
+              enableAllControls(roomCondition);
+              updateDefaultValues(paramDefaults,mainCircuit, roomCondition)
+          }
+      } 
+      room.isEnabled = false;
+      envtype[modelKeys.isEnabled] = false;
+      mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE].isEnabled = room[VALUE] === CUSTOM;
+      mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE][VALUE] = EMPTY_VALUE;
+  }
+  return model;
+};
+
+const handleValueChange = (model,path) => {
+  const { PRELIMINARY, BASE } = TSEMODEL_KEYS;
+
+  if (path.endsWith(`${VALUE}.${VALUE}`)) {
+      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+      const maturitypaths = getMaturityPath(path, selectedIndex);
+      const maturityValue = getValueByPath(model, maturitypaths);
+      const userValue = getValueByPath(model, path);
+      if (userValue?.length > 0 && maturityValue === PRELIMINARY) {
+          model = setModelPathValue(model, maturitypaths, BASE);
+      }
+  }
+  return model;
+};
+
+export const handleTSERules = (model, path, defaultValues) => {
+  model = handleOutdoorConditions(model, path);
+  model = handleEnvTypeDropdownChange(model, path, defaultValues);
+  model = handleRoomNameChange(model, path, defaultValues);
+  model = handleValueChange(model, path)
+  return model;
+}
+
+export const getRoomNamesRecursive = (obj,result=[]) => {
+  for(const key in obj){
+    if(typeof obj[key] === OBJECT){
+      const regexPattern = new RegExp(`^\\d+-${TSEMODEL_KEYS.ROOM_HALL_NAMEDAT}`)
+      if(regexPattern.test(key)){
+                if(obj[key].value !== ""){
+          result.push(obj[key].value)
+        }
+      }
+      else{
+        getRoomNamesRecursive(obj[key],result)
+      }
+    }
+  }
+  return result;
 }
 
 export const DisableAllParameters = (obj) => {
