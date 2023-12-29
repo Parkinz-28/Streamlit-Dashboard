@@ -154,7 +154,7 @@ function FormulaExpression(props) {
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}`}
-          onInput={(event) => updateParameterFormula(event)}
+          onChange={(event) => updateParameterFormula(event)}
           value={props.expressionDetails?.expressionFormula ?? ""}
           placeholder="Enter formula"
           suggestionListCallback={(value) => {suggestionListForExpression(value)}}
@@ -163,18 +163,6 @@ function FormulaExpression(props) {
           <HvTypography className={classes.bindedBtnStyle} variant="link">
             <img alt="" src={ICONS.FORMULAICON} />
           </HvTypography>
-          <HvTooltip
-          // title={
-          //     boundedValue(gatorDataValues[cellData])?.toString()?.length >
-          //         MIN_CHAR_INPUT_LIMIT_DMT ? (
-          //         <HvTypography className={classes.tooltipStyle}>
-          //             {boundedValue(gatorDataValues[cellData])}
-          //         </HvTypography>
-          //     ) : (
-          //         ""
-          //     )
-          // }
-          >
             <HvTypography
               variant="link"
               className={classes.bindedTextStyle}
@@ -183,7 +171,6 @@ function FormulaExpression(props) {
                 data={props.expressionDetails?.expressionValue ?? "--"}
               />
             </HvTypography>
-          </HvTooltip>
         </>
         {props.showValidationIcons ? (
           props.expressionDetails?.error === null ? (

@@ -20,6 +20,8 @@ const useFormulasWindow = (props) => {
   const [dropDownOptions, setDropDownOptions] = useState([]);
   const [showValidationIcons, setShowValidationIcons] = useState(false);
 
+  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
+
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
 
@@ -65,8 +67,7 @@ const useFormulasWindow = (props) => {
 
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
-      // setOpenCloseConfirmationDialog(true);
-      closeFormulaDialog();
+      setOpenConfirmationDialog(true);
     } else {
       closeFormulaDialog();
     }
@@ -245,7 +246,10 @@ const useFormulasWindow = (props) => {
     resetParameterValues,
     aliasesList,
     setAliasesList,
-    validateAllVariables
+    validateAllVariables,
+    openConfirmationDialog,
+    setOpenConfirmationDialog,
+    closeFormulaDialog
   };
 };
 
