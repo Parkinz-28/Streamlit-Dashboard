@@ -3,24 +3,33 @@ import { CIRCULAR_CONNECTION, EMPTY_VAL, ALIAS_END, ALIAS_START } from "@core/co
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { addDetailsToMetaData, isSourceNodeAvailable } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { useSearchParams } from "react-router-dom";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
+  const dispatch = useDispatch();
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState("");
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
+  const [isFormulaBinding, setIsFormulaBinding] = useState(false);
 
   const [anchorEl, setAnchorEl] = useState(null);
 
   const [displayEdit, setDisplayEdit] = useState(true);
+  const [openNavigationConfirmation, setOpenNavigationConfirmation] = useState(false);
+
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
+  const isAggregatorDirty = useSelector((state) => state.gatorStore?.IsAggreInputDirty)
 
   const bindingPopupVisibility = (value) => {
     setOpenDataBindingDialog(value);
@@ -151,6 +160,7 @@ const useFormulaVariable = (props) => {
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
+    setIsFormulaBinding(true);
   };
 
   const onEditBindingHandler = () => {
@@ -167,6 +177,32 @@ const useFormulaVariable = (props) => {
     const result = sourceNodePathName(requiredObject?.sourceNodeId);
     const requiredValue = convertBindingValueToString(requiredObject?.sourceValue);
     return `${result?.data?.label}.${requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`
+  };
+
+  const closingFormulaPopup = () => {
+      const parameterValue = props.variableDetails?.variableValue
+      const aliaseData = bindedObject(props.variableDetails?.variableValue);
+      const result = workSpaceNodes.find((data) => {
+        return data?.id == aliaseData?.sourceNodeId;
+      });
+      setSearchParams({ expand: result?.data?.label.toLowerCase() });
+      dispatch(setAggregatorPanelDirty(false))
+      setOpenNavigationConfirmation(false);
+      props.updateFormulaWindowDisplay(false);
+  }
+
+  const handleBindNavigation = () => {
+    const aliaseData = bindedObject(props.variableDetails?.variableValue);
+    let isSourceNodeUndefined = isSourceNodeAvailable(aliaseData?.sourceNodeId, workSpaceNodes);
+    if (isAggregatorDirty || props.isFormulaWindowDirty) {
+      setOpenNavigationConfirmation(true);
+    } else {
+      if (isSourceNodeUndefined) {
+        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
+      } else {
+        closingFormulaPopup();
+      }
+    }
   };
 
   return {
@@ -193,7 +229,13 @@ const useFormulaVariable = (props) => {
     onDeleteBindingHandler,
     bindedValue,
     bindedPathValue,
-    displayEdit
+    displayEdit,
+    handleBindNavigation,
+    openNavigationConfirmation,
+    setOpenNavigationConfirmation,
+    isFormulaBinding,
+    setIsFormulaBinding,
+    closingFormulaPopup
   };
 };
 

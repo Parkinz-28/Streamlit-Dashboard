@@ -47,7 +47,8 @@ function FormulasWindow(props) {
     validateAllVariables,
     openConfirmationDialog,
     setOpenConfirmationDialog,
-    closeFormulaDialog
+    closeFormulaDialog,
+    isFormulaWindowDirty
   } = useFormulasWindow(props);
 
   const appStyles = defaultAppStyles();
@@ -306,6 +307,8 @@ function FormulasWindow(props) {
                       setAliasesList={setAliasesList}
                       tabelStatus={props.tabelStatus}
                       validateAllVariables={validateAllVariables}
+                      isFormulaWindowDirty={isFormulaWindowDirty}
+                      updateFormulaWindowDisplay={props.updateFormulaWindowDisplay}
                     />
                   ))
                 ) : (

@@ -15,9 +15,10 @@ import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { aggregatorPanelStatus } from "@core/enums";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { useTranslation } from "react-i18next";
 
 function FormulaVariable(props) {
-
   const {
     openDataBindingDialog,
     setOpenDataBindingDialog,
@@ -42,10 +43,17 @@ function FormulaVariable(props) {
     onDeleteBindingHandler,
     bindedValue,
     bindedPathValue,
-    displayEdit
+    displayEdit,
+    handleBindNavigation,
+    openNavigationConfirmation,
+    setOpenNavigationConfirmation,
+    isFormulaBinding,
+    setIsFormulaBinding,
+    closingFormulaPopup
   } = useFormulaVariable(props);
   const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
   
+  const { t } = useTranslation();
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
@@ -161,9 +169,9 @@ function FormulaVariable(props) {
             >
               <HvTypography
                 variant="link"
-                // onClick={(e) => {
-                //     handleBindNavigation(e, gatorDataValues[cellData]);
-                // }}
+                onClick={(e) => {
+                    handleBindNavigation();
+                }}
                 onContextMenu={(event) => {
                   if (isNew) {
                     handleBindingRightClick(event);
@@ -249,7 +257,8 @@ function FormulaVariable(props) {
           title={props.variableDetails?.variableName ?? ""}
           valueType={FLOAT}
           aliasesData={props.aliasesList}
-          formulaBinding={true}
+          formulaBinding={isFormulaBinding}
+          setIsFormulaBinding={setIsFormulaBinding}
         ></DataBindingView>
       )}
       <EditDataBindingPopup
@@ -264,6 +273,14 @@ function FormulaVariable(props) {
         onDelete={onDeleteBindingHandler}
         targetTaskId={selectedTaskNodeDetails?.data?.taskId}
       />
+      {openNavigationConfirmation && (
+        <ConfirmationDialogView
+          confirmationMsg={openNavigationConfirmation}
+          setConfirmationMsg={setOpenNavigationConfirmation}
+          onConfirmation={closingFormulaPopup}
+          messageId={t("FormulaDialogClosingMessage")}
+        />
+      )}
     </>
   );
 }

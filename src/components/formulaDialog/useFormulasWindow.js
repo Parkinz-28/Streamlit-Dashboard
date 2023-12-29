@@ -57,14 +57,6 @@ const useFormulasWindow = (props) => {
     props.updateFormulaWindowDisplay(false);
   };
 
-  // const getExpressionName = (expressions, dropDowns) => {
-  //   // addParameterClickHandler;
-  //   const usedExpressions = expressions?.map((expression) => expression?.expressionName)
-  //   const requiredExpressions = dropDowns.filter((dropDown) => !usedExpressions?.includes(dropDown?.label))
-  //   requiredExpressions[0].selected = true
-  //   return requiredExpressions
-  // }
-
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
       setOpenConfirmationDialog(true);
@@ -249,7 +241,8 @@ const useFormulasWindow = (props) => {
     validateAllVariables,
     openConfirmationDialog,
     setOpenConfirmationDialog,
-    closeFormulaDialog
+    closeFormulaDialog,
+    isFormulaWindowDirty
   };
 };
 
