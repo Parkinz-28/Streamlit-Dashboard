@@ -180,6 +180,15 @@ const useFormulasWindow = (props) => {
     return isInsertButton && errorsList?.length === 0
   }
 
+  const returnExpressionValue = (value) => {
+    return value?.error === NULL_BINDING ? "null" : value?.value;
+  }
+  
+  const returnExpressionError = (value) => {
+    if(value?.error === "" || value?.error === NULL_BINDING) return null;
+    else return value?.error;
+  }
+
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
       alias: returnAliasesData(),
@@ -193,23 +202,26 @@ const useFormulasWindow = (props) => {
           .then((res) => {
             const errorsList = [];
             const updatedList = [];
+            const keysToUpdate = [];
             validateAllVariables();
             res?.data?.success?.forEach((value, index) => {
               updatedList.push({
                 expressionName: value?.expression,
                 expressionFormula: value?.formula,
-                expressionValue: value?.error === NULL_BINDING ? "null" : value?.value,
-                error: (value?.error === "" || value?.error === NULL_BINDING) ? null : value?.error,
+                expressionValue: returnExpressionValue(value),
+                error: returnExpressionError(value),
                 expressionUnit: expressionList[index]?.expressionUnit,
                 expressionPath: expressionList[index]?.expressionPath,
               });
+            });
+            updatedList.forEach((value) => {
+              keysToUpdate.push(value?.expressionPath);
               if (!checkNoError(value)) {
                 errorsList.push(value?.error);
               }
-            });
+            })
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
-            const keysToUpdate = updatedList.map((expression) => expression?.expressionPath);
             if (insertValues(insertBtnClick,errorsList)) {
               let formulaUpdateControlPanel = JSON.parse(JSON.stringify(gatorDataValues));
               for (const key in formulaUpdateControlPanel) {
