@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDialog,
@@ -293,7 +294,7 @@ function FormulasWindow(props) {
                 {variablesList?.length ? (
                   variablesList.map((variable, index) => (
                     <FormulaVariable
-                      key={`${variable?.variableName}+${index}`}
+                      key={variable?.variableName}
                       index={index}
                       variablesList={variablesList}
                       setVariablesList={setVariablesList}
@@ -350,7 +351,7 @@ function FormulasWindow(props) {
               {expressionList?.length ? (
                 expressionList.map((expression, index) => (
                   <FormulaExpression
-                  key={`${expression?.expressionName}+${index}`}
+                    key={expression?.expressionName}
                     index={index}
                     expressionList={expressionList}
                     setExpressionList={setExpressionList}

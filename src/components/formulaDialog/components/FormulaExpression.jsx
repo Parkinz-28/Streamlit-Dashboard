@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDropdown,
@@ -104,8 +105,6 @@ function FormulaExpression(props) {
   const classes = useStyles();
 
   const {
-    inputMetaDataDetails,
-    gatorData,
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula,
@@ -113,6 +112,10 @@ function FormulaExpression(props) {
     suggestionListForExpression
   } = useFormulaExpression(props);
 
+  const iconsToDisplay = () => {
+    if(props.expressionDetails?.error === null) return <img alt="greenColorIcon" src={ICONS.CORRECTICON} />
+    else return <img alt="redColorIcon" src={ICONS.ERRORICON} />
+  }
   return (
     <>
       <div style={{ display: "flex", padding: "4px 0px" }}>
@@ -147,37 +150,34 @@ function FormulaExpression(props) {
           onChange={(event) => updateParameterFormula(event)}
           value={props.expressionDetails?.expressionFormula ?? ""}
           placeholder="Enter formula"
-          suggestionListCallback={(value) => {suggestionListForExpression(value)}}
+          suggestionListCallback={(value) => {
+            suggestionListForExpression(value);
+          }}
           readOnly={!isNew}
         ></HvInput>
-          <HvTypography className={classes.bindedBtnStyle} variant="link">
-            <img alt="" src={ICONS.FORMULAICON} />
-          </HvTypography>
-            <HvTypography
-              variant="link"
-              className={classes.bindedTextStyle}
-            >
-              <HvOverflowTooltip
-                data={props.expressionDetails?.expressionValue ?? "--"}
-              />
-            </HvTypography>
+        <HvTypography className={classes.bindedBtnStyle} variant="link">
+          <img alt="" src={ICONS.FORMULAICON} />
+        </HvTypography>
+        <HvTypography variant="link" className={classes.bindedTextStyle}>
+          <HvOverflowTooltip
+            data={props.expressionDetails?.expressionValue ?? "--"}
+          />
+        </HvTypography>
         {props.showValidationIcons ? (
-          props.expressionDetails?.error === null ? (
-            <img alt="greenColorIcon" src={ICONS.CORRECTICON} />
-          ) : (
-            <img alt="redColorIcon" src={ICONS.ERRORICON} />
-          )
+          <>{iconsToDisplay()}</>
         ) : (
           <div style={{ width: 16 }}></div>
         )}
-        {isNew && <HvButton
-          icon
-          aria-label="removeExpression"
-          onClick={removeExpressionClickHandler}
-          style={{ marginLeft: 10 }}
-        >
-          <Close />
-        </HvButton>}
+        {isNew && (
+          <HvButton
+            icon
+            aria-label="removeExpression"
+            onClick={removeExpressionClickHandler}
+            style={{ marginLeft: 10 }}
+          >
+            <Close />
+          </HvButton>
+        )}
       </div>
       {isNew && props.expressionDetails?.error && (
         <HvEmptyState

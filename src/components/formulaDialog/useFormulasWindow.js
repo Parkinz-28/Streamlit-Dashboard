@@ -5,7 +5,6 @@ import { postFormulaExecutionRequest } from "@core/services/executionService/que
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { getFilteredParameters } from "@core/utilities/misc";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 

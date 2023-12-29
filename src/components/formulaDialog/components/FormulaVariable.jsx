@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvEmptyState,
@@ -284,5 +285,19 @@ function FormulaVariable(props) {
     </>
   );
 }
+
+FormulaVariable.propTypes = {
+  validateAllVariables: PropTypes.func,
+  variableDetails: PropTypes.object,
+  tabelStatus: PropTypes.string,
+  aliasesList: PropTypes.object
+};
+
+FormulaVariable.defaultProps = {
+  validateAllVariables: {},
+  variableDetails: {},
+  tabelStatus: "",
+  aliasesList: {}
+};
 
 export default React.memo(FormulaVariable);

@@ -6,10 +6,6 @@ import { useSelector } from "react-redux";
 const useFormulaExpression = (props) => {
 
   const [filteredDropDownOptions, setFilteredDropDownOptions] = useState(props.dropDownOptions);
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
-  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
 
