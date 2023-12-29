@@ -193,15 +193,13 @@ const useFormulaVariable = (props) => {
 
   const handleBindNavigation = () => {
     const aliaseData = bindedObject(props.variableDetails?.variableValue);
-    let isSourceNodeUndefined = isSourceNodeAvailable(aliaseData?.sourceNodeId, workSpaceNodes);
+    let isSourceNodeUndefined = isSourceNodeAvailable(aliaseData?.sourceNodeId,workSpaceNodes);
     if (isAggregatorDirty || props.isFormulaWindowDirty) {
       setOpenNavigationConfirmation(true);
+    } else if (isSourceNodeUndefined) {
+      displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
     } else {
-      if (isSourceNodeUndefined) {
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-      } else {
-        closingFormulaPopup();
-      }
+      closingFormulaPopup();
     }
   };
 
