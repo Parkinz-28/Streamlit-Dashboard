@@ -13,6 +13,7 @@ import useFormulaExpression from "./useFormulaExpression";
 import { makeStyles, useTheme } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { aggregatorPanelStatus } from "@core/enums";
+import { DOUBLEDASH } from "@core/constants";
 
 function FormulaExpression(props) {
   const isLastParameter = props.index + 1 === props.expressionList.length;
@@ -20,10 +21,6 @@ function FormulaExpression(props) {
 
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
-    bindingButton: {
-      minWidth: 45,
-      padding: 0,
-    },
     bindedBtnStyle: {
       textDecoration: "none",
       display: "flex",
@@ -47,13 +44,14 @@ function FormulaExpression(props) {
           ? theme.hv.palette.atmosphere.atmo3
           : theme.hv.palette.semantic.sema7,
       minWidth: 66,
-      fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : "",
+      fontStyle:
+        props.expressionDetails?.expressionValue === "null" ? "italic" : "",
       display: "flex",
       justifyContent: "flex-end",
       flexWrap: "wrap",
-      alignContent: "center"
+      alignContent: "center",
     },
-    bindedUnitStyle:{
+    bindedUnitStyle: {
       textDecoration: "none",
       fontSize: "small",
       textAlign: "center",
@@ -62,19 +60,17 @@ function FormulaExpression(props) {
           ? theme.hv.palette.atmosphere.atmo3
           : theme.hv.palette.semantic.sema7,
       minWidth: 26,
-      fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : "",
+      fontStyle:
+        props.expressionDetails?.expressionValue === "null" ? "italic" : "",
       display: "flex",
       justifyContent: "center",
       flexWrap: "wrap",
-      alignContent: "center"
+      alignContent: "center",
     },
     parameterFormulaStyles: {
       border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
-      minWidth: 221,
+      minWidth: isNew ? 221 : 260,
       marginRight: 10,
-    },
-    variableValueStyles: {
-      width: 90,
     },
     inputDefaultStyles: {
       height: 32,
@@ -99,26 +95,6 @@ function FormulaExpression(props) {
           outline: "none",
         },
       },
-    // suggestInput: {
-    //   "& .HvSuggestions-popper": {
-    //     position: "absolute !important",
-    //     left: "1px !important",
-    //   },
-    //   "& .HvSuggestions-list": {
-    //     maxHeight: "180px",
-    //     overflowY: "auto",
-    //     width: "97%",
-    //     padding: "5px",
-    //     marginTop: "5px",
-    //   },
-    //   "& li": {
-    //     padding: "0 10px 0 5px",
-    //   },
-    // },
-    },
-    overallSectionStyles: {
-      display: "flex",
-      padding: "4px 0px",
     },
     dropDownStyles: {
       maxWidth: 160,
@@ -129,19 +105,32 @@ function FormulaExpression(props) {
     },
     rootDropdown: {
       "& .HvDropdownList-listContainer": {
-        padding: 5
+        padding: 5,
       },
-      "& .HvListContainer-root":{
+      "& .HvListContainer-root": {
         maxHeight: 150,
-        overflow: "auto"
-      }
+        overflow: "auto",
+      },
     },
     hasErrorStyle: {
       height: "20px",
       justifyContent: "flex-start",
       "& .HvEmptyState-messageContainer": {
         color: theme.hv.palette.accent.acce3,
-      }
+      },
+    },
+    emptyIconStyles: {
+      minWidth: 32,
+    },
+    errorIconStyles: {
+      margin: "0px 4px",
+    },
+    closeButtonStyle: {
+      marginLeft: 4,
+    },
+    commonExpressionStyle: {
+      display: "flex",
+      padding: "4px 0px",
     },
   }));
   const classes = useStyles();
@@ -151,16 +140,31 @@ function FormulaExpression(props) {
     removeExpressionClickHandler,
     updateParameterFormula,
     filteredDropDownOptions,
-    suggestionListForExpression
+    suggestionListForExpression,
   } = useFormulaExpression(props);
 
   const iconsToDisplay = () => {
-    if(props.expressionDetails?.error === null) return <img alt="greenColorIcon" src={ICONS.CORRECTICON} style={{margin: "0px 4px"}}/>
-    else return <img alt="redColorIcon" src={ICONS.ERRORICON} style={{margin: "0px 4px"}}/>
-  }
+    if (props.expressionDetails?.error === null)
+      return (
+        <img
+          alt="greenColorIcon"
+          src={ICONS.CORRECTICON}
+          className={classes.errorIconStyles}
+        />
+      );
+    else
+      return (
+        <img
+          alt="redColorIcon"
+          src={ICONS.ERRORICON}
+          className={classes.errorIconStyles}
+        />
+      );
+  };
+
   return (
     <>
-      <div style={{ display: "flex", padding: "4px 0px" }}>
+      <div className={classes.commonExpressionStyle}>
         <HvDropdown
           title={props.expressionDetails?.expressionName}
           values={
@@ -203,25 +207,29 @@ function FormulaExpression(props) {
         </HvTypography>
         <HvTypography variant="link" className={classes.bindedTextStyle}>
           <HvOverflowTooltip
-            data={props.expressionDetails?.expressionValue ?? "--"}
+            data={props.expressionDetails?.expressionValue ?? DOUBLEDASH}
           />
         </HvTypography>
         <HvTypography variant="link" className={classes.bindedUnitStyle}>
           <HvOverflowTooltip
-            data={props.showValidationIcons ? props.expressionDetails?.expressionUnit ?? "--" : "--"}
+            data={
+              props.showValidationIcons
+                ? props.expressionDetails?.expressionUnit ?? DOUBLEDASH
+                : DOUBLEDASH
+            }
           />
         </HvTypography>
         {props.showValidationIcons ? (
           <>{iconsToDisplay()}</>
         ) : (
-          <div style={{ minWidth: 32 }}></div>
+          <div className={classes.emptyIconStyles}></div>
         )}
         {isNew && (
           <HvButton
             icon
             aria-label="removeExpression"
             onClick={removeExpressionClickHandler}
-            style={{ marginLeft: 5 }}
+            className={classes.closeButtonStyle}
           >
             <Close />
           </HvButton>
@@ -243,7 +251,7 @@ FormulaExpression.propTypes = {
   expressionList: PropTypes.array,
   expressionDetails: PropTypes.object,
   tabelStatus: PropTypes.string,
-  showValidationIcons: PropTypes.bool
+  showValidationIcons: PropTypes.bool,
 };
 
 FormulaExpression.defaultProps = {
@@ -251,7 +259,7 @@ FormulaExpression.defaultProps = {
   expressionList: [],
   expressionDetails: {},
   tabelStatus: "",
-  showValidationIcons: false
+  showValidationIcons: false,
 };
 
 export default React.memo(FormulaExpression);

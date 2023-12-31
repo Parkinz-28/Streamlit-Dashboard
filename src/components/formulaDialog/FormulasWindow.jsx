@@ -118,7 +118,7 @@ function FormulasWindow(props) {
       minWidth: 160,
     },
     formulaTextWidth: {
-      minWidth: 221,
+      minWidth: isNew ? 221 : 260,
     },
   }));
   const classes = useStyles();
