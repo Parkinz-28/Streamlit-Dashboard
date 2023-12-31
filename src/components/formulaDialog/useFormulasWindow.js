@@ -1,4 +1,4 @@
-import { EMPTY_VALUE, EMPTY_VAL, NULL_BINDING } from "@core/constants";
+import { NULL_BINDING } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
@@ -7,6 +7,8 @@ import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
+import { returnAliasesData, returnExpressionData, returnVariablesData } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
+import { returnExpressionError, returnExpressionValue } from "pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
 
 const useFormulasWindow = (props) => {
   const { instance } = useMsal();
@@ -130,46 +132,6 @@ const useFormulasWindow = (props) => {
     setVariablesList([...updatedList]);
   }
 
-  const returnAliasesData = () => {
-    return Object.entries(aliasesList ?? []).reduce(
-      (prev, curr) => ({
-        ...prev,
-        [curr[0]]:
-          curr[1]?.sourceValue === EMPTY_VALUE ||
-          curr[1]?.sourceValue === EMPTY_VAL
-            ? EMPTY_VAL
-            : curr[1]?.sourceValue,
-      }),
-      {}
-    );
-  }
-
-  const returnVariablesData = () => {
-    return (variablesList ?? []).reduce(
-      (prev, curr) => {
-        if(curr?.variableName !== null){
-          return {
-            ...prev,
-            [curr?.variableName]: curr?.variableValue,
-          }
-        } else return { ...prev }
-        },
-      {}
-    );
-  }
-
-  const returnExpressionData = () => {
-    return (expressionList ?? []).reduce(
-      (prev, curr) => ({
-        ...prev,
-        [curr?.expressionName]: {
-          formula: curr?.expressionFormula,
-        },
-      }),
-      {}
-    );
-  }
-
   const checkNoError = (value) => {
     return value?.error === null || value?.error === NULL_BINDING
   }
@@ -184,15 +146,6 @@ const useFormulasWindow = (props) => {
 
   const insertValues = (isInsertButton, errorsList) => {
     return isInsertButton && errorsList?.length === 0
-  }
-
-  const returnExpressionValue = (value) => {
-    return value?.error === NULL_BINDING ? "null" : value?.value;
-  }
-  
-  const returnExpressionError = (value) => {
-    if(value?.error === "" || value?.error === NULL_BINDING) return null;
-    else return value?.error;
   }
 
   const updateValues = (formulaUpdateControlPanel, key, keysToUpdate, updatedList) => {
@@ -213,9 +166,9 @@ const useFormulasWindow = (props) => {
   
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
-      alias: returnAliasesData(),
-      variables: returnVariablesData(),
-      expression: returnExpressionData(),
+      alias: returnAliasesData(aliasesList),
+      variables: returnVariablesData(variablesList),
+      expression: returnExpressionData(expressionList),
     };
     getToken(instance, sasApiRequest)
       .then((data) => {

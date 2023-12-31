@@ -12,9 +12,15 @@ import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceMana
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { AGGREGATOR } from "@core/constants";
+import { getToken } from "@core/services/authService/authService";
+import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { useMsal } from "@azure/msal-react";
+import { returnAliasesData, returnExpressionData, returnExpressionError, returnExpressionValue, returnVariablesData } from "./store/gator.utils";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  const { instance } = useMsal();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
@@ -70,6 +76,39 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(resetAggregatorErrors());
   }, [props.node]);
 
+  const updateInitialValues = (resultObject) => {
+    const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
+    const aggregatorDataModel = resultObject.aggregator_data_model;
+    const aggregatorInstanceData = resultObject.aggregator_instance_data;
+    const aggregatorInstanceMetadata = resultObject.aggregator_instance_metadata;
+    setGatorType(resultObject.gator_type);
+    setTableStatus(aggregatorInstanceStatus);
+    setStudyId((prev) => prev = resultObject?.study_id);
+    setPulledStatus((prev) => prev = resultObject.pulled_status);
+    dispatch(setGatorRenderData(aggregatorDataModel));
+    dispatch(setGatorValuesData(aggregatorInstanceData));
+    dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {
+      aliases: {},
+      formulas: {
+          variables: [],
+          parameters: [],
+      }}));
+    dispatch(setReleaseNotesAndVersion({version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type}))
+    setIsLoading(false);
+  }
+
+  async function getEvaluatedValues(payload, outputObject) {
+    try {
+      const data = await getToken(instance, sasApiRequest);
+      const evalutionResponse = await postFormulaExecutionRequest(data?.accessToken, payload);
+      evalutionResponse?.data?.success?.forEach((value, index) => {
+        outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
+      });
+      updateInitialValues(outputObject);
+    } catch (error) {
+      return error
+    }
+  }
     const getParameterData = () => {
     setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
@@ -88,24 +127,17 @@ const useGatorTaskControlPanel = (props) => {
         res?.data?.get_aggregator_table_instance_data?.length !== 0 &&
         res?.data?.get_aggregator_table_instance_data?.length !== undefined
       ) {
-        const aggregatorInstanceStatus = res?.data?.get_aggregator_table_instance_data[0]?.aggregator_instance_status;
-        const aggregatorDataModel = res?.data?.get_aggregator_table_instance_data[0].aggregator_data_model;
-        const aggregatorInstanceData = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_data;
-        const aggregatorInstanceMetadata = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata;
-        setGatorType(res?.data?.get_aggregator_table_instance_data[0].gator_type);
-        setTableStatus(aggregatorInstanceStatus);
-        setStudyId((prev) => prev = res?.data?.get_aggregator_table_instance_data[0]?.study_id);
-        setPulledStatus((prev) => prev = res?.data?.get_aggregator_table_instance_data[0].pulled_status);
-        dispatch(setGatorRenderData(aggregatorDataModel));
-        dispatch(setGatorValuesData(aggregatorInstanceData));
-        dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {
-          aliases: {},
-          formulas: {
-              variables: [],
-              parameters: [],
-          }}));
-        dispatch(setReleaseNotesAndVersion({version: res?.data?.get_aggregator_table_instance_data[0]?.pulled_workspace_version, releaseNotes: res?.data?.get_aggregator_table_instance_data[0]?.publish_release_notes, releaseStatus: res?.data?.get_aggregator_table_instance_data[0]?.publish_type}))
-        setIsLoading(false);
+        if(res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata?.formulas?.parameters?.length){
+          const requiredOutputObject = JSON.parse(JSON.stringify(res?.data?.get_aggregator_table_instance_data[0]))
+          const payload = {
+            alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
+            variables: returnVariablesData(requiredOutputObject.aggregator_instance_metadata?.formulas?.variables),
+            expression: returnExpressionData(requiredOutputObject.aggregator_instance_metadata?.formulas?.parameters),
+          };
+          getEvaluatedValues(payload, requiredOutputObject)
+        } else {
+          updateInitialValues(res?.data?.get_aggregator_table_instance_data[0]);
+        }
       }
     });
   };

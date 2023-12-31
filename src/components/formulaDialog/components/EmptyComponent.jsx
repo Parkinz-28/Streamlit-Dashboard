@@ -46,7 +46,7 @@ function EmptyComponent(props) {
   );
 }
 
-EmptyComponent.prototype = {
+EmptyComponent.propTypes = {
   variant: PropTypes.string,
 };
 
