@@ -11,6 +11,7 @@ import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
+import { AGGREGATOR } from "@core/constants";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -34,6 +35,7 @@ const useGatorTaskControlPanel = (props) => {
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId,setStudyId] = useState(0);
   const [openPublishDialog,setPublishDialog] = useState(false);
+  const [gatorType, setGatorType] = useState("");
   const { t } = useTranslation();
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
@@ -90,6 +92,7 @@ const useGatorTaskControlPanel = (props) => {
         const aggregatorDataModel = res?.data?.get_aggregator_table_instance_data[0].aggregator_data_model;
         const aggregatorInstanceData = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_data;
         const aggregatorInstanceMetadata = res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata;
+        setGatorType(res?.data?.get_aggregator_table_instance_data[0].gator_type);
         setTableStatus(aggregatorInstanceStatus);
         setStudyId((prev) => prev = res?.data?.get_aggregator_table_instance_data[0]?.study_id);
         setPulledStatus((prev) => prev = res?.data?.get_aggregator_table_instance_data[0].pulled_status);
@@ -118,6 +121,8 @@ const useGatorTaskControlPanel = (props) => {
     })
   }
 
+  const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
+  const isAggregator = gatorType === AGGREGATOR[1];
    /**
    * 
    * @param {*} event 
@@ -236,7 +241,9 @@ const useGatorTaskControlPanel = (props) => {
     releaseStatus,
     openPublishDialog,
     setPublishDialog,
-    handlePublishDialog
+    handlePublishDialog,
+    isFormulaGenerated,
+    isAggregator
   };
 };
 

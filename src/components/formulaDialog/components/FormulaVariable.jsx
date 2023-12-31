@@ -67,9 +67,6 @@ function FormulaVariable(props) {
       "& .HvEmptyState-messageContainer": {
         color: theme.hv.palette.accent.acce3,
       },
-      // "& .HvEmptyState-containerMessageOnly": {
-      //   paddingTop: 5,
-      // },
     },
     bindedBtnStyle: {
       textDecoration: "none",
@@ -80,7 +77,7 @@ function FormulaVariable(props) {
       flexWrap: "wrap",
       alignContent: "center",
       paddingLeft: 13,
-      width: 45,
+      minWidth: 45,
     },
     bindedTextStyle: {
       textDecoration: "none",
@@ -88,7 +85,7 @@ function FormulaVariable(props) {
       textAlign: "right",
       background: theme.hv.palette.semantic.sema7,
       padding: "8px 10px 0px 0px",
-      width: 95,
+      minWidth: 95,
       marginRight: 10,
       fontStyle:
         bindedValue(props.variableDetails?.variableValue) === "null" ||
@@ -97,14 +94,14 @@ function FormulaVariable(props) {
           : "",
     },
     variableNameStyles: {
-      width: 180,
-      marginRight: 10,
+      minWidth: 160,
+      marginRight: 2,
     },
     variableValueSectionStyles: {
       border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
-      width: 140,
+      minWidth: 140,
       display: "flex",
-      marginRight: 10,
+      marginRight: 2,
       "& .HvBaseInput-input": {
         textAlign: "right",
       },
@@ -119,7 +116,7 @@ function FormulaVariable(props) {
         backgroundColor: "none",
       },
       "& .HvBaseInput-input": {
-        height: "6px",
+        height: 6,
         marginLeft: 5,
         marginRight: 5,
       },
@@ -139,6 +136,7 @@ function FormulaVariable(props) {
     overallSectionStyles: {
       display: "flex",
       padding: "4px 0px",
+      paddingRight: 8
     },
     borderStyles: {
       border: `1px solid ${

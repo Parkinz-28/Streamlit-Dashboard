@@ -76,180 +76,25 @@ function FormulasWindow(props) {
         borderTop: "none",
       },
     },
-    variableExpressionSplliter: {
-      borderRight: `2px solid ${theme.hv.palette.accent.acce9}`,
-    },
-    expressionInputStyles: {
-      display: "flex",
-      alignItems: "center",
-      padding: "5px 0px",
-    },
-    btnDisplayNone: {
-      display: "none",
-    },
-    hasErrorStyle: {
-      height: "20px",
-      justifyContent: "flex-start",
-      "& .HvEmptyState-messageContainer": {
-        color: theme.hv.palette.accent.acce3,
-      },
-      "& .HvEmptyState-containerMessageOnly": {
-        paddingTop: 5,
-      },
-    },
-    hasExpressionErrorStyle: {
-      height: "calc(100-10)",
-      justifyContent: "flex-start",
-      "& .HvEmptyState-messageContainer": {
-        color: theme.hv.palette.accent.acce3,
-      },
-      "& .HvEmptyState-containerMessageOnly": {
-        paddingTop: 5,
-      },
-    },
-    bindingBtnStyle: {
-      textDecoration: "none",
-      height: 34,
-      display: "flex",
-      alignContent: "center",
-      justifyContent: "center",
-      flexWrap: "wrap",
-      fontSize: "small",
-      flex: "auto",
-      background: theme.hv.palette.semantic.sema7,
-    },
-    iconStyles: {
-      padding: "8px 0px 0px 3px",
-    },
-    expressionNameStyles: {
-      height: "34px",
-      textDecoration: "none",
-      fontSize: "12px",
-      textAlign: "left",
-      paddingTop: "8px",
-      paddingRight: "12px",
-      fontWeight: "normal",
-      color: theme.hv.palette.accent.acce1,
-    },
-    variableInputStyles: {
-      display: "flex",
-      padding: "5px 0px",
-    },
-    bindingIconStyles: {
-      display: "flex",
-      justifyContent: "center",
-      height: "34px",
-    },
-    bindingTextStyles: {
-      background: theme.hv.palette.semantic.sema7,
-      height: "34px",
-      textDecoration: "none",
-      fontSize: "small",
-      textAlign: "right",
-      paddingTop: "8px",
-      paddingRight: "12px",
-    },
-    bindingFontStyle: {
-      fontStyle: "italic",
-      paddingLeft: 20,
-      textAlign: "center",
-    },
-
-    expressionTextBoxStyles: {
-      height: "34px",
-      textDecoration: "none",
-      fontSize: "small",
-      textAlign: "center",
-      paddingTop: "8px",
-      paddingRight: "3px",
-      backgroundColor: theme.hv.palette.accent.acce7,
-    },
-    variableSectionStyles: {
-      height: "230px",
-      overflowX: "hidden",
-    },
-    actionBarStyles: {
-      display: "flex",
-      justifyContent: "flex-end",
-    },
-    buttonTextStyles: {
-      color: theme.hv.palette.accent.acce8,
-    },
-    variableInputBoxStyles: {
-      "& .HvBaseInput-inputRootFocused": {
-        boxShadow: "none",
-      },
-      "& .HvSuggestions-list": {
-        padding: "0px",
-        maxHeight: "200px",
-        overflow: "auto",
-      },
-      "& .HvBaseInput-input": {
-        textAlign: "left",
-      },
-      paddingRight: "5px",
-    },
-    variableValueBoxStyles: {
-      "& .HvBaseInput-inputRoot": {
-        borderLeft: "transparent",
-        borderTopLeftRadius: "0%",
-        borderBottomLeftRadius: "0%",
-      },
-      "& .HvBaseInput-inputRootFocused": {
-        boxShadow: "none",
-      },
-      "& .HvSuggestions-list": {
-        padding: "0px",
-        maxHeight: "200px",
-        overflow: "auto",
-      },
-      "& .HvBaseInput-input": {
-        textAlign: "right",
-      },
+    evaluateButtonStyles: {
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      color: theme.hv.palette.accent.acce2,
     },
     variableAndExpressionLabelStyles: {
       fontSize: "16px",
       fontWeight: "400px",
+      margin: "5px 10px 5px 0px",
     },
-    bindingButtonShadowStyles: {
-      boxShadow: "none",
+    topMargin: {
+      marginTop: 8,
     },
-    buttonStyles: {
-      border: `1px solid ${theme.hv.palette.accent.acce6}`,
-      borderRadius: "2px",
+    rightMargin: {
+      marginRight: 10,
     },
-    loaderStyles: {
-      height: 300,
-      display: "flex",
-      justifyContent: "center",
-    },
-    suggestInput: {
-      "& .HvSuggestions-popper": {
-        position: "absolute !important",
-        left: "1px !important",
-      },
-      "& .HvSuggestions-list": {
-        maxHeight: "180px",
-        overflowY: "auto",
-        width: "97%",
-        padding: "5px",
-        marginTop: "5px",
-      },
-      "& li": {
-        padding: "0 10px 0 5px",
-      },
-    },
-    bindingButtonStyle: {
-      borderRadius: "2px",
-      borderBottomRightRadius: "0%",
-      borderTopRightRadius: "0%",
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
-      borderRight: "transparent",
-      marginBottom: "-1px",
-    },
-    evaluateButtonStyles: {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
-      color: theme.hv.palette.accent.acce2,
+    variableSection: {
+      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      minHeight: 242,
+      minWidth: 350
     },
     flexDisplay: {
       display: "flex",
@@ -260,10 +105,6 @@ function FormulasWindow(props) {
     parameterButtonPosition: {
       justifyContent: expressionList?.length ? "flex-start" : "center",
     },
-    variableSection: { 
-      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      minHeight: 240
-    }
   }));
   const classes = useStyles();
 
@@ -274,7 +115,7 @@ function FormulasWindow(props) {
         className={classes.dialogStyle}
         onClose={cancelClickHandler}
         disableBackdropClick
-        id="cross-btn-formula"
+        id="formula-dialog"
       >
         <HvDialogTitle
           customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
@@ -284,7 +125,7 @@ function FormulasWindow(props) {
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <HvGrid container>
-            <HvGrid item xs={5} style={{ marginTop: 8 }}>
+            <HvGrid item style={{ marginTop: 8, minHeight: 242, width: 350}}>
               <div className={classes.variableSection}>
                 <HvTypography
                   className={classes.variableAndExpressionLabelStyles}
@@ -329,22 +170,22 @@ function FormulasWindow(props) {
                 )}
               </div>
             </HvGrid>
-            <HvGrid item xs={7} style={{ marginTop: 8 }}>
+            <HvGrid item style={{ marginTop: 8, marginLeft: 16}}>
               <div style={{ display: "flex" }}>
                 <HvTypography
-                  className={classes.variableAndExpressionLabelStyles}
+                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin}`}
+                  style={{ minWidth: 160}}
                 >
                   {t("Parameter")}
                 </HvTypography>
                 <HvTypography
-                  className={classes.variableAndExpressionLabelStyles}
-                  style={{ paddingLeft: 90 }}
+                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin}`}
+                  style={{ minWidth: 221}}
                 >
                   {t("Formula")}
                 </HvTypography>
                 <HvTypography
                   className={classes.variableAndExpressionLabelStyles}
-                  style={{ paddingLeft: 155 }}
                 >
                   {t("Value")}
                 </HvTypography>

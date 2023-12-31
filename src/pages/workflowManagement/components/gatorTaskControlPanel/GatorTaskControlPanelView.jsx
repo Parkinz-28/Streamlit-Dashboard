@@ -69,7 +69,9 @@ function GatorTaskControlPanelView(props) {
     pulledVersion,
     setPublishDialog,
     openPublishDialog,
-    handlePublishDialog
+    handlePublishDialog,
+    isFormulaGenerated,
+    isAggregator
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -207,7 +209,12 @@ function GatorTaskControlPanelView(props) {
       display: "flex",
     },
     formulaButtonStyle: {
-      margin: "0px 10px 0px 10px",
+      color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
+      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : "",
+      backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : ""
+    },
+    formulaIconStyle: {
+      margin: "0px 10px",
     },
     formulaGeneratedStyles: {
       "&:hover": {
@@ -282,7 +289,7 @@ function GatorTaskControlPanelView(props) {
     outdatedStatusBorder:{
       backgroundColor: `${theme.hv.palette.semantic.sema3}`,
       height: 3,
-    }
+    },
   }));
 
   const classes = useStyles();
@@ -317,11 +324,7 @@ function GatorTaskControlPanelView(props) {
           }}
           className={panelToggle ? classes.expanded : ""}
         >
-          <div
-            className={
-              statusBorderStyle(node?.type)
-            }
-          ></div>
+          <div className={statusBorderStyle(node?.type)}></div>
           <HvContainer className={classes.panelHeader}>
             <div className={classes.title}>
               <img
@@ -409,49 +412,101 @@ function GatorTaskControlPanelView(props) {
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
-              ) : ''}
-              <HvButton
-              onClick={handleFormulasButtonClick}
-              // disabled={tabelStatus === aggregatorPanelStatus.Draft}
-              >
-                Formula
-              </HvButton>
-              {!isLoading && !isPublished && !props?.isProjectArchived && (tabelStatus === aggregatorPanelStatus.Draft ?
-                <HvButton
-                  id={t("Edit")}
-                  startIcon={<Edit color={"atmo1"} />}
-                  category={"secondary"}
-                  onClick={editData}>{t("Edit")}
-                </HvButton> :
-                <HvButton
-                  id={t("Done")}
-                  startIcon={<CompletedStep color={"atmo1"} />}
-                  onClick={saveData}>{t("Done")}
-                </HvButton>)}
-                {!isLoading && !isProjectArchived && node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && 
-                (
-                  <div style={{display: 'flex', gap:6}}>
-                    { pulledStatus !== integratorStatus.Latest &&
-                    <div className={classes.updatePull}>
-                      <Info/>
-                      <HvTypography>
-                      {t("NewDataAvailable")}
-                      </HvTypography>
-                      <HvButton category="ghost" classes={{ghost: classes.updateButton}} onClick={getUpdatedDataForIntegrator}>{t("updateBtnTitle")}</HvButton>
-                    </div>
-                    }
-
-                    {pulledStatus !== integratorStatus.Available && <div className={classes.versionDisplay}>
-                      <HvTypography className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest ? classes.versionLatest : ""}`}>
-                        {t("version") + " " + pulledVersion}
-                      </HvTypography>
-                      <HvTypography variant="highlightText" className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest ? classes.versionLatest : ""}`}>
-                        {releaseStatus}
-                      </HvTypography>
-                      <img alt="" 
-                      src={renderIcon}
+              ) : (
+                ""
+              )}
+              {!isLoading && !isPublished && !props?.isProjectArchived && isAggregator && (
+                <>
+                  <HvButton
+                    id="formula-btn"
+                    onClick={handleFormulasButtonClick}
+                    variant="secondary"
+                    className={classes.formulaButtonStyle}
+                    // disabled={tabelStatus === aggregatorPanelStatus.Draft}
+                    startIcon={
+                      <img
+                        alt=""
+                        src={
+                          isFormulaGenerated
+                            ? ICONS.FORMULAICONEXECUTED
+                            : ICONS.FORMULAICON
+                        }
+                        className={classes.formulaIconStyle}
                       />
-                    </div>}
+                    }
+                  >
+                    {t("Formulas")}
+                  </HvButton>
+                  <HvButton
+                    category="semantic"
+                    className={classes.splitter}
+                  ></HvButton>
+                </>
+              )}
+              {!isLoading &&
+                !isPublished &&
+                !props?.isProjectArchived &&
+                (tabelStatus === aggregatorPanelStatus.Draft ? (
+                  <HvButton
+                    id={t("Edit")}
+                    startIcon={<Edit color={"atmo1"} />}
+                    category={"secondary"}
+                    onClick={editData}
+                  >
+                    {t("Edit")}
+                  </HvButton>
+                ) : (
+                  <HvButton
+                    id={t("Done")}
+                    startIcon={<CompletedStep color={"atmo1"} />}
+                    onClick={saveData}
+                  >
+                    {t("Done")}
+                  </HvButton>
+                ))}
+              {!isLoading &&
+                !isProjectArchived &&
+                node?.type === taskNodeTypes.integrator &&
+                pulledStatus !== integratorStatus.NotAvailable && (
+                  <div style={{ display: "flex", gap: 6 }}>
+                    {pulledStatus !== integratorStatus.Latest && (
+                      <div className={classes.updatePull}>
+                        <Info />
+                        <HvTypography>{t("NewDataAvailable")}</HvTypography>
+                        <HvButton
+                          category="ghost"
+                          classes={{ ghost: classes.updateButton }}
+                          onClick={getUpdatedDataForIntegrator}
+                        >
+                          {t("updateBtnTitle")}
+                        </HvButton>
+                      </div>
+                    )}
+
+                    {pulledStatus !== integratorStatus.Available && (
+                      <div className={classes.versionDisplay}>
+                        <HvTypography
+                          className={`${classes.versionText} ${
+                            pulledStatus === integratorStatus.Latest
+                              ? classes.versionLatest
+                              : ""
+                          }`}
+                        >
+                          {t("version") + " " + pulledVersion}
+                        </HvTypography>
+                        <HvTypography
+                          variant="highlightText"
+                          className={`${classes.versionText} ${
+                            pulledStatus === integratorStatus.Latest
+                              ? classes.versionLatest
+                              : ""
+                          }`}
+                        >
+                          {releaseStatus}
+                        </HvTypography>
+                        <img alt="" src={renderIcon} />
+                      </div>
+                    )}
                     <HvButton
                       category="semantic"
                       icon
@@ -462,8 +517,16 @@ function GatorTaskControlPanelView(props) {
                     </HvButton>
                   </div>
                 )}
-              <HvButton category="semantic" className={classes.splitter}></HvButton>
-              <HvButton onClick={() => handleExpandPanel(!panelToggle)} id="toggle" icon aria-label="Expand/Collapse">
+              <HvButton
+                category="semantic"
+                className={classes.splitter}
+              ></HvButton>
+              <HvButton
+                onClick={() => handleExpandPanel(!panelToggle)}
+                id="toggle"
+                icon
+                aria-label="Expand/Collapse"
+              >
                 <img
                   src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
                   alt="toggle"
@@ -479,7 +542,7 @@ function GatorTaskControlPanelView(props) {
                     icon: <Report />,
                   },
                 ]}
-                onContainerCreation={() => { }}
+                onContainerCreation={() => {}}
                 onClick={(e, item) => {
                   onDownloadClick(item);
                 }}
@@ -502,9 +565,19 @@ function GatorTaskControlPanelView(props) {
               </HvTooltip>
             </div>
           </HvContainer>
-          {isLoading ?
-            <HvLoading className={classes.loader} /> :
-            <GatorDataModel isReadyOnly={isReadyOnly || node?.type === taskNodeTypes.integrator} tabelStatus={tabelStatus} isDisabled={isProjectArchived} pulledStatus={pulledStatus} nodeType={node?.type}/>}
+          {isLoading ? (
+            <HvLoading className={classes.loader} />
+          ) : (
+            <GatorDataModel
+              isReadyOnly={
+                isReadyOnly || node?.type === taskNodeTypes.integrator
+              }
+              tabelStatus={tabelStatus}
+              isDisabled={isProjectArchived}
+              pulledStatus={pulledStatus}
+              nodeType={node?.type}
+            />
+          )}
         </HvPanel>
       )}
       {openSaveConfirmation && (
@@ -523,7 +596,7 @@ function GatorTaskControlPanelView(props) {
           workspaceId={workspaceId}
           aggregatorTaskInstanceId={taskInstanceId}
           aggregatorTaskInstanceName={node?.data?.label}
-          aggregatorTableId= {tableId}
+          aggregatorTableId={tableId}
         />
       )}
       {openFormulaDialog && (
@@ -534,13 +607,13 @@ function GatorTaskControlPanelView(props) {
           tabelStatus={tabelStatus}
         ></FormulasWindow>
       )}
-      { openPublishDialog &&
+      {openPublishDialog && (
         <ReleaseNotesView
-        openPublishDialog={openPublishDialog}
-        setPublishDialog={setPublishDialog}
-        closeDialog={handlePublishDialog}
-      />
-      }
+          openPublishDialog={openPublishDialog}
+          setPublishDialog={setPublishDialog}
+          closeDialog={handlePublishDialog}
+        />
+      )}
     </>
   );
 }

@@ -71,9 +71,10 @@ const useFormulasWindow = (props) => {
 
   const resetParameterValues = () => {
     const updatedList = expressionList.map((expression, index) => {
-      return { ...expression, expressionValue: null };
+      return { ...expression, expressionValue: null, error: null };
     });
     setExpressionList([...updatedList]);
+    setShowValidationIcons(false);
   };
 
   const addVariableClickHandler = () => {
@@ -87,11 +88,15 @@ const useFormulasWindow = (props) => {
         error: null,
       },
     ]);
+    resetParameterValues();
   };
 
   const addParameterClickHandler = () => {
+    const resettingAllExpressionValue = expressionList.map((expression) => {
+      return { ...expression, expressionValue: null, error: null }
+    })
     setExpressionList([
-      ...expressionList,
+      ...resettingAllExpressionValue,
       {
         id: (expressionList[expressionList?.length - 1]?.id || 0) + 1,
         expressionName: null,
@@ -102,6 +107,7 @@ const useFormulasWindow = (props) => {
         expressionPath: null,
       },
     ]);
+    setShowValidationIcons(false);
   };
 
   const evaluateClickHandler = () => {
@@ -204,6 +210,7 @@ const useFormulasWindow = (props) => {
       formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
     }
   }
+  
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
       alias: returnAliasesData(),

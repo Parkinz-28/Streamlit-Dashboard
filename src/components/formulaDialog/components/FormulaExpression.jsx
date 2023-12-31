@@ -36,7 +36,7 @@ function FormulaExpression(props) {
       flexWrap: "wrap",
       alignContent: "center",
       paddingLeft: 5,
-      maxWidth: 30,
+      width: 32,
     },
     bindedTextStyle: {
       textDecoration: "none",
@@ -46,14 +46,31 @@ function FormulaExpression(props) {
         props.expressionDetails?.expressionValue === null
           ? theme.hv.palette.atmosphere.atmo3
           : theme.hv.palette.semantic.sema7,
-      padding: "8px 10px 0px 0px",
-      width: 90,
-      marginRight: 10,
-      fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : ""
+      minWidth: 66,
+      fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : "",
+      display: "flex",
+      justifyContent: "flex-end",
+      flexWrap: "wrap",
+      alignContent: "center"
+    },
+    bindedUnitStyle:{
+      textDecoration: "none",
+      fontSize: "small",
+      textAlign: "center",
+      background:
+        props.expressionDetails?.expressionValue === null
+          ? theme.hv.palette.atmosphere.atmo3
+          : theme.hv.palette.semantic.sema7,
+      minWidth: 26,
+      fontStyle: props.expressionDetails?.expressionValue === "null" ? "italic" : "",
+      display: "flex",
+      justifyContent: "center",
+      flexWrap: "wrap",
+      alignContent: "center"
     },
     parameterFormulaStyles: {
       border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
-      width: 250,
+      minWidth: 221,
       marginRight: 10,
     },
     variableValueStyles: {
@@ -82,6 +99,22 @@ function FormulaExpression(props) {
           outline: "none",
         },
       },
+    // suggestInput: {
+    //   "& .HvSuggestions-popper": {
+    //     position: "absolute !important",
+    //     left: "1px !important",
+    //   },
+    //   "& .HvSuggestions-list": {
+    //     maxHeight: "180px",
+    //     overflowY: "auto",
+    //     width: "97%",
+    //     padding: "5px",
+    //     marginTop: "5px",
+    //   },
+    //   "& li": {
+    //     padding: "0 10px 0 5px",
+    //   },
+    // },
     },
     overallSectionStyles: {
       display: "flex",
@@ -93,6 +126,15 @@ function FormulaExpression(props) {
       "& .HvDropdown-arrow": {
         display: isLastParameter ? "" : "none",
       },
+    },
+    rootDropdown: {
+      "& .HvDropdownList-listContainer": {
+        padding: 5
+      },
+      "& .HvListContainer-root":{
+        maxHeight: 150,
+        overflow: "auto"
+      }
     },
     hasErrorStyle: {
       height: "20px",
@@ -113,8 +155,8 @@ function FormulaExpression(props) {
   } = useFormulaExpression(props);
 
   const iconsToDisplay = () => {
-    if(props.expressionDetails?.error === null) return <img alt="greenColorIcon" src={ICONS.CORRECTICON} />
-    else return <img alt="redColorIcon" src={ICONS.ERRORICON} />
+    if(props.expressionDetails?.error === null) return <img alt="greenColorIcon" src={ICONS.CORRECTICON} style={{margin: "0px 4px"}}/>
+    else return <img alt="redColorIcon" src={ICONS.ERRORICON} style={{margin: "0px 4px"}}/>
   }
   return (
     <>
@@ -141,6 +183,7 @@ function FormulaExpression(props) {
           className={classes.dropDownStyles}
           name={props.expressionDetails?.expressionName}
           id={props.expressionDetails?.expressionName}
+          classes={{ rootList: classes.rootDropdown }}
         ></HvDropdown>
         <HvInput
           id="ExpressionFormula"
@@ -163,17 +206,22 @@ function FormulaExpression(props) {
             data={props.expressionDetails?.expressionValue ?? "--"}
           />
         </HvTypography>
+        <HvTypography variant="link" className={classes.bindedUnitStyle}>
+          <HvOverflowTooltip
+            data={props.showValidationIcons ? props.expressionDetails?.expressionUnit ?? "--" : "--"}
+          />
+        </HvTypography>
         {props.showValidationIcons ? (
           <>{iconsToDisplay()}</>
         ) : (
-          <div style={{ width: 16 }}></div>
+          <div style={{ minWidth: 32 }}></div>
         )}
         {isNew && (
           <HvButton
             icon
             aria-label="removeExpression"
             onClick={removeExpressionClickHandler}
-            style={{ marginLeft: 10 }}
+            style={{ marginLeft: 5 }}
           >
             <Close />
           </HvButton>
