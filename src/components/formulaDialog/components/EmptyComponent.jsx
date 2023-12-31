@@ -1,10 +1,10 @@
 import React from "react";
-import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
+import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
-function EmptyVariable() {
+function EmptyComponent(props) {
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
     textStyles: {
@@ -12,7 +12,7 @@ function EmptyVariable() {
       textTransform: "uppercase",
       fontWeight: 700,
       color: theme.hv.palette.atmosphere.atmo5,
-      fontSize: 10
+      fontSize: 10,
     },
     gridStyles: {
       display: "flex",
@@ -28,13 +28,13 @@ function EmptyVariable() {
   return (
     <HvGrid className={classes.containerStyles}>
       <HvGrid className={classes.gridStyles}>
-        <img src={ICONS.DATABINDINGAMPERSAND} alt="BindingImage"></img>
+        <img src={props.variant === "expression" ? ICONS.FUNCTIONFORMULA : ICONS.DATABINDINGAMPERSAND} alt="FormulaImage"></img>
       </HvGrid>
       <HvTypography className={classes.textStyles}>
-        {t("NoVariable")}
+        {props.variant === "expression" ? t("NoExpressions") : t("NoVariable")}
       </HvTypography>
     </HvGrid>
   );
 }
 
-export default EmptyVariable;
+export default React.memo(EmptyComponent);

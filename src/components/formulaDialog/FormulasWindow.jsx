@@ -17,9 +17,9 @@ import FormulaVariable from "./components/FormulaVariable";
 import FormulaExpression from "./components/FormulaExpression";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { aggregatorPanelStatus } from "@core/enums";
-import EmptyVariable from "./components/EmptyVariable";
-import EmptyExpression from "./components/EmptyExpression";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import EmptyComponent from "./components/EmptyComponent";
+import { EXPRESSION, VARIABLE } from "@core/constants";
 
 function FormulasWindow(props) {
   const { t } = useTranslation();
@@ -115,10 +115,10 @@ function FormulasWindow(props) {
       minWidth: 585,
     },
     parameterTextWidth: {
-      minWidth: 160,
+      minWidth: 154,
     },
     formulaTextWidth: {
-      minWidth: isNew ? 221 : 260,
+      minWidth: isNew ? 215 : 254,
     },
   }));
   const classes = useStyles();
@@ -171,7 +171,7 @@ function FormulasWindow(props) {
                     />
                   ))
                 ) : (
-                  <EmptyVariable />
+                  <EmptyComponent variant={VARIABLE}/>
                 )}
                 {isNew && (
                   <div
@@ -227,7 +227,7 @@ function FormulasWindow(props) {
                   />
                 ))
               ) : (
-                <EmptyExpression />
+                <EmptyComponent variant={EXPRESSION}/>
               )}
               {isNew && expressionList.length < dropDownOptions.length && (
                 <div

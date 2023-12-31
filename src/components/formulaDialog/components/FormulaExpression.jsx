@@ -70,7 +70,7 @@ function FormulaExpression(props) {
     parameterFormulaStyles: {
       border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
       minWidth: isNew ? 221 : 260,
-      marginRight: 10,
+      marginRight: 4,
     },
     inputDefaultStyles: {
       height: 32,
@@ -98,7 +98,7 @@ function FormulaExpression(props) {
     },
     dropDownStyles: {
       maxWidth: 160,
-      marginRight: 10,
+      marginRight: 4,
       "& .HvDropdown-arrow": {
         display: isLastParameter ? "" : "none",
       },
