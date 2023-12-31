@@ -21,7 +21,6 @@ import EmptyVariable from "./components/EmptyVariable";
 import EmptyExpression from "./components/EmptyExpression";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-
 function FormulasWindow(props) {
   const { t } = useTranslation();
   const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
@@ -47,7 +46,7 @@ function FormulasWindow(props) {
     openConfirmationDialog,
     setOpenConfirmationDialog,
     closeFormulaDialog,
-    isFormulaWindowDirty
+    isFormulaWindowDirty,
   } = useFormulasWindow(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -94,7 +93,7 @@ function FormulasWindow(props) {
     variableSection: {
       borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
       minHeight: 242,
-      minWidth: 350
+      minWidth: 350,
     },
     flexDisplay: {
       display: "flex",
@@ -104,6 +103,22 @@ function FormulasWindow(props) {
     },
     parameterButtonPosition: {
       justifyContent: expressionList?.length ? "flex-start" : "center",
+    },
+    variableAndExpressionHeight: {
+      minHeight: 242,
+    },
+    variableWidth: {
+      width: 350,
+    },
+    expressionWidth: {
+      marginLeft: 16,
+      minWidth: 585,
+    },
+    parameterTextWidth: {
+      minWidth: 160,
+    },
+    formulaTextWidth: {
+      minWidth: 221,
     },
   }));
   const classes = useStyles();
@@ -125,14 +140,16 @@ function FormulasWindow(props) {
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <HvGrid container>
-            <HvGrid item style={{ marginTop: 8, minHeight: 242, width: 350}}>
+            <HvGrid
+              item
+              className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.variableWidth}`}
+            >
               <div className={classes.variableSection}>
                 <HvTypography
                   className={classes.variableAndExpressionLabelStyles}
                 >
                   {t("Variables")}
                 </HvTypography>
-                {console.log(variablesList)}
                 {variablesList?.length ? (
                   variablesList.map((variable, index) => (
                     <FormulaVariable
@@ -148,7 +165,9 @@ function FormulasWindow(props) {
                       tabelStatus={props.tabelStatus}
                       validateAllVariables={validateAllVariables}
                       isFormulaWindowDirty={isFormulaWindowDirty}
-                      updateFormulaWindowDisplay={props.updateFormulaWindowDisplay}
+                      updateFormulaWindowDisplay={
+                        props.updateFormulaWindowDisplay
+                      }
                     />
                   ))
                 ) : (
@@ -170,17 +189,18 @@ function FormulasWindow(props) {
                 )}
               </div>
             </HvGrid>
-            <HvGrid item style={{ marginTop: 8, marginLeft: 16}}>
-              <div style={{ display: "flex" }}>
+            <HvGrid
+              item
+              className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.expressionWidth}`}
+            >
+              <div className={classes.flexDisplay}>
                 <HvTypography
-                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin}`}
-                  style={{ minWidth: 160}}
+                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin} ${classes.parameterTextWidth}`}
                 >
                   {t("Parameter")}
                 </HvTypography>
                 <HvTypography
-                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin}`}
-                  style={{ minWidth: 221}}
+                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin} ${classes.formulaTextWidth}`}
                 >
                   {t("Formula")}
                 </HvTypography>
@@ -262,13 +282,13 @@ function FormulasWindow(props) {
 FormulasWindow.propTypes = {
   tabelStatus: PropTypes.string,
   formulaWindowDisplay: PropTypes.bool,
-  updateFormulaWindowDisplay: PropTypes.func
+  updateFormulaWindowDisplay: PropTypes.func,
 };
 
 FormulasWindow.defaultProps = {
   tabelStatus: "",
   formulaWindowDisplay: true,
-  updateFormulaWindowDisplay: {}
+  updateFormulaWindowDisplay: {},
 };
 
 export default React.memo(FormulasWindow);
