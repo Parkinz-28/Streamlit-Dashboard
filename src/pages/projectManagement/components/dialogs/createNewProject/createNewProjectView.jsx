@@ -333,6 +333,8 @@ function CreateNewProject(props) {
             className={styling.checkBox}
             label={study.name}
             defaultChecked={study.checked}
+            readOnly="true"
+            style={{cursor:'not-allowed'}}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);

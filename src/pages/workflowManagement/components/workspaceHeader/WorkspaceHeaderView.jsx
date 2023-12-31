@@ -22,7 +22,7 @@ import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import { useDispatch, useSelector } from 'react-redux';
 import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pages/workflowManagement/useWorkspaceManagementSlice';
-import PublishDialogView from '../../../../components/aggregatorPanel/Dialogs/PublishModel/PublishDialogView';
+import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 
 const useStyles = makeStyles((theme) => ({

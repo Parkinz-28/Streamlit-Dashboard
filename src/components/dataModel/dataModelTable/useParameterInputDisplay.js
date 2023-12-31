@@ -12,7 +12,8 @@ import {
   FLOAT,
   MMT_TASKID,
   OBJECT,
-  STRING
+  STRING,
+  INTEGRATOR
 } from "@core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -125,17 +126,22 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     origin
   ) => { 
     let pathWithOutNodeLabel;
-    if (taskName !== "" && taskName !== undefined) {
-      let taskIndex = boundpath.indexOf(taskName);
-      if (taskIndex !== -1) {
-        pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
+    
+    if(origin !== INTEGRATOR[0]){
+      if (taskName !== "" && taskName !== undefined) {
+        let taskIndex = boundpath.indexOf(taskName);
+        if (taskIndex !== -1) {
+          pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
+        }
+        let index = pathWithOutNodeLabel.indexOf(".");
+        if (index !== -1) {
+          pathWithOutNodeLabel =
+            pathWithOutNodeLabel.slice(0, index) +
+            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+        }
       }
-      let index = pathWithOutNodeLabel.indexOf(".");
-      if (index !== -1) {
-        pathWithOutNodeLabel =
-          pathWithOutNodeLabel.slice(0, index) +
-          pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-      }
+    } else{
+      pathWithOutNodeLabel =  boundpath
     }
 
     setTimeout(() => {

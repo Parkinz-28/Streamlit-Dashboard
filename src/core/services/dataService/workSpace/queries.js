@@ -149,19 +149,19 @@ query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
 }`
 
 export const GET_INTEGRATOR_DATA = gql`
-query GetIntegratorData($source_study_id:Int!,$targetworkspaceid:Int! ) {
-  get_integrator_instance_data(args: {sourcestudyid: $source_study_id, targetworkspaceid: $targetworkspaceid}) {
-    current_status
-    in_jsonb:pulled_jsonb
-    pulled_metadata
-    pulled_output_status
-    pulled_release_notes
-    pulled_version_num
-    source_study_name
-    source_study_id
-  }
-}`;
-
+query GetIntegratorColumnList($aggregatorTaskInstanceId: Int!, $workspaceId: Int!, $aggregatorTableId: Int!) {
+          fn_get_param_list_for_aggregator(args: {source_aggregatorinstanceid: $aggregatorTaskInstanceId, source_aggregatortableid: $aggregatorTableId, source_workspaceid: $workspaceId}) {
+            column_id
+            guiunit
+            param_id
+            param_source_display_name
+            param_target_display_name
+            value
+            cell_key
+            column_source_display_name
+            value_type
+        }  
+}`
 
 export const PREDEFINED_LIPL_SIPL_LIST = gql`
 query GetPredefineLiplExpression($task_id:Int!) {
