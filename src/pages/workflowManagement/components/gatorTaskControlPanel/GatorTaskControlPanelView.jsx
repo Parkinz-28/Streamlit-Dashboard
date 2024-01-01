@@ -422,7 +422,6 @@ function GatorTaskControlPanelView(props) {
                     onClick={handleFormulasButtonClick}
                     variant="secondary"
                     className={classes.formulaButtonStyle}
-                    // disabled={tabelStatus === aggregatorPanelStatus.Draft}
                     startIcon={
                       <img
                         alt=""
