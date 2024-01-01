@@ -7,8 +7,7 @@ import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
-import { returnAliasesData, returnExpressionData, returnVariablesData } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
-import { returnExpressionError, returnExpressionValue } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
+import { returnExpressionError, returnExpressionValue, returnAliasesData, returnExpressionData, returnVariablesData } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
 
 const useFormulasWindow = (props) => {
   const { instance } = useMsal();

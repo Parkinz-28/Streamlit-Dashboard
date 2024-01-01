@@ -16,7 +16,7 @@ import { getToken } from "@core/services/authService/authService";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
-import { returnAliasesData, returnExpressionData, returnExpressionError, returnExpressionValue, returnVariablesData } from "./store/gator.utils";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData } from "./store/gator.utils";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -83,8 +83,8 @@ const useGatorTaskControlPanel = (props) => {
     const aggregatorInstanceMetadata = resultObject.aggregator_instance_metadata;
     setGatorType(resultObject.gator_type);
     setTableStatus(aggregatorInstanceStatus);
-    setStudyId((prev) => prev = resultObject?.study_id);
-    setPulledStatus((prev) => prev = resultObject.pulled_status);
+    setStudyId(resultObject?.study_id);
+    setPulledStatus(resultObject.pulled_status);
     dispatch(setGatorRenderData(aggregatorDataModel));
     dispatch(setGatorValuesData(aggregatorInstanceData));
     dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {
