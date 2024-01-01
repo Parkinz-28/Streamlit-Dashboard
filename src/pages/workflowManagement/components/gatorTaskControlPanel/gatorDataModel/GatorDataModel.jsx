@@ -27,6 +27,7 @@ import { Caution } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
+import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -59,7 +60,10 @@ function GatorDataModel(props) {
         aggregatorPanelStatus,
         isPublished,
         hasFormulaValue,
-        bindedFormulaValue
+        bindedFormulaValue,
+        openFormulaDialog,
+        setOpenFormulaDialog,
+        openFormulaWindow
     } = useGatorDataModel(props);
 
     const dispatch = useDispatch();
@@ -458,6 +462,7 @@ function GatorDataModel(props) {
                                                         >
                                                             <HvTypography
                                                                 variant="link"
+                                                                onClick={openFormulaWindow}
                                                                 >
                                                                 <img alt="formulaIcon" src={ICONS.FORMULAICON} />
                                                             </HvTypography>
@@ -639,6 +644,14 @@ function GatorDataModel(props) {
                 taskLabel={selectedTaskNodeDetails?.data?.label}
                 valueType={currentParam?.value_type}
             />
+        {openFormulaDialog && (
+        <FormulasWindow
+          formulaWindowDisplay={openFormulaDialog}
+          updateFormulaWindowDisplay={setOpenFormulaDialog}
+          metaData={inputMetaDataDetails}
+          tabelStatus={props.tabelStatus}
+        ></FormulasWindow>
+      )}
         </div>
     );
 }

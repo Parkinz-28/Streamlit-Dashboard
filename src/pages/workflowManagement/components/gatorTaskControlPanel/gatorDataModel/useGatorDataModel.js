@@ -31,6 +31,7 @@ const useGatorDataModel = (props) => {
     const [colAndRow, setColAndRow] = useState("");
     const [currentParam, setCurrentParam] = useState();
     const [tempText, setTempText] = useState(gatorDataValues);
+    const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
 
         // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
@@ -203,6 +204,10 @@ const useGatorDataModel = (props) => {
         return inputMetaDataDetails?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === pathKey)
     }
 
+    const openFormulaWindow = () =>{
+        setOpenFormulaDialog(true)
+    }
+
     return {
         openDataBindingDialog,
         handleBinidngBtnClick,
@@ -233,7 +238,10 @@ const useGatorDataModel = (props) => {
         aggregatorPanelStatus,
         isPublished,
         hasFormulaValue,
-        bindedFormulaValue
+        bindedFormulaValue,
+        openFormulaDialog,
+        setOpenFormulaDialog,
+        openFormulaWindow
     };
 };
 
