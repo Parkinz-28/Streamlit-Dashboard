@@ -305,10 +305,14 @@ const useDataBinding = (props) => {
         let result = [];
         result = data?.map((d, index) => {
           return {
-            label: `${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${convertBindingValueToString(
+            label: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${convertBindingValueToString(
               d.value
             )} ${d?.guiunit ? d?.guiunit : ""})`,
-            value:d.value,
+            value: `${d.column_source_display_name}.${d?.param_target_display_name} (${
+              typeof d.value === OBJECT && !Array.isArray(d.value)
+                ? JSON.stringify(d.value)
+                : convertBindingValueToString(d.value)
+            } ${d.guiunit ? d.guiunit : ""})`,
             value_type: d.value_type,
             selected: false,
             disabled: false,
