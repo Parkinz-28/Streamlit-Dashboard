@@ -408,8 +408,8 @@ function GatorDataModel(props) {
         );
     };
 
-    const getBoundedGatorValues = (cellData) => {
-        if(boundedValue(gatorDataValues[cellData]) === EMPTY_VAL){
+    const getBoundedGatorValues = (cellDataValue) => {
+        if(cellDataValue === EMPTY_VAL){
             return classes.fontItalicStyle;
         }
         return "";
@@ -482,7 +482,7 @@ function GatorDataModel(props) {
                                                             <HvTypography
                                                                 variant="link"
                                                                 className={`${isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                                                                ${getBoundedGatorValues(cellData)}`}
+                                                                ${getBoundedGatorValues(bindedFormulaValue(cellData)?.expressionValue)}`}
                                                             >
                                                                 <HvOverflowTooltip
                                                                     open={false}
@@ -529,7 +529,7 @@ function GatorDataModel(props) {
                                                             <HvTypography
                                                                 variant="link"
                                                                 className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                                                                ${getBoundedGatorValues(cellData)}`}
+                                                                ${getBoundedGatorValues(boundedValue(gatorDataValues[cellData]))}`}
                                                             >
                                                                 <HvOverflowTooltip
                                                                     open={false}
