@@ -527,3 +527,6 @@ export const PROJECT_ADMIN="Administrator";
 export const ENGINEER = "Engineer";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
+export const DOUBLEDASH = "--";
+export const EXPRESSION = "expression";
+export const VARIABLE = "variable"

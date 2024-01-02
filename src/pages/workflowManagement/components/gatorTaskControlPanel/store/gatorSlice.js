@@ -9,6 +9,10 @@ const initialState = {
     gatorDataValues: null,
     InputMetadata: {
         aliases: {},
+        formulas: {
+            variables: [],
+            parameters: [],
+        }
     },
     IsAggreInputDirty: false,
     isInputsHasAnyValidationErrors: false,
@@ -73,6 +77,14 @@ export const gatorSlice = createSlice({
             delete state.InputMetadata.aliases[valueToBeDeleted];
             state.IsAggreInputDirty = true;
         },
+        updateFormulaValuesInControlPanel: (state, action) => {
+            const { formulaUpdateControlPanel, aliasesList, variablesList, expressionList } = action.payload;
+            state.gatorDataValues = formulaUpdateControlPanel;
+            state.InputMetadata.aliases = aliasesList;
+            state.InputMetadata.formulas.variables = variablesList;
+            state.InputMetadata.formulas.parameters = expressionList;
+            state.IsAggreInputDirty = true;
+        },
         setAggregatorPanelDirty: (state, action) => {
             state.IsAggreInputDirty = action.payload
         },
@@ -97,7 +109,8 @@ export const {
     setAggregatorPanelDirty,
     setAggregatorMetaData,
     resetAggregatorErrors,
-    setReleaseNotesAndVersion
+    setReleaseNotesAndVersion,
+    updateFormulaValuesInControlPanel
 } = gatorSlice.actions;
 
 

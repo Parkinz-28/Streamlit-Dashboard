@@ -27,6 +27,7 @@ import { Caution } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
+import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -57,7 +58,12 @@ function GatorDataModel(props) {
         onEditBindingHandler,
         currentParam,
         aggregatorPanelStatus,
-        isPublished
+        isPublished,
+        hasFormulaValue,
+        bindedFormulaValue,
+        openFormulaDialog,
+        setOpenFormulaDialog,
+        openFormulaWindow
     } = useGatorDataModel(props);
 
     const dispatch = useDispatch();
@@ -450,7 +456,43 @@ function GatorDataModel(props) {
                                     return (
                                         <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
                                             <div className={cellStyling(nodeType)}>
-                                                {gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
+                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ?                                                     <>
+                                                    <HvTooltip
+                                                            className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                        >
+                                                            <HvTypography
+                                                                variant="link"
+                                                                onClick={openFormulaWindow}
+                                                                >
+                                                                <img alt="formulaIcon" src={ICONS.FORMULAICON} />
+                                                            </HvTypography>
+                                                            </HvTooltip>
+                                                        <HvTooltip
+                                                            title={
+                                                                bindedFormulaValue(cellData)?.expressionValue?.toString()?.length >
+                                                                    MIN_CHAR_INPUT_LIMIT_DMT ? (
+                                                                    <HvTypography className={classes.tooltipStyle}>
+                                                                        {bindedFormulaValue(cellData)?.expressionValue}
+                                                                    </HvTypography>
+                                                                ) : (
+                                                                    ""
+                                                                )
+                                                            }
+                                                        >
+                                                            <HvTypography
+                                                                variant="link"
+                                                                className={`${isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+                                                                ${getBoundedGatorValues(cellData)}`}
+                                                            >
+                                                                <HvOverflowTooltip
+                                                                    open={false}
+                                                                    className={classes.overflowTool}
+                                                                    data={bindedFormulaValue(cellData)?.expressionValue}
+                                                                />
+                                                                <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
+                                                            </HvTypography>
+                                                        </HvTooltip>
+                                                    </> : gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
                                                         <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
@@ -602,6 +644,14 @@ function GatorDataModel(props) {
                 taskLabel={selectedTaskNodeDetails?.data?.label}
                 valueType={currentParam?.value_type}
             />
+        {openFormulaDialog && (
+        <FormulasWindow
+          formulaWindowDisplay={openFormulaDialog}
+          updateFormulaWindowDisplay={setOpenFormulaDialog}
+          metaData={inputMetaDataDetails}
+          tabelStatus={props.tabelStatus}
+        ></FormulasWindow>
+      )}
         </div>
     );
 }

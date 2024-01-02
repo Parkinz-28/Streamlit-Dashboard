@@ -94,6 +94,8 @@ import Deploy from "./Deploy.svg";
 import DocBlue from "./DocBlue.svg";
 import AggregatorTask from "./AggregatorTask.svg";
 import NoParameters from "./NoParameters.svg";
+import DataBindingAmpersand from "./DataBindingAmpersand.svg";
+import FunctionFormula from "./FunctionFormula.svg"
 
 export const ICONS = {
   NOPARAMETERS:NoParameters,
@@ -191,5 +193,7 @@ export const ICONS = {
   FRAME: Frame,
   DEPLOY: Deploy,
   DOCBLUE: DocBlue,
-  AGGREGATORTASK: AggregatorTask
+  AGGREGATORTASK: AggregatorTask,
+  DATABINDINGAMPERSAND: DataBindingAmpersand,
+  FUNCTIONFORMULA: FunctionFormula
 };
