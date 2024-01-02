@@ -111,7 +111,7 @@ const useMinMaxDialog = (props) => {
    * To handle Task Executable drop down change
    */
   const handleTaskChange = (e, item) => {
-    if (e && e.selected) {
+    if (e?.selected) {
       const selected = task.map((v) => {
         if (v.id === e.id) {
           return { ...v, selected: true };
@@ -337,7 +337,7 @@ const useMinMaxDialog = (props) => {
 
   let ValueArr = [];
   const getSelectedData = (parameter) => {
-    const modifiedObject = parameter.map((group) => {
+    parameter.map((group) => {
       const modifiedGroup = { ...group };
       Object.keys(modifiedGroup).forEach((key) => {
         if (

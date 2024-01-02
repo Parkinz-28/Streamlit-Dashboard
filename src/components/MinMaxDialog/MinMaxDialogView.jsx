@@ -25,6 +25,7 @@ import { ICONS } from "@assets/icons/icons";
 import useMinMaxDialog from "./useMinMaxDialog";
 import { PARAMETER, COMPLEX, STRING } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -439,6 +440,10 @@ const MinMaxDialogView = (props) => {
       )}
     </>
   );
+};
+
+MinMaxDialogView.propTypes = {
+  open: PropTypes.bool
 };
 
 export default React.memo(MinMaxDialogView);

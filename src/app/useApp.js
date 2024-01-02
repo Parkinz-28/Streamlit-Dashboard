@@ -51,7 +51,7 @@ const useApp = () => {
 	const Navigate = useNavigate();
 
 	if (called && !loading) {
-		if (data && data.get_my_privileges && data.get_my_privileges.length > 0) {
+		if (data && data?.get_my_privileges && data?.get_my_privileges?.length > 0) {
 			dispatch(setPrivileges(data));
 		}
 	}
