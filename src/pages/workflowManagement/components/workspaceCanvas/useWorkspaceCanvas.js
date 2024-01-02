@@ -1316,7 +1316,7 @@ const useWorkspaceCanvas = (props) => {
       !(props.isPublished && studyShortName === STUDY_MCP)
     ) {
       props.setSaveButton(false);
-      const val = e.target.value.length;
+      let val = e.target.value.length;
       if (val < MAX_TEXT_LIMIT) {
         setNodeText(e.target.value.trim());
       }
