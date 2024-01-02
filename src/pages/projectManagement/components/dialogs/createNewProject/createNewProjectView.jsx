@@ -275,7 +275,7 @@ const useStyles = makeStyles((theme) => ({
     margin: "0px 8px 8px 0px",
     "& .HvCheckBox-label": {
       fontWeight: 600,
-      color: '#414141'
+      color: theme.hv.palette.accent.acce1,
     }
   }
 }));
