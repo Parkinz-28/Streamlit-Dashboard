@@ -94,7 +94,8 @@ const ExportGatorTableToExcel = (props) => {
     onExportClick,
     handleTransposeClick,
     selectedItems,
-    showAlertMsg
+    showAlertMsg,
+    isIndeterminate
   } = useExportGatorTableToExcel(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -109,6 +110,7 @@ const ExportGatorTableToExcel = (props) => {
       >
         <HvCheckBox
           label={t("SelectAllLabel")}
+          indeterminate={isIndeterminate}
           checked={isCheckAll}
           onChange={handleSelectAll}
         />

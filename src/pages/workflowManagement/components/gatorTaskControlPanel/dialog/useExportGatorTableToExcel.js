@@ -13,6 +13,7 @@ const useExportGatorTableToExcel = (props) => {
     const [isTransposeChecked, setIsTransposeChecked] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [showAlertMsg, setShowAlertMsg] = useState(false);
+    const [isIndeterminate, setIsIndeterminate] = useState(false);
     const { instance } = useMsal();
    
     const { gatorRenderData } = useSelector(
@@ -93,10 +94,12 @@ const useExportGatorTableToExcel = (props) => {
       else {
         return item
       }})
-      const updatedSelectedItems = selectedItems?.filter(item=> item.selectedItem).length
-      setIsCheckAll(getChecked.length - 1 === updatedSelectedItems)
-      setSelectedItems(getChecked)
+    
+      const updatedSelectedItems = getChecked?.filter(item=> item.selectedItem).length;
+      setIsCheckAll(getChecked.length === updatedSelectedItems);
+      setSelectedItems(getChecked);
       setShowAlertMsg(false);
+      setIsIndeterminate(getChecked.length !== updatedSelectedItems);
   }
 
     return {
@@ -110,7 +113,8 @@ const useExportGatorTableToExcel = (props) => {
         handleTransposeClick,
         selectedItems,
         handleCheckboxClick,
-        showAlertMsg
+        showAlertMsg,
+        isIndeterminate
     }
 }
 
