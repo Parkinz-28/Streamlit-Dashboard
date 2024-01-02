@@ -559,6 +559,16 @@ function GatorDataModel(props) {
                                                                     <img src={ICONS.WARNINGTRIANGLE} />
                                                                 </HvTooltip> :
                                                                 <span className={classes.spanSpace}></span>}
+                                                            <HvTooltip
+                                                                title={
+                                                                    gatorDataValues[cellData]?.value.toString()?.length >
+                                                                        MIN_CHAR_INPUT_LIMIT_DMT && (
+                                                                        <HvTypography className={classes.tooltipStyle}>
+                                                                            {gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
+                                                                        </HvTypography>
+                                                                    )
+                                                                }
+                                                            >
                                                             <HvInput
                                                                 defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
                                                                 className={inputStyling(nodeType)}
@@ -577,6 +587,7 @@ function GatorDataModel(props) {
                                                                     }
                                                                 }}
                                                             />
+                                                            </HvTooltip>
                                                             <HvLabel
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                                 id="parameterLabel"
