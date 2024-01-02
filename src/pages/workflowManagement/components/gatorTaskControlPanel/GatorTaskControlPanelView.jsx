@@ -444,7 +444,7 @@ function GatorTaskControlPanelView(props) {
               )}
               {!isLoading &&
                 !isPublished &&
-                !props?.isProjectArchived &&
+                !props?.isProjectArchived && isAggregator &&
                 (tabelStatus === aggregatorPanelStatus.Draft ? (
                   <HvButton
                     id={t("Edit")}

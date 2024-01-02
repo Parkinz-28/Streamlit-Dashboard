@@ -213,6 +213,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const editData = () => {
     setTableStatus(aggregatorPanelStatus.New);
+    setReadyOnly(false);
   }
 
   /**
