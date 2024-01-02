@@ -70,8 +70,7 @@ function GatorTaskControlPanelView(props) {
     setPublishDialog,
     openPublishDialog,
     handlePublishDialog,
-    isFormulaGenerated,
-    isAggregator
+    isFormulaGenerated
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -313,7 +312,7 @@ function GatorTaskControlPanelView(props) {
 
   let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
   let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
-
+  let isAggregator = node?.type === taskNodeTypes.aggregator;
   return (
     <>
       {displayPanel && (

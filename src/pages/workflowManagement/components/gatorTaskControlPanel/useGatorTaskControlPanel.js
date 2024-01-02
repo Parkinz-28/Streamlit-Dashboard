@@ -154,7 +154,6 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
-  const isAggregator = gatorType === AGGREGATOR[1];
    /**
    * 
    * @param {*} event 
@@ -275,8 +274,7 @@ const useGatorTaskControlPanel = (props) => {
     openPublishDialog,
     setPublishDialog,
     handlePublishDialog,
-    isFormulaGenerated,
-    isAggregator
+    isFormulaGenerated
   };
 };
 
