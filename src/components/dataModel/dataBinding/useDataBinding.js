@@ -22,7 +22,9 @@ import {
   MMT_TASKID,
   MCT_TASKID,
   OBJECT,
-  ORIGINS
+  ORIGINS,
+  FLOAT,
+  STRING
 } from "@core/constants";
 import { createParametersForBinding } from "@core/utilities/dataModelUtilities";
 import {
@@ -64,6 +66,7 @@ const useDataBinding = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
   const [targetUnit, setTargetUnit] = useState("");
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -565,7 +568,13 @@ const useDataBinding = (props) => {
         origin
       );
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-      getCanvasDetails.createEdgesFunction(sourceNodeId);
+      if (
+        (!isVectorValidationRequired &&props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
+        isVectorValidationRequired ||
+        (!isVectorValidationRequired && props.valueType === STRING)
+      ) {
+        getCanvasDetails.createEdgesFunction(sourceNodeId);
+      }
     }
   };
 

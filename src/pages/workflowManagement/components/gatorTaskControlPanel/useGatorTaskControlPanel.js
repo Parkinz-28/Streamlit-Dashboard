@@ -11,7 +11,6 @@ import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
-import { AGGREGATOR } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
@@ -41,7 +40,6 @@ const useGatorTaskControlPanel = (props) => {
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId,setStudyId] = useState(0);
   const [openPublishDialog,setPublishDialog] = useState(false);
-  const [gatorType, setGatorType] = useState("");
   const { t } = useTranslation();
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
@@ -81,7 +79,6 @@ const useGatorTaskControlPanel = (props) => {
     const aggregatorDataModel = resultObject.aggregator_data_model;
     const aggregatorInstanceData = resultObject.aggregator_instance_data;
     const aggregatorInstanceMetadata = resultObject.aggregator_instance_metadata;
-    setGatorType(resultObject.gator_type);
     setTableStatus(aggregatorInstanceStatus);
     setStudyId(resultObject?.study_id);
     setPulledStatus(resultObject.pulled_status);
