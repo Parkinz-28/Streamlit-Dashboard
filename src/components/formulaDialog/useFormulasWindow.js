@@ -1,4 +1,4 @@
-import { NULL_BINDING } from "@core/constants";
+import { NULL_BINDING, ARCHIVED } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
@@ -24,6 +24,8 @@ const useFormulasWindow = (props) => {
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   useEffect(() => {
     if (Object.keys(props.metaData?.aliases)?.length) {
@@ -238,7 +240,9 @@ const useFormulasWindow = (props) => {
     openConfirmationDialog,
     setOpenConfirmationDialog,
     closeFormulaDialog,
-    isFormulaWindowDirty
+    isFormulaWindowDirty,
+    isProjectArchived,
+    isPublished
   };
 };
 

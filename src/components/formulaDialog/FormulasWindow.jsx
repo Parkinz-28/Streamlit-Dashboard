@@ -23,8 +23,6 @@ import { EXPRESSION, VARIABLE } from "@core/constants";
 
 function FormulasWindow(props) {
   const { t } = useTranslation();
-  const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
-
   const {
     cancelClickHandler,
     variablesList,
@@ -47,7 +45,11 @@ function FormulasWindow(props) {
     setOpenConfirmationDialog,
     closeFormulaDialog,
     isFormulaWindowDirty,
+    isProjectArchived,
+    isPublished
   } = useFormulasWindow(props);
+
+  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || isPublished);
 
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
@@ -162,7 +164,7 @@ function FormulasWindow(props) {
                       resetParameterValues={resetParameterValues}
                       aliasesList={aliasesList}
                       setAliasesList={setAliasesList}
-                      tabelStatus={props.tabelStatus}
+                      isNew={isNew}
                       validateAllVariables={validateAllVariables}
                       isFormulaWindowDirty={isFormulaWindowDirty}
                       updateFormulaWindowDisplay={
@@ -222,7 +224,7 @@ function FormulasWindow(props) {
                     setDropDownOptions={setDropDownOptions}
                     showValidationIcons={showValidationIcons}
                     resetIconDisplay={resetIconDisplay}
-                    tabelStatus={props.tabelStatus}
+                    isNew={isNew}
                     variablesList={variablesList}
                   />
                 ))

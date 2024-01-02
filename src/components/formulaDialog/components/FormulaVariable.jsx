@@ -52,7 +52,7 @@ function FormulaVariable(props) {
     setIsFormulaBinding,
     closingFormulaPopup
   } = useFormulaVariable(props);
-  const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
+  const isNew = props.isNew;
   
   const { t } = useTranslation();
   const theme = useTheme();
@@ -291,14 +291,14 @@ function FormulaVariable(props) {
 FormulaVariable.propTypes = {
   validateAllVariables: PropTypes.func,
   variableDetails: PropTypes.object,
-  tabelStatus: PropTypes.string,
+  isNew: PropTypes.bool,
   aliasesList: PropTypes.object
 };
 
 FormulaVariable.defaultProps = {
   validateAllVariables: {},
   variableDetails: {},
-  tabelStatus: "",
+  isNew: false,
   aliasesList: {}
 };
 

@@ -16,8 +16,17 @@ import { aggregatorPanelStatus } from "@core/enums";
 import { DOUBLEDASH } from "@core/constants";
 
 function FormulaExpression(props) {
+
+  const {
+    updateDropDownValue,
+    removeExpressionClickHandler,
+    updateParameterFormula,
+    filteredDropDownOptions,
+    suggestionListForExpression
+  } = useFormulaExpression(props);
+  
   const isLastParameter = props.index + 1 === props.expressionList.length;
-  const isNew = props.tabelStatus !== aggregatorPanelStatus.Draft;
+  const isNew = props.isNew;
 
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
@@ -133,16 +142,8 @@ function FormulaExpression(props) {
       padding: "4px 0px",
     },
   }));
+
   const classes = useStyles();
-
-  const {
-    updateDropDownValue,
-    removeExpressionClickHandler,
-    updateParameterFormula,
-    filteredDropDownOptions,
-    suggestionListForExpression,
-  } = useFormulaExpression(props);
-
   const iconsToDisplay = () => {
     if (props.expressionDetails?.error === null)
       return (
@@ -250,7 +251,7 @@ FormulaExpression.propTypes = {
   index: PropTypes.number,
   expressionList: PropTypes.array,
   expressionDetails: PropTypes.object,
-  tabelStatus: PropTypes.string,
+  isNew: PropTypes.bool,
   showValidationIcons: PropTypes.bool,
 };
 
@@ -258,7 +259,7 @@ FormulaExpression.defaultProps = {
   index: 0,
   expressionList: [],
   expressionDetails: {},
-  tabelStatus: "",
+  isNew: false,
   showValidationIcons: false,
 };
 
