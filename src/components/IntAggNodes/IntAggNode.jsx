@@ -1,5 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
+import PropTypes from "prop-types";
 
 const IntAggNode = (props) => {
   const useStyles = makeStyles((theme) => ({
@@ -86,7 +87,6 @@ const IntAggNode = (props) => {
   const classes = useStyles();
 
   const commonSvgComp = (
-    <>
       <svg
         width="60"
         height="61"
@@ -119,7 +119,6 @@ const IntAggNode = (props) => {
           fill="#FBFCFC"
         />
       </svg>
-    </>
   );
 
   const rightSideButton = (
@@ -170,6 +169,12 @@ const IntAggNode = (props) => {
       )}
     </>
   );
+};
+
+IntAggNode.propTypes = {
+  selected: PropTypes.bool,
+  dataChanged: PropTypes.bool,
+  studyName: PropTypes.string
 };
 
 export default React.memo(IntAggNode);
