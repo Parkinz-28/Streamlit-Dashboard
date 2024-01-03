@@ -41,6 +41,7 @@ const useExportGatorTableToExcel = (props) => {
             setSelectedItems(diSelectAll);
         }
         setShowAlertMsg(false);
+        setIsIndeterminate(false);
     }
     const onExportClick = () => {
       const selectedTrueItem = selectedItems?.filter(item => item?.selectedItem).map((item) =>({
@@ -99,7 +100,7 @@ const useExportGatorTableToExcel = (props) => {
       setIsCheckAll(getChecked.length === updatedSelectedItems);
       setSelectedItems(getChecked);
       setShowAlertMsg(false);
-      setIsIndeterminate(getChecked.length !== updatedSelectedItems);
+      setIsIndeterminate(updatedSelectedItems === 0 ? false : getChecked.length !== updatedSelectedItems);
   }
 
     return {
