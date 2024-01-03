@@ -214,7 +214,7 @@ function FormulaExpression(props) {
         <HvTypography variant="link" className={classes.bindedUnitStyle}>
           <HvOverflowTooltip
             data={
-              props.showValidationIcons
+              props.expressionDetails?.expressionValue
                 ? props.expressionDetails?.expressionUnit ?? DOUBLEDASH
                 : DOUBLEDASH
             }
