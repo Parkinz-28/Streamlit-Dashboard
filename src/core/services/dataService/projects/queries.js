@@ -18,10 +18,6 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
       environment_name
       configuration_name
     }
-    tags {
-      name
-      value
-    }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id
       pinned_at
@@ -32,7 +28,7 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
 `;
 
 export const GET_PINNED_PROJECTS = gql`
-query MyQuery($userid: uuid!) {
+query GetPinnedProjects($userid: uuid!) {
   pinned_project(where: { user_id: { _eq: $userid } },   
   order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
   distinct_on:project_id
@@ -53,10 +49,6 @@ query MyQuery($userid: uuid!) {
         country_name
         environment_name
         configuration_name
-      }
-      tags {
-        name
-        value
       }
     }
   }
@@ -83,10 +75,6 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
       country_name
       environment_name
       configuration_name
-    }
-    tags {
-      name
-      value
     }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id

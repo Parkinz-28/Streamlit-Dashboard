@@ -13,10 +13,6 @@ query GetAllStudies {
       name
       short_name
       description
-      tags {
-        name
-        value
-      }
     }
   }`;
 export const GET_STUDY_GROUPS = gql`
@@ -55,10 +51,6 @@ query GetComputingTask($id : Int!) {
     task_name
     task_status
     task_type
-    tags {
-      name
-      value
-    }
     description
     computing_executable_filepath
     computing_platform_type
