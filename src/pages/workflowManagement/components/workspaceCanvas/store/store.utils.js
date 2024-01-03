@@ -355,7 +355,7 @@ export const reOrderObjects = (obj, deletedOrderNumber) => {
 
 export const getValueByPath = (model, path) => {
   return path?.split('.')
-  .reduce((acc,key) => (acc[key] !== undefined) ? acc[key] : undefined, model)
+  .reduce((acc,key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
 }
 
 const getMaturityPath = (path, selectedIndex) => {
@@ -393,10 +393,10 @@ const checkOutdoorTempConditions = (model) => {
           return [false, false];
       } switch (key) {
           case maxi_temp: 
-          case maxi_24h_avg_temp: if (userValue > defaultValue) {
+          case maxi_24h_avg_temp: if (+userValue > defaultValue) {
               return [true, false];
           } break;
-          case mini_temp: if (userValue < defaultValue) {
+          case mini_temp: if (+userValue < defaultValue) {
               return [true, false];
           } break;
       }
@@ -441,13 +441,18 @@ const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
   return model;
 };
 
-const updateDefaultValues = (paramDefaults, mainCircuit, roomCondition) => {
+const updateDefaultValues = (selectedIndex, paramDefaults, mainCircuit, roomCondition) => {
+  const { MATURITYDAT, BASE } = TSEMODEL_KEYS;
   for (const key in paramDefaults) {
     if (paramDefaults.hasOwnProperty(key) && mainCircuit.hasOwnProperty(key)) {
       mainCircuit[key][VALUE][VALUE] = paramDefaults[key];
-    } 
+      if (paramDefaults[key].length && mainCircuit[key].hasOwnProperty(`${selectedIndex}-${MATURITYDAT}`))
+        mainCircuit[key][`${selectedIndex}-${MATURITYDAT}`][VALUE] = BASE;
+    }
     if (paramDefaults.hasOwnProperty(key) && roomCondition.hasOwnProperty(key)) {
       roomCondition[key][VALUE][VALUE] = paramDefaults[key];
+      if (paramDefaults[key].length && roomCondition[key].hasOwnProperty(`${selectedIndex}-${MATURITYDAT}`))
+        roomCondition[key][`${selectedIndex}-${MATURITYDAT}`][VALUE] = BASE;
     }
   }
 }
@@ -471,10 +476,13 @@ const handleRoomNameChange = (model,path,defaultValues) => {
                   const newkey = `${selectedIndex}-${key}`;
                   paramDefaults[newkey] = paramDefaults[key];
                   delete paramDefaults[key];
+                  if(paramDefaults[newkey].length > 0){
+                    handleValueChange(model, path)
+                  }
               });
               enableAllControls(mainCircuit);
               enableAllControls(roomCondition);
-              updateDefaultValues(paramDefaults,mainCircuit, roomCondition)
+              updateDefaultValues(selectedIndex,paramDefaults,mainCircuit, roomCondition)
           }
       } 
       room.isEnabled = false;
@@ -486,9 +494,9 @@ const handleRoomNameChange = (model,path,defaultValues) => {
 };
 
 const handleValueChange = (model,path) => {
-  const { PRELIMINARY, BASE } = TSEMODEL_KEYS;
+  const { PRELIMINARY, BASE, INDOOR  } = TSEMODEL_KEYS;
 
-  if (path.endsWith(`${VALUE}.${VALUE}`)) {
+  if (path.endsWith(`${VALUE}.${VALUE}`) && path.includes(INDOOR)) {
       const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
       const maturitypaths = getMaturityPath(path, selectedIndex);
       const maturityValue = getValueByPath(model, maturitypaths);
@@ -504,7 +512,6 @@ export const handleTSERules = (model, path, defaultValues) => {
   model = handleOutdoorConditions(model, path);
   model = handleEnvTypeDropdownChange(model, path, defaultValues);
   model = handleRoomNameChange(model, path, defaultValues);
-  model = handleValueChange(model, path)
   return model;
 }
 
