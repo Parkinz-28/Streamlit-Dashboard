@@ -218,8 +218,7 @@ function GatorDataModel(props) {
             borderSpacing: "7px",
             marginTop: -7,
             marginLeft: "auto",
-            marginRight: "auto",
-            width: "50%"
+            marginRight: "auto"
         },
         bindingBtnStyle: {
             textDecoration: "none",
