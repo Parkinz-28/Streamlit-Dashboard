@@ -505,14 +505,16 @@ function GatorTaskControlPanelView(props) {
                         <img alt="" src={renderIcon} />
                       </div>
                     )}
-                    <HvButton
-                      category="semantic"
-                      icon
-                      aria-label="Info"
-                      onClick={handlePublishDialog}
-                    >
-                      <Info />
-                    </HvButton>
+                    { pulledStatus === integratorStatus.Outdated &&
+                      <HvButton
+                        category="semantic"
+                        icon
+                        aria-label="Info"
+                        onClick={handlePublishDialog}
+                      >
+                        <Info />
+                      </HvButton>
+                  }
                   </div>
                 )}
               <HvButton

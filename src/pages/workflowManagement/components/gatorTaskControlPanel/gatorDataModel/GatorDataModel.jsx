@@ -457,10 +457,10 @@ function GatorDataModel(props) {
                             <td className={classes.headerStyle}>
                                 <div className={classes.parameterDisplayName}>
                                     <HvTooltip
-                                        title={<HvTypography>{param?.sourceDescription}</HvTypography>}
+                                        title={<HvTypography>{nodeType === taskNodeTypes.integrator && param?.targetDescription ? param?.targetDescription : param?.sourceDescription}</HvTypography>}
                                         placement="top-start">
                                         <HvTypography id={`${param.key}${"_"}${"parameter"}`}>
-                                            {param.sourceDisplayName}
+                                            {  nodeType === taskNodeTypes.integrator && param?.targetDisplayName ? param.targetDisplayName : param.sourceDisplayName }
                                         </HvTypography>
                                     </HvTooltip>
                                 </div>
