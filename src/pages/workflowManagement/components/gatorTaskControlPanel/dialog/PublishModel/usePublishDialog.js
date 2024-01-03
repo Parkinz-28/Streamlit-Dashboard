@@ -11,9 +11,11 @@ import { useMutation } from "@apollo/client";
 import { setSelectedDropdownVersion, setIsPublished } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useSearchParams } from "react-router-dom";
 
 const usePublishDialog = (props) => {
     const { t } = useTranslation();
+    const [searchParams, setSearchParams] = useSearchParams();
     const [isDirty, setIsDirty] = useState(false);
     const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [publishApproveToggle, setPublishApproveToggle] = useState(false);
@@ -123,6 +125,7 @@ const usePublishDialog = (props) => {
         props.setLoader(true);
         props?.setPublishDialog(false);
         publishApiCall();
+        setSearchParams({});
     };
     /**
      * To Submit form data
