@@ -39,6 +39,8 @@ function DataModelTable(props) {
 
 DataModelTable.propTypes = {
   aggregatorPanel: PropTypes.bool,
+  displayFormulaDialogWindow: PropTypes.bool,
+  executionStatus: PropTypes.string
 };
 DataModelTable.defaultProps = {
   aggregatorPanel: false,

@@ -26,7 +26,6 @@ import {
   FLOAT,
   STRING
 } from "@core/constants";
-import { createParametersForBinding } from "@core/utilities/dataModelUtilities";
 import {
   getAliasesData,
   getAliasesDataWithAlias,

@@ -873,7 +873,15 @@ const DataBindingView = (props) => {
 
 DataBindingView.propTypes = {
   taskLabel: PropTypes.string,
-  title: PropTypes.string
+  title: PropTypes.string,
+  Status: PropTypes.string,
+  label: PropTypes.string,
+  type: PropTypes.string,
+  disabledTask: PropTypes.bool,
+  openDataBindingDialog: PropTypes.bool,
+  valueType: PropTypes.string,
+  isAggrigator: PropTypes.bool,
+  bindingItemData: PropTypes.object
 };
 
 export default React.memo(DataBindingView);

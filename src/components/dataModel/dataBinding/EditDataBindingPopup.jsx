@@ -9,6 +9,7 @@ import MenuList from "@mui/material/MenuList";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
 
 import { DELETE, EDIT, ESCAPE } from "@core/constants";
+import PropTypes from "prop-types";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
@@ -99,6 +100,15 @@ const EditDataBindingPopup = (props) => {
     </Popper>
   );
 };
+
+EditDataBindingPopup.propTypes = {
+  anchorEl: PropTypes.bool,
+  setAnchorEl: PropTypes.bool,
+  onEdit: PropTypes.bool,
+  onDelete: PropTypes.func,
+  displayEdit: PropTypes.bool
+}
+
 EditDataBindingPopup.defaultProps = {
   displayEdit: true
 }
