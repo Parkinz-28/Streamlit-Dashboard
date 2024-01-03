@@ -79,6 +79,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
   const dispatch = useDispatch();
 
   // States for Input
@@ -125,8 +126,13 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     taskName,
     origin
   ) => { 
+    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      return;
+    }
+
     let pathWithOutNodeLabel;
-    
+
     if(origin !== INTEGRATOR[0]){
       if (taskName !== "" && taskName !== undefined) {
         let taskIndex = boundpath.indexOf(taskName);

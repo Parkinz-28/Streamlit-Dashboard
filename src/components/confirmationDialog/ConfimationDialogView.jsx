@@ -163,6 +163,9 @@ ConfirmationDialogView.propTypes = {
   messageId: PropTypes.string,
   titleId: PropTypes.string,
   defaultButton: PropTypes.bool,
+  confirmationMsg: PropTypes.bool,
+  isArchive: PropTypes.bool,
+  showCancelButton: PropTypes.bool
 };
 
 ConfirmationDialogView.defaultProps = {

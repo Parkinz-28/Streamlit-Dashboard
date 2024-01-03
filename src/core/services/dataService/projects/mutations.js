@@ -88,7 +88,6 @@ mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
     status
     is_duplicate
     selected_studies
-    tagged_type
     created_by
     created_at
     updated_by

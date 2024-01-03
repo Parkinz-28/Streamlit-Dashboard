@@ -1,7 +1,6 @@
 
 import React from "react";
 import PropTypes from "prop-types";
-import { modelKeys } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { HvGrid, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
@@ -13,12 +12,23 @@ import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS } from "@core/constants";
+import { modelKeys, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
 
 function TSEDataModel() {
   const styling = useStyles();
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const nodeStatus = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
+  );
+ 
+  const makeInActive = nodeStatus === MARK_SUCCESS;
+  const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
 
   const getAllSubGroups = (parentObject) => {
     return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === modelKeys.Group);
@@ -28,7 +38,7 @@ function TSEDataModel() {
 
   const updateDisplayNameAndValue = (obj, nextOrder) => {
     if (modelKeys.Group in obj || modelKeys.Parameter in obj) {
-      obj.displayName = `${nextOrder} ${obj.displayName.split(' ')[1]}`;
+      obj.displayName = `${obj.displayName.split(' ')[1]} ${nextOrder}`;
     }
     if (DEFAULT_VALUE in obj) {
       obj.value = obj.defaultValue;
@@ -49,7 +59,7 @@ function TSEDataModel() {
       const allowUpdatedisplayName = obj?.actions && obj?.actions?.allowUpdateDisplayName;
       if(allowUpdatedisplayName){
         const displayparts = obj.displayName.split(' ');
-        obj.displayName = `${nextOrder} ${displayparts[1]}`
+        obj.displayName = `${displayparts[0]} ${nextOrder}`
       }
       
       obj[newKey] = obj[key];
@@ -157,18 +167,26 @@ function TSEDataModel() {
                     <div className={styling.accordionHeaderStyle}>
                       <HvTypography>{group.displayName}</HvTypography>
                       <div id="actions" className={styling.accordionActionsStyle}>
-                        {canAddGroup &&
+                        {canAddGroup && !makeHide &&
                           <HvButton
                             id="add-group-btn"
                             startIcon={<Add />}
                             variant="secondaryGhost"
                             onClick={(evt) => addSubGroup(evt, group, keyPath)}
-                            disabled={!group.actions.add.isEnabled}
+                            disabled={!group.actions.add.isEnabled || makeInActive}
                           >
                             {group.actions.add.label}
                           </HvButton>
                         }
-                        {canDeleteGroup && groups.length > 1 && <Delete semantic="sema4" onClick={(evt) => deleteSubGroup(evt, keyPath, group.actions.delete.reorder_groups)} />}
+                        {canDeleteGroup && groups.length > 1 && !makeHide &&
+                          <HvButton
+                            id="delete-group-btn"
+                            endIcon={<Delete semantic="sema4" />}
+                            variant="secondaryGhost"
+                            onClick={(evt) => deleteSubGroup(evt, keyPath, group.actions.delete.reorder_groups)}
+                            disabled={makeInActive}
+                          ></HvButton>
+                        }
                       </div>
                     </div>
                   </HvGrid>

@@ -557,8 +557,7 @@ const useCreateNewProject = (props) => {
               visibility: isPublicProject ? t("Public") : t("Private"),
               project_stations: {
                 data: stationsValue,
-              },
-              tags: { data: listOfTags },
+              }
             },
           },
         });

@@ -73,7 +73,7 @@ const useExportCanvas = (props) => {
             "aggregatorTaskInstanceId": item.aggregator_instance_id,
             "aggregatorTableId": item.aggregator_table_id,
             "aggregatorTaskInstanceName": item.aggregator_node_name,
-            "isTransposeChecked": isTransposeChecked
+            "isTransposeChecked": item?.selected === undefined ? false : item?.selected
          }))
         if(selectedItems.length === 0 && aggregatorName.length === 0) {
             setIsLoading(false);
@@ -162,11 +162,12 @@ const useExportCanvas = (props) => {
     const handleSingleSelect = (e,val)=>{
         const aggregatorNode = selectedAggreItems?.map((item) => {
             if(item?.aggregator_instance_id === val.aggregator_instance_id){
-                return {...item, selected: !item.selected}}
+                return {...item, selected: !item.selected}
+            }
                else {
                  return item
                }})
-               setSelectedAggreItems(aggregatorNode);
+        setSelectedAggreItems(aggregatorNode);
         const updatedSelectedItems = aggregatorNode?.filter(item=> item.selected).length
         setIsIndeterminateCheckAll(updatedSelectedItems === 0 ? false : aggregatorNode.length !== updatedSelectedItems);
         setIsTransposeChecked(aggregatorNode.length === updatedSelectedItems);

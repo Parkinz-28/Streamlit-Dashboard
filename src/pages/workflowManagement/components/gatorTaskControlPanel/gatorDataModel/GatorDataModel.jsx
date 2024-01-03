@@ -417,6 +417,24 @@ function GatorDataModel(props) {
         return "";
     }
 
+    const getResolvedValue = (value) => {
+        let resolvedValue = value;
+        if(value === 'null'){
+            resolvedValue = '';
+        }
+        return resolvedValue;
+    }
+
+    const getGatorDataValues = (gatorDataValues, cellData) => {
+        let resolvedValue;
+        if(gatorDataValues !== null){
+            resolvedValue = gatorDataValues[cellData]?.value;
+        }else{
+            resolvedValue = ''
+        }
+        return resolvedValue;
+    }
+
     const parameters = gatorData.parameters;
     const getGatorTable = () => {
         return (
@@ -561,7 +579,17 @@ function GatorDataModel(props) {
                                                                     <img src={ICONS.WARNINGTRIANGLE} />
                                                                 </HvTooltip> :
                                                                 <span className={classes.spanSpace}></span>}
-                                                                                                                        <HvInput
+                                                            <HvTooltip
+                                                                title={
+                                                                    gatorDataValues[cellData]?.value.toString()?.length >
+                                                                        MIN_CHAR_INPUT_LIMIT_DMT && (
+                                                                        <HvTypography className={classes.tooltipStyle}>
+                                                                            {gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? getResolvedValue(resolvedValue) : getGatorDataValues(gatorDataValues, cellData)}
+                                                                        </HvTypography>
+                                                                    )
+                                                                }
+                                                            >
+                                                            <HvInput
                                                                 defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
                                                                 className={inputStyling(nodeType)}
                                                                 disableClear={true}
@@ -579,13 +607,14 @@ function GatorDataModel(props) {
                                                                     }
                                                                 }}
                                                             />
-                                                                                                                            <HvLabel
-                                                                    readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
-                                                                    id="parameterLabel"
-                                                                    label={param.guiunit}
-                                                                    className={classes.labelParameter}
-                                                                />
-                                                                                                                    </>)}
+                                                            </HvTooltip>
+                                                            <HvLabel
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
+                                                                id="parameterLabel"
+                                                                label={param.guiunit}
+                                                                className={classes.labelParameter}
+                                                            />
+                                                        </>)}
                                             </div>
                                         </td>
                                     )

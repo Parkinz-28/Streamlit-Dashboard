@@ -101,8 +101,7 @@ const useCreateEditStudy = (props) => {
           objects: {
             name: data.name,
             description: data.description,
-            short_name: data.shortName,
-            tags: { data: listOfTags }
+            short_name: data.shortName
           }
         }
       });

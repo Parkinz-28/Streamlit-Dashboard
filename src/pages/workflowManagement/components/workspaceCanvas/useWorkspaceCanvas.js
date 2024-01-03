@@ -167,7 +167,7 @@ const useWorkspaceCanvas = (props) => {
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
-    var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    const confirmationMessage = t("WorkspaceDirtyWarningMsg");
     e.returnValue = confirmationMessage;
     return confirmationMessage;
   };
@@ -1316,7 +1316,7 @@ const useWorkspaceCanvas = (props) => {
       !(props.isPublished && studyShortName === STUDY_MCP)
     ) {
       props.setSaveButton(false);
-      var val = e.target.value.length;
+      let val = e.target.value.length;
       if (val < MAX_TEXT_LIMIT) {
         setNodeText(e.target.value.trim());
       }

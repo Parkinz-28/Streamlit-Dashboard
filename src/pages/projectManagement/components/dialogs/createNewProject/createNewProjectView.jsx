@@ -265,7 +265,18 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "18px",
   },
   disabledDropDown: {
-    border: '1px solid #CCCED0'
+    "& .HvDropdown-arrow": {
+      display: "none",
+    },
+  },
+  disabledCheckBox: {
+    border: "1px solid rgba(65,65,65,0.12)",
+    borderRadius: 4,
+    margin: "0px 8px 8px 0px",
+    "& .HvCheckBox-label": {
+      fontWeight: 600,
+      color: theme.hv.palette.accent.acce1,
+    }
   }
 }));
 
@@ -354,10 +365,10 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={index}
-            className={styling.checkBox}
+            className={props?.selectedProjectData.selected_studies.includes(index) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(index)}
-            readOnly={
+            disabled={
               props?.selectedProjectData.selected_studies.includes(index)
                 ? true
                 : false
