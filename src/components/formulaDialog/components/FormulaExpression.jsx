@@ -4,6 +4,7 @@ import {
   HvButton,
   HvDropdown,
   HvEmptyState,
+  HvGrid,
   HvInput,
   HvOverflowTooltip,
   HvTypography,
@@ -16,15 +17,14 @@ import { aggregatorPanelStatus } from "@core/enums";
 import { DOUBLEDASH } from "@core/constants";
 
 function FormulaExpression(props) {
-
   const {
     updateDropDownValue,
     removeExpressionClickHandler,
     updateParameterFormula,
     filteredDropDownOptions,
-    suggestionListForExpression
+    suggestionListForExpression,
   } = useFormulaExpression(props);
-  
+
   const isLastParameter = props.index + 1 === props.expressionList.length;
   const isNew = props.isNew;
 
@@ -35,13 +35,9 @@ function FormulaExpression(props) {
       display: "flex",
       height: 32,
       color: theme.hv.palette.accent.acce1,
-      background:
-        props.expressionDetails?.expressionValue === null
-          ? theme.hv.palette.atmosphere.atmo3
-          : theme.hv.palette.semantic.sema7,
       flexWrap: "wrap",
       alignContent: "center",
-      paddingLeft: 5,
+      justifyContent: "center",
       width: 32,
     },
     bindedTextStyle: {
@@ -78,7 +74,7 @@ function FormulaExpression(props) {
     },
     parameterFormulaStyles: {
       border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
-      minWidth: isNew ? 221 : 260,
+      width: isNew ? 347 : 380,
       marginRight: 4,
     },
     inputDefaultStyles: {
@@ -106,11 +102,15 @@ function FormulaExpression(props) {
       },
     },
     dropDownStyles: {
-      maxWidth: 160,
+      width: 545,
       marginRight: 4,
       "& .HvDropdown-arrow": {
         display: isLastParameter ? "" : "none",
       },
+      "& .HvBaseDropdown-headerReadOnly": {
+        background: theme.hv.palette.accent.acce10
+      },
+      marginBottom: 4
     },
     rootDropdown: {
       "& .HvDropdownList-listContainer": {
@@ -129,7 +129,7 @@ function FormulaExpression(props) {
       },
     },
     emptyIconStyles: {
-      minWidth: 32,
+      width: 32,
     },
     errorIconStyles: {
       margin: "0px 4px",
@@ -141,6 +141,27 @@ function FormulaExpression(props) {
       display: "flex",
       padding: "4px 0px",
     },
+    errorInputStyle: {
+      border: `1px solid ${theme.hv.palette.accent.acce3}`,
+      width: 380,
+      marginRight: 4,
+    },
+    gridContainer: {
+      minWidth: 595,
+      backgroundColor: theme.hv.palette.accent.acce10,
+      padding: 4,
+      borderRadius: 4,
+    },
+    inputContainer: {
+      display: 'flex'
+    },
+    inputDisplay: {
+      display: "flex",
+      background: props.expressionDetails?.expressionValue === null
+                ? theme.hv.palette.atmosphere.atmo3
+                : theme.hv.palette.semantic.sema7, 
+      border: props.expressionDetails?.error !== null ? `1px solid ${theme.hv.palette.accent.acce3}`: ''
+    }
   }));
 
   const classes = useStyles();
@@ -164,8 +185,10 @@ function FormulaExpression(props) {
   };
 
   return (
-    <>
-      <div className={classes.commonExpressionStyle}>
+    <HvGrid
+     className={classes.gridContainer}
+    >
+      <HvGrid>
         <HvDropdown
           title={props.expressionDetails?.expressionName}
           values={
@@ -180,7 +203,6 @@ function FormulaExpression(props) {
               : filteredDropDownOptions
           }
           showSearch
-          hasTooltips={true}
           singleSelectionToggle={false}
           value={props.expressionDetails?.expressionName}
           onChange={updateDropDownValue}
@@ -189,42 +211,8 @@ function FormulaExpression(props) {
           name={props.expressionDetails?.expressionName}
           id={props.expressionDetails?.expressionName}
           classes={{ rootList: classes.rootDropdown }}
+          placeholder="Select parameter..."
         ></HvDropdown>
-        <HvInput
-          id="ExpressionFormula"
-          disableClear={true}
-          inputProps={{ autoComplete: "off" }}
-          className={`${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}`}
-          onChange={(event) => updateParameterFormula(event)}
-          value={props.expressionDetails?.expressionFormula ?? ""}
-          placeholder="Enter formula"
-          suggestionListCallback={(value) => {
-            suggestionListForExpression(value);
-          }}
-          readOnly={!isNew}
-        ></HvInput>
-        <HvTypography className={classes.bindedBtnStyle} variant="link">
-          <img alt="" src={ICONS.FORMULAICON} />
-        </HvTypography>
-        <HvTypography variant="link" className={classes.bindedTextStyle}>
-          <HvOverflowTooltip
-            data={props.expressionDetails?.expressionValue ?? DOUBLEDASH}
-          />
-        </HvTypography>
-        <HvTypography variant="link" className={classes.bindedUnitStyle}>
-          <HvOverflowTooltip
-            data={
-              props.expressionDetails?.expressionValue
-                ? props.expressionDetails?.expressionUnit ?? DOUBLEDASH
-                : DOUBLEDASH
-            }
-          />
-        </HvTypography>
-        {props.showValidationIcons ? (
-          <>{iconsToDisplay()}</>
-        ) : (
-          <div className={classes.emptyIconStyles}></div>
-        )}
         {isNew && (
           <HvButton
             icon
@@ -235,15 +223,58 @@ function FormulaExpression(props) {
             <Close />
           </HvButton>
         )}
-      </div>
-      {isNew && props.expressionDetails?.error && (
-        <HvEmptyState
-          className={classes.hasErrorStyle}
-          message={props.expressionDetails?.error}
-          icon={<Fail color={theme.hv.palette.accent.acce3} />}
-        />
-      )}
-    </>
+      </HvGrid>
+      <HvGrid className={classes.inputContainer}>
+        <HvInput
+          id="ExpressionFormula"
+          disableClear={true}
+          inputProps={{ autoComplete: "off" }}
+          className={props.expressionDetails?.error === null ? `${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}` : classes.errorInputStyle}
+          onChange={(event) => updateParameterFormula(event)}
+          value={props.expressionDetails?.expressionFormula ?? ""}
+          placeholder="Enter formula"
+          suggestionListCallback={(value) => {
+            suggestionListForExpression(value);
+          }}
+          readOnly={!isNew}
+        ></HvInput>
+        <HvGrid
+         className={classes.inputDisplay}
+        >
+          <HvTypography className={classes.bindedBtnStyle} variant="link">
+            <img alt="" src={ICONS.FORMULAICON} />
+          </HvTypography>
+          {props.showValidationIcons ? (
+            <>{iconsToDisplay()}</>
+          ) : (
+            <div className={classes.emptyIconStyles}></div>
+          )}
+          <HvTypography variant="link" className={classes.bindedTextStyle}>
+            <HvOverflowTooltip
+              data={props.expressionDetails?.expressionValue ?? DOUBLEDASH}
+            />
+          </HvTypography>
+          <HvTypography variant="link" className={classes.bindedUnitStyle}>
+            <HvOverflowTooltip
+              data={
+                props.expressionDetails?.expressionValue
+                  ? props.expressionDetails?.expressionUnit ?? DOUBLEDASH
+                  : DOUBLEDASH
+              }
+            />
+          </HvTypography>
+        </HvGrid>
+      </HvGrid>
+      <HvGrid>
+        {isNew && props.expressionDetails?.error && (
+          <HvEmptyState
+            className={classes.hasErrorStyle}
+            message={props.expressionDetails?.error}
+            icon={<Fail color={theme.hv.palette.accent.acce3} />}
+          />
+        )}
+      </HvGrid>
+    </HvGrid>
   );
 }
 

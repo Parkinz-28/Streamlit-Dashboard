@@ -474,9 +474,10 @@ const useComputingTaskControlPanel = (props) => {
     setOpen(false);
   };
 
-  const checkIsValid = () => {
+  const checkIsValid = async() => {
+    let aliasError = await props.isAliasNameUnique();
     if(!validateVectorGeneratorFlag){
-      dispatch(initiateCalculation());
+      dispatch(initiateCalculation(aliasError));
     }
     return false;
   }
