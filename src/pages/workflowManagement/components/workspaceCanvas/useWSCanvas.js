@@ -69,6 +69,9 @@ import {
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
+    setReleaseNotesAndOutputStatus, 
+    setUpdatePullClicked, 
+    setPublishDialog
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
@@ -84,7 +87,6 @@ import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingN
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { setReleaseNotesAndOutputStatus, setUpdatePullClicked, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { generateQuery } from "./store/store.utils";
 
 const nodeTypes = {
