@@ -8,7 +8,7 @@ export const getCurrentShare = (currentSharingParam, token) => {
     'Authorization': `Bearer ${token}`
   };
   let payload = {
-    ArresterType: { value: currentSharingParam[0]?.ArresterType?.value },
+    ArresterType: { value: currentSharingParam[0]?.value?.value },
     columnsSIPL: { value: currentSharingParam[1]?.value?.value!== "" ? parseFloat(currentSharingParam[1]?.value?.value) : 0 },
     energyFactor: { value: parseFloat(currentSharingParam[3]?.value?.value) },
     CordCurrentSIPL: {
