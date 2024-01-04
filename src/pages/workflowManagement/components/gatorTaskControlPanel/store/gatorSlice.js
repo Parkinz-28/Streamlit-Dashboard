@@ -57,7 +57,6 @@ export const gatorSlice = createSlice({
             const { groupKey, param, value, metaDataKey, aliasesData } = action.payload;
             state.gatorDataValues[groupKey].value = value.value;
             state.gatorDataValues[groupKey]["isBinding"] = true;
-            state.gatorDataValues[groupKey]["isVectorGenerated"] = false;
             state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
             state.InputMetadata.aliases[metaDataKey] = aliasesData;
             state.IsAggreInputDirty = true;
@@ -72,7 +71,6 @@ export const gatorSlice = createSlice({
             const { groupKey, valueToBeDeleted } = action.payload;
             state.gatorDataValues[groupKey].value = "";
             state.gatorDataValues[groupKey]["isBinding"] = false;
-            state.gatorDataValues[groupKey]["isVectorGenerated"] = false;
             state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
             delete state.InputMetadata.aliases[valueToBeDeleted];
             state.IsAggreInputDirty = true;
