@@ -198,6 +198,7 @@ export const ERRORS_MESSAGES = {
   ],
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
+  UniqueAliasName: "Alias name should be unique",
 };
 
 export const DEFAULTVECTORTABNAME = "tabName1";
@@ -250,7 +251,7 @@ export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const AC_DC_ARRESTOR_TASKIDS = [
-  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
 ];
 export let currentSharingParamkeys = [
   "ArresterType",
@@ -529,4 +530,6 @@ export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
 export const DOUBLEDASH = "--";
 export const EXPRESSION = "expression";
-export const VARIABLE = "variable"
+export const VARIABLE = "variable";
+export const ARRESTER_INFO = "arrester_info";
+export const ALIAS_NAME = "AliasName";

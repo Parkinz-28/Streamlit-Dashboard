@@ -1,12 +1,12 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { TSEMODEL_KEYS, EMPTY_VALUE, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER } from '@core/constants';
+import { TSEMODEL_KEYS, EMPTY_VALUE, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
 import { taskExecutionStatus } from "@core/enums";
 
-export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,selectedNode,Nodes) => {
+export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError) => {
     if(selectedNode?.nodeDetails){
         let hasAnyError = false;
         let isVectorSizeErrorFound = false;
@@ -45,6 +45,10 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired,sel
                                         isAggregator,
                                         isSourceNodeUndefined
                                     );
+
+                                    if(!errors.length && key===ARRESTER_INFO && pkey === ALIAS_NAME && aliasError){
+                                        errors = [ERRORS_MESSAGES['UniqueAliasName']];
+                                    }
                                     // handling vector size validation.
                                     if (isVectorValidationRequired && !isVectorSizeErrorFound) {
                                         isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey], selectedNode)
@@ -754,3 +758,34 @@ export const isSameObjects=(object1,object2)=>{
     });
   });
  }
+
+export const generateQuery = (selectedNode,allNodes,) => {
+  let query = ""
+  let arresterNodes = [];
+  if(AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)){
+      arresterNodes = allNodes?.filter((node)=>{
+          if(node.type === "task" && node.data?.taskId === selectedNode?.data?.taskId && node.id !== selectedNode?.data?.id)
+          return node;
+      });
+  }
+  if(arresterNodes?.length>0)
+  {
+  for (const node of arresterNodes) {
+    const series = `node${node.id}`;
+    const workspace_id = `${node.data?.workspaceId}`;
+    const task_id = `${node.data?.taskId}`;
+    const task_instance_id = `${node.data?.id}`
+
+    query += `
+      ${series}: get_task_instance_data(args: {task_id: ${task_id}, task_instance_id: ${task_instance_id}, workspace_id: ${workspace_id}}) {
+        alias_name:in_jsonb(path: "arrester_info.AliasName.value.value")
+        task_instance_id
+      }`
+      }
+  }
+  else{
+      query = "__typename";
+  }
+
+  return query
+};
