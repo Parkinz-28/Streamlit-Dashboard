@@ -328,7 +328,7 @@ function GatorTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.AGGREGATORTASK}
+                src={node?.type === taskNodeTypes.integrator ? ICONS.INTEGRATERNODES : ICONS.AGGREGATORTASK}
                 alt="tasknode"
               />
               <HvTypography
