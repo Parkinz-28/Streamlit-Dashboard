@@ -1285,6 +1285,7 @@ const useWSCanvas = (props) => {
             setWorkSpaceState(false);
             setWorkSpaceStatus(false);
             dispatch(setControlPanelStatus(false));
+            setWorkSpaceState(true);
         });
     };
 

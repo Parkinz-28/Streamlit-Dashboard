@@ -624,9 +624,6 @@ const useStyles = makeStyles((theme) => ({
   parameterDisplayName: {
     flex: "auto",
     paddingLeft: 23,
-    "& .HvTypography-normalText": {
-      width: 170,
-    },
   },
   parameterDisplayNameAggre: {
     flex: "auto",
