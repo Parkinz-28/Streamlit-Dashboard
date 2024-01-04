@@ -48,7 +48,8 @@ const initialState = {
   workspaceOutdated: "",
   releaseNotes: "",
   outputStatus: "",
-  updatePullClicked: false
+  updatePullClicked: false,
+  openPublishDialog: false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -201,6 +202,9 @@ export const workspaceManagementSlice = createSlice({
     },
     setUpdatePullClicked: (state,action) => {
       state.updatePullClicked = action.payload;
+    },
+    setPublishDialog: (state,action) => {
+      state.openPublishDialog = action.payload;
     }
   },
 });
@@ -253,7 +257,8 @@ export const {
   setWorkspaceUsedBy,
   setWorkSpaceChangesDoneBy,
   setReleaseNotesAndOutputStatus,
-  setUpdatePullClicked
+  setUpdatePullClicked,
+  setPublishDialog
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

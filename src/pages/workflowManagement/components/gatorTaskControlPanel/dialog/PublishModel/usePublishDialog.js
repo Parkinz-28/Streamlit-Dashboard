@@ -8,7 +8,7 @@ import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { setSelectedDropdownVersion, setIsPublished } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
@@ -117,13 +117,13 @@ const usePublishDialog = (props) => {
            })
           .catch((error) => {
             setReleaseNote("");
-            props?.setPublishDialog(false);
+            dispatch(setPublishDialog(false));
           });
       };
 
     const onPublishButtonClick = () => {
         props.setLoader(true);
-        props?.setPublishDialog(false);
+        dispatch(setPublishDialog(false));
         publishApiCall();
         setSearchParams({});
     };
