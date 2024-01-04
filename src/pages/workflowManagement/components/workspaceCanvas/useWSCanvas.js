@@ -2238,7 +2238,7 @@ const useWSCanvas = (props) => {
                     for(const key in res?.data){
                         const pkey = res.data[key];
                         let aliasName = pkey[0]?.alias_name;
-                        aliasNames.push(aliasName.toLowerCase());
+                        aliasNames.push(aliasName?.toLowerCase());
                     }
                 }
             if(aliasNames.filter(i => i === selectedNodeAliasName).length >1)
