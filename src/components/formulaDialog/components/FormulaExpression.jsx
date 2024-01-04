@@ -240,6 +240,7 @@ function FormulaExpression(props) {
         ></HvInput>
         <HvGrid
          className={classes.inputDisplay}
+         md={4}
         >
           <HvTypography className={classes.bindedBtnStyle} variant="link">
             <img alt="" src={ICONS.FORMULAICON} />
