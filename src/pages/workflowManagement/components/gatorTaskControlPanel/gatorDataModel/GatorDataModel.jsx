@@ -473,9 +473,10 @@ function GatorDataModel(props) {
                                     return (
                                         <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
                                             <div className={cellStyling(nodeType)}>
-                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ?                                                     <>
+                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ? <>
                                                     <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                            title={<HvTypography>{bindedFormulaValue(cellData)?.expressionFormula}</HvTypography>}
                                                         >
                                                             <HvTypography
                                                                 variant="link"
