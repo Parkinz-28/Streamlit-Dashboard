@@ -9,6 +9,7 @@ export const defaultAppTheme = {
         acce7: "#E8E8E8",
         acce8: "#2064B4",
         acce9: "#F0F0F0",
+        acce10: "#F4F5F5"
       },
       atmosphere: {
         atom4: "#CCCED0",
