@@ -13,7 +13,9 @@ import {
   updateErrorsWhileDeletion,
   isSameObjects,
   isSame,
-  loopingOverRules
+  loopingOverRules,
+  getValueByPath,
+  handleTSEErrors
 } from "./store.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys, UNDEFINED } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -218,11 +220,22 @@ export const workspaceSlice = createSlice({
       const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath} =
         action.payload;
         if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
+          const [_,...objPaths] = keyPath?.split('.').reverse();
+          const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
           state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
             state.canvas.selectedNode.Input.Input_jsonb,
             keyPath,
             value
           );
+          if (paramObject?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
+            handleTSEErrors(
+              state.canvas.selectedNode,
+              keyPath
+            );
+          }
+          if (paramObject?.rules?.length) {
+            loopingOverRules(paramObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+          }
           state.canvas.selectedNode.Input.Input_jsonb=handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,keyPath,state.canvas.selectedNode.Input.default_Value)
           return;
         }

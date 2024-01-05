@@ -12,6 +12,7 @@ import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { getValueByPath } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 import { modelKeys, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
 
 function TSEDataModel() {
@@ -31,7 +32,8 @@ function TSEDataModel() {
   const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
 
   const getAllSubGroups = (parentObject) => {
-    return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === modelKeys.Group);
+    // return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === modelKeys.Group);
+    return Object.values(parentObject).filter((item) => item.type === modelKeys.Group);
   };
 
   const getNextOrder = (allSubGroups) => { return allSubGroups.reduce((max, obj) => Math.max(max, obj.order), 0) + 1; };
@@ -99,19 +101,14 @@ function TSEDataModel() {
     
     const allSubGroups = getAllSubGroups(parentObject);
     const nextOrder = getNextOrder(allSubGroups);
-    let [firstGroupKey, firstGroupValue] = getFirstGroupKeyAndValue(parentObject);
-
-    const newKey = `${nextOrder}-${firstGroupKey.split('-')[1]}`;
-    if (firstGroupValue) {
-      firstGroupValue = updateDefault(firstGroupValue,nextOrder);
-      const newObj = updateKeys(firstGroupValue, nextOrder);
-
-      dispatch(addGroup({ keyPath, key: newKey, value: { ...newObj, order: nextOrder } }))
+    const template = getValueByPath(InputGroups,parentObject?.actions?.add?.templatePath)
+    const newGroup = JSON.stringify(template).replaceAll(parentObject?.actions?.add?.replacePattern,nextOrder);
+    const [newKey,newValue] = Object.entries(JSON.parse(newGroup))[0]
+      dispatch(addGroup({ keyPath, key: newKey, value: newValue }))
       setTimeout(() => {
         const element = document.getElementById(newKey);
         element.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
       }, 10)
-    }
   }
 
   const deleteSubGroup = (evt, keyPath, deleteReOrder) => {

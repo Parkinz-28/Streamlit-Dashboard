@@ -294,6 +294,17 @@ export const setModelPathValue = (model, path, newValue) => {
     }
 }
 
+export const setModelPathValueDirectly = (model, path, newValue) => {
+    const [firstKey, ...remainingKeys] = path.split('.')
+    if(remainingKeys.length === 0){
+      model[firstKey] = newValue
+      return;
+    }
+    else{
+      setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
+    }
+}
+
 export const addKeyToPath = (obj, path, key, value) => {
   const keys = path.split('.')
   let currentObj = obj;
@@ -309,30 +320,7 @@ export const addKeyToPath = (obj, path, key, value) => {
   return obj;
 }
 
-export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
-  const keys = path.split('.')
-  const lastKey = keys.pop();
-  let currentObj = obj;
-  for (const k of keys) {
-    if (currentObj.hasOwnProperty(k)) {
-      currentObj = currentObj[k];
-    }
-    else {
-      return;
-    }
-  }
-  let deletedOrderNumber = null;
-  if (currentObj.hasOwnProperty(lastKey)) {
-    deletedOrderNumber = currentObj[lastKey].order;
-    delete currentObj[lastKey];
-  }
-  
-  if(shouldReOrder){
-    reOrderObjects(currentObj, deletedOrderNumber)
-  }
 
-  return obj;
-}
 
 export const reOrderObjects = (obj, deletedOrderNumber) => {
   Object.keys(obj).map((key) => {
@@ -376,7 +364,7 @@ const enableAllControls = (model) => {
       if (key === modelKeys.isEnabled && model[key] === false) {
         model[key] = true;
       } else {
-        model[key] = enableAllControls(model[key]);
+        //model[key] = enableAllControls(model[key]);
       }
     }
   }
@@ -430,8 +418,8 @@ const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
       let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
       let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
       if (selectedIndex) {
-          envtype[modelKeys.isEnabled] = false;
-          room[modelKeys.isEnabled] = true;
+          // envtype[modelKeys.isEnabled] = false;
+          // room[modelKeys.isEnabled] = true;
           const halls = defaultValues.find((dv) => dv.env === envtype[VALUE])?.halls;
           const selectedHalls = getRoomNamesRecursive(model[INDOOR]);
           const filteredHalls = halls.map((hall) => hall.hallName).filter((name) => !selectedHalls.includes(name));
@@ -467,8 +455,8 @@ const handleRoomNameChange = (model,path,defaultValues) => {
       let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
       let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
       let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-      enableAllControls(mainCircuit);
-      enableAllControls(roomCondition);
+      // enableAllControls(mainCircuit);
+      // enableAllControls(roomCondition);
       if (isOutDoorTempConditionsMet) {
           const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
           if (paramDefaults) {
@@ -480,15 +468,15 @@ const handleRoomNameChange = (model,path,defaultValues) => {
                     handleValueChange(model, path)
                   }
               });
-              enableAllControls(mainCircuit);
-              enableAllControls(roomCondition);
+              // enableAllControls(mainCircuit);
+              // enableAllControls(roomCondition);
               updateDefaultValues(selectedIndex,paramDefaults,mainCircuit, roomCondition)
           }
       } 
-      room.isEnabled = false;
-      envtype[modelKeys.isEnabled] = false;
-      mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE].isEnabled = room[VALUE] === CUSTOM;
-      mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE][VALUE] = EMPTY_VALUE;
+      // room.isEnabled = false;
+      // envtype[modelKeys.isEnabled] = false;
+      // mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE].isEnabled = room[VALUE] === CUSTOM;
+      // mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE][VALUE] = EMPTY_VALUE;
   }
   return model;
 };
@@ -509,7 +497,7 @@ const handleValueChange = (model,path) => {
 };
 
 export const handleTSERules = (model, path, defaultValues) => {
-  model = handleOutdoorConditions(model, path);
+  // model = handleOutdoorConditions(model, path);
   model = handleEnvTypeDropdownChange(model, path, defaultValues);
   model = handleRoomNameChange(model, path, defaultValues);
   return model;
@@ -596,6 +584,31 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
                         })
                 })
         })
+}
+
+export const handleTSEErrors = (selectedNode, keyPath) => {
+  let errors;
+  if (selectedNode?.nodeDetails) {
+    const [_,...objPaths] = keyPath?.split('.').reverse();
+    const paramObject = getValueByPath(selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
+    errors = getValidationRuleErrors(
+      paramObject,
+      selectedNode.isVectorValidationRequired,
+      false
+    );
+
+    if (errors?.length) {
+      paramObject["errors"] = [...errors];
+      selectedNode.Input.isInputsHasAnyValidationErrors = true;
+    } else {
+      delete paramObject[modelKeys.Errors];
+      if (
+        !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
+      ) {
+        selectedNode.Input.isInputsHasAnyValidationErrors = false;
+      }
+    }
+  }
 }
 
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
@@ -690,30 +703,60 @@ export const isSameObjects=(object1,object2)=>{
     }
     return true;
 }
+export const updateObjectValue = (object, newValue, path) => {
+  var stack = path.split('.');
+  while(stack.length>1){
+    object = object[stack.shift()];
+  }
+  object[stack.shift()] = newValue;
+}
 
+export const deleteKeyPath = (object, path) => {
+  var stack = path.split('.');
+  while(stack.length>1){
+    object = object[stack.shift()];
+  }
+  delete object[stack.shift()];
+}
+export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
+
+  deleteKeyPath(obj,path)
+  if(shouldReOrder){
+    reOrderObjects(currentObj, deletedOrderNumber)
+  }
+
+  return obj;
+}
 /**
  * Perform Conditional rendering
  */
- export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData) => {
-   const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
-   const propertyObject = updateObj[groupKey][parameterKey][valueKey];
-   if (item.match(/\./g).length === 3) {
-     propertyObject[updatedKey] = result;
-     if (!result && propertyObject.ui_type === TEXTBOX) {
-       propertyObject.value = "";
-       propertyObject[modelKeys.isBinding] = false;
-       delete updateObj[groupKey][parameterKey].errors;
-     }
-     if (!result && propertyObject.ui_type === CHECKBOX) {
-       propertyObject.value = false;
-       if (propertyObject?.rules?.length) {
-         loopingOverRules(propertyObject?.rules, updateObj, inputMetaData, false);
-       }
-     }
-   } else {
-     propertyObject.validation_rules[0].condition.IsRequired = result;
-   }
- };
+export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData) => {
+  const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
+  if (item.match(/\./g).length === 3) {
+    const propertyObject = updateObj[groupKey][parameterKey][valueKey];
+    propertyObject[updatedKey] = result;
+    if (!result && propertyObject.ui_type === TEXTBOX) {
+      propertyObject.value = "";
+      propertyObject[modelKeys.isBinding] = false;
+      delete updateObj[groupKey][parameterKey].errors;
+    }
+    if (!result && propertyObject.ui_type === CHECKBOX) {
+      propertyObject.value = false;
+      if (propertyObject?.rules?.length) {
+        loopingOverRules(propertyObject?.rules, updateObj, inputMetaData, false);
+      }
+    }
+  } else {
+    //updateObj['indoor_equipment_station']['1-room_hall']['1-main_circuit_condition']['1-indoor_env_type']['1-indoor_env_typedat']['isEnabled']= result;
+    updateObjectValue(updateObj,result,item);
+    // const propertyObject = getValueByPath(updateObj, item);
+    // // Int his we are getting only value
+    // // we need to update the result to particular path
+    // if (propertyObject.hasOwnProperty('validation_rules')) {
+    //   propertyObject.validation_rules[0].condition.IsRequired = result;
+    // }
+  }
+};
 
  export const resolveInput = (inputObject, inputMetaData) => {
    const object = { ...inputObject };
