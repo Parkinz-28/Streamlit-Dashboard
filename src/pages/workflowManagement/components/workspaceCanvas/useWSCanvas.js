@@ -5,6 +5,7 @@ import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { useTheme } from "@mui/styles";
 
+import gql from "graphql-tag"
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
@@ -34,7 +35,8 @@ import {
     STAGE, 
     STUDY, 
     NEXT_NODEID, 
-    EXPAND
+    EXPAND,
+    AC_DC_ARRESTOR_TASKIDS
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -67,6 +69,9 @@ import {
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
+    setReleaseNotesAndOutputStatus, 
+    setUpdatePullClicked, 
+    setPublishDialog
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
@@ -78,11 +83,11 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, setAggrigatorPannelState, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { setReleaseNotesAndOutputStatus, setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { generateQuery } from "./store/store.utils";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -211,7 +216,9 @@ const useWSCanvas = (props) => {
         isNodeRightClicked: false,
         isIntregtorClick: false,
         isAggregatorPanel: false,
+        isPublishButtonClicked:false
     };
+    const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
     const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
@@ -220,6 +227,8 @@ const useWSCanvas = (props) => {
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
+    const allNodes = useSelector((state) => state.workspaceStore.canvas?.workSpace?.Nodes);
+    const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt,setUpdatedAt] = useState("");
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
       UPDATE_TIME_SUBSCRIPTION,
@@ -943,7 +952,7 @@ const useWSCanvas = (props) => {
         event.stopPropagation();
         if(!isDirty){
             dispatch(setSelectedNodeDetails(node));
-            dispatch(setArresterError(false))
+            dispatch(setArresterError(false));
         }
         if (isDirty === true || isAggregatorPanelDirty === true && isSelectedNode != node.id) {
             let nodeHighlightArray = reactFlowInstance
@@ -1280,6 +1289,7 @@ const useWSCanvas = (props) => {
             setWorkSpaceState(false);
             setWorkSpaceStatus(false);
             dispatch(setControlPanelStatus(false));
+            setWorkSpaceState(true);
         });
     };
 
@@ -1796,6 +1806,9 @@ const useWSCanvas = (props) => {
                 });
                 dispatch(setSelectedNodeDetails(navigationNode));
                 dispatch(updateNavigationNodeDetails({}));
+            } else if(clicked.isPublishButtonClicked && publishButtonClicked === false){
+                dispatch(setPublishDialog(true));
+
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             dispatch(setIsAggregatorPanelOpen(false));
@@ -2214,6 +2227,33 @@ const useWSCanvas = (props) => {
         })
     };
 
+    const getArresterAliasNames = gql`
+        query getArresterAliasNames {
+          ${generateQuery(selectedNode,allNodes)}
+        }`;
+
+    const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
+
+    const isAliasNameUnique=async()=>{
+        if(AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)){
+            let aliasNames = [];
+            let selectedNodeAliasName = selectedNodeDetails?.Input?.Input_jsonb?.arrester_info?.AliasName?.value?.value?.toLowerCase();
+            aliasNames.push(selectedNodeAliasName);
+            
+            const res = await arresterAliasName();
+                if(res.data){
+                    for(const key in res?.data){
+                        const pkey = res.data[key];
+                        let aliasName = pkey[0]?.alias_name;
+                        aliasNames.push(aliasName?.toLowerCase());
+                    }
+                }
+            if(aliasNames.filter(i => i === selectedNodeAliasName).length >1)
+                return true;
+        }
+        return false;
+    };
+
     return {
         reactFlowWrapper,
         addTextNode,
@@ -2316,7 +2356,8 @@ const useWSCanvas = (props) => {
         setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
-        isViewerRole
+        isViewerRole,
+        isAliasNameUnique
     };
 };
 

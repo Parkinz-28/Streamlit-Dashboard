@@ -134,7 +134,8 @@ const WSCanvas = (props) => {
         setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
-        isViewerRole
+        isViewerRole,
+        isAliasNameUnique
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -212,6 +213,7 @@ const WSCanvas = (props) => {
                         openControlPanelClick={openControlPanelClick}
                         updatedAt = {updatedAt}
                         setUpdatedAt={setUpdatedAt}
+                        isAliasNameUnique = {isAliasNameUnique}
                     />
                 );
             default:

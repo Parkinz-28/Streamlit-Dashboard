@@ -453,8 +453,11 @@
   "Transpose": "Transpose",
   "SelectAtleastOneColumn": "Select at least one column",
   "NoParametres": "NO PARAMETERS",
-  "NoExpressions": "NO PARAMETERS TO SPECIFY FORMULAS TO",
+  "NoExpressions": "NO FORMULAS",
   "MarkAsCompleted": "Mark as completed",
   "Aggregatordatasaved": "Aggregator table data saved",
-  "FailedToSaveData": "Failed to save Aggregator table data"
+  "FailedToSaveData": "Failed to save Aggregator table data",
+  "DeleteHallLabel": "Deleting Hall/Room",
+  "DeleteHallMsg": "Are you sure you want to delete this hall/room?",
+  "AddFormula": "Add Formula"
 }

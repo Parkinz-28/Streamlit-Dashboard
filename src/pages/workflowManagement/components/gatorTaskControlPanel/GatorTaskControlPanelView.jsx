@@ -328,7 +328,7 @@ function GatorTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.AGGREGATORTASK}
+                src={node?.type === taskNodeTypes.integrator ? ICONS.INTEGRATERNODES : ICONS.AGGREGATORTASK}
                 alt="tasknode"
               />
               <HvTypography
@@ -505,14 +505,16 @@ function GatorTaskControlPanelView(props) {
                         <img alt="" src={renderIcon} />
                       </div>
                     )}
-                    <HvButton
-                      category="semantic"
-                      icon
-                      aria-label="Info"
-                      onClick={handlePublishDialog}
-                    >
-                      <Info />
-                    </HvButton>
+                    { pulledStatus === integratorStatus.Outdated &&
+                      <HvButton
+                        category="semantic"
+                        icon
+                        aria-label="Info"
+                        onClick={handlePublishDialog}
+                      >
+                        <Info />
+                      </HvButton>
+                  }
                   </div>
                 )}
               <HvButton

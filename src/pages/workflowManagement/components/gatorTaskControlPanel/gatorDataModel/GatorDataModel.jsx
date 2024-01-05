@@ -46,7 +46,6 @@ function GatorDataModel(props) {
         gatorData,
         gatorDataValues,
         hasBinding,
-        tempText,
         inputMetaDataDetails,
         setTempText,
         boundedPathValue,
@@ -175,7 +174,7 @@ function GatorDataModel(props) {
         },
         tableCell: {
             display: "flex",
-        },
+                    },
         tableCellPublished:{
             display: "flex",
             color: theme.hv.palette.accent.acce1,
@@ -217,7 +216,8 @@ function GatorDataModel(props) {
         gatorTable: {
             borderSpacing: "7px",
             marginTop: -7,
-            marginLeft: -7
+            marginLeft: "auto",
+            marginRight: "auto"
         },
         bindingBtnStyle: {
             textDecoration: "none",
@@ -455,10 +455,10 @@ function GatorDataModel(props) {
                             <td className={classes.headerStyle}>
                                 <div className={classes.parameterDisplayName}>
                                     <HvTooltip
-                                        title={<HvTypography>{param?.sourceDescription}</HvTypography>}
+                                        title={<HvTypography>{nodeType === taskNodeTypes.integrator && param?.targetDescription ? param?.targetDescription : param?.sourceDescription}</HvTypography>}
                                         placement="top-start">
                                         <HvTypography id={`${param.key}${"_"}${"parameter"}`}>
-                                            {param.sourceDisplayName}
+                                            {  nodeType === taskNodeTypes.integrator && param?.targetDisplayName ? param.targetDisplayName : param.sourceDisplayName }
                                         </HvTypography>
                                     </HvTooltip>
                                 </div>
@@ -474,9 +474,10 @@ function GatorDataModel(props) {
                                     return (
                                         <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
                                             <div className={cellStyling(nodeType)}>
-                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ?                                                     <>
+                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ? <>
                                                     <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                            title={<HvTypography>{bindedFormulaValue(cellData)?.expressionFormula}</HvTypography>}
                                                         >
                                                             <HvTypography
                                                                 variant="link"
@@ -507,7 +508,7 @@ function GatorDataModel(props) {
                                                                     className={classes.overflowTool}
                                                                     data={bindedFormulaValue(cellData)?.expressionValue}
                                                                 />
-                                                                <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
+                                                               <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
                                                             </HvTypography>
                                                         </HvTooltip>
                                                     </> : gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
@@ -554,21 +555,22 @@ function GatorDataModel(props) {
                                                                     className={classes.overflowTool}
                                                                     data={boundedValue(gatorDataValues[cellData])}
                                                                 />
-                                                                <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
-                                                            </HvTypography>
+                                                                                                                                    <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
+                                                                                                                            </HvTypography>
                                                         </HvTooltip>
                                                     </>
                                                     : (
                                                         <>
-                                                            <HvButton
+                                                                                                                        <HvButton
                                                                 className={classes.bindingButton}
-                                                                style={{ padding: 0 }}
                                                                 category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
-                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 onClick={() => {
-                                                                        handleBinidngBtnClick(column, param);
+                                                                    if(nodeType !== taskNodeTypes.integrator) {
+                                                                    handleBinidngBtnClick(column, param);
+                                                                    }
                                                                 }}
+                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 tabIndex={-1}
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                             ></HvButton>
@@ -577,16 +579,16 @@ function GatorDataModel(props) {
                                                                     <img src={ICONS.WARNINGTRIANGLE} />
                                                                 </HvTooltip> :
                                                                 <span className={classes.spanSpace}></span>}
-                                                            <HvTooltip
-                                                                title={
-                                                                    gatorDataValues[cellData]?.value.toString()?.length >
-                                                                        MIN_CHAR_INPUT_LIMIT_DMT && (
-                                                                        <HvTypography className={classes.tooltipStyle}>
-                                                                            {gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? getResolvedValue(resolvedValue) : getGatorDataValues(gatorDataValues, cellData)}
-                                                                        </HvTypography>
-                                                                    )
-                                                                }
-                                                            >
+                                                                <HvTooltip
+                                                                    title={
+                                                                       gatorDataValues!== null && gatorDataValues[cellData]?.value.toString()?.length >
+                                                                            MIN_CHAR_INPUT_LIMIT_DMT && (
+                                                                            <HvTypography className={classes.tooltipStyle}>
+                                                                                {gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? getResolvedValue(resolvedValue) : getGatorDataValues(gatorDataValues, cellData)}
+                                                                            </HvTypography>
+                                                                        )
+                                                                    }
+                                                                >
                                                             <HvInput
                                                                 defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
                                                                 className={inputStyling(nodeType)}

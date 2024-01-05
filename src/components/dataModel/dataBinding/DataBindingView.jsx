@@ -382,7 +382,7 @@ const DataBindingView = (props) => {
                 alt=""
                 src={
                   type === taskNodeTypes.integrator
-                    ? ICONS.INTNODE
+                    ? ICONS.INTEGRATERNODES
                     : ICONS.COMPUTINGTASK
                 }
                 className={classes.allInputIcon}

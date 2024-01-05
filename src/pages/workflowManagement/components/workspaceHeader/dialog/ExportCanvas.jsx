@@ -82,6 +82,9 @@ const useStyles = makeStyles((theme) => ({
   },
   aggregatorItem: {
     display: 'flex' 
+  },
+  loadingStyle: {
+    height: "250px"
   }
 }));
 const ExportCanvas = (props) => {
@@ -104,7 +107,8 @@ const ExportCanvas = (props) => {
     isIndeterminateCheckAll,
     isTransposeChecked,
     handleTransposeClick,
-    isAggregatorIndeterminate
+    isAggregatorIndeterminate,
+    isAggregatorCheckboxClick
   } = useExportCanvas(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -143,6 +147,7 @@ const ExportCanvas = (props) => {
           indeterminate={isIndeterminateCheckAll}
           checked={isTransposeChecked}
           onChange={()=>handleTransposeClick()}
+          disabled={isAggregatorCheckboxClick}
         />
       </HvGrid>
     )
@@ -159,6 +164,7 @@ const ExportCanvas = (props) => {
         <HvCheckBox
           checked={item.selected === true}
           onChange={(e)=>handleSingleSelect(e,item)}
+          disabled={!item?.selectedItem}
         />
       </HvGrid>
     );
@@ -229,6 +235,7 @@ const ExportCanvas = (props) => {
                 );
               })}
             </HvDialogContent>}
+          { selectedAggreItems === undefined  ? <HvLoading className={styling.loadingStyle} /> :
           <HvDialogContent className={nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? `${styling.onlyAggregatorContainer}` : `${styling.aggregatorContainerStyle}`}>
             <HvTypography
               variant="xxsTitle"
@@ -258,7 +265,7 @@ const ExportCanvas = (props) => {
                 </div>
               );
             }) : ""}
-          </HvDialogContent>
+          </HvDialogContent>}
         </div>
         <HvDialogActions className={styling.dialogAction}>
           <HvButton id="cancel" category="ghost" onClick={closeExportCanvas}>

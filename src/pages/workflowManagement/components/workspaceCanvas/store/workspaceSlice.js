@@ -473,11 +473,12 @@ export const workspaceSlice = createSlice({
     },
     initiateCalculation: (state, action) => {
       state.canvas.selectedNode.OutputToggle = false;
-      const hasAnyError = updateAllParameterErrors(
+      let hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
         state.canvas.selectedNode.isVectorValidationRequired,
         state.canvas.selectedNode,
-        state.canvas.workSpace.Nodes
+        state.canvas.workSpace.Nodes,
+        action.payload
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
@@ -582,7 +583,7 @@ export const {
   updateNavigationNodeDetails,
   setselectedNodeId,
   setnodeDeleted,
-  setArresterError
+  setArresterError,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

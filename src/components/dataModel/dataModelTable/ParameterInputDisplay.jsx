@@ -113,6 +113,7 @@ function ParameterInputDisplay(props) {
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
+
   return (
     <>
       {(
@@ -166,7 +167,8 @@ function ParameterInputDisplay(props) {
                   }}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                 ></HvButton>
-              ) : (
+                ) : (
+                !parameterDetails?.value?.restrictBinding && (
                 <HvButton
                   tabIndex={-1}
                   id={props.parameterKey + "-button1"}
@@ -187,7 +189,7 @@ function ParameterInputDisplay(props) {
                     handleBinidngBtnClick(parameterDetails);
                   }}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                ></HvButton>
+                ></HvButton>)
               ) : ""}
               <HvTooltip
                 title={
@@ -235,7 +237,8 @@ function ParameterInputDisplay(props) {
                         isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
-                          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}`}
+                          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
+                      ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}`}
                     disableClear={true}
                     onChange={(e) => {
                       setTempText(e?.target?.value);

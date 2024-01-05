@@ -530,6 +530,7 @@ function ComputingTaskControlPanelView(props) {
                   }
                   updatedAt={props?.updatedAt}
                   setUpdatedAt={props.setUpdatedAt}
+                  isAliasNameUnique={props.isAliasNameUnique}
                 />
               )}
 
@@ -949,6 +950,7 @@ function ComputingTaskControlPanelView(props) {
 ComputingTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   node: PropTypes.object,
+  isAliasNameUnique: PropTypes.func,
 };
 ComputingTaskControlPanelView.defaultProps = {
   isProjectArchived: false,

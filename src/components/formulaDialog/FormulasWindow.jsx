@@ -197,19 +197,9 @@ function FormulasWindow(props) {
             >
               <div className={classes.flexDisplay}>
                 <HvTypography
-                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin} ${classes.parameterTextWidth}`}
+                  className={`${classes.variableAndExpressionLabelStyles}`}
                 >
-                  {t("Parameter")}
-                </HvTypography>
-                <HvTypography
-                  className={`${classes.variableAndExpressionLabelStyles} ${classes.rightMargin} ${classes.formulaTextWidth}`}
-                >
-                  {t("Formula")}
-                </HvTypography>
-                <HvTypography
-                  className={classes.variableAndExpressionLabelStyles}
-                >
-                  {t("Value")}
+                  {t("Formulas")}
                 </HvTypography>
               </div>
               {expressionList?.length ? (
@@ -240,7 +230,7 @@ function FormulasWindow(props) {
                     startIcon={<Add />}
                     onClick={addParameterClickHandler}
                   >
-                    {t("AddParameter")}
+                    {t("AddFormula")}
                   </HvButton>
                 </div>
               )}

@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { HvGrid, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
@@ -14,6 +14,7 @@ import {
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { getValueByPath } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 import { modelKeys, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
+import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 
 function TSEDataModel() {
   const styling = useStyles();
@@ -27,7 +28,7 @@ function TSEDataModel() {
   const nodeStatus = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
- 
+  const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
   const makeInActive = nodeStatus === MARK_SUCCESS;
   const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
 
@@ -111,9 +112,14 @@ function TSEDataModel() {
       }, 10)
   }
 
-  const deleteSubGroup = (evt, keyPath, deleteReOrder) => {
-    evt.stopPropagation();
-    dispatch(deleteGroup({ keyPath, deleteReOrder }))
+  const deleteSubGroup = () => {
+    setOpenDeleteConfirmationModal(true);
+  }
+
+  const handleDeleteRoom = (evt, keyPath, deleteReOrder) => {
+    const [groupkey, paramkey] = keyPath.split('.'); 
+    dispatch(deleteGroup({ keyPath: `${groupkey}.${paramkey}`, deleteReOrder }));
+    setOpenDeleteConfirmationModal(false);
   }
 
   const displayParametersByGroup = (parentKeyPath, groupDetails, groupKey, groupPaddingLeft) => {
@@ -180,10 +186,17 @@ function TSEDataModel() {
                             id="delete-group-btn"
                             endIcon={<Delete semantic="sema4" />}
                             variant="secondaryGhost"
-                            onClick={(evt) => deleteSubGroup(evt, keyPath, group.actions.delete.reorder_groups)}
+                            onClick={deleteSubGroup}
                             disabled={makeInActive}
                           ></HvButton>
                         }
+                        {openDeleteConfirmationModal && (
+                          <DeleteConfirmatioView 
+                          openDeleteConfirmationModal={openDeleteConfirmationModal}
+                          setOpenDeleteConfirmationModal={setOpenDeleteConfirmationModal}
+                          onDelete={(evt) => handleDeleteRoom(evt, keyPath, group?.actions?.delete.reorder_groups)}
+                          />
+                        )}
                       </div>
                     </div>
                   </HvGrid>
