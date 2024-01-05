@@ -272,12 +272,14 @@ function FormulasWindow(props) {
 }
 
 FormulasWindow.propTypes = {
+  isViewerRole: PropTypes.bool,
   tabelStatus: PropTypes.string,
   formulaWindowDisplay: PropTypes.bool,
   updateFormulaWindowDisplay: PropTypes.func,
 };
 
 FormulasWindow.defaultProps = {
+  isViewerRole: false,
   tabelStatus: "",
   formulaWindowDisplay: true,
   updateFormulaWindowDisplay: {},

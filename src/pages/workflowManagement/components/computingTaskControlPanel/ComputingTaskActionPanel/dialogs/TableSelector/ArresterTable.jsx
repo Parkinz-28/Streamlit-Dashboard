@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDialog,
@@ -221,4 +222,11 @@ const ArresterTable = (props) => {
   );
 };
 
+ArresterTable.propTypes = {
+  isProjectArchived: PropTypes.bool
+};
+
+ArresterTable.defaultProps = {
+  isProjectArchived: false
+};
 export default React.memo(ArresterTable);
