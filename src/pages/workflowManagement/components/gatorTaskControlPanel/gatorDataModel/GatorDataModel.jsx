@@ -566,7 +566,9 @@ function GatorDataModel(props) {
                                                                 category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
+                                                                    if(nodeType !== taskNodeTypes.integrator) {
                                                                     handleBinidngBtnClick(column, param);
+                                                                    }
                                                                 }}
                                                                 disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 tabIndex={-1}
