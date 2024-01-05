@@ -518,6 +518,7 @@ function ComputingTaskControlPanelView(props) {
                   triggerCalulate={triggerCalulate}
                   setTriggerCalulate={setTriggerCalulate}
                   isVectorValidationRequired={isVectorValidationRequired}
+                  isInputsHasAnyValidationErrors={isInputsHasAnyValidationErrors}
                   taskId={props.taskId}
                   newCalculateButtonVisible={newCalculateButtonVisible}
                   setNewCalculateButtonVisible={setNewCalculateButtonVisible}
