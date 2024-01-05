@@ -51,7 +51,7 @@ const useExportGatorTableToExcel = (props) => {
       if(selectedTrueItem.length === 0) {
         setIsLoading(false);
         setShowAlertMsg(true);
-    } 
+    } else {
         let payload = {
           workspaceId: props.workspaceId,
           aggregatorTaskInstanceId: props.aggregatorTaskInstanceId,
@@ -83,6 +83,7 @@ const useExportGatorTableToExcel = (props) => {
 
         })
     }
+  }
 
     const handleTransposeClick = () => {
         setIsTransposeChecked(!isTransposeChecked);

@@ -292,6 +292,7 @@ const useDataBinding = (props) => {
             aggregatorTaskInstanceId:arr.data.aggregator_instance_id,
             workspaceId:workSpaceSliceInfo.workSpaceId || props.workspaceId,
             aggregatorTableId: arr.data.tableId,
+            value_type: props.valueType
           },
         },
         {

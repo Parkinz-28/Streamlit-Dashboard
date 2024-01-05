@@ -95,7 +95,8 @@ import DocBlue from "./DocBlue.svg";
 import AggregatorTask from "./AggregatorTask.svg";
 import NoParameters from "./NoParameters.svg";
 import DataBindingAmpersand from "./DataBindingAmpersand.svg";
-import FunctionFormula from "./FunctionFormula.svg"
+import FunctionFormula from "./FunctionFormula.svg";
+import IntegraterNodes from "./IntegraterNodes.svg"
 
 export const ICONS = {
   NOPARAMETERS:NoParameters,
@@ -195,5 +196,6 @@ export const ICONS = {
   DOCBLUE: DocBlue,
   AGGREGATORTASK: AggregatorTask,
   DATABINDINGAMPERSAND: DataBindingAmpersand,
-  FUNCTIONFORMULA: FunctionFormula
+  FUNCTIONFORMULA: FunctionFormula,
+  INTEGRATERNODES:IntegraterNodes
 };

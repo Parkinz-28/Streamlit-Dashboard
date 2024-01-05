@@ -20,12 +20,14 @@ const useExportCanvas = (props) => {
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { urlProjectId, studyShortName } = useParams();
     const [showAlertMsg, setShowAlertMsg] = useState(false);
-    const [isIndeterminate,setIsIndeterminate] = useState(false)
+    const [isIndeterminate,setIsIndeterminate] = useState(false);
     const [isAggregatorCheckAll, setIsAggregatorCheckAll] = useState(false);
     const [isIndeterminateCheckAll, setIsIndeterminateCheckAll] = useState(false);
-    const [isTransposeChecked, setIsTransposeChecked] = useState(false)
-    const [isAggregatorIndeterminate,setIsAggregatorIndeterminate] = useState(false)
-    const [selectedAggreItems, setSelectedAggreItems] = useState()
+    const [isTransposeChecked, setIsTransposeChecked] = useState(false);
+    const [isAggregatorIndeterminate,setIsAggregatorIndeterminate] = useState(false);
+    const [selectedAggreItems, setSelectedAggreItems] = useState();
+    const [isAggregatorCheckboxClick, setIsAggregatorCheckboxClick] = useState(true)
+
 
     const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
     const [getAggregatorNode , { data: aggregatorNodeName, loading: aggregatorNodesLoading }] = useLazyQuery(GET_AGGREGATOR_NODE, { fetchPolicy: 'network-only' })
@@ -130,34 +132,43 @@ const useExportCanvas = (props) => {
             setSelectedItems([]); //deselect
         }
         setShowAlertMsg(false);
-        setIsIndeterminate(false)
+        setIsIndeterminate(false);
     }
     const aggregatorCheckboxClick = (e,val)=>{
         const aggregatorNode = selectedAggreItems?.map((item) => {
+            if (item?.selected === true && item?.selected !== undefined){
+                setIsTransposeChecked(true)
+            }    
             if(item?.aggregator_instance_id === val.aggregator_instance_id){
-                return {...item, selectedItem: !item.selectedItem}}
+                return {...item, selectedItem: !item.selectedItem, selected: false}}
             else {
                  return item
             }})
         setSelectedAggreItems(aggregatorNode) 
-        const updatedSelectedItems = aggregatorNode?.filter(item=> item.selectedItem).length
+        const updatedSelectedItems = aggregatorNode?.filter(item=> item.selectedItem).length;
+        const itemSelected = aggregatorNode?.filter(item=> item.selected).length;
+        setIsTransposeChecked(itemSelected > 0 && itemSelected === updatedSelectedItems);
+        setIsIndeterminateCheckAll(itemSelected > 0 && itemSelected !== updatedSelectedItems);
         setIsAggregatorCheckAll(updatedSelectedItems === aggregatorNode.length);
         setIsAggregatorIndeterminate( updatedSelectedItems === aggregatorNode.length ? false : updatedSelectedItems !== 0);
         setShowAlertMsg(false);
+        setIsAggregatorCheckboxClick(!(updatedSelectedItems === aggregatorNode.length || updatedSelectedItems !== 0));
     }
     const handleAggrgatorSelectAll = ()=>{
         setIsAggregatorCheckAll(!isAggregatorCheckAll);
-        if(!isAggregatorCheckAll){
-            const selectBoxAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null){
+        if(!isAggregatorCheckAll) {
+            const selectBoxAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
               return {...item,selectedItem: true}}})
               setSelectedAggreItems(selectBoxAll);
+              setIsAggregatorCheckboxClick(false);
           } else {
-            const diSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null){
+            const diSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
               return {...item,selectedItem: false}}})
               setSelectedAggreItems(diSelectAll);
+              setIsAggregatorCheckboxClick(true)
           }
           setShowAlertMsg(false);
-          setIsAggregatorIndeterminate(false)
+          setIsAggregatorIndeterminate(false);
     }
     const handleSingleSelect = (e,val)=>{
         const aggregatorNode = selectedAggreItems?.map((item) => {
@@ -168,17 +179,21 @@ const useExportCanvas = (props) => {
                  return item
                }})
         setSelectedAggreItems(aggregatorNode);
-        const updatedSelectedItems = aggregatorNode?.filter(item=> item.selected).length
-        setIsIndeterminateCheckAll(updatedSelectedItems === 0 ? false : aggregatorNode.length !== updatedSelectedItems);
-        setIsTransposeChecked(aggregatorNode.length === updatedSelectedItems);
+        const updatedSelectedItems = aggregatorNode?.filter(item=> item.selected).length;
+        const itemSelected = aggregatorNode?.filter(item=> item.selectedItem).length;
+        setIsIndeterminateCheckAll(updatedSelectedItems === 0 || (itemSelected === updatedSelectedItems) ? false : aggregatorNode.length !== updatedSelectedItems);
+        setIsTransposeChecked(itemSelected === updatedSelectedItems || aggregatorNode.length === updatedSelectedItems);
     }
     const handleTransposeClick = () => {
         setIsTransposeChecked(!isTransposeChecked);
         if (!isTransposeChecked) {
-            const selectedTranspose = selectedAggreItems?.map((item) => {
-                if (item?.aggregator_instance_id !== null) {
+            const selectedTranspose = selectedAggreItems?.filter(item => item?.aggregator_instance_id !== undefined)?.map((item) => {
+                if (item?.selectedItem !== undefined && item?.selectedItem === true && item?.aggregator_instance_id !== null) {
                     return { ...item, selected: true }
-                }})
+                } else {
+                    return { ...item, selected: false }
+                }
+            })
             setSelectedAggreItems(selectedTranspose);
         } else {
             const diSelectedTranspose = selectedAggreItems?.map((item) => {
@@ -212,7 +227,8 @@ const useExportCanvas = (props) => {
         isIndeterminateCheckAll,
         isTransposeChecked,
         handleTransposeClick,
-        isAggregatorIndeterminate
+        isAggregatorIndeterminate,
+        isAggregatorCheckboxClick
     }
 }
 

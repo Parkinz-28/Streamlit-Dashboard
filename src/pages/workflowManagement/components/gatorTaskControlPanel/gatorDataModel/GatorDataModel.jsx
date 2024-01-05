@@ -46,7 +46,6 @@ function GatorDataModel(props) {
         gatorData,
         gatorDataValues,
         hasBinding,
-        tempText,
         inputMetaDataDetails,
         setTempText,
         boundedPathValue,
@@ -475,9 +474,10 @@ function GatorDataModel(props) {
                                     return (
                                         <td className={gatorDataValues !== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.tableRowError : classes.tableRow} key={index}>
                                             <div className={cellStyling(nodeType)}>
-                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ?                                                     <>
+                                                {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ? <>
                                                     <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                            title={<HvTypography>{bindedFormulaValue(cellData)?.expressionFormula}</HvTypography>}
                                                         >
                                                             <HvTypography
                                                                 variant="link"
@@ -563,13 +563,12 @@ function GatorDataModel(props) {
                                                         <>
                                                                                                                         <HvButton
                                                                 className={classes.bindingButton}
-                                                                style={{ padding: 0 }}
                                                                 category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
-                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 onClick={() => {
-                                                                        handleBinidngBtnClick(column, param);
+                                                                    handleBinidngBtnClick(column, param);
                                                                 }}
+                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 tabIndex={-1}
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
                                                             ></HvButton>
