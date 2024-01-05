@@ -43,13 +43,13 @@ function FormulasWindow(props) {
     validateAllVariables,
     openConfirmationDialog,
     setOpenConfirmationDialog,
-    closeFormulaDialog,
     isFormulaWindowDirty,
     isProjectArchived,
-    isPublished
+    isPublished,
+    removeTemporaryEdges
   } = useFormulasWindow(props);
 
-  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || isPublished);
+  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished);
 
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
@@ -170,6 +170,7 @@ function FormulasWindow(props) {
                       updateFormulaWindowDisplay={
                         props.updateFormulaWindowDisplay
                       }
+                      removeTemporaryEdges={removeTemporaryEdges}
                     />
                   ))
                 ) : (
@@ -263,7 +264,7 @@ function FormulasWindow(props) {
         <ConfirmationDialogView
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={closeFormulaDialog}
+          onConfirmation={removeTemporaryEdges}
           messageId={t("VectorGeneratoreDirtyWarningMsg")}
         />
       )}
@@ -272,12 +273,14 @@ function FormulasWindow(props) {
 }
 
 FormulasWindow.propTypes = {
+  isViewerRole: PropTypes.bool,
   tabelStatus: PropTypes.string,
   formulaWindowDisplay: PropTypes.bool,
   updateFormulaWindowDisplay: PropTypes.func,
 };
 
 FormulasWindow.defaultProps = {
+  isViewerRole: false,
   tabelStatus: "",
   formulaWindowDisplay: true,
   updateFormulaWindowDisplay: {},

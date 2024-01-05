@@ -457,5 +457,10 @@
   "MarkAsCompleted": "Mark as completed",
   "Aggregatordatasaved": "Aggregator table data saved",
   "FailedToSaveData": "Failed to save Aggregator table data",
-  "AddFormula": "Add Formula"
+  "DeleteHallLabel": "Deleting Hall/Room",
+  "DeleteHallMsg": "Are you sure you want to delete this hall/room?",
+  "AddFormula": "Add Formula",
+  "ReportIssueText": "Report Issue",
+  "ChangeAccessLevelText": "Change Access Level",
+  "DocumentationText": "Documentation"
 }

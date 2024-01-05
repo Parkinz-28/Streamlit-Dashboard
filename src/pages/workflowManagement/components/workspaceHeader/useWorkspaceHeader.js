@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useSubscription } from "@apollo/client";
@@ -28,7 +28,8 @@ const useWorkspaceHeader = (props) => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const [openPublishDialog,setPublishDialog] = useState(false);
+  const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -266,8 +267,16 @@ const useWorkspaceHeader = (props) => {
     if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot){
       props.handleSaveClick();
     }
+    if(isAggregatorPanelDirty || props?.isDirty){
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isPublishButtonClicked: true
+      }));
+      props.handleConfirmationModal();
+    }else{
+      dispatch(setPublishDialog(!openPublishDialog));
+    }
     props?.setOpenDrawer(false);
-    setPublishDialog(prevState => !prevState );
   }
 
   return {
@@ -293,7 +302,6 @@ const useWorkspaceHeader = (props) => {
     showTemplatePopup,
     workSpaceNodes,
     openPublishDialog,
-    setPublishDialog,
     handlePublishDialog,
     loader,
     setLoader

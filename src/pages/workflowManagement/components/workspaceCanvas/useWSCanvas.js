@@ -69,6 +69,9 @@ import {
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
+    setReleaseNotesAndOutputStatus, 
+    setUpdatePullClicked, 
+    setPublishDialog
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
@@ -84,7 +87,6 @@ import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingN
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { setReleaseNotesAndOutputStatus, setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { generateQuery } from "./store/store.utils";
 
 const nodeTypes = {
@@ -214,7 +216,9 @@ const useWSCanvas = (props) => {
         isNodeRightClicked: false,
         isIntregtorClick: false,
         isAggregatorPanel: false,
+        isPublishButtonClicked:false
     };
+    const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
     const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
@@ -1609,8 +1613,8 @@ const useWSCanvas = (props) => {
             let foundEdges = getAlledges.filter(
                 (data) =>
                     data?.id !== undefined &&
-                    `s${data?.id?.match(/\d+$/)}` === sourceEdgeID
-            );
+                    `s${data?.id?.match(/\d+$/)}` === sourceEdgeID  //NOSONAR
+            ); 
             if (foundEdges.length > 0) {
                 dispatch(
                     conformationPopUpState({
@@ -1802,6 +1806,8 @@ const useWSCanvas = (props) => {
                 });
                 dispatch(setSelectedNodeDetails(navigationNode));
                 dispatch(updateNavigationNodeDetails({}));
+            } else if(clicked.isPublishButtonClicked && publishButtonClicked === false){
+                dispatch(setPublishDialog(true));
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             dispatch(setIsAggregatorPanelOpen(false));
@@ -2238,7 +2244,7 @@ const useWSCanvas = (props) => {
                     for(const key in res?.data){
                         const pkey = res.data[key];
                         let aliasName = pkey[0]?.alias_name;
-                        aliasNames.push(aliasName.toLowerCase());
+                        aliasNames.push(aliasName?.toLowerCase());
                     }
                 }
             if(aliasNames.filter(i => i === selectedNodeAliasName).length >1)

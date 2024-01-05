@@ -372,6 +372,7 @@ const FormulasDialog = (props) => {
                       disableClear
                       onClick={(e, val) => getVariableSuggestions(val, index)}
                       readOnly={
+                        isViewerRole ||
                         props.isProjectArchived ||
                         props.currentNodeStatus ===
                         taskExecutionStatus.Success ||
@@ -420,6 +421,7 @@ const FormulasDialog = (props) => {
                           props.currentNodeStatus !==
                           taskExecutionStatus.Success &&
                           props.currentNodeStatus !== taskExecutionStatus.Failed
+                          && !isViewerRole && !props.isProjectArchived
                         ) {
                           handleBindingRightClick(evt, e, index);
                         }
@@ -438,6 +440,7 @@ const FormulasDialog = (props) => {
                       icon
                       onClick={() => bindingIconClickHandler(e)}
                       disabled={
+                        isViewerRole ||
                         props.isProjectArchived ||
                         e.errors ||
                         props.currentNodeStatus === taskExecutionStatus.Success ||
@@ -493,6 +496,7 @@ const FormulasDialog = (props) => {
                           }}
                           disableClear
                           readOnly={
+                            isViewerRole ||
                             props.isProjectArchived ||
                             props.currentNodeStatus ===
                             taskExecutionStatus.Success ||

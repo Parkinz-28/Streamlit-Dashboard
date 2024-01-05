@@ -34,6 +34,7 @@ const useFormulaVariable = (props) => {
   const [openNavigationConfirmation, setOpenNavigationConfirmation] =
     useState(false);
 
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
@@ -108,6 +109,7 @@ const useFormulaVariable = (props) => {
   };
 
   const removeVariableCLickHandler = () => {
+    const requiredObject = bindedObject(props.variableDetails?.variableValue);
     if (props.variableDetails?.isBinding) {
       updateAliasesList({}, true);
     }
@@ -115,6 +117,7 @@ const useFormulaVariable = (props) => {
       (variable, ind) => props.index !== ind
     );
     props.setVariablesList([...updatedList]);
+    getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
     props.resetIconDisplay();
     props.resetParameterValues();
   };
@@ -211,8 +214,10 @@ const useFormulaVariable = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
+    const requiredObject = bindedObject(props.variableDetails?.variableValue);
     updateAliasesList({}, true);
     updateValue(null, props.index, "variableValue", false);
+    getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
   };
 
   const bindedPathValue = (value) => {
@@ -232,7 +237,7 @@ const useFormulaVariable = (props) => {
     setSearchParams({ expand: result?.data?.label.toLowerCase() });
     dispatch(setAggregatorPanelDirty(false));
     setOpenNavigationConfirmation(false);
-    props.updateFormulaWindowDisplay(false);
+    props.removeTemporaryEdges();
   };
 
   const handleBindNavigation = () => {

@@ -52,6 +52,7 @@ function Parameter(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
   ); 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
       ? orderSelectedObject(parameterDetails?.value?.value)
@@ -147,7 +148,7 @@ function Parameter(props) {
             defaultValue={parameterDetails[checkBoxDisplay]?.value}
             currentExecutingStatus={currentExecutingStatus}
             checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
-            readOnly={readOnly || isPreliminaryApproved}
+            readOnly={readOnly || isPreliminaryApproved || isViewerRole}
           ></CheckBoxControl>
         </div>
       )}
@@ -166,7 +167,7 @@ function Parameter(props) {
             keyPath={keyPath}
             selectedDropDownValue={parameterDetails[datDisplay]?.value}
             dropDownOptions={parameterDetails[datDisplay]?.options}
-            readOnly={readOnly}
+            readOnly={readOnly || isViewerRole}
             currentExecutingStatus={currentExecutingStatus}
             isPreliminaryApproved={isPreliminaryApproved}
             isProjectArchived={workspaceOutdated === ARCHIVED}
@@ -303,7 +304,7 @@ function Parameter(props) {
                       })
                     );
                   }}
-                  readOnly={readOnly || currentExecutingStatus}
+                  readOnly={readOnly || isViewerRole || currentExecutingStatus}
                   onBlur={(e) => {
                     const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
@@ -350,7 +351,7 @@ function Parameter(props) {
                       })
                     );
                   }}
-                  readOnly={readOnly || currentExecutingStatus}
+                  readOnly={readOnly || isViewerRole || currentExecutingStatus}
                   onBlur={(e) => {
                     const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
