@@ -67,6 +67,8 @@ const useArresterTable = (props) => {
     (store) => store.arresterTableStore.isDirtyArresterTable
   );
 
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
   const controlPanelData = useSelector(
     (store) => store.arresterTableStore.controlPanelData
   );
@@ -170,6 +172,12 @@ const useArresterTable = (props) => {
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
 
+  const handleArresterData = (response) => {
+    const Arrester_Table = response?.data;
+    dispatch(setGenerateArresterData(Arrester_Table));
+    dispatch(setToggleTableArresterWindow(true));
+  }
+
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases);
@@ -186,9 +194,7 @@ const useArresterTable = (props) => {
           if (response?.data?.error) {
             displayErrorSnackBar(response?.data?.error)
           } else {
-            const Arrester_Table = response?.data;
-            dispatch(setGenerateArresterData(Arrester_Table));
-            dispatch(setToggleTableArresterWindow(true));
+            handleArresterData(response);
           }
         });
       });
@@ -417,6 +423,7 @@ const useArresterTable = (props) => {
   };
 
   return {
+    isViewerRole,
     displayEdit,
     setNavigateOpenConfirmationDialog,
     closingBindingPopup,

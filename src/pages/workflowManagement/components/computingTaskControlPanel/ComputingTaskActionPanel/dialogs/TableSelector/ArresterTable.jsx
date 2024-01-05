@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDialog,
@@ -118,7 +119,8 @@ const ArresterTable = (props) => {
     isLoading,
     checkAllErrors,
     taskId,
-    selectedArresterTableRecord
+    selectedArresterTableRecord,
+    isViewerRole
   } = useArresterTable(props);
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -156,6 +158,7 @@ const ArresterTable = (props) => {
               isProjectArchived = {props.isProjectArchived}
               isLoading={props?.isLoading}
               groupId={props?.groupId}
+              isViewerRole={isViewerRole}
             />
           )}
           {showCurrentSharing && (
@@ -179,7 +182,7 @@ const ArresterTable = (props) => {
                 dispatch(setToggleTableArresterWindow(false));
                 getCanvasDetails.saveEdgesInStorage();
               }}
-              disabled={props.isProjectArchived}
+              disabled={props.isProjectArchived || isViewerRole}
             >
               {t("Edit")}
             </HvButton>
@@ -194,13 +197,13 @@ const ArresterTable = (props) => {
                 onGenerateClick();
               }}
               id="table-btn-arrester"
-              disabled={props.isProjectArchived}
+              disabled={props.isProjectArchived || isViewerRole}
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
               {t("GenerateTable")}
             </HvButton>
           ) : (
-            <HvButton className={styling.buttonStyle} id="insert-value-btn" disabled={insertValueToggle || props.isProjectArchived || selectedArresterTableRecord === null}
+            <HvButton className={styling.buttonStyle} id="insert-value-btn" disabled={insertValueToggle || props.isProjectArchived ||  isViewerRole || selectedArresterTableRecord === null}
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
             </HvButton>
@@ -219,4 +222,11 @@ const ArresterTable = (props) => {
   );
 };
 
+ArresterTable.propTypes = {
+  isProjectArchived: PropTypes.bool
+};
+
+ArresterTable.defaultProps = {
+  isProjectArchived: false
+};
 export default React.memo(ArresterTable);

@@ -1613,8 +1613,8 @@ const useWSCanvas = (props) => {
             let foundEdges = getAlledges.filter(
                 (data) =>
                     data?.id !== undefined &&
-                    `s${data?.id?.match(/\d+$/)}` === sourceEdgeID
-            );
+                    `s${data?.id?.match(/\d+$/)}` === sourceEdgeID  //NOSONAR
+            ); 
             if (foundEdges.length > 0) {
                 dispatch(
                     conformationPopUpState({
@@ -1808,7 +1808,6 @@ const useWSCanvas = (props) => {
                 dispatch(updateNavigationNodeDetails({}));
             } else if(clicked.isPublishButtonClicked && publishButtonClicked === false){
                 dispatch(setPublishDialog(true));
-
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             dispatch(setIsAggregatorPanelOpen(false));

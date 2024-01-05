@@ -330,7 +330,7 @@ function ParameterInputDisplay(props) {
                       handleBindNavigation(e, parameterDetails);
                     }}
                     onContextMenu={(event) => {
-                      if (!enableContextMenu) {
+                      if (!enableContextMenu && !isViewerRole) {
                         handleBindingRightClick(event, parameterDetails);
                       }
                     }}

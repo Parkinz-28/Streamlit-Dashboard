@@ -55,6 +55,7 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   );
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
@@ -240,6 +241,7 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   return {
+    isViewerRole,
     handlePanelClose,
     displayPanel,
     isLoading,

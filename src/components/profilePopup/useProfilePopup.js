@@ -1,0 +1,40 @@
+import { ESCAPE } from "@core/constants";
+
+const useProfilepopup = (props) => {
+    const handleClose = () => {
+        props?.setAnchorEl(null);
+    };
+    const keydownHandler = (event) => {
+        if (event.key === ESCAPE) {
+            handleClose();
+        }
+    };
+    const openReportIssueWindow = () => {
+        const url = import.meta.env.REACT_APP_REPORT_ISSUE_URL;
+        window.open(url, "_blank");
+    }
+    const openAccessWindow = () => {
+        const url = import.meta.env.REACT_APP_CHANGE_ACCESS_URL;
+        window.open(
+            url,
+            "_blank"
+        )
+    }
+    const openDocumentationWindow = () => {
+        const url = import.meta.env.REACT_APP_DOCUMENTATION_URL;
+        window.open(
+            url,
+            "_blank"
+        )
+    }
+
+    return {
+        handleClose,
+        keydownHandler,
+        openReportIssueWindow,
+        openAccessWindow,
+        openDocumentationWindow
+    }
+}
+
+export default useProfilepopup;

@@ -16,6 +16,7 @@ const useGatorDataModel = (props) => {
     const workSpaceId = useSelector(
         (state) => state.workspaceStore.canvas.workSpace.workspaceId
     );
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
     let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
     const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
@@ -209,6 +210,7 @@ const useGatorDataModel = (props) => {
     }
 
     return {
+        isViewerRole,
         openDataBindingDialog,
         handleBinidngBtnClick,
         setOpenDataBindingDialog,

@@ -26,6 +26,7 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const dispatch = useDispatch();
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -254,6 +255,7 @@ const useTSETaskControlPanel = (props) => {
   }
 
   return {
+    isViewerRole,
     anchorEl,
     open,
     panelToggle,
