@@ -194,7 +194,7 @@ const InputParameterValue = (props) => {
                 )
               }
               endAdornment={
-                !hasOnlyOneInput && (
+                !hasOnlyOneInput && !props.isViewerRole && (
                   <Close
                     id = {"input-parametor-close"}
                     className={`${classes.inputRemoveIconStyle}`}

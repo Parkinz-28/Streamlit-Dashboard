@@ -401,6 +401,7 @@ const SecondTableSelector = (props) => {
                     : cellData.cell.row.original.index === checkedIndex
                 }
                 className={classes.tableRadioButton}
+                readOnly={props.isProjectArchived|| props.isViewerRole}
               />
             </>
           );
@@ -543,7 +544,7 @@ const SecondTableSelector = (props) => {
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     readOnly={
-                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived
+                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived ||  props.isViewerRole
                         ? true
                         : false
                     }
@@ -555,7 +556,7 @@ const SecondTableSelector = (props) => {
                     }
                     classes={{
                       label: `${classes.label}`,
-                      input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ? classes.readonlyInput : classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
                     }}
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
@@ -563,7 +564,7 @@ const SecondTableSelector = (props) => {
                       setTempText({ value: event.target.value, index: index });
                     }}
                     onBlur={(event) => {
-                      if (!props.isProjectArchived) {
+                      if (!props.isProjectArchived &&  !props.isViewerRole) {
                         updateValueForCurrentSharingParam(
                           e.groupKey,
                           event.target.value,
@@ -596,7 +597,7 @@ const SecondTableSelector = (props) => {
                     let key = e?.groupKey;
                     updateValueForCurrentSharingParam(key, value, key);
                   }}
-                  readOnly={props.isProjectArchived}
+                  readOnly={props.isProjectArchived || props.isViewerRole}
                 ></HvInput>
               )}
             </div>
@@ -610,7 +611,7 @@ const SecondTableSelector = (props) => {
             props.handleCurrentSharing();
           }}
           disabled={
-            props.isProjectArchived
+            props.isProjectArchived || props.isViewerRole
           }
         >
           {t("CurrentSharing")}

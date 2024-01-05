@@ -49,7 +49,7 @@ function FormulasWindow(props) {
     isPublished
   } = useFormulasWindow(props);
 
-  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || isPublished);
+  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished);
 
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {

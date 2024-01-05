@@ -70,7 +70,8 @@ function GatorTaskControlPanelView(props) {
     setPublishDialog,
     openPublishDialog,
     handlePublishDialog,
-    isFormulaGenerated
+    isFormulaGenerated,
+    isViewerRole
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -442,7 +443,7 @@ function GatorTaskControlPanelView(props) {
                 </>
               )}
               {!isLoading &&
-                !isPublished &&
+                !isPublished && !isViewerRole &&
                 !props?.isProjectArchived && isAggregator &&
                 (tabelStatus === aggregatorPanelStatus.Draft ? (
                   <HvButton
@@ -462,7 +463,7 @@ function GatorTaskControlPanelView(props) {
                     {t("Done")}
                   </HvButton>
                 ))}
-              {!isLoading &&
+              {!isLoading && !isViewerRole &&
                 !isProjectArchived &&
                 node?.type === taskNodeTypes.integrator &&
                 pulledStatus !== integratorStatus.NotAvailable && (
@@ -532,22 +533,23 @@ function GatorTaskControlPanelView(props) {
                   alt="toggle"
                 />
               </HvButton>
-              <HvDropDownMenu
-                id="download_dropdown"
-                keepOpened={false}
-                dataList={[
-                  {
-                    label: t("ExportTableToExcel"),
-                    name: EXPORT_TABLE_TO_EXCEL,
-                    icon: <Report />,
-                  },
-                ]}
-                onContainerCreation={() => {}}
-                onClick={(e, item) => {
-                  onDownloadClick(item);
-                }}
-              />
-
+              {!isViewerRole && !isProjectArchived &&
+                <HvDropDownMenu
+                  id="download_dropdown"
+                  keepOpened={false}
+                  dataList={[
+                    {
+                      label: t("ExportTableToExcel"),
+                      name: EXPORT_TABLE_TO_EXCEL,
+                      icon: <Report />,
+                    },
+                  ]}
+                  onContainerCreation={() => { }}
+                  onClick={(e, item) => {
+                    onDownloadClick(item);
+                  }}
+                />
+              }
               <HvTooltip
                 placement="bottom"
                 title={
@@ -605,6 +607,7 @@ function GatorTaskControlPanelView(props) {
           updateFormulaWindowDisplay={setOpenFormulaDialog}
           metaData={InputMetadata}
           tabelStatus={tabelStatus}
+          isViewerRole={isViewerRole}
         ></FormulasWindow>
       )}
       {openPublishDialog && (

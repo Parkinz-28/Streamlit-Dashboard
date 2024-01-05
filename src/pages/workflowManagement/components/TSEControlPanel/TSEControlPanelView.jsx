@@ -48,6 +48,7 @@ function TSETaskControlPanelView(props) {
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
+    isViewerRole,
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -130,7 +131,7 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {!props?.isProjectArchived &&
+              {!isViewerRole && !props?.isProjectArchived &&
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton
@@ -159,7 +160,7 @@ function TSETaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-              {!props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
+              {!isViewerRole && !props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
                 <SaveDraftView
                   handleSaveClick={props?.handleSaveClick}
                   saveButtonStatus={props?.saveButton}
@@ -170,7 +171,7 @@ function TSETaskControlPanelView(props) {
                   setUpdatedAt={props?.setUpdatedAt}
                 ></SaveDraftView>
               )}
-              {!loadingInOut && !props?.isProjectArchived && (
+              {!loadingInOut && !props?.isProjectArchived && !isViewerRole && (
                 <>
                   {isEdit !== true  ? (
                     <HvButton

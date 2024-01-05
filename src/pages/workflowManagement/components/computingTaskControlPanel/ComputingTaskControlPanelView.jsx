@@ -577,7 +577,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButton
                     category="ghost"
                     disabled={
-                      !nodeLength?.length > 0 || props.isProjectArchived
+                      !nodeLength?.length > 0 || props.isProjectArchived || isViewerRole
                     }
                     onClick={() => onAddParameterClick()}
                     startIcon={<Add />}
@@ -596,7 +596,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvButton
                       id="generate-table-btn"
                       category="secondary"
-                      disabled={props.isProjectArchived}
+                      disabled={props.isProjectArchived || isViewerRole }
                       onClick={() => onGenerateTableClick()}
                       classes={{ secondary: classes.generateTable }}
                       startIcon={

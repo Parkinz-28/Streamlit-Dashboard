@@ -67,6 +67,8 @@ const useArresterTable = (props) => {
     (store) => store.arresterTableStore.isDirtyArresterTable
   );
 
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
   const controlPanelData = useSelector(
     (store) => store.arresterTableStore.controlPanelData
   );
@@ -417,6 +419,7 @@ const useArresterTable = (props) => {
   };
 
   return {
+    isViewerRole,
     displayEdit,
     setNavigateOpenConfirmationDialog,
     closingBindingPopup,
