@@ -41,7 +41,8 @@ export const GET_PROJECT_MEMBER_ID = gql`
 export const GET_USER_ROLE_PRIVILEGES = gql`
 query GetMyPrivileges {
   get_my_privileges {
-    privileges:privilege
+    privileges
     privilege_scope
+    scope_id: project_id
   }
 }`;
