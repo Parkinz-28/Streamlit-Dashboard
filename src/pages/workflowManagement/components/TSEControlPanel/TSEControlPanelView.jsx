@@ -23,6 +23,7 @@ import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 import { EXPAND } from "@core/constants";
+import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
 
@@ -62,6 +63,13 @@ function TSETaskControlPanelView(props) {
           }}
           className={panelToggle ? classes.expanded : ""}
         >
+          <div
+            className={
+              executionStatus === taskExecutionStatus.Success && !loadingInOut
+                ? classes.executionStatusBorder
+                : ""
+            }
+          ></div>
           <HvContainer className={classes.panelHeader}>
             <div className={classes.title}>
               <img

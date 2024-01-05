@@ -435,10 +435,10 @@ function GatorTaskControlPanelView(props) {
                   >
                     {t("Formulas")}
                   </HvButton>
-                  <HvButton
-                    category="semantic"
-                    className={classes.splitter}
-                  ></HvButton>
+                  {!isPublished && !props?.isProjectArchived && <HvButton
+                      category="semantic"
+                      className={classes.splitter}
+                    ></HvButton>}
                 </>
               )}
               {!isLoading &&

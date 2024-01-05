@@ -80,7 +80,11 @@ const useStyles = makeStyles((theme) => ({
       border: `1px solid ${theme.hv.palette.base.base2}`,
       padding: "0 10px"
   
-    }
+    },
+    executionStatusBorder: {
+      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+      height: 3,
+    },
   }));
 
   export default useStyles; 
