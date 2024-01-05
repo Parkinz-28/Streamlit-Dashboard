@@ -1808,7 +1808,6 @@ const useWSCanvas = (props) => {
                 dispatch(updateNavigationNodeDetails({}));
             } else if(clicked.isPublishButtonClicked && publishButtonClicked === false){
                 dispatch(setPublishDialog(true));
-
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             dispatch(setIsAggregatorPanelOpen(false));

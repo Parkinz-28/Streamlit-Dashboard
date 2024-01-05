@@ -340,6 +340,12 @@ function GatorDataModel(props) {
             backgroundColor: theme.hv.palette.atmosphere.atmo1,
             zIndex: 1,
             overflow: 'auto'
+        },
+        bindingStyleIntegrator:{
+            width: "100%",
+            background: "none",
+            paddingTop: 0, 
+            height: 32,
         }
     }));
 
@@ -514,6 +520,7 @@ function GatorDataModel(props) {
                                                         </HvTooltip>
                                                     </> : gatorDataValues!== null && hasBinding(gatorDataValues[cellData]) && !isSourceNodeUndefined ?
                                                     <>
+                                                        { nodeType !== taskNodeTypes.integrator &&
                                                         <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
                                                             title={
@@ -534,6 +541,7 @@ function GatorDataModel(props) {
                                                                 {AMPERSAND}
                                                             </HvTypography>
                                                         </HvTooltip>
+                                                        }
                                                         <HvTooltip
                                                             title={
                                                                 boundedValue(gatorDataValues[cellData])?.toString()?.length >
@@ -547,24 +555,26 @@ function GatorDataModel(props) {
                                                             }
                                                         >
                                                             <HvTypography
-                                                                variant="link"
+                                                                variant={nodeType !== taskNodeTypes.integrator && "link"}
                                                                 className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
-                                                                ${getBoundedGatorValues(boundedValue(gatorDataValues[cellData]))}`}
+                                                                ${getBoundedGatorValues(boundedValue(gatorDataValues[cellData]))}
+                                                                ${nodeType === taskNodeTypes.integrator && classes.bindingStyleIntegrator}
+                                                                `}
                                                             >
                                                                 <HvOverflowTooltip
                                                                     open={false}
                                                                     className={classes.overflowTool}
                                                                     data={boundedValue(gatorDataValues[cellData])}
                                                                 />
-                                                                                                                                    <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
-                                                                                                                            </HvTypography>
+                                                                <HvLabel className={classes.bindingParam} label={param.guiunit}></HvLabel>
+                                                            </HvTypography>
                                                         </HvTooltip>
                                                     </>
                                                     : (
                                                         <>
                                                                                                                         <HvButton
                                                                 className={classes.bindingButton}
-                                                                category="ghost"
+                                                                                                                                category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                     if(nodeType !== taskNodeTypes.integrator) {
