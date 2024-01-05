@@ -30,6 +30,7 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 function GatorDataModel(props) {
     const {
+        handleBinidngBtnClick,
         openDataBindingDialog,
         setOpenDataBindingDialog,
         setUnitValue,
@@ -564,6 +565,9 @@ function GatorDataModel(props) {
                                                                 className={classes.bindingButton}
                                                                 category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                onClick={() => {
+                                                                    handleBinidngBtnClick(column, param);
+                                                                }}
                                                                 disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled}
                                                                 tabIndex={-1}
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
