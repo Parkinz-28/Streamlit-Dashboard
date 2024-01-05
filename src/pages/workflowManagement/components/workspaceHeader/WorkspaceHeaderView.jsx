@@ -223,7 +223,6 @@ const WorkspaceHeaderView = (props) => {
     showTemplatePopup,
     workSpaceNodes,
     openPublishDialog,
-    setPublishDialog,
     handlePublishDialog,
     loader,
     setLoader
@@ -512,7 +511,6 @@ const WorkspaceHeaderView = (props) => {
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
-          setPublishDialog={setPublishDialog}
           closeDialog={handlePublishDialog}
           setLoader={setLoader}
           handleSaveClick={props?.handleSaveClick}
