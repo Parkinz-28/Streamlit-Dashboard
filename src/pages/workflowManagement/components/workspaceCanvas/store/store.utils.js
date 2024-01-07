@@ -422,15 +422,13 @@ const handleRoomNameChange = (model, path, defaultValues) => {
     let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
     let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
     let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-    const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
+    let paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
     if (paramDefaults) {
-      Object.keys(paramDefaults).forEach((key) => {
-        if (!isOutDoorTempConditionsMet) {
-          if (paramDefaults[key] !== NOT_APPLICABLE) {
-            delete paramDefaults[key];
-          }
-        }
-      });
+      paramDefaults = Object.fromEntries(
+        Object.entries(paramDefaults).filter(([key, value]) => {
+          return isOutDoorTempConditionsMet || value === NOT_APPLICABLE
+        })
+      ); 
       Object.keys(paramDefaults).forEach((key) => {
         const newkey = `${selectedIndex}-${key}`;
         paramDefaults[newkey] = paramDefaults[key];
@@ -552,7 +550,7 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
 export const handleTSEErrors = (selectedNode, keyPath) => {
   let errors;
   if (selectedNode?.nodeDetails) {
-    const [_,...objPaths] = keyPath?.split('.').reverse();
+    const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
     const paramObject = getValueByPath(selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
     errors = getValidationRuleErrors(
       paramObject,

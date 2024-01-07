@@ -234,7 +234,7 @@ export const workspaceSlice = createSlice({
       const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath} =
         action.payload;
         if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
-          const [_,...objPaths] = keyPath?.split('.').reverse();
+          const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
           const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
           state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
             state.canvas.selectedNode.Input.Input_jsonb,
