@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { TSEMODEL_KEYS, EMPTY_VALUE, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
+import { TSEMODEL_KEYS, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -302,7 +302,6 @@ export const setModelPathValueDirectly = (model, path, newValue) => {
     const [firstKey, ...remainingKeys] = path.split('.')
     if(remainingKeys.length === 0){
       model[firstKey] = newValue
-      return;
     }
     else{
       setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
@@ -413,49 +412,35 @@ const updateDefaultValues = (selectedIndex, paramDefaults, mainCircuit, roomCond
   }
 }
 
-const handleRoomNameChange = (model,path,defaultValues) => {
-  const { NOT_APPLICABLE , INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, ROOM_HALL_CONDITION, CUSTOM_ROOM_HALL_NAME, CUSTOM } = TSEMODEL_KEYS;
- 
+const handleRoomNameChange = (model, path, defaultValues) => {
+  const { NOT_APPLICABLE, INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, ROOM_HALL_CONDITION } = TSEMODEL_KEYS;
+
   if (path.includes(ROOM_HALL_NAMEDAT)) {
     const [isOutDoorTempConditionsMet] = checkOutdoorTempConditions(model).reverse();
-      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
-      let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
-      let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
-      let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
-      let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-      if (isOutDoorTempConditionsMet) {
-          const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
-          if (paramDefaults) {
-              Object.keys(paramDefaults).forEach((key) => {
-                  const newkey = `${selectedIndex}-${key}`;
-                  paramDefaults[newkey] = paramDefaults[key];
-                  delete paramDefaults[key];
-                  if(paramDefaults[newkey].length > 0){
-                    handleValueChange(model, path)
-                  }
-              });
-              updateDefaultValues(selectedIndex,paramDefaults,mainCircuit, roomCondition)
+    const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+    let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
+    let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
+    let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+    let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
+    const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
+    if (paramDefaults) {
+      Object.keys(paramDefaults).forEach((key) => {
+        if (!isOutDoorTempConditionsMet) {
+          if (paramDefaults[key] !== NOT_APPLICABLE) {
+            delete paramDefaults[key];
           }
-      } 
-      else {
-          const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
-          if (paramDefaults) {
-              Object.keys(paramDefaults).forEach((key) => {
-                if(paramDefaults[key] !== NOT_APPLICABLE){
-                  delete paramDefaults[key];
-                }
-                else{
-                  const newkey = `${selectedIndex}-${key}`;
-                  paramDefaults[newkey] = paramDefaults[key];
-                  delete paramDefaults[key];
-                  if(paramDefaults[newkey].length > 0){
-                    handleValueChange(model, path)
-                  }
-                }
-              });
-              updateDefaultValues(selectedIndex,paramDefaults,mainCircuit, roomCondition)
-          }
-      } 
+        }
+      });
+      Object.keys(paramDefaults).forEach((key) => {
+        const newkey = `${selectedIndex}-${key}`;
+        paramDefaults[newkey] = paramDefaults[key];
+        delete paramDefaults[key];
+        if (paramDefaults[newkey].length > 0) {
+          handleValueChange(model, path)
+        }
+      });
+      updateDefaultValues(selectedIndex, paramDefaults, mainCircuit, roomCondition)
+    }
   }
   return model;
 };
@@ -682,7 +667,7 @@ export const isSameObjects=(object1,object2)=>{
     return true;
 }
 export const updateObjectValue = (object, newValue, path) => {
-  var stack = path.split('.');
+  const stack = path.split('.');
   while(stack.length>1){
     object = object[stack.shift()];
   }
