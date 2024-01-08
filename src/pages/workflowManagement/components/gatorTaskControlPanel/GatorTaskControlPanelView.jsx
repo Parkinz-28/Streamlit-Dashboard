@@ -18,7 +18,7 @@ import {
   Info,
   CompletedStep,
   Edit,
-  Report
+  DocExcel
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 
@@ -541,7 +541,7 @@ function GatorTaskControlPanelView(props) {
                     {
                       label: t("ExportTableToExcel"),
                       name: EXPORT_TABLE_TO_EXCEL,
-                      icon: <Report />,
+                      icon: <DocExcel />,
                     },
                   ]}
                   onContainerCreation={() => { }}
