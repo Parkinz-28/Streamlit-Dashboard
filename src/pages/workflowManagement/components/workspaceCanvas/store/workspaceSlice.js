@@ -13,9 +13,11 @@ import {
   updateErrorsWhileDeletion,
   isSameObjects,
   isSame,
-  loopingOverRules
+  loopingOverRules,
+  getValueByPath,
+  handleTSEErrors
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys, UNDEFINED } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys, UNDEFINED,TARGET } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -214,15 +216,41 @@ export const workspaceSlice = createSlice({
       );
 
     },
+    addRuleTarget:(state,action)=>{
+      const {rulePath,index,value}=action.payload;
+      const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,rulePath);
+      if(rules.length){
+        rules[index][TARGET]=[...rules[index].target,value];
+      }
+    },
+    removeRuleTarget:(state,action)=>{
+      const {rulePath,index,value}=action.payload;
+      const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,rulePath);
+      if(rules.length){
+        rules[index][TARGET]=rules[index].target.filter((target => target != value));
+      }
+    },
     updateControlPanelValues: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath} =
         action.payload;
         if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
+          const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
+          const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
           state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
             state.canvas.selectedNode.Input.Input_jsonb,
             keyPath,
             value
           );
+          state.canvas.selectedNode.Input.IsInputDirty = true;
+          if (paramObject?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
+            handleTSEErrors(
+              state.canvas.selectedNode,
+              keyPath
+            );
+          }
+          if (paramObject?.rules?.length) {
+            loopingOverRules(paramObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+          }
           state.canvas.selectedNode.Input.Input_jsonb=handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,keyPath,state.canvas.selectedNode.Input.default_Value)
           return;
         }
@@ -571,6 +599,8 @@ export const {
   setselectedNodeId,
   setnodeDeleted,
   setArresterError,
+  addRuleTarget,
+  removeRuleTarget
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

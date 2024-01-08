@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { TSEMODEL_KEYS, EMPTY_VALUE, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
+import { TSEMODEL_KEYS, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -298,6 +298,16 @@ export const setModelPathValue = (model, path, newValue) => {
     }
 }
 
+export const setModelPathValueDirectly = (model, path, newValue) => {
+    const [firstKey, ...remainingKeys] = path.split('.')
+    if(remainingKeys.length === 0){
+      model[firstKey] = newValue
+    }
+    else{
+      setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
+    }
+}
+
 export const addKeyToPath = (obj, path, key, value) => {
   const keys = path.split('.')
   let currentObj = obj;
@@ -310,31 +320,6 @@ export const addKeyToPath = (obj, path, key, value) => {
     }
   }
   currentObj[key] = value;
-  return obj;
-}
-
-export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
-  const keys = path.split('.')
-  const lastKey = keys.pop();
-  let currentObj = obj;
-  for (const k of keys) {
-    if (currentObj.hasOwnProperty(k)) {
-      currentObj = currentObj[k];
-    }
-    else {
-      return;
-    }
-  }
-  let deletedOrderNumber = null;
-  if (currentObj.hasOwnProperty(lastKey)) {
-    deletedOrderNumber = currentObj[lastKey].order;
-    delete currentObj[lastKey];
-  }
-  
-  if(shouldReOrder){
-    reOrderObjects(currentObj, deletedOrderNumber)
-  }
-
   return obj;
 }
 
@@ -373,20 +358,6 @@ const getMaturityPath = (path, selectedIndex) => {
   return newArray.join('.');
 };
 
-const enableAllControls = (model) => {
-  if (typeof model !== OBJECT || model === null) return model;
-  for (const key in model) {
-    if (model.hasOwnProperty(key)) {
-      if (key === modelKeys.isEnabled && model[key] === false) {
-        model[key] = true;
-      } else {
-        model[key] = enableAllControls(model[key]);
-      }
-    }
-  }
-  return model;
-};
-
 const checkOutdoorTempConditions = (model) => {
   const { OUTDOOR, OUTDOOR_PARAMETERS,DEFAULT_VALUE} = TSEMODEL_KEYS;
   const [maxi_temp, maxi_24h_avg_temp, mini_temp] = OUTDOOR_PARAMETERS;
@@ -407,24 +378,6 @@ const checkOutdoorTempConditions = (model) => {
   } return [true, true];
 };
 
-const handleOutdoorConditions = (model,path) => {
-  const { OUTDOOR_PARAMETERS, INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ACTIONS_ADD_ENABLED } = TSEMODEL_KEYS;
-  const [isOutDoorTempConditionsHasEntries] = checkOutdoorTempConditions(model);
-  if (OUTDOOR_PARAMETERS.some((value) => path.includes(value))) {
-      model = setModelPathValue(model, `${INDOOR}.${ACTIONS_ADD_ENABLED}`, isOutDoorTempConditionsHasEntries);
-      if (isOutDoorTempConditionsHasEntries) {
-          const selectedIndex = 1;
-          if (selectedIndex) {
-              let envtype = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`][`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
-              if (envtype[modelKeys.isEnabled] === false && envtype[VALUE] === EMPTY_VALUE) {
-                  envtype[modelKeys.isEnabled] = true;
-              }
-          }
-      }
-  }
-  return model;
-};
-
 const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
   const {INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, CUSTOM } = TSEMODEL_KEYS;
 
@@ -434,8 +387,6 @@ const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
       let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
       let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
       if (selectedIndex) {
-          envtype[modelKeys.isEnabled] = false;
-          room[modelKeys.isEnabled] = true;
           const halls = defaultValues.find((dv) => dv.env === envtype[VALUE])?.halls;
           const selectedHalls = getRoomNamesRecursive(model[INDOOR]);
           const filteredHalls = halls.map((hall) => hall.hallName).filter((name) => !selectedHalls.includes(name));
@@ -446,53 +397,48 @@ const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
 };
 
 const updateDefaultValues = (selectedIndex, paramDefaults, mainCircuit, roomCondition) => {
-  const { MATURITYDAT, BASE } = TSEMODEL_KEYS;
+  const { MATURITYDAT, BASE, NOT_APPLICABLE } = TSEMODEL_KEYS;
+  const updatePropertyValue = (property, paramDefaults, key) => {
+    const defaultValue = paramDefaults[key];
+    if (paramDefaults.hasOwnProperty(key) && property.hasOwnProperty(key)) {
+      property[key][VALUE][VALUE] = defaultValue;
+      if (defaultValue.length && property[key].hasOwnProperty(`${selectedIndex}-${MATURITYDAT}`))
+        property[key][`${selectedIndex}-${MATURITYDAT}`][VALUE] = defaultValue == NOT_APPLICABLE ? NOT_APPLICABLE : BASE;
+    }
+  }
   for (const key in paramDefaults) {
-    if (paramDefaults.hasOwnProperty(key) && mainCircuit.hasOwnProperty(key)) {
-      mainCircuit[key][VALUE][VALUE] = paramDefaults[key];
-      if (paramDefaults[key].length && mainCircuit[key].hasOwnProperty(`${selectedIndex}-${MATURITYDAT}`))
-        mainCircuit[key][`${selectedIndex}-${MATURITYDAT}`][VALUE] = BASE;
-    }
-    if (paramDefaults.hasOwnProperty(key) && roomCondition.hasOwnProperty(key)) {
-      roomCondition[key][VALUE][VALUE] = paramDefaults[key];
-      if (paramDefaults[key].length && roomCondition[key].hasOwnProperty(`${selectedIndex}-${MATURITYDAT}`))
-        roomCondition[key][`${selectedIndex}-${MATURITYDAT}`][VALUE] = BASE;
-    }
+    updatePropertyValue(mainCircuit, paramDefaults, key);
+    updatePropertyValue(roomCondition, paramDefaults, key);
   }
 }
 
-const handleRoomNameChange = (model,path,defaultValues) => {
-  const { INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, ROOM_HALL_CONDITION, CUSTOM_ROOM_HALL_NAME, CUSTOM } = TSEMODEL_KEYS;
- 
+const handleRoomNameChange = (model, path, defaultValues) => {
+  const { NOT_APPLICABLE, INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, ROOM_HALL_CONDITION } = TSEMODEL_KEYS;
+
   if (path.includes(ROOM_HALL_NAMEDAT)) {
     const [isOutDoorTempConditionsMet] = checkOutdoorTempConditions(model).reverse();
-      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
-      let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
-      let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
-      let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
-      let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-      enableAllControls(mainCircuit);
-      enableAllControls(roomCondition);
-      if (isOutDoorTempConditionsMet) {
-          const paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
-          if (paramDefaults) {
-              Object.keys(paramDefaults).forEach((key) => {
-                  const newkey = `${selectedIndex}-${key}`;
-                  paramDefaults[newkey] = paramDefaults[key];
-                  delete paramDefaults[key];
-                  if(paramDefaults[newkey].length > 0){
-                    handleValueChange(model, path)
-                  }
-              });
-              enableAllControls(mainCircuit);
-              enableAllControls(roomCondition);
-              updateDefaultValues(selectedIndex,paramDefaults,mainCircuit, roomCondition)
-          }
-      } 
-      room.isEnabled = false;
-      envtype[modelKeys.isEnabled] = false;
-      mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE].isEnabled = room[VALUE] === CUSTOM;
-      mainCircuit[`${selectedIndex}-${CUSTOM_ROOM_HALL_NAME}`][VALUE][VALUE] = EMPTY_VALUE;
+    const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
+    let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
+    let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
+    let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
+    let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
+    let paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
+    if (paramDefaults) {
+      paramDefaults = Object.fromEntries(
+        Object.entries(paramDefaults).filter(([key, value]) => {
+          return isOutDoorTempConditionsMet || value === NOT_APPLICABLE
+        })
+      ); 
+      Object.keys(paramDefaults).forEach((key) => {
+        const newkey = `${selectedIndex}-${key}`;
+        paramDefaults[newkey] = paramDefaults[key];
+        delete paramDefaults[key];
+        if (paramDefaults[newkey].length > 0) {
+          handleValueChange(model, path)
+        }
+      });
+      updateDefaultValues(selectedIndex, paramDefaults, mainCircuit, roomCondition)
+    }
   }
   return model;
 };
@@ -513,7 +459,6 @@ const handleValueChange = (model,path) => {
 };
 
 export const handleTSERules = (model, path, defaultValues) => {
-  model = handleOutdoorConditions(model, path);
   model = handleEnvTypeDropdownChange(model, path, defaultValues);
   model = handleRoomNameChange(model, path, defaultValues);
   return model;
@@ -600,6 +545,31 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
                         })
                 })
         })
+}
+
+export const handleTSEErrors = (selectedNode, keyPath) => {
+  let errors;
+  if (selectedNode?.nodeDetails) {
+    const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
+    const paramObject = getValueByPath(selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
+    errors = getValidationRuleErrors(
+      paramObject,
+      selectedNode.isVectorValidationRequired,
+      false
+    );
+
+    if (errors?.length) {
+      paramObject["errors"] = [...errors];
+      selectedNode.Input.isInputsHasAnyValidationErrors = true;
+    } else {
+      delete paramObject[modelKeys.Errors];
+      if (
+        !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
+      ) {
+        selectedNode.Input.isInputsHasAnyValidationErrors = false;
+      }
+    }
+  }
 }
 
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
@@ -694,30 +664,62 @@ export const isSameObjects=(object1,object2)=>{
     }
     return true;
 }
+export const updateObjectValue = (object, newValue, path) => {
+  const stack = path.split('.');
+  while(stack.length>1){
+    object = object[stack.shift()];
+  }
+  object[stack.shift()] = newValue;
+}
+
+export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
+  const keys = path.split('.')
+  const lastKey = keys.pop();
+  let currentObj = obj;
+  for (const k of keys) {
+    if (currentObj.hasOwnProperty(k)) {
+      currentObj = currentObj[k];
+    }
+    else {
+      return;
+    }
+  }
+  let deletedOrderNumber = null;
+  if (currentObj.hasOwnProperty(lastKey)) {
+    deletedOrderNumber = currentObj[lastKey].order;
+    delete currentObj[lastKey];
+  }
+  
+  if(shouldReOrder){
+    reOrderObjects(currentObj, deletedOrderNumber)
+  }
+
+  return obj;
+}
 
 /**
  * Perform Conditional rendering
  */
- export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData) => {
-   const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
-   const propertyObject = updateObj[groupKey][parameterKey][valueKey];
-   if (item.match(/\./g).length === 3) {
-     propertyObject[updatedKey] = result;
-     if (!result && propertyObject.ui_type === TEXTBOX) {
-       propertyObject.value = "";
-       propertyObject[modelKeys.isBinding] = false;
-       delete updateObj[groupKey][parameterKey].errors;
-     }
-     if (!result && propertyObject.ui_type === CHECKBOX) {
-       propertyObject.value = false;
-       if (propertyObject?.rules?.length) {
-         loopingOverRules(propertyObject?.rules, updateObj, inputMetaData, false);
-       }
-     }
-   } else {
-     propertyObject.validation_rules[0].condition.IsRequired = result;
-   }
- };
+export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData) => {
+  const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
+  if (item.match(/\./g).length === 3) {
+    const propertyObject = updateObj[groupKey][parameterKey][valueKey];
+    propertyObject[updatedKey] = result;
+    if (!result && propertyObject.ui_type === TEXTBOX) {
+      propertyObject.value = "";
+      propertyObject[modelKeys.isBinding] = false;
+      delete updateObj[groupKey][parameterKey].errors;
+    }
+    if (!result && propertyObject.ui_type === CHECKBOX) {
+      propertyObject.value = false;
+      if (propertyObject?.rules?.length) {
+        loopingOverRules(propertyObject?.rules, updateObj, inputMetaData, false);
+      }
+    }
+  } else {
+    updateObjectValue(updateObj,result,item);
+  }
+};
 
  export const resolveInput = (inputObject, inputMetaData) => {
    const object = { ...inputObject };

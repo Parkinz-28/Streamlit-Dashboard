@@ -477,9 +477,11 @@ export const TSEMODEL_KEYS = {
   CUSTOM: "Custom",
   PRELIMINARY: "Preliminary",
   BASE: "Base",
+  NOT_APPLICABLE :"N/A",
   DEFAULT_VALUE:"defaultValue",
   ACTIONS_ADD_ENABLED:'actions.add.isEnabled'
 }
+export const TARGET ="target";
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "project_name_unique_idx";

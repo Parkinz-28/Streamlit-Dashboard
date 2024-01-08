@@ -10,8 +10,9 @@ import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Add, Delete } from "@hitachivantara/uikit-react-icons";
 import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
-  addGroup, deleteGroup
+  addGroup, deleteGroup, addRuleTarget,removeRuleTarget
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { getValueByPath } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 import { modelKeys, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 
@@ -27,6 +28,7 @@ function TSEDataModel() {
   const nodeStatus = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
+  const [deleteGroupData, setDeleteGroupData] = useState({index:-1,keyPath:'',reorderGroups:false});
   const [openDeleteConfirmationModal, setOpenDeleteConfirmationModal] = useState(false);
   const makeInActive = nodeStatus === MARK_SUCCESS;
   const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
@@ -68,10 +70,6 @@ function TSEDataModel() {
     }
   }
 
-  const getFirstGroupKeyAndValue = (parentObject) => {
-    return Object.entries(JSON.parse(JSON.stringify(parentObject))).find(([_, item]) => item.type === modelKeys.Group) || [];
-  };
-
   const updateDefault = (obj, nextOrder) => {
     if (typeof obj === OBJECT && obj !== null) {
       updateDisplayNameAndValue(obj, nextOrder);
@@ -96,32 +94,44 @@ function TSEDataModel() {
   };
 
   const addSubGroup = (evt, parentObject, keyPath) => {
+    const {INDOOR,ROOM_HALL,MAIN_CIRCUIT,INDOOR_ENV_TYPE,INDOOR_ENV_TYPEDAT,OUTDOOR,OUTDOOR_PARAMETERS} = TSEMODEL_KEYS
+    const [maxi_temp,maxi_24h_avg_temp,mini_temp] = OUTDOOR_PARAMETERS;
     evt.stopPropagation();
     
     const allSubGroups = getAllSubGroups(parentObject);
     const nextOrder = getNextOrder(allSubGroups);
-    let [firstGroupKey, firstGroupValue] = getFirstGroupKeyAndValue(parentObject);
+    const template = getValueByPath(InputGroups,parentObject?.actions?.add?.templatePath)
 
-    const newKey = `${nextOrder}-${firstGroupKey.split('-')[1]}`;
-    if (firstGroupValue) {
-      firstGroupValue = updateDefault(firstGroupValue,nextOrder);
-      const newObj = updateKeys(firstGroupValue, nextOrder);
-
-      dispatch(addGroup({ keyPath, key: newKey, value: { ...newObj, order: nextOrder } }))
+    const newTarget=`${INDOOR}.${nextOrder}-${ROOM_HALL}.${nextOrder}-${MAIN_CIRCUIT}.${nextOrder}-${INDOOR_ENV_TYPE}.${nextOrder}-${INDOOR_ENV_TYPEDAT}.${modelKeys.isEnabled}`
+    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${modelKeys.value}.${modelKeys.rules}`, value: newTarget}))
+    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${modelKeys.value}.${modelKeys.rules}`, value: newTarget }))
+    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${modelKeys.value}.${modelKeys.rules}`, value:  newTarget }))
+ 
+    const newGroup = JSON.stringify(template).replaceAll(parentObject?.actions?.add?.replacePattern,nextOrder);
+    const [newKey,newValue] = Object.entries(JSON.parse(newGroup))[0]
+      dispatch(addGroup({ keyPath, key: newKey, value: newValue }))
       setTimeout(() => {
         const element = document.getElementById(newKey);
         element.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
       }, 10)
-    }
   }
 
-  const deleteSubGroup = () => {
+  const deleteSubGroup = (evt,index, keyPath,reorderGroups) => {
+    evt.stopPropagation();
+    setDeleteGroupData({index,keyPath,reorderGroups})
     setOpenDeleteConfirmationModal(true);
   }
 
-  const handleDeleteRoom = (evt, keyPath, deleteReOrder) => {
-    const [groupkey, paramkey] = keyPath.split('.'); 
-    dispatch(deleteGroup({ keyPath: `${groupkey}.${paramkey}`, deleteReOrder }));
+  const handleDeleteRoom = () => {
+    const {INDOOR,ROOM_HALL,MAIN_CIRCUIT,INDOOR_ENV_TYPE,INDOOR_ENV_TYPEDAT,OUTDOOR,OUTDOOR_PARAMETERS} = TSEMODEL_KEYS
+    const [maxi_temp,maxi_24h_avg_temp,mini_temp] = OUTDOOR_PARAMETERS;
+    dispatch(deleteGroup({ keyPath: deleteGroupData.keyPath, deleteReOrder: deleteGroupData.deleteReOrder }));
+    
+    const deleteTarget=`${INDOOR}.${deleteGroupData.index}-${ROOM_HALL}.${deleteGroupData.index}-${MAIN_CIRCUIT}.${deleteGroupData.index}-${INDOOR_ENV_TYPE}.${deleteGroupData.index}-${INDOOR_ENV_TYPEDAT}.${modelKeys.isEnabled}`
+    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${modelKeys.value}.${modelKeys.rules}`, value: deleteTarget}))
+    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${modelKeys.value}.${modelKeys.rules}`, value: deleteTarget }))
+    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${modelKeys.value}.${modelKeys.rules}`, value:  deleteTarget }))
+ 
     setOpenDeleteConfirmationModal(false);
   }
 
@@ -189,17 +199,11 @@ function TSEDataModel() {
                             id="delete-group-btn"
                             endIcon={<Delete semantic="sema4" />}
                             variant="secondaryGhost"
-                            onClick={deleteSubGroup}
+                            onClick={(evt) =>deleteSubGroup(evt,group.order,keyPath, group?.actions?.delete.reorder_groups)}
                             disabled={makeInActive}
                           ></HvButton>
                         }
-                        {openDeleteConfirmationModal && (
-                          <DeleteConfirmatioView 
-                          openDeleteConfirmationModal={openDeleteConfirmationModal}
-                          setOpenDeleteConfirmationModal={setOpenDeleteConfirmationModal}
-                          onDelete={(evt) => handleDeleteRoom(evt, keyPath, group?.actions?.delete.reorder_groups)}
-                          />
-                        )}
+                        
                       </div>
                     </div>
                   </HvGrid>
@@ -218,6 +222,13 @@ function TSEDataModel() {
   return (
     <>
       {getAccordion(EMPTY_VALUE, InputGroups, -10)}
+      {openDeleteConfirmationModal && (
+        <DeleteConfirmatioView
+          openDeleteConfirmationModal={openDeleteConfirmationModal}
+          setOpenDeleteConfirmationModal={setOpenDeleteConfirmationModal}
+          onDelete={(evt) => handleDeleteRoom()}
+        />
+      )}
     </>
   );
 }
