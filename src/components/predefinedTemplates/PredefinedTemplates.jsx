@@ -21,6 +21,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
+import { useParams } from "react-router-dom";
 
 import { ICONS } from "@assets/icons/icons";
 import { Info } from "@hitachivantara/uikit-react-icons";
@@ -36,6 +37,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
+  const { urlProjectId } = useParams();
   const dispatch = useDispatch();
   const [fetchTemplate] = useLazyQuery(GETTEMPLATE, {
     fetchPolicy: "no-cache",
@@ -248,7 +250,7 @@ const PredefinedTemplatesPopup = (props) => {
         {
           variables: {
             studyid: selectedStudyId,
-            projectid:selectedprojectId
+            projectid: urlProjectId
           },
         },
         {

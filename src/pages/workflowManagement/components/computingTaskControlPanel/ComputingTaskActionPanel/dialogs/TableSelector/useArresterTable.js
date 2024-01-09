@@ -172,12 +172,6 @@ const useArresterTable = (props) => {
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
 
-  const handleArresterData = (response) => {
-    const Arrester_Table = response?.data;
-    dispatch(setGenerateArresterData(Arrester_Table));
-    dispatch(setToggleTableArresterWindow(true));
-  }
-
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
     let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases);
@@ -187,19 +181,21 @@ const useArresterTable = (props) => {
       getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
       dispatch(setCurrentSharingParams(filter));
-      getToken(instance, pythonUtilityApiRequest).then((data) => {
-        let token = data?.accessToken;
-        getArresterData(token, payload).then((response) => {
-          dispatch(setIsLoading(false));
-          if (response?.data?.error) {
-            displayErrorSnackBar(response?.data?.error)
-          } else {
-            handleArresterData(response);
-          }
-        });
-      });
+      getArresterDataFromApi(payload);
     }
   };
+
+  async function getArresterDataFromApi(payload) {
+    try {
+      dispatch(setIsLoading(false));
+      const data = await getToken(instance, pythonUtilityApiRequest);
+      const Arrester_Table = await getArresterData(data?.accessToken, payload);
+      dispatch(setGenerateArresterData(Arrester_Table?.data));
+      dispatch(setToggleTableArresterWindow(true));
+    } catch (error) {
+      displayErrorSnackBar(response?.data?.error)
+    }
+  }
 
   /**
    * on Insert Value Click
