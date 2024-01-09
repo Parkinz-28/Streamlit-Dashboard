@@ -214,7 +214,7 @@ const ExportCanvas = (props) => {
           <HvTypography variant="xxsTitle">{t("ExportCanvas")}</HvTypography>
         </HvDialogTitle>
         <Divider />
-       {
+       { selectedAggreItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
         <div className={styling.mainContainer}>
           {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? '' :
             <HvDialogContent className={styling.containerStyle} disabled={nodeDetails?.fn_get_saved_nodes_details.length === 0}>
@@ -246,7 +246,7 @@ const ExportCanvas = (props) => {
                 );
               })}
             </HvDialogContent>}
-          { isWorkSpaceContainsAggIntOnly === 0 ? '' : selectedAggreItems === undefined  ?  <HvLoading className={styling.loadingStyle} /> :
+          { isWorkSpaceContainsAggIntOnly === 0 ? " " :
           <HvDialogContent className={`${nodeDetails?.fn_get_saved_nodes_details.length === 0 ? styling.onlyAggregatorContainer : styling.aggregatorContainerStyle}`}>
             <HvTypography
               variant="xxsTitle"
