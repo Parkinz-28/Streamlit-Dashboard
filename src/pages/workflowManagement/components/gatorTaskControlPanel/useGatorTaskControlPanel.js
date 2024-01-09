@@ -16,6 +16,7 @@ import { postFormulaExecutionRequest } from "@core/services/executionService/que
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData } from "./store/gator.utils";
+import { DRAFT } from "@core/constants";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -55,7 +56,7 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   );
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
@@ -91,6 +92,11 @@ const useGatorTaskControlPanel = (props) => {
           variables: [],
           parameters: [],
       }}));
+    if(aggregatorInstanceStatus === DRAFT){
+      setReadyOnly(true);
+    }else{
+      setReadyOnly(false);
+    }
     dispatch(setReleaseNotesAndVersion({version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type}))
     setIsLoading(false);
   }
@@ -139,6 +145,14 @@ const useGatorTaskControlPanel = (props) => {
       }
     });
   };
+
+  const handleUpdatePulledData = () => {
+    if(!props?.saveButton){
+      props?.handleSaveClick(getUpdatedDataForIntegrator);
+    }else{
+      getUpdatedDataForIntegrator();
+    }
+  }
 
   const getUpdatedDataForIntegrator = () => {
     getPulledData({
@@ -266,14 +280,14 @@ const useGatorTaskControlPanel = (props) => {
     setOpenFormulaDialog,
     InputMetadata,
     pulledStatus,
-    getUpdatedDataForIntegrator,
     pulledVersion,
     releaseNotes,
     releaseStatus,
     openPublishDialog,
     setPublishDialog,
     handlePublishDialog,
-    isFormulaGenerated
+    isFormulaGenerated,
+    handleUpdatePulledData
   };
 };
 

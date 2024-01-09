@@ -311,7 +311,7 @@ const useDataBinding = (props) => {
             label: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${convertBindingValueToString(
               d.value
             )} ${d?.guiunit ? d?.guiunit : ""})`,
-            value: `${d.column_source_display_name}.${d?.param_target_display_name} (${
+            value: `${d.column_source_display_name}.${d?.param_target_display_name?d?.param_target_display_name : d?.param_source_display_name} (${
               typeof d.value === OBJECT && !Array.isArray(d.value)
                 ? JSON.stringify(d.value)
                 : convertBindingValueToString(d.value)

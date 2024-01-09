@@ -1,16 +1,24 @@
-import { getFilteredParameters } from "@core/utilities/misc";
-import { STRING, ARCHIVED } from "@core/constants";
+import { getFilteredParameters, checkMathemticalSymbols, returnOptionsList } from "@core/utilities/misc";
+import { STRING } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { formulaSplitRegex } from "@core/utilities/regex";
 
 const useFormulaExpression = (props) => {
   const [filteredDropDownOptions, setFilteredDropDownOptions] = useState(
     props.dropDownOptions
   );
+  const [showAutoSuggestion, setShowAutoSuggestion] = useState(false)
+  const [suggestionList, setSuggestionList] = useState([]);
   const inputMetaDataDetails = useSelector(
     (state) => state.gatorStore?.InputMetadata
   );
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
+
+  useEffect(() => {
+    const requiredSuggestionList = returnOptionsList(props.variablesList ?? [])
+    setSuggestionList([...requiredSuggestionList])
+  }, [props.variablesList]);
 
   useEffect(() => {
     const requiredList = getFilteredParameters(
@@ -48,7 +56,7 @@ const useFormulaExpression = (props) => {
             expressionUnit: value?.unit,
             expressionPath: value?.pathKey,
           };
-        } else return { ...expression, [key]: value, expressionValue: null };
+        } else return { ...expression, [key]: value === "" ? null : value, expressionValue: null };
       }
       return { ...expression, expressionValue: null };
     });
@@ -75,23 +83,68 @@ const useFormulaExpression = (props) => {
   };
 
   const updateParameterFormula = (event) => {
-    updateValue(event.target.value, props.index, "expressionFormula");
+    const previousValue = props.expressionDetails?.expressionFormula;
+    const enteredCurrentValue = event.target.value;
+    const suggestionSelectedCurrentValue = event.target.textContent;
+    let valueToUpdate = "";
+    if (suggestionSelectedCurrentValue === ""){
+      valueToUpdate = enteredCurrentValue;
+    } else {
+      const previousTextInArray = previousValue?.match(formulaSplitRegex) ?? [];
+      const lastValue = [...previousTextInArray].pop();
+      const mathemticalExpCheck = checkMathemticalSymbols(lastValue ?? "")
+      if(mathemticalExpCheck){
+        previousTextInArray.push(suggestionSelectedCurrentValue)
+      } else {
+        const index = previousTextInArray?.length > 0 ? previousTextInArray?.length - 1 : 0;
+        previousTextInArray[index] = suggestionSelectedCurrentValue;
+      }
+      valueToUpdate = previousTextInArray.join("");
+    }
+    updateValue(valueToUpdate , props.index , "expressionFormula");
+    setShowAutoSuggestion(false);
   };
 
   const suggestionListForExpression = (value) => {
-    if (typeof value !== STRING || value.trim() === "") return null;
-    const availableVariables = props.variablesList.filter(
-      (variable) => variable?.error === null
-    );
-    const foundValues = [...availableVariables].filter((variable) =>
-      variable?.variableName?.toLowerCase().startsWith(value.toLowerCase())
-    );
-    if (foundValues.length === 0) return null;
-    return foundValues.map((e, index) => ({
-      id: index + 1,
-      label: e?.variableName,
-    }));
+    const previousValue = props.expressionDetails?.expressionFormula;
+    let valueArray = value.match(formulaSplitRegex);
+    if (typeof value !== STRING) return null;
+    if (value === "") return returnOptionsList(props.variablesList)
+    const currentValue = value?.toString().slice(0,-1);
+    if (previousValue?.toString() !== currentValue?.toString() && valueArray?.length > 1) return null;
+    if (valueArray?.length > 0) {
+      const availableVariables = returnOptionsList(props.variablesList)
+      const lastValue = [...valueArray].pop();
+      const mathemticalExpCheck = checkMathemticalSymbols(lastValue)
+      if (mathemticalExpCheck) {
+        return availableVariables
+      }
+      const foundValues = [...availableVariables].filter((variable) =>
+        variable?.label
+          ?.toLowerCase()
+          .startsWith(lastValue.toLowerCase())
+      );
+      if (foundValues.length === 0) return null;
+      return foundValues
+    }
   };
+
+  const handleAutoSuggestion = (event) => {
+    const formula = event.target.value;
+    if(formula === undefined || formula === "" || formula === null){
+      setShowAutoSuggestion(true);
+      props.setSelectedIndex(props.index);
+    }
+  };
+
+  const handlingSuggestionClick = (selectedValue) => {
+    updateValue(props.expressionDetails?.expressionFormula === null ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, "expressionFormula");
+    setShowAutoSuggestion(false);
+  }
+
+  const hideSuggestions = () => {
+    setShowAutoSuggestion(false);
+  }
 
   return {
     inputMetaDataDetails,
@@ -100,7 +153,12 @@ const useFormulaExpression = (props) => {
     removeExpressionClickHandler,
     updateParameterFormula,
     filteredDropDownOptions,
-    suggestionListForExpression
+    suggestionListForExpression,
+    showAutoSuggestion,
+    handleAutoSuggestion,
+    handlingSuggestionClick,
+    suggestionList,
+    hideSuggestions
   };
 };
 

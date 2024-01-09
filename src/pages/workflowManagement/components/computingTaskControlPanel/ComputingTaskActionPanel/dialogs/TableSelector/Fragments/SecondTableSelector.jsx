@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
 import { t } from "i18next";
@@ -708,5 +709,13 @@ const SecondTableSelector = (props) => {
     </div>
   );
 };
+SecondTableSelector.propTypes = {
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
 
+SecondTableSelector.defaultProps = {
+  isProjectArchived: false,
+  isViewerRole: false
+}
 export default React.memo(SecondTableSelector);

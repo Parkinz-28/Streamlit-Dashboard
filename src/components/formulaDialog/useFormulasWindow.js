@@ -21,11 +21,13 @@ const useFormulasWindow = (props) => {
   const [showValidationIcons, setShowValidationIcons] = useState(false);
 
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
   useEffect(() => {
     if (Object.keys(props.metaData?.aliases)?.length) {
@@ -59,6 +61,31 @@ const useFormulasWindow = (props) => {
     props.updateFormulaWindowDisplay(false);
   };
 
+  const removeTemporaryEdges = () => {
+    if (JSON.stringify(props.metaData?.aliases) !== JSON.stringify(aliasesList)) {
+      const initialKeys = Object.keys(props.metaData?.aliases);
+      const newKeys = Object.keys(aliasesList);
+      const overAllKeys = [...new Set([...initialKeys, ...newKeys])];
+      const edgesToBeDeleted = [];
+      const edgesToBeAdded = [];
+      overAllKeys.forEach((aliasKey) => {
+        if (initialKeys.includes(aliasKey) && !newKeys.includes(aliasKey)) {
+          const object = {id: `${props.metaData?.aliases?.[aliasKey]?.sourceNodeId}`}
+          edgesToBeAdded?.push(object);
+        } else if (!initialKeys.includes(aliasKey) && newKeys.includes(aliasKey)) {
+          edgesToBeDeleted?.push(aliasesList?.[aliasKey]?.sourceNodeId)
+        }
+      });
+      if(edgesToBeAdded?.length) {
+        getCanvasDetails?.createEdgesFunction(edgesToBeAdded);
+      }
+      if(edgesToBeDeleted?.length) {
+        getCanvasDetails?.deleteEdgesFunction(edgesToBeDeleted);
+      }
+    }
+    closeFormulaDialog();
+  };
+
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
       setOpenConfirmationDialog(true);
@@ -70,6 +97,7 @@ const useFormulasWindow = (props) => {
   const resetIconDisplay = () => {
     setShowValidationIcons(false);
     setIsFormulaWindowDirty(true);
+    setSelectedIndex(-1);
   };
 
   const resetParameterValues = () => {
@@ -78,6 +106,7 @@ const useFormulasWindow = (props) => {
     });
     setExpressionList([...updatedList]);
     setShowValidationIcons(false);
+    setSelectedIndex(-1);
   };
 
   const addVariableClickHandler = () => {
@@ -111,10 +140,12 @@ const useFormulasWindow = (props) => {
       },
     ]);
     setShowValidationIcons(false);
+    setSelectedIndex(-1);
   };
 
   const evaluateClickHandler = () => {
     formulaEvaluation(false);
+    setSelectedIndex(-1);
   };
 
   const insetValuesClickHandler = () => {
@@ -131,6 +162,7 @@ const useFormulasWindow = (props) => {
         return { ...variable, error : errors[index]}
     });
     setVariablesList([...updatedList]);
+    setSelectedIndex(-1);
   }
 
   const checkNoError = (value) => {
@@ -242,7 +274,10 @@ const useFormulasWindow = (props) => {
     closeFormulaDialog,
     isFormulaWindowDirty,
     isProjectArchived,
-    isPublished
+    isPublished,
+    removeTemporaryEdges,
+    selectedIndex,
+    setSelectedIndex
   };
 };
 

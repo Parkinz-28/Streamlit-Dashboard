@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL, FLOAT } from "@core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL, FLOAT, INTEGRATOR } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -181,21 +181,21 @@ const useArresterTable = (props) => {
       getFilterdData(arrestInputJSON, filter);
       getFilterdData(siplandliplinputs, filter);
       dispatch(setCurrentSharingParams(filter));
-      getToken(instance, pythonUtilityApiRequest).then((data) => {
-        let token = data?.accessToken;
-        getArresterData(token, payload).then((response) => {
-          dispatch(setIsLoading(false));
-          if (response?.data?.error) {
-            displayErrorSnackBar(response?.data?.error)
-          } else {
-            const Arrester_Table = response?.data;
-            dispatch(setGenerateArresterData(Arrester_Table));
-            dispatch(setToggleTableArresterWindow(true));
-          }
-        });
-      });
+      getArresterDataFromApi(payload);
     }
   };
+
+  async function getArresterDataFromApi(payload) {
+    try {
+      dispatch(setIsLoading(false));
+      const data = await getToken(instance, pythonUtilityApiRequest);
+      const Arrester_Table = await getArresterData(data?.accessToken, payload);
+      dispatch(setGenerateArresterData(Arrester_Table?.data));
+      dispatch(setToggleTableArresterWindow(true));
+    } catch (error) {
+      displayErrorSnackBar(response?.data?.error)
+    }
+  }
 
   /**
    * on Insert Value Click
@@ -241,17 +241,21 @@ const useArresterTable = (props) => {
 
   const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
     let pathWithOutNodeLabel = "";
-    if (taskName !== "" && taskName !== undefined) {
-      let taskIndex = path.indexOf(taskName);
-      if (taskIndex !== -1) {
-        pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+    if(origin !== INTEGRATOR[0]){
+      if (taskName !== "" && taskName !== undefined) {
+        let taskIndex = path.indexOf(taskName);
+        if (taskIndex !== -1) {
+          pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+        }
+        let index = pathWithOutNodeLabel.indexOf(".");
+        if (index !== -1) {
+          pathWithOutNodeLabel =
+            pathWithOutNodeLabel.slice(0, index) +
+            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+        }
       }
-      let index = pathWithOutNodeLabel.indexOf(".");
-      if (index !== -1) {
-        pathWithOutNodeLabel =
-          pathWithOutNodeLabel.slice(0, index) +
-          pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-      }
+    } else{
+      pathWithOutNodeLabel =  path
     }
     setOpenDataBindingPopup(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)

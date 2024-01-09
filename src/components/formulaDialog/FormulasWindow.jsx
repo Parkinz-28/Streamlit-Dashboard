@@ -43,10 +43,12 @@ function FormulasWindow(props) {
     validateAllVariables,
     openConfirmationDialog,
     setOpenConfirmationDialog,
-    closeFormulaDialog,
     isFormulaWindowDirty,
     isProjectArchived,
-    isPublished
+    isPublished,
+    removeTemporaryEdges,
+    selectedIndex,
+    setSelectedIndex
   } = useFormulasWindow(props);
 
   const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished);
@@ -170,6 +172,7 @@ function FormulasWindow(props) {
                       updateFormulaWindowDisplay={
                         props.updateFormulaWindowDisplay
                       }
+                      removeTemporaryEdges={removeTemporaryEdges}
                     />
                   ))
                 ) : (
@@ -216,6 +219,8 @@ function FormulasWindow(props) {
                     resetIconDisplay={resetIconDisplay}
                     isNew={isNew}
                     variablesList={variablesList}
+                    selectedIndex={selectedIndex}
+                    setSelectedIndex={setSelectedIndex}
                   />
                 ))
               ) : (
@@ -263,7 +268,7 @@ function FormulasWindow(props) {
         <ConfirmationDialogView
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={closeFormulaDialog}
+          onConfirmation={removeTemporaryEdges}
           messageId={t("VectorGeneratoreDirtyWarningMsg")}
         />
       )}
@@ -272,12 +277,14 @@ function FormulasWindow(props) {
 }
 
 FormulasWindow.propTypes = {
+  isViewerRole: PropTypes.bool,
   tabelStatus: PropTypes.string,
   formulaWindowDisplay: PropTypes.bool,
   updateFormulaWindowDisplay: PropTypes.func,
 };
 
 FormulasWindow.defaultProps = {
+  isViewerRole: false,
   tabelStatus: "",
   formulaWindowDisplay: true,
   updateFormulaWindowDisplay: {},

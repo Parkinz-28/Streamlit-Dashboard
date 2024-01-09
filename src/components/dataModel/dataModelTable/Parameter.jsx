@@ -304,7 +304,7 @@ function Parameter(props) {
                       })
                     );
                   }}
-                  readOnly={readOnly || isViewerRole}
+                  readOnly={readOnly || isViewerRole || currentExecutingStatus}
                   onBlur={(e) => {
                     const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(
@@ -351,7 +351,7 @@ function Parameter(props) {
                       })
                     );
                   }}
-                  readOnly={readOnly || isViewerRole}
+                  readOnly={readOnly || isViewerRole || currentExecutingStatus}
                   onBlur={(e) => {
                     const parsedValue = getParsedValues(e?.target?.value)
                     dispatch(

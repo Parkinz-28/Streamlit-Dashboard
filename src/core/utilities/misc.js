@@ -1,5 +1,5 @@
 import { workspaceStageType } from "../enums";
-import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL, OBJECT } from "../constants";
+import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -138,7 +138,7 @@ export const convertBindingValueToString = (resolvedValue) => {
   ? typeof resolvedValue === OBJECT &&
     resolvedValue?.some(Array.isArray)
     ? convert2DArrayToString(resolvedValue)
-    : resolvedValue
+    : resolvedValue?.toString()
   : EMPTY_VAL;
 }
 
@@ -175,4 +175,28 @@ export const getFilteredParameters = (allOptions, selectedParameters) => {
         return { ...parameter, selected: true };
       } else return { ...parameter, selected: false };
     });
+};
+
+export const checkMathemticalSymbols = (valueToCheck) => {
+  const value = valueToCheck?.toString();
+  return (
+    value.includes(FORMULA_SPLITTING_SYMBOL.add) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.subract) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.divide) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.comma) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.square) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.multiply) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.openingCurlyBracket) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.closingCurlyBracket)
+  );
+};
+
+export const returnOptionsList = (variables) => {
+  let output = [];
+  variables.forEach((variable, index) => {
+    if (variable?.variableName !== null && variable?.error === null) {
+      output.push({ id: index + 1, label: variable?.variableName });
+    }
+  });
+  return output;
 };

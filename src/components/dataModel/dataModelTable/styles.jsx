@@ -206,8 +206,7 @@ const useStyles = makeStyles((theme) => ({
     zIndex: 1,
     "& .HvBaseDropdown-header": {
       border: "none",
-      height: "32px",
-      background: "initial",
+      height: "31px",
       borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
   },

@@ -4,6 +4,7 @@ import {
   ALIAS_END,
   ALIAS_START,
   ARCHIVED,
+  INTEGRATOR
 } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
@@ -34,6 +35,7 @@ const useFormulaVariable = (props) => {
   const [openNavigationConfirmation, setOpenNavigationConfirmation] =
     useState(false);
 
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
@@ -108,6 +110,7 @@ const useFormulaVariable = (props) => {
   };
 
   const removeVariableCLickHandler = () => {
+    const requiredObject = bindedObject(props.variableDetails?.variableValue);
     if (props.variableDetails?.isBinding) {
       updateAliasesList({}, true);
     }
@@ -115,6 +118,7 @@ const useFormulaVariable = (props) => {
       (variable, ind) => props.index !== ind
     );
     props.setVariablesList([...updatedList]);
+    getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
     props.resetIconDisplay();
     props.resetParameterValues();
   };
@@ -144,13 +148,17 @@ const useFormulaVariable = (props) => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
       if (!checkCircular) {
         let pathWithOutNodeLabel = "";
-        if (taskName !== "" && taskName !== undefined) {
-          let taskIndex = path.indexOf(taskName);
-          pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
-          let index = pathWithOutNodeLabel.indexOf(".");
-          pathWithOutNodeLabel =
-            pathWithOutNodeLabel.slice(0, index) +
-            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+        if (origin !== INTEGRATOR[0]) {
+          if (taskName !== "" && taskName !== undefined) {
+            let taskIndex = path.indexOf(taskName);
+            pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
+            let index = pathWithOutNodeLabel.indexOf(".");
+            pathWithOutNodeLabel =
+              pathWithOutNodeLabel.slice(0, index) +
+              pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+          }
+        } else {
+          pathWithOutNodeLabel = path;
         }
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,
@@ -211,8 +219,10 @@ const useFormulaVariable = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
+    const requiredObject = bindedObject(props.variableDetails?.variableValue);
     updateAliasesList({}, true);
     updateValue(null, props.index, "variableValue", false);
+    getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
   };
 
   const bindedPathValue = (value) => {
@@ -232,7 +242,7 @@ const useFormulaVariable = (props) => {
     setSearchParams({ expand: result?.data?.label.toLowerCase() });
     dispatch(setAggregatorPanelDirty(false));
     setOpenNavigationConfirmation(false);
-    props.updateFormulaWindowDisplay(false);
+    props.removeTemporaryEdges();
   };
 
   const handleBindNavigation = () => {
