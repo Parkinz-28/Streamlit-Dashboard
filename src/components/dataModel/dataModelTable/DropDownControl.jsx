@@ -17,7 +17,8 @@ function DropDownControl(props) {
     currentExecutingStatus,
     keyPath,
     isPreliminaryApproved,
-    isProjectArchived
+    isProjectArchived,
+    dataModelValues
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -45,7 +46,8 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: e?.type
+            eventType: e?.type,
+            datKey: true
           })
         );
       }}

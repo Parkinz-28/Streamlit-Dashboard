@@ -19,7 +19,8 @@ import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, updateDataForValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import json from "./mct";
 
 const useComputingTaskControlPanel = (props) => {
   
@@ -115,6 +116,8 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
   },[]);
+
+  const dataForUpdate = json;
 
   useEffect(()=>{
     if(formulaButtonClicked && workSpaceSliceInfo.isWorkSpaceSavedOrNot){
@@ -284,14 +287,17 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       responseData = res?.data?.get_task_instance_data[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_task_instance_data[0]))));
+      dispatch(updateDataForValues(dataForUpdate));
       setSelectedNodeResponse(res?.data?.get_task_instance_data[0])
       isInstanceData = true;
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
+      dispatch(updateDataForValues(dataForUpdate));
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_new_calculation[0]))));
       setSelectedNodeResponse(res?.data?.fn_new_calculation[0])
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
       responseData = res?.data?.fn_discard_draft[0];
+      dispatch(updateDataForValues(dataForUpdate));
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_discard_draft[0]))));
       setSelectedNodeResponse(res?.data?.fn_discard_draft[0])
     }
@@ -359,8 +365,15 @@ const useComputingTaskControlPanel = (props) => {
 
     setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
     setInputMetaData(
-      responseData?.in_metadata || {
-        aliases: {},
+      {
+        aliases: {"V1": {
+          "sourceNodeId": 8,
+          "path": "ac_cable_data.length",
+          "sourceValue": 9,
+          "origin": "input",
+          "sourceUnit": "km",
+          "valueType": "float"
+      }},
         vectorGeneratorSource: {
           [DEFAULTVECTORTABNAME]: {},
         },

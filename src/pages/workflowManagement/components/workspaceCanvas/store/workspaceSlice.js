@@ -60,7 +60,6 @@ const initialState = {
       },
       Output: {},
       InputMetadata: {
-        aliases: {},
         vectorGeneratorSource: {
           [DEFAULTVECTORTABNAME]: {},
         },
@@ -170,7 +169,14 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-      state.canvas.selectedNode.InputMetadata = metaDataDetails;
+     state.canvas.selectedNode.InputMetadata = {aliases: {"V1": {
+      "sourceNodeId": 8,
+      "path": "ac_cable_data.length",
+      "sourceValue": 9,
+      "origin": "input",
+      "sourceUnit": "km",
+      "valueType": "float"
+        }}};
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
       state.canvas.selectedNode.Input.default_Value =
@@ -231,7 +237,7 @@ export const workspaceSlice = createSlice({
       }
     },
     updateControlPanelValues: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath} =
+      const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath, datKey} =
         action.payload;
         if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
           const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
@@ -256,21 +262,22 @@ export const workspaceSlice = createSlice({
         }
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      let updateData = state.canvas.selectedNode?.Input?.updatedValues[parameterKey]
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
-        paramObject[valueKey][updateKey] = value;
+        datKey ? updateData[valueKey] = value : updateData[updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(
           paramObject,
           valueKey,
           state.canvas.selectedNode,
-          parameterKey
+          parameterKey, updateData
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
-        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+         loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
       }
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -446,6 +453,7 @@ export const workspaceSlice = createSlice({
           IsInputDirty: false,
           Input_jsonb: {},
           default_Value: {},
+          updatedValues: {},
           isInputsHasAnyValidationErrors: false,
         },
         Output: {},
@@ -561,6 +569,9 @@ export const workspaceSlice = createSlice({
     },
     setnodeDeleted:(state,action)=>{
       state.nodeDeleted=action.payload;
+    },
+    updateDataForValues: (state, action) => {
+      state.canvas.selectedNode.Input.updatedValues = action.payload;
     }
   },
 });
@@ -599,6 +610,7 @@ export const {
   setselectedNodeId,
   setnodeDeleted,
   setArresterError,
+  updateDataForValues,
   addRuleTarget,
   removeRuleTarget
 } = workspaceSlice.actions;

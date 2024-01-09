@@ -572,7 +572,7 @@ export const handleTSEErrors = (selectedNode, keyPath) => {
   }
 }
 
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, updateData) => {
     let errors;
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
@@ -582,9 +582,9 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
-    const validatableObj = { ...paramObject[valueKey] };
+    const validatableObj = { ...paramObject[valueKey], "value": updateData.value };
     if (validatableObj?.isBinding) {
-        validatableObj.value = resolveAliases(paramObject[valueKey]?.value, selectedNode.InputMetadata, SOURCEVALUE)
+        validatableObj.value = resolveAliases(updateData.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
     if (validatableObj?.isFormulaGenerated){
         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)

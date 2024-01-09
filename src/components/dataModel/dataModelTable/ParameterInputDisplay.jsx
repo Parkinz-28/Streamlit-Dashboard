@@ -118,13 +118,13 @@ function ParameterInputDisplay(props) {
     <>
       {(
         <>
-          {!hasBinding(parameterDetails) ||
+          {!hasBinding( props.dataModelValues[props.parameterKey]) ||
             (props?.parameterKey === UC &&
-              parameterDetails?.value?.isBinding) ||
+               props.dataModelValues[props.parameterKey]?.isBinding) ||
             (props?.parameterKey === CCOV &&
-              parameterDetails?.value?.isBinding) ||
+               props.dataModelValues[props.parameterKey]?.isBinding) ||
             (props?.parameterKey === DCOV &&
-              parameterDetails?.value?.isBinding) ? (
+               props.dataModelValues[props.parameterKey]?.isBinding) ? (
 
             <div
               tabIndex={-1}
@@ -174,7 +174,7 @@ function ParameterInputDisplay(props) {
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   className={`${isPublished || currentExecutingStatus || isPreliminaryApproved ||
-                    (parameterDetails?.value !== null &&
+                    ( props.dataModelValues[props.parameterKey] !== null &&
                       (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
                     ? styling.opacityClass
                     : ""
@@ -182,7 +182,7 @@ function ParameterInputDisplay(props) {
                   startIcon={<img alt="" src={ICONS.BIND} />}
                   disabled={isProjectArchived ||
                     isPublished || currentExecutingStatus || isPreliminaryApproved ||
-                    (parameterDetails?.value !== null &&
+                    (props.dataModelValues[props.parameterKey] !== null &&
                       (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed || isViewerRole
                   }
                   onClick={() => {
@@ -195,12 +195,12 @@ function ParameterInputDisplay(props) {
                 title={
                   tempText?.toString()?.length >
                     MIN_CHAR_INPUT_LIMIT_DMT ? (
-                    parameterDetails?.value?.value == null ||
-                      parameterDetails?.value?.value == "" ? (
+                       props.dataModelValues[props.parameterKey]?.value == null ||
+                       props.dataModelValues[props.parameterKey]?.value == "" ? (
                       ""
-                    ) : parameterDetails.value.value_type === OBJECT ? (
+                    ) :  props.dataModelValues[props.parameterKey].value_type === OBJECT ? (
                       <HvTypography>
-                        {orderSelectedObject(parameterDetails?.value?.value)}
+                        {orderSelectedObject(props.dataModelValues[props.parameterKey]?.value)}
                       </HvTypography>
                     ) : (
                       <div className={styling.tooltipStyling}>
@@ -231,9 +231,9 @@ function ParameterInputDisplay(props) {
                     className={`${styling.modelInputStyle} 
                     ${selectedTaskNodeDetails?.type === INTEGRATOR[0]
                         ? styling.modelInputStyleInt
-                        : resolveAlias(parameterDetails?.value?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && parameterDetails?.value?.isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""
+                        : resolveAlias( props.dataModelValues[props.parameterKey].value, inputMetaDataDetails, true) === EMPTY_VAL && props.dataModelValues[props.parameterKey].isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""
                       }
-                     ${parameterDetails?.value?.value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
+                     ${ props.dataModelValues[props.parameterKey].value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
                         isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
@@ -316,9 +316,9 @@ function ParameterInputDisplay(props) {
                 <HvTooltip
                   className={`${styling.bindingBtnStyle}`}
                   title={
-                    boundedPathValue(parameterDetails)?.toString()?.length >
+                    boundedPathValue( props.dataModelValues[props.parameterKey])?.toString()?.length >
                       MIN_CHAR_INPUT_LIMIT_DMT ? (
-                      <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(boundedPathValue(parameterDetails))) }} />
+                      <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(boundedPathValue( props.dataModelValues[props.parameterKey]))) }} />
                     ) : (
                       ""
                     )
@@ -327,11 +327,11 @@ function ParameterInputDisplay(props) {
                   <HvTypography
                     variant="link"
                     onClick={(e) => {
-                      handleBindNavigation(e, parameterDetails);
+                      handleBindNavigation(e,   props.dataModelValues[props.parameterKey]);
                     }}
                     onContextMenu={(event) => {
                       if (!enableContextMenu && !isViewerRole) {
-                        handleBindingRightClick(event, parameterDetails);
+                        handleBindingRightClick(event,   props.dataModelValues[props.parameterKey]);
                       }
                     }}
                   >
@@ -341,10 +341,10 @@ function ParameterInputDisplay(props) {
               }
               <HvTooltip
                 title={
-                  boundedValue(parameterDetails)?.toString()?.length >
+                  boundedValue( props.dataModelValues[props.parameterKey])?.toString()?.length >
                     MIN_CHAR_INPUT_LIMIT_DMT ? (
                     <HvTypography className={styling.tooltipStyle}>
-                      {boundedValue(parameterDetails)}
+                      {boundedValue( props.dataModelValues[props.parameterKey])}
                     </HvTypography>
                   ) : (
                     ""
@@ -355,11 +355,11 @@ function ParameterInputDisplay(props) {
                   variant="link"
                   className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
                               ${selectedTaskNodeDetails?.type === INTEGRATOR[0] ? styling.bindingStyleInt : ""} 
-                              ${boundedValue(parameterDetails) === EMPTY_VAL && !selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(parameterDetails) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                              ${boundedValue( props.dataModelValues[props.parameterKey]) === EMPTY_VAL && !selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue( props.dataModelValues[props.parameterKey]) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(props.dataModelValues[props.parameterKey]) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
                 >
                   <HvOverflowTooltip
                     open={false}
-                    data={boundedValue(parameterDetails)}
+                    data={boundedValue( props.dataModelValues[props.parameterKey])}
                   />
                 </HvTypography>
               </HvTooltip>

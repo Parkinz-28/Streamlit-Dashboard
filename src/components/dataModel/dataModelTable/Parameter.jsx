@@ -52,6 +52,8 @@ function Parameter(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
   ); 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const dataModelValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.updatedValues);
+
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
@@ -69,7 +71,6 @@ function Parameter(props) {
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const dispatch = useDispatch();
   const { t } = useTranslation();
-
   const getToolTip = (errorMessages) => {
     return (
       <div>
@@ -133,7 +134,7 @@ function Parameter(props) {
           </HvTypography>
         </HvTooltip>
       </div>
-      {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && (
+      {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && Object.keys(dataModelValues).length !== 0 && (
         <div
           className={`${!("guiunit" in parameterDetails) &&
             !("value" in parameterDetails)
@@ -145,14 +146,14 @@ function Parameter(props) {
             groupKey={groupKey}
             parameterKey={parameterKey}
             checkBoxDisplay={checkBoxDisplay}
-            defaultValue={parameterDetails[checkBoxDisplay]?.value}
+            defaultValue={dataModelValues[parameterKey][checkBoxDisplay]?.value}
             currentExecutingStatus={currentExecutingStatus}
             checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
             readOnly={readOnly || isPreliminaryApproved || isViewerRole}
           ></CheckBoxControl>
         </div>
       )}
-      {datDisplay && (
+      {datDisplay && Object.keys(dataModelValues).length !== 0 &&(
         <div
           className={
             !("guiunit" in parameterDetails) && !("value" in parameterDetails)
@@ -165,17 +166,18 @@ function Parameter(props) {
             parameterKey={parameterKey}
             valueKey={datDisplay}
             keyPath={keyPath}
-            selectedDropDownValue={parameterDetails[datDisplay]?.value}
+            selectedDropDownValue={dataModelValues[parameterKey][datDisplay]}
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={readOnly || isViewerRole}
             currentExecutingStatus={currentExecutingStatus}
             isPreliminaryApproved={isPreliminaryApproved}
             isProjectArchived={workspaceOutdated === ARCHIVED}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
+            dataModelValues={dataModelValues}
           />
         </div>
       )}
-      {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
+      {parameterDetails?.value?.ui_type === "Textbox" && Object.keys(dataModelValues).length !== 0 && <ParameterInputDisplay
         groupKey={groupKey}
         parameterKey={parameterKey}
         keyPath={keyPath}
@@ -185,6 +187,7 @@ function Parameter(props) {
         aggregatorPanel={props.aggregatorPanel}
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
         executionStatus={props.executionStatus}
+        dataModelValues={dataModelValues}
       />}
       {parameterDetails?.value?.ui_type === DROPDOWN &&
         (groupKey !== GENERAL_INPUTS &&
@@ -197,7 +200,7 @@ function Parameter(props) {
               parameterKey={parameterKey}
               valueKey={modelKeys.value}
               keyPath={keyPath}
-              selectedDropDownValue={parameterDetails?.value?.value}
+              selectedDropDownValue={dataModelValues[parameterKey]?.value}
               dropDownOptions={parameterDetails?.value?.options}
               readOnly={readOnly}
               currentExecutingStatus={currentExecutingStatus}
@@ -258,7 +261,7 @@ function Parameter(props) {
                 parameterKey={parameterKey}
                 valueKey={"guiunit"}
                 keyPath={keyPath}
-                selectedDropDownValue={parameterDetails["guiunit"]?.value}
+                selectedDropDownValue={dataModelValues[parameterKey]?.guiunit}
                 dropDownOptions={parameterDetails["guiunit"]?.options}
                 readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2}
                 currentExecutingStatus={currentExecutingStatus}

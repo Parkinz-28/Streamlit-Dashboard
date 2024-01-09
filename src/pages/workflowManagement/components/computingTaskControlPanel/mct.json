@@ -1,0 +1,346 @@
+{
+    "Ib": {
+        "value": "",
+        "guiunit": "A"
+    },
+    "Ub": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "UdN": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "UacN": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "freq": {
+        "value": "",
+        "guiunit": "Hz"
+    },
+    "name": {
+        "value": ""
+    },
+    "freqN": {
+        "value": "",
+        "guiunit": "Hz"
+    },
+    "udref": {
+        "value": "",
+        "guiunit": "pu UdN",
+        "udrefdat": "Ud=UdmaxrefN"
+    },
+    "ud_tol": {
+        "value": "",
+        "guiunit": "%"
+    },
+    "case_name": {
+        "value": ""
+    },
+    "conv_gendat": {
+        "value": "Generation 5"
+    },
+    "stationname": {
+        "value": ""
+    },
+    "calc_typedat": {
+        "value": "PQ pairs"
+    },
+    "conv_configdat": {
+        "value": "Symmetrical"
+    },
+    "optimizationdat": {
+        "value": "One column"
+    },
+    "stationNumberdat": {
+        "value": "Station1"
+    },
+    "zhf": {
+        "value": "",
+        "guiunit": "mH"
+    },
+    "zvN": {
+        "value": "",
+        "guiunit": "pu Zb"
+    },
+    "zn": {
+        "value": "",
+        "guiunit": "ohm"
+    },
+    "ma_ref": {
+        "value": "",
+        "guiunit": "pu"
+    },
+    "pfextN": {
+        "value": "",
+        "guiunit": "MW"
+    },
+    "pfintN": {
+        "value": "",
+        "guiunit": "MW"
+    },
+    "qfextN": {
+        "value": "",
+        "guiunit": "MVAr"
+    },
+    "qfintN": {
+        "value": "",
+        "guiunit": "MVAr"
+    },
+    "rt": {
+        "value": "",
+        "guiunit": "pu ZtN (Line side TC)"
+    },
+    "xt": {
+        "value": "",
+        "guiunit": "pu ZtN (Line side TC)"
+    },
+    "Ccell": {
+        "value": "",
+        "guiunit": "mF"
+    },
+    "rline": {
+        "value": "",
+        "guiunit": "ohm"
+    },
+    "rneut": {
+        "value": "",
+        "guiunit": "ohm"
+    },
+    "ppcc": {
+        "value": "",
+        "guiunit": "-MW"
+    },
+    "qpcc": {
+        "value": "",
+        "guiunit": "MVAr"
+    },
+    "upcc": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "StN": {
+        "value": "",
+        "guiunit": "MVA"
+    },
+    "U3N": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "UtN": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "rtv": {
+        "value": "",
+        "guiunit": "pu ZtN (Line side TC)"
+    },
+    "tcp": {
+        "value": "",
+        "tcpdat": "Calculate internally"
+    },
+    "alpha_cc": {
+        "value": "",
+        "guiunit": "rad/sec"
+    },
+    "alpha_fc": {
+        "value": "",
+        "guiunit": "rad/sec"
+    },
+    "k3pwmdat": {
+        "value": "Set to constant 1/6"
+    },
+    "St3N": {
+        "value": "",
+        "guiunit": "MVA"
+    },
+    "dtcp": {
+        "value": "",
+        "guiunit": "%"
+    },
+    "Uclim": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "nsubdat": {
+        "value": "4 submodules"
+    },
+    "ylineN": {
+        "value": "",
+        "guiunit": "mho"
+    },
+    "iv_tol": {
+        "value": "",
+        "guiunit": "%"
+    },
+    "max_id": {
+        "value": "",
+        "guiunit": "pu Ib"
+    },
+    "max_it": {
+        "value": "",
+        "guiunit": "pu Ib",
+        "max_itcb": false
+    },
+    "max_iv": {
+        "value": "",
+        "guiunit": "pu Ib"
+    },
+    "max_uc": {
+        "value": "",
+        "guiunit": "pu Ub",
+        "max_ucdat": "max_uc"
+    },
+    "min_ma": {
+        "value": "",
+        "guiunit": "pu"
+    },
+    "min_uc": {
+        "value": "",
+        "guiunit": "pu Ub"
+    },
+    "delta_3pwm": {
+        "value": "",
+        "guiunit": "deg",
+        "delta_3pwmdat": "Optimized delta"
+    },
+    "pulse_no": {
+        "value": "",
+        "guiunit": "pu freqN"
+    },
+    "max_iac": {
+        "value": "",
+        "guiunit": "pu Ib",
+        "max_iaccb": false
+    },
+    "max_rpn": {
+        "value": "",
+        "guiunit": "pu"
+    },
+    "max_tcp": {
+        "value": ""
+    },
+    "min_tcp": {
+        "value": ""
+    },
+    "use_IC2_ref": {
+        "value": false
+    },
+    "use_IC4_ref": {
+        "use_IC4_ref": false
+    },
+    "igbt_cell": {
+        "value": 8
+    },
+    "max_icap": {
+        "value": "",
+        "guiunit": "pu Ib",
+        "max_icapcb": false
+    },
+    "max_ppcc": {
+        "value": "",
+        "guiunit": "MW",
+        "max_ppcccb": false
+    },
+    "max_qpcc": {
+        "value": "",
+        "guiunit": "MVAr"
+    },
+    "max_uci0": {
+        "value": "",
+        "guiunit": "kV",
+        "max_uci0cb": false,
+        "max_uci0dat": "max_uci0"
+    },
+    "min_qpcc": {
+        "value": "",
+        "guiunit": "MVAr"
+    },
+    "ac_system": {
+        "ac_system": false
+    },
+    "xl3_refv": {
+        "value": "",
+        "guiunit": "pu ZtN (Line side TC)"
+    },
+    "xv3_refv": {
+        "value": "",
+        "guiunit": "pu ZtN (Line side TC)"
+    },
+    "tcp_steps": {
+        "value": ""
+    },
+    "DCbias_factor": {
+        "value": "",
+        "DCbias_factorcb": false
+    },
+    "angle_ic2_ref": {
+        "value": "",
+        "guiunit": "deg"
+    },
+    "angle_ic4_ref": {
+        "value": "",
+        "guiunit": "deg"
+    },
+    "no_of_cells": {
+        "value": ""
+    },
+    "angle_ipcc": {
+        "value": "",
+        "guiunit": "deg",
+        "angle_ipccdat": "Default range"
+    },
+    "tc_locdat": {
+        "value": "Line side"
+    },
+    "terv_comp": {
+        "terv_comp": false
+    },
+    "max_ivprms": {
+        "value": "",
+        "guiunit": "pu Ib"
+    },
+    "max_ma_ref": {
+        "value": "",
+        "guiunit": "pu",
+        "max_ma_refdat": "[ma,rpn_pk]<=[max_ma,max_rpn]"
+    },
+    "uc_ripple_fact": {
+        "value": ""
+    },
+    "ind_tol_conv": {
+        "value": "",
+        "guiunit": "%"
+    },
+    "max_ivppeak": {
+        "value": "",
+        "guiunit": "pu Ib",
+        "max_ivppeakcb": false
+    },
+    "abs_ic2_rms_ref": {
+        "value": "",
+        "guiunit": "A"
+    },
+    "abs_ic4_rms_ref": {
+        "value": "",
+        "guiunit": "A"
+    },
+    "k_h2_feedforward": {
+        "value": ""
+    },
+    "ind_tol_trafo": {
+        "value": "",
+        "guiunit": "%"
+    },
+    "max_ma_ud_comp": {
+        "max_ma_ud_comp": false
+    },
+    "Ucell_mean_limit": {
+        "value": "",
+        "guiunit": "kV"
+    },
+    "operational_modedat": {
+        "value": "Rectifier"
+    }
+}

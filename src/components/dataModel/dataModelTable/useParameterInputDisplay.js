@@ -69,6 +69,10 @@ const useParameterInputDisplay = (props) => {
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb
   );
+  const updateData = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.updatedValues
+  );
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -111,9 +115,9 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   const hasBinding = (item) => {
     return (
-      item?.value?.isFormulaGenerated ||
-      item?.value?.isBinding ||
-      item?.value?.isVectorGenerated
+      item?.isFormulaGenerated ||
+      item?.isBinding ||
+      item?.isVectorGenerated
     );
   };
 
@@ -249,7 +253,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   };
 
   const sourceNodePathName = (item) => {
-    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const result = workSpaceNodes?.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
@@ -281,11 +285,11 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   const boundedValue = (item) => {
 
-    if (item?.value?.isVectorGenerated) {
-      return item?.value?.value;
+    if (item?.isVectorGenerated) {
+      return item?.value;
     }
     let outPut;
-    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     // Unit Conversion may require in future so ot removeing this code.
     // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
     //     try{
@@ -367,7 +371,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   //get the completed bounded path
   const boundedPathValue = (item) => {
     const result = sourceNodePathName(item);
-    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
     return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
   };
@@ -437,7 +441,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     availableNodesForBinding,
     inputMetaDataDetails,
     isPublished,
-    workspaceOutdated
+    workspaceOutdated,
+    updateData
   };
 
 };
