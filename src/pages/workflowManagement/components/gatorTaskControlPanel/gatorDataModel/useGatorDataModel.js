@@ -35,7 +35,7 @@ const useGatorDataModel = (props) => {
     const [currentParam, setCurrentParam] = useState();
     const [tempText, setTempText] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
-    const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
+    const isVectorValidationRequired = useSelector((state) =>state.gatorStore.gatorRenderData.is_vector_validation);
     const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation();
 
@@ -204,6 +204,7 @@ const useGatorDataModel = (props) => {
                 value: newValue,
                 metaDataKey: metaDataKey,
                 aliasesData: aliasesData,
+                isVectorValidationRequired: isVectorValidationRequired,
             })
         );
         setOpenDataBindingDialog(false);
