@@ -162,9 +162,9 @@ const useExportCanvas = (props) => {
               setSelectedAggreItems(selectBoxAll);
               setIsAggregatorCheckboxClick(false);
           } else {
-            const diSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
+            const deSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
                 return {...item,selectedItem: false,selected: false}}})
-              setSelectedAggreItems(diSelectAll);
+              setSelectedAggreItems(deSelectAll);
               setIsAggregatorCheckboxClick(true);
               setIsTransposeChecked(false);
               setIsIndeterminateCheckAll(false);
