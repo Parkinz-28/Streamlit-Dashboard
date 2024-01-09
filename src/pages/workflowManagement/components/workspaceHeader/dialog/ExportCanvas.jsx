@@ -197,7 +197,7 @@ const ExportCanvas = (props) => {
       </HvGrid>
     );
   };
-  const taskNodeCheck = nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined 
+  const taskNodeCheck = nodeDetails?.fn_get_saved_nodes_details.length === 0 && initialisedNodeCB === undefined || selectedAggreItems === undefined;
   return (
     <>
       <HvDialog
@@ -215,9 +215,9 @@ const ExportCanvas = (props) => {
           <HvTypography variant="xxsTitle">{t("ExportCanvas")}</HvTypography>
         </HvDialogTitle>
         <Divider />
-       {taskNodeCheck || selectedAggreItems === undefined  ?
+       {taskNodeCheck ?
         <HvLoading className={styling.loadingStyle} /> : <div className={styling.mainContainer}>
-          {taskNodeCheck ? '':
+          {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined  ? '':
             <HvDialogContent className={styling.containerStyle}>
               <HvTypography
                 variant="xxsTitle"
@@ -248,7 +248,7 @@ const ExportCanvas = (props) => {
               })}
             </HvDialogContent>}
           { isWorkSpaceContainsAggIntOnly === 0 || selectedAggreItems === undefined  ? '' :
-          <HvDialogContent className={taskNodeCheck ? `${styling.onlyAggregatorContainer}` : `${styling.aggregatorContainerStyle}`}>
+          <HvDialogContent className={`${nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? styling.onlyAggregatorContainer : styling.aggregatorContainerStyle}`}>
             <HvTypography
               variant="xxsTitle"
               className={styling.typographyContainer}
