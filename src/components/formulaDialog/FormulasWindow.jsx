@@ -46,7 +46,9 @@ function FormulasWindow(props) {
     isFormulaWindowDirty,
     isProjectArchived,
     isPublished,
-    removeTemporaryEdges
+    removeTemporaryEdges,
+    selectedIndex,
+    setSelectedIndex
   } = useFormulasWindow(props);
 
   const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished);
@@ -217,6 +219,8 @@ function FormulasWindow(props) {
                     resetIconDisplay={resetIconDisplay}
                     isNew={isNew}
                     variablesList={variablesList}
+                    selectedIndex={selectedIndex}
+                    setSelectedIndex={setSelectedIndex}
                   />
                 ))
               ) : (

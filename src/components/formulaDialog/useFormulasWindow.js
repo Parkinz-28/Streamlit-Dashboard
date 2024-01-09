@@ -21,6 +21,7 @@ const useFormulasWindow = (props) => {
   const [showValidationIcons, setShowValidationIcons] = useState(false);
 
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
@@ -96,6 +97,7 @@ const useFormulasWindow = (props) => {
   const resetIconDisplay = () => {
     setShowValidationIcons(false);
     setIsFormulaWindowDirty(true);
+    setSelectedIndex(-1);
   };
 
   const resetParameterValues = () => {
@@ -104,6 +106,7 @@ const useFormulasWindow = (props) => {
     });
     setExpressionList([...updatedList]);
     setShowValidationIcons(false);
+    setSelectedIndex(-1);
   };
 
   const addVariableClickHandler = () => {
@@ -137,10 +140,12 @@ const useFormulasWindow = (props) => {
       },
     ]);
     setShowValidationIcons(false);
+    setSelectedIndex(-1);
   };
 
   const evaluateClickHandler = () => {
     formulaEvaluation(false);
+    setSelectedIndex(-1);
   };
 
   const insetValuesClickHandler = () => {
@@ -157,6 +162,7 @@ const useFormulasWindow = (props) => {
         return { ...variable, error : errors[index]}
     });
     setVariablesList([...updatedList]);
+    setSelectedIndex(-1);
   }
 
   const checkNoError = (value) => {
@@ -269,7 +275,9 @@ const useFormulasWindow = (props) => {
     isFormulaWindowDirty,
     isProjectArchived,
     isPublished,
-    removeTemporaryEdges
+    removeTemporaryEdges,
+    selectedIndex,
+    setSelectedIndex
   };
 };
 

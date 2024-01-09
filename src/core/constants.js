@@ -535,3 +535,13 @@ export const EXPRESSION = "expression";
 export const VARIABLE = "variable";
 export const ARRESTER_INFO = "arrester_info";
 export const ALIAS_NAME = "AliasName";
+export const FORMULA_SPLITTING_SYMBOL = {
+  add: "+",
+  subract: "-",
+  multiply: "*",
+  divide: "/",
+  square: "^",
+  comma: ",",
+  openingCurlyBracket: "(" ,
+  closingCurlyBracket: ")"
+}

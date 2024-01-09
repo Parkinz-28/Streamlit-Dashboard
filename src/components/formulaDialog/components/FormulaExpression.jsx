@@ -7,13 +7,13 @@ import {
   HvGrid,
   HvInput,
   HvOverflowTooltip,
+  HvSuggestions,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Close, Fail } from "@hitachivantara/uikit-react-icons";
 import useFormulaExpression from "./useFormulaExpression";
 import { makeStyles, useTheme } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
-import { aggregatorPanelStatus } from "@core/enums";
 import { DOUBLEDASH } from "@core/constants";
 
 function FormulaExpression(props) {
@@ -23,7 +23,11 @@ function FormulaExpression(props) {
     updateParameterFormula,
     filteredDropDownOptions,
     suggestionListForExpression,
-  } = useFormulaExpression(props);
+    showAutoSuggestion,
+    handleAutoSuggestion,
+    handlingSuggestionClick,
+    suggestionList
+    } = useFormulaExpression(props);
 
   const isLastParameter = props.index + 1 === props.expressionList.length;
   const isNew = props.isNew;
@@ -162,6 +166,24 @@ function FormulaExpression(props) {
                 ? theme.hv.palette.atmosphere.atmo3
                 : theme.hv.palette.semantic.sema7, 
       border: props.expressionDetails?.error !== null ? `1px solid ${theme.hv.palette.accent.acce3}`: ''
+    },
+    suggestInput: {
+      "& .HvSuggestions-popper": {
+        position: "absolute !important",
+        left: "1px !important",
+      },
+    },
+    suggestionListStyles: {
+      "& .HvSuggestions-list": {
+        maxHeight: "180px",
+        overflowY: "auto",
+        width: "97%",
+        padding: "5px",
+        marginTop: "5px"
+      },
+      "& li": {
+        padding: "0 10px 0 5px",
+      },
     }
   }));
 
@@ -226,19 +248,26 @@ function FormulaExpression(props) {
         )}
       </HvGrid>
       <HvGrid className={classes.inputContainer}>
+        <div>
         <HvInput
           id="ExpressionFormula"
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
-          className={props.expressionDetails?.error === null ? `${classes.inputDefaultStyles} ${classes.parameterFormulaStyles}` : classes.errorInputStyle}
+          className={props.expressionDetails?.error === null ? `${classes.inputDefaultStyles} ${classes.parameterFormulaStyles} ${classes.suggestionListStyles}` : classes.errorInputStyle}
           onChange={(event) => updateParameterFormula(event)}
           value={props.expressionDetails?.expressionFormula ?? ""}
           placeholder="Enter formula"
-          suggestionListCallback={(value) => {
-            suggestionListForExpression(value);
-          }}
+          suggestionListCallback={suggestionListForExpression}
           readOnly={!isNew}
+          onClick={(event) => handleAutoSuggestion(event)}
         ></HvInput>
+        <HvSuggestions
+          expanded={showAutoSuggestion && suggestionList?.length > 0 && props.selectedIndex === props.index}
+          className={`${classes.suggestInput} ${classes.suggestionListStyles}`}
+          suggestionValues={suggestionList}
+          onSuggestionSelected={(evt, value) => handlingSuggestionClick(value)}
+        ></HvSuggestions>
+        </div>
         <HvGrid
          className={classes.inputDisplay}
          md={4}
@@ -286,6 +315,7 @@ FormulaExpression.propTypes = {
   expressionDetails: PropTypes.object,
   isNew: PropTypes.bool,
   showValidationIcons: PropTypes.bool,
+  selectedIndex: PropTypes.number
 };
 
 FormulaExpression.defaultProps = {
@@ -294,6 +324,7 @@ FormulaExpression.defaultProps = {
   expressionDetails: {},
   isNew: false,
   showValidationIcons: false,
+  selectedIndex: -1
 };
 
 export default React.memo(FormulaExpression);
