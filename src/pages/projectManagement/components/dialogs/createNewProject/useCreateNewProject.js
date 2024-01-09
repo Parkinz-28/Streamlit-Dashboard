@@ -254,7 +254,12 @@ const useCreateNewProject = (props) => {
 
   //Function to add default environment
   const addDefaultEnvironment = () => {
-    const defaultEnvironment = environmentList.map((item) => {
+    const uniqueEnvironmentListObject = environmentList?.map(JSON.stringify);
+    const uniqueEnvironmentSet = new Set(uniqueEnvironmentListObject);
+    const uniqueEnvironmentArray = Array.from(uniqueEnvironmentSet).map(
+      JSON.parse
+    );
+    const defaultEnvironment = uniqueEnvironmentArray.map((item) => {
       if (item.label === ONSHORE) {
         return { ...item, label: ONSHORE, selected: true };
       }

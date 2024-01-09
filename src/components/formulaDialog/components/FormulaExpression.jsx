@@ -151,6 +151,7 @@ function FormulaExpression(props) {
       backgroundColor: theme.hv.palette.accent.acce10,
       padding: 4,
       borderRadius: 4,
+      marginTop: '5px'
     },
     inputContainer: {
       display: 'flex'
