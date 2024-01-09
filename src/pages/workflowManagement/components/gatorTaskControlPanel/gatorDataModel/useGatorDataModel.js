@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { ALIAS_START, ALIAS_END } from "@core/constants";
+import { ALIAS_START, ALIAS_END, INTEGRATOR } from "@core/constants";
 import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
@@ -34,7 +34,7 @@ const useGatorDataModel = (props) => {
     const [tempText, setTempText] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
 
-        // Funtion to handle binding click
+    // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
         setCurrentParam(param);
         setColAndRow(`${column.key}.${param.key}`);
@@ -46,11 +46,11 @@ const useGatorDataModel = (props) => {
     }
 
     const hasBinding = (item) => {
-      return item?.isBinding;
+        return item?.isBinding;
     };
 
     const hasFormulaValue = (item) => {
-      return item?.isFormulaGenerated;
+        return item?.isFormulaGenerated;
     };
 
     //get source node path 
@@ -94,7 +94,7 @@ const useGatorDataModel = (props) => {
         setAnchorEl(event.target.parentElement);
         let result = sourceNodePathName(item);
         setSourceNodeName(result?.data?.label);
-        setBindingItemData({"value": {...item}});
+        setBindingItemData({ "value": { ...item } });
     };
 
     //Handle binding navigation
@@ -105,7 +105,7 @@ const useGatorDataModel = (props) => {
             dispatch(updateNavigationNodeDetails(selectedNodeData));
             setSearchParams({});
         }
-        else{
+        else {
             const selectedNodeData = sourceNodePathName(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
             setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
@@ -122,8 +122,8 @@ const useGatorDataModel = (props) => {
             removeBindingValueInControlPanel({
                 groupKey: colAndRow,
                 valueToBeDeleted: bindingItemData?.value.value
-                  ?.replace(ALIAS_START, "")
-                  .replace(ALIAS_END, ""),
+                    ?.replace(ALIAS_START, "")
+                    .replace(ALIAS_END, ""),
             })
         );
         setBindingItemData({});
@@ -142,7 +142,7 @@ const useGatorDataModel = (props) => {
     ) => {
         setOpenDataBindingDialog(false);
         let pathWithOutNodeLabel;
-        if (taskName !== "" && taskName !== undefined) {
+        if (origin !== INTEGRATOR[0] && taskName !== "" && taskName !== undefined) {
             let taskIndex = boundpath.indexOf(taskName);
             if (taskIndex !== -1) {
                 pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
@@ -153,6 +153,9 @@ const useGatorDataModel = (props) => {
                     pathWithOutNodeLabel.slice(0, index) +
                     pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
             }
+        }
+        else {
+            pathWithOutNodeLabel = boundpath
         }
 
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
@@ -205,7 +208,7 @@ const useGatorDataModel = (props) => {
         return inputMetaDataDetails?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === pathKey)
     }
 
-    const openFormulaWindow = () =>{
+    const openFormulaWindow = () => {
         setOpenFormulaDialog(true)
     }
 
