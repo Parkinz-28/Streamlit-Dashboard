@@ -72,16 +72,21 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
     {
      get_task_instance_data(args: $objects)
     {
-    current_status
-    updated_at
-    prev_execution_out_jsonb
-    prev_execution_status
-    in_jsonb
-     out_jsonb
-     in_metadata
-     default_value
-     is_vector_validation
-     }
+      workspace_id
+      task_instance_id
+      task_id
+      in_data_model
+      out_data_model
+      current_status
+      updated_at
+      prev_execution_out_jsonb
+      prev_execution_status
+      in_jsonb
+      out_jsonb
+      in_metadata
+      default_value
+      is_vector_validation
+    }
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $taskInstanceId: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!) {
