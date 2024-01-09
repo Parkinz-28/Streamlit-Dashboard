@@ -166,12 +166,11 @@ const useExportCanvas = (props) => {
                 return {...item,selectedItem: false,selected: false}}})
               setSelectedAggreItems(deSelectAll);
               setIsAggregatorCheckboxClick(true);
-              setIsTransposeChecked(false);
-              setIsIndeterminateCheckAll(false);
           }
           const itemSelected = selectedAggreItems?.filter(item=> item.selectedItem).length;
-          setIsTransposeChecked(selectedAggreItems.length !== itemSelected && itemSelected >0);
-          setIsIndeterminateCheckAll(selectedAggreItems.length !== itemSelected && itemSelected >0);
+          const checkSelected = selectedAggreItems !== null || selectedAggreItems !== undefined ? selectedAggreItems.length !== itemSelected && itemSelected >0 : ''
+          setIsTransposeChecked(checkSelected);
+          setIsIndeterminateCheckAll(checkSelected);
           setShowAlertMsg(false);
           setIsAggregatorIndeterminate(false);
     }
