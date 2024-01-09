@@ -34,7 +34,6 @@ const useRoleManagement = () => {
 	const [search, setOnSearch] = useState("");
 	const [refreshData, setRefreshData] = useState(false);
 	const [applicationRoles, setApplicationRoles] = useState("");
-	const [studiesRoles, setStudiesRoles] = useState([]);
 	const [studiesPrivileges, setStudiesPrivileges] = useState("");
 	const [isSearched, setIsSearched] = useState(false);
 
@@ -42,12 +41,8 @@ const useRoleManagement = () => {
 	const roles = useSelector((appSlice) => appSlice.appPrivileges);
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
-		handleStudy(ROLE_ACCESS_STUDIES);
 		if (roles?.application.length > 0) {
 			setApplicationRoles(roles?.application[0]);
-		}
-		if (roles?.studies.length > 0) {
-			setStudiesRoles(roles?.studies);
 		}
 	}, [roles]);
 
@@ -75,15 +70,6 @@ const useRoleManagement = () => {
 		setStudiesPrivileges(studyPrivileges[0]);
 	}
 
-	/**
-	 * Click event get the list of studyies from study
-	 */
-	const handleStudy = (study) => {
-		const studyList = getStudyRoleList({ variables: { roleType: study + "%" } });
-		studyList.then(data => {
-			setStudiesData(data?.data?.study);
-		});
-	};
 
 	/**
 	 * Click event to show the new member dialog
@@ -138,7 +124,7 @@ const useRoleManagement = () => {
 		setRefreshData(status);
 	}
 
-	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
+	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
 };
 
 export default useRoleManagement;
