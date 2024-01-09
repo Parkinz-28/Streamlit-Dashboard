@@ -85,6 +85,11 @@ const useStyles = makeStyles((theme) => ({
   },
   loadingStyle: {
     height: "250px"
+  },
+  selectSingleCheckbox: {
+    "& .HvBaseCheckbox-root:hover":{
+      backgroundColor : "unset"
+    }
   }
 }));
 const ExportCanvas = (props) => {
@@ -159,7 +164,7 @@ const ExportCanvas = (props) => {
         md={12}
         lg={12}
         xl={12}
-        className={styling.selectAllCheckbox}
+        className={styling.selectSingleCheckbox}
       >
         <HvCheckBox
           checked={item.selected === true}
