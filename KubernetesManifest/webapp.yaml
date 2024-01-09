@@ -41,6 +41,7 @@ metadata:
   namespace: gridstar-$(rgName)
 spec:
   replicas: 1
+  revisionHistoryLimit: 1
   selector:
     matchLabels:
       app: gridstarapp
