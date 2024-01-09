@@ -27,6 +27,7 @@ const useExportCanvas = (props) => {
     const [isAggregatorIndeterminate,setIsAggregatorIndeterminate] = useState(false);
     const [selectedAggreItems, setSelectedAggreItems] = useState();
     const [isAggregatorCheckboxClick, setIsAggregatorCheckboxClick] = useState(true)
+    const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
 
 
     const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
@@ -232,7 +233,8 @@ const useExportCanvas = (props) => {
         isTransposeChecked,
         handleTransposeClick,
         isAggregatorIndeterminate,
-        isAggregatorCheckboxClick
+        isAggregatorCheckboxClick,
+        workSpaceNodes
     }
 }
 

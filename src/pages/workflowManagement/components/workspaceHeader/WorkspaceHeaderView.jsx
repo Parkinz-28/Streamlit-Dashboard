@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, NODE_TASK } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -230,6 +230,10 @@ const WorkspaceHeaderView = (props) => {
 
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
+    (item) =>
+      item?.type === NODE_TASK
+  ).length;
   const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
     (item) =>
       item?.type === AGGREGATOR[0]
@@ -310,10 +314,9 @@ const WorkspaceHeaderView = (props) => {
       id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS,
-      disabled: workSpaceNodes?.length === 0 || isWorkSpaceContainsAggIntOnly === 0
+      disabled: workSpaceNodes?.length === 0 || isWorkSpaceContainsAggIntOnly === 0 && isWorkSpaceContainsTaskOnly === 0
     },
   ];
-
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
   return (
