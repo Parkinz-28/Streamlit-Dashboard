@@ -217,7 +217,7 @@ const ExportCanvas = (props) => {
         <Divider />
        {taskNodeCheck ?
         <HvLoading className={styling.loadingStyle} /> : <div className={styling.mainContainer}>
-          {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined  ? '':
+          {nodeDetails?.fn_get_saved_nodes_details.length === 0 ? '' :
             <HvDialogContent className={styling.containerStyle}>
               <HvTypography
                 variant="xxsTitle"
@@ -248,7 +248,7 @@ const ExportCanvas = (props) => {
               })}
             </HvDialogContent>}
           { isWorkSpaceContainsAggIntOnly === 0 || selectedAggreItems === undefined  ? '' :
-          <HvDialogContent className={`${nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? styling.onlyAggregatorContainer : styling.aggregatorContainerStyle}`}>
+          <HvDialogContent className={`${nodeDetails?.fn_get_saved_nodes_details.length === 0 ? styling.onlyAggregatorContainer : styling.aggregatorContainerStyle}`}>
             <HvTypography
               variant="xxsTitle"
               className={styling.typographyContainer}
