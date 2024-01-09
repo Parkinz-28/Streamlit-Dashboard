@@ -149,7 +149,7 @@ const useGatorDataModel = (props) => {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
             return;
         }
-        
+        else{
         let pathWithOutNodeLabel;
         if (taskName !== "" && taskName !== undefined) {
             let taskIndex = boundpath.indexOf(taskName);
@@ -163,7 +163,6 @@ const useGatorDataModel = (props) => {
                     pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
             }
         }
-        setTimeout(() => {
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
         const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
@@ -209,7 +208,7 @@ const useGatorDataModel = (props) => {
         );
         setOpenDataBindingDialog(false);
         setUnitValue([]);
-    }, 10);
+        }
     };
 
     const bindedFormulaValue = (pathKey) => {
