@@ -170,14 +170,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-     state.canvas.selectedNode.InputMetadata = {aliases: {"V1": {
-      "sourceNodeId": 8,
-      "path": "ac_cable_data.length",
-      "sourceValue": 9,
-      "origin": "input",
-      "sourceUnit": "km",
-      "valueType": "float"
-        }}};
+     state.canvas.selectedNode.InputMetadata = {aliases: {}};
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
       state.canvas.selectedNode.Input.default_Value =

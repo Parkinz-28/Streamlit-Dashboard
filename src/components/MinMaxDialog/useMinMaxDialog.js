@@ -206,7 +206,7 @@ const useMinMaxDialog = (props) => {
    */
   const getParameterData = (res) => {
     if (res?.data?.get_task_instance_data?.length > 0) {
-      const data = res?.data?.get_task_instance_data[0]?.out_jsonb;
+      const data = res?.data?.get_task_instance_data[0]?.out_data_model;
       const getProcessedData = processObjectToArray(data);
       const filteredData = getFilteredData(getProcessedData);
       setParameter(filteredData);

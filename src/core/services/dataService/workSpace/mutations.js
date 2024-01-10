@@ -34,15 +34,20 @@ export const SAVE_DRAFT_DATA = gql`
 mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
   get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
     inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata, client_updated_at: $client_updated_at}) {
+      workspace_id
+      task_instance_id
+      task_id
+      in_data_model
+      out_data_model
       current_status
+      updated_at
       prev_execution_out_jsonb
       prev_execution_status
       in_jsonb
       out_jsonb
       in_metadata
+      default_value
       is_vector_validation
-      updated_at
-      is_outdated
     }
   }`
 

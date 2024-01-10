@@ -480,7 +480,7 @@ function ComputingTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!props.isProjectArchived && !loadingInOut && checkEditWorkSpacePriv && (
+              {!props.isProjectArchived && !loadingInOut && (
                 <SaveDraftView
                   workspaceId={props.workspaceId}
                   taskName={props?.node?.data?.label}
@@ -583,7 +583,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButton
                     category="ghost"
                     disabled={
-                      !nodeLength?.length > 0 || props.isProjectArchived || !checkEditWorkSpacePriv
+                      !nodeLength?.length > 0 || props.isProjectArchived 
                     }
                     onClick={() => onAddParameterClick()}
                     startIcon={<Add />}

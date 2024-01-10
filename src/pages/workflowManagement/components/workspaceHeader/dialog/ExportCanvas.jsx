@@ -17,7 +17,7 @@ import { DocExcel } from "@hitachivantara/uikit-react-icons";
 import Divider from "@mui/material/Divider";
 
 import useExportCanvas from "./useExportCanvas";
-import { UNINITIALISED } from "@core/constants";
+import { UNINITIALISED, AGGREGATOR } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   typographyContainer: {
@@ -85,6 +85,11 @@ const useStyles = makeStyles((theme) => ({
   },
   loadingStyle: {
     height: "250px"
+  },
+  selectSingleCheckbox: {
+    "& .HvBaseCheckbox-root:hover":{
+      backgroundColor : "unset"
+    }
   }
 }));
 const ExportCanvas = (props) => {
@@ -108,10 +113,15 @@ const ExportCanvas = (props) => {
     isTransposeChecked,
     handleTransposeClick,
     isAggregatorIndeterminate,
-    isAggregatorCheckboxClick
+    isAggregatorCheckboxClick,
+    workSpaceNodes
   } = useExportCanvas(props);
   const styling = useStyles();
   const { t } = useTranslation();
+  const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
+    (item) =>
+      item?.type === AGGREGATOR[0]
+  ).length;
 
   const initialisedNodeCB = nodeDetails?.fn_get_saved_nodes_details?.map(item => item?.execution_status === UNINITIALISED).every(val => val === true);
   const displaySelectAllCheckbox = () => {
@@ -159,7 +169,7 @@ const ExportCanvas = (props) => {
         md={12}
         lg={12}
         xl={12}
-        className={styling.selectAllCheckbox}
+        className={styling.selectSingleCheckbox}
       >
         <HvCheckBox
           checked={item.selected === true}
@@ -204,9 +214,10 @@ const ExportCanvas = (props) => {
           <HvTypography variant="xxsTitle">{t("ExportCanvas")}</HvTypography>
         </HvDialogTitle>
         <Divider />
+       { selectedAggreItems === undefined ? <HvLoading className={styling.loadingStyle} /> :
         <div className={styling.mainContainer}>
-          {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? " " :
-            <HvDialogContent className={styling.containerStyle}>
+          {nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? '' :
+            <HvDialogContent className={styling.containerStyle} disabled={nodeDetails?.fn_get_saved_nodes_details.length === 0}>
               <HvTypography
                 variant="xxsTitle"
                 className={styling.typographyContainer}
@@ -235,8 +246,8 @@ const ExportCanvas = (props) => {
                 );
               })}
             </HvDialogContent>}
-          { selectedAggreItems === undefined  ? <HvLoading className={styling.loadingStyle} /> :
-          <HvDialogContent className={nodeDetails?.fn_get_saved_nodes_details.length === 0 || initialisedNodeCB === undefined ? `${styling.onlyAggregatorContainer}` : `${styling.aggregatorContainerStyle}`}>
+          { isWorkSpaceContainsAggIntOnly === 0 ? " " :
+          <HvDialogContent className={`${nodeDetails?.fn_get_saved_nodes_details.length === 0 ? styling.onlyAggregatorContainer : styling.aggregatorContainerStyle}`}>
             <HvTypography
               variant="xxsTitle"
               className={styling.typographyContainer}
@@ -266,7 +277,7 @@ const ExportCanvas = (props) => {
               );
             }) : ""}
           </HvDialogContent>}
-        </div>
+        </div>}
         <HvDialogActions className={styling.dialogAction}>
           <HvButton id="cancel" category="ghost" onClick={closeExportCanvas}>
             {t("Cancel")}

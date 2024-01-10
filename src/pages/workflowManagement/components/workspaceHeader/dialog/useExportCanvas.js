@@ -27,6 +27,7 @@ const useExportCanvas = (props) => {
     const [isAggregatorIndeterminate,setIsAggregatorIndeterminate] = useState(false);
     const [selectedAggreItems, setSelectedAggreItems] = useState();
     const [isAggregatorCheckboxClick, setIsAggregatorCheckboxClick] = useState(true)
+    const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
 
 
     const [getNodeDetails , { data: nodeName, loading: nodesLoading }] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' })
@@ -162,13 +163,15 @@ const useExportCanvas = (props) => {
               setSelectedAggreItems(selectBoxAll);
               setIsAggregatorCheckboxClick(false);
           } else {
-            const diSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
+            const unSelectAllAggregator = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
                 return {...item,selectedItem: false,selected: false}}})
-              setSelectedAggreItems(diSelectAll);
+              setSelectedAggreItems(unSelectAllAggregator);
               setIsAggregatorCheckboxClick(true);
-              setIsTransposeChecked(false);
-              setIsIndeterminateCheckAll(false);
           }
+          const itemSelected = selectedAggreItems !== undefined && selectedAggreItems !== null ? selectedAggreItems?.filter(item=> item?.selectedItem).length : '';
+          const checkSelected = selectedAggreItems !== null || selectedAggreItems !== undefined ? selectedAggreItems?.length !== itemSelected && itemSelected > 0 : ''
+          setIsTransposeChecked(checkSelected);
+          setIsIndeterminateCheckAll(checkSelected);
           setShowAlertMsg(false);
           setIsAggregatorIndeterminate(false);
     }
@@ -230,7 +233,8 @@ const useExportCanvas = (props) => {
         isTransposeChecked,
         handleTransposeClick,
         isAggregatorIndeterminate,
-        isAggregatorCheckboxClick
+        isAggregatorCheckboxClick,
+        workSpaceNodes
     }
 }
 
