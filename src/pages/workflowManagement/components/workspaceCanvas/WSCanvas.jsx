@@ -185,7 +185,7 @@ const WSCanvas = (props) => {
                         saveButton={propssaveButton}
                         getTaskNodeStatus={taskNodeStatus}
                         nodes={reactFlowInstance?.getNodes()}
-                        isProjectArchived={propsisProjectArchived || isPublished}
+                        isProjectArchived={propsisProjectArchived}
                         openControlPanelClick={openControlPanelClick} 
                         tableId ={selectedNode?.data?.tableId} />
                 );
