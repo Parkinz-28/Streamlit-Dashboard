@@ -2,7 +2,7 @@ import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { NULL_BINDING, EMPTY_VAL, EMPTY_VALUE } from "@core/constants";
 
-export const handleErrors = (value, param, hasBinding, bindingValue) => {
+export const handleErrors = (isVectorValidationRequired, value, param, hasBinding, bindingValue) => {
   let validatableObj;
   if (hasBinding) {
     let value = convertBindingValueToString(bindingValue);
@@ -20,7 +20,7 @@ export const handleErrors = (value, param, hasBinding, bindingValue) => {
       ui_type: "Textbox",
     };
   }
-  let errors = getValidationRuleErrors(validatableObj, false, false);
+  let errors = getValidationRuleErrors(validatableObj, isVectorValidationRequired, false);
   if (errors?.length) {
     return errors;
   }

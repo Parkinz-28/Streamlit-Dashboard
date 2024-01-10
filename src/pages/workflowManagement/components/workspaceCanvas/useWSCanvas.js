@@ -1285,9 +1285,6 @@ const useWSCanvas = (props) => {
                 viewport,
                 onSuccess
             );
-            dispatch(setAggregatorPanelDirty(false));
-            setWorkSpaceState(false);
-            setWorkSpaceStatus(false);
             dispatch(setControlPanelStatus(false));
             setWorkSpaceState(true);
         });

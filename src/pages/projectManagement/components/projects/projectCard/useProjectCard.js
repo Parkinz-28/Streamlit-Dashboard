@@ -10,7 +10,7 @@ import {
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
 } from "@core/services/dataService/projects/mutations";
-import { EDIT_PROJECT, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
+import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
   GET_ALL_PROJECTS,
@@ -41,6 +41,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [openEditProject, setOpenEditProject] = useState(false);
+  const [openProjectInfo, setOpenProjectInfo] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const dispatch = useDispatch();
@@ -87,11 +88,17 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       setProjectRoles(roles?.projects)
     }
   }, []);
+
   const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
      */
     // setOpen([item.id]);
+    if (item.id === PROJECT_INFO) {
+      getProjectDetails({ variables: { projectid: data?.project_id } })
+        .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenProjectInfo(true); })
+      refetch();
+    }
     if (item.id === EDIT_PROJECT) {
       getProjectDetails({ variables: { projectid: data?.project_id } })
         .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
@@ -132,6 +139,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
 
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
     setOpenEditProject(openEditProject);
+    setOpenProjectInfo(openEditProject);
     if (successEditProject) {
       displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
     }
@@ -283,6 +291,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
 
   const closeEditProject = () => {
     setOpenEditProject(false);
+    setOpenProjectInfo(false);
   }
 
   return {
@@ -311,6 +320,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
+    roles,
+    openProjectInfo,
   };
 };
 

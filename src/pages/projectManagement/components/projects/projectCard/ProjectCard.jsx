@@ -17,7 +17,7 @@ import {
   Archives,
   ArchiveDropUp,
   Edit,
-  Info
+  Info,
 } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -34,7 +34,9 @@ import {
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
   PRIVATE,
-  PRIVILEGES
+  PRIVILEGES,
+  ROLE_PRIVILEGES,
+  PROJECT_INFO 
 } from "@core/constants";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
@@ -42,6 +44,7 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
+import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectCard({
   projectStatusInfo,
@@ -49,8 +52,6 @@ function ProjectCard({
   pinnedProjectsData,
   isPinnedClicked,
   setIsPinnedClicked,
-  editProject,
-  selectedProject,
   allProjectsRefetch,
   studiesData,
 }) {
@@ -75,6 +76,8 @@ function ProjectCard({
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
+    roles,
+    openProjectInfo
   } = useProjectCard({ allProjectsRefetch, studiesData });
   let stateViewer =
     (applicationRoles &&
@@ -105,7 +108,7 @@ function ProjectCard({
       whiteSpace: "nowrap",
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
-      paddingTop: 8
+      paddingTop: 8,
     },
     container: {
       display: "flex",
@@ -216,64 +219,72 @@ function ProjectCard({
       maxWidth: "140px",
     },
     tagDisable: {
-      cursor: 'default'
+      cursor: "default",
     },
   }));
 
   const pageStyles = useStyles();
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
-  const dropDownMenus =    
-    !roleData?.some(element=> element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() || element?.toLowerCase() === t("Engineer").toLowerCase()) ?
-    [{ id: EDIT_PROJECT, label: <HvOverflowTooltip data = {"Project Info"} />, icon: <Info /> }]:
-    data.status === projectStatus?.ARCHIVED
-      ? [
-          { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-          {
-            id: DUPLICATE_PROJECT,
-            label: t("DuplicateProjectLabel"),
-            icon: <img alt="" src={ICONS.DUPLICATE} />,
-          },
-          data.status === projectStatus?.ARCHIVED
-            ? {
-                id: UNARCHIVE,
-                label:<HvOverflowTooltip data = {t("UnarchiveLabel")} />,
-                icon: <ArchiveDropUp />,
-              }
-            : {
-                id: ARCHIVE,
-                label:<HvOverflowTooltip data = {t("ArchiveProjectLable")}/>,
-                icon: <Archives />,
-              },
-        ]
-      : data.status === projectStatus?.COMPLETED
-      ? [
-          { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-          {
-            id: DUPLICATE_PROJECT,
-            label: t("DuplicateProjectLabel"),
-            icon: <img alt="" src={ICONS.DUPLICATE} />,
-          },
-          { id: ARCHIVE, label: <HvOverflowTooltip data = {t("ArchiveProjectLable")}/>, icon: <Archives /> },
-        ]
-      : [
-          { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-          {
-            id: DUPLICATE_PROJECT,
-            label: t("DuplicateProjectLabel"),
-            icon: <img alt="" src={ICONS.DUPLICATE} />,
-          },
-          data.status === projectStatus?.ARCHIVED
-            ? {
-                id: UNARCHIVE,
-                label:<HvOverflowTooltip data = {t("UnarchiveLabel")} />,
-                icon: <ArchiveDropUp />,
-              }
-            : {
-                id: ARCHIVE,
-                label: <HvOverflowTooltip data = {t("ArchiveProjectLable")}/>,
-                icon: <Archives />,
-              },
-        ];
+  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
+    ? [
+        {
+          id: PROJECT_INFO,
+          label: <HvOverflowTooltip data={"Project Info"} />,
+          icon: <Info />,
+        },
+      ]
+    : data.status === projectStatus?.ARCHIVED
+    ? [
+        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+        {
+          id: DUPLICATE_PROJECT,
+          label: t("DuplicateProjectLabel"),
+          icon: <img alt="" src={ICONS.DUPLICATE} />,
+        },
+        data.status === projectStatus?.ARCHIVED
+          ? {
+              id: UNARCHIVE,
+              label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+              icon: <ArchiveDropUp />,
+            }
+          : {
+              id: ARCHIVE,
+              label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+              icon: <Archives />,
+            },
+      ]
+    : data.status === projectStatus?.COMPLETED
+    ? [
+        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+        {
+          id: DUPLICATE_PROJECT,
+          label: t("DuplicateProjectLabel"),
+          icon: <img alt="" src={ICONS.DUPLICATE} />,
+        },
+        {
+          id: ARCHIVE,
+          label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+          icon: <Archives />,
+        },
+      ]
+    : [
+        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+        {
+          id: DUPLICATE_PROJECT,
+          label: t("DuplicateProjectLabel"),
+          icon: <img alt="" src={ICONS.DUPLICATE} />,
+        },
+        data.status === projectStatus?.ARCHIVED
+          ? {
+              id: UNARCHIVE,
+              label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+              icon: <ArchiveDropUp />,
+            }
+          : {
+              id: ARCHIVE,
+              label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+              icon: <Archives />,
+            },
+      ];
 
   const displayTags = (tagData, maxTagNum) => {
     let tagDetails = [];
@@ -298,10 +309,10 @@ function ProjectCard({
   const generateStatusButtons = (data) => {
     return projectStatusInfo?.map((element, index) => (
       <HvButton
-        id={"GrpBtn"+ index}
+        id={"GrpBtn" + index}
         category="secondary"
         className={pageStyles.buttonStyles}
-        key = {index}
+        key={index}
         onClick={() => handleGroups(element?.description, data)}
       >
         {element?.description}
@@ -397,13 +408,15 @@ function ProjectCard({
                   applicationRoles={applicationRoles}
                 />
               )}
-              {openEditProject && (
+              {(openEditProject || openProjectInfo) && (
                 <CreateNewProject
                   handleCreateProjectDialog={handleCreateProjectDialog}
                   selectedProjectData={selectedProjectData}
                   projectId={data.project_id}
                   openEditProject={openEditProject}
+                  openProjectInfo={openProjectInfo}
                   allProjectsRefetch={allProjectsRefetch}
+
                 />
               )}
               <PopperComponent
@@ -432,16 +445,22 @@ function ProjectCard({
       <HvActionBar className={pageStyles.actionCardStyles}>
         <HvGrid className={pageStyles.bottomContainerLeft}>
           <img alt="" src={ICONS.TIMEMINI} />
-          <HvTypography id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}/>
+          <HvTypography
+            id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}
+          />
           <HvTimeAgo
             locale="en"
             timestamp={
               new Date(data?.updated_at).getTime() ||
               new Date(data?.created_at).getTime()
             }
-            />
+          />
         </HvGrid>
-        <HvTag classes={{disabled: pageStyles.tagDisable}} disabled={data.visibility === PRIVATE} label={data.visibility}/>
+        <HvTag
+          classes={{ disabled: pageStyles.tagDisable }}
+          disabled={data.visibility === PRIVATE}
+          label={data.visibility}
+        />
         <ProjectStatus data={data} />
       </HvActionBar>
       {openConfirmationDialog && (
