@@ -53,7 +53,6 @@ function Parameter(props) {
   ); 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const dataModelValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.updatedValues);
-
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT

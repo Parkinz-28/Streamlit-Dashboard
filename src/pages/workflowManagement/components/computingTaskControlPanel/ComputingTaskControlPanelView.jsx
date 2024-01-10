@@ -746,7 +746,7 @@ function ComputingTaskControlPanelView(props) {
                 >
                   {!loadingInOut && !isLoading ? (
                     <DataModelTable
-                      input={selectedNodeResponse?.in_jsonb}
+                      input={selectedNodeResponse?.in_data_model}
                       setIsDirty={props.setIsDirty}
                       isDirty={props.isDirty}
                       checkError={checkError}
