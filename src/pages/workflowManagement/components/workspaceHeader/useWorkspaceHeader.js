@@ -266,8 +266,8 @@ const useWorkspaceHeader = (props) => {
   const handlePublishDialog = () => {
     if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot){
       props.handleSaveClick();
-    }
-    if(isAggregatorPanelDirty || props?.isDirty){
+    } 
+    if((isAggregatorPanelDirty || props?.isDirty)){
       props.setClicked(prevState => ({
         ...props.initialClickedData,
         isPublishButtonClicked: true

@@ -39,7 +39,6 @@ function RoleManagementView(props) {
     updateExitingList,
     handleRefreshState,
     applicationRoles,
-    studiesRoles,
     studiesPrivileges,
     isSearched,
     onSearchChange,

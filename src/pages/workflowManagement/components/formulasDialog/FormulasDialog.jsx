@@ -317,7 +317,6 @@ const FormulasDialog = (props) => {
       borderTopRightRadius:"0%",
       border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
       borderRight:"transparent",
-      marginBottom: "-1px"
     }
   }));
   const classes = useStyles();

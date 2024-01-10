@@ -171,7 +171,7 @@ const WSCanvas = (props) => {
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator:
+            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}

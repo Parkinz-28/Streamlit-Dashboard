@@ -35,7 +35,8 @@ import {
   SIPL,
   LIPL,
   AGGREGATOR,
-  CTL_RESOURCE_GROUPID
+  CTL_RESOURCE_GROUPID,
+  ROLE_PRIVILEGES
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -50,6 +51,7 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
+import { checkPrivileges } from "@core/utilities/privileges";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -346,7 +348,10 @@ function ComputingTaskControlPanelView(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
         ?.study_resource_group_id
   );
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
+  const selectedProjectId = useSelector((state)=> state?.workspaceStore?.selectedProject?.projectId);
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, selectedProjectId !== undefined ? selectedProjectId : 0);
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (
@@ -424,7 +429,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {!isViewerRole && !props.isProjectArchived &&
+              {checkEditWorkSpacePriv && !props.isProjectArchived &&
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton
@@ -475,7 +480,7 @@ function ComputingTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!props.isProjectArchived && !loadingInOut && !isViewerRole && (
+              {!props.isProjectArchived && !loadingInOut && checkEditWorkSpacePriv && (
                 <SaveDraftView
                   workspaceId={props.workspaceId}
                   taskName={props?.node?.data?.label}
@@ -578,7 +583,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButton
                     category="ghost"
                     disabled={
-                      !nodeLength?.length > 0 || props.isProjectArchived || isViewerRole
+                      !nodeLength?.length > 0 || props.isProjectArchived || !checkEditWorkSpacePriv
                     }
                     onClick={() => onAddParameterClick()}
                     startIcon={<Add />}
@@ -597,7 +602,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvButton
                       id="generate-table-btn"
                       category="secondary"
-                      disabled={props.isProjectArchived || isViewerRole }
+                      disabled={props.isProjectArchived || !checkEditWorkSpacePriv }
                       onClick={() => onGenerateTableClick()}
                       classes={{ secondary: classes.generateTable }}
                       startIcon={

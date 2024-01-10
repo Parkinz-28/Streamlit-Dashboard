@@ -125,6 +125,34 @@ export const PRIVILEGES = {
     REVOKE_STUDY_ROLES: "REVOKE_STUDY_ROLES",
   },
 };
+
+export const ROLE_PRIVILEGES = {
+  VIEW_SETTING: "VIEW_SETTING",
+  EDIT_STUDIES_MEMBER: "EDIT_STUDIES_MEMBER", 
+  EDIT_EVERYTHING: "EDIT_EVERYTHING",
+  CALCULATION: "CALCULATION",
+  CREATE_PRIVATE_PROJECT: "CREATE_PRIVATE_PROJECT", 
+  CREATE_PUBLIC_PROJECT: "CREATE_PUBLIC_PROJECT",
+  CREATE_WORKSPACE: "CREATE_WORKSPACE",
+  EDIT_WORKSPACE: "EDIT_WORKSPACE",
+  DELETE_WORKSPACE: "DELETE_WORKSPACE",
+  VIEW_ALL_PRIVATE_PROJECTS: "VIEW_ALL_PRIVATE_PROJECTS",
+  VIEW_PUBLIC_PROJECTS: "VIEW_PUBLIC_PROJECTS",
+  VIEW_ALL_PROJECTS: "VIEW_ALL_PROJECTS",
+  VIEW_WORKSPACE: "VIEW_WORKSPACE",
+  VIEW_GENERAL_DATA: "VIEW_GENERAL_DATA",
+  VIEW_SELF_PRIVATE_PROJECTS: "VIEW_SELF_PRIVATE_PROJECTS",
+  CREATE_PUBLIC_TEMPLATE: "CREATE_PUBLIC_TEMPLATE",
+  CREATE_PRIVATE_TEMPLATE: "CREATE_PRIVATE_TEMPLATE",
+  DUPLICATE_PROJECT: "DUPLICATE_PROJECT",
+  EDIT_PROJECT: "EDIT_PROJECT",
+  SAVE_DRAFT: "SAVE_DRAFT",
+  DISCARD_DRAFT: "DISCARD_DRAFT",
+  NEW_CALCULATION: "NEW_CALCULATION",
+  SAVE_AGGREGATOR: "SAVE_AGGREGATOR",
+  PUBLISH_STUDY: "PUBLISH_STUDY",
+  DELETE_NODE: "DELETE_NODE"
+};
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
 export const PROJECT_STATE_VERIFICATION = "{DRAFT, ACTIVE, COMPLETED, ON_HOLD}";
@@ -135,6 +163,7 @@ export const PROJECT_DISPLAY_USERS = "users";
 export const PROJECT_DATE = "date";
 export const PERMISSION_ERROR = "permission-error";
 export const EDIT_PROJECT = "editProject";
+export const PROJECT_INFO = "projectInfo";
 export const EXPORT_GROUP = "Expert Group";
 export const TENDER_GROUP = "Tender";
 export const EXECUTION_GROUP = "Execution";
@@ -175,7 +204,7 @@ export const STAGE = "Stage";
 export const UI_TYPE = "ui_type";
 export const VALUES = "values";
 export const ORDER = "order";
-export const DEFAULT_VALUE ="defaultValue";
+export const DEFAULT_VALUE = "defaultValue";
 
 export const INITIAL_OPERATOR_VALUE = [
   { id: "id-1", label: "*", selected: true },
@@ -226,7 +255,8 @@ export const MINMAXTOLERANCES = "Min/Max and Tolerances";
 export const CUSTOM_EDGE = "customEdge";
 export const DRAFT_NODE = "Draft";
 export const INVALID_INPUT = "Enter parameter values";
-export const INVALID_VECTORS = "Invalid - vectors/matrices are not allowed as inputs";
+export const INVALID_VECTORS =
+  "Invalid - vectors/matrices are not allowed as inputs";
 export const VECTOR_VALUE_UNIQUE = "The vector values should be unique.";
 export const BINDING_UNIQUE_VECTOR_VALUE =
   "Duplicate data-binding sources found.";
@@ -251,7 +281,8 @@ export const DROPDOWN_VERSION = "dropDownVersion";
 export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const AC_DC_ARRESTOR_TASKIDS = [
-  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
+  7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+  27, 28,
 ];
 export let currentSharingParamkeys = [
   "ArresterType",
@@ -260,7 +291,7 @@ export let currentSharingParamkeys = [
   "energyFactor",
 ];
 export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
-  9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24
+  9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24,
 ];
 export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 29;
@@ -426,12 +457,13 @@ export const MILLI_SECONDS = 1000;
 export const MCP_CALC_TASKIDS = [5, 6];
 export const GENERAL_INPUTS = "general_inputs";
 export const STATUS = "status";
-export const JWT_TOKEN_MESSAGE = "JWT claim does not contain x-hasura-allowed-roles";
+export const JWT_TOKEN_MESSAGE =
+  "JWT claim does not contain x-hasura-allowed-roles";
 export const ERROR_CODE_NO_ACCESS = "/401";
 export const SORTING_PREFERENCE = "Sorting Preference";
 export const MAX_TASK_LENGTH = "32";
-export const AC_ARRESTER_PARAMS = ['V500A', 'V10kA', 'UrefN', 'Ucmax'];
-export const DC_ARRESTER_PARAMS = ['V500A', 'V10kA', 'UrefdcN', 'CCOVmax'];
+export const AC_ARRESTER_PARAMS = ["V500A", "V10kA", "UrefN", "Ucmax"];
+export const DC_ARRESTER_PARAMS = ["V500A", "V10kA", "UrefdcN", "CCOVmax"];
 export const ISEXPAND = "isExpand";
 export const EDGES_ARRAY_AFTER_EDIT = "edgesArrayAfterEdit";
 export const SAVE_EDGES_ARRAY = "saveEdgesArray";
@@ -439,16 +471,16 @@ export const CELL = "Cell";
 export const ENERGYCOL = "EnergyCol";
 export const ORIGINAL = "original";
 export const MCT_TASKID = 45;
-export const DRAG_DROP = "dragDrop"
-export const ARROWDOWN = 'ArrowDown';
-export const ARROWUP = 'ArrowUp';
-export const ASCENDING = 'ascending';
-export const DESCENDING = 'descending';
+export const DRAG_DROP = "dragDrop";
+export const ARROWDOWN = "ArrowDown";
+export const ARROWUP = "ArrowUp";
+export const ASCENDING = "ascending";
+export const DESCENDING = "descending";
 export const modelKeys = {
   Group: "Group",
   Parameter: "Parameter",
-  Property: 'Property',
-  TextBox: 'Textbox',
+  Property: "Property",
+  TextBox: "Textbox",
   ValidationRules: "validation_rules",
   isEnabled: "isEnabled",
   Errors: "errors",
@@ -459,16 +491,16 @@ export const modelKeys = {
   useMultipleParameters: "useMultipleParameters",
   isFormulaGenerated: "isFormulaGenerated",
   isVectorGenerated: "isVectorGenerated",
-  value: "value"
+  value: "value",
 };
 export const TSEMODEL_KEYS = {
   OUTDOOR: "outdoor_conditions",
-  OUTDOOR_PARAMETERS: ['maxi_temp','maxi_24h_avg_temp','mini_temp'],
+  OUTDOOR_PARAMETERS: ["maxi_temp", "maxi_24h_avg_temp", "mini_temp"],
   INDOOR: "indoor_equipment_station",
   MAIN_CIRCUIT: "main_circuit_condition",
   INDOOR_ENV_TYPE: "indoor_env_type",
   INDOOR_ENV_TYPEDAT: "indoor_env_typedat",
-  ROOM_HALL:'room_hall',
+  ROOM_HALL: "room_hall",
   ROOM_HALL_NAME: "room_hall_name",
   ROOM_HALL_NAMEDAT: "room_hall_namedat",
   ROOM_HALL_CONDITION: "room_hall_condition",
@@ -487,7 +519,8 @@ export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "project_name_unique_idx";
 export const TEMPLATE_UNIQUENESS_CHECK = "template_name_unique_partial_idx";
 export const DCOV = "DCOV";
-export const GETEXPORTCANVAS_END_POINT = "/ExportCanvasToExcel/ExportCanvasToExcel";
+export const GETEXPORTCANVAS_END_POINT =
+  "/ExportCanvasToExcel/ExportCanvasToExcel";
 export const DAT = "dat";
 export const UNINITIALISED = "Uninitialized";
 export const NAMEWITHTYPE = "NameWithType";
@@ -504,29 +537,31 @@ export const Arrester_Table_Second_Step = "second";
 export const RANGE_CHECK = "RangeCheck";
 export const EXCLUDE_FROM_EXPORT = "excludeFromExport";
 export const EventType = {
-  Blur: 'blur',
-  Submit: 'submit'
-}
-export const CIRCULAR_CONNECTION = "circularConnection"
+  Blur: "blur",
+  Submit: "submit",
+};
+export const CIRCULAR_CONNECTION = "circularConnection";
 export const PRIVATE = "Private";
 export const ORIGINS = {
-  input: 'input',
-  output: 'output'
+  input: "input",
+  output: "output",
 };
 export const MANDATORY_PARAMETER_ARRESTER = [UC, CCOV];
-export const SOURCE_NODE_UNDEFINED_MSG = "Data binding source is missing/deleted";
+export const SOURCE_NODE_UNDEFINED_MSG =
+  "Data binding source is missing/deleted";
 export const ON_CANCEL_CONFIMATION_MESSAGE = "OnCancelConfimationMessage";
 export const CONFIRMATION = "Confirmation";
-export const ACTIVE_LABEL = 'Active';
+export const ACTIVE_LABEL = "Active";
 export const MCA_OFF = "Environment-MCA Off-Shore";
 export const MCA_ON = "Environment-MCA On-Shore";
 export const CTL_RESOURCE_GROUPID = 9;
 export const TSE_TASK_IDS = [47, 48];
 export const DELETE_DEP_NODE = "deleteDependentNodeTitle";
-export const DELETE_NODE="DeleteNodeTitle";
+export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
-export const GETEXPORTGATORTABLE_END_POINT = "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
-export const PROJECT_ADMIN="Administrator";
+export const GETEXPORTGATORTABLE_END_POINT =
+  "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
+export const PROJECT_ADMIN = "Administrator";
 export const ENGINEER = "Engineer";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
@@ -535,3 +570,13 @@ export const EXPRESSION = "expression";
 export const VARIABLE = "variable";
 export const ARRESTER_INFO = "arrester_info";
 export const ALIAS_NAME = "AliasName";
+export const FORMULA_SPLITTING_SYMBOL = {
+  add: "+",
+  subract: "-",
+  multiply: "*",
+  divide: "/",
+  square: "^",
+  comma: ",",
+  openingCurlyBracket: "(" ,
+  closingCurlyBracket: ")"
+}

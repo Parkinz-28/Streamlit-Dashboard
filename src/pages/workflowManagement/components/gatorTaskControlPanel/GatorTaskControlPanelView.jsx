@@ -64,14 +64,14 @@ function GatorTaskControlPanelView(props) {
     openExportDialog,
     closeDownload,
     pulledStatus,
-    getUpdatedDataForIntegrator,
     releaseStatus,
     pulledVersion,
     setPublishDialog,
     openPublishDialog,
     handlePublishDialog,
     isFormulaGenerated,
-    isViewerRole
+    isViewerRole,
+    handleUpdatePulledData
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -475,7 +475,7 @@ function GatorTaskControlPanelView(props) {
                         <HvButton
                           category="ghost"
                           classes={{ ghost: classes.updateButton }}
-                          onClick={getUpdatedDataForIntegrator}
+                          onClick={handleUpdatePulledData}
                         >
                           {t("updateBtnTitle")}
                         </HvButton>
@@ -506,7 +506,7 @@ function GatorTaskControlPanelView(props) {
                         <img alt="" src={renderIcon} />
                       </div>
                     )}
-                    { pulledStatus === integratorStatus.Outdated &&
+                    { pulledStatus !== integratorStatus.Available &&
                       <HvButton
                         category="semantic"
                         icon
