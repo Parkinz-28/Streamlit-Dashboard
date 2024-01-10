@@ -82,26 +82,20 @@ const useDataBinding = (props) => {
   const getNodeStatus = (nodesStatus) => {
     if (nodesStatus.type === taskNodeTypes.integrator) {
       if (
-        getCanvasDetails.studyStatus === integratorStatus.Latest ||
-        nodesStatus?.data?.current_status === integratorStatus.Latest
-      ) {
-        return integratorStatus.Latest;
-      } else if (
-        getCanvasDetails.studyStatus === integratorStatus.Outdated ||
-        nodesStatus?.data?.current_status === integratorStatus.Outdated
+        nodesStatus?.data?.current_status === integratorStatus.Available
       ) {
         return integratorStatus.Outdated;
       } else if (
-        getCanvasDetails.studyStatus === integratorStatus.NotAvailable ||
+         nodesStatus?.data?.current_status === integratorStatus.Latest
+       ) {
+         return integratorStatus.Latest;
+       }
+      else if (
+       getCanvasDetails.studyStatus === integratorStatus.NotAvailable ||
         nodesStatus?.data?.current_status === integratorStatus.NotAvailable
       ) {
         return integratorStatus.NotAvailable;
-      } else if (
-        getCanvasDetails.studyStatus === integratorStatus.Available ||
-        nodesStatus?.data?.current_status === integratorStatus.Available
-      ) {
-        return integratorStatus.Available;
-      }
+      } 
     } else {
       return nodesStatus?.data?.current_status;
     }

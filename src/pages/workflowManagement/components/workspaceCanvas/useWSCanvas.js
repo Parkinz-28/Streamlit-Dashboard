@@ -820,8 +820,20 @@ const useWSCanvas = (props) => {
         if (taskNodeStatus) {
 
             setNodes((nds) =>
-                nds.map((node) => {
-                    if (node.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
+                nds.map((node) => { 
+                    if(taskNodeStatus?.get_aggregator_table_instance_data !== undefined && taskNodeStatus?.get_aggregator_table_instance_data[0]?.aggregator_table_id === node?.data?.tableId){
+                        return {
+                            ...node,
+                            execution_status:
+                            taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status,
+                                    data: {
+                                        ...node.data,
+                                        current_status:
+                                            taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status
+                                    },
+                        }
+                    }
+                   if (taskNodeStatus?.task_instance_execution !== undefined && node?.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
                         return {
                             ...node,
                             execution_status:
