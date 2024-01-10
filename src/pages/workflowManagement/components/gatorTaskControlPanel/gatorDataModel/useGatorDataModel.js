@@ -3,10 +3,12 @@ import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { ALIAS_START, ALIAS_END, INTEGRATOR } from "@core/constants";
+import { ALIAS_START, ALIAS_END, INTEGRATOR, EMPTY_VAL, FLOAT } from "@core/constants";
 import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
@@ -33,6 +35,9 @@ const useGatorDataModel = (props) => {
     const [currentParam, setCurrentParam] = useState();
     const [tempText, setTempText] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
+    const isVectorValidationRequired = useSelector((state) =>state.gatorStore.gatorRenderData.is_vector_validation);
+    const { displayErrorSnackBar } = useSnackBarService();
+    const { t } = useTranslation();
 
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
@@ -140,7 +145,10 @@ const useGatorDataModel = (props) => {
         taskName,
         origin
     ) => {
-        setOpenDataBindingDialog(false);
+        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT) {
+            displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+        }
+        else{
         let pathWithOutNodeLabel;
         if (origin !== INTEGRATOR[0] && taskName !== "" && taskName !== undefined) {
             let taskIndex = boundpath.indexOf(taskName);
@@ -157,7 +165,6 @@ const useGatorDataModel = (props) => {
         else {
             pathWithOutNodeLabel = boundpath
         }
-
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
         const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
@@ -199,9 +206,12 @@ const useGatorDataModel = (props) => {
                 value: newValue,
                 metaDataKey: metaDataKey,
                 aliasesData: aliasesData,
+                isVectorValidationRequired: isVectorValidationRequired,
             })
         );
+        setOpenDataBindingDialog(false);
         setUnitValue([]);
+        }
     };
 
     const bindedFormulaValue = (pathKey) => {
