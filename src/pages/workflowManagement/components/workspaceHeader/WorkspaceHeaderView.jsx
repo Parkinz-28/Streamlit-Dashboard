@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, NODE_TASK } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -24,6 +24,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pages/workflowManagement/useWorkspaceManagementSlice';
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
+import { checkPrivileges } from '@core/utilities/privileges';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -317,8 +318,9 @@ const WorkspaceHeaderView = (props) => {
       disabled: workSpaceNodes?.length === 0 || isWorkSpaceContainsAggIntOnly === 0 && isWorkSpaceContainsTaskOnly === 0
     },
   ];
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -359,7 +361,7 @@ const WorkspaceHeaderView = (props) => {
           </HvMultiButton>
         </div>
         <div className={classes.workspaceDetailsRight}>
-          {!props.isProjectArchived && !outdatedPopup && !isPublished && !isViewerRole ? (
+          {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv ? (
             <div className={classes.workspaceSave}>
               <HvButton
                 id={"save-Button"}
@@ -422,7 +424,7 @@ const WorkspaceHeaderView = (props) => {
             })}
             hasTooltips={true}
           ></HvDropdown>
-          {!props.isProjectArchived && !isViewerRole && (
+          {!props.isProjectArchived && isEditWorkSpacePriv && (
             <>
               <HvButton
                 id="new-version-btn"
@@ -502,7 +504,7 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
 
-      {!isViewerRole && <PredefinedTemplatesPopup></PredefinedTemplatesPopup>}
+      {isEditWorkSpacePriv && <PredefinedTemplatesPopup></PredefinedTemplatesPopup>}
       {openExportCanvasPopup && props.saveButton && (
         <ExportCanvas
           openDialog={openExportCanvasPopup}

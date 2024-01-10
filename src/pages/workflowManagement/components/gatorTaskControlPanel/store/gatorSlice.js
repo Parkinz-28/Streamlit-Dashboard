@@ -41,7 +41,7 @@ export const gatorSlice = createSlice({
             state.gatorDataValues[groupKey].value = value;
             state.IsAggreInputDirty = true;
             let errors = handleErrors(
-                value, param, false
+               false, value, param, false
             );
             if (errors) {
                 state.gatorDataValues[groupKey]["errors"] = errors;
@@ -54,14 +54,14 @@ export const gatorSlice = createSlice({
 
         },
         updatedBindingValuesinAggIntTable: (state, action) => {
-            const { groupKey, param, value, metaDataKey, aliasesData } = action.payload;
+            const { isVectorValidationRequired, groupKey, param, value, metaDataKey, aliasesData } = action.payload;
             state.gatorDataValues[groupKey].value = value.value;
             state.gatorDataValues[groupKey]["isBinding"] = true;
             state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
             state.InputMetadata.aliases[metaDataKey] = aliasesData;
             state.IsAggreInputDirty = true;
             let errors = handleErrors(
-                value, param, true, aliasesData.sourceValue
+                isVectorValidationRequired, value, param, true, aliasesData.sourceValue
             );
             if (errors) {
                 state.gatorDataValues[groupKey]["errors"] = errors;

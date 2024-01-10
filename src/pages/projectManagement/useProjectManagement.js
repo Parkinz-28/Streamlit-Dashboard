@@ -224,7 +224,8 @@ const useProjectManagement = (props) => {
     allProjectsRefetch,
     handleChange,
     selectOption,
-    filterStatusDetails
+    filterStatusDetails,
+    roles
   };
 };
 

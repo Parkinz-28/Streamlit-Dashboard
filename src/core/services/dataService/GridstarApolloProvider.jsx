@@ -104,6 +104,9 @@ const GridstarApolloProvider = ({ instance, showError }) => {
       }),
     [showError]
   );
+  if (window.Cypress) {
+    window['store'] = store
+  }
   return (
     <ApolloProvider client={client}>
       <Provider store={store}>

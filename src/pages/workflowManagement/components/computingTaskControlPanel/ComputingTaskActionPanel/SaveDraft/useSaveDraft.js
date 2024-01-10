@@ -73,9 +73,6 @@ const useSaveDraft = (props) => {
         dispatch(checkErrorOnSaveDraft(cleanedInputData));
         setIsDirty(false);
         dispatch(setControlPanelDirty(false));
-        if (!saveDraftFlag) {
-          props.checkIsValid();
-        }
       }
     }).catch(error => {
       displayErrorSnackBar(t("failedSaveDraftMessage"))

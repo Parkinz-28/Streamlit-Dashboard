@@ -13,11 +13,12 @@ import {
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectManagement from "./useProjectManagement";
-import { ACTIVE, ARCHIVED, PRIVILEGES } from "@core/constants";
+import { ACTIVE, ARCHIVED, ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { ICONS } from "@assets/icons/icons";
+import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectManagementView(props) {
   const {
@@ -34,7 +35,6 @@ function ProjectManagementView(props) {
     applyFilterData,
     setApplyFilterData,
     searchValue,
-    applicationRoles,
     usersData,
     stateData,
     projectsTagData,
@@ -46,7 +46,8 @@ function ProjectManagementView(props) {
     allProjectsRefetch,
     handleChange,
     selectOption,
-    filterStatusDetails
+    filterStatusDetails,
+    roles
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -114,7 +115,6 @@ function ProjectManagementView(props) {
     { label: t("Alphabetical"), value: t("Alphabetical") }
   ];
 
-  const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   return (
     <>
       <HvContainer className={styling.container}>
@@ -149,7 +149,7 @@ function ProjectManagementView(props) {
             </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-            {roleData?.some(element=> element?.toLowerCase() === t("ProjectAdministrator").toLowerCase() || element?.toLowerCase() === t("Engineer").toLowerCase()) ? (
+             { checkPrivileges(roles, ROLE_PRIVILEGES.CREATE_PRIVATE_PROJECT) ? (
               <HvButton
                 startIcon={<Add color="white" />}
                 category="primary"

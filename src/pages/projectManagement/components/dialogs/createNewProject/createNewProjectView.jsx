@@ -27,6 +27,8 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
+import { checkPrivileges } from "@core/utilities/privileges";
+import { ROLE_PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -324,14 +326,14 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-
   useEffect(() => {
     const id = "stationName" + (stations?.length - 1);
     const element = document.getElementById(id);
     if (stations?.length > 2){element?.scrollIntoView();}
   }, [stations]);
 
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0 );
   
   let studiesData = studyData?.map((study, index) => {
     return (
@@ -416,7 +418,7 @@ function CreateNewProject(props) {
           </HvGrid>
 
           <HvGrid item md={4}>
-            {!(isViewerRole && props.openEditProject) ? (
+            {(isEditPriviliges && !props.openProjectInfo) ? (
               <Controller
                 name={"stationCountry" + [index]}
                 control={control}
@@ -468,7 +470,7 @@ function CreateNewProject(props) {
           </HvGrid>
 
           <HvGrid item md={4} className={styling.stationGridStyle}>
-            {!(isViewerRole && props.openEditProject) ? (
+            {(isEditPriviliges && !props.openProjectInfo) ? (
               <Controller
                 name={"stationName" + [index]}
                 control={control}
@@ -515,10 +517,9 @@ function CreateNewProject(props) {
               </div>
             )}
             <br />
-          </HvGrid>
-
+          </HvGrid>      
           <HvGrid item md={3}>
-            {!(isViewerRole && props.openEditProject) ? (
+            {(isEditPriviliges && !props.openProjectInfo) ? (
               <Controller
                 name={"stationEnvironment" + [index]}
                 control={control}
@@ -575,7 +576,7 @@ function CreateNewProject(props) {
           </HvGrid>
 
           <HvGrid item md={3}>
-            {!(isViewerRole && props.openEditProject) ? (
+            {(isEditPriviliges && !props.openProjectInfo) ? (
               <Controller
                 name={"stationConfiguration" + [index]}
                 control={control}
@@ -631,7 +632,7 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-          {!(isViewerRole && props.openEditProject) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
+          {(isEditPriviliges && !props.openProjectInfo) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "21px" : null }}
@@ -656,7 +657,7 @@ function CreateNewProject(props) {
       <HvDialog
         disableBackdropClick
         id="projectDialog"
-        open={props.open || props.openEditProject}
+        open={props.open || props.openEditProject || props.openProjectInfo}
         onClose={handleCancelDialog}
         firstFocusable="projectName"
         className={styling.dialogPopUp}
@@ -688,7 +689,7 @@ function CreateNewProject(props) {
                     Object.keys(props?.selectedProjectData || {}).length ? 7 : 8
                   }
                 >
-                  {!(isViewerRole && props.openEditProject) ? (
+                  {(isEditPriviliges && !props.openProjectInfo) ? (
                     <Controller
                       name="name"
                       control={control}
@@ -732,7 +733,7 @@ function CreateNewProject(props) {
                 <HvGrid item md={3}>
                   {Object.keys(props?.selectedProjectData || {}).length ? (
                     <>
-                      {!(isViewerRole && props.openEditProject) ? (
+                      {(isEditPriviliges && !props.openProjectInfo) ? (
                         <Controller
                           id="projectShortName"
                           name="shortName"
@@ -813,12 +814,7 @@ function CreateNewProject(props) {
                   label: styling.toggleLable,
                 }}
                 onChange={handlePublicSwitch}
-                disabled={
-                  !sessionStorage
-                    .getItem(t("Role"))
-                    ?.includes(t("ProjectAdministrator")) ||
-                  (isViewerRole && props.openEditProject)
-                }
+                disabled={!checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0 )}
                 checked={isPublicProject}
               ></HvSwitch>
               <HvTypography
@@ -870,7 +866,7 @@ function CreateNewProject(props) {
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>
-            {!(isViewerRole && props.openEditProject) && !(Object.keys(props?.selectedProjectData || {}).length) && (
+            {(isEditPriviliges && !props.openProjectInfo) && !(Object.keys(props?.selectedProjectData || {}).length) && (
               <HvButton
                 id="AddStation"
                 category="ghost"
@@ -898,7 +894,7 @@ function CreateNewProject(props) {
               ""
             )}
           </HvDialogContent>
-          {!(isViewerRole && props.openEditProject) && (
+          {(isEditPriviliges && !props.openProjectInfo) && (
             <HvDialogActions>
               <HvButton
                 id="cancel"
@@ -936,7 +932,8 @@ function CreateNewProject(props) {
 
 CreateNewProject.propTypes = {
   openEditProject: PropTypes.bool,
-  selectedProjectData: PropTypes.object
+  selectedProjectData: PropTypes.object,
+  openProjectInfo: PropTypes.bool
 };
 
 export default React.memo(CreateNewProject);

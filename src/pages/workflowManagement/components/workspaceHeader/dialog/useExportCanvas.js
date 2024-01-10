@@ -163,9 +163,9 @@ const useExportCanvas = (props) => {
               setSelectedAggreItems(selectBoxAll);
               setIsAggregatorCheckboxClick(false);
           } else {
-            const deSelectAll = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
+            const unSelectAllAggregator = selectedAggreItems?.map(item => {if(item?.aggregator_instance_id !== null) {
                 return {...item,selectedItem: false,selected: false}}})
-              setSelectedAggreItems(deSelectAll);
+              setSelectedAggreItems(unSelectAllAggregator);
               setIsAggregatorCheckboxClick(true);
           }
           const itemSelected = selectedAggreItems !== undefined && selectedAggreItems !== null ? selectedAggreItems?.filter(item=> item?.selectedItem).length : '';

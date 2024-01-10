@@ -14,13 +14,13 @@ import ComputingTaskControlPanelView from "../computingTaskControlPanel/Computin
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
-// import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
+import { checkPrivileges } from '@core/utilities/privileges';
 import {
   EXPAND,
   AGGREGATOR,
   INTEGRATOR,
+  ROLE_PRIVILEGES
 } from "@core/constants";
-// import AggregatorPanelView from "@components/aggregatorPanel/AggregatorPanelView";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -165,6 +165,8 @@ const WorkSpaceCanvas = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
 
   return (
     <div
@@ -272,7 +274,7 @@ const WorkSpaceCanvas = (props) => {
               snapGrid={[20,20]}
             >
               <Background />
-              {!props.isProjectArchived && !props.isPublished && (
+              {!props.isProjectArchived && !props.isPublished && isEditWorkSpacePriv && (
                 <>
                   <Controls
                     showInteractive={props.ableLock}
