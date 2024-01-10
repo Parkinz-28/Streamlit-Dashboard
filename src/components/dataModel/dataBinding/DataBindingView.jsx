@@ -366,8 +366,8 @@ const DataBindingView = (props) => {
           className={`${
             Status === t("Success")
               ? classes.excutedNode
-              : Status === integratorStatus.Outdated || 
-              Status === integratorStatus.Available
+              :( Status === integratorStatus.Outdated || 
+              Status === integratorStatus.Available)
               ? classes.outdatedStyle
               : Status === integratorStatus.Latest
               ? classes.activeStatus
