@@ -141,7 +141,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
-      let newInputPayload = action.payload.in_jsonb;
+      let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
         Object.keys(action?.payload?.in_metadata).length
@@ -159,13 +159,14 @@ export const workspaceSlice = createSlice({
             };
       const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
       if (shouldDisable) {
-        newInputPayload = DisableAllParameters(action.payload.in_jsonb);
+        newInputPayload = DisableAllParameters(action.payload.in_data_model);
       }
+      state.canvas.selectedNode.Input.updatedValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Input.IsInputDirty = false;
-      state.canvas.selectedNode.Output = action.payload.out_jsonb;
-      state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
+      state.canvas.selectedNode.Output = action.payload.out_data_model;
+      state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
@@ -570,9 +571,7 @@ export const workspaceSlice = createSlice({
     setnodeDeleted:(state,action)=>{
       state.nodeDeleted=action.payload;
     },
-    updateDataForValues: (state, action) => {
-      state.canvas.selectedNode.Input.updatedValues = action.payload;
-    }
+
   },
 });
 
@@ -610,7 +609,6 @@ export const {
   setselectedNodeId,
   setnodeDeleted,
   setArresterError,
-  updateDataForValues,
   addRuleTarget,
   removeRuleTarget
 } = workspaceSlice.actions;
