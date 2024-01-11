@@ -385,7 +385,7 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
         })
 }
 
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, updateData) => {
     let errors;
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
