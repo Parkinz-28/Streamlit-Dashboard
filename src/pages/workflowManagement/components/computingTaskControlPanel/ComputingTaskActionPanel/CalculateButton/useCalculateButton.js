@@ -118,7 +118,7 @@ const useCalculateButton = (props) => {
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
-      "executionInputJson": cleanedInputData,
+      "executionInputJson": selectedTaskNodeDetails?.Input?.updatedValues,
       "InputMetadata": { ...inputMetaData, vectorMaxValues },
       "ClientUpdatedAt": props.updatedAt
     }
