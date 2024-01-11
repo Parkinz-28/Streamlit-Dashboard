@@ -13,7 +13,7 @@ import {
   addGroup, deleteGroup, addRuleTarget,removeRuleTarget
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { getValueByPath } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
-import { modelKeys, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
+import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 
 function TSEDataModel() {
@@ -34,13 +34,13 @@ function TSEDataModel() {
   const makeHide = (isPublished || workspaceOutdated === ARCHIVED || isProjectArchived || isViewerRole || isProjectArchived) ;
 
   const getAllSubGroups = (parentObject) => {
-    return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === modelKeys.Group);
+    return Object.values(JSON.parse(JSON.stringify(parentObject))).filter((item) => item.type === MODEL_KEYS.Group);
   };
 
   const getNextOrder = (allSubGroups) => { return allSubGroups.reduce((max, obj) => Math.max(max, obj.order), 0) + 1; };
 
   const updateDisplayNameAndValue = (obj, nextOrder) => {
-    if (modelKeys.Group in obj || modelKeys.Parameter in obj) {
+    if (MODEL_KEYS.Group in obj || MODEL_KEYS.Parameter in obj) {
       obj.displayName = `${obj.displayName.split(' ')[1]} ${nextOrder}`;
     }
     if (DEFAULT_VALUE in obj) {
@@ -49,7 +49,7 @@ function TSEDataModel() {
   };
 
   const updateIsEnabled = (obj, key) => {
-    if (obj[key]?.hasOwnProperty(modelKeys.isEnabled)) {
+    if (obj[key]?.hasOwnProperty(MODEL_KEYS.isEnabled)) {
       obj[key].isEnabled = false;
       if (key.includes(TSEMODEL_KEYS.INDOOR_ENV_TYPEDAT)) {
         obj[key].isEnabled = true;
@@ -102,10 +102,10 @@ function TSEDataModel() {
     const nextOrder = getNextOrder(allSubGroups);
     const template = getValueByPath(InputGroups,parentObject?.actions?.add?.templatePath)
 
-    const newTarget=`${INDOOR}.${nextOrder}-${ROOM_HALL}.${nextOrder}-${MAIN_CIRCUIT}.${nextOrder}-${INDOOR_ENV_TYPE}.${nextOrder}-${INDOOR_ENV_TYPEDAT}.${modelKeys.isEnabled}`
-    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${modelKeys.value}.${modelKeys.rules}`, value: newTarget}))
-    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${modelKeys.value}.${modelKeys.rules}`, value: newTarget }))
-    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${modelKeys.value}.${modelKeys.rules}`, value:  newTarget }))
+    const newTarget=`${INDOOR}.${nextOrder}-${ROOM_HALL}.${nextOrder}-${MAIN_CIRCUIT}.${nextOrder}-${INDOOR_ENV_TYPE}.${nextOrder}-${INDOOR_ENV_TYPEDAT}.${MODEL_KEYS.isEnabled}`
+    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: newTarget}))
+    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: newTarget }))
+    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value:  newTarget }))
  
     const newGroup = JSON.stringify(template).replaceAll(parentObject?.actions?.add?.replacePattern,nextOrder);
     const [newKey,newValue] = Object.entries(JSON.parse(newGroup))[0]
@@ -127,17 +127,17 @@ function TSEDataModel() {
     const [maxi_temp,maxi_24h_avg_temp,mini_temp] = OUTDOOR_PARAMETERS;
     dispatch(deleteGroup({ keyPath: deleteGroupData.keyPath, deleteReOrder: deleteGroupData.deleteReOrder }));
     
-    const deleteTarget=`${INDOOR}.${deleteGroupData.index}-${ROOM_HALL}.${deleteGroupData.index}-${MAIN_CIRCUIT}.${deleteGroupData.index}-${INDOOR_ENV_TYPE}.${deleteGroupData.index}-${INDOOR_ENV_TYPEDAT}.${modelKeys.isEnabled}`
-    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${modelKeys.value}.${modelKeys.rules}`, value: deleteTarget}))
-    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${modelKeys.value}.${modelKeys.rules}`, value: deleteTarget }))
-    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${modelKeys.value}.${modelKeys.rules}`, value:  deleteTarget }))
+    const deleteTarget=`${INDOOR}.${deleteGroupData.index}-${ROOM_HALL}.${deleteGroupData.index}-${MAIN_CIRCUIT}.${deleteGroupData.index}-${INDOOR_ENV_TYPE}.${deleteGroupData.index}-${INDOOR_ENV_TYPEDAT}.${MODEL_KEYS.isEnabled}`
+    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: deleteTarget}))
+    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: deleteTarget }))
+    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value:  deleteTarget }))
  
     setOpenDeleteConfirmationModal(false);
   }
 
   const displayParametersByGroup = (parentKeyPath, groupDetails, groupKey, groupPaddingLeft) => {
     const parameters = Object.entries(groupDetails)
-      .filter(([_, item]) => item.type === modelKeys.Parameter)
+      .filter(([_, item]) => item.type === MODEL_KEYS.Parameter)
       .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order);
 
     return parameters?.map(([parameterKey, parameter]) => {
@@ -157,7 +157,7 @@ function TSEDataModel() {
   const getAccordion = (parentKeyPath, parentObject, parentPaddingLeft) => {
     if (parentObject) {
       const groups = Object.entries(JSON.parse(JSON.stringify(parentObject)))
-        .filter(([_, item]) => item.type === modelKeys.Group);
+        .filter(([_, item]) => item.type === MODEL_KEYS.Group);
       return groups
         .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
