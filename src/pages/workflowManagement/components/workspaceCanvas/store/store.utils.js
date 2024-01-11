@@ -44,7 +44,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                         isVectorValidationRequired,
                                         isAggregator,
                                         isSourceNodeUndefined
-                                    );
+                                    );  
 
                                     if(!errors.length && key===ARRESTER_INFO && pkey === ALIAS_NAME && aliasError){
                                         errors = [ERRORS_MESSAGES['UniqueAliasName']];
