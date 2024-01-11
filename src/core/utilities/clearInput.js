@@ -50,3 +50,16 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
   });
   return obj;
 };
+
+export const clearInputFlatJson = (obj) => {
+  const newObj = {};
+ for (const key in obj){
+  if(obj.hasOwnProperty(key) && obj[key].hasOwnProperty("value") && obj[key].value !== ""){
+    newObj[key] = {...obj[key], value: parseFloat(obj[key].value)}
+  }
+  else {
+    newObj[key] = obj[key];
+  }
+ }
+ return newObj;
+} 
