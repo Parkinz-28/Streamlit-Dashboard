@@ -114,7 +114,10 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
     {
      get_task_instance_data(args: $objects)
     {
+      in_data_model
+      out_data_model
      in_jsonb
+     out_jsonb
      current_status
     prev_execution_out_jsonb
     prev_execution_status

@@ -429,7 +429,7 @@ function ComputingTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {checkEditWorkSpacePriv && !props.isProjectArchived &&
+              {!props.isProjectArchived &&
                 !loadingInOut &&
                 executionStatus === t("Draft") && (
                   <HvButton

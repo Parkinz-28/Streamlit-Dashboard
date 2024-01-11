@@ -3,7 +3,7 @@ import React from "react";
 import PropTypes from "prop-types";
 import useDataModel from "./useDataModel";
 import Group from "./dataModelTable/Group";
-import { modelKeys } from "@core/constants";
+import { MODEL_KEYS } from "@core/constants";
 
 function DataModelTable(props) {
   const {
@@ -13,7 +13,7 @@ function DataModelTable(props) {
   const getAccordion = () => {
     if (InputGroups) {
       return Object.entries(JSON.parse(JSON.stringify(InputGroups)))
-        .filter(([itemKey, item]) => item.type === modelKeys.Group)
+        .filter(([itemKey, item]) => item.type === MODEL_KEYS.Group)
         .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
         .map(([groupKey, group]) => {
           return (

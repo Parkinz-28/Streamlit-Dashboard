@@ -3,10 +3,8 @@ import PropTypes from "prop-types";
 import { initialStatePropTypes } from "./initialState.proptypes";
 import {
   addKeyToPath,
-  deleteKeyFromPath,
   updateAllParameterErrors,
   setModelPathValue,
-  handleTSERules,
   DisableAllParameters,
   handleErrors,
   updateBindingErrors,
@@ -14,10 +12,10 @@ import {
   isSameObjects,
   isSame,
   loopingOverRules,
-  getValueByPath,
-  handleTSEErrors
+  getValueByPath 
 } from "./store.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, modelKeys, UNDEFINED,TARGET } from "@core/constants";
+import { handleTSERules, handleTSEErrors, deleteKeyFromPath } from "./tse.utils";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, UNDEFINED,TARGET } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -206,6 +204,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         key,value
       );
+      state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     deleteGroup: (state,action)=>{
       const {keyPath,deleteReOrder} = action.payload;
@@ -214,7 +213,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         deleteReOrder
       );
-
+      state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     addRuleTarget:(state,action)=>{
       const {rulePath,index,value}=action.payload;
@@ -414,9 +413,9 @@ export const workspaceSlice = createSlice({
           "formula" in metaDataObject.formulas[key] &&
           metaDataObject.formulas[key].formula !== null
         ) {
-          paramObject["value"][modelKeys.isBinding] = false;
-          paramObject["value"][modelKeys.isVectorGenerated] = false;
-          paramObject["value"][modelKeys.isFormulaGenerated] = true;
+          paramObject["value"][MODEL_KEYS.isBinding] = false;
+          paramObject["value"][MODEL_KEYS.isVectorGenerated] = false;
+          paramObject["value"][MODEL_KEYS.isFormulaGenerated] = true;
           paramObject["value"]["value"] = metaDataObject.formulas[key].formula;
           if (paramObject?.["value"]?.rules?.length) {
             const resolvedValue = metaDataObject.formulas[key]?.value;
@@ -424,8 +423,8 @@ export const workspaceSlice = createSlice({
           }
           handleErrors(paramObject, "value", state.canvas.selectedNode, key);
         } else {
-          if (key !== "variables" && paramObject["value"][modelKeys.isFormulaGenerated]) {
-            paramObject["value"][modelKeys.isFormulaGenerated] = false;
+          if (key !== "variables" && paramObject["value"][MODEL_KEYS.isFormulaGenerated]) {
+            paramObject["value"][MODEL_KEYS.isFormulaGenerated] = false;
             paramObject["value"]["value"] = "";
             if (paramObject?.["value"]?.rules?.length) {
               loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, "");
@@ -495,7 +494,8 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.isVectorValidationRequired,
         state.canvas.selectedNode,
         state.canvas.workSpace.Nodes,
-        action.payload
+        action.payload,
+        state.canvas.selectedNode.Input.updatedValues
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
