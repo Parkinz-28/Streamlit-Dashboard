@@ -495,7 +495,8 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.isVectorValidationRequired,
         state.canvas.selectedNode,
         state.canvas.workSpace.Nodes,
-        action.payload
+        action.payload,
+        state.canvas.selectedNode.Input.updatedValues
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;

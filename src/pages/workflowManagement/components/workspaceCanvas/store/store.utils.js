@@ -6,7 +6,7 @@ import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vec
 import jsonLogic from "json-logic-js-enhanced";
 import { taskExecutionStatus } from "@core/enums";
 
-export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError) => {
+export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
     if(selectedNode?.nodeDetails){
         let hasAnyError = false;
         let isVectorSizeErrorFound = false;
@@ -24,7 +24,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                     paramObj[paramkey]?.isEnabled &&
                                     paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
                                 ) {
-                                    const validatableObj = { ...paramObj[paramkey] };
+                                    const validatableObj = { ...paramObj[paramkey] , "value": flatJsonInput[pkey]?.value};
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
                                     let isSourceNodeUndefined = validatableObj.isBinding  && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                                     if (validatableObj?.isBinding) {
@@ -45,7 +45,6 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                         isAggregator,
                                         isSourceNodeUndefined
                                     );
-
                                     if(!errors.length && key===ARRESTER_INFO && pkey === ALIAS_NAME && aliasError){
                                         errors = [ERRORS_MESSAGES['UniqueAliasName']];
                                     }
