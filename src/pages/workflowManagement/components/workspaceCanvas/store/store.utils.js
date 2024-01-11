@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { TSEMODEL_KEYS, SOURCENODEID, OBJECT, modelKeys, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ORDER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
+import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -13,16 +13,16 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         resetRowsandColumns();
         for (const key in NodeObj) {
-            if (NodeObj[key]?.type === modelKeys.Group) {
+            if (NodeObj[key]?.type === MODEL_KEYS.Group) {
                 const groupObj = NodeObj[key];
                 for (const pkey in groupObj) {
                     const paramObj = groupObj[pkey];
-                    if (paramObj?.type === modelKeys.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
+                    if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
                         for (const paramkey in paramObj) {
                             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
                                 if (
                                     paramObj[paramkey]?.isEnabled &&
-                                    paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
+                                    paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
                                 ) {
                                     const validatableObj = { ...paramObj[paramkey] };
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
@@ -44,7 +44,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                         isVectorValidationRequired,
                                         isAggregator,
                                         isSourceNodeUndefined
-                                    );
+                                    );  
 
                                     if(!errors.length && key===ARRESTER_INFO && pkey === ALIAS_NAME && aliasError){
                                         errors = [ERRORS_MESSAGES['UniqueAliasName']];
@@ -54,19 +54,19 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                         isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey], selectedNode)
                                     }
                                     if (errors?.length) {
-                                        paramObj[modelKeys.Errors] = [...errors];
+                                        paramObj[MODEL_KEYS.Errors] = [...errors];
                                         if (!hasAnyError) {
                                             hasAnyError = true;
                                         }
                                     } else {
-                                        delete paramObj[modelKeys.Errors];
+                                        delete paramObj[MODEL_KEYS.Errors];
                                     }
                                 }
                             }
                         }
                     }
                     if (
-                      paramObj?.type === modelKeys.Parameter &&
+                      paramObj?.type === MODEL_KEYS.Parameter &&
                       selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
                     ) {
                       let valueObject = { ...paramObj[VALUE] };
@@ -79,16 +79,16 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                       }
                       let errors = getValidationRuleErrorsForMMT(
                         valueObject,
-                        { ...paramObj[modelKeys.TolPctMax] },
-                        { ...paramObj[modelKeys.TolPctMin] }
+                        { ...paramObj[MODEL_KEYS.TolPctMax] },
+                        { ...paramObj[MODEL_KEYS.TolPctMin] }
                       );
                       if (errors?.length) {
-                        paramObj[modelKeys.Errors] = [...errors];
+                        paramObj[MODEL_KEYS.Errors] = [...errors];
                         if (!hasAnyError) {
                           hasAnyError = true;
                         }
                       } else {
-                        delete paramObj[modelKeys.Errors];
+                        delete paramObj[MODEL_KEYS.Errors];
                       }
                     }
                 }
@@ -108,11 +108,11 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         let hasAnyError = false;
         for (const key in NodeObj) {
-            if (NodeObj[key]?.type === modelKeys.Group) {
+            if (NodeObj[key]?.type === MODEL_KEYS.Group) {
                 const groupObj = NodeObj[key];
                 for (const pkey in groupObj) {
                     const paramObj = groupObj[pkey];
-                    if (paramObj?.type === modelKeys.Parameter) {
+                    if (paramObj?.type === MODEL_KEYS.Parameter) {
                         for (const paramkey in paramObj) {
                             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
                                 if (
@@ -120,8 +120,8 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                     "isBinding" in paramObj[paramkey] && paramObj[paramkey]["isBinding"] &&
                                     paramObj[paramkey][VALUE].startsWith(ALIAS_START)
                                 ) {
-                                  if(paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)){
-                                    delete paramObj[modelKeys.Errors];
+                                  if(paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)){
+                                    delete paramObj[MODEL_KEYS.Errors];
                                     const validatableObj = { ...paramObj[paramkey] };
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
                                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
@@ -133,13 +133,13 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                         isSourceNodeUndefined,
                                     );
                                     if (errors?.length) {
-                                        paramObj[modelKeys.Errors] = [...errors];
+                                        paramObj[MODEL_KEYS.Errors] = [...errors];
                                         if (!hasAnyError) {
                                             hasAnyError = true;
                                         }
                                     }
                                   }
-                                  if(paramObj[paramkey].hasOwnProperty(modelKeys.rules) && paramObj[paramkey].rules?.length){
+                                  if(paramObj[paramkey].hasOwnProperty(MODEL_KEYS.rules) && paramObj[paramkey].rules?.length){
                                     const resolvedValue = resolveAliases(paramObj[paramkey].value, selectedNode.InputMetadata, SOURCEVALUE)
                                     loopingOverRules(paramObj[paramkey].rules, NodeObj, selectedNode.InputMetadata, resolvedValue)
                                   }
@@ -159,11 +159,11 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
         for (const paramkey in general_inputs) {
            if(typeof general_inputs[paramkey] === OBJECT && (MANDATORY_PARAMETER_ARRESTER.includes(paramkey))){
             if (
-                general_inputs[paramkey]?.value.hasOwnProperty(modelKeys.ValidationRules) &&
-                modelKeys.isBinding in general_inputs[paramkey]?.value && general_inputs[paramkey]?.value[modelKeys.isBinding] &&
+                general_inputs[paramkey]?.value.hasOwnProperty(MODEL_KEYS.ValidationRules) &&
+                MODEL_KEYS.isBinding in general_inputs[paramkey]?.value && general_inputs[paramkey]?.value[MODEL_KEYS.isBinding] &&
                 general_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
             ) {
-                delete general_inputs[paramkey][modelKeys.Errors];
+                delete general_inputs[paramkey][MODEL_KEYS.Errors];
                 const validatableObj = { ...general_inputs[paramkey]?.value };
                 validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                 let errors = getValidationRuleErrors(
@@ -172,8 +172,8 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                     false
                 );
                 if (errors?.length) {
-                    general_inputs[paramkey][modelKeys.Errors] = [...errors];
-                    inserted_Value['Arrester_Table'][modelKeys.Errors] = [ ERRORS_MESSAGES['InvalidInputArrester']]
+                    general_inputs[paramkey][MODEL_KEYS.Errors] = [...errors];
+                    inserted_Value['Arrester_Table'][MODEL_KEYS.Errors] = [ ERRORS_MESSAGES['InvalidInputArrester']]
                     if (!hasAnyError) {
                         hasAnyError = true;
                     }
@@ -185,11 +185,11 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
         for (const paramkey in sipl_lipl_inputs) {
           if(typeof sipl_lipl_inputs[paramkey] === OBJECT ){
             if (
-                sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(modelKeys.ValidationRules) &&
-                modelKeys.isBinding in sipl_lipl_inputs[paramkey]?.value && sipl_lipl_inputs[paramkey]?.value[modelKeys.isBinding] &&
+                sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(MODEL_KEYS.ValidationRules) &&
+                MODEL_KEYS.isBinding in sipl_lipl_inputs[paramkey]?.value && sipl_lipl_inputs[paramkey]?.value[MODEL_KEYS.isBinding] &&
                 sipl_lipl_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
             ) {
-                delete sipl_lipl_inputs[paramkey][modelKeys.Errors];
+                delete sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors];
                 const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value };
                 validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                 let errors = getValidationRuleErrors(
@@ -198,13 +198,13 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                     false
                 );
                 if (errors?.length) {
-                    sipl_lipl_inputs[paramkey][modelKeys.Errors] = [...errors];
+                    sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors] = [...errors];
                     if (!hasAnyError) {
                         hasAnyError = true;
                     }
                 }
             }
-            if(sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(modelKeys.rules) && sipl_lipl_inputs[paramkey]?.value?.rules?.length){
+            if(sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(MODEL_KEYS.rules) && sipl_lipl_inputs[paramkey]?.value?.rules?.length){
               const resolvedValue = resolveAliases(sipl_lipl_inputs[paramkey]?.value?.value, selectedNode.InputMetadata, SOURCEVALUE)
               loopingOverRules(sipl_lipl_inputs[paramkey]?.value?.rules, NodeObj, selectedNode.InputMetadata, resolvedValue)
             }
@@ -219,11 +219,11 @@ export const updateErrorsWhileDeletion = (
 ) => {
   let hasAnyError = false;
   for (const key in NodeObj) {
-    if (NodeObj[key]?.type === modelKeys.Group) {
+    if (NodeObj[key]?.type === MODEL_KEYS.Group) {
       const groupObj = NodeObj[key];
       for (const pkey in groupObj) {
         const paramObj = groupObj[pkey];
-        if (paramObj?.type === modelKeys.Parameter) {
+        if (paramObj?.type === MODEL_KEYS.Parameter) {
           for (const paramkey in paramObj) {
             if (
               typeof paramObj[paramkey] === OBJECT &&
@@ -231,9 +231,9 @@ export const updateErrorsWhileDeletion = (
             ) {
               if (
                 paramObj[paramkey]?.isEnabled &&
-                paramObj[paramkey].hasOwnProperty(modelKeys.ValidationRules)
+                paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
               ) {
-                if (paramObj[modelKeys.Errors]) {
+                if (paramObj[MODEL_KEYS.Errors]) {
                   if (!hasAnyError) {
                     hasAnyError = true;
                   }
@@ -271,13 +271,13 @@ const validateVectorSizeValidaion = (props, selectedNode) => {
 
 export const anyParameterHasErrors = (NodeObj) => {
     for (const key in NodeObj) {
-        if (NodeObj[key]?.type === modelKeys.Group) {
+        if (NodeObj[key]?.type === MODEL_KEYS.Group) {
             const groupObj = NodeObj[key];
             for (const pkey in groupObj) {
                 const paramObj = groupObj[pkey];
-                if (paramObj?.type === modelKeys.Parameter) {
+                if (paramObj?.type === MODEL_KEYS.Parameter) {
                     for (const vkey in paramObj) {
-                        if (paramObj.hasOwnProperty(modelKeys.Errors)) {
+                        if (paramObj.hasOwnProperty(MODEL_KEYS.Errors)) {
                             return true;
                         }
                     }
@@ -298,16 +298,6 @@ export const setModelPathValue = (model, path, newValue) => {
     }
 }
 
-export const setModelPathValueDirectly = (model, path, newValue) => {
-    const [firstKey, ...remainingKeys] = path.split('.')
-    if(remainingKeys.length === 0){
-      model[firstKey] = newValue
-    }
-    else{
-      setModelPathValue(model[firstKey], remainingKeys.join('.'), newValue)
-    }
-}
-
 export const addKeyToPath = (obj, path, key, value) => {
   const keys = path.split('.')
   let currentObj = obj;
@@ -323,177 +313,25 @@ export const addKeyToPath = (obj, path, key, value) => {
   return obj;
 }
 
-export const reOrderObjects = (obj, deletedOrderNumber) => {
-  Object.keys(obj).map((key) => {
-    if (typeof obj[key] === OBJECT && obj[key].hasOwnProperty(ORDER) && obj[key].order >= deletedOrderNumber ) {
-      const constantPart = key.split('-')[1];
-      const orderNumber = obj[key].order - 1;
-      const newKey = `${orderNumber}-${constantPart}`;
-      obj[newKey] = {
-        ...obj[key],
-        order: orderNumber
-      }
-      if (key !== newKey) {
-        delete obj[key];
-      }
-    }
-    return key;
-  })
-  return obj;
-}
 
 export const getValueByPath = (model, path) => {
   return path?.split('.')
   .reduce((acc,key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
 }
 
-const getMaturityPath = (path, selectedIndex) => {
-  const { MATURITYDAT } = TSEMODEL_KEYS;
-
-  const maturitydatKey = MATURITYDAT;
-  const arr = path.split('.');
-  if (arr.length < 2) return arr;
-  const newArray = [...arr];
-  newArray[newArray.length - 2] = selectedIndex === undefined ? maturitydatKey : `${selectedIndex}-${maturitydatKey}`;
-  return newArray.join('.');
-};
-
-const checkOutdoorTempConditions = (model) => {
-  const { OUTDOOR, OUTDOOR_PARAMETERS,DEFAULT_VALUE} = TSEMODEL_KEYS;
-  const [maxi_temp, maxi_24h_avg_temp, mini_temp] = OUTDOOR_PARAMETERS;
-  for (let key of OUTDOOR_PARAMETERS) {
-      const userValue = model[OUTDOOR][key][VALUE][VALUE];
-      const defaultValue = model[OUTDOOR][key][VALUE][DEFAULT_VALUE];
-      if (userValue === '') {
-          return [false, false];
-      } switch (key) {
-          case maxi_temp: 
-          case maxi_24h_avg_temp: if (+userValue > defaultValue) {
-              return [true, false];
-          } break;
-          case mini_temp: if (+userValue < defaultValue) {
-              return [true, false];
-          } break;
-      }
-  } return [true, true];
-};
-
-const handleEnvTypeDropdownChange = (model,path,defaultValues) => {
-  const {INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, CUSTOM } = TSEMODEL_KEYS;
-
-  if (path.includes(INDOOR_ENV_TYPE)) {
-      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
-      let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
-      let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
-      let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-      if (selectedIndex) {
-          const halls = defaultValues.find((dv) => dv.env === envtype[VALUE])?.halls;
-          const selectedHalls = getRoomNamesRecursive(model[INDOOR]);
-          const filteredHalls = halls.map((hall) => hall.hallName).filter((name) => !selectedHalls.includes(name));
-          room.options = [...filteredHalls, CUSTOM];
-      }
-  }
-  return model;
-};
-
-const updateDefaultValues = (selectedIndex, paramDefaults, mainCircuit, roomCondition) => {
-  const { MATURITYDAT, BASE, NOT_APPLICABLE } = TSEMODEL_KEYS;
-  const updatePropertyValue = (property, paramDefaults, key) => {
-    const defaultValue = paramDefaults[key];
-    if (paramDefaults.hasOwnProperty(key) && property.hasOwnProperty(key)) {
-      property[key][VALUE][VALUE] = defaultValue;
-      if (defaultValue.length && property[key].hasOwnProperty(`${selectedIndex}-${MATURITYDAT}`))
-        property[key][`${selectedIndex}-${MATURITYDAT}`][VALUE] = defaultValue == NOT_APPLICABLE ? NOT_APPLICABLE : BASE;
-    }
-  }
-  for (const key in paramDefaults) {
-    updatePropertyValue(mainCircuit, paramDefaults, key);
-    updatePropertyValue(roomCondition, paramDefaults, key);
-  }
-}
-
-const handleRoomNameChange = (model, path, defaultValues) => {
-  const { NOT_APPLICABLE, INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, ROOM_HALL_CONDITION } = TSEMODEL_KEYS;
-
-  if (path.includes(ROOM_HALL_NAMEDAT)) {
-    const [isOutDoorTempConditionsMet] = checkOutdoorTempConditions(model).reverse();
-    const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
-    let mainCircuit = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${MAIN_CIRCUIT}`];
-    let roomCondition = model[INDOOR][`${selectedIndex}-${ROOM_HALL}`][`${selectedIndex}-${ROOM_HALL_CONDITION}`];
-    let envtype = mainCircuit[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
-    let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
-    let paramDefaults = defaultValues.find((dv) => dv.env === envtype?.value)?.halls?.find((hname) => hname.hallName === room?.value)?.params;
-    if (paramDefaults) {
-      paramDefaults = Object.fromEntries(
-        Object.entries(paramDefaults).filter(([key, value]) => {
-          return isOutDoorTempConditionsMet || value === NOT_APPLICABLE
-        })
-      ); 
-      Object.keys(paramDefaults).forEach((key) => {
-        const newkey = `${selectedIndex}-${key}`;
-        paramDefaults[newkey] = paramDefaults[key];
-        delete paramDefaults[key];
-        if (paramDefaults[newkey].length > 0) {
-          handleValueChange(model, path)
-        }
-      });
-      updateDefaultValues(selectedIndex, paramDefaults, mainCircuit, roomCondition)
-    }
-  }
-  return model;
-};
-
-const handleValueChange = (model,path) => {
-  const { PRELIMINARY, BASE, INDOOR  } = TSEMODEL_KEYS;
-
-  if (path.endsWith(`${VALUE}.${VALUE}`) && path.includes(INDOOR)) {
-      const selectedIndex = path.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
-      const maturitypaths = getMaturityPath(path, selectedIndex);
-      const maturityValue = getValueByPath(model, maturitypaths);
-      const userValue = getValueByPath(model, path);
-      if (userValue?.length > 0 && maturityValue === PRELIMINARY) {
-          model = setModelPathValue(model, maturitypaths, BASE);
-      }
-  }
-  return model;
-};
-
-export const handleTSERules = (model, path, defaultValues) => {
-  model = handleEnvTypeDropdownChange(model, path, defaultValues);
-  model = handleRoomNameChange(model, path, defaultValues);
-  return model;
-}
-
-export const getRoomNamesRecursive = (obj,result=[]) => {
-  for(const key in obj){
-    if(typeof obj[key] === OBJECT){
-      const regexPattern = new RegExp(`^\\d+-${TSEMODEL_KEYS.ROOM_HALL_NAMEDAT}`)
-      if(regexPattern.test(key)){
-                if(obj[key].value !== ""){
-          result.push(obj[key].value)
-        }
-      }
-      else{
-        getRoomNamesRecursive(obj[key],result)
-      }
-    }
-  }
-  return result;
-}
-
 export const DisableAllParameters = (obj) => {
     for (const key in obj) {
-        if (obj[key]?.type === modelKeys.Group) {
+        if (obj[key]?.type === MODEL_KEYS.Group) {
             DisableAllParameters(obj[key]);
         }
-        if (obj[key]?.type === modelKeys.Parameter) {
+        if (obj[key]?.type === MODEL_KEYS.Parameter) {
             for (const pkey in obj[key]) {
                 if (
                     typeof obj[key][pkey] === OBJECT &&
                     !Array.isArray(obj[key][pkey])
                 ) {
-                    if (obj[key][pkey].hasOwnProperty(modelKeys.isEnabled)) {
-                        obj[key][pkey][modelKeys.isEnabled] = false;
+                    if (obj[key][pkey].hasOwnProperty(MODEL_KEYS.isEnabled)) {
+                        obj[key][pkey][MODEL_KEYS.isEnabled] = false;
                     }
                 }
             }
@@ -503,7 +341,7 @@ export const DisableAllParameters = (obj) => {
 };
 
 const isEnabledTextBox = (prop) => {
-    return prop?.ui_type === modelKeys.TextBox && prop.isEnabled
+    return prop?.ui_type === MODEL_KEYS.TextBox && prop.isEnabled
 }
 
 const isEligibleVectorProperty = (props, selectedNode) => {
@@ -525,51 +363,26 @@ const isEligibleVectorProperty = (props, selectedNode) => {
 
 export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
     Object.entries(InputGroups)
-        .filter(([_, groupItem]) => groupItem.type === modelKeys.Group)
+        .filter(([_, groupItem]) => groupItem.type === MODEL_KEYS.Group)
         .forEach(([_, groupItem]) => {
             return Object.entries(groupItem)
                 .filter(([_, paramItem]) =>
-                    paramItem.type === modelKeys.Parameter)
+                    paramItem.type === MODEL_KEYS.Parameter)
                 .forEach(([_, paramItem]) => {
                     return Object.entries(paramItem)
                         .filter(([_, propItem]) =>
-                            propItem.type === modelKeys.Property
-                            && propItem.ui_type === modelKeys.TextBox
+                            propItem.type === MODEL_KEYS.Property
+                            && propItem.ui_type === MODEL_KEYS.TextBox
                             && propItem.isEnabled
                             && isEligibleVectorProperty(propItem, selectedNode))
                         .forEach((prop) => {
-                            if (paramItem.hasOwnProperty(modelKeys.Errors))
-                                paramItem[modelKeys.Errors] = [...paramItem[modelKeys.Errors], ERRORS_MESSAGES['DimensionMismatch']]
+                            if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
+                                paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES['DimensionMismatch']]
                             else
-                                paramItem[modelKeys.Errors] = [ERRORS_MESSAGES['DimensionMismatch']]
+                                paramItem[MODEL_KEYS.Errors] = [ERRORS_MESSAGES['DimensionMismatch']]
                         })
                 })
         })
-}
-
-export const handleTSEErrors = (selectedNode, keyPath) => {
-  let errors;
-  if (selectedNode?.nodeDetails) {
-    const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
-    const paramObject = getValueByPath(selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
-    errors = getValidationRuleErrors(
-      paramObject,
-      selectedNode.isVectorValidationRequired,
-      false
-    );
-
-    if (errors?.length) {
-      paramObject["errors"] = [...errors];
-      selectedNode.Input.isInputsHasAnyValidationErrors = true;
-    } else {
-      delete paramObject[modelKeys.Errors];
-      if (
-        !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
-      ) {
-        selectedNode.Input.isInputsHasAnyValidationErrors = false;
-      }
-    }
-  }
 }
 
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) => {
@@ -577,8 +390,8 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
     const hasAnyDimensionErrors =
-        paramObject?.hasOwnProperty(modelKeys.Errors) &&
-        paramObject[modelKeys.Errors].includes(
+        paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
+        paramObject[MODEL_KEYS.Errors].includes(
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
@@ -596,7 +409,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
             valueObject.value = resolveAliases(paramObject[VALUE]?.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
         errors = getValidationRuleErrorsForMMT(
-            valueObject, {...paramObject[modelKeys.TolPctMax]}, {...paramObject[modelKeys.TolPctMin]}, 
+            valueObject, {...paramObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin]}, 
 
         );
     }else{
@@ -613,7 +426,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey) 
         paramObject["errors"] = [...errors];
         selectedNode.Input.isInputsHasAnyValidationErrors = true;
     } else {
-        delete paramObject[modelKeys.Errors];
+        delete paramObject[MODEL_KEYS.Errors];
         if (
             !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
         ) {
@@ -664,37 +477,15 @@ export const isSameObjects=(object1,object2)=>{
     }
     return true;
 }
+
 export const updateObjectValue = (object, newValue, path) => {
   const stack = path.split('.');
   while(stack.length>1){
-    object = object[stack.shift()];
+    let key = stack.shift();
+    object = object[key];
   }
-  object[stack.shift()] = newValue;
-}
-
-export const deleteKeyFromPath = (obj, path,shouldReOrder) => {
-  const keys = path.split('.')
-  const lastKey = keys.pop();
-  let currentObj = obj;
-  for (const k of keys) {
-    if (currentObj.hasOwnProperty(k)) {
-      currentObj = currentObj[k];
-    }
-    else {
-      return;
-    }
-  }
-  let deletedOrderNumber = null;
-  if (currentObj.hasOwnProperty(lastKey)) {
-    deletedOrderNumber = currentObj[lastKey].order;
-    delete currentObj[lastKey];
-  }
-  
-  if(shouldReOrder){
-    reOrderObjects(currentObj, deletedOrderNumber)
-  }
-
-  return obj;
+  let last_key = stack.shift();
+  object[last_key] = newValue;
 }
 
 /**
@@ -707,7 +498,7 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
     propertyObject[updatedKey] = result;
     if (!result && propertyObject.ui_type === TEXTBOX) {
       propertyObject.value = "";
-      propertyObject[modelKeys.isBinding] = false;
+      propertyObject[MODEL_KEYS.isBinding] = false;
       delete updateObj[groupKey][parameterKey].errors;
     }
     if (!result && propertyObject.ui_type === CHECKBOX) {
@@ -724,11 +515,11 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
  export const resolveInput = (inputObject, inputMetaData) => {
    const object = { ...inputObject };
    for (const gKey in object) {
-     if (object[gKey]?.type === modelKeys.Group) {
+     if (object[gKey]?.type === MODEL_KEYS.Group) {
        for (const pKey in object[gKey]) {
-         if (object[gKey][pKey]?.type === modelKeys.Parameter) {
+         if (object[gKey][pKey]?.type === MODEL_KEYS.Parameter) {
            const parameterObject = object[gKey][pKey];
-           if (parameterObject?.value?.[modelKeys.isBinding]) {
+           if (parameterObject?.value?.[MODEL_KEYS.isBinding]) {
              const resolvedBindingValue = resolveAliases(parameterObject?.value?.value, inputMetaData, "sourceValue");
              if (resolvedBindingValue === EMPTY_VAL) {
                parameterObject.value.value = "";
@@ -736,7 +527,7 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
                parameterObject.value.value = resolvedBindingValue;
              }
            }
-           if (parameterObject?.value?.[modelKeys.isFormulaGenerated]) {
+           if (parameterObject?.value?.[MODEL_KEYS.isFormulaGenerated]) {
              parameterObject.value.value = inputMetaData.formulas[pKey].value === "null" || inputMetaData.formulas[pKey].value === "" || inputMetaData.formulas[pKey].value === null  ? null : inputMetaData.formulas[pKey].value;
            }
          }
@@ -750,7 +541,7 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
   rules?.forEach((rule) => {
     rule?.target?.map((item) => {
       let result = ''
-      if(modelKeys.useMultipleParameters in rule){
+      if(MODEL_KEYS.useMultipleParameters in rule){
         const resolvedInput = resolveInput(JSON.parse(JSON.stringify(inputObject)), inputMetaData);
         result = jsonLogic.apply(rule?.condition, resolvedInput);
       } else {

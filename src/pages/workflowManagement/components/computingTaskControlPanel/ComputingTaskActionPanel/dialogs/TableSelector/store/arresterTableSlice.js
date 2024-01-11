@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { ERRORS, modelKeys, STRING } from "@core/constants";
+import { ERRORS, MODEL_KEYS, STRING } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { loopingOverRules } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 
@@ -31,7 +31,7 @@ export const arresterTableSlice = createSlice({
       const { key, inputvalue, itemKey } = action.payload;
       state.controlPanelData.input.general_inputs[key][itemKey].value = inputvalue;
       if (
-        modelKeys.rules in
+        MODEL_KEYS.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
       ) {
         loopingOverRules(state.controlPanelData.input.general_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
@@ -57,7 +57,7 @@ export const arresterTableSlice = createSlice({
       const { key, inputvalue, itemKey } = action.payload;
       state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey].value = inputvalue;
       if (
-        modelKeys.rules in
+        MODEL_KEYS.rules in
           state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]
       ) {
         loopingOverRules(state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)

@@ -20,7 +20,7 @@ import {
   OBJECT,
   MAX_CHAR_CTRL_PANAL_INPUT,
   ARCHIVED,
-  modelKeys,
+  MODEL_KEYS,
   GENERAL_INPUTS
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
@@ -195,7 +195,7 @@ function Parameter(props) {
             <DropDownControl
               groupKey={groupKey}
               parameterKey={parameterKey}
-              valueKey={modelKeys.value}
+              valueKey={MODEL_KEYS.value}
               keyPath={keyPath}
               selectedDropDownValue={parameterDetails?.value?.value}
               dropDownOptions={parameterDetails?.value?.options}

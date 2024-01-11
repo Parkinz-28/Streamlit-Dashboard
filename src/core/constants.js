@@ -128,10 +128,10 @@ export const PRIVILEGES = {
 
 export const ROLE_PRIVILEGES = {
   VIEW_SETTING: "VIEW_SETTING",
-  EDIT_STUDIES_MEMBER: "EDIT_STUDIES_MEMBER", 
+  EDIT_STUDIES_MEMBER: "EDIT_STUDIES_MEMBER",
   EDIT_EVERYTHING: "EDIT_EVERYTHING",
   CALCULATION: "CALCULATION",
-  CREATE_PRIVATE_PROJECT: "CREATE_PRIVATE_PROJECT", 
+  CREATE_PRIVATE_PROJECT: "CREATE_PRIVATE_PROJECT",
   CREATE_PUBLIC_PROJECT: "CREATE_PUBLIC_PROJECT",
   CREATE_WORKSPACE: "CREATE_WORKSPACE",
   EDIT_WORKSPACE: "EDIT_WORKSPACE",
@@ -476,7 +476,7 @@ export const ARROWDOWN = "ArrowDown";
 export const ARROWUP = "ArrowUp";
 export const ASCENDING = "ascending";
 export const DESCENDING = "descending";
-export const modelKeys = {
+export const MODEL_KEYS = {
   Group: "Group",
   Parameter: "Parameter",
   Property: "Property",
@@ -492,6 +492,8 @@ export const modelKeys = {
   isFormulaGenerated: "isFormulaGenerated",
   isVectorGenerated: "isVectorGenerated",
   value: "value",
+  path: 'path',
+  uniqueDisplayName: "uniqueDisplayName"
 };
 export const TSEMODEL_KEYS = {
   OUTDOOR: "outdoor_conditions",
@@ -509,11 +511,11 @@ export const TSEMODEL_KEYS = {
   CUSTOM: "Custom",
   PRELIMINARY: "Preliminary",
   BASE: "Base",
-  NOT_APPLICABLE :"N/A",
-  DEFAULT_VALUE:"defaultValue",
-  ACTIONS_ADD_ENABLED:'actions.add.isEnabled'
+  NOT_APPLICABLE: "N/A",
+  DEFAULT_VALUE: "defaultValue",
+  ACTIONS_ADD_ENABLED: 'actions.add.isEnabled'
 }
-export const TARGET ="target";
+export const TARGET = "target";
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "project_name_unique_idx";
@@ -577,6 +579,6 @@ export const FORMULA_SPLITTING_SYMBOL = {
   divide: "/",
   square: "^",
   comma: ",",
-  openingCurlyBracket: "(" ,
+  openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 }

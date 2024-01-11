@@ -4,13 +4,13 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import ParameterOutputDisplay from "./ParameterOutputDisplay";
 import useStyles from "./styles";
-import { modelKeys } from "@core/constants";
+import { MODEL_KEYS } from "@core/constants";
 import PropTypes from "prop-types";
 
 function OutputGroup(props) {
   const { groupKey, groupDetails } = props;
   const parameters = Object.entries(groupDetails)
-    .filter(([itemKey, item]) => item.type === modelKeys.Parameter)
+    .filter(([itemKey, item]) => item.type === MODEL_KEYS.Parameter)
     .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
 
   const styling = useStyles();
