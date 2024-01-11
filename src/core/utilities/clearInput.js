@@ -1,5 +1,5 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, modelKeys, EMPTY_VAL } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL } from "../constants";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // clean the Input json data before save draft
@@ -15,7 +15,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
     else if (value['type'] === "Parameter") {
       delete value.props;
       delete value.path;
-      !value?.[VALUE]?.[modelKeys.isBinding] && delete value?.errors;
+      !value?.[VALUE]?.[MODEL_KEYS.isBinding] && delete value?.errors;
       cleanInput(value, isVectorConversionRequired, inputMetaDataAliases);
     }
     else if (value['type'] === "Property" && !value['isBinding']) {

@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, modelKeys } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, MODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -407,7 +407,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
 }
 
 export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
-  let tolPCTMax_validationRules = tolPCTMax[modelKeys.ValidationRules];
+  let tolPCTMax_validationRules = tolPCTMax[MODEL_KEYS.ValidationRules];
   let errors = [];
   if (tolPCTMax_validationRules) {
     for (let errorRule of tolPCTMax_validationRules) {

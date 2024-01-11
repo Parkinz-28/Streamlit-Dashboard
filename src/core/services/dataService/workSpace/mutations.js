@@ -45,6 +45,7 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonb
       prev_execution_status
       in_jsonb
       out_jsonb
+      default_value
       in_metadata
       default_value
       is_vector_validation
