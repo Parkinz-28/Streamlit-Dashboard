@@ -13,7 +13,8 @@ subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatori
   get_aggregator_table_instance_data(
     args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}
   ) {
-    pulled_status
+    pulled_status,
+    aggregator_table_id
   }
 }`;
 

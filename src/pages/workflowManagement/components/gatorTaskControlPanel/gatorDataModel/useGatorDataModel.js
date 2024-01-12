@@ -57,7 +57,6 @@ const useGatorDataModel = (props) => {
     const hasFormulaValue = (item) => {
         return item?.isFormulaGenerated;
     };
-
     //get source node path 
     const sourceNodePathName = (item) => {
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);

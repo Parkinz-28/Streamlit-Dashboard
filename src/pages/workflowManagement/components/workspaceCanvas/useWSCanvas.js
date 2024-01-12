@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useEdgesState, useNodesState, MarkerType } from "reactflow";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { useTheme } from "@mui/styles";
 
@@ -32,9 +32,9 @@ import {
     SAVE_EDGES_ARRAY,
     DRAG_DROP,
     CIRCULAR_CONNECTION,
-    STAGE,
-    STUDY,
-    NEXT_NODEID,
+    STAGE, 
+    STUDY, 
+    NEXT_NODEID, 
     EXPAND,
     AC_DC_ARRESTOR_TASKIDS
 } from "@core/constants";
@@ -69,8 +69,8 @@ import {
     resetButtons,
     setWorkSpaceChangesDoneBy,
     setonClickSaveDraftButton,
-    setReleaseNotesAndOutputStatus,
-    setUpdatePullClicked,
+    setReleaseNotesAndOutputStatus, 
+    setUpdatePullClicked, 
     setPublishDialog
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
@@ -83,8 +83,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError } from "./store/workspaceSlice";
-import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery } from "./store/store.utils";
@@ -109,7 +108,7 @@ const useWSCanvas = (props) => {
     const [selectedNode, setNode] = useState(null);
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED;
+    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED ;
     const [studyId, setStudyId] = useState(null);
     const [stage, setStage] = useState(projectStage);
     const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -167,7 +166,7 @@ const useWSCanvas = (props) => {
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE, {
         onCompleted: () => {
-            if (isDirty) {
+            if(isDirty){
                 dispatch(setonClickSaveDraftButton(true));
             }
         }
@@ -216,7 +215,7 @@ const useWSCanvas = (props) => {
         isNodeRightClicked: false,
         isIntregtorClick: false,
         isAggregatorPanel: false,
-        isPublishButtonClicked: false
+        isPublishButtonClicked:false
     };
     const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
@@ -229,8 +228,8 @@ const useWSCanvas = (props) => {
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const allNodes = useSelector((state) => state.workspaceStore.canvas?.workSpace?.Nodes);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
-    const [updatedAt, setUpdatedAt] = useState("");
-
+    const [updatedAt,setUpdatedAt] = useState("");
+    
     //management functions start
     useEffect(() => {
         if (optionCode !== null) {
@@ -385,7 +384,7 @@ const useWSCanvas = (props) => {
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
                 dispatch(resetButtons());
-                if (isUpdatePullClicked) {
+                if(isUpdatePullClicked){
                     dispatch(setUpdatePullClicked(false));
                 }
             });
@@ -400,7 +399,7 @@ const useWSCanvas = (props) => {
     }
     useEffect(() => {
         setCurrentWorkspace(initialWorkspaceState)
-        if (urlProjectId && stage && studyId) {
+        if(urlProjectId && stage && studyId) {
             getWorkspaceDetailsApi();
         }
     }, [stage, studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked]);
@@ -468,7 +467,7 @@ const useWSCanvas = (props) => {
             sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
             sessionStorage.removeItem(SAVE_EDGES_ARRAY)
         }
-        if (!isLoggingOutInfo && !outdatedPopup) {
+        if (!isLoggingOutInfo && !outdatedPopup ) {
             if (isDirty || isAggregatorPanelDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
                 window.addEventListener("beforeunload", handleLeavePage);
             }
@@ -714,8 +713,8 @@ const useWSCanvas = (props) => {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
                 ?.map((e) => e?.data?.label?.toLowerCase() === searchParams?.get("expand")
-                    ? { ...e, selected: true }
-                    : { ...e, selected: false }
+                        ? { ...e, selected: true }
+                        : { ...e, selected: false }
                 );
             reactFlowInstance.setNodes(nodeHighlightArray);
         }
@@ -804,8 +803,20 @@ const useWSCanvas = (props) => {
         if (taskNodeStatus) {
 
             setNodes((nds) =>
-                nds.map((node) => {
-                    if (node.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
+                nds.map((node) => { 
+                    if(taskNodeStatus?.get_aggregator_table_instance_data !== undefined && taskNodeStatus?.get_aggregator_table_instance_data[0]?.aggregator_table_id === node?.data?.tableId && node?.type === INTEGRATOR[0]) {
+                        return {
+                            ...node,
+                            execution_status:
+                            taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status,
+                                    data: {
+                                        ...node.data,
+                                        current_status:
+                                            taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status
+                                    },
+                        }
+                    }
+                   if (taskNodeStatus?.task_instance_execution !== undefined && node?.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
                         return {
                             ...node,
                             execution_status:
@@ -861,18 +872,18 @@ const useWSCanvas = (props) => {
                         fontSize: SMALL,
                         setFontSize
                     },
-                };
-                reactFlowInstance.addNodes(newNode);
-                dispatch(addingNodeToWorkspace(newNode));
-                setNodeText("");
-                setFontSize("");
-                setnextNodeId(nextNodeId + 1);
-                setAddText(false);
-                if (!outdatedPopup) {
-                    setWorkSpaceState(false);
-                }
-
-
+                };    
+                    reactFlowInstance.addNodes(newNode);
+                    dispatch(addingNodeToWorkspace(newNode));
+                    setNodeText("");
+                    setFontSize("");
+                    setnextNodeId(nextNodeId + 1);
+                    setAddText(false);
+                    if(!outdatedPopup){
+                        setWorkSpaceState(false);
+                    }
+                
+                
             }
             setTextNodeId(nodeId);
         }
@@ -929,13 +940,12 @@ const useWSCanvas = (props) => {
             setOpenIntregtorDrawer(false);
             unSelectAllNodes();
             setSearchParams({});
-            setSearchParams({ expand: data?.label.toLowerCase() });
         }
     };
 
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
-        if (!isDirty) {
+        if(!isDirty){
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         }
@@ -978,7 +988,7 @@ const useWSCanvas = (props) => {
             }
         } else {
             if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
-                if (node && node?.id) {
+                if(node && node?.id){
                     setIsSelectedNode(node.id);
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
@@ -993,7 +1003,7 @@ const useWSCanvas = (props) => {
                 node.type === taskNodeTypes.aggregator
             ) {
                 setPanel(true);
-                if (node && node?.id) {
+                if(node && node?.id){
                     setIsSelectedNode(node.id);
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
@@ -1037,7 +1047,7 @@ const useWSCanvas = (props) => {
                         : { ...e, selected: false }
                 );
             reactFlowInstance.setNodes(nodeHighlightArray);
-            setConfirmationDialog(true);
+                        setConfirmationDialog(true);
         }
         if (workSpaceSliceInfo.saveDraftAggregator === true) {
             let nodeHighlightArray = reactFlowInstance
@@ -1063,19 +1073,19 @@ const useWSCanvas = (props) => {
 
     const onNodeDrag = useCallback(
         (event, node) => {
-            if (isDirty === true || isAggregatorPanelDirty === true) {
+              if (isDirty === true || isAggregatorPanelDirty === true) {
                 setConfirmationDialog(true);
                 setWorkSpaceState(false)
-            } else {
+              } else {
                 event.preventDefault();
                 setOpenContext(false);
                 setAnchorEl(null);
                 handlePanelMovement();
                 checkOverlapping(node);
-                if (!outdatedPopup) {
+                if(!outdatedPopup){
                     setWorkSpaceState(false);
                 }
-            }
+              }
         },
         [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, nodesBeforeDrag]
     );
@@ -1093,7 +1103,7 @@ const useWSCanvas = (props) => {
                 // Skip checking against itself
                 return false;
             }
-            if (n.type === NODE_TEXT) {
+            if (n.type === NODE_TEXT){
                 return false
             }
             // Check for overlap on any side
@@ -1224,7 +1234,7 @@ const useWSCanvas = (props) => {
         if (!overlappingDetected) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
-            if (!outdatedPopup) {
+            if(!outdatedPopup){
                 setWorkSpaceState(false);
             }
         }
@@ -1299,33 +1309,33 @@ const useWSCanvas = (props) => {
             },
         })
             .then((res) => {
-                if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
+                if(res?.data?.fun_insert_task_instance[0]?.is_outdated){
                     displayErrorSnackBar(t("WorkspaceFailedMsg"));
-                } else {
+                }else{
                     setUpdatedAt((prevState) => prevState = res?.data?.fun_insert_task_instance[0]?.updated_at);
                     dispatch(
-                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));
-                    displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                    setWorkSpaceState(true);
-                    if (newNodesFromResponse === false) {
-                        let newNodeData =
-                            res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
-                                ?.nodes;
-                        const newData = newNodeData.map((element) => ({
-                            ...element,
-                            data: {
-                                ...element.data,
-                                textNodeHandler,
-                                setTaskNodeText,
-                                setTaskNodeId,
-                                setTaskNodeStatus,
-                                setSaveButton: setWorkSpaceState,
-                            },
-                        }));
-                        reactFlowInstance.setNodes(newData);
-                    }
-                    if (!onSuccess) return;
-                    onSuccess();
+                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
+                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                  setWorkSpaceState(true);
+                  if (newNodesFromResponse === false) {
+                    let newNodeData =
+                      res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
+                        ?.nodes;
+                    const newData = newNodeData.map((element) => ({
+                      ...element,
+                      data: {
+                        ...element.data,
+                        textNodeHandler,
+                        setTaskNodeText,
+                        setTaskNodeId,
+                        setTaskNodeStatus,
+                        setSaveButton: setWorkSpaceState,
+                      },
+                    }));
+                    reactFlowInstance.setNodes(newData);
+                  }
+                  if (!onSuccess) return;
+                  onSuccess();
                 }
             })
             .catch((error) => {
@@ -1481,7 +1491,7 @@ const useWSCanvas = (props) => {
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
             setnextNodeId(nextNodeId + 1);
-            if (!outdatedPopup) {
+            if(!outdatedPopup){
                 setWorkSpaceState(false);
             }
 
@@ -1547,7 +1557,7 @@ const useWSCanvas = (props) => {
             setnextNodeId(nextNodeId + 1);
             setAddText(false);
             setTextNodeId(nodeId);
-            if (!outdatedPopup) {
+            if(!outdatedPopup){
                 setWorkSpaceState(false);
             }
         }
@@ -1596,7 +1606,7 @@ const useWSCanvas = (props) => {
                 (data) =>
                     data?.id !== undefined &&
                     `s${data?.id?.match(/\d+$/)}` === sourceEdgeID  //NOSONAR
-            );
+            ); 
             if (foundEdges.length > 0) {
                 dispatch(
                     conformationPopUpState({
@@ -1645,7 +1655,7 @@ const useWSCanvas = (props) => {
         if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
             return;
         } else {
-            if (contextNode && contextNode?.id) {
+            if( contextNode && contextNode?.id ){
                 deleteNodes(contextNode.id);
             }
             displaySuccessSnackBar(t("taskDeleted"));
@@ -1685,9 +1695,9 @@ const useWSCanvas = (props) => {
     const textNodeHandler = (e, data) => {
         if (
             !isViewerRole && !propsisProjectArchived &&
-            !(isPublished && studyShortName === STUDY_MCP)
+            !(isPublished && studyShortName === STUDY_MCP) 
         ) {
-            if (!outdatedPopup) {
+            if(!outdatedPopup){
                 setWorkSpaceState(false);
             }
             let val = e.target.value.length;
@@ -1697,11 +1707,11 @@ const useWSCanvas = (props) => {
         }
     };
     const headerChangeHandler = (label, val = "") => {
-        setStudyOrStageLabel(label);
+                setStudyOrStageLabel(label);
         setConfirmationDialog(true);
         if (val !== "") {
             setVersionValue(val);
-        }
+            }
     };
 
     const undoUnsavedBindingConnections = () => {
@@ -1742,7 +1752,7 @@ const useWSCanvas = (props) => {
                     dispatch(setIsAggregatorPanelOpen(false));
                     handleOpenIntregtorDrawer(navigationNode?.data);
                 } else {
-                    if (navigationNode && navigationNode?.id) {
+                    if(navigationNode && navigationNode?.id){
                         setIsSelectedNode(navigationNode.id);
                     }
                     setSearchParams({
@@ -1764,7 +1774,7 @@ const useWSCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 handleSaveClick();
                 setSelection(index);
-                if (study && study?.study_id) {
+                if(study && study?.study_id){
                     handleStudyChange(study.study_id);
                 }
                 Navigate(
@@ -1788,7 +1798,7 @@ const useWSCanvas = (props) => {
                 });
                 dispatch(setSelectedNodeDetails(navigationNode));
                 dispatch(updateNavigationNodeDetails({}));
-            } else if (clicked.isPublishButtonClicked && publishButtonClicked === false) {
+            } else if(clicked.isPublishButtonClicked && publishButtonClicked === false){
                 dispatch(setPublishDialog(true));
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
@@ -1821,7 +1831,7 @@ const useWSCanvas = (props) => {
                 if (navigationNode?.type === "text") {
                     setSearchParams({});
                 } else {
-                    if (navigationNode && navigationNode?.id) {
+                    if(navigationNode && navigationNode?.id){
                         setIsSelectedNode(navigationNode.id);
                     }
                     setSearchParams({
@@ -1832,7 +1842,7 @@ const useWSCanvas = (props) => {
                     }, 100);
                     dispatch(updateNavigationNodeDetails({}));
                     dispatch(setAggregatorPanelDirty(false));
-
+                   
                 }
                 resetDefaults();
             } else if (clicked.isStudyClicked) {
@@ -2015,13 +2025,13 @@ const useWSCanvas = (props) => {
                         orient: "horizontal",
                     },
                 };
-                let NoCircularConnection = checkCircularConnection(newEdgeObject, getAllEdges)
-                if (NoCircularConnection) {
+                let NoCircularConnection = checkCircularConnection(newEdgeObject,getAllEdges)
+                if(NoCircularConnection){
                     reactFlowInstance?.addEdges(newEdgeObject)
                     setWorkSpaceState(false);
-                }
-                else {
-                    sessionStorage.setItem(CIRCULAR_CONNECTION, true)
+                } 
+                else{
+                    sessionStorage.setItem(CIRCULAR_CONNECTION,true)
                     displayErrorSnackBar(t("CircularReferenceDetected"))
                     setTimeout(() => {
                         sessionStorage.removeItem(CIRCULAR_CONNECTION)
@@ -2171,14 +2181,14 @@ const useWSCanvas = (props) => {
 
     const unlinkDependency = () => {
         if (!propssaveButton) {
-            handleSaveClick(deleteDependentNode);
-        }
-        else {
-            deleteDependentNode();
-        }
-    };
-
-    const deleteDependentNode = () => {
+             handleSaveClick(deleteDependentNode);
+         } 
+         else{
+             deleteDependentNode();
+         }      
+       };
+      
+    const deleteDependentNode=()=>{
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
@@ -2204,32 +2214,32 @@ const useWSCanvas = (props) => {
                 setPanel(false);
                 unSelectAllNodes();
                 displaySuccessSnackBar(t("taskDeleted"));
-            }
+        }
         })
     };
 
     const getArresterAliasNames = gql`
         query getArresterAliasNames {
-          ${generateQuery(selectedNode, allNodes)}
+          ${generateQuery(selectedNode,allNodes)}
         }`;
 
     const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
 
-    const isAliasNameUnique = async () => {
-        if (AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)) {
+    const isAliasNameUnique=async()=>{
+        if(AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)){
             let aliasNames = [];
             let selectedNodeAliasName = selectedNodeDetails?.Input?.Input_jsonb?.arrester_info?.AliasName?.value?.value?.toLowerCase();
             aliasNames.push(selectedNodeAliasName);
-
+            
             const res = await arresterAliasName();
-            if (res.data) {
-                for (const key in res?.data) {
-                    const pkey = res.data[key];
-                    let aliasName = pkey[0]?.alias_name;
-                    aliasNames.push(aliasName?.toLowerCase());
+                if(res.data){
+                    for(const key in res?.data){
+                        const pkey = res.data[key];
+                        let aliasName = pkey[0]?.alias_name;
+                        aliasNames.push(aliasName?.toLowerCase());
+                    }
                 }
-            }
-            if (aliasNames.filter(i => i === selectedNodeAliasName).length > 1)
+            if(aliasNames.filter(i => i === selectedNodeAliasName).length >1)
                 return true;
         }
         return false;
