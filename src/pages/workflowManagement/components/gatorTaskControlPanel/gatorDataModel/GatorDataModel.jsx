@@ -23,11 +23,12 @@ import {
     SOURCENODEID
 } from "@core/constants";
 
-import { Caution } from "@hitachivantara/uikit-react-icons";
+import { Caution, DropRightXS } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
+import LargeViewModal from "../dialog/LargeViewModal/LargeViewModal";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -63,11 +64,15 @@ function GatorDataModel(props) {
         openFormulaDialog,
         setOpenFormulaDialog,
         openFormulaWindow,
-        isViewerRole
+        isViewerRole,
+        openLargeView,
+        setOpenLargeView,
+        saveGatorTableData,
+        setSaveGatorTableData,
+        tempText
     } = useGatorDataModel(props);
 
     const dispatch = useDispatch();
-    
     const useStyles = makeStyles((theme) => ({
         modelInputStyle: {
             width: 150,
@@ -346,7 +351,15 @@ function GatorDataModel(props) {
             background: "none",
             paddingTop: 0, 
             height: 32,
-        }
+        },
+        inputEditIconStyle: {
+            opacity: 0,
+            transition: 'opacity 0.2s ease',
+            cursor: 'pointer',
+            "&:hover": {
+                opacity: 1,
+            },
+          },
     }));
 
     let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
@@ -592,7 +605,7 @@ function GatorDataModel(props) {
                                                                 <span className={classes.spanSpace}></span>}
                                                                 <HvTooltip
                                                                     title={
-                                                                       gatorDataValues!== null && gatorDataValues[cellData]?.value.toString()?.length >
+                                                                       gatorDataValues!== null && gatorDataValues[cellData]?.value?.toString()?.length >
                                                                             MIN_CHAR_INPUT_LIMIT_DMT && (
                                                                             <HvTypography className={classes.tooltipStyle}>
                                                                                 {gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? getResolvedValue(resolvedValue) : getGatorDataValues(gatorDataValues, cellData)}
@@ -601,7 +614,7 @@ function GatorDataModel(props) {
                                                                     }
                                                                 >
                                                             <HvInput
-                                                                defaultValue={gatorDataValues!==null && hasBinding(gatorDataValues[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : gatorDataValues!== null ? gatorDataValues[cellData]?.value : ""}
+                                                                value={tempText!==null && hasBinding(tempText[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : tempText!== null ? tempText[cellData]?.value : ""}
                                                                 className={inputStyling(nodeType)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
@@ -617,14 +630,23 @@ function GatorDataModel(props) {
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
                                                                 }}
+                                                                endAdornment={(
+                                                                    <>
+                                                                    <HvLabel
+                                                                        id="parameterLabel"
+                                                                        label={param.guiunit}
+                                                                        className={classes.labelParameter}
+                                                                    />
+                                                                    
+                                                                    <DropRightXS
+                                                                      className={classes.inputEditIconStyle}
+                                                                      onClick={() => { setOpenLargeView(true); setSaveGatorTableData({param, column})}}
+                                                                    /> 
+                                                                    </>
+                                                                  )
+                                                                }
                                                             />
                                                             </HvTooltip>
-                                                            <HvLabel
-                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
-                                                                id="parameterLabel"
-                                                                label={param.guiunit}
-                                                                className={classes.labelParameter}
-                                                            />
                                                         </>)}
                                             </div>
                                         </td>
@@ -693,6 +715,16 @@ function GatorDataModel(props) {
           metaData={inputMetaDataDetails}
           tabelStatus={props.tabelStatus}
         ></FormulasWindow>
+      )}
+      {openLargeView && (
+        <LargeViewModal 
+         openLargeView={openLargeView}
+         setOpenLargeView={setOpenLargeView}
+         saveGatorTableData={saveGatorTableData}
+         value={tempText}
+         tabelStatus={props.tabelStatus}
+         nodeType={props.nodeType}
+         />
       )}
         </div>
     );

@@ -564,6 +564,6 @@ ParameterInputDisplay.propTypes = {
 };
 
 ParameterInputDisplay.defaultProps = {
-  keyPath: EMPTY_VALUE
+  keyPath: undefined
 };
 export default React.memo(ParameterInputDisplay);

@@ -173,6 +173,6 @@ EditTextModelPopUp.propTypes = {
 };
 EditTextModelPopUp.defaultProps = {
   isEnabled: false,
-  keyPath: EMPTY_VALUE
+  keyPath: undefined
 };
 export default React.memo(EditTextModelPopUp);

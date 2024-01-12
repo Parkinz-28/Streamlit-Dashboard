@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -37,8 +37,13 @@ const useGatorDataModel = (props) => {
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
     const isVectorValidationRequired = useSelector((state) =>state.gatorStore.gatorRenderData.is_vector_validation);
     const { displayErrorSnackBar } = useSnackBarService();
+    const [openLargeView, setOpenLargeView] = useState(false);
+    const [saveGatorTableData, setSaveGatorTableData] = useState({});
     const { t } = useTranslation();
 
+    useEffect(() => {
+        setTempText(gatorDataValues)
+    },[gatorDataValues])
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
         setCurrentParam(param);
@@ -255,7 +260,11 @@ const useGatorDataModel = (props) => {
         bindedFormulaValue,
         openFormulaDialog,
         setOpenFormulaDialog,
-        openFormulaWindow
+        openFormulaWindow,
+        openLargeView,
+        setOpenLargeView,
+        saveGatorTableData,
+        setSaveGatorTableData
     };
 };
 
