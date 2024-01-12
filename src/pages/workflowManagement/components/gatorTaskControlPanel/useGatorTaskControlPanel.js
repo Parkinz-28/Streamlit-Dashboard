@@ -24,7 +24,7 @@ const useGatorTaskControlPanel = (props) => {
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
-  const [getAggregatorData ] = useLazyQuery(
+  const [getAggregatorData] = useLazyQuery(
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
   );
@@ -39,8 +39,8 @@ const useGatorTaskControlPanel = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
-  const [studyId,setStudyId] = useState(0);
-  const [openPublishDialog,setPublishDialog] = useState(false);
+  const [studyId, setStudyId] = useState(0);
+  const [openPublishDialog, setPublishDialog] = useState(false);
   const { t } = useTranslation();
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
@@ -56,7 +56,7 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   );
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
@@ -70,7 +70,7 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
     setIsLoading(true);
     getParameterData();
-    if(isPublished){
+    if (isPublished) {
       setTableStatus(aggregatorPanelStatus.Draft);
     }
     dispatch(resetAggregatorErrors());
@@ -89,15 +89,16 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {
       aliases: {},
       formulas: {
-          variables: [],
-          parameters: [],
-      }}));
-    if(aggregatorInstanceStatus === DRAFT){
+        variables: [],
+        parameters: [],
+      }
+    }));
+    if (aggregatorInstanceStatus === DRAFT) {
       setReadyOnly(true);
-    }else{
+    } else {
       setReadyOnly(false);
     }
-    dispatch(setReleaseNotesAndVersion({version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type}))
+    dispatch(setReleaseNotesAndVersion({ version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type }))
     setIsLoading(false);
   }
 
@@ -113,7 +114,7 @@ const useGatorTaskControlPanel = (props) => {
       return error
     }
   }
-    const getParameterData = () => {
+  const getParameterData = () => {
     setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
       {
@@ -131,7 +132,7 @@ const useGatorTaskControlPanel = (props) => {
         res?.data?.get_aggregator_table_instance_data?.length !== 0 &&
         res?.data?.get_aggregator_table_instance_data?.length !== undefined
       ) {
-        if(res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata?.formulas?.parameters?.length){
+        if (res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata?.formulas?.parameters?.length) {
           const requiredOutputObject = JSON.parse(JSON.stringify(res?.data?.get_aggregator_table_instance_data[0]))
           const payload = {
             alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
@@ -147,16 +148,16 @@ const useGatorTaskControlPanel = (props) => {
   };
 
   const handleUpdatePulledData = () => {
-    if(!props?.saveButton){
+    if (!props?.saveButton) {
       props?.handleSaveClick(getUpdatedDataForIntegrator);
-    }else{
+    } else {
       getUpdatedDataForIntegrator();
     }
   }
 
   const getUpdatedDataForIntegrator = () => {
     getPulledData({
-      variables:{
+      variables: {
         workspace_id: props.workspaceId,
         study_id: studyId
       }
@@ -166,12 +167,12 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
-   /**
-   * 
-   * @param {*} event 
-   * Event to display the node information on mouse over
-   */
-   const handleClickInfoEnter = (event) => {
+  /**
+  * 
+  * @param {*} event 
+  * Event to display the node information on mouse over
+  */
+  const handleClickInfoEnter = (event) => {
     setAnchorEl(event.currentTarget);
     setOpen(true);
   };
@@ -200,26 +201,27 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const saveData = () => {
-    if(!isInputsHasAnyValidationErrors){
-    saveAggregatorData({
-      variables: {
-        workspaceid: props.workspaceId,
-        aggregatorinstancemetadata: InputMetadata,
-        aggregatorinstanceid: props.taskInstanceId,
-        aggregatorinstancedata: gatorDataValues
-      }
-    }).then((res) => {
-      if (res?.data) {
-        const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
-        setTableStatus(aggregatorInstanceStatus);
-        setReadyOnly(true);
-        dispatch(setAggregatorPanelDirty(false));
-        displaySuccessSnackBar(t("Aggregatordatasaved"));
-      }
-    }).catch((error) => {
-      displayErrorSnackBar(t("FailedToSaveData"));
-    });
-  }
+    props.handleSaveClick();
+    if (!isInputsHasAnyValidationErrors) {
+      saveAggregatorData({
+        variables: {
+          workspaceid: props.workspaceId,
+          aggregatorinstancemetadata: InputMetadata,
+          aggregatorinstanceid: props.taskInstanceId,
+          aggregatorinstancedata: gatorDataValues
+        }
+      }).then((res) => {
+        if (res?.data) {
+          const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
+          setTableStatus(aggregatorInstanceStatus);
+          setReadyOnly(true);
+          dispatch(setAggregatorPanelDirty(false));
+          displaySuccessSnackBar(t("Aggregatordatasaved"));
+        }
+      }).catch((error) => {
+        displayErrorSnackBar(t("FailedToSaveData"));
+      });
+    }
   }
 
   const editData = () => {
@@ -251,7 +253,7 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const handlePublishDialog = () => {
-    setPublishDialog(prevState => !prevState );
+    setPublishDialog(prevState => !prevState);
   }
 
   return {
