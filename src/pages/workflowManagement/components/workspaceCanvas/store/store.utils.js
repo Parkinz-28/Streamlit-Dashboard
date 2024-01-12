@@ -289,7 +289,7 @@ export const anyParameterHasErrors = (NodeObj) => {
 };
 
 export const setModelPathValue = (model, path, newValue) => {
-    const [firstKey, ...remainingKeys] = path.split('.')
+    const [firstKey, ...remainingKeys] = path.split('.');
     return {
         ...model,
         [firstKey]: remainingKeys.length
@@ -385,7 +385,7 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
         })
 }
 
-export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, updateData) => {
+export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
     let errors;
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
@@ -395,9 +395,9 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
-    const validatableObj = { ...paramObject[valueKey], "value": updateData.value };
+    const validatableObj = { ...paramObject[valueKey], "value": initParamObject.value };
     if (validatableObj?.isBinding) {
-        validatableObj.value = resolveAliases(updateData.value, selectedNode.InputMetadata, SOURCEVALUE)
+        validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
     if (validatableObj?.isFormulaGenerated){
         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)

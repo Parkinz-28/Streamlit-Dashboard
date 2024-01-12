@@ -255,18 +255,18 @@ export const workspaceSlice = createSlice({
         }
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      let updateData = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
+      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
-        datKey ? updateData[valueKey] = value : updateData[updateKey] = value;
+        datKey ? initParamObject[valueKey] = value : initParamObject[updateKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(
           paramObject,
           valueKey,
           state.canvas.selectedNode,
-          parameterKey, updateData
+          parameterKey, initParamObject
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
@@ -337,6 +337,7 @@ export const workspaceSlice = createSlice({
       keyObject[updateKey] = value.value;
       keyObject["unit_conversion"] = value.unit_conversion;
       keyObject["isBinding"] = true;
+      keyObject["key"] = parameterKey;
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
