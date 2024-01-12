@@ -501,7 +501,7 @@ function GatorTaskControlPanelView(props) {
                               : ""
                           }`}
                         >
-                          {releaseStatus}
+                          {releaseStatus?.toString().toUpperCase()}
                         </HvTypography>
                         <img alt="" src={renderIcon} />
                       </div>
