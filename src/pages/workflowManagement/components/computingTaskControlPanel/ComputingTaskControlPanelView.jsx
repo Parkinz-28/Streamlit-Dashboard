@@ -52,6 +52,7 @@ import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import { checkPrivileges } from "@core/utilities/privileges";
+import { useParams } from "react-router-dom";
 
 function ComputingTaskControlPanelView(props) {
   const {
@@ -349,9 +350,9 @@ function ComputingTaskControlPanelView(props) {
         ?.study_resource_group_id
   );
 
-  const selectedProjectId = useSelector((state)=> state?.workspaceStore?.selectedProject?.projectId);
+  const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, selectedProjectId !== undefined ? selectedProjectId : 0);
+  const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (
