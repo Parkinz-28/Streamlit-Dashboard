@@ -483,7 +483,7 @@ const useFormulasDialog = (props) => {
       },
       {}
     );
-    if( Object.keys(variablesData).length && Object.keys(expressionData).length ){
+    if( Object.keys(variablesData).length || Object.keys(expressionData).length ){
       const payload = {
         alias: aliases,
         variables: variablesData,

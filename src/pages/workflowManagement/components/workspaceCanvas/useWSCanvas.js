@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useEdgesState, useNodesState, MarkerType } from "reactflow";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { useTheme } from "@mui/styles";
 
@@ -84,7 +84,6 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails,setselectedNodeId, setArresterError } from "./store/workspaceSlice";
-import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery } from "./store/store.utils";
@@ -109,7 +108,7 @@ const useWSCanvas = (props) => {
     const [selectedNode, setNode] = useState(null);
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED ; // TODO: update with currentProjectStatus === projectStatus.ARCHIVED
+    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED ;
     const [studyId, setStudyId] = useState(null);
     const [stage, setStage] = useState(projectStage);
     const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -230,22 +229,6 @@ const useWSCanvas = (props) => {
     const allNodes = useSelector((state) => state.workspaceStore.canvas?.workSpace?.Nodes);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt,setUpdatedAt] = useState("");
-    const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
-      UPDATE_TIME_SUBSCRIPTION,
-      {
-        variables: {
-          workspace_id:
-            currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
-        },
-        onSubscriptionData: (result) => {
-            if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== updatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
-                dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
-                dispatch(setOutdatePopup(true));
-                dispatch(setOutdatedPopupStatus(true));
-            }
-        }
-      }
-    );
     
     //management functions start
     useEffect(() => {
@@ -820,8 +803,20 @@ const useWSCanvas = (props) => {
         if (taskNodeStatus) {
 
             setNodes((nds) =>
-                nds.map((node) => {
-                    if (node.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
+                nds.map((node) => { 
+                    if(taskNodeStatus?.get_aggregator_table_instance_data !== undefined && taskNodeStatus?.get_aggregator_table_instance_data[0]?.aggregator_table_id === node?.data?.tableId && node?.type === INTEGRATOR[0]) {
+                        return {
+                            ...node,
+                            execution_status:
+                            taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status,
+                                    data: {
+                                        ...node.data,
+                                        current_status:
+                                            taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status
+                                    },
+                        }
+                    }
+                   if (taskNodeStatus?.task_instance_execution !== undefined && node?.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
                         return {
                             ...node,
                             execution_status:

@@ -31,6 +31,7 @@ const useAggIntNodes = (props) => {
         )
       );
     }
+    props?.data?.setTaskNodeStatus(statusData);
   }, [statusData?.get_aggregator_table_instance_data[0]?.pulled_status]);
 
   return { statusData, statusLoading };

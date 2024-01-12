@@ -10,7 +10,7 @@ import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Add, Delete } from "@hitachivantara/uikit-react-icons";
 import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
-  addGroup, deleteGroup, addRuleTarget,removeRuleTarget
+  addGroup, deleteGroup, addRule, removeRule
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { getValueByPath } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
 import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
@@ -94,23 +94,22 @@ function TSEDataModel() {
   };
 
   const addSubGroup = (evt, parentObject, keyPath) => {
-    const {INDOOR,ROOM_HALL,MAIN_CIRCUIT,INDOOR_ENV_TYPE,INDOOR_ENV_TYPEDAT,OUTDOOR,OUTDOOR_PARAMETERS} = TSEMODEL_KEYS
+    const { OUTDOOR,OUTDOOR_PARAMETERS,OUTDOOR_RULES_TEMPLATE } = TSEMODEL_KEYS
     const [maxi_temp,maxi_24h_avg_temp,mini_temp] = OUTDOOR_PARAMETERS;
     evt.stopPropagation();
     
     const allSubGroups = getAllSubGroups(parentObject);
     const nextOrder = getNextOrder(allSubGroups);
     const template = getValueByPath(InputGroups,parentObject?.actions?.add?.templatePath)
-
-    const newTarget=`${INDOOR}.${nextOrder}-${ROOM_HALL}.${nextOrder}-${MAIN_CIRCUIT}.${nextOrder}-${INDOOR_ENV_TYPE}.${nextOrder}-${INDOOR_ENV_TYPEDAT}.${MODEL_KEYS.isEnabled}`
-    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: newTarget}))
-    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: newTarget }))
-    dispatch(addRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value:  newTarget }))
- 
+    const newOutDoorRule = JSON.parse(JSON.stringify(InputGroups[OUTDOOR_RULES_TEMPLATE]).replaceAll(parentObject?.actions?.add?.replacePattern,nextOrder));
     const newGroup = JSON.stringify(template).replaceAll(parentObject?.actions?.add?.replacePattern,nextOrder);
     const [newKey,newValue] = Object.entries(JSON.parse(newGroup))[0]
-      dispatch(addGroup({ keyPath, key: newKey, value: newValue }))
-      setTimeout(() => {
+    dispatch(addGroup({ keyPath, key: newKey, value: newValue }))
+    dispatch(addRule({ rulePath:`${OUTDOOR}.${maxi_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, newRule:  newOutDoorRule }))
+    dispatch(addRule({ rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, newRule:  newOutDoorRule }))
+    dispatch(addRule({ rulePath:`${OUTDOOR}.${mini_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, newRule:  newOutDoorRule }))
+    
+    setTimeout(() => {
         const element = document.getElementById(newKey);
         element.scrollIntoView({ behavior: 'smooth', block: 'end', inline: 'nearest' });
       }, 10)
@@ -123,14 +122,13 @@ function TSEDataModel() {
   }
 
   const handleDeleteRoom = () => {
-    const {INDOOR,ROOM_HALL,MAIN_CIRCUIT,INDOOR_ENV_TYPE,INDOOR_ENV_TYPEDAT,OUTDOOR,OUTDOOR_PARAMETERS} = TSEMODEL_KEYS
+    const {OUTDOOR,OUTDOOR_PARAMETERS} = TSEMODEL_KEYS
     const [maxi_temp,maxi_24h_avg_temp,mini_temp] = OUTDOOR_PARAMETERS;
     dispatch(deleteGroup({ keyPath: deleteGroupData.keyPath, deleteReOrder: deleteGroupData.deleteReOrder }));
     
-    const deleteTarget=`${INDOOR}.${deleteGroupData.index}-${ROOM_HALL}.${deleteGroupData.index}-${MAIN_CIRCUIT}.${deleteGroupData.index}-${INDOOR_ENV_TYPE}.${deleteGroupData.index}-${INDOOR_ENV_TYPEDAT}.${MODEL_KEYS.isEnabled}`
-    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: deleteTarget}))
-    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value: deleteTarget }))
-    dispatch(removeRuleTarget({ index:0, rulePath:`${OUTDOOR}.${mini_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`, value:  deleteTarget }))
+    dispatch(removeRule({ index:deleteGroupData.index, rulePath:`${OUTDOOR}.${maxi_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}`}))
+    dispatch(removeRule({ index:deleteGroupData.index, rulePath:`${OUTDOOR}.${maxi_24h_avg_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}` }))
+    dispatch(removeRule({ index:deleteGroupData.index, rulePath:`${OUTDOOR}.${mini_temp}.${MODEL_KEYS.value}.${MODEL_KEYS.rules}` }))
  
     setOpenDeleteConfirmationModal(false);
   }
