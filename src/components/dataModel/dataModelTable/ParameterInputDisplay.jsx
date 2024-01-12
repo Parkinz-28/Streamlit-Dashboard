@@ -24,8 +24,7 @@ import {
   DCOV,
   INTEGRATOR,
   INPUT,
-  ARCHIVED,
-  EMPTY_VALUE
+  ARCHIVED
 } from "@core/constants";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
@@ -516,7 +515,6 @@ function ParameterInputDisplay(props) {
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
           value={tempText}
-          keyPath={props?.keyPath}
           displayName={parameterDetails?.displayName}
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
           targetTaskId={selectedTaskNodeDetails?.data?.taskId}
@@ -559,11 +557,7 @@ function ParameterInputDisplay(props) {
 
 ParameterInputDisplay.propTypes = {
   groupKey: PropTypes.string,
-  aggregatorPanel: PropTypes.bool,
-  keyPath: PropTypes.string
+  aggregatorPanel: PropTypes.bool
 };
 
-ParameterInputDisplay.defaultProps = {
-  keyPath: EMPTY_VALUE
-};
 export default React.memo(ParameterInputDisplay);
