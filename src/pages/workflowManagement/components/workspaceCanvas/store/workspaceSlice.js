@@ -159,7 +159,7 @@ export const workspaceSlice = createSlice({
       if (shouldDisable) {
         newInputPayload = DisableAllParameters(action.payload.in_data_model);
       }
-      state.canvas.selectedNode.Input.updatedValues = action.payload.in_jsonb;
+      state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Input.IsInputDirty = false;
@@ -255,7 +255,7 @@ export const workspaceSlice = createSlice({
         }
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      let updateData = state.canvas.selectedNode?.Input?.updatedValues[parameterKey]
+      let updateData = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
@@ -446,7 +446,7 @@ export const workspaceSlice = createSlice({
           IsInputDirty: false,
           Input_jsonb: {},
           default_Value: {},
-          updatedValues: {},
+          initInputValues: {},
           isInputsHasAnyValidationErrors: false,
         },
         Output: {},
@@ -495,7 +495,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode,
         state.canvas.workSpace.Nodes,
         action.payload,
-        state.canvas.selectedNode.Input.updatedValues
+        state.canvas.selectedNode.Input.initInputValues
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;

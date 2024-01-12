@@ -71,7 +71,7 @@ const useParameterInputDisplay = (props) => {
   );
   const updateData = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.updatedValues
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues
   );
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata

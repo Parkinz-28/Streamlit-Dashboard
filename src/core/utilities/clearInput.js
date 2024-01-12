@@ -51,15 +51,19 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
   return obj;
 };
 
-export const clearInputFlatJson = (obj) => {
-  const newObj = {};
- for (const key in obj){
-  if(obj.hasOwnProperty(key) && obj[key].hasOwnProperty("value") && obj[key].value !== ""){
-    newObj[key] = {...obj[key], value: parseFloat(obj[key].value)}
-  }
-  else {
-    newObj[key] = obj[key];
-  }
- }
- return newObj;
+export const clearInputFlatJson = (obj, userInput) => {
+  Object.entries(obj).forEach(item => {
+    const [key, value] = item;
+    if (value['type'] === "Group") {
+      clearInputFlatJson(value, userInput);
+    }
+    else if (value.hasOwnProperty("value") && value['type'] === "Parameter") {
+      if(value?.value["value_type"] === FLOAT){
+         let convertedNumber = parseFloat(userInput[key]?.value);
+          userInput[key] = {...userInput[key], value: isNaN(convertedNumber) ? userInput[key].value : convertedNumber}
+          }
+      clearInputFlatJson(value, userInput);
+    }
+  });
+  return userInput;
 } 
