@@ -545,7 +545,7 @@ const FormulasDialog = (props) => {
       if (e !== CUSTOM) return { name: e.replaceAll(PIPE, COMMA) };
     }
   ) || [];
-  const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
+  const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "" && e?.name !== "")
   const formulaExpressions = [...modifiedPredefinedList, ...availableFormulaVariables]
   .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
