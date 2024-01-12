@@ -56,15 +56,6 @@ const useCalculateButton = (props) => {
     }
   }, [props?.executionStatus]);
 
-  // useEffect(() => {
-  //   if (props.triggerCalulate) {
-  //     props.setTriggerCalulate(false);
-  //     if (props.errorCounter === 0) {
-  //       onCalculate();
-  //     }
-  //   }
-  // }, [props?.triggerCalulate])
-
   useEffect(() => {
     if (shouldTriggerCalculation) {
       onCalculate();
@@ -113,8 +104,8 @@ const useCalculateButton = (props) => {
 
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true, selectedTaskNodeDetails?.InputMetadata?.aliases);
-    let clearInput = clearInputFlatJson(selectedTaskNodeDetails?.Input?.updatedValues);
+    // let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true, selectedTaskNodeDetails?.InputMetadata?.aliases);
+    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)));
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,

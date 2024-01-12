@@ -51,7 +51,7 @@ const useSaveDraft = (props) => {
       variables: {
         task_instance_id: selectedTaskNodeDetails?.nodeDetails?.data?.id,
         workspace_id: workSpaceSliceInfo?.workSpaceId,
-        inputjsonbui: selectedTaskNodeDetails.Input.updatedValues,
+        inputjsonbui: selectedTaskNodeDetails.Input.initInputValues,
         input_metadata: selectedTaskNodeDetails?.InputMetadata || {},
         client_updated_at: props.updatedAt
       }

@@ -69,9 +69,9 @@ const useParameterInputDisplay = (props) => {
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb
   );
-  const updateData = useSelector(
+  const initParamObject = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.updatedValues
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues
   );
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
@@ -442,7 +442,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     inputMetaDataDetails,
     isPublished,
     workspaceOutdated,
-    updateData
+    initParamObject
   };
 
 };

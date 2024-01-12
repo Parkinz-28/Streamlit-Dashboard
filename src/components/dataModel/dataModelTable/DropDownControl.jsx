@@ -18,7 +18,7 @@ function DropDownControl(props) {
     keyPath,
     isPreliminaryApproved,
     isProjectArchived,
-    dataModelValues
+    initInputValues
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
