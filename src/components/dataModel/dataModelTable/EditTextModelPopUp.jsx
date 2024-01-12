@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "@core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "@core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED, EMPTY_VALUE } from "@core/constants";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -84,8 +84,8 @@ const EditTextModelPopUp = (props) => {
 
   let aliaseData = null;
   if(props?.parameterDetails?.value?.isBinding){
-     aliaseData = getAliasesData(props?.parameterDetails?.value?.value,props?.inputMetaDataDetails);
-    }
+    aliaseData = getAliasesData(props?.parameterDetails?.value?.value,props?.inputMetaDataDetails);
+  }
 
   const displayDefaultValue = () => {
     if (props?.type === OUTPUT) {
@@ -133,6 +133,7 @@ const EditTextModelPopUp = (props) => {
                   parameterKey: props.parameterKey,
                   valueKey: "value",
                   updateKey: "value",
+                  keyPath: props?.keyPath + '.value.value',
                   value: formValue,
                   eventType: evt?.type
                 })
@@ -168,8 +169,10 @@ const EditTextModelPopUp = (props) => {
 };
 EditTextModelPopUp.propTypes = {
   isEnabled: PropTypes.bool,
+  keyPath: PropTypes.string
 };
 EditTextModelPopUp.defaultProps = {
   isEnabled: false,
+  keyPath: undefined
 };
 export default React.memo(EditTextModelPopUp);

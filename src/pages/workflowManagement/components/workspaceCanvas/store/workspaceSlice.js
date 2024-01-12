@@ -15,7 +15,7 @@ import {
   getValueByPath 
 } from "./store.utils";
 import { handleTSERules, handleTSEErrors, deleteKeyFromPath } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, UNDEFINED,TARGET } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, UNDEFINED } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -215,19 +215,19 @@ export const workspaceSlice = createSlice({
       );
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
-    addRuleTarget:(state,action)=>{
-      const {rulePath,index,value}=action.payload;
-      const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,rulePath);
-      if(rules.length){
-        rules[index][TARGET]=[...rules[index].target,value];
-      }
+    addRule: (state, action) => {
+      const { rulePath, newRule } = action.payload;
+      const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, rulePath);
+      rules.push(newRule);      
     },
-    removeRuleTarget:(state,action)=>{
-      const {rulePath,index,value}=action.payload;
+    removeRule:(state,action)=>{
+      const {rulePath,index}=action.payload;
       const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,rulePath);
-      if(rules.length){
-        rules[index][TARGET]=rules[index].target.filter((target => target != value));
-      }
+        rules.forEach((rule,ruleIndex)=>{
+          if(rule?.target[0].includes(`${index}-`)){
+            delete rules[ruleIndex];
+          }
+        })
     },
     updateControlPanelValues: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath, datKey} =
@@ -603,8 +603,8 @@ export const {
   setselectedNodeId,
   setnodeDeleted,
   setArresterError,
-  addRuleTarget,
-  removeRuleTarget
+  addRule,
+  removeRule
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

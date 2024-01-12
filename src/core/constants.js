@@ -513,7 +513,8 @@ export const TSEMODEL_KEYS = {
   BASE: "Base",
   NOT_APPLICABLE: "N/A",
   DEFAULT_VALUE: "defaultValue",
-  ACTIONS_ADD_ENABLED: 'actions.add.isEnabled'
+  ACTIONS_ADD_ENABLED: 'actions.add.isEnabled',
+  OUTDOOR_RULES_TEMPLATE:'outDoorRulesTemplate'
 }
 export const TARGET = "target";
 export const CORDCURRENTSIPL = "CordCurrentSIPL";
