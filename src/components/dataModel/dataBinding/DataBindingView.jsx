@@ -119,7 +119,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     height: "20px",
   },
-  notExcutedNode: {
+  notExecutedNode: {
     borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
     paddingLeft: 5,
     display: "flex",
@@ -263,13 +263,13 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     height: "20px",
   },
-  notExecutedStyle: {
+  NotAvailableStyle: {
     borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
   },
-  activeStatus: {
+  latestStatus: {
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
     paddingLeft: 5,
     display: "flex",
@@ -370,10 +370,10 @@ const DataBindingView = (props) => {
               Status === integratorStatus.Available)
               ? classes.outdatedStyle
               : Status === integratorStatus.Latest
-              ? classes.activeStatus
+              ? classes.latestStatus
               : Status === integratorStatus.NotAvailable
-              ? classes.notExecutedStyle
-              : classes.notExcutedNode
+              ? classes.NotAvailableStyle
+              : classes.notExecutedNode
           } ${disabledTask ? classes.disablingText : ""}`}
         >
           <span>

@@ -81,23 +81,24 @@ const useDataBinding = (props) => {
 
   const getNodeStatus = (nodesStatus) => {
     if (nodesStatus.type === taskNodeTypes.integrator) {
+      const statusNodes = nodesStatus?.data?.current_status;
       if (
-        nodesStatus?.data?.current_status === integratorStatus.Available
+        statusNodes === integratorStatus.Available ||
+        statusNodes === integratorStatus.Outdated
       ) {
         return integratorStatus.Outdated;
       } else if (
-         nodesStatus?.data?.current_status === integratorStatus.Latest
+         statusNodes === integratorStatus.Latest
        ) {
          return integratorStatus.Latest;
        }
       else if (
-       getCanvasDetails.studyStatus === integratorStatus.NotAvailable ||
-        nodesStatus?.data?.current_status === integratorStatus.NotAvailable
+        statusNodes === integratorStatus.NotAvailable
       ) {
         return integratorStatus.NotAvailable;
       } 
     } else {
-      return nodesStatus?.data?.current_status;
+      return statusNodes;
     }
   };
 
