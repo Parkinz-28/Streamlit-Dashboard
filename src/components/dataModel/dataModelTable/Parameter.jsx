@@ -278,20 +278,20 @@ function Parameter(props) {
       ) : (
         ""
       )}
-      {parameterDetails?.tolPctMax !== null &&
+      {
         "tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <HvTooltip
-              title={parameterDetails?.tolPctMin?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
-                <HvTypography>{parameterDetails?.tolPctMin?.value}</HvTypography> : ""}
+              title={initInputValues[parameterKey]?.tolPctMin?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                <HvTypography>{initInputValues[parameterKey]?.tolPctMin}</HvTypography> : ""}
             >
               <div>
                 <HvInput
                   id={parameterKey + "-min"}
                   inputProps={{autoComplete: "off"}}
                   className={styling.inputMinBoxContainer}
-                  value={ parameterDetails?.tolPctMin?.value } 
-                  defaultValue = {parameterDetails?.tolPctMin?.value}
+                  value={ initInputValues[parameterKey]?.tolPctMin } 
+                  defaultValue = {initInputValues[parameterKey]?.tolPctMin}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMin.placeholder_text}
                   onChange={(e) => {
@@ -329,16 +329,16 @@ function Parameter(props) {
               </div>
             </HvTooltip>
             <HvTooltip
-              title={parameterDetails?.tolPctMax?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
-                <HvTypography>{parameterDetails?.tolPctMax?.value}</HvTypography> : ""}
+              title={initInputValues[parameterKey]?.tolPctMax?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                <HvTypography>{initInputValues[parameterKey]?.tolPctMax}</HvTypography> : ""}
             >
               <div>
                 <HvInput
                   id={parameterKey + "-max"}
                   inputProps={{autoComplete: "off"}}
                   className={styling.inputMaxBoxContainer}
-                  value={parameterDetails?.tolPctMax?.value}
-                  defaultValue={parameterDetails?.tolPctMax?.value}
+                  value={initInputValues[parameterKey]?.tolPctMax}
+                  defaultValue={initInputValues[parameterKey]?.tolPctMax}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMax.placeholder_text}
                   onChange={(e) => {

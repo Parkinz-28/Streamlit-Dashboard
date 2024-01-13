@@ -79,8 +79,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                       }
                       let errors = getValidationRuleErrorsForMMT(
                         valueObject,
-                        { ...paramObj[MODEL_KEYS.TolPctMax] },
-                        { ...paramObj[MODEL_KEYS.TolPctMin] }
+                        { ...paramObj[MODEL_KEYS.TolPctMax], value: flatJsonInput[MODEL_KEYS.TolPctMax] },
+                        { ...paramObj[MODEL_KEYS.TolPctMin], value: flatJsonInput[MODEL_KEYS.TolPctMin] }
                       );
                       if (errors?.length) {
                         paramObj[MODEL_KEYS.Errors] = [...errors];
@@ -409,7 +409,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             valueObject.value = resolveAliases(paramObject[VALUE]?.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
         errors = getValidationRuleErrorsForMMT(
-            valueObject, {...paramObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin]}, 
+            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject[MODEL_KEYS.TolPctMin]}, 
 
         );
     }else{
