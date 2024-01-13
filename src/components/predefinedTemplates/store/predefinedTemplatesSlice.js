@@ -9,7 +9,8 @@ const initialState = {
   selectedTemplateId: null,
   selectedStudyId: null,
   optionCode: null,
-  canCancel: false
+  canCancel: false,
+  sourceStudyId: null,
 };
 
 export const predefinedTemplatesSlice = createSlice({
@@ -37,6 +38,7 @@ export const predefinedTemplatesSlice = createSlice({
       state.selectedTemplateId = null;
     },
     createBasedWorkspace: (state, action) => {
+      state.sourceStudyId = (action?.payload)? action?.payload: null;
       state.optionCode = OPTIONCODES.based;
     },
     resetTemplates: (state) => {
