@@ -160,6 +160,7 @@ export const workspaceSlice = createSlice({
         newInputPayload = DisableAllParameters(action.payload.in_data_model);
       }
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
+      state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Input.IsInputDirty = false;
@@ -449,7 +450,7 @@ export const workspaceSlice = createSlice({
           Input_jsonb: {},
           default_Value: {},
           initInputValues: {},
-
+          initOutputValue:{},
           isInputsHasAnyValidationErrors: false,
         },
         Output: {},

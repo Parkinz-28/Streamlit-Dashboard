@@ -23,6 +23,7 @@ function OutputGroup(props) {
           groupKey={groupKey}
           parameterKey={parameterKey}
           parameterDetails={parameter}
+          initOutputValue={props.initOutputValue}
         />
       );
     });
