@@ -409,7 +409,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             valueObject.value = resolveAliases(paramObject[VALUE]?.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
         errors = getValidationRuleErrorsForMMT(
-            valueObject, {...paramObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin]}, 
+            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject[MODEL_KEYS.TolPctMin]}, 
 
         );
     }else{

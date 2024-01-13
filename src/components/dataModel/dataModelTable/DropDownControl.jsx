@@ -46,9 +46,8 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: e?.type,
-            datKey: true
-          })
+            eventType: e?.type
+        })
         );
       }}
       hasTooltips={true}

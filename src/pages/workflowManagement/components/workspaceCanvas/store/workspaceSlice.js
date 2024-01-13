@@ -232,6 +232,7 @@ export const workspaceSlice = createSlice({
     updateControlPanelValues: (state, action) => {
       const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath, datKey} =
         action.payload;
+        
         if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
           const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
           const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
@@ -254,12 +255,12 @@ export const workspaceSlice = createSlice({
           return;
         }
       const paramObject =
-        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
+      state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
-        datKey ? initParamObject[valueKey] = value : initParamObject[updateKey] = value;
+       initParamObject[valueKey] = value;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(
@@ -448,6 +449,7 @@ export const workspaceSlice = createSlice({
           Input_jsonb: {},
           default_Value: {},
           initInputValues: {},
+          
           isInputsHasAnyValidationErrors: false,
         },
         Output: {},
