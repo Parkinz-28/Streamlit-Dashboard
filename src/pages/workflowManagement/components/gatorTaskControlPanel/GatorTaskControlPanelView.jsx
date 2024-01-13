@@ -31,6 +31,7 @@ import {  EXPORT_TABLE_TO_EXCEL } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
+import NewDataDialogView from "./dialog/NewDataDialogView";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -71,7 +72,13 @@ function GatorTaskControlPanelView(props) {
     handlePublishDialog,
     isFormulaGenerated,
     isViewerRole,
-    handleUpdatePulledData
+    handleUpdatePulledData,    
+    openNewDataView,
+    setOpenNewDataView,
+    studyId,
+    setPanelToggle,
+    setDisplayPanel,
+    getUpdatedDataForIntegrator
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -617,6 +624,18 @@ function GatorTaskControlPanelView(props) {
           closeDialog={handlePublishDialog}
         />
       )}
+      {openNewDataView && 
+        <NewDataDialogView 
+        openNewDataView={openNewDataView} 
+          setOpenNewDataView={setOpenNewDataView} 
+          workspaceId={props.workspaceId} 
+          studyId={studyId} 
+          getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
+          setDisplayPanel={setDisplayPanel}
+          setPanelToggle={setPanelToggle}
+          setPanel={props.setPanel}
+          unSelectNode={props.unSelectNode}/>
+      }
     </>
   );
 }
@@ -626,6 +645,8 @@ GatorTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   workspaceId: PropTypes.number,
   taskInstanceId: PropTypes.number,
-  tableId: PropTypes.number
+  tableId: PropTypes.number,
+  setPanel: PropTypes.func,
+  unSelectNode: PropTypes.func
 };
 export default React.memo(GatorTaskControlPanelView);
