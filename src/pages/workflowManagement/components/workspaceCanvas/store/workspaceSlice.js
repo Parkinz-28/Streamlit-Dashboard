@@ -168,7 +168,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-     state.canvas.selectedNode.InputMetadata = {aliases: {}};
+     state.canvas.selectedNode.InputMetadata = metaDataDetails;
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
       state.canvas.selectedNode.Input.default_Value =
@@ -449,7 +449,7 @@ export const workspaceSlice = createSlice({
           Input_jsonb: {},
           default_Value: {},
           initInputValues: {},
-          
+
           isInputsHasAnyValidationErrors: false,
         },
         Output: {},
