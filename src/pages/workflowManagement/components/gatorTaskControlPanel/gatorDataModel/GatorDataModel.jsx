@@ -632,7 +632,7 @@ function GatorDataModel(props) {
                                                                 }}
                                                                 readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
                                                                 onBlur={(e) => {
-                                                                    if(e?.target?.value !== '' && tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
