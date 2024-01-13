@@ -108,7 +108,7 @@ const useWSCanvas = (props) => {
     const [selectedNode, setNode] = useState(null);
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED ;
+    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED ;  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const [studyId, setStudyId] = useState(null);
     const [stage, setStage] = useState(projectStage);
     const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache' });
@@ -118,6 +118,7 @@ const useWSCanvas = (props) => {
     const [createStudyVersionWorkSpace] = useMutation(CREATE_NEW_STUDY_VERSION);
     const urlParam = projectStage.toUpperCase();
     const selectedTemplateId = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedTemplateId);
+    const sourceId = useSelector((appStore) => appStore.predefinedTemplatesStore.sourceStudyId);
     const optionCode = useSelector((appStore) => appStore.predefinedTemplatesStore.optionCode);
     const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
     const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
@@ -429,7 +430,8 @@ const useWSCanvas = (props) => {
                         studyid: studyId,
                         option_code: optionCode,
                         workspaceid: optionCode === OPTIONCODES.empty ? null : currentWorkspaceId,
-                        templateid: selectedTemplateId
+                        templateid: selectedTemplateId,
+                        sourcestudyid: sourceId
                     }
                 }).then(res => {
                     let workspace = {};

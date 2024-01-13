@@ -98,7 +98,7 @@ const useDataBinding = (props) => {
         return integratorStatus.NotAvailable;
       } 
     } else {
-      return statusNodes;
+      return nodesStatus?.data?.current_status;
     }
   };
 
