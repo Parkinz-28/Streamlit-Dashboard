@@ -39,14 +39,16 @@ export const gatorSlice = createSlice({
             const { value, param, column } = action.payload;
             let groupKey = `${column.key}.${param.key}`;
             state.gatorDataValues[groupKey].value = value;
-            state.IsAggreInputDirty = true;
+            if (value !== '') {
+                state.IsAggreInputDirty = true;
+            }
             let errors = handleErrors(
-               false, value, param, false
+                false, value, param, false
             );
             if (errors) {
                 state.gatorDataValues[groupKey]["errors"] = errors;
             }
-            if(!errors && state.gatorDataValues[groupKey]["errors"]){
+            if (!errors && state.gatorDataValues[groupKey]["errors"]) {
                 delete state.gatorDataValues[groupKey]["errors"];
             }
             const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
@@ -87,10 +89,10 @@ export const gatorSlice = createSlice({
             state.IsAggreInputDirty = action.payload
         },
         resetAggregatorErrors: (state, action) => {
-            state.isInputsHasAnyValidationErrors= false;
+            state.isInputsHasAnyValidationErrors = false;
         },
-        setReleaseNotesAndVersion: (state,action) => {
-            let {version, releaseNotes, releaseStatus} = action.payload;
+        setReleaseNotesAndVersion: (state, action) => {
+            let { version, releaseNotes, releaseStatus } = action.payload;
             state.gatorPulledWorkspaceVersion = version;
             state.releaseNotes = releaseNotes;
             state.releaseStatus = releaseStatus;
