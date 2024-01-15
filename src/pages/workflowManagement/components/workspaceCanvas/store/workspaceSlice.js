@@ -239,7 +239,7 @@ export const workspaceSlice = createSlice({
       const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
       const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
-      const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
+      const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
        initParamObject[valueKey] = value;
