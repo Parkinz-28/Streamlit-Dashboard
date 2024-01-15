@@ -25,11 +25,9 @@ import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/servi
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { useDispatch } from "react-redux";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
-  const dispatch = useDispatch();
   const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
