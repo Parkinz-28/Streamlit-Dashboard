@@ -8,7 +8,6 @@ import { useTheme } from "@mui/styles";
 import Paper from "@mui/material/Paper";
 
 import ProfilePic from "../profilePic/ProfilePic";
-import { UNDEFINED } from "@core/constants";
 import { AddSpace } from "@core/utilities/regex";
 import useProfilePopup from './useProfilePopup';
 
@@ -162,7 +161,7 @@ const ProfilePopup = (props) => {
               ></ProfilePic>
              </div>
               <div id="userRole" className={classes.userRole}>
-                { roleData === null ? <HvLoading /> : roleData === UNDEFINED ? <HvTypography className={classes.role}>{t("VIEWER")}</HvTypography> 
+                { roleData === null ? <HvLoading />
                 : roleData.split(',').map((data,index) =>
                   <HvTypography id={"role" + index} key={index} className={classes.role}>{data.replace(AddSpace, '$1 $2')}</HvTypography>
                   )}
