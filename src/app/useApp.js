@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
@@ -11,6 +11,7 @@ import ROUTECONTANT from "@core/routeConstants.js";
 import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
+import { GET_USER_ROLE_PRIVILEGES_SUB } from "@core/services/dataService/role/subscriptions";
 
 const useApp = () => {
   const { instance } = useMsal();
@@ -19,6 +20,11 @@ const useApp = () => {
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
   );
+  const { called: stausCalled, data: statusData, loading: statusLoading } = useSubscription(
+    GET_USER_ROLE_PRIVILEGES_SUB,
+    { fetchPolicy: "network-only"}
+  );
+  // console.log(statusData)
   const dispatch = useDispatch();
   const [loadMainPage, setLoadMainPage] = useState(false);
   const [updateRole] = useMutation(ASSIGN_MEMBER);
@@ -55,7 +61,7 @@ const useApp = () => {
           },
         })
           .then(() => {
-            getLazyPrivilege();
+            // getLazyPrivilege();
             setLoadMainPage(true);
           })
           .catch((error) => {
@@ -79,15 +85,15 @@ const useApp = () => {
 
   useEffect(() => {
     if (
-      called &&
-      !loading &&
-      data &&
-      data.get_my_privileges &&
-      data.get_my_privileges.length > 0
+      stausCalled &&
+      !statusLoading &&
+      statusData &&
+      statusData.get_my_privileges &&
+      statusData.get_my_privileges.length > 0
     ) {
-      dispatch(setPrivileges(data));
+      dispatch(setPrivileges(statusData));
     }
-  }, [called, loading, data, dispatch, roleData]);
+  }, [stausCalled, statusLoading, statusData, dispatch, roleData]);
 
   const checkRequiredValues = (userInfo) => {
     // Check if all required values are present
