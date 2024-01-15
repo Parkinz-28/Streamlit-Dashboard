@@ -96,10 +96,11 @@ import AggregatorTask from "./AggregatorTask.svg";
 import NoParameters from "./NoParameters.svg";
 import DataBindingAmpersand from "./DataBindingAmpersand.svg";
 import FunctionFormula from "./FunctionFormula.svg";
-import IntegraterNodes from "./IntegraterNodes.svg"
+import IntegraterNodes from "./IntegraterNodes.svg";
+import VectorMenu from "./VectorMenu.svg";
 
 export const ICONS = {
-  NOPARAMETERS:NoParameters,
+  NOPARAMETERS: NoParameters,
   DOC: Doc,
   NOPROPERTIES: NoProperties,
   COMPUTINGTASK: ComputingTask,
@@ -197,5 +198,6 @@ export const ICONS = {
   AGGREGATORTASK: AggregatorTask,
   DATABINDINGAMPERSAND: DataBindingAmpersand,
   FUNCTIONFORMULA: FunctionFormula,
-  INTEGRATERNODES:IntegraterNodes
+  INTEGRATERNODES: IntegraterNodes,
+  VECTORMENU: VectorMenu,
 };
