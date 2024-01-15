@@ -203,8 +203,8 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const saveData = () => {
-    props.handleSaveClick();
     if (!isInputsHasAnyValidationErrors) {
+      props.handleSaveClick();
       saveAggregatorData({
         variables: {
           workspaceid: props.workspaceId,
