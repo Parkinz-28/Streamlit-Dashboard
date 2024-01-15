@@ -239,7 +239,7 @@ const InputParametersContainer = (props) => {
             >
               {t("NoParametres")}
             </HvTypography>
-          </div> : t("Parameter")}
+          </div> : ""}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>

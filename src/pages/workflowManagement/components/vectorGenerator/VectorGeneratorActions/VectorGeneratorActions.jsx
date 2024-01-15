@@ -44,7 +44,7 @@ const VectorGeneratorActions = (props) => {
           category="primary"
           onClick={() => props.onOKClick()}
         >
-          {t("OK")}
+          {t("InsertValues")}
         </HvButton>
       }
     </>

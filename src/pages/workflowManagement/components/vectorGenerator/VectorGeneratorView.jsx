@@ -45,6 +45,8 @@ const useStyles = makeStyles((theme) => ({
   addParameterBtn: {
     alignSelf: "auto",
     minWidth: "auto",
+    marginLeft: "430px",
+    marginBottom: "60px"
   },
   titlesContainer: {
     display: "flex",
@@ -54,8 +56,8 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogStyle: {
     "& .HvDialog-paper": {
-      width: "100%",
-      maxHeight: "100%",
+      width: "70%",
+      height: "450px",
       minWidth: "70%",
     },
     "& .HvDialog-closeButton": {
@@ -67,8 +69,8 @@ const useStyles = makeStyles((theme) => ({
   },
   titleStyle: {
     height: 75,
-    borderBottom: `2px solid${theme.hv.palette.atmosphere.atmo4}`,
-    marginBottom: 20,
+    borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo2}`,
+    marginBottom: 20
   },
   contentStyle: {
     height: 327,
@@ -77,7 +79,7 @@ const useStyles = makeStyles((theme) => ({
   actionStyle: {
     height: 75,
     "& .HvDialogActions-root": {
-      borderTop: "none",
+      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo2}`,
     },
   },
   titleInfo: {
@@ -100,6 +102,11 @@ const useStyles = makeStyles((theme) => ({
   contentStylePreview: {
     marginBottom: "5px",
   },
+  vectorstyle: {
+    marginLeft: "450px",
+    height: "110px",
+    width: "110px"
+  }
 }));
 
 const VectorGeneratorView = (props) => {
@@ -184,7 +191,7 @@ const VectorGeneratorView = (props) => {
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
         disableBackdropClick
-        className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+        className={`${classes.dialogStyle}`}
       >
         <HvDialogTitle
           id="data-binding-title"
@@ -255,6 +262,9 @@ const VectorGeneratorView = (props) => {
         )}
         {props.isProjectArchived || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
               <div className={classes.parameterButtonContainer}>
+              <div>
+                 <img alt="" src={ICONS.VECTORMENU} className={classes.vectorstyle}/>
+              </div>
                 <HvButton
                   id="AddStation"
                   category="ghost"
