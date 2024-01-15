@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { DISCARD_DRAFT_CHANGES, MARK_AS_COMPLETED } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
-import { DEFAULTVECTORTABNAME, MARK_SUCCESS } from "@core/constants";
+import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
@@ -232,11 +232,13 @@ const useTSETaskControlPanel = (props) => {
       props.handleSaveClick();
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
+    const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
    await markAsCompleted({
       variables:{
         "workspace_id": workSpaceSliceInfo?.workSpaceId,
         "task_instance_id": props.taskInstanceId,
-        "inputjsonbui": cleanedInputData,
+        "inputjsonbui": selectedTaskNodeDetails.Input.initInputValues,
+        "updated_input_data_model":inputTSEDataModel,
         "input_metadata": selectedTaskNodeDetails?.InputMetadata || {},
         "mark_complete":isMarkCompleted
       }

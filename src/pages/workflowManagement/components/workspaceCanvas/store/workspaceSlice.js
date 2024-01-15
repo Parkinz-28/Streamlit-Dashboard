@@ -12,7 +12,8 @@ import {
   isSameObjects,
   isSame,
   loopingOverRules,
-  getValueByPath 
+  getValueByPath,
+  generateLookUpJson 
 } from "./store.utils";
 import { handleTSERules, handleTSEErrors, deleteKeyFromPath } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, UNDEFINED } from "@core/constants";
@@ -205,6 +206,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         key,value
       );
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb);
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     deleteGroup: (state,action)=>{
@@ -214,6 +216,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         deleteReOrder
       );
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb);
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     addRule: (state, action) => {
@@ -231,32 +234,10 @@ export const workspaceSlice = createSlice({
         })
     },
     updateControlPanelValues: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath, datKey} =
+      const { parameterKey, valueKey, updateKey, value, eventType} =
         action.payload;
-        
-        if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
-          const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
-          const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
-          state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
-            state.canvas.selectedNode.Input.Input_jsonb,
-            keyPath,
-            value
-          );
-          state.canvas.selectedNode.Input.IsInputDirty = true;
-          if (paramObject?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
-            handleTSEErrors(
-              state.canvas.selectedNode,
-              keyPath
-            );
-          }
-          if (paramObject?.rules?.length) {
-            loopingOverRules(paramObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
-          }
-          state.canvas.selectedNode.Input.Input_jsonb=handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,keyPath,state.canvas.selectedNode.Input.default_Value)
-          return;
-        }
-      const paramObject =
-      state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
+      const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
+      const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
       const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
       if (!isSame(inputString, value)) {
