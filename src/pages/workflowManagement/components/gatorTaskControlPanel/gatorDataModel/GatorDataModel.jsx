@@ -168,6 +168,13 @@ function GatorDataModel(props) {
             },
         },
         bindingButton: {
+            minWidth: "45px",
+            " &.HvButton-ghost": {
+                color: theme.hv.palette.atmosphere.atom4,
+                backgroundColor: theme.hv.palette.semantic.sema20
+            }
+        },
+        bindingButtonStyle: {
             minWidth: "45px"
         },
         tableRow: {
@@ -586,7 +593,7 @@ function GatorDataModel(props) {
                                                     : (
                                                         <>
                                                                                                                         <HvButton
-                                                                className={classes.bindingButton}
+                                                                className={(pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) ? classes.bindingButton : classes.bindingButtonStyle}
                                                                                                                                 category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
@@ -625,7 +632,7 @@ function GatorDataModel(props) {
                                                                 }}
                                                                 readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
                                                                 onBlur={(e) => {
-                                                                    if(e?.target?.value !== '' && tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
