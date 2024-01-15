@@ -413,7 +413,6 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
 
         );
     }else{
-      // let validationObjFornonBinding = { ...paramObject[valueKey], "value": initParamObject.value }
         errors = getValidationRuleErrors(
           validatableObj,
             selectedNode.isVectorValidationRequired,

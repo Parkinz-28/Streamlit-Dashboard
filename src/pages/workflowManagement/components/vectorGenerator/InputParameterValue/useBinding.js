@@ -56,26 +56,8 @@ const useBinding = (props) => {
                 props.setIsFormDirty(true);
                 let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
-                let pathWithOutNodeLabel = "";
-                if (origin !== INTEGRATOR[0]) {
-                  if (taskName !== "" && taskName !== undefined) {
-                    let taskIndex = path.indexOf(taskName);
-                    if (taskIndex !== -1) {
-                      pathWithOutNodeLabel = path.slice(
-                        taskIndex + taskName.length
-                      );
-                    }
-                    let index = pathWithOutNodeLabel.indexOf(".");
-                    if (index !== -1) {
-                      pathWithOutNodeLabel =
-                        pathWithOutNodeLabel.slice(0, index) +
-                        pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-                    }
-                  }
-                } else {
-                  pathWithOutNodeLabel = path;
-                }
-                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, pathWithOutNodeLabel, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin)
+              
+                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin)
                 const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
                 selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
                 props.setVectorGeneratorSource((prevState) => {

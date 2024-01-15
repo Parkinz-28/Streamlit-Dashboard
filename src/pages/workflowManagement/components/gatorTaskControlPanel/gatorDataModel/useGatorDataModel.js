@@ -153,22 +153,6 @@ const useGatorDataModel = (props) => {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
         }
         else{
-        let pathWithOutNodeLabel;
-        if (origin !== INTEGRATOR[0] && taskName !== "" && taskName !== undefined) {
-            let taskIndex = boundpath.indexOf(taskName);
-            if (taskIndex !== -1) {
-                pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
-            }
-            let index = pathWithOutNodeLabel.indexOf(".");
-            if (index !== -1) {
-                pathWithOutNodeLabel =
-                    pathWithOutNodeLabel.slice(0, index) +
-                    pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-            }
-        }
-        else {
-            pathWithOutNodeLabel = boundpath
-        }
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
         const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
@@ -192,7 +176,7 @@ const useGatorDataModel = (props) => {
 
         const aliasesData = {
             sourceNodeId: parseInt(sourceNodeId),
-            path: pathWithOutNodeLabel,
+            path: boundpath,
             sourceValue: sourceParamValue,
             origin: origin,
             sourceUnit: sourceParamUnitValue,

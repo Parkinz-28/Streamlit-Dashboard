@@ -147,22 +147,10 @@ const useFormulaVariable = (props) => {
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
       if (!checkCircular) {
-        let pathWithOutNodeLabel = "";
-        if (origin !== INTEGRATOR[0]) {
-          if (taskName !== "" && taskName !== undefined) {
-            let taskIndex = path.indexOf(taskName);
-            pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
-            let index = pathWithOutNodeLabel.indexOf(".");
-            pathWithOutNodeLabel =
-              pathWithOutNodeLabel.slice(0, index) +
-              pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-          }
-        } else {
-          pathWithOutNodeLabel = path;
-        }
+       
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,
-          pathWithOutNodeLabel,
+          path,
           sourceNodeId,
           sourceParamValue,
           sourceParamUnitValue,

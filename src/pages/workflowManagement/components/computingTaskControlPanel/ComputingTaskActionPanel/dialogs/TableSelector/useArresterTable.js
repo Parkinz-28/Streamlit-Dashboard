@@ -241,22 +241,6 @@ const useArresterTable = (props) => {
 
   const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
     let pathWithOutNodeLabel = "";
-    if(origin !== INTEGRATOR[0]){
-      if (taskName !== "" && taskName !== undefined) {
-        let taskIndex = path.indexOf(taskName);
-        if (taskIndex !== -1) {
-          pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
-        }
-        let index = pathWithOutNodeLabel.indexOf(".");
-        if (index !== -1) {
-          pathWithOutNodeLabel =
-            pathWithOutNodeLabel.slice(0, index) +
-            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-        }
-      }
-    } else{
-      pathWithOutNodeLabel =  path
-    }
     setOpenDataBindingPopup(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
     const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split("[[").join("").split("]]").join("") : "";
@@ -281,18 +265,13 @@ const useArresterTable = (props) => {
 
     const newValue = {
       "value": `[[${metaDataKey}]]`,
-      "unit_conversion": {
-        "operator": data?.targetUnitOperatorValue ? data?.targetUnitOperatorValue : "",
-        "operand": data?.targetUnitValue ? data?.targetUnitValue : data?.targetUnitValue === 0 ? 0 : "",
-        "targetUnitValue": data?.Unit ? data?.Unit : "",
-      },
       "isBinding": true,
       "path": path
     }
 
     const aliasesData = {
       sourceNodeId: parseInt(sourceNodeId),
-      path: pathWithOutNodeLabel,
+      path: path,
       sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : parseFloat(sourceParamValue),
       origin: origin,
       sourceUnit: sourceParamUnitValue,
