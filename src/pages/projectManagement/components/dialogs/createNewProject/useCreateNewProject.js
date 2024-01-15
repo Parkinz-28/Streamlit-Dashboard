@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMsal } from "@azure/msal-react";
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
@@ -25,9 +25,7 @@ import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/servi
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { useDispatch } from "react-redux";
-import { setPrivileges } from "@app/appSlice";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -101,22 +99,6 @@ const useCreateNewProject = (props) => {
   });
   
   const { data } = useQuery(GET_ALL_STUDY);
-  const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
-    GET_USER_ROLE_PRIVILEGES,
-    { fetchPolicy: "network-only" }
-  );
-
-  useEffect(() => {
-    if (
-      called &&
-      !privLoading &&
-      privData &&
-      privData.get_my_privileges &&
-      privData.get_my_privileges.length > 0
-    ) {
-      dispatch(setPrivileges(privData));
-    }
-  }, [privData, dispatch]);
 
   useEffect(() => {
     countryData.data?.country.map((data) => {
