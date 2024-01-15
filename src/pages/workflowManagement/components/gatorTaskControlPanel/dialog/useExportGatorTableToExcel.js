@@ -15,7 +15,8 @@ const useExportGatorTableToExcel = (props) => {
     const [showAlertMsg, setShowAlertMsg] = useState(false);
     const [isIndeterminate, setIsIndeterminate] = useState(false);
     const { instance } = useMsal();
-   
+    const gatorType = useSelector( (state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.type);
+    
     const { gatorRenderData } = useSelector(
       (state) => {
         const store = state.gatorStore;
@@ -59,6 +60,7 @@ const useExportGatorTableToExcel = (props) => {
           aggregatorTaskInstanceName: props.aggregatorTaskInstanceName,
           isTransposeChecked: isTransposeChecked,
           columns:selectedTrueItem,
+          gatorType : gatorType
         };
         setIsLoading(true);
         getToken(instance, sasApiRequest).then((data) => {

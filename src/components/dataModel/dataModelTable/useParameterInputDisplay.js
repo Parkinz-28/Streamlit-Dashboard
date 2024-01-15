@@ -135,24 +135,24 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
       return;
     }
 
-    let pathWithOutNodeLabel;
+    // let pathWithOutNodeLabel;
 
-    if(origin !== INTEGRATOR[0]){
-      if (taskName !== "" && taskName !== undefined) {
-        let taskIndex = boundpath.indexOf(taskName);
-        if (taskIndex !== -1) {
-          pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
-        }
-        let index = pathWithOutNodeLabel.indexOf(".");
-        if (index !== -1) {
-          pathWithOutNodeLabel =
-            pathWithOutNodeLabel.slice(0, index) +
-            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-        }
-      }
-    } else{
-      pathWithOutNodeLabel =  boundpath
-    }
+    // if(origin !== INTEGRATOR[0]){
+    //   if (taskName !== "" && taskName !== undefined) {
+    //     let taskIndex = boundpath.indexOf(taskName);
+    //     if (taskIndex !== -1) {
+    //       pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
+    //     }
+    //     let index = pathWithOutNodeLabel.indexOf(".");
+    //     if (index !== -1) {
+    //       pathWithOutNodeLabel =
+    //         pathWithOutNodeLabel.slice(0, index) +
+    //         pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
+    //     }
+    //   }
+    // } else{
+    //   pathWithOutNodeLabel =  boundpath
+    // }
 
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
@@ -179,7 +179,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
       const aliasesData = {
         sourceNodeId: parseInt(sourceNodeId),
-        path: pathWithOutNodeLabel,
+        path: boundpath,
         sourceValue:
           sourceParamValue === EMPTY_VAL || sourceParamValue === null
             ? null
@@ -192,22 +192,9 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
       };
 
       const newValue = {
-        value: `[[${metaDataKey}]]`,
-        unit_conversion: {
-          operator: data?.targetUnitOperatorValue
-            ? data?.targetUnitOperatorValue
-            : "",
-          operand: data?.targetUnitValue
-            ? data?.targetUnitValue
-            : data?.targetUnitValue === 0
-              ? 0
-              : "",
-          targetUnitValue: data?.Unit ? data?.Unit : "",
-        },
+        value: `[[${metaDataKey}]]`
       };
-      if (selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[1]) {
-        dispatch(setAggregatorPanelDirty(true));
-      }
+
 
       if (!checkCircular) {
         dispatch(

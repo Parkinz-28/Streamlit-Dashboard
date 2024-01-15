@@ -89,23 +89,28 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
     }
   }`
 
-export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($taskId: Int!, $taskInstanceId: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!) {
-  fn_get_param_list_for_data_binding(args: {taskid: $taskId, taskinstanceid: $taskInstanceId, workspaceid: $workSpaceId, target_taskid: $target_taskid}, where: {type: {_eq: "Parameter"}, is_enabled: {_eq: false}, value_type: {_eq: $value_type}}) {
-  origin
-  type
-  group_order
-  group_name
-  disp_name
-  description
-  key_name
-  path
-  value_before
-  value:value_ui
-  value_type
-  guiunit: guiunit_ui
-  param_order
-  is_enabled
-}
+export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!, $option_code:String!) {
+  fn_get_param_list_for_data_binding(
+    args: {source_taskid: $source_taskid, source_taskinstanceid: $source_taskinstanceid, workspaceid: $workSpaceId, target_taskid: $target_taskid, option_code:$option_code}
+    where: {is_enabled: {_eq: false}, value_type: {_eq: $value_type}}
+  ) {
+      origin, 
+      param_key, 
+      param_path, 
+      group_order, 
+      unique_display_name, 
+      disp_name: display_name, 
+      description, 
+      value_type, 
+      param_order, 
+      is_enabled, 
+      value, 
+      guiunit, 
+      is_binding, 
+      is_formula_generated, 
+      is_vector_generated, 
+      prop_obj
+  }
 }
 `
 
