@@ -395,7 +395,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
-    const validatableObj = { ...paramObject[valueKey], "value": initParamObject.value, isBinding: initParamObject.isBinding};
+    const validatableObj = { ...paramObject[valueKey], "value": initParamObject.value, "isBinding": initParamObject.isBinding};
     if (validatableObj?.isBinding) {
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
@@ -413,8 +413,9 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
 
         );
     }else{
+      // let validationObjFornonBinding = { ...paramObject[valueKey], "value": initParamObject.value }
         errors = getValidationRuleErrors(
-            validatableObj = { ...paramObject[valueKey], "value": initParamObject.value },
+          validatableObj,
             selectedNode.isVectorValidationRequired,
             isAggregator
         );
