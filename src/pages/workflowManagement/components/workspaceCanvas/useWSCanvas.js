@@ -690,6 +690,7 @@ const useWSCanvas = (props) => {
                 data: {
                     ...element.data,
                     textNodeHandler,
+                    reactFlowInstance,
                     setTaskNodeText,
                     setTaskNodeId,
                     setTaskNodeStatus,
@@ -736,6 +737,7 @@ const useWSCanvas = (props) => {
                         data: {
                             textValue: nodeText,
                             textNodeHandler,
+                            reactFlowInstance,
                             fontSize
                         },
                     };
@@ -871,6 +873,7 @@ const useWSCanvas = (props) => {
                     data: {
                         textValue: "",
                         textNodeHandler,
+                        reactFlowInstance,
                         fontSize: SMALL,
                         setFontSize
                     },
@@ -1316,28 +1319,29 @@ const useWSCanvas = (props) => {
                 } else {
                     setUpdatedAt((prevState) => prevState = res?.data?.fun_insert_task_instance[0]?.updated_at);
                     dispatch(
-                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));
-                    displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                    setWorkSpaceState(true);
-                    if (newNodesFromResponse === false) {
-                        let newNodeData =
-                            res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
-                                ?.nodes;
-                        const newData = newNodeData.map((element) => ({
-                            ...element,
-                            data: {
-                                ...element.data,
-                                textNodeHandler,
-                                setTaskNodeText,
-                                setTaskNodeId,
-                                setTaskNodeStatus,
-                                setSaveButton: setWorkSpaceState,
-                            },
-                        }));
-                        reactFlowInstance.setNodes(newData);
-                    }
-                    if (!onSuccess) return;
-                    onSuccess();
+                        setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
+                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                  setWorkSpaceState(true);
+                  if (newNodesFromResponse === false) {
+                    let newNodeData =
+                      res?.data?.fun_insert_task_instance[0]?.workspace_jsonb
+                        ?.nodes;
+                    const newData = newNodeData.map((element) => ({
+                      ...element,
+                      data: {
+                        ...element.data,
+                        textNodeHandler,
+                        reactFlowInstance,
+                        setTaskNodeText,
+                        setTaskNodeId,
+                        setTaskNodeStatus,
+                        setSaveButton: setWorkSpaceState,
+                      },
+                    }));
+                    reactFlowInstance.setNodes(newData);
+                  }
+                  if (!onSuccess) return;
+                  onSuccess();
                 }
             })
             .catch((error) => {
@@ -1546,6 +1550,7 @@ const useWSCanvas = (props) => {
             data: {
                 textValue: copiedNodeDetails.data.textValue,
                 textNodeHandler,
+                reactFlowInstance,
                 fontSize: copiedNodeDetails.data.fontSize,
                 setFontSize,
             },
@@ -2205,6 +2210,7 @@ const useWSCanvas = (props) => {
                     data: {
                         ...element.data,
                         textNodeHandler,
+                        reactFlowInstance,
                         setTaskNodeText,
                         setTaskNodeId,
                         setTaskNodeStatus,
