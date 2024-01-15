@@ -335,12 +335,11 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
           valueKey
         ];
-      keyObject[updateKey] = value.value;
-      keyObject["unit_conversion"] = value.unit_conversion;
-      keyObject["isBinding"] = true;
-      keyObject["key"] = parameterKey;
-      keyObject["isVectorGenerated"] = false;
-      keyObject["isFormulaGenerated"] = false;
+      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      initParamObject[updateKey] = value.value;
+      initParamObject["isBinding"] = true;
+      initParamObject["isVectorGenerated"] = false;
+      initParamObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
         aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
@@ -354,7 +353,8 @@ export const workspaceSlice = createSlice({
         paramObject,
         valueKey,
         state.canvas.selectedNode,
-        parameterKey
+        parameterKey,
+        initParamObject
       );
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,

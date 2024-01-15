@@ -24,7 +24,8 @@ import {
   OBJECT,
   ORIGINS,
   FLOAT,
-  STRING
+  STRING,
+  BINDING
 } from "@core/constants";
 import {
   getAliasesData,
@@ -366,12 +367,12 @@ const useDataBinding = (props) => {
           getParameterList(
             {
               variables: {
-                workSpaceId:
-                  workSpaceSliceInfo.workSpaceId || props.workspaceId,
-                taskInstanceId: parseFloat(selectedTaskDetails?.id),
-                taskId: selectedTaskDetails?.taskId,
+                workSpaceId: workSpaceSliceInfo.workSpaceId || props.workspaceId,
+                source_taskid: selectedTaskDetails?.taskId,
+                source_taskinstanceid: parseFloat(selectedTaskDetails?.id),
                 target_taskid: props.targetTaskId,
-                value_type: props.valueType
+                value_type: props.valueType,
+                option_code: BINDING
               },
             },
             {
@@ -392,7 +393,7 @@ const useDataBinding = (props) => {
                   return {
                     label:
                       selectedTaskDetails?.taskId === MCT_TASKID
-                        ? `${d.disp_name} (${convertBindingValueToString(
+                        ? `${d.unique_display_name ? d.unique_display_name : d.disp_name} (${convertBindingValueToString(
                             d.value
                           )} ${d.guiunit ? d.guiunit : ""})`
                         : selectedTaskDetails?.taskId === MMT_TASKID
@@ -417,7 +418,7 @@ const useDataBinding = (props) => {
                     disabled: d.value_type !== props.valueType ? true : false,
                     type: d.origin,
                     index: index,
-                    path: d.path,
+                    path: d.param_key,
                   };
                 });
               }
@@ -461,8 +462,8 @@ const useDataBinding = (props) => {
 
   const setTaskNodeParameter = () => {
     const index = paramId;
-    const path = output[index].path;
-    setPath(taskName + "." + path);
+    const path = output[index].param_key;
+    setPath(path);
     setValue(BIND_VALUE, output[index].value);
     const targetValue = convertBindingValueToString(output[index].value);
     const GuiUnit = `${
