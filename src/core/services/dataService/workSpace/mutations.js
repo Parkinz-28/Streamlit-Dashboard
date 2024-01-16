@@ -58,13 +58,18 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
   {
   fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
   {
-    task_instance_id,
+    workspace_id
+    task_instance_id
+    task_id
+    in_data_model
+    out_data_model
     current_status
     prev_execution_out_jsonb
     prev_execution_status
     in_jsonb
     out_jsonb
     in_metadata
+    default_value
     is_vector_validation
     is_outdated
     updated_at
@@ -76,7 +81,7 @@ mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updat
 {
 get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
 {
-  workspace_id
+      workspace_id
       task_instance_id
       task_id
       in_data_model
