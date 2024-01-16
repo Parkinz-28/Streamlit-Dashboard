@@ -87,7 +87,7 @@ const LargeViewModal = (props) => {
       >
         <HvDialogTitle>
           <HvTypography variant="highlightText" component="h6">
-            {props?.saveGatorTableData?.param?.sourceDescription}
+            {props?.saveGatorTableData?.param?.sourceDisplayName}
           </HvTypography>
         </HvDialogTitle>
         <HvDialogContent>

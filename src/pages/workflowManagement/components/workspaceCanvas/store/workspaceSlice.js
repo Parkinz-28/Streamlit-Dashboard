@@ -16,7 +16,7 @@ import {
   generateLookUpJson 
 } from "./store.utils";
 import { deleteKeyFromPath } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, FLOAT } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -242,7 +242,11 @@ export const workspaceSlice = createSlice({
       const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
-       initParamObject[valueKey] = value;
+       if(paramObject[valueKey]?.value_type === FLOAT){
+        initParamObject[valueKey] = parseFloat(value);
+       }else{
+        initParamObject[valueKey] = value;
+       }
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(

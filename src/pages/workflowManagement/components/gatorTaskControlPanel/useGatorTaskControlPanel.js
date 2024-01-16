@@ -17,6 +17,7 @@ import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData } from "./store/gator.utils";
 import { DRAFT } from "@core/constants";
+import { integratorStatus } from "@core/enums";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -149,11 +150,16 @@ const useGatorTaskControlPanel = (props) => {
   };
 
   const handleUpdatePulledData = () => {
-    if (!props?.saveButton) {
+    if (!props?.saveButton && pulledStatus === integratorStatus.Outdated) {
       props?.handleSaveClick();
       setOpenNewDataView(true);
-    } else {
+    } else if(pulledStatus === integratorStatus.Outdated){
       setOpenNewDataView(true);
+    } else {
+      (props?.saveButton)?
+       getUpdatedDataForIntegrator() 
+      : ( props.handleSaveClick(),
+          getUpdatedDataForIntegrator())
     }
   }
 
