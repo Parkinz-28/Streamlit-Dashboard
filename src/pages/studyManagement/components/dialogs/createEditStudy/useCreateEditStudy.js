@@ -42,7 +42,7 @@ const useCreateEditStudy = (props) => {
     refetchQueries: [{ query: GET_ALL_STUDY }, { query: GET_ALL_STUDY_ROLE }]
   });
 
-  const [updateStudyData, { initParamObject, updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {
+  const [updateStudyData, { updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {
     refetchQueries: [{
       query: GET_ALL_STUDY
     }]

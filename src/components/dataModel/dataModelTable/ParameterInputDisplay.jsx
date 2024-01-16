@@ -558,6 +558,8 @@ function ParameterInputDisplay(props) {
 }
 
 ParameterInputDisplay.propTypes = {
+  parameterKey: PropTypes.string,
+  initInputValues: PropTypes.object,
   groupKey: PropTypes.string,
   aggregatorPanel: PropTypes.bool,
   keyPath: PropTypes.string

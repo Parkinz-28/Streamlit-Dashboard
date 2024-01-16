@@ -12,8 +12,7 @@ import {
   FLOAT,
   MMT_TASKID,
   OBJECT,
-  STRING,
-  INTEGRATOR
+  STRING
 } from "@core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";

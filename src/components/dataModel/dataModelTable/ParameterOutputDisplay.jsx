@@ -148,4 +148,10 @@ function ParameterOutputDisplay(props) {
   );
 }
 
+ParameterOutputDisplay.propTypes = {
+  groupKey: PropTypes.string,
+  parameterKey: PropTypes.string,
+  initOutputValue: PropTypes.object
+};
+
 export default React.memo(ParameterOutputDisplay);

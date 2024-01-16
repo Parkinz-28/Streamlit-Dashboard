@@ -53,8 +53,7 @@ import {
   OUTPUT_BINDING,
   CIRCULAR_CONNECTION,
   ORIGINS,
-  SOURCENODEID,
-  INTEGRATOR
+  SOURCENODEID
 } from "@core/constants";
 import { taskExecutionStatus } from '@core/enums';
 import { useTranslation } from "react-i18next";

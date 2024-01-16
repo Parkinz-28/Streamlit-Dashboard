@@ -15,8 +15,8 @@ import {
   getValueByPath,
   generateLookUpJson 
 } from "./store.utils";
-import { handleTSERules, handleTSEErrors, deleteKeyFromPath } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, UNDEFINED } from "@core/constants";
+import { deleteKeyFromPath } from "./tse.utils";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 

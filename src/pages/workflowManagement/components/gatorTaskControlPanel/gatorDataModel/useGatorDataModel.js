@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { ALIAS_START, ALIAS_END, INTEGRATOR, EMPTY_VAL, FLOAT } from "@core/constants";
+import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
 import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";

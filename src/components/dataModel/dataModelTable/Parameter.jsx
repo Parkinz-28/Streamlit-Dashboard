@@ -5,6 +5,7 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import React from "react";
+import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
@@ -392,5 +393,12 @@ function Parameter(props) {
     </HvGrid>
   );
 }
-
+Parameter.propTypes = {
+  parameterDetails: PropTypes.shape({
+    value: PropTypes.string,
+    value: PropTypes.shape({
+      ui_type: PropTypes.string,
+    })
+  })
+};
 export default React.memo(Parameter);
