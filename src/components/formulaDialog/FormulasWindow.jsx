@@ -90,6 +90,7 @@ function FormulasWindow(props) {
     },
     topMargin: {
       marginTop: 8,
+      paddingTop: "0px !important"
     },
     rightMargin: {
       marginRight: 10,
@@ -112,10 +113,9 @@ function FormulasWindow(props) {
       minHeight: 242,
     },
     variableWidth: {
-      width: 350,
+      width: 383,
     },
     expressionWidth: {
-      marginLeft: 16,
       minWidth: 585,
     },
     parameterTextWidth: {
@@ -124,6 +124,13 @@ function FormulasWindow(props) {
     formulaTextWidth: {
       minWidth: isNew ? 215 : 254,
     },
+    containerStyle: {
+      marginTop:"0px !important",
+      paddingTop: "0px !important"
+    },
+    itemRootStyle:{
+      paddingLeft: "14px !important"
+    }
   }));
   const classes = useStyles();
 
@@ -143,12 +150,12 @@ function FormulasWindow(props) {
           {t("Formulas")}
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
-          <HvGrid container>
+          <HvGrid container classes={{root: classes.containerStyle}}>
             <HvGrid
               item
-              className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.variableWidth}`}
+              className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.variableWidth} ${classes.variableSection}`}
             >
-              <div className={classes.variableSection}>
+              <div>
                 <HvTypography
                   className={classes.variableAndExpressionLabelStyles}
                 >
@@ -197,6 +204,7 @@ function FormulasWindow(props) {
             <HvGrid
               item
               className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.expressionWidth}`}
+              classes={{root: classes.itemRootStyle}}
             >
               <div className={classes.flexDisplay}>
                 <HvTypography
