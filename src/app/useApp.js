@@ -2,9 +2,8 @@ import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
+import { useMutation, useSubscription } from "@apollo/client";
 
-import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
 import ROUTECONTANT from "@core/routeConstants.js";
@@ -16,15 +15,10 @@ import { GET_USER_ROLE_PRIVILEGES_SUB } from "@core/services/dataService/role/su
 const useApp = () => {
   const { instance } = useMsal();
   const { t } = useTranslation();
-  const [getLazyPrivilege, { called, loading, data }] = useLazyQuery(
-    GET_USER_ROLE_PRIVILEGES,
-    { fetchPolicy: "network-only" }
-  );
-  const { called: stausCalled, data: statusData, loading: statusLoading } = useSubscription(
+  const {data: statusData} = useSubscription(
     GET_USER_ROLE_PRIVILEGES_SUB,
     { fetchPolicy: "network-only"}
   );
-  // console.log(statusData)
   const dispatch = useDispatch();
   const [loadMainPage, setLoadMainPage] = useState(false);
   const [updateRole] = useMutation(ASSIGN_MEMBER);
@@ -52,7 +46,7 @@ const useApp = () => {
 
   useEffect(() => {
     if (!apiCalled && checkRequiredValues(userInfo)) {
-      if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
+      if (window.location.pathname !== ERROR_CODE_NO_ACCESS) {
         setApiCalled(true); // Set the flag to prevent multiple calls
         updateRole({
           variables: {
@@ -61,7 +55,6 @@ const useApp = () => {
           },
         })
           .then(() => {
-            // getLazyPrivilege();
             setLoadMainPage(true);
           })
           .catch((error) => {
@@ -78,22 +71,13 @@ const useApp = () => {
     instance,
     Navigate,
     updateRole,
-    getLazyPrivilege,
     userInfo,
     roleData,
   ]);
 
   useEffect(() => {
-    if (
-      stausCalled &&
-      !statusLoading &&
-      statusData &&
-      statusData.get_my_privileges &&
-      statusData.get_my_privileges.length > 0
-    ) {
       dispatch(setPrivileges(statusData));
-    }
-  }, [stausCalled, statusLoading, statusData, dispatch, roleData]);
+  }, [ statusData, dispatch, roleData]);
 
   const checkRequiredValues = (userInfo) => {
     // Check if all required values are present
@@ -107,7 +91,7 @@ const useApp = () => {
   };
 
   return {
-    isNotAuthorised: data?.get_my_privileges?.length === 0,
+    isNotAuthorised: statusData?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
   };
