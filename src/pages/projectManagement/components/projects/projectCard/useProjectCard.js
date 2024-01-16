@@ -87,7 +87,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     if (roles?.projects.length > 0) {
       setProjectRoles(roles?.projects)
     }
-  }, []);
+  }, [roles]);
 
   const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**

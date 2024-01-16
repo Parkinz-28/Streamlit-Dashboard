@@ -504,13 +504,17 @@ function GatorDataModel(props) {
                                                 {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ? <>
                                                     <HvTooltip
                                                             className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
-                                                            title={<HvTypography>{bindedFormulaValue(cellData)?.expressionFormula}</HvTypography>}
+                                                            title={nodeType === taskNodeTypes.integrator ? '' : <HvTypography>{bindedFormulaValue(cellData)?.expressionFormula}</HvTypography>}
                                                         >
                                                             <HvTypography
                                                                 variant="link"
-                                                                onClick={openFormulaWindow}
+                                                                onClick={() => {
+                                                                    if(nodeType !== taskNodeTypes.integrator) {
+                                                                        openFormulaWindow()
+                                                                    }
+                                                                }}
                                                                 >
-                                                                <img alt="formulaIcon" src={ICONS.FORMULAICON} />
+                                                                {nodeType === taskNodeTypes.integrator ? '' : <img alt="formulaIcon" src={ICONS.FORMULAICON} />}
                                                             </HvTypography>
                                                             </HvTooltip>
                                                         <HvTooltip

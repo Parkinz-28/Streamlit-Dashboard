@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
-import { PROJECT_USERS, PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE, ARCHIVED } from "@core/constants";
+import { PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE, ARCHIVED } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "@core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
@@ -46,7 +46,7 @@ const useProjectManagement = (props) => {
   const roles = useSelector((appSlice) => appSlice?.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
   const [selectedTagName, setSelectedTagName] = useState("");
-  const verifyingPrivileges = applicationRoles !== EMPTY_VALUE ? applicationRoles[0]?.privileges?.includes(PRIVILEGES.APPLICATION.ASSIGN_APP_ROLES) : null
+  const verifyingPrivileges = applicationRoles !== EMPTY_VALUE ? applicationRoles[0]?.privileges?.includes(ROLE_PRIVILEGES.EDIT_PROJECT) : null
   const [isPinnedClicked, setIsPinnedClicked] = useState(false);
   const statusDetails = applyFilterData?.states?.filter((val) => (val.selected === true));
   const filterStatusDetails = verifyingPrivileges || verifyingPrivileges == null ? (applyFilterData.states.length === 0 || statusDetails.length === 0) ? null : `{${statusDetails?.map((e) => (e.project_status)).join(",")}}` : (applyFilterData.states.length === 0 || statusDetails.length === 0) ? PROJECT_STATE_VERIFICATION : `{${statusDetails?.map((e) => (e.project_status)).join(",")}}`
