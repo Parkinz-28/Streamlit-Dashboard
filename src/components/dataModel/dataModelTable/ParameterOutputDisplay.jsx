@@ -5,6 +5,7 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
+import PropTypes from "prop-types";
 import { MIN_CHAR_OUTPUT_LIMIT_DMT, OUTPUT, EMPTY_VAL } from "@core/constants";
 import React from "react";
 import { useSelector } from "react-redux";
