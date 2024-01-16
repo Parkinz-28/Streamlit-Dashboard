@@ -24,7 +24,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                     paramObj[paramkey]?.isEnabled &&
                                     paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
                                 ) {
-                                    const validatableObj = { ...paramObj[paramkey] , "value": flatJsonInput[pkey]?.value, isBinding: flatJsonInput[pkey]?.value ? flatJsonInput[pkey]?.value : false};
+                                    const validatableObj = { ...paramObj[paramkey] , "value": flatJsonInput[pkey]?.value, isBinding: flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false};
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
                                     let isSourceNodeUndefined = validatableObj.isBinding  && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                                     if (validatableObj?.isBinding) {
