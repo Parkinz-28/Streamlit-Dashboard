@@ -234,7 +234,7 @@ export const workspaceSlice = createSlice({
         })
     },
     updateControlPanelValues: (state, action) => {
-      const { parameterKey, valueKey, updateKey, value, eventType} =
+      const { parameterKey, valueKey, value, eventType} =
         action.payload;
       const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
       const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)

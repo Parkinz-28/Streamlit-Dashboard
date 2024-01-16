@@ -395,7 +395,6 @@ function Parameter(props) {
 }
 Parameter.propTypes = {
   parameterDetails: PropTypes.shape({
-    value: PropTypes.string,
     value: PropTypes.shape({
       ui_type: PropTypes.string,
     })
