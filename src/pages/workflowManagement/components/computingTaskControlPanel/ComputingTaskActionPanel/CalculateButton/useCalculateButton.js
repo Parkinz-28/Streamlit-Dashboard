@@ -11,7 +11,6 @@ import { sasApiRequest } from "@core/services/authService/authConfig";
 import { taskExecutionStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
-import { cleanInput, clearInputFlatJson } from "@core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
@@ -104,13 +103,11 @@ const useCalculateButton = (props) => {
 
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
-    // let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true, selectedTaskNodeDetails?.InputMetadata?.aliases);
-    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)));
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
-      "executionInputJson": clearInput,
+      "executionInputJson": selectedTaskNodeDetails?.Input?.initInputValues,
       "InputMetadata": { ...inputMetaData, vectorMaxValues },
       "ClientUpdatedAt": props.updatedAt
     }

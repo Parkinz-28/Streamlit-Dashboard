@@ -658,7 +658,7 @@ export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
 export const getParsedValues = (value) => {
   if (value !== EMPTY_VALUE && value !== undefined && !isNaN(value)) {
     const convertedNumber = parseFloat(value);
-    value = convertedNumber.toString();
+    value = convertedNumber;
   }
   else if (NumberwithSeparator.test(value)) {
     if (value.includes(",") && value.includes(";")) {
