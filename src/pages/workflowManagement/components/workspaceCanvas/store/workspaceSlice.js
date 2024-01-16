@@ -497,10 +497,10 @@ export const workspaceSlice = createSlice({
     updateToggleView: (state, action) => {
       state.canvas.selectedNode.OutputToggle = action.payload;
       if (action.payload) {
-        state.canvas.selectedNode.Output =
+        state.canvas.selectedNode.Input.initOutputValue =
           state.canvas.selectedNode.PreviousOutput;
       } else {
-        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy;
+        state.canvas.selectedNode.Input.initOutputValue = state.canvas.selectedNode.OutputCopy;
       }
     },
     setNodeExecutionStatus: (state, action) => {
