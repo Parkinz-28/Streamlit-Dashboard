@@ -624,7 +624,7 @@ function GatorTaskControlPanelView(props) {
           closeDialog={handlePublishDialog}
         />
       )}
-      {openNewDataView && 
+      {openNewDataView && pulledStatus === integratorStatus.Outdated && 
         <NewDataDialogView 
         openNewDataView={openNewDataView} 
           setOpenNewDataView={setOpenNewDataView} 
