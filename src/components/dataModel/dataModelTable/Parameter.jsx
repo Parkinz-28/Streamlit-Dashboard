@@ -145,7 +145,7 @@ function Parameter(props) {
             groupKey={groupKey}
             parameterKey={parameterKey}
             checkBoxDisplay={checkBoxDisplay}
-            defaultValue={initInputValues[parameterKey][checkBoxDisplay]?.value}
+            defaultValue={initInputValues[parameterKey][checkBoxDisplay]}
             currentExecutingStatus={currentExecutingStatus}
             checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
             readOnly={readOnly || isPreliminaryApproved || isViewerRole}
