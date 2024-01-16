@@ -227,23 +227,28 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     return result;
   };
 
-  const handleBindingRightClick = (event, item) => {
+  const handleBindingRightClick = (event, item,paramDetails) => {
     event.preventDefault();
-    const selectedUnitVal = item?.guiunit?.value;
-    item?.guiunit?.options.map((val, index) => {
+    const selectedUnitVal = item?.guiunit;
+    let result = sourceNodePathName(item);
+    setSourceNodeName(result?.data?.label);
+
+    paramDetails?.guiunit?.options.map((val, index) => {
       setUnitValue((prevValue) => [
         ...prevValue,
         { id: index, label: val, selected: selectedUnitVal === val && true },
       ]);
     });
+
     setAnchorEl(event.target.parentElement);
-    let result = sourceNodePathName(item);
-    setSourceNodeName(result?.data?.label);
     if(result === undefined){
       setDisplayEdit(false);
     }
     setSourceNodeId(sourceNodePathName(item)?.id)
-    setBindingItemData(item);
+    const bindingItem = {
+        value:item
+    }
+    setBindingItemData(bindingItem);
   };
 
   const onEditBindingHandler = () => {
@@ -281,7 +286,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
         updateKey: "value",
         valueToBeDeleted: bindingItemData?.value?.value
           ?.replace(ALIAS_START, "")
-          .replace(ALIAS_END, ""),
+          .replace(ALIAS_END  , ""),
       })
     );
     deleteEdgesFunction(sourceNodeId)

@@ -332,7 +332,7 @@ function ParameterInputDisplay(props) {
                     }}
                     onContextMenu={(event) => {
                       if (!enableContextMenu && !isViewerRole) {
-                        handleBindingRightClick(event,   props.initInputValues[props.parameterKey]);
+                        handleBindingRightClick(event,props.initInputValues[props.parameterKey], parameterDetails);
                       }
                     }}
                   >
