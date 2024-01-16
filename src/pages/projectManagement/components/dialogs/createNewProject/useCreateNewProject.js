@@ -28,6 +28,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
+  
   const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [name, setName] = useState("");
@@ -588,7 +589,6 @@ const useCreateNewProject = (props) => {
       (res) => {
         props.handleCreateProjectDialog(false, true);
         props.allProjectsRefetch();
-        getLazyPrivilege();
       }).catch(error => {
         const displayErrorMessage = isNewProject
           ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
