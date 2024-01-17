@@ -34,7 +34,6 @@ import {
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
   PRIVATE,
-  PRIVILEGES,
   ROLE_PRIVILEGES,
   PROJECT_INFO 
 } from "@core/constants";
@@ -82,8 +81,8 @@ function ProjectCard({
   let stateViewer =
     (applicationRoles &&
       applicationRoles[0]?.privileges.includes(
-        PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS
-      )) ||
+        ROLE_PRIVILEGES.EDIT_PROJECT
+      )) || 
     (projectRoles &&
       projectRoles.map((e) => e.scope_id).includes(data.project_id));
   const useStyles = makeStyles((theme) => ({

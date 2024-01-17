@@ -129,7 +129,8 @@ function ComputingTaskControlPanelView(props) {
     outputToggleValue,
     loadingOut,
     validateVectorGeneratorFlag,
-    loading
+    loading,
+    isViewerRole
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -584,7 +585,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButton
                     category="ghost"
                     disabled={
-                      !nodeLength?.length > 0 || props.isProjectArchived 
+                      !nodeLength?.length > 0 || props.isProjectArchived || isViewerRole || !checkEditWorkSpacePriv
                     }
                     onClick={() => onAddParameterClick()}
                     startIcon={<Add />}

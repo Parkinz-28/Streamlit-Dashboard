@@ -63,17 +63,15 @@ const LargeViewModal = (props) => {
   const styling = useStyles();
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const workspaceOutdated = useSelector(
-    (store) => store.workSpaceSaveInfo.workspaceOutdated
-  );
   const isViewerRole = useSelector(
     (appSlice) => appSlice.appPrivileges.isViewerRole
   );
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
 
   const isReadOnly =
     props.tabelStatus === DRAFT_NODE ||
-    workspaceOutdated === ARCHIVED ||
+    isProjectArchived === ARCHIVED ||
     isViewerRole || props.nodeType === taskNodeTypes.integrator ;
 
   return (

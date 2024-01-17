@@ -66,7 +66,7 @@ const useStyles = makeStyles((theme) => ({
     overflow: "hidden",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
     marginLeft: "45%",
-    paddingBottom: "6px",
+    paddingBottom: "8px",
     paddingTop: "120px",
   },
   textPadding: {
@@ -97,6 +97,7 @@ const InputParametersContainer = (props) => {
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = formErrors?.[parameterName]?.length > 0;
+    (hasError)? props.setParamError(true) : props.setParamError(false);
 
     const isLastParameter = index === isLastParameterIndex;
     const values =
@@ -206,18 +207,23 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        <div className={classes.hasErrorContainer}>
-          {hasError && (
-            <HvEmptyState
-              className={classes.hasErrorStyle}
-              message={formErrors[parameterName]}
-              icon={<Fail color={theme.hv.palette.accent.acce3} />}
-            />
-          )}
-        </div>
+        {hasError && (
+  <div className={classes.hasErrorContainer}>
+    <HvEmptyState
+      className={classes.hasErrorStyle}
+      message={formErrors[parameterName]}
+      icon={<Fail color={theme.hv.palette.accent.acce3} />}
+    />
+  </div>
+)}
       </>
     );
   });
+  if(Parameters.length===0)
+  {
+    props.setShowNoParameters(true);
+    props.setParamError(false);
+  }
 
   return (
     <>
@@ -226,7 +232,7 @@ const InputParametersContainer = (props) => {
           variant="highlightText"
           className={classes.parameterTitle}
         >
-          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole) && sourceParameterNames.length === 0 ?
+          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole  ) && sourceParameterNames.length === 0 ?
           <div className={classes.content}>
             <img
               className={classes.imagePadding}
@@ -239,7 +245,7 @@ const InputParametersContainer = (props) => {
             >
               {t("NoParametres")}
             </HvTypography>
-          </div> : ""}
+          </div> : !props.showNoParameters && t("Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>
@@ -250,6 +256,9 @@ InputParametersContainer.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  showNoParameters: PropTypes.bool,
+  setShowNoParameters: PropTypes.func,
+  setParamError: PropTypes.func,
 };
 
 InputParametersContainer.defaultProps = {
