@@ -73,6 +73,7 @@ const useComputingTaskControlPanel = (props) => {
   const NodeInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator)
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -596,6 +597,7 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   return {
+    isViewerRole,
     validateVectorGeneratorFlag,
     boundValue,
     setboundValue,

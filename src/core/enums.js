@@ -19,3 +19,4 @@ export const parameterFilterRuleType = createEnum(['FormulaDialogue', 'ArresterD
 export const integratorStatus = createEnum(['Latest', 'Available', 'Outdated', 'NotAvailable']);
 export const OPTIONCODES = createEnum(['empty', 'template', 'based']);
 export const aggregatorPanelStatus = createEnum(["New", "Draft"]);
+export const readOnlyExecutionStatus = createEnum(['Initiated','Queued', 'Calculating', 'Success', 'Failed']);

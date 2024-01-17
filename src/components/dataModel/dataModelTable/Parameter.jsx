@@ -29,7 +29,7 @@ import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { taskExecutionStatus, publishType } from "@core/enums";
+import { readOnlyExecutionStatus, taskExecutionStatus, publishType } from "@core/enums";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 
@@ -95,9 +95,7 @@ function Parameter(props) {
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
 
-  const readOnly =
-    nodeStatus === taskExecutionStatus.Success ||
-    nodeStatus === taskExecutionStatus.Failed;
+  const readOnly = isViewerRole || Object.values(readOnlyExecutionStatus).includes(nodeStatus);
   const currentExecutingStatus =
     nodeStatus === taskExecutionStatus.Initiated ||
     nodeStatus === taskExecutionStatus.Queued ||
@@ -148,7 +146,7 @@ function Parameter(props) {
             defaultValue={parameterDetails[checkBoxDisplay]?.value}
             currentExecutingStatus={currentExecutingStatus}
             checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
-            readOnly={readOnly || isPreliminaryApproved || isViewerRole}
+            readOnly={readOnly || isPreliminaryApproved}
           ></CheckBoxControl>
         </div>
       )}
@@ -167,7 +165,7 @@ function Parameter(props) {
             keyPath={keyPath}
             selectedDropDownValue={parameterDetails[datDisplay]?.value}
             dropDownOptions={parameterDetails[datDisplay]?.options}
-            readOnly={readOnly || isViewerRole}
+            readOnly={readOnly}
             currentExecutingStatus={currentExecutingStatus}
             isPreliminaryApproved={isPreliminaryApproved}
             isProjectArchived={workspaceOutdated === ARCHIVED}
@@ -304,19 +302,21 @@ function Parameter(props) {
                       })
                     );
                   }}
-                  readOnly={readOnly || isViewerRole || currentExecutingStatus}
+                  readOnly={readOnly}
                   onBlur={(e) => {
-                    const parsedValue = getParsedValues(e?.target?.value)
-                    dispatch(
-                      updateControlPanelValues({
-                        groupKey: groupKey,
-                        parameterKey: parameterKey,
-                        valueKey: "tolPctMin",
-                        updateKey: "value",
-                        value: parsedValue,
-                        eventType: e?.type
-                      })
-                    );
+                    if (!readOnly) {
+                      const parsedValue = getParsedValues(e?.target?.value)
+                      dispatch(
+                        updateControlPanelValues({
+                          groupKey: groupKey,
+                          parameterKey: parameterKey,
+                          valueKey: "tolPctMin",
+                          updateKey: "value",
+                          value: parsedValue,
+                          eventType: e?.type
+                        })
+                      );
+                    }
                   }}
                   endAdornment={
                     <InputAdornment className={styling.percentageIcon}>
@@ -351,19 +351,21 @@ function Parameter(props) {
                       })
                     );
                   }}
-                  readOnly={readOnly || isViewerRole || currentExecutingStatus}
+                  readOnly={readOnly}
                   onBlur={(e) => {
-                    const parsedValue = getParsedValues(e?.target?.value)
-                    dispatch(
-                      updateControlPanelValues({
-                        groupKey: groupKey,
-                        parameterKey: parameterKey,
-                        valueKey: "tolPctMax",
-                        updateKey: "value",
-                        value: parsedValue,
-                        eventType: e?.type
-                      })
-                    );
+                    if (!readOnly) {
+                      const parsedValue = getParsedValues(e?.target?.value)
+                      dispatch(
+                        updateControlPanelValues({
+                          groupKey: groupKey,
+                          parameterKey: parameterKey,
+                          valueKey: "tolPctMax",
+                          updateKey: "value",
+                          value: parsedValue,
+                          eventType: e?.type
+                        })
+                      );
+                    }
                   }}
                   endAdornment={
                     <InputAdornment className={styling.percentageIcon}>
