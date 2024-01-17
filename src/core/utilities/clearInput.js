@@ -1,6 +1,7 @@
 import { convertVectorToArray } from "./misc";
 import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL } from "../constants";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { onlyNumberRegex } from "@core/utilities/regex";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDataAliases) => {
@@ -51,19 +52,20 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
   return obj;
 };
 
-export const clearInputFlatJson = (obj, userInput) => {
+export const clearInputFlatJson = (obj) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
-    if (value['type'] === "Group") {
-      clearInputFlatJson(value, userInput);
+    if(value.hasOwnProperty("value") && !value?.value?.toString().includes(ALIAS_START) && value.value.match(onlyNumberRegex)){
+      value.value = parseFloat(value.value);
     }
-    else if (value.hasOwnProperty("value") && value['type'] === "Parameter") {
-      if(value?.value["value_type"] === FLOAT){
-         let convertedNumber = parseFloat(userInput[key]?.value);
-          userInput[key] = {...userInput[key], value: isNaN(convertedNumber) ? userInput[key].value : convertedNumber}
-          }
-      clearInputFlatJson(value, userInput);
+    else if(value.hasOwnProperty("tolPctMax") && value.hasOwnProperty("tolPctMin"))
+    {
+      value.tolPctMax = parseFloat(value.tolPctMax);
+      value.tolPctMin = parseFloat(value.tolPctMin);
     }
-  });
-  return userInput;
+    else{
+    value.value = value.value;
+    }
+    });
+  return obj;
 } 
