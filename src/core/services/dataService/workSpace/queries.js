@@ -89,10 +89,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
     }
   }`
 
-export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $target_taskid: Int!, $value_type: String!, $option_code:String!) {
+export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code:String!) {
   fn_get_param_list_for_data_binding(
-    args: {source_taskid: $source_taskid, source_taskinstanceid: $source_taskinstanceid, workspaceid: $workSpaceId, target_taskid: $target_taskid, option_code:$option_code}
-    where: {is_enabled: {_eq: false}, value_type: {_eq: $value_type}}
+    args: {source_taskid: $source_taskid, source_taskinstanceid: $source_taskinstanceid, workspaceid: $workSpaceId, option_code:$option_code}
+    where: {value_type: {_eq: $value_type}}
   ) {
       origin, 
       param_key, 

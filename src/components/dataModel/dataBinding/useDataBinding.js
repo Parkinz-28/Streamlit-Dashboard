@@ -370,7 +370,6 @@ const useDataBinding = (props) => {
                 workSpaceId: workSpaceSliceInfo.workSpaceId || props.workspaceId,
                 source_taskid: selectedTaskDetails?.taskId,
                 source_taskinstanceid: parseFloat(selectedTaskDetails?.id),
-                target_taskid: props.targetTaskId,
                 value_type: props.valueType,
                 option_code: BINDING
               },
