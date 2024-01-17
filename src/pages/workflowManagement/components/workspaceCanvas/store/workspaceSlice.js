@@ -242,11 +242,7 @@ export const workspaceSlice = createSlice({
       const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
-       if(paramObject[valueKey]?.value_type === FLOAT){
-        initParamObject[valueKey] = parseFloat(value);
-       }else{
         initParamObject[valueKey] = value;
-       }
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(

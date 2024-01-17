@@ -23,3 +23,4 @@ export const ExponentialRegex = new RegExp(/[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+
 export const AddSpace = new RegExp(/([a-z])([A-Z])/g); // NOSONAR
 export const alphanumericRegex = new RegExp(/[a-zA-Z0-9]+$/); // NOSONAR
 export const formulaSplitRegex = new RegExp(/[a-zA-Z0-9]+|[+-/^()*,]/g) //NOSONAR
+export const onlyNumberRegex = new RegExp(/^(-?\d+(\.\d+)?)$/); //NOSONAR
