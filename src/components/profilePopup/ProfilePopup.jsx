@@ -1,4 +1,4 @@
-import { HvButton, HvTypography, HvDialog, HvDialogTitle, HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvTypography, HvDialog, HvDialogTitle } from "@hitachivantara/uikit-react-core";
 import MenuItem from "@mui/material/MenuItem";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
@@ -130,6 +130,10 @@ const ProfilePopup = (props) => {
     documentation: {
       justifySelf: "flex-start",
     },
+    notRole: {
+      paddingTop: "30px",
+      paddingBottom: "0px !important"
+    }
   }));
   const classes = useStyles();
 
@@ -152,7 +156,7 @@ const ProfilePopup = (props) => {
       <Paper className={classes.profilePaper}>
           <div id="account-menuList"  className={classes.menuStyle}>
             <div id="row1" className={classes.row1} classes={{root: classes.menuListStyle}}>
-             <div id="profileContaner" className={classes.profileStyleContaner}>
+             <div id="profileContaner" className={`${(roleData === null || roleData === undefined) ? classes.notRole : classes.profileStyleContaner}`}>
              <ProfilePic
                 id="profile"
                 customstyle={profileStyle}
@@ -160,12 +164,12 @@ const ProfilePopup = (props) => {
                 bgColor={theme.hv.palette.base.base2}
               ></ProfilePic>
              </div>
+             {(roleData === null || roleData === undefined) ? "" : 
               <div id="userRole" className={classes.userRole}>
-                { roleData === null ? <HvLoading />
-                : roleData.split(',').map((data,index) =>
+                { roleData.split(',').map((data,index) =>
                   <HvTypography id={"role" + index} key={index} className={classes.role}>{data.replace(AddSpace, '$1 $2')}</HvTypography>
                   )}
-              </div>
+              </div>}
               <div id="userInfoDetails" className={classes.userInfoDetails}>
                 <HvTypography id="userInfoName" variant="xsTitle">
                   {props.userInfo?.name}
