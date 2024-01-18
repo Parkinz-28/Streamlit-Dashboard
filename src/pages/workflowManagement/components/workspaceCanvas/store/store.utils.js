@@ -582,3 +582,8 @@ export const generateQuery = (selectedNode,allNodes,) => {
 
   return query
 };
+
+export const removeAllSelection =()=> {
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+}

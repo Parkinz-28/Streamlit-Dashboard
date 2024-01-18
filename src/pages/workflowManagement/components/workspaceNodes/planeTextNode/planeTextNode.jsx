@@ -11,7 +11,8 @@ const PlaneTextNode = (props) => {
     editText,
     setEditText,
     getRows,
-    textareaRef
+    textareaRef,
+    onBlurTextNode
   } = usePlaneTextNode(props);
 
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ const PlaneTextNode = (props) => {
           props.data.textNodeHandler(e, props.data);
         }}
         defaultValue={valueOfText ? props.data.textValue : ""}
-        onBlur={() => setEditText(true)}
+        onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={() => {
           setEditText(false);

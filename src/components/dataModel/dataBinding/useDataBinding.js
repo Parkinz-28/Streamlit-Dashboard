@@ -35,6 +35,7 @@ import {
   integratorStatus,
 } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { CIRCULAR_CONNECTION } from "@core/constants";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -544,7 +545,9 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    const matches = suggestionParamList?.filter((v) => v?.index === paramId);
+    const checkSessionStorage = sessionStorage.getItem(CIRCULAR_CONNECTION) 
+    if(!checkSessionStorage || checkSessionStorage===null){
+      const matches = suggestionParamList?.filter((v) => v?.index === paramId);
     const selectedSourceNode = props?.nodes?.filter(
       (obj) =>
         (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) &&
@@ -570,6 +573,7 @@ const useDataBinding = (props) => {
       ) {
         getCanvasDetails.createEdgesFunction(sourceNodeId);
       }
+    }
     }
   };
 

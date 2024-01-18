@@ -174,6 +174,7 @@ const TaskNode = (props) => {
     setCheckRightClick,
     checkRightClick,
     showBorder,
+    textareaRef
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -371,6 +372,7 @@ const TaskNode = (props) => {
               : ROWS.FOUR_ROW
           }
           spellCheck="false"
+          ref={textareaRef}
         />
       </div>
     </>

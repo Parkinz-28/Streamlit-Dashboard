@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState,useRef } from "react";
 import { useSubscription } from "@apollo/client";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,8 @@ const useTaskNode = (props) => {
   const [text, setText] = useState(props?.data?.label);
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
+  const textareaRef = useRef(null);
+
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -96,6 +98,13 @@ const useTaskNode = (props) => {
     ) {
       props?.data?.setSaveButton(false);
     }
+
+    const textarea = textareaRef.current;
+    if (textarea) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+  }
+
     showBorder(false);
     setDisabled(true);
   };
@@ -155,6 +164,7 @@ const useTaskNode = (props) => {
     handleKeyDown,
     setCheckRightClick,
     checkRightClick,
+    textareaRef
   };
 };
 

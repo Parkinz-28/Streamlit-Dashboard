@@ -19,6 +19,16 @@ const usePlaneTextNode = (props) => {
     return Math.max(1, Math.ceil(props.data.textValue.length / 40)); // Always start with at least 1 row
   };
 
+
+  const onBlurTextNode =() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      setEditText(true)
+  }
+}
+
   const adjustTextAccordingToCanvas = () => {
     const textArea = textareaRef.current;
     const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
@@ -86,7 +96,8 @@ const usePlaneTextNode = (props) => {
     setEditText,
     inputRef,
     getRows,
-    textareaRef
+    textareaRef,
+    onBlurTextNode
   }
 
 }

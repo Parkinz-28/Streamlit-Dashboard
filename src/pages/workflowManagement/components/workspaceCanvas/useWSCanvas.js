@@ -86,7 +86,7 @@ import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedSt
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { generateQuery } from "./store/store.utils";
+import { generateQuery, removeAllSelection } from "./store/store.utils";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -841,6 +841,7 @@ const useWSCanvas = (props) => {
     }, [taskNodeStatus, panel]);
 
     const addTextNode = (event) => {
+        removeAllSelection()
         event.preventDefault();
         if (isDirty === true || isAggregatorPanelDirty === true) {
             setConfirmationModalTrue();
@@ -1032,6 +1033,7 @@ const useWSCanvas = (props) => {
                 dispatch(setIsAggregatorPanelOpen(false));
             }
         }
+        removeAllSelection()
     };
 
     const proOptions = {
