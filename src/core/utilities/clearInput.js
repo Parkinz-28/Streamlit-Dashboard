@@ -55,7 +55,7 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
 export const clearInputFlatJson = (obj) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
-    if(value.hasOwnProperty("value") && !value?.value?.toString().includes(ALIAS_START) && value.value.match(onlyNumberRegex)){
+    if(value.hasOwnProperty("value") && !value?.value?.toString().includes(ALIAS_START) && value.value.toString().match(onlyNumberRegex)){
       value.value = parseFloat(value.value);
     }
     else if(value.hasOwnProperty("tolPctMax") && value.hasOwnProperty("tolPctMin"))
