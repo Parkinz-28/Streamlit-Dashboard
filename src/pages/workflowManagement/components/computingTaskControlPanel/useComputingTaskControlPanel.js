@@ -10,7 +10,7 @@ import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "@core/constants";
-import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
@@ -99,6 +99,7 @@ const useComputingTaskControlPanel = (props) => {
     (state) =>
       state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs
   );
+  const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
   const [formulaButtonClicked,setFormulaButtonClicked]=useState(false);
 
@@ -333,9 +334,10 @@ const useComputingTaskControlPanel = (props) => {
         input: JSON.parse(JSON.stringify(input)),
         output: JSON.parse(JSON.stringify(output)),
       }));
+      dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(responseData.in_jsonb))));
       dispatch(setTempInputMetaData({aliases:responseData?.in_metadata}))
-      getFilterdData(input?.general_inputs, currentSharingFilterData);
-      getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData);
+      getFilterdData(input?.general_inputs, currentSharingFilterData, initArresterData);
+      getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData, initArresterData);
       dispatch(setInitialGeneralData({general_inputs:input?.general_inputs, sipl_and_lipl_inputs:input?.sipl_and_lipl_inputs,currentSharingParam: currentSharingFilterData, selectedArresterTableRecord : input?.inserted_values?.Arrester_Table?.value?.value, inputMetaData: responseData?.in_metadata}));
       dispatch(updateCurrentStatus(current_status));
       dispatch(setCurrentSharingParams(currentSharingFilterData));

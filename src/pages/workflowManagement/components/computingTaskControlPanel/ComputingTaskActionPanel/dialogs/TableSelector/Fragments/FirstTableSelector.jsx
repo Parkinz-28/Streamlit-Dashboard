@@ -204,7 +204,7 @@ const FirstTableSelector = (props) => {
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
     setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,
-    isAsymmetrical, isSymmetrical, isEArrester } = useArresterTable(props);
+    isAsymmetrical, isSymmetrical, isEArrester, initArresterInputData } = useArresterTable(props);
   return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
@@ -233,7 +233,7 @@ const FirstTableSelector = (props) => {
                   <HvInput
                     type="text"
                     className={styling.inputStyle}
-                    value={item?.value?.value}
+                    value={initArresterInputData[item.groupKey].value}
                     disableClear={true}
                     readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
                   ></HvInput>
@@ -242,7 +242,7 @@ const FirstTableSelector = (props) => {
                   <HvDropdown
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
-                    value={item?.value?.value}
+                    value={initArresterInputData[item.groupKey].value}
                     values={
                       item?.value?.options?.map((option) => {
                         return {
@@ -273,14 +273,14 @@ const FirstTableSelector = (props) => {
                   <HvDropdown
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
-                    value={item?.value?.value}
+                    value={initArresterInputData[item.groupKey].value}
                     values={
                       item?.value?.options?.map((option) => {
                         return {
                           label: item?.guiunit
                             ? option + " " + item?.guiunit?.value
                             : option,
-                          selected: option === item?.value?.value,
+                          selected: option === initArresterInputData[item.groupKey].value,
                           value: option,
                         };
                       })
@@ -364,19 +364,8 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                          value={item?.value?.value}
-                          defaultValue={item?.value?.value}
+                          defaultValue={initArresterInputData[item.groupKey].value}
                           disableClear={true}
-                          onChange={(e) => {
-                            updateValuetoJSON(
-                              item?.groupKey,
-                              e.target.value,
-                              "value",
-                              index
-                            );
-                            dispatch(setIsDirtyArresterTable(true));
-                          }}
-                          // endAdornment={<DropRightXS className={styling.displayOnHover} onClick={()=>handleEditTextClick(item,index)}/>}
                           onBlur={(e) => {
                             updateValuetoJSON(
                               item?.groupKey,

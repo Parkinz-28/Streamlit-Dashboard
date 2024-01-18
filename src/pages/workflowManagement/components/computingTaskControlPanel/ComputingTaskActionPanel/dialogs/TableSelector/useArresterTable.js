@@ -72,12 +72,14 @@ const useArresterTable = (props) => {
   const controlPanelData = useSelector(
     (store) => store.arresterTableStore.controlPanelData
   );
-  const arrestInputJSON = controlPanelData?.input?.general_inputs
-
-  const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs
-  const siplandliplMargins = controlPanelData?.input?.sipl_lipl_margins
-  const siplandliplAirClearance = controlPanelData?.input?.air_clearance
-
+  const initArresterInputData = useSelector(
+    (store) => store.arresterTableStore.initArresterInputData
+  );
+  const arrestInputJSON = controlPanelData?.input?.general_inputs;
+  const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs;
+  const siplandliplMargins = controlPanelData?.input?.sipl_lipl_margins;
+  const siplandliplAirClearance = controlPanelData?.input?.air_clearance;
+  
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
@@ -128,10 +130,10 @@ const useArresterTable = (props) => {
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
           if (parameter?.value.isBinding) {
-            let resolvedValue = resolveAlias(parameter?.value?.value, tempInputMetaData.aliases);
+            let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
             errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
           } else {
-            errors = getValidationRuleErrors(parameter?.value);
+            errors = getValidationRuleErrors({...parameter?.value,value : initArresterInputData[key]?.value});
           }
         }
         if (errors.length > 0 && !errorParamKey.includes(key)) {
@@ -174,12 +176,12 @@ const useArresterTable = (props) => {
 
   //This function is to send the flattenJson to payload and get the response from api
   const onGenerateClick = () => {
-    let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases);
+    let payload = flattenJSON(arrestInputJSON, tempInputMetaData?.aliases, initArresterInputData);
     if (errorParamKey.length === 0) {
       dispatch(setIsLoading(true));
       dispatch(setInsertValueButtonDisable(false));
-      getFilterdData(arrestInputJSON, filter);
-      getFilterdData(siplandliplinputs, filter);
+      getFilterdData(arrestInputJSON, filter, initArresterInputData);
+      getFilterdData(siplandliplinputs, filter, initArresterInputData);
       dispatch(setCurrentSharingParams(filter));
       getArresterDataFromApi(payload);
     }
@@ -455,6 +457,7 @@ const useArresterTable = (props) => {
     isAsymmetrical,
     isSymmetrical,
     isEArrester,
+    initArresterInputData
   };
 };
 export default useArresterTable;

@@ -18,18 +18,22 @@ const initialState = {
   initialControlPanelInputData:{},
   tempInputMetaData: {},
   boundedValues: {},
+  initArresterInputData: {}
 };
 
 export const arresterTableSlice = createSlice({
   name: "arresterTableStore",
   initialState,
   reducers: {
+    setInitArresterInputData: (state, action) => {
+      state.initArresterInputData = action.payload;
+    },
     setInitialGeneralData: (state,action) => {
       state.initialGeneralData = action.payload;
     },
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.controlPanelData.input.general_inputs[key][itemKey].value = inputvalue;
+      state.initArresterInputData[key].value = inputvalue;
       if (
         MODEL_KEYS.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
@@ -55,13 +59,14 @@ export const arresterTableSlice = createSlice({
     },
     updateSiplandLiplParams: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey].value = inputvalue;
-      if (
-        MODEL_KEYS.rules in
-          state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]
-      ) {
-        loopingOverRules(state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
-      }
+      state.initArresterInputData[key].value = inputvalue;
+      //TODO : Conditional Rendering
+      // if (
+      //   MODEL_KEYS.rules in
+      //     state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]
+      // ) {
+      //   loopingOverRules(state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
+      // }
     },
     setCurrentParamErrors: (state, action) => {
       const { index, isError } = action.payload;
@@ -233,7 +238,8 @@ export const {
   setBindingValue,
   setBoundedValues,
   updateTempDataBinding,
-  removeBindingValueInTempData
+  removeBindingValueInTempData,
+  setInitArresterInputData
 } = arresterTableSlice.actions;
 
 export default arresterTableSlice.reducer;

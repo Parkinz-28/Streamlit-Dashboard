@@ -2,7 +2,7 @@ import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from 
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
@@ -14,7 +14,7 @@ import { useState } from "react";
 
 
 //This function is to flatten the object
-export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
+export const flattenJSON = (modelData,inputMetaDataAliases, initArresterData , isError) => {
   let res = {};
   Object.entries(modelData).forEach(element => {
     const [key, value] = element;
@@ -28,14 +28,14 @@ export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
           if(value?.value.isBinding){
             res[key] = { "value": Number(resolveAlias(value?.value?.value, inputMetaDataAliases))};
           } else {
-            res[key] = { "value": Number.parseFloat(value?.value?.value) };
+            res[key] = { "value": Number.parseFloat(initArresterData[key]?.value) };
           }
         } else {
-          res[key] = { "value": value?.value?.value };
+          res[key] = { "value": initArresterData[key]?.value };
         }
       }
       if (value.hasOwnProperty(key)) {
-        res[key] = { "value": value?.[key]?.value };
+        res[key] = { "value": initArresterData[key]?.value };
       }
     }
   });
@@ -43,7 +43,8 @@ export const flattenJSON = (modelData,inputMetaDataAliases, isError) => {
 }
 
 //This function is get the required sipl and lipl input parameters for second window
-export const getFilterdData = (modelData, filter) => {
+export const getFilterdData = (modelData, filter, initArresterData) => {
+  modelData = JSON.parse(JSON.stringify(modelData));
   Object.entries(modelData).forEach(
     element => {
       if (currentSharingParamkeys.includes(element[0])) {
@@ -51,6 +52,7 @@ export const getFilterdData = (modelData, filter) => {
       }
     }
   )
+  filter.forEach(e => e.value.value = initArresterData[e?.groupKey]?.value);
   filter = filter.sort((a, b) => {
     const sort = currentSharingParamkeys;
     return ((sort.indexOf(a.groupKey) - sort.indexOf(b.groupKey)));
@@ -97,6 +99,7 @@ export const orderSelectedObject = (object) => {
 const useGenerateArresterData = (props) =>{
  const {instance} = useMsal();
  const dispatch = useDispatch();
+ const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
  const { displayErrorSnackBar } = useSnackBarService();
  const [loading, setLoading] = useState(false);
 
@@ -114,8 +117,8 @@ const useGenerateArresterData = (props) =>{
       } else {
         setLoading(false);
         let arresterTable = response?.data;
-        getFilterdData(general_inputs, currentSharingFilterData);
-        getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData);
+        getFilterdData(general_inputs, currentSharingFilterData, initArresterData);
+        getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData, initArresterData);
         dispatch(setCurrentSharingParams(currentSharingFilterData));
         dispatch(setGenerateArresterData(arresterTable));
         dispatch(setToggleTableArresterWindow(true));
