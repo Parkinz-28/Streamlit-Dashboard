@@ -612,3 +612,8 @@ export const generateLookUpJson = (inputJson) => {
   processGroup(inputJson, '');
   return outputJson;
 }
+
+export const removeAllSelection =()=> {
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+}

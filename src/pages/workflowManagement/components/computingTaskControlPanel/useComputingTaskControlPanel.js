@@ -20,6 +20,7 @@ import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from 
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { removeAllSelection } from "../workspaceCanvas/store/store.utils";
 
 const useComputingTaskControlPanel = (props) => {
   
@@ -496,6 +497,7 @@ const useComputingTaskControlPanel = (props) => {
       props.setSearchParams({})
       props.unSelectNode();
     }
+    removeAllSelection()
   }
 
   const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {

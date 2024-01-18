@@ -49,6 +49,7 @@ const useFormulaVariable = (props) => {
   const isAggregatorDirty = useSelector(
     (state) => state.gatorStore?.IsAggreInputDirty
   );
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const bindingPopupVisibility = (value) => {
     setOpenDataBindingDialog(value);
@@ -276,7 +277,8 @@ const useFormulaVariable = (props) => {
     setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup
+    closingFormulaPopup,
+    isPublished
   };
 };
 
