@@ -13,9 +13,8 @@ import { ICONS } from "@assets/icons/icons";
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL } from "@core/constants";
+import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import { aggregatorPanelStatus } from "@core/enums";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { useTranslation } from "react-i18next";
 
@@ -50,7 +49,8 @@ function FormulaVariable(props) {
     setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup
+    closingFormulaPopup,
+    isPublished
   } = useFormulaVariable(props);
   const isNew = props.isNew;
   
@@ -147,6 +147,7 @@ function FormulaVariable(props) {
     },
   }));
   const classes = useStyles();
+  const isReadOnly = props.tabelStatus === DRAFT_PUBLISH || isPublished;
 
   return (
     <>
@@ -208,8 +209,11 @@ function FormulaVariable(props) {
             <HvButton
               className={classes.bindingButton}
               category="ghost"
-              startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
-              onClick={() => bindingPopupVisibility(true)}
+              startIcon={isReadOnly ? '' : <img alt="bindingIcon" src={ICONS.BIND} />}
+              onClick={() => { 
+                if(!isReadOnly)
+                {bindingPopupVisibility(true)}
+              }}
               tabIndex={-1}
             ></HvButton>
             <HvInput

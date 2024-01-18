@@ -180,6 +180,7 @@ function FormulasWindow(props) {
                         props.updateFormulaWindowDisplay
                       }
                       removeTemporaryEdges={removeTemporaryEdges}
+                      tabelStatus={props.tabelStatus}
                     />
                   ))
                 ) : (
