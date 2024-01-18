@@ -414,7 +414,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         );
     }else{
         errors = getValidationRuleErrors(
-          validatableObj,
+            validatableObj,
             selectedNode.isVectorValidationRequired,
             isAggregator
         );
@@ -478,76 +478,67 @@ export const isSameObjects=(object1,object2)=>{
     return true;
 }
 
-export const updateObjectValue = (object, newValue, path) => {
-  const stack = path.split('.');
-  while(stack.length>1){
+export const updateObjectValue = (object, newValue, path, inputMetaData, valueObject) => {
+  const stack = path.split(".");
+  const valueKey = `${stack[1]}.${stack[2]}`
+  while (stack.length > 1) {
     let key = stack.shift();
     object = object[key];
+    if (newValue === false && object?.value?.ui_type === TEXTBOX) {
+      delete object?.errors;
+      updateObjectValue(valueObject, "", valueKey, inputMetaData, valueObject);
+    }
   }
   let last_key = stack.shift();
   object[last_key] = newValue;
-}
+  if(newValue === "") {
+    delete object?.isBinding
+    delete object?.isVectorGenerated
+    delete object?.isFormulaGenerated
+  }
+};
 
 /**
  * Perform Conditional rendering
  */
-export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData) => {
-  const [groupKey, parameterKey, valueKey, updatedKey, ...restValues] = item.split(".");
-  if (item.match(/\./g).length === 3) {
-    const propertyObject = updateObj[groupKey][parameterKey][valueKey];
-    propertyObject[updatedKey] = result;
-    if (!result && propertyObject.ui_type === TEXTBOX) {
-      propertyObject.value = "";
-      propertyObject[MODEL_KEYS.isBinding] = false;
-      delete updateObj[groupKey][parameterKey].errors;
-    }
-    if (!result && propertyObject.ui_type === CHECKBOX) {
-      propertyObject.value = false;
-      if (propertyObject?.rules?.length) {
-        loopingOverRules(propertyObject?.rules, updateObj, inputMetaData, false);
-      }
-    }
+export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData, valueObject) => {
+  if(item?.toLowerCase()?.endsWith("isenabled") || item?.toLowerCase()?.endsWith("isrequired")){
+    updateObjectValue(updateObj, result, item, inputMetaData, valueObject);
   } else {
-    updateObjectValue(updateObj,result,item);
+    updateObjectValue(valueObject, result, item, inputMetaData, valueObject);
   }
 };
 
  export const resolveInput = (inputObject, inputMetaData) => {
-   const object = { ...inputObject };
-   for (const gKey in object) {
-     if (object[gKey]?.type === MODEL_KEYS.Group) {
-       for (const pKey in object[gKey]) {
-         if (object[gKey][pKey]?.type === MODEL_KEYS.Parameter) {
-           const parameterObject = object[gKey][pKey];
-           if (parameterObject?.value?.[MODEL_KEYS.isBinding]) {
-             const resolvedBindingValue = resolveAliases(parameterObject?.value?.value, inputMetaData, "sourceValue");
-             if (resolvedBindingValue === EMPTY_VAL) {
-               parameterObject.value.value = "";
-             } else {
-               parameterObject.value.value = resolvedBindingValue;
-             }
-           }
-           if (parameterObject?.value?.[MODEL_KEYS.isFormulaGenerated]) {
-             parameterObject.value.value = inputMetaData.formulas[pKey].value === "null" || inputMetaData.formulas[pKey].value === "" || inputMetaData.formulas[pKey].value === null  ? null : inputMetaData.formulas[pKey].value;
-           }
-         }
+   const object = JSON.parse(JSON.stringify(inputObject));
+   for (const key in object) {
+     const paramValueObj = object[key];
+     if (paramValueObj?.[MODEL_KEYS.isBinding]) {
+       const resolvedBindingValue = resolveAliases(paramValueObj?.value, inputMetaData, "sourceValue");
+       if (resolvedBindingValue === EMPTY_VAL) {
+         paramValueObj.value = "";
+       } else {
+         paramValueObj.value = resolvedBindingValue;
        }
+     }
+     if (paramValueObj?.[MODEL_KEYS.isFormulaGenerated]) {
+       paramValueObj.value =
+         inputMetaData.formulas[key].value === "null" ||
+         inputMetaData.formulas[key].value === "" ||
+         inputMetaData.formulas[key].value === null
+           ? null
+           : inputMetaData.formulas[key].value;
      }
    }
    return object;
  };
 
- export const loopingOverRules = (rules, inputObject, inputMetaData, value) => {
+ export const loopingOverRules = (rules, inputObject, inputMetaData, valueObject) => {
   rules?.forEach((rule) => {
     rule?.target?.map((item) => {
-      let result = ''
-      if(MODEL_KEYS.useMultipleParameters in rule){
-        const resolvedInput = resolveInput(JSON.parse(JSON.stringify(inputObject)), inputMetaData);
-        result = jsonLogic.apply(rule?.condition, resolvedInput);
-      } else {
-        result = jsonLogic.apply(rule?.condition, { value: value });
-      }
-      conditionalRenderingFunction(item, inputObject, result, inputMetaData);
+      let resolvedValuesJson = JSON.parse(JSON.stringify(resolveInput(valueObject, inputMetaData)));
+      let result = jsonLogic.apply(rule?.condition, resolvedValuesJson);
+      conditionalRenderingFunction(item, inputObject, result, inputMetaData, valueObject);
     });
   });
  }

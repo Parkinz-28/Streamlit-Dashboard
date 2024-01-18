@@ -222,7 +222,7 @@ export const workspaceSlice = createSlice({
     addRule: (state, action) => {
       const { rulePath, newRule } = action.payload;
       const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, rulePath);
-      rules.push(newRule);      
+      rules.push(newRule);
     },
     removeRule:(state,action)=>{
       const {rulePath,index}=action.payload;
@@ -253,7 +253,7 @@ export const workspaceSlice = createSlice({
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
-         loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
       }
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -329,7 +329,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
           const resolvedValue = resolveAliases(value?.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
-          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, resolvedValue)
+          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
       handleErrors(
         paramObject,
@@ -357,12 +357,12 @@ export const workspaceSlice = createSlice({
       initParamObject["isVectorGenerated"] = false;
       initParamObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
+            delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
       delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][
         parameterKey
       ]["errors"];
       if (keyObject?.rules?.length) {
-        loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, "")
+        loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
       }
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -403,7 +403,7 @@ export const workspaceSlice = createSlice({
           paramObject["value"]["value"] = metaDataObject.formulas[key].formula;
           if (paramObject?.["value"]?.rules?.length) {
             const resolvedValue = metaDataObject.formulas[key]?.value;
-            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, resolvedValue);
+            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
           }
           handleErrors(paramObject, "value", state.canvas.selectedNode, key);
         } else {
@@ -411,7 +411,7 @@ export const workspaceSlice = createSlice({
             paramObject["value"][MODEL_KEYS.isFormulaGenerated] = false;
             paramObject["value"]["value"] = "";
             if (paramObject?.["value"]?.rules?.length) {
-              loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, "");
+              loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
             }
           }
         }
