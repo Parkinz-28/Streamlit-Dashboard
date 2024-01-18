@@ -151,6 +151,24 @@ function Parameter(props) {
           ></CheckBoxControl>
         </div>
       )}
+      {parameterDetails?.value?.ui_type === "Checkbox" && Object.keys(initInputValues).length !== 0 && (
+        <div
+          className={`${!("guiunit" in parameterDetails) 
+            ? styling.checkBox
+            : styling.checkBoxProperty
+            }`}
+        >
+          <CheckBoxControl
+            groupKey={groupKey}
+            parameterKey={parameterKey}
+            checkBoxDisplay={"value"}
+            defaultValue={initInputValues[parameterKey]["value"]}
+            currentExecutingStatus={currentExecutingStatus}
+            checkBoxEnable={!parameterDetails["value"]?.isEnabled ||  workspaceOutdated === ARCHIVED}
+            readOnly={readOnly || isPreliminaryApproved}
+          ></CheckBoxControl>
+        </div>
+      )}
       {datDisplay && Object.keys(initInputValues).length !== 0 &&(
         <div
           className={
