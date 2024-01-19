@@ -1,7 +1,6 @@
 import { convertVectorToArray } from "./misc";
 import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL } from "../constants";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { onlyNumberRegex } from "@core/utilities/regex";
 
 // clean the Input json data before save draft
 export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDataAliases) => {
@@ -52,20 +51,32 @@ export const cleanInput = (obj, isVectorConversionRequired = false, inputMetaDat
   return obj;
 };
 
-export const clearInputFlatJson = (obj) => {
+const getValueByPath = (model, path) => {
+  return path?.split('.')
+  .reduce((acc,key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
+}
+
+export const clearInputFlatJson = (obj, model, isVectorConversionRequired) => {
   Object.entries(obj).forEach(item => {
     const [key, value] = item;
-    if(value.hasOwnProperty("value") && !value?.value?.toString().includes(ALIAS_START) && value.value.toString().match(onlyNumberRegex)){
-      value.value = parseFloat(value.value);
+    let currentParam = getValueByPath(model, value.path);
+    if ((value?.value?.toString().includes(",") || value?.value?.toString().includes(";")) && (currentParam?.value["value_type"] === FLOAT || currentParam?.value["value_type"] === COMPLEX)) {
+      if (typeof value.value === STRING && isVectorConversionRequired && !value.isBinding){
+        value.value = convertVectorToArray(value?.value);
+      }
+    } else if (currentParam.hasOwnProperty("value") && currentParam?.value["value_type"] === OBJECT) {
+       value.value = typeof(value?.value) === STRING ?  JSON.parse(value?.value) : value?.value;
     }
-    else if(value.hasOwnProperty("tolPctMax") && value.hasOwnProperty("tolPctMin"))
-    {
-      value.tolPctMax = parseFloat(value.tolPctMax);
-      value.tolPctMin = parseFloat(value.tolPctMin);
+    else if (currentParam.hasOwnProperty("value") && currentParam?.value["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
+      if(value?.value !== '' && value?.value !== undefined) {
+        const convertedNumber = parseFloat(value?.value);
+        value.value =  isNaN(convertedNumber) ? value?.value : convertedNumber;
+      }
     }
-    else{
-    value.value = value.value;
+    else if(value.hasOwnProperty("tolPctMax") && value.hasOwnProperty("tolPctMin")){
+        value.tolPctMax = parseFloat(value.tolPctMax);
+        value.tolPctMin = parseFloat(value.tolPctMin);
     }
     });
   return obj;
-} 
+}
