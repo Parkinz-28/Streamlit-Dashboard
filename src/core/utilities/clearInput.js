@@ -77,9 +77,6 @@ export const clearInputFlatJson = (obj, model, isVectorConversionRequired) => {
         value.tolPctMax = parseFloat(value.tolPctMax);
         value.tolPctMin = parseFloat(value.tolPctMin);
     }
-    else {
-      return value.value;
-    }
     });
   return obj;
 }
