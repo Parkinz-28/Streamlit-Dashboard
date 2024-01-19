@@ -38,7 +38,7 @@ const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
-  const { groupKey, parameterKey, defaultValue, parameterDetails } = props;
+  const { groupKey, parameterKey, defaultValue, parameterDetails, initInputKeys } = props;
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -106,11 +106,10 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   useEffect(() => {
     setTempText(
-      typeof defaultValue === OBJECT && defaultValue?.some(Array.isArray)
-        ? defaultValue?.map((subArray) => subArray.join(",")).join(";")
-        : defaultValue?.toString()
+      typeof initInputKeys === OBJECT 
+        && initInputKeys?.value?.toString()
     );
-  }, [defaultValue]);
+  }, [initInputKeys]);
 
   const hasBinding = (item) => {
     return (
@@ -414,7 +413,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     inputMetaDataDetails,
     isPublished,
     workspaceOutdated,
-    initParamObject
+    initParamObject,
+    initInputKeys
   };
 
 };

@@ -203,7 +203,7 @@ function Parameter(props) {
         aggregatorPanel={props.aggregatorPanel}
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
         executionStatus={props.executionStatus}
-        initInputValues={initInputValues}
+        initInputKeys={initInputValues[parameterKey]}
       />}
       {parameterDetails?.value?.ui_type === DROPDOWN &&
         (groupKey !== GENERAL_INPUTS &&
