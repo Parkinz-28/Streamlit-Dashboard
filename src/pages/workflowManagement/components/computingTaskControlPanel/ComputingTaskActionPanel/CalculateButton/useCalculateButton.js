@@ -104,7 +104,7 @@ const useCalculateButton = (props) => {
 
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
-    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)));
+    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
