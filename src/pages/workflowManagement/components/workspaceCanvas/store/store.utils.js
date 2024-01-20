@@ -479,12 +479,14 @@ export const isSameObjects=(object1,object2)=>{
 }
 
 export const updateObjectValue = (object, newValue, path, inputMetaData, valueObject) => {
-  const stack = path.split(".");
-  const valueKey = `${stack[1]}.${stack[2]}`
+  const stack = path.split(".");  
+  const [,value,parameter] = path.split(".").reverse();
+  const isEnabled = path?.toLowerCase()?.endsWith("isenabled");
+  const valueKey = `${parameter}.${value}`
   while (stack.length > 1) {
     let key = stack.shift();
     object = object[key];
-    if (newValue === false && object?.value?.ui_type === TEXTBOX) {
+    if (newValue === false && object?.value?.ui_type === TEXTBOX && isEnabled ) {
       delete object?.errors;
       updateObjectValue(valueObject, "", valueKey, inputMetaData, valueObject);
     }
@@ -589,17 +591,28 @@ export const updateValue = (object, newValue, path) => {
   object[last_key] = newValue;
 };
 
-export const generateLookUpJson = (inputJson) => {
+export const generateLookUpJson = (inputJson,initValues) => {
   const outputJson = {};
   const processProperty = (group,key,pkey,currentPath) => {
+
+    const getValue = (initValues,parameterKey,propertyKey) => {
+      if(initValues.hasOwnProperty(parameterKey) && initValues[parameterKey].hasOwnProperty(propertyKey)){
+        return initValues[parameterKey][propertyKey];
+      }
+      return null;
+    }
+
     if (typeof group[key][pkey] === OBJECT && group[key][pkey]?.type === MODEL_KEYS.Property) {
+      const initpropertyValue = getValue(initValues,key,pkey)
+      const  propertyValue = initpropertyValue?.toString()?.length > 0 ? initpropertyValue : group[key][pkey]?.value;
+      
       if (outputJson.hasOwnProperty(key)) {
-        outputJson[key] = { ...outputJson[key], [pkey]: group[key][pkey]?.value };
+        outputJson[key] = { ...outputJson[key], [pkey]: propertyValue };
       } else {
-        outputJson[key] = { [PATH]: currentPath, [pkey]: group[key][pkey]?.value };
+        outputJson[key] = { [PATH]: currentPath, [pkey]: propertyValue };
       }
       if (pkey === VALUE) {
-        outputJson[key] = { ...outputJson[key], [pkey]: group[key][pkey]?.value };
+        outputJson[key] = { ...outputJson[key], [pkey]: propertyValue };
       }
     }
   }

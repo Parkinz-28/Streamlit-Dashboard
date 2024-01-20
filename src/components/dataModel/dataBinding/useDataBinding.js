@@ -389,18 +389,19 @@ const useDataBinding = (props) => {
               if (props?.parameterSelectionRule) {
                 result = showFilteredObjectList(data, props.parameterFilter);
               } else {
+                const displayName = (d) => { return d.unique_display_name ? d.unique_display_name : d.disp_name };
                 result = data.map((d, index) => {
                   return {
                     label:
                       selectedTaskDetails?.taskId === MCT_TASKID
-                        ? `${d.unique_display_name ? d.unique_display_name : d.disp_name} (${convertBindingValueToString(
+                        ? `${displayName(d)} (${convertBindingValueToString(
                             d.value
                           )} ${d.guiunit ? d.guiunit : ""})`
                         : selectedTaskDetails?.taskId === MMT_TASKID
-                        ? `${d.group_name.trim() + "-" + d.disp_name} (${
+                        ? `${d.group_name.trim() + "-" + displayName(d)} (${
                             d.value?.toString().length > 0 ? d.value : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`
-                        : `${d.disp_name} (${
+                        : `${displayName(d)} (${
                             d.value?.toString().length > 0
                               ? typeof d.value === OBJECT &&
                                 !Array.isArray(d.value)
@@ -408,7 +409,7 @@ const useDataBinding = (props) => {
                                 : d.value
                               : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`,
-                    value: `${d.disp_name} (${
+                    value: `${displayName(d)} (${
                       typeof d.value === OBJECT && !Array.isArray(d.value)
                         ? JSON.stringify(d.value)
                         : convertBindingValueToString(d.value)
