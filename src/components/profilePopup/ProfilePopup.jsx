@@ -156,7 +156,7 @@ const ProfilePopup = (props) => {
       <Paper className={classes.profilePaper}>
           <div id="account-menuList"  className={classes.menuStyle}>
             <div id="row1" className={classes.row1} classes={{root: classes.menuListStyle}}>
-             <div id="profileContaner" className={`${(roleData === null || roleData === undefined) ? classes.notRole : classes.profileStyleContaner}`}>
+             <div id="profileContaner" className={`${(roleData === null || roleData === "undefined" || roleData === undefined) ? classes.notRole : classes.profileStyleContaner}`}>
              <ProfilePic
                 id="profile"
                 customstyle={profileStyle}
@@ -164,7 +164,7 @@ const ProfilePopup = (props) => {
                 bgColor={theme.hv.palette.base.base2}
               ></ProfilePic>
              </div>
-             {(roleData === null || roleData === undefined) ? "" : 
+             {(roleData === null || roleData === "undefined" || roleData === undefined) ? "" : 
               <div id="userRole" className={classes.userRole}>
                 { roleData.split(',').map((data,index) =>
                   <HvTypography id={"role" + index} key={index} className={classes.role}>{data.replace(AddSpace, '$1 $2')}</HvTypography>

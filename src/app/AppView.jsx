@@ -33,6 +33,11 @@ const useStyles = makeStyles((theme) => ({
   centerLoading: {
     height: "calc(100vh - 50px)",
   },
+  messageStyle: {
+    "& .SnackbarItem-message": {
+      padding: "3px 0px"
+    }
+  }
 }));
 
 function AppView() {
@@ -62,7 +67,7 @@ function AppView() {
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (
-              <HvSnackbarProvider autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
+              <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
                 <header className={classes.header}>
                   <AppBarView />
                 </header>
