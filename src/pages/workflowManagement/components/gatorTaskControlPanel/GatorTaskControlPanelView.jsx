@@ -472,9 +472,8 @@ function GatorTaskControlPanelView(props) {
                   </HvButton>
                 ))}
               {!isLoading && !isViewerRole &&
-                !isProjectArchived &&
+                !isProjectArchived && !isPublished &&
                 node?.type === taskNodeTypes.integrator &&
-                pulledStatus !== integratorStatus.Outdated &&
                 pulledStatus !== integratorStatus.NotAvailable && (
                   <div style={{ display: "flex", gap: 6 }}>
                     {pulledStatus !== integratorStatus.Latest && (

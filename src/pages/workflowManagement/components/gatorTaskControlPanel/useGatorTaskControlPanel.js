@@ -70,6 +70,14 @@ const useGatorTaskControlPanel = (props) => {
   }, [props]);
 
   useEffect(() => {
+    if (
+      props?.saveButton &&
+      isAggregatorPanelDirty
+    ) {
+      saveData();
+    }
+  }, [props?.saveButton]);
+  useEffect(() => {
     setIsLoading(true);
     getParameterData();
     if (isPublished) {
@@ -210,7 +218,6 @@ const useGatorTaskControlPanel = (props) => {
 
   const saveData = () => {
     if (!isInputsHasAnyValidationErrors) {
-      props.handleSaveClick();
       saveAggregatorData({
         variables: {
           workspaceid: props.workspaceId,
