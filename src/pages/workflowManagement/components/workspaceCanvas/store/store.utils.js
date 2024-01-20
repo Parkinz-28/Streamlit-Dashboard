@@ -588,3 +588,38 @@ export const updateValue = (object, newValue, path) => {
   let last_key = stack.shift();
   object[last_key] = newValue;
 };
+
+export const generateLookUpJson = (inputJson) => {
+  const outputJson = {};
+  const processProperty = (group,key,pkey,currentPath) => {
+    if (typeof group[key][pkey] === OBJECT && group[key][pkey]?.type === MODEL_KEYS.Property) {
+      if (outputJson.hasOwnProperty(key)) {
+        outputJson[key] = { ...outputJson[key], [pkey]: group[key][pkey]?.value };
+      } else {
+        outputJson[key] = { [PATH]: currentPath, [pkey]: group[key][pkey]?.value };
+      }
+      if (pkey === VALUE) {
+        outputJson[key] = { ...outputJson[key], [pkey]: group[key][pkey]?.value };
+      }
+    }
+  }
+  const processParameter = (group,key,currentPath) => {
+    if (group[key]?.type === MODEL_KEYS.Parameter) {
+      for (const pkey in group[key]) {
+        processProperty(group,key,pkey,currentPath)
+      }
+    } else if (group[key]?.type === MODEL_KEYS.Group) {
+      processGroup(group[key], currentPath);
+    }
+  }
+  const processGroup =(group, parentPath) => {
+    for (const key in group) {
+      if (typeof group[key] === OBJECT) {
+        const currentPath = parentPath ? `${parentPath}.${key}` : key;
+        processParameter(group,key,currentPath)
+      }
+    }
+  }
+  processGroup(inputJson, '');
+  return outputJson;
+}
