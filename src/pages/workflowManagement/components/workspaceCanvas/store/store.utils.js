@@ -617,3 +617,13 @@ export const removeAllSelection =()=> {
   const selection = window.getSelection();
   selection.removeAllRanges();
 }
+
+export const updateValue = (object, newValue, path) => {
+  const stack = path.split(".");
+  while (stack.length > 1) {
+    let key = stack.shift();
+    object = object[key];
+  }
+  let last_key = stack.shift();
+  object[last_key] = newValue;
+};

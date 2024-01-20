@@ -9,7 +9,7 @@ import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataSe
 import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME } from "@core/constants";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
@@ -20,7 +20,8 @@ import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from 
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { removeAllSelection } from "../workspaceCanvas/store/store.utils";
+import { removeAllSelection, resolveInput, updateValue } from "../workspaceCanvas/store/store.utils";
+import jsonLogic from "json-logic-js-enhanced";
 
 const useComputingTaskControlPanel = (props) => {
   
@@ -240,7 +241,6 @@ const useComputingTaskControlPanel = (props) => {
       handlePanelResponseData(res, null);
     }).catch((err) => {
       setModelData(initialData);
-      // dispatch(updateTaskDetails({input : {}, output: {}, inputMetaData: {} }));
     });
   }
 
@@ -278,6 +278,42 @@ const useComputingTaskControlPanel = (props) => {
     setIsLoading(false);
   }
 
+  const updateControlPanelValues = (resultObject) => {
+    dispatch(updateTaskDetails(resultObject));
+    setSelectedNodeResponse(resultObject)
+  }
+
+  const enableOrDisableParameters = (resultObject) => {
+    const updateObject = JSON.parse(JSON.stringify(resultObject));
+    const valuesObject = JSON.parse(JSON.stringify(resultObject?.in_jsonb));
+    const inputMetaData = JSON.parse(JSON.stringify(resultObject?.in_metadata)) ?? {};
+    const resolvedValueObject = resolveInput(valuesObject, inputMetaData);
+    Object.entries(updateObject?.in_data_model).forEach(([gKey, gValue], gIndex) => {
+        if (gValue.type === MODEL_KEYS.Group) {
+          Object.entries(gValue).forEach(([pKey, pValue], pIndex) => {
+            if (pValue.type === MODEL_KEYS.Parameter) {
+              Object.entries(pValue).forEach(([propertyKey, propertyValue], propertyIndex) => {
+                if (propertyValue.type === MODEL_KEYS.Property && propertyKey !== GUIUNIT) {
+                  if(MODEL_KEYS.rules in propertyValue) {
+                    propertyValue?.rules?.forEach((rule) => {
+                      rule?.target?.forEach((item) => {
+                        if(item?.toLowerCase()?.endsWith(isenabled) || item?.toLowerCase()?.endsWith(isrequired)) {
+                          let result = jsonLogic.apply(rule?.condition, resolvedValueObject);
+                          updateValue(updateObject?.in_data_model, result, item)
+                        }
+                      });
+                    });
+                  }
+                }
+              })
+            }
+          });
+        }
+      }
+    );
+    updateControlPanelValues(updateObject);
+  };
+
   const handlePanelResponseData = (res, input) => {
     setModelData(initialData);
     setOutputUpdate(false);
@@ -286,18 +322,12 @@ const useComputingTaskControlPanel = (props) => {
     let responseData = null;
     let isInstanceData = false;
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
-      responseData = res?.data?.get_task_instance_data[0];
-      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_task_instance_data[0]))));
-      setSelectedNodeResponse(res?.data?.get_task_instance_data[0])
       isInstanceData = true;
+      enableOrDisableParameters(res?.data?.get_task_instance_data[0]);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
-      responseData = res?.data?.fn_new_calculation[0];
-      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_new_calculation[0]))));
-      setSelectedNodeResponse(res?.data?.fn_new_calculation[0])
+      enableOrDisableParameters(res?.data?.fn_new_calculation[0]);
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
-      responseData = res?.data?.fn_discard_draft[0];
-      dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.fn_discard_draft[0]))));
-      setSelectedNodeResponse(res?.data?.fn_discard_draft[0])
+      enableOrDisableParameters(res?.data?.fn_discard_draft[0]);
     }
     if(input != null){
       responseData.in_data_model = input
@@ -552,10 +582,10 @@ const useComputingTaskControlPanel = (props) => {
           if(foundNodes.length!==0)
             workSpaceSliceInfo.createEdgesFunction(foundNodes)
           let currEdges = props.reactFlowInstance.getEdges();
-          dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
           setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
           displaySuccessSnackBar(t("DiscardDraftMsg"));
+          enableOrDisableParameters(res.data.get_task_instance_data[0]);
           if(initialEdges !== currEdges.length)
             dispatch(setWorkSpaceStatus(false));
           else if(foundNodes.length !== 0 && (initialEdges === currEdges.length))
