@@ -76,7 +76,7 @@ function GatorDataModel(props) {
     let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const useStyles = makeStyles((theme) => ({
         modelInputStyle: {
-            width: 150,
+            width: 100,
             marginLeft: 0,
             paddingBottom: 3,
             height: 30,
@@ -103,6 +103,10 @@ function GatorDataModel(props) {
                     outline: "none",
                 },
             },
+            "&:hover": {
+                border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+                height: 32
+            }
         },
         modelInputStylePublished: {
             width: 150,
@@ -188,7 +192,8 @@ function GatorDataModel(props) {
         },
         tableCell: {
             display: "flex",
-                    },
+            width: 265,
+        },
         tableCellPublished:{
             display: "flex",
             color: theme.hv.palette.accent.acce1,
@@ -209,7 +214,10 @@ function GatorDataModel(props) {
         labelParameter: {
             margin: "8px 15px",
             fontSize: "12px",
-            fontWeight: 400
+            fontWeight: 400,
+            width: "max-content",
+            textAlign: "center",
+            minWidth: 30
         },
         firstColumn: {
             textAlign: "left",
@@ -640,23 +648,18 @@ function GatorDataModel(props) {
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
                                                                 }}
-                                                                endAdornment={(
-                                                                    <>
-                                                                    <HvLabel
-                                                                        id="parameterLabel"
-                                                                        label={param.guiunit}
-                                                                        className={classes.labelParameter}
-                                                                    />
-                                                                    
-                                                                    <DropRightXS
-                                                                      className={classes.inputEditIconStyle}
-                                                                      onClick={() => { setOpenLargeView(true); setSaveGatorTableData({param, column})}}
-                                                                    /> 
-                                                                    </>
-                                                                  )
-                                                                }
                                                             />
                                                             </HvTooltip>
+                                                            <HvLabel
+                                                                id="parameterLabel"
+                                                                label={param.guiunit}
+                                                                className={classes.labelParameter}
+                                                                />
+                                                                    
+                                                            <DropRightXS
+                                                                className={classes.inputEditIconStyle}
+                                                                onClick={() => { setOpenLargeView(true); setSaveGatorTableData({param, column})}}
+                                                                /> 
                                                         </>)}
                                             </div>
                                         </td>
