@@ -748,41 +748,7 @@ function ComputingTaskControlPanelView(props) {
                 >
                   {!loadingInOut && !isLoading ? (
                     <DataModelTable
-                      input={selectedNodeResponse?.in_data_model}
-                      setIsDirty={props.setIsDirty}
-                      isDirty={props.isDirty}
-                      checkError={checkError}
-                      setShowError={setShowError}
-                      showError={showError}
-                      modelData={modelData?.input}
-                      errorCounter={errorCounter}
-                      setErrorCounter={setErrorCounter}
-                      setTriggerCalulate={setTriggerCalulate}
-                      nodes={props.nodes}
-                      type={INPUT}
-                      workspaceId={props.workspaceId}
-                      taskId={props.taskId}
-                      dataBindingNodes={props.dataBindingNodes}
-                      isProjectArchived={props.isProjectArchived}
-                      openControlPanelClick={props.openControlPanelClick}
-                      isVectorValidationRequired={isVectorValidationRequired}
-                      searchParams={props.searchParams}
-                      hidePopper={hidePopper}
                       executionStatus={executionStatus}
-                      setHidePopper={setHidePopper}
-                      setInputMetaData={setInputMetaData}
-                      inputMetaData={inputMetaData}
-                      taskLabel={props?.node?.data?.label}
-                      groupId={props?.node?.data?.study_resource_group_id}
-                      boundValue={boundValue}
-                      handleArresterTableDialogPopup={
-                        handleArresterTableDialogPopup
-                      }
-                      selectedNode={props.node}
-                      setSearchParams={props.setSearchParams}
-                      setboundValue={setboundValue}
-                      modelDataInputOutput={modelData}
-                      setModelData={setModelData}
                       displayFormulaDialogWindow={displayFormulaDialogWindow}
                     />
                   ) : (
@@ -834,28 +800,7 @@ function ComputingTaskControlPanelView(props) {
                         taskName={props?.node?.data?.label}
                        />
                   : (
-                    <OutputDataModelTable
-                      //setdata={setOutputData}
-                      modelData={
-                        outputToggle ? preveseResponceData : modelData?.output
-                      }
-                      type={OUTPUT}
-                      nodes={props.nodes}
-                      workspaceId={props.workspaceId}
-                      dataBindingNodes={props.dataBindingNodes}
-                      isProjectArchived={props.isProjectArchived}
-                      openControlPanelClick={props.openControlPanelClick}
-                      executionStatus={executionStatus}
-                      outputToggle={outputToggle}
-                      setInputMetaData={setInputMetaData}
-                      inputMetaData={inputMetaData}
-                      selectedNode={props.node}
-                      taskLabel={props?.node?.data?.label}
-                      setSearchParams={props.setSearchParams}
-                      setboundValue={setboundValue}
-                      modelDataInputOutput={modelData}
-                      setModelData={setModelData}
-                    />
+                    <OutputDataModelTable/>
                   )}
                 </div>
               </div>

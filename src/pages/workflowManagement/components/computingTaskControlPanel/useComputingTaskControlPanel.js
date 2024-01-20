@@ -161,7 +161,6 @@ const useComputingTaskControlPanel = (props) => {
       setDisplayPanel(false);
     }
   }, [props]);
-
   useEffect(() => {
     if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
@@ -171,7 +170,7 @@ const useComputingTaskControlPanel = (props) => {
         }
       }
     }
-  }, [props.getTaskNodeStatus]);
+  }, [props?.getTaskNodeStatus]);
 
   useEffect(() => {
     if(Object.keys(inputMetaDataDetails).length > 0 && isOtherEquipmentsOrPhVoltageTask && !formulaButtonClicked){
@@ -278,17 +277,20 @@ const useComputingTaskControlPanel = (props) => {
     setIsLoading(false);
   }
 
-  const updateControlPanelValues = (resultObject) => {
+  const updateControlPanelValues = (resultObject, isInstanceData) => {
+    const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id);
+    processResponseData(resultObject, isArresterTaskNode, isInstanceData)
     dispatch(updateTaskDetails(resultObject));
     setSelectedNodeResponse(resultObject)
   }
 
-  const enableOrDisableParameters = (resultObject) => {
+  const enableOrDisableParameters = (resultObject, isInstanceData) => {
     const updateObject = JSON.parse(JSON.stringify(resultObject));
     const valuesObject = JSON.parse(JSON.stringify(resultObject?.in_jsonb));
     const inputMetaData = JSON.parse(JSON.stringify(resultObject?.in_metadata)) ?? {};
     const resolvedValueObject = resolveInput(valuesObject, inputMetaData);
-    Object.entries(updateObject?.in_data_model).forEach(([gKey, gValue], gIndex) => {
+    if(updateObject?.in_data_model !== null ){
+     Object.entries(updateObject?.in_data_model).forEach(([gKey, gValue], gIndex) => {
         if (gValue.type === MODEL_KEYS.Group) {
           Object.entries(gValue).forEach(([pKey, pValue], pIndex) => {
             if (pValue.type === MODEL_KEYS.Parameter) {
@@ -311,28 +313,30 @@ const useComputingTaskControlPanel = (props) => {
         }
       }
     );
-    updateControlPanelValues(updateObject);
+    } 
+    updateControlPanelValues(updateObject, isInstanceData);
   };
 
   const handlePanelResponseData = (res, input) => {
     setModelData(initialData);
     setOutputUpdate(false);
     props.setIsDirty(false);
-    const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id)
     let responseData = null;
     let isInstanceData = false;
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       isInstanceData = true;
-      enableOrDisableParameters(res?.data?.get_task_instance_data[0]);
+      responseData = res?.data?.get_task_instance_data[0];
+      enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
-      enableOrDisableParameters(res?.data?.fn_new_calculation[0]);
+      responseData = res?.data?.fn_new_calculation[0];
+      enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
-      enableOrDisableParameters(res?.data?.fn_discard_draft[0]);
+      responseData = res?.data?.fn_discard_draft[0];
+      enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
     }
     if(input != null){
       responseData.in_data_model = input
     }
-    processResponseData(responseData, isArresterTaskNode, isInstanceData);
     if (responseData === null) {
       setShowOutputToggle(false);
       setModelData(initialData);
@@ -391,7 +395,6 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(updateSelectedNodeInputDetails({...input}));
       dispatch(setTempInputMetaData({aliases:{...responseData?.in_metadata}}));
     }
-
     setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
     setInputMetaData(
       {
