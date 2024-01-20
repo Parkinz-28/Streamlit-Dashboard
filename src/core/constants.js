@@ -585,3 +585,5 @@ export const FORMULA_SPLITTING_SYMBOL = {
 };
 export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum', but found 'undefined'";
 export const ADDPARAMSEC = "AddParamSec";
+export const isenabled = "isenabled";
+export const isrequired = "isrequired";
