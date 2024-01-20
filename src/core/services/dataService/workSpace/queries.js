@@ -183,12 +183,18 @@ export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspa
   predefined_variables: fn_get_predefined_variables_auto_binding(args:
     {workspaceid:$workspaceid,taskinstanceid: $taskinstanceid},distinct_on:variable) {
       variable     
-      origin
-      param_key
-      path
-      source_node_id
-      source_value
-      source_unit
+      Predefined_variable_record:Predefined_variable_records{
+       task_id
+       origin
+       param_key
+       path
+    }
+    origin
+    param_key
+    path
+    source_node_id
+    source_value
+    source_unit
   }
   master_list_variables: fn_get_predefined_master_list {
     variable
