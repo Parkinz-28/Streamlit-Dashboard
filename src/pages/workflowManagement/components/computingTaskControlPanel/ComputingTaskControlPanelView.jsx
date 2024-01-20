@@ -17,6 +17,7 @@ import {
   Close,
   Info,
   Add,
+  Fail
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import { useDispatch, useSelector } from "react-redux";
@@ -441,7 +442,7 @@ function ComputingTaskControlPanelView(props) {
                   validateVectorGeneratorFlag ||
                   isFormulaError > 0) ? (
                   <HvButton category="semantic" className={classes.validationErrorStyle}>
-                    <Info />
+                    <Fail/>
                     <HvTypography>
                       {t("ValidationError")}
                     </HvTypography>
