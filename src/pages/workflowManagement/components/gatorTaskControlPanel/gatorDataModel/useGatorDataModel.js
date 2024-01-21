@@ -39,6 +39,7 @@ const useGatorDataModel = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();
     const [openLargeView, setOpenLargeView] = useState(false);
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
+    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -103,6 +104,7 @@ const useGatorDataModel = (props) => {
         setAnchorEl(event.target.parentElement);
         let result = sourceNodePathName(item);
         setSourceNodeName(result?.data?.label);
+        setSourceNodeId(sourceNodePathName(item)?.id)
         setBindingItemData({ "value": { ...item } });
     };
 
@@ -138,6 +140,7 @@ const useGatorDataModel = (props) => {
         setBindingItemData({});
         setSourceNodeName("");
         setUnitValue([]);
+        getCanvasDetails?.deleteEdgesFunction(sourceNodeId);
     };
 
     const boundDataCallBack = (

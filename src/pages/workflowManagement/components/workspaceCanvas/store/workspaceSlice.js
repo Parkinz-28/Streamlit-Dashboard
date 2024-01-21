@@ -382,7 +382,9 @@ export const workspaceSlice = createSlice({
       metaDataObject.formulas.LIPL = {};
       metaDataObject.formulas.variables = formulaVariables;
       metaDataObject.aliases = aliasesData;
+      if(formulaExpressions?.length !== 0 || formulaVariables?.length !== 0){
       state.canvas.selectedNode.Input.IsInputDirty = true;
+      }
       formulaExpressions?.forEach((e) => {
         if (e?.expression !== null) {
           const objectKey = e.expression;
