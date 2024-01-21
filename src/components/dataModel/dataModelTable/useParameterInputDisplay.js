@@ -58,11 +58,11 @@ const useParameterInputDisplay = (props) => {
   );
   const lipl_formula = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['inputs']?.LIPL?.value?.value
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues?.LIPL?.value
   )
   const sipl_formula = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['inputs']?.SIPL?.value?.value
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues?.SIPL?.value
   )
   const inputParamDetails = useSelector(
     (state) =>

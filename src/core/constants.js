@@ -587,3 +587,5 @@ export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Em
 export const ADDPARAMSEC = "AddParamSec";
 export const isenabled = "isenabled";
 export const isrequired = "isrequired";
+export const FORMULA = "formula";
+export const VARIABLES = "variables";

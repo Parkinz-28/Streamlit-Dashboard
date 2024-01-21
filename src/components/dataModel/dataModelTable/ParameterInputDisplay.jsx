@@ -253,6 +253,7 @@ function ParameterInputDisplay(props) {
 
                     }}
                     readOnly={
+                      parameterDetails?.value?.isReadOnly ||
                       (((props?.groupKey === t("GENERAL_INPUTS") ||
                         parameterDetails?.isArresterTable) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
@@ -298,8 +299,8 @@ function ParameterInputDisplay(props) {
                 </div>
               </HvTooltip>
             </div>
-          ) : !parameterDetails?.value?.isVectorGenerated &&
-            !parameterDetails?.value?.isFormulaGenerated ? (
+          ) : !initInputKeys?.isVectorGenerated &&
+            !initInputKeys?.isFormulaGenerated ? (
             <div
               className={`${[
                 (
@@ -366,7 +367,7 @@ function ParameterInputDisplay(props) {
                 </HvTypography>
               </HvTooltip>
             </div>
-          ) : !parameterDetails?.value?.isFormulaGenerated ? (
+          ) : !initInputKeys?.isFormulaGenerated ? (
             <div className={styling.bindingBtn}>
               <HvBadge
                 id="bindingAmpersandBtn"

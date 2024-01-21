@@ -132,7 +132,8 @@ function ComputingTaskControlPanelView(props) {
     validateVectorGeneratorFlag,
     loading,
     isViewerRole,
-    isFormulaError
+    isFormulaError,
+    isFormulaGenerated
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -146,9 +147,6 @@ function ComputingTaskControlPanelView(props) {
     props?.nodes?.filter(
       (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES && v.type !== AGGREGATOR[0]
     );
-  const isFormulaGenerated =
-    (inputMetaData?.formulas?.[SIPL]?.formula && inputMetaData?.formulas?.[SIPL]?.formula) ||
-    (inputMetaData?.formulas?.[LIPL]?.formula && inputMetaData?.formulas?.[LIPL]?.formula);
 
   const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const currentExecutingStatus =

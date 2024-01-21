@@ -16,7 +16,7 @@ import {
   generateLookUpJson 
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -381,6 +381,7 @@ export const workspaceSlice = createSlice({
         action.payload;
       const metaDataObject = state.canvas.selectedNode.InputMetadata;
       const inputObject = state.canvas.selectedNode.Input.Input_jsonb;
+      const initValues = state.canvas.selectedNode?.Input?.initInputValues;
       metaDataObject.formulas.SIPL = {};
       metaDataObject.formulas.LIPL = {};
       metaDataObject.formulas.variables = formulaVariables;
@@ -398,27 +399,27 @@ export const workspaceSlice = createSlice({
         }
       });
       for (const key in metaDataObject.formulas) {
-        const paramObject = inputObject["inputs"][key];
+        const paramObject = inputObject?.inputs[key];
         if (
-          "formula" in metaDataObject.formulas[key] &&
-          metaDataObject.formulas[key].formula !== null
+          FORMULA in metaDataObject.formulas[key] &&
+          metaDataObject.formulas[key]?.formula !== null
         ) {
-          paramObject["value"][MODEL_KEYS.isBinding] = false;
-          paramObject["value"][MODEL_KEYS.isVectorGenerated] = false;
-          paramObject["value"][MODEL_KEYS.isFormulaGenerated] = true;
-          paramObject["value"]["value"] = metaDataObject.formulas[key].formula;
-          if (paramObject?.["value"]?.rules?.length) {
-            const resolvedValue = metaDataObject.formulas[key]?.value;
-            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
+          initValues[key].value = metaDataObject.formulas[key].formula;
+          initValues[key][MODEL_KEYS.isBinding] = false;
+          initValues[key][MODEL_KEYS.isVectorGenerated] = false;
+          initValues[key][MODEL_KEYS.isFormulaGenerated] = true;
+          if (paramObject?.value?.rules?.length) {
+            loopingOverRules(paramObject?.value?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
           }
-          handleErrors(paramObject, "value", state.canvas.selectedNode, key);
+          handleErrors(paramObject, VALUE, state.canvas.selectedNode, key, initValues[key]);
         } else {
-          if (key !== "variables" && paramObject["value"][MODEL_KEYS.isFormulaGenerated]) {
-            paramObject["value"][MODEL_KEYS.isFormulaGenerated] = false;
-            paramObject["value"]["value"] = "";
-            if (paramObject?.["value"]?.rules?.length) {
-              loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
+          if (key !== VARIABLES && initValues[key][MODEL_KEYS.isFormulaGenerated]) {
+            initValues[key][MODEL_KEYS.isFormulaGenerated] = false;
+            initValues[key].value = EMPTY_VALUE;
+            if (paramObject?.value?.rules?.length) {
+              loopingOverRules(paramObject?.value?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
             }
+            delete state.canvas.selectedNode.Input.Input_jsonb?.inputs?.[key][MODEL_KEYS.Errors];
           }
         }
       }

@@ -24,7 +24,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                                     paramObj[paramkey]?.isEnabled &&
                                     paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
                                 ) {
-                                    const validatableObj = { ...paramObj[paramkey] , "value": flatJsonInput[pkey]?.value, isBinding: flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false};
+                                    const validatableObj = { ...paramObj[paramkey] , value: flatJsonInput[pkey]?.value, isBinding: flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, isFormulaGenerated: flatJsonInput[pkey]?.isFormulaGenerated ?? false };
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
                                     let isSourceNodeUndefined = validatableObj.isBinding  && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                                     if (validatableObj?.isBinding) {
@@ -395,7 +395,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
-    const validatableObj = { ...paramObject[valueKey], "value": initParamObject.value, "isBinding": initParamObject.isBinding};
+    const validatableObj = { ...paramObject[valueKey], value: initParamObject.value, isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
     if (validatableObj?.isBinding) {
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }

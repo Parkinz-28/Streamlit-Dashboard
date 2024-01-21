@@ -100,12 +100,14 @@ const useComputingTaskControlPanel = (props) => {
     (state) =>
       state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs
   );
+  const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues)
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
   const [formulaButtonClicked,setFormulaButtonClicked]=useState(false);
   const [isFormulaError, setIsFormulaError] = useState(0);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
   let currentSharingFilterData = [];
   
   let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaData);
@@ -658,7 +660,7 @@ const useComputingTaskControlPanel = (props) => {
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
-    isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue, isFormulaError
+    isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue, isFormulaError, isFormulaGenerated
   };
 };
 

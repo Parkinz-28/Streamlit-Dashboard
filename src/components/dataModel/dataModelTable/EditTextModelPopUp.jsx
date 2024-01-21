@@ -73,6 +73,7 @@ const EditTextModelPopUp = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const isReadOnly =
+    props?.parameterDetails?.value?.isReadOnly ||
     nodeStatus === taskExecutionStatus.Success ||
     nodeStatus === taskExecutionStatus.Failed ||
     nodeStatus === taskExecutionStatus.Initiated ||
@@ -80,7 +81,9 @@ const EditTextModelPopUp = (props) => {
     nodeStatus === taskExecutionStatus.Calculating ||
     props.type === OUTPUT ||
     props?.isVectorGenerated ||
-    !props.isEnabled || workspaceOutdated === ARCHIVED || isViewerRole
+    !props.isEnabled ||
+    workspaceOutdated === ARCHIVED ||
+    isViewerRole;
 
   let aliaseData = null;
   if(props?.parameterDetails?.value?.isBinding){

@@ -243,28 +243,28 @@ const useFormulasDialog = (props) => {
           const token = data?.accessToken;
           postFormulaExecutionRequest(token, payload)
             .then((res) => {
-              dispatch(resetSiplLiplValues())
+              setTempExpressions((prevValue) => ({
+                ...prevValue,
+                [SIPL]: { ...prevValue[SIPL], errors: EMPTY_VALUE },
+                [LIPL]: { ...prevValue[LIPL], errors: EMPTY_VALUE }
+              }));
               res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
-              res.data?.success?.map((e) => e?.expression !== null && dispatch(
-                updateExpressionValue({
-                  Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                  key: e?.expression,
-                  errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-                  formula: e?.formula
-                })
-              ))
+              res.data?.success?.map((e) => e?.expression !== null && setTempExpressions((prev, curr) => {
+                return {
+                  ...prev,
+                  [e?.expression]: {
+                    ...prev[e?.expression],
+                    errors:
+                      e?.error === NULL_BINDING ? EMPTY_VALUE : e?.error,
+                    value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                  },
+                };
+              })
+              )
               if (verifyVariableError || expressionErrorArray.length > 0) {
                 return;
               } else {
-                const updatedFormulaData = {
-                  variables: formulaVariables,
-                  ...tempExpressions,
-                };
-                props.setInputMetaData({
-                  ...props.inputMetaData,
-                  formulas: updatedFormulaData,
-                });
-                let expressionValues = res?.data?.success || []
+                let expressionValues = res?.data?.success || [];
                 props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
                 props.setShowFormulaDialog(false);
                 dispatch(updateExpressions(tempExpressions))
