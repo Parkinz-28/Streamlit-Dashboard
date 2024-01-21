@@ -16,7 +16,7 @@ import {
 } from "@core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setData, setToggleTableArresterWindow } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
@@ -32,7 +32,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
+import useGenerateArresterData, { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -106,8 +106,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   useEffect(() => {
     setTempText(
-      typeof initInputKeys === OBJECT 
-        && initInputKeys?.value?.toString()
+      typeof initInputKeys === OBJECT ? typeof initInputKeys?.value === OBJECT && initInputKeys?.value ? orderSelectedObject(initInputKeys?.value) : initInputKeys?.value?.toString() : ""
     );
   }, [initInputKeys]);
 
@@ -352,6 +351,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   };
 
   const handleArresterBtnClick = (page) => {
+    dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObject))));
     if (page === t("Arrester_Table_First_Step")) {
       dispatch(setToggleTableArresterWindow(false));
     } else if (page === t("Arrester_Table_Second_Step")) {

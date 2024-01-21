@@ -33,12 +33,12 @@ export const arresterTableSlice = createSlice({
     },
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.initArresterInputData[key].value = inputvalue;
+      state.initArresterInputData[key].value = state.controlPanelData.input.general_inputs[key][itemKey]?.value_type === 'float' ? parseFloat(inputvalue) : inputvalue;
       if (
         MODEL_KEYS.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
       ) {
-        loopingOverRules(state.controlPanelData.input.general_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
+        loopingOverRules(state.controlPanelData.input.general_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, state.initArresterInputData)
       }
     },
     setGenerateArresterData: (state, action) => {
@@ -59,14 +59,14 @@ export const arresterTableSlice = createSlice({
     },
     updateSiplandLiplParams: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.initArresterInputData[key].value = inputvalue;
+      state.initArresterInputData[key].value = state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.value_type === 'float'? parseFloat(inputvalue) : inputvalue;
       //TODO : Conditional Rendering
-      // if (
-      //   MODEL_KEYS.rules in
-      //     state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]
-      // ) {
-      //   loopingOverRules(state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, inputvalue)
-      // }
+      if (
+        MODEL_KEYS.rules in
+          state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]
+      ) {
+        loopingOverRules(state.controlPanelData.input.sipl_and_lipl_inputs[key][itemKey]?.rules, state.controlPanelData.input, state.tempInputMetaData, state.initArresterInputData)
+      }
     },
     setCurrentParamErrors: (state, action) => {
       const { index, isError } = action.payload;
@@ -99,6 +99,7 @@ export const arresterTableSlice = createSlice({
     },
     updateSelectedArresterTableRecord: (state, action) => {
       state.selectedArresterTableRecord = action.payload;
+      state.initArresterInputData.Arrester_Table.value = action.payload;
       state.isDirtyArresterTable = true;
     },
     addArresterTableRecord: (state) => {
@@ -131,7 +132,7 @@ export const arresterTableSlice = createSlice({
       state.initialControlPanelInputData = {};
     },
     setSelectedRecord: (state,action) => {
-      let tableSelectedRecord = state.controlPanelData?.input?.inserted_values?.Arrester_Table?.value?.value;
+      let tableSelectedRecord = state.initArresterInputData?.Arrester_Table?.value;
       state.selectedArresterTableRecord = tableSelectedRecord ?typeof(tableSelectedRecord) === STRING ? JSON.parse(tableSelectedRecord) : tableSelectedRecord : null ;
     },
     setIsLoading: (state,action) => {
@@ -174,11 +175,11 @@ export const arresterTableSlice = createSlice({
         state.controlPanelData.input[groupKey][parameterKey][
           valueKey
         ];
-      keyObject[updateKey] = value.value;
-      keyObject["unit_conversion"] = value.unit_conversion;
-      keyObject["isBinding"] = true;
-      keyObject["isVectorGenerated"] = false;
-      keyObject["isFormulaGenerated"] = false;
+      let initArresterData = state.initArresterInputData[parameterKey];
+      initArresterData[updateKey] = value.value;
+      initArresterData["isBinding"] = true;
+      initArresterData["isVectorGenerated"] = false;
+      initArresterData["isFormulaGenerated"] = false;
       state.tempInputMetaData.aliases[metaDataKey] =
         aliasesData;
       state.isDirtyArresterTable = true;

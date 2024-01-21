@@ -25,7 +25,8 @@ import {
   INTEGRATOR,
   INPUT,
   ARCHIVED,
-  EMPTY_VALUE
+  EMPTY_VALUE,
+  ARRESTERTABLE
 } from "@core/constants";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
@@ -134,13 +135,13 @@ function ParameterInputDisplay(props) {
               className={
                 selectedTaskNodeDetails?.type === AGGREGATOR[0] || selectedTaskNodeDetails?.type === INTEGRATOR[0] || props.aggregatorPanel
                   ? styling.bindingBtnBorder
-                  : (props?.groupKey === t("GENERAL_INPUTS") || parameterDetails?.isArresterTable) &&
+                  : (props?.groupKey === t("GENERAL_INPUTS") || props?.parameterKey === ARRESTERTABLE) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
                     ? styling.textboxDropdownArrester
                     : styling.bindingBtn
               }
             >
-              {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ? (parameterDetails?.isArresterTable ||
+              {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ? (props?.parameterKey === ARRESTERTABLE ||
                 props?.groupKey === t("GENERAL_INPUTS")) &&
                 AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
@@ -148,7 +149,7 @@ function ParameterInputDisplay(props) {
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   groupKey
-                  className={`${parameterDetails?.isArresterTable ||
+                  className={`${props?.parameterKey === ARRESTERTABLE ||
                     props?.groupKey === t("GENERAL_INPUTS")
                     ?
                     styling.tableIconStyle
@@ -202,7 +203,7 @@ function ParameterInputDisplay(props) {
                       ""
                     ) : parameterDetails?.value?.value_type === OBJECT ? (
                       <HvTypography>
-                        {orderSelectedObject(props.initInputValues[props.parameterKey]?.value)}
+                        {tempText}
                       </HvTypography>
                     ) : (
                       <div className={styling.tooltipStyling}>
@@ -228,7 +229,7 @@ function ParameterInputDisplay(props) {
                     inputProps={{autoComplete: "off"}}
                     disabled={ (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
                     value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
-                      inputMetaDataDetails,
+                      inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
                     ${selectedTaskNodeDetails?.type === INTEGRATOR[0]
@@ -237,7 +238,7 @@ function ParameterInputDisplay(props) {
                       }
                      ${ initInputKeys.value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
                         isexcutionSuccessorFailed ||
-                        ((parameterDetails?.isArresterTable ||
+                        ((props?.parameterKey === ARRESTERTABLE ||
                           parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
                           AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
                       ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}`}
@@ -255,7 +256,7 @@ function ParameterInputDisplay(props) {
                     readOnly={
                       parameterDetails?.value?.isReadOnly ||
                       (((props?.groupKey === t("GENERAL_INPUTS") ||
-                        parameterDetails?.isArresterTable) &&
+                        props?.parameterKey === ARRESTERTABLE) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
                         )) || isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED || isProjectArchived ||

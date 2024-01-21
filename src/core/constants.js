@@ -589,3 +589,4 @@ export const isenabled = "isenabled";
 export const isrequired = "isrequired";
 export const FORMULA = "formula";
 export const VARIABLES = "variables";
+export const ARRESTERTABLE = "Arrester_Table";

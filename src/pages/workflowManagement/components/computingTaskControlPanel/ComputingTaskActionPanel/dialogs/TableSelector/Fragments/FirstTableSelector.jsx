@@ -343,10 +343,10 @@ const FirstTableSelector = (props) => {
                       >
                         <HvTypography
                           variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(item?.value?.value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(item?.value?.value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
+                          className={`${styling.bindingTextStyles} ${resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
                         >
                           <HvOverflowTooltip
-                            data={resolveAlias(item?.value?.value, tempInputMetaData?.aliases) === 'null' || resolveAlias(item?.value?.value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(item?.value?.value, tempInputMetaData?.aliases)}
+                            data={resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === 'null' || resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases)}
                           />
                         </HvTypography>
                       </div>

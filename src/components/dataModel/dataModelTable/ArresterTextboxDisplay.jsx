@@ -43,6 +43,7 @@ const ArresterTextboxDisplay = (props) => {
     setOpenArrester(false);
   };
 
+  const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
   return (
     <div
       className={
@@ -54,7 +55,7 @@ const ArresterTextboxDisplay = (props) => {
       <HvButton
         id={parameterKey + "-blueHighlightButton1"}
         category="ghost"
-        disabled={isEnabled}
+        disabled={isEnabled}  
         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
         className={
           groupKey === GENERAL_INPUTS &&
@@ -80,7 +81,7 @@ const ArresterTextboxDisplay = (props) => {
         className={styling.dropdownArresterStyle}
       >
       <HvOverflowTooltip
-        data ={parameterDetails?.value?.value}
+        data ={initParameterData[parameterKey]?.value}
       />
       </HvTypography>
       {openArrester && (

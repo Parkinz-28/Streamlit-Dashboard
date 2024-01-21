@@ -57,8 +57,8 @@ function Parameter(props) {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
-      ? orderSelectedObject(parameterDetails?.value?.value)
-      : parameterDetails?.value?.value;
+      ? orderSelectedObject(initInputValues[parameterKey]?.value)
+      : initInputValues[parameterKey]?.value;
 
   const checkBoxDisplay =
     parameterDetails[parameterKey] !== undefined

@@ -80,18 +80,15 @@ export const arresterTaskIdExists = (groupId) => {
 }
 
 export const orderSelectedObject = (object) => {
-  if(typeof object === 'string'){
+  if(typeof object === 'string' && object !== null && object !== undefined){
     return orderSelectedObject(JSON.parse(object));
   }
-  if(typeof object === 'object'){
+  if(typeof object === 'object' && object !== null && object !== undefined){
   let temp_obj = {};
-    let sortKeys = Object.keys(object);
-    sortKeys.sort((a,b) => a.localeCompare(b));
+    let sortKeys =Object.keys(object).sort((a,b) => a.localeCompare(b));;
     for (let key of sortKeys) {
       temp_obj[key] = object[key];
     }
-    delete temp_obj?.nodes;
-    delete temp_obj?.path;
     return JSON.stringify(temp_obj);
   }
 }
@@ -99,12 +96,12 @@ export const orderSelectedObject = (object) => {
 const useGenerateArresterData = (props) =>{
  const {instance} = useMsal();
  const dispatch = useDispatch();
- const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
+ const initArresterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
  const { displayErrorSnackBar } = useSnackBarService();
  const [loading, setLoading] = useState(false);
 
  const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
-  let payload = flattenJSON(general_inputs, inputMetaDataAliases);
+  let payload = flattenJSON(general_inputs, inputMetaDataAliases, initArresterData);
   let currentSharingFilterData = [];
   dispatch(setSelectedRecord());
   setLoading(true);

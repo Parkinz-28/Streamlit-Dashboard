@@ -268,7 +268,7 @@ export const workspaceSlice = createSlice({
         hasAnyError;
     },
     updateArresterTableData: (state, action) => {
-      const { selectedRecord, general_inputs, sipl_and_lipl_inputs, sipl_lipl_margins, air_clearance, inputMetaData, isDirty } =
+      const { initArresterInputData, general_inputs, sipl_and_lipl_inputs, sipl_lipl_margins, air_clearance, inputMetaData, isDirty } =
         action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -290,11 +290,7 @@ export const workspaceSlice = createSlice({
         "air_clearance",
         air_clearance
       );
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
-        state.canvas.selectedNode.Input.Input_jsonb,
-        "inserted_values.Arrester_Table.value.value",
-        JSON.stringify(selectedRecord)
-      );
+      state.canvas.selectedNode.Input.initInputValues = JSON.parse(JSON.stringify(initArresterInputData));     
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
         "inserted_values.Arrester_Table.isArresterTable",
