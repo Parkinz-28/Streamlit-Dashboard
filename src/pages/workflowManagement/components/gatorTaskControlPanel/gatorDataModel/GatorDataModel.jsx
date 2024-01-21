@@ -606,7 +606,7 @@ function GatorDataModel(props) {
                                                                                                                         <HvButton
                                                                 className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton : classes.bindingButtonStyle}
                                                                                                                                 category="ghost"
-                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                     if(nodeType !== taskNodeTypes.integrator) {
                                                                     handleBinidngBtnClick(column, param);
@@ -641,7 +641,7 @@ function GatorDataModel(props) {
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
+                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly || isPublished}
                                                                 onBlur={(e) => {
                                                                     if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;

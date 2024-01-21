@@ -183,7 +183,8 @@ export const workspaceSlice = createSlice({
           state.canvas.selectedNode.Input.Input_jsonb,
           state.canvas.selectedNode.isVectorValidationRequired,
           state.canvas.selectedNode,
-          state.canvas.workSpace.Nodes
+          state.canvas.workSpace.Nodes,
+          state.canvas.selectedNode.Input.initInputValues
         );
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
           hasAnyError;

@@ -103,7 +103,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
     }
 };
 
-export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes) => {
+export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes, initValuesJson) => {
     if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         let hasAnyError = false;
@@ -122,7 +122,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                 ) {
                                   if(paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)){
                                     delete paramObj[MODEL_KEYS.Errors];
-                                    const validatableObj = { ...paramObj[paramkey] };
+                                    const validatableObj = { ...paramObj[paramkey], value: initValuesJson[pkey]?.value };
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
                                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                                     let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed)  ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
@@ -406,10 +406,10 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID){
         let valueObject = {...paramObject[VALUE]};
         if(valueObject?.isBinding){
-            valueObject.value = resolveAliases(paramObject[VALUE]?.value, selectedNode.InputMetadata, SOURCEVALUE);
+            valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
         errors = getValidationRuleErrorsForMMT(
-            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject[MODEL_KEYS.TolPctMin]}, 
+            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject.tolPctMax}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject.tolPctMin}, 
 
         );
     }else{
