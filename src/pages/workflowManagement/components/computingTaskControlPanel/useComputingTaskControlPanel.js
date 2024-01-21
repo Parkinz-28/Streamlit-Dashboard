@@ -117,7 +117,6 @@ const useComputingTaskControlPanel = (props) => {
   
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
-    console.log("console1");
     setIsFormulaError(0);
   },[]);
 
@@ -143,19 +142,19 @@ const useComputingTaskControlPanel = (props) => {
       workSpaceSliceInfo.saveEdgesInStorage()
       setShowFormulaDialog(true)
     }
-    console.log("console2");
+    //console.log("console2");
   },[formulaButtonClicked,workSpaceSliceInfo.isWorkSpaceSavedOrNot]);
 
   useEffect(() => {
     setExecutionStatus(currentStatus);
     setModelData(JSON.parse(JSON.stringify(controlPanelData)));
-    console.log("console3");
+    //console.log("console3");
   }, [currentStatus,controlPanelData]);
   
   useEffect(() => {
     initiateModelData()
     setIsFormulaError(0);
-    console.log("console4");
+    //console.log("console4");
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
@@ -164,7 +163,7 @@ const useComputingTaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-    console.log("console5");
+    //console.log("console5");
   }, [props]);
 
   useEffect(() => {
@@ -176,7 +175,7 @@ const useComputingTaskControlPanel = (props) => {
         }
       }
     }
-    console.log("console6");
+    //console.log("console6");
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
@@ -207,30 +206,37 @@ const useComputingTaskControlPanel = (props) => {
       };
       getToken(instance, sasApiRequest).then((data) => {
         const token = data?.accessToken;
-        postFormulaExecutionRequest(token, payload)
-          .then((res) => {
-            dispatch(displayFormulaIcon(true))
-            res.data?.success?.map((e,index)=>
-            {
-              if(e?.expression !== null && e?.error != "" && e?.error != null){
-                setIsFormulaError(isFormulaError+1);
-              }else if(e?.expression !== null){
-                setIsFormulaError(isFormulaError === 0 ? 0 : isFormulaError-1);
+        if (Object.keys(inputMetaData).length !== 0) {
+          postFormulaExecutionRequest(token, payload).then((res) => {
+            dispatch(displayFormulaIcon(true));
+            res.data?.success?.map((e, index) => {
+              if (
+                e?.expression !== null &&
+                e?.error != "" &&
+                e?.error != null
+              ) {
+                setIsFormulaError(isFormulaError + 1);
+              } else if (e?.expression !== null) {
+                setIsFormulaError(
+                  isFormulaError === 0 ? 0 : isFormulaError - 1
+                );
               }
-              e?.expression !== null && dispatch(
-                updateExpressionValue({
-                  Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                  key: e?.expression,
-                  errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-                  formula: e?.formula
-                })
-              )
-          })
-          })
+              e?.expression !== null &&
+                dispatch(
+                  updateExpressionValue({
+                    Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                    key: e?.expression,
+                    errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+                    formula: e?.formula,
+                  })
+                );
+            });
+          });
+        }
       });
     }
-    console.log("console7");
-  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
+    console.log("console7", inputMetaDataDetails?.formulas,  typeof inputMetaDataDetails?.formulas);
+  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
 
   /**
@@ -404,7 +410,7 @@ const useComputingTaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-    console.log("console8")
+    //console.log("console8")
   }, [props]);
 
   /**
@@ -618,6 +624,7 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
+  console.log("inputMetaData",inputMetaData);
   return {
     isViewerRole,
     validateVectorGeneratorFlag,
