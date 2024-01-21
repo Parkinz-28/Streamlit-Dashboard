@@ -19,8 +19,13 @@ const useTaskNode = (props) => {
   const { t } = useTranslation();
   const textareaRef = useRef(null);
 
+
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
+
+  const selectedStudyId = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
   );
   const { data: statusData, loading: statusLoading } = useSubscription(
     GET_NODE_STATUS_ID,
@@ -98,7 +103,6 @@ const useTaskNode = (props) => {
     ) {
       props?.data?.setSaveButton(false);
     }
-
     const textarea = textareaRef.current;
     if (textarea) {
       const selection = window.getSelection();
@@ -164,7 +168,8 @@ const useTaskNode = (props) => {
     handleKeyDown,
     setCheckRightClick,
     checkRightClick,
-    textareaRef
+    textareaRef,
+    selectedStudyId,
   };
 };
 

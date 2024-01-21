@@ -76,7 +76,7 @@ function GatorDataModel(props) {
     let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const useStyles = makeStyles((theme) => ({
         modelInputStyle: {
-            width: 100,
+            width: 132,
             marginLeft: 0,
             paddingBottom: 3,
             height: 30,
@@ -103,9 +103,11 @@ function GatorDataModel(props) {
                     outline: "none",
                 },
             },
-            "&:hover": {
+            "& .HvBaseInput-inputRoot:hover": {
                 border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
-                height: 32
+                height: "31px !important",
+                marginTop: "0px !important",
+                width: 131
             }
         },
         modelInputStylePublished: {
@@ -376,6 +378,41 @@ function GatorDataModel(props) {
                 opacity: 1,
             },
           },
+          warningErrorStyle: {
+            width: 100,
+            marginLeft: 0,
+            paddingBottom: 3,
+            height: 30,
+            paddingRight: 2,
+            "& .HvBaseInput-inputBorderContainer": {
+                display: "none",
+                backgroundColor: "none",
+            },
+            "& .HvBaseInput-input": {
+                height: "6px",
+                textAlign: "right",
+                marginLeft: 5,
+                marginRight: 5,
+            },
+            "& .HvBaseInput-root": {
+                "& .HvBaseInput-inputRoot": {
+                    height: 29,
+                    marginTop: 1,
+                },
+            },
+            "& .HvBaseInput-readOnly": {
+                "& .HvBaseInput-inputRootFocused": {
+                    boxShadow: "none",
+                    outline: "none",
+                },
+            },
+            "& .HvBaseInput-inputRoot:hover": {
+                border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+                height: "31px !important",
+                marginTop: "0px !important",
+                width: 99
+            }
+        },
     }));
 
     const classes = useStyles();
@@ -398,13 +435,13 @@ function GatorDataModel(props) {
                }
         }
     }
-    const inputStyling = (nodeType) => {
+    const inputStyling = (nodeType,gatorDataValues,cellData) => {
         switch(nodeType){
             case taskNodeTypes.aggregator: 
                 if(isPublished){ 
                     return `${classes.modelInputStylePublished}`
                  } else{
-                    return `${classes.modelInputStyle}`
+                    return `${gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.warningErrorStyle : classes.modelInputStyle}`
                  }
             case taskNodeTypes.integrator: 
                if( pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) {
@@ -412,7 +449,7 @@ function GatorDataModel(props) {
                } else if (pulledStatus ===  integratorStatus.Latest){
                     return `${classes.modelInputStylePublished}`;
                }else{
-                 return `${classes.modelInputStyle}`;
+                 return `${gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.warningErrorStyle : classes.modelInputStyle}`;
                }
         }
     }
@@ -603,9 +640,9 @@ function GatorDataModel(props) {
                                                     </>
                                                     : (
                                                         <>
-                                                                                                                        <HvButton
+                                                            <HvButton
                                                                 className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton : classes.bindingButtonStyle}
-                                                                                                                                category="ghost"
+                                                                 category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                     if(nodeType !== taskNodeTypes.integrator) {
@@ -620,7 +657,7 @@ function GatorDataModel(props) {
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
                                                                     <img src={ICONS.WARNINGTRIANGLE} />
                                                                 </HvTooltip> :
-                                                                <span className={classes.spanSpace}></span>}
+                                                                <span className={gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ? classes.spanSpace : ""}></span>}
                                                                 <HvTooltip
                                                                     title={
                                                                        gatorDataValues!== null && gatorDataValues[cellData]?.value?.toString()?.length >
@@ -633,7 +670,7 @@ function GatorDataModel(props) {
                                                                 >
                                                             <HvInput
                                                                 value={tempText!==null && hasBinding(tempText[cellData]) ? resolvedValue === 'null' ? '' : resolvedValue : tempText!== null ? tempText[cellData]?.value : ""}
-                                                                className={inputStyling(nodeType)}
+                                                                className={inputStyling(nodeType,gatorDataValues,cellData)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
                                                                     if(e?.target?.value !== '' && tabelStatus !== aggregatorPanelStatus.Draft) {
