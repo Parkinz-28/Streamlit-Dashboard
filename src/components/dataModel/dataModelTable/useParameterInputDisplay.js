@@ -321,15 +321,15 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const keyDownHandler = (event, groupKey) => {
     let resultParamPath;
     if (event.key === ARROWDOWN) {
-      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails, initParamObject);
       if (Object.keys(resultParamPath).length === 0) {
-        resultParamPath = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails, initParamObject);
       }
     }
     if (event.key === ARROWUP) {
-      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails, initParamObject);
       if (Object.keys(resultParamPath).length === 0) {
-        resultParamPath = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails, initParamObject);
       }
     }
     let elementId = resultParamPath ? resultParamPath + '-input1-input' : '';
