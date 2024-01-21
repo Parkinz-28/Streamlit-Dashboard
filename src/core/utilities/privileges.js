@@ -13,7 +13,7 @@ export const checkStudyPrivileges = (
 };
 
 export const checkPrivileges = (roles, privilegeType, projectId = 0) => {
-  if (roles?.application[0]?.privileges?.indexOf(privilegeType) !== -1) {
+  if (roles?.application[0]?.privileges && roles?.application[0]?.privileges !== undefined && roles?.application[0]?.privileges?.indexOf(privilegeType) !== -1) {
     return true;
   } else if (projectId !== 0) {
     const result = roles?.projects?.filter((obj) => obj.scope_id === projectId);

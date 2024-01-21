@@ -103,6 +103,7 @@ const useComputingTaskControlPanel = (props) => {
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
   const [formulaButtonClicked,setFormulaButtonClicked]=useState(false);
+  const [isFormulaError, setIsFormulaError] = useState(0);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   let currentSharingFilterData = [];
@@ -152,6 +153,7 @@ const useComputingTaskControlPanel = (props) => {
   
   useEffect(() => {
     initiateModelData()
+    setIsFormulaError(0);
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
@@ -203,18 +205,27 @@ const useComputingTaskControlPanel = (props) => {
         postFormulaExecutionRequest(token, payload)
           .then((res) => {
             dispatch(displayFormulaIcon(true))
-            res.data?.success?.map((e,index)=> e?.expression !== null && dispatch(
-              updateExpressionValue({
-                Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                key: e?.expression,
-                errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-                formula: e?.formula
-              })
-            ))
+            res.data?.success?.map((e,index)=>
+            {
+              if(e?.expression !== null && e?.error != "" && e?.error != null){
+                setIsFormulaError(isFormulaError+1);
+              }else if(e?.expression !== null){
+                setIsFormulaError(isFormulaError === 0 ? 0 : isFormulaError-1);
+              }
+              e?.expression !== null && dispatch(
+                updateExpressionValue({
+                  Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                  key: e?.expression,
+                  errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+                  formula: e?.formula
+                })
+              )
+          })
           })
       });
     }
   }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
+
 
   /**
    * Get Task Details for initial and well when status is success
@@ -647,7 +658,7 @@ const useComputingTaskControlPanel = (props) => {
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
-    isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue
+    isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue, isFormulaError
   };
 };
 

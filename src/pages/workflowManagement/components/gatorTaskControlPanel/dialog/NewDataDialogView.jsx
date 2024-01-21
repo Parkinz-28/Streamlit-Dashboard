@@ -62,7 +62,7 @@ const NewDataDialogView = (props) => {
     <HvDialog
       className={classes.dialog_style}
       open={props.openNewDataView}
-      onClose={handleClose}
+      onClose={()=>{props.setOpenNewDataView(false)}}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       id="New-data-dialog-cross-btn"
@@ -107,6 +107,7 @@ const NewDataDialogView = (props) => {
 };
 NewDataDialogView.propTypes ={
   openNewDataView: PropTypes.bool,
+  setOpenNewDataView: PropTypes.func
 }
 
 export default React.memo(NewDataDialogView);
