@@ -31,7 +31,7 @@ const useStyles = makeStyles((theme) => ({
   outputStatusTextColor:{
     color: theme.hv.palette.semantic.sema1,
     fontWeight: 600,
-    fontSize: 13,
+    fontSize: 10,
     textTransform: "uppercase"
   },
   contentStyling:{

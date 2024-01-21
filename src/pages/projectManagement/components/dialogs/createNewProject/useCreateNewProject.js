@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { useMsal } from "@azure/msal-react";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useQuery, useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
+import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
+import { useDispatch } from "react-redux";
+import { setPrivileges } from "@app/appSlice";
 
 import {
   CREATE_PROJECT,
@@ -54,6 +57,7 @@ const useCreateNewProject = (props) => {
   const [defaultValues, setDefaultValue] = useState({});
   const [keyDownValue, setKeyDownValue] = useState("");
   const [isPublicProject, setIsPublicProject] = useState(props?.selectedProjectData?.visibility &&  props?.selectedProjectData?.visibility === t("Public") ? true : false);
+  const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
 
@@ -98,6 +102,22 @@ const useCreateNewProject = (props) => {
   });
   
   const { data } = useQuery(GET_ALL_STUDY);
+
+  const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
+    GET_USER_ROLE_PRIVILEGES,
+    { fetchPolicy: "network-only" }
+  );
+  useEffect(() => {
+    if (
+      called &&
+      !privLoading &&
+      privData &&
+      privData.get_my_privileges &&
+      privData.get_my_privileges.length > 0
+    ) {
+      dispatch(setPrivileges(privData));
+    }
+  }, [privData, dispatch]);
 
   useEffect(() => {
     countryData.data?.country.map((data) => {
@@ -589,6 +609,7 @@ const useCreateNewProject = (props) => {
       (res) => {
         props.handleCreateProjectDialog(false, true);
         props.allProjectsRefetch();
+        getLazyPrivilege();
       }).catch(error => {
         const displayErrorMessage = isNewProject
           ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")

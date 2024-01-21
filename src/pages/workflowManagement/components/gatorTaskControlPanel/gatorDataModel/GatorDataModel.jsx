@@ -73,9 +73,10 @@ function GatorDataModel(props) {
     } = useGatorDataModel(props);
 
     const dispatch = useDispatch();
+    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const useStyles = makeStyles((theme) => ({
         modelInputStyle: {
-            width: 150,
+            width: 100,
             marginLeft: 0,
             paddingBottom: 3,
             height: 30,
@@ -102,6 +103,10 @@ function GatorDataModel(props) {
                     outline: "none",
                 },
             },
+            "&:hover": {
+                border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+                height: 32
+            }
         },
         modelInputStylePublished: {
             width: 150,
@@ -187,7 +192,8 @@ function GatorDataModel(props) {
         },
         tableCell: {
             display: "flex",
-                    },
+            width: 265,
+        },
         tableCellPublished:{
             display: "flex",
             color: theme.hv.palette.accent.acce1,
@@ -208,7 +214,10 @@ function GatorDataModel(props) {
         labelParameter: {
             margin: "8px 15px",
             fontSize: "12px",
-            fontWeight: 400
+            fontWeight: 400,
+            width: "max-content",
+            textAlign: "center",
+            minWidth: 30
         },
         firstColumn: {
             textAlign: "left",
@@ -242,8 +251,8 @@ function GatorDataModel(props) {
             fontSize: "small",
             flex: "auto",
             paddingRight: 23,
-            color: theme.hv.palette.accent.acce1,
-            background: theme.hv.palette.semantic.sema7,
+            color: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || (pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.accent.acce1 : '',
+            background: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || (pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.semantic.sema7 : ''
         },
         bindingBtnWhenPublish:{
             textDecoration: "none",
@@ -255,8 +264,8 @@ function GatorDataModel(props) {
             fontSize: "small",
             flex: "auto",
             paddingRight: 23,
-            color: theme.hv.palette.accent.acce1,
-            background: theme.hv.palette.semantic.sema8,
+            color:  !isPublished &&  theme.hv.palette.accent.acce1,
+            background:  !isPublished &&  theme.hv.palette.semantic.sema8
         },
         tooltipStyle: {
             maxHeight: 220,
@@ -271,8 +280,8 @@ function GatorDataModel(props) {
             display: "flex",
             paddingTop: "1px",
             justifyContent: "right",
-            color: theme.hv.palette.accent.acce1,
-            background: theme.hv.palette.semantic.sema7,
+            color: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || pulledStatus === integratorStatus.NotAvailable ? theme.hv.palette.accent.acce1 : '',
+            background: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || pulledStatus === integratorStatus.NotAvailable ? theme.hv.palette.semantic.sema7 : '',
         },
         bindingStyleWhenPublish: {
             textDecoration: "none",
@@ -282,8 +291,8 @@ function GatorDataModel(props) {
             display: "flex",
             paddingTop: "1px",
             justifyContent: "right",
-            color: theme.hv.palette.accent.acce1,
-            background: theme.hv.palette.semantic.sema8,
+            color: !isPublished && theme.hv.palette.accent.acce1,
+            background:  !isPublished &&  theme.hv.palette.semantic.sema8,
         },
         fontItalicStyle: {
             fontStyle: "italic"
@@ -369,7 +378,6 @@ function GatorDataModel(props) {
           },
     }));
 
-    let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const classes = useStyles();
     const { t } = useTranslation();
     const cellStyling = (nodeType) => {
@@ -530,7 +538,6 @@ function GatorDataModel(props) {
                                                             }
                                                         >
                                                             <HvTypography
-                                                                variant="link"
                                                                 className={`${isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
                                                                 ${getBoundedGatorValues(bindedFormulaValue(cellData)?.expressionValue)}`}
                                                             >
@@ -597,9 +604,9 @@ function GatorDataModel(props) {
                                                     : (
                                                         <>
                                                                                                                         <HvButton
-                                                                className={(pulledStatus ===  integratorStatus.Available|| pulledStatus ===  integratorStatus.Outdated) ? classes.bindingButton : classes.bindingButtonStyle}
+                                                                className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton : classes.bindingButtonStyle}
                                                                                                                                 category="ghost"
-                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                     if(nodeType !== taskNodeTypes.integrator) {
                                                                     handleBinidngBtnClick(column, param);
@@ -634,30 +641,25 @@ function GatorDataModel(props) {
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
+                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly || isPublished}
                                                                 onBlur={(e) => {
                                                                     if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     dispatch(updatevalues({ value, param: param, column }));
                                                                     }
                                                                 }}
-                                                                endAdornment={(
-                                                                    <>
-                                                                    <HvLabel
-                                                                        id="parameterLabel"
-                                                                        label={param.guiunit}
-                                                                        className={classes.labelParameter}
-                                                                    />
-                                                                    
-                                                                    <DropRightXS
-                                                                      className={classes.inputEditIconStyle}
-                                                                      onClick={() => { setOpenLargeView(true); setSaveGatorTableData({param, column})}}
-                                                                    /> 
-                                                                    </>
-                                                                  )
-                                                                }
                                                             />
                                                             </HvTooltip>
+                                                            <HvLabel
+                                                                id="parameterLabel"
+                                                                label={param.guiunit}
+                                                                className={classes.labelParameter}
+                                                                />
+                                                                    
+                                                            <DropRightXS
+                                                                className={classes.inputEditIconStyle}
+                                                                onClick={() => { setOpenLargeView(true); setSaveGatorTableData({param, column})}}
+                                                                /> 
                                                         </>)}
                                             </div>
                                         </td>

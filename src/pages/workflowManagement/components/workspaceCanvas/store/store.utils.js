@@ -103,7 +103,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
     }
 };
 
-export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes) => {
+export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes, initValuesJson) => {
     if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         let hasAnyError = false;
@@ -122,7 +122,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                 ) {
                                   if(paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)){
                                     delete paramObj[MODEL_KEYS.Errors];
-                                    const validatableObj = { ...paramObj[paramkey] };
+                                    const validatableObj = { ...paramObj[paramkey], value: initValuesJson[pkey]?.value };
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
                                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                                     let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed)  ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
@@ -406,10 +406,10 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID){
         let valueObject = {...paramObject[VALUE]};
         if(valueObject?.isBinding){
-            valueObject.value = resolveAliases(paramObject[VALUE]?.value, selectedNode.InputMetadata, SOURCEVALUE);
+            valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
         errors = getValidationRuleErrorsForMMT(
-            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject[MODEL_KEYS.TolPctMax]}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject[MODEL_KEYS.TolPctMin]}, 
+            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject.tolPctMax}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject.tolPctMin}, 
 
         );
     }else{
@@ -479,12 +479,14 @@ export const isSameObjects=(object1,object2)=>{
 }
 
 export const updateObjectValue = (object, newValue, path, inputMetaData, valueObject) => {
-  const stack = path.split(".");
-  const valueKey = `${stack[1]}.${stack[2]}`
+  const stack = path.split(".");  
+  const [,value,parameter] = path.split(".").reverse();
+  const isEnabled = path?.toLowerCase()?.endsWith("isenabled");
+  const valueKey = `${parameter}.${value}`
   while (stack.length > 1) {
     let key = stack.shift();
     object = object[key];
-    if (newValue === false && object?.value?.ui_type === TEXTBOX) {
+    if (newValue === false && object?.value?.ui_type === TEXTBOX && isEnabled ) {
       delete object?.errors;
       updateObjectValue(valueObject, "", valueKey, inputMetaData, valueObject);
     }
@@ -589,17 +591,28 @@ export const updateValue = (object, newValue, path) => {
   object[last_key] = newValue;
 };
 
-export const generateLookUpJson = (inputJson) => {
+export const generateLookUpJson = (inputJson,initValues) => {
   const outputJson = {};
   const processProperty = (group,key,pkey,currentPath) => {
+
+    const getValue = (initValues,parameterKey,propertyKey) => {
+      if(initValues.hasOwnProperty(parameterKey) && initValues[parameterKey].hasOwnProperty(propertyKey)){
+        return initValues[parameterKey][propertyKey];
+      }
+      return null;
+    }
+
     if (typeof group[key][pkey] === OBJECT && group[key][pkey]?.type === MODEL_KEYS.Property) {
+      const initpropertyValue = getValue(initValues,key,pkey)
+      const  propertyValue = initpropertyValue?.toString()?.length > 0 ? initpropertyValue : group[key][pkey]?.value;
+      
       if (outputJson.hasOwnProperty(key)) {
-        outputJson[key] = { ...outputJson[key], [pkey]: group[key][pkey]?.value };
+        outputJson[key] = { ...outputJson[key], [pkey]: propertyValue };
       } else {
-        outputJson[key] = { [PATH]: currentPath, [pkey]: group[key][pkey]?.value };
+        outputJson[key] = { [PATH]: currentPath, [pkey]: propertyValue };
       }
       if (pkey === VALUE) {
-        outputJson[key] = { ...outputJson[key], [pkey]: group[key][pkey]?.value };
+        outputJson[key] = { ...outputJson[key], [pkey]: propertyValue };
       }
     }
   }

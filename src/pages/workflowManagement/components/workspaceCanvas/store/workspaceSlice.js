@@ -15,8 +15,8 @@ import {
   getValueByPath,
   generateLookUpJson 
 } from "./store.utils";
-import { deleteKeyFromPath } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, FLOAT } from "@core/constants";
+import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -183,7 +183,8 @@ export const workspaceSlice = createSlice({
           state.canvas.selectedNode.Input.Input_jsonb,
           state.canvas.selectedNode.isVectorValidationRequired,
           state.canvas.selectedNode,
-          state.canvas.workSpace.Nodes
+          state.canvas.workSpace.Nodes,
+          state.canvas.selectedNode.Input.initInputValues
         );
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
           hasAnyError;
@@ -206,7 +207,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         key,value
       );
-      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb);
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     deleteGroup: (state,action)=>{
@@ -216,7 +217,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         deleteReOrder
       );
-      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb);
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     addRule: (state, action) => {
@@ -243,6 +244,11 @@ export const workspaceSlice = createSlice({
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
+      }
+      if(TSE_TASK_IDS.includes(state.canvas.selectedNode?.nodeDetails?.data?.taskId)){
+        const {model,initValues} = handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode?.Input?.initInputValues,parameterKey, valueKey,state.canvas.selectedNode?.Input?.default_Value);
+        state.canvas.selectedNode.Input.Input_jsonb=model;
+        state.canvas.selectedNode.Input.initInputValues=initValues;
       }
       if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
         handleErrors(

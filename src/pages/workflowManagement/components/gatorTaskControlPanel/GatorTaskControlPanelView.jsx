@@ -18,7 +18,8 @@ import {
   Info,
   CompletedStep,
   Edit,
-  DocExcel
+  DocExcel,
+  Fail
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 
@@ -471,14 +472,13 @@ function GatorTaskControlPanelView(props) {
                   </HvButton>
                 ))}
               {!isLoading && !isViewerRole &&
-                !isProjectArchived &&
+                !isProjectArchived && !isPublished &&
                 node?.type === taskNodeTypes.integrator &&
-                pulledStatus !== integratorStatus.Outdated &&
                 pulledStatus !== integratorStatus.NotAvailable && (
                   <div style={{ display: "flex", gap: 6 }}>
                     {pulledStatus !== integratorStatus.Latest && (
                       <div className={classes.updatePull}>
-                        <Info />
+                        <Fail />
                         <HvTypography>{t("NewDataAvailable")}</HvTypography>
                         <HvButton
                           category="ghost"
@@ -530,17 +530,6 @@ function GatorTaskControlPanelView(props) {
                 category="semantic"
                 className={classes.splitter}
               ></HvButton>
-              <HvButton
-                onClick={() => handleExpandPanel(!panelToggle)}
-                id="toggle"
-                icon
-                aria-label="Expand/Collapse"
-              >
-                <img
-                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
-                  alt="toggle"
-                />
-              </HvButton>
               {!isViewerRole && !isProjectArchived &&
                 <HvDropDownMenu
                   id="download_dropdown"
@@ -558,6 +547,17 @@ function GatorTaskControlPanelView(props) {
                   }}
                 />
               }
+              <HvButton
+                onClick={() => handleExpandPanel(!panelToggle)}
+                id="toggle"
+                icon
+                aria-label="Expand/Collapse"
+              >
+                <img
+                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
+                  alt="toggle"
+                />
+              </HvButton>
               <HvTooltip
                 placement="bottom"
                 title={
