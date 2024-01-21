@@ -584,4 +584,8 @@ export const FORMULA_SPLITTING_SYMBOL = {
   closingCurlyBracket: ")"
 };
 export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum', but found 'undefined'";
+export const TSE_ICON_PREFIX = "TSEICON";
+export const NODE_ICON_PREFIX = "NODEICON";
+export const BLUE_ICON_PREFIX = "BLUE";
+export const WHITE = "#414141";
 export const ADDPARAMSEC = "AddParamSec";
