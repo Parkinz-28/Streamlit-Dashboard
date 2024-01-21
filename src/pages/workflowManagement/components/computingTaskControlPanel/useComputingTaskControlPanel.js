@@ -220,6 +220,9 @@ const useComputingTaskControlPanel = (props) => {
                 setIsFormulaError(
                   isFormulaError === 0 ? 0 : isFormulaError - 1
                 );
+              }else if(e?.expression === null &&  e?.error != "" &&
+              e?.error != null ){
+                isFormulaError === 0 ? 0 : isFormulaError - 1
               }
               e?.expression !== null &&
                 dispatch(
@@ -235,7 +238,6 @@ const useComputingTaskControlPanel = (props) => {
         }
       });
     }
-    console.log("console7", inputMetaDataDetails?.formulas,  typeof inputMetaDataDetails?.formulas);
   }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
 
@@ -624,7 +626,7 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  console.log("inputMetaData",inputMetaData);
+  
   return {
     isViewerRole,
     validateVectorGeneratorFlag,
