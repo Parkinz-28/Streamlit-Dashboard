@@ -76,6 +76,9 @@ const useDataBinding = (props) => {
     GET_INTEGRATOR_DATA,
     { fetchPolicy: "no-cache" }
   );
+  const integratorStatusNode = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.integratorStatusNode
+  );
   const [isTaskLoading, setIsTaskLoading] = useState(false);
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
   const [guiUnit, setGuiUnit] = useState("");
@@ -83,25 +86,23 @@ const useDataBinding = (props) => {
 
   const getNodeStatus = (nodesStatus) => {
     if (nodesStatus.type === taskNodeTypes.integrator) {
-      const statusNodes = nodesStatus?.data?.current_status;
-      if (
-        statusNodes === integratorStatus.Available ||
-        statusNodes === integratorStatus.Outdated
-      ) {
-        return integratorStatus.Outdated;
-      } else if (
-         statusNodes === integratorStatus.Latest
-       ) {
-         return integratorStatus.Latest;
+      let integratorNode = integratorStatusNode.filter((e) => e.type === "integrator")
+      
+      let integratorNodeStatus = []
+      for (let nodeStatus of integratorNode) {
+        if (nodeStatus.execution_status === integratorStatus.Available ||
+          nodeStatus.execution_status === integratorStatus.Outdated) {
+          integratorNodeStatus.push(integratorStatus.Outdated); 
+         } else if (nodeStatus.execution_status === integratorStatus.NotAvailable ) {
+             integratorNodeStatus.push(integratorStatus.NotAvailable); 
+         } else if (nodeStatus.execution_status === integratorStatus.Latest) {
+             integratorNodeStatus.push(integratorStatus.Latest);
+         }             
        }
-      else if (
-        statusNodes === integratorStatus.NotAvailable
-      ) {
-        return integratorStatus.NotAvailable;
-      } 
-    } else {
+     return integratorNodeStatus;
+   } else {
       return nodesStatus?.data?.current_status;
-    }
+    }    
   };
 
   // Fill all node details in suggestion

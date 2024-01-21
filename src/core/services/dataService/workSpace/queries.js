@@ -36,12 +36,28 @@ query GetAllTaskGroups($study_id: Int!) {
       source_study_id
       version
       filter_type
+      node_icons
       __typename
     }
     __typename
   }
   fn_get_list_of_filters(args: {studyid: $study_id}) {
     filter_type
+  }
+}`;
+
+export const GET_NODEICON_BY_STUDYID = gql`
+query GetAllTaskNodeIcon($study_id: Int!) {
+  view_study_groups(where: {study_id: {_eq: $study_id}}) {
+    tasks(order_by: {task_name: asc}, where: {is_decommisioned: {_eq: false}}) {
+      task_id
+      task_name
+      study_resource_group_id
+      task_name
+      node_icons
+      __typename
+    }
+    __typename
   }
 }`;
 

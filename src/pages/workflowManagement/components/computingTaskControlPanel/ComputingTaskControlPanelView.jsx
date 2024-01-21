@@ -132,8 +132,8 @@ function ComputingTaskControlPanelView(props) {
     validateVectorGeneratorFlag,
     loading,
     isViewerRole,
-    isFormulaError,
-    isFormulaGenerated
+    isFormulaGenerated,
+    isFormulaError
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
