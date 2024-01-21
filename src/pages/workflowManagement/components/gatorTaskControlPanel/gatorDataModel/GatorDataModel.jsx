@@ -194,7 +194,7 @@ function GatorDataModel(props) {
         },
         tableCell: {
             display: "flex",
-            width: 265,
+            width: 241,
         },
         tableCellPublished:{
             display: "flex",
@@ -214,7 +214,7 @@ function GatorDataModel(props) {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
         },
         labelParameter: {
-            margin: "8px 15px",
+            margin: "8px 0",
             fontSize: "12px",
             fontWeight: 400,
             width: "max-content",
