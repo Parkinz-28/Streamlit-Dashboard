@@ -49,7 +49,8 @@ const initialState = {
   releaseNotes: "",
   outputStatus: "",
   updatePullClicked: false,
-  openPublishDialog: false
+  openPublishDialog: false,
+  integratorStatusNode: [],
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -205,6 +206,9 @@ export const workspaceManagementSlice = createSlice({
     },
     setPublishDialog: (state,action) => {
       state.openPublishDialog = action.payload;
+    },
+    integratorStatus:(state,action) =>{
+      state.integratorStatusNode = action.payload;
     }
   },
 });
@@ -258,7 +262,8 @@ export const {
   setWorkSpaceChangesDoneBy,
   setReleaseNotesAndOutputStatus,
   setUpdatePullClicked,
-  setPublishDialog
+  setPublishDialog,
+  integratorStatus
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;
