@@ -142,19 +142,16 @@ const useComputingTaskControlPanel = (props) => {
       workSpaceSliceInfo.saveEdgesInStorage()
       setShowFormulaDialog(true)
     }
-    //console.log("console2");
   },[formulaButtonClicked,workSpaceSliceInfo.isWorkSpaceSavedOrNot]);
 
   useEffect(() => {
     setExecutionStatus(currentStatus);
     setModelData(JSON.parse(JSON.stringify(controlPanelData)));
-    //console.log("console3");
   }, [currentStatus,controlPanelData]);
   
   useEffect(() => {
     initiateModelData()
     setIsFormulaError(0);
-    //console.log("console4");
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
@@ -163,7 +160,6 @@ const useComputingTaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-    //console.log("console5");
   }, [props]);
 
   useEffect(() => {
@@ -175,7 +171,6 @@ const useComputingTaskControlPanel = (props) => {
         }
       }
     }
-    //console.log("console6");
   }, [props.getTaskNodeStatus]);
 
   useEffect(() => {
@@ -412,7 +407,6 @@ const useComputingTaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-    //console.log("console8")
   }, [props]);
 
   /**
