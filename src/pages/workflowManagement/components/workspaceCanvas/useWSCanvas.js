@@ -71,7 +71,8 @@ import {
     setonClickSaveDraftButton,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    setPublishDialog
+    setPublishDialog,
+    integratorStatus
 } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
@@ -855,6 +856,7 @@ const useWSCanvas = (props) => {
                     }
                 })
             );
+        dispatch(integratorStatus(nodes))
         }
     }, [taskNodeStatus, panel]);
 

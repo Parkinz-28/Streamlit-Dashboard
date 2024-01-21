@@ -590,3 +590,7 @@ export const isrequired = "isrequired";
 export const FORMULA = "formula";
 export const VARIABLES = "variables";
 export const ARRESTERTABLE = "Arrester_Table";
+export const TSE_ICON_PREFIX = "TSEICON";
+export const NODE_ICON_PREFIX = "NODEICON";
+export const BLUE_ICON_PREFIX = "BLUE";
+export const WHITE = "#414141";

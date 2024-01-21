@@ -359,19 +359,20 @@ const DataBindingView = (props) => {
     paramId,
   } = useDataBinding(props);
 
-  const TaskControlIcon = ({ Status, label, type, disabledTask }) => {
+  const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
+   const status = Status !== undefined ? Status[id-1] : '';
     return (
       <div>
         <div
           className={`${
             Status === t("Success")
               ? classes.excutedNode
-              :( Status === integratorStatus.Outdated || 
-              Status === integratorStatus.Available)
+              :(status === integratorStatus.Outdated || 
+              status === integratorStatus.Available)
               ? classes.outdatedStyle
-              : Status === integratorStatus.Latest
+              : status === integratorStatus.Latest
               ? classes.latestStatus
-              : Status === integratorStatus.NotAvailable
+              : status === integratorStatus.NotAvailable
               ? classes.NotAvailableStyle
               : classes.notExecutedNode
           } ${disabledTask ? classes.disablingText : ""}`}
@@ -467,6 +468,7 @@ const DataBindingView = (props) => {
               type={arr?.type}
               Status={arr?.status}
               label={arr?.label}
+              id= {arr.id}
               disabledTask={isDisabled}
             />
           ),

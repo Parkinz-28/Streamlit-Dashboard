@@ -174,7 +174,8 @@ const TaskNode = (props) => {
     setCheckRightClick,
     checkRightClick,
     showBorder,
-    textareaRef
+    textareaRef,
+    selectedStudyId,
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -323,6 +324,8 @@ const TaskNode = (props) => {
               ? 20
               : 30
           }
+          taskId ={props?.data?.taskId}
+          selectedStudyId ={selectedStudyId}
         />
         <Handle
           className={classes.leftHandleWrapper}
