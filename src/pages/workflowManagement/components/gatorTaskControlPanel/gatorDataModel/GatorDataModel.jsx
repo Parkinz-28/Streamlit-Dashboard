@@ -245,7 +245,7 @@ function GatorDataModel(props) {
         },
         bindingBtnStyle: {
             textDecoration: "none",
-            height: 32,
+            height: 33,
             display: "flex",
             alignContent: "center",
             flexWrap: "wrap",
@@ -277,7 +277,7 @@ function GatorDataModel(props) {
         bindingStyle: {
             textDecoration: "none",
             fontSize: "small",
-            width: "175px",
+            width: "220px",
             textAlign: "right",
             display: "flex",
             paddingTop: "1px",
@@ -306,7 +306,9 @@ function GatorDataModel(props) {
             paddingLeft: 56
         },
         overflowTool: {
-            marginTop: "7px"
+            marginTop: "7px",
+            width: 132,
+            paddingRight: 7
         },
         headerStyles: {
             display: "flex",
@@ -344,12 +346,14 @@ function GatorDataModel(props) {
             letterSpacing: "0.36px"
         },
         bindingParam: {
-            marginLeft: "18px",
+            margin: "8px 15px",
             alignItems: "center",
             fontWeight: 400,
             display: "flex",
             fontStyle: "normal",
-            paddingRight: "14px"
+            paddingRight: "14px",
+            width: "max-content",
+            minWidth: 30
         },
         headerStyle:{
             position: "sticky",
