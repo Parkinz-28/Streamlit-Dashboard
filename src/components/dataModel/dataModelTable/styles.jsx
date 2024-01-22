@@ -48,6 +48,14 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.hv.palette.semantic.sema7,
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
   },
+  readOnlyMode: {
+    "&:hover": {
+      backgroundColor: theme.hv.palette.semantic.sema7,
+    },
+    backgroundColor: theme.hv.palette.semantic.sema7,
+    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    pointerEvents: "none",
+  },
   tableIconDisabledStyle: {
     backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
   },
