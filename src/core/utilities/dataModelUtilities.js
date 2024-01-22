@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, MODEL_KEYS } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -142,12 +142,21 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
-export const isFloatNumber = (input, isMctNode = false) => {
+export const isFloatNumber = (input, isMctNode = false, isTSENode = false) => {
   if (input?.toString().includes("\"") || input?.toString().includes("'")) {
     return false;
   }
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
+  
+  /**
+ * if condition for checking TSE to should be removed in future and handled in datamodel
+ * Bug ids #39455
+ */
+  if (value === TSEMODEL_KEYS.NOT_APPLICABLE && isTSENode) {
+    return true;
+  }
+
   /**
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
@@ -278,7 +287,7 @@ export const getRequiredError = (value, errorRule) => {
   return [];
 }
 
-export const getInputCheckError = (item, errorRule, isVectorValidationRequired) => {
+export const getInputCheckError = (item, errorRule, isVectorValidationRequired, isTSENode) => {
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
@@ -296,7 +305,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
        * if condition for checking MCT to should be removed in future and handled in datamodel
        * Bug ids #28117 & #28134
        */
-        errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
+        errorFound = !isFloatNumber(item.value, isVectorValidationRequired, isTSENode);
       } else {
         /**
         * if condition for checking MCT to should be removed in future and handled in datamodel
@@ -348,13 +357,13 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined) => {
+export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
   if (isSourceNodeUndefined){
     errors = [SOURCE_NODE_UNDEFINED_MSG];
   }
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
-    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired, isTSENode);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
     }
@@ -373,12 +382,12 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
           break;
         case 'InputCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
           } else if (isAggregator) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
@@ -442,7 +451,8 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             let value_InputCheckerrors = getInputCheckError(
               value,
               errorRule,
-              true
+              true,
+              false
             );
             if (value_InputCheckerrors?.length > 0) {
               errors = [...errors, ...value_InputCheckerrors];
@@ -452,6 +462,7 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             const tolPCTMax_InputCheckerrors = getInputCheckError(
               tolPCTMax,
               errorRule,
+              false,
               false
             );
             if (tolPCTMax_InputCheckerrors.length > 0) {
@@ -462,6 +473,7 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             const tolPctMin_InputCheckerrors = getInputCheckError(
               tolPctMin,
               errorRule,
+              false,
               false
             );
             if (tolPctMin_InputCheckerrors.length > 0) {

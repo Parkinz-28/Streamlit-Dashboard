@@ -221,6 +221,7 @@ function Parameter(props) {
               readOnly={readOnly}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={!parameterDetails?.value?.isEnabled || isPreliminaryApproved || workspaceOutdated === ARCHIVED}
+              isProjectArchived={isProjectArchived}
             />
           </div>
         ) : (
@@ -284,6 +285,7 @@ function Parameter(props) {
                 isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !(groupKey === t("GENERAL_INPUTS") &&
                   AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
                 aggregatorPanel={props.aggregatorPanel}
+                isProjectArchived={isProjectArchived}
               />
             </div>
           )}

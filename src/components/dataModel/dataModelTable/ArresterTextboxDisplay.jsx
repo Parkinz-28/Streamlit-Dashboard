@@ -54,15 +54,15 @@ const ArresterTextboxDisplay = (props) => {
     >
       <HvButton
         id={parameterKey + "-blueHighlightButton1"}
-        category="ghost"
-        disabled={isEnabled}  
+        category="ghost" 
         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-        className={
-          groupKey === GENERAL_INPUTS &&
-            AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-            ? styling.tableIconStyle
-            : ""
-        }
+        className={`${groupKey === GENERAL_INPUTS &&
+          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !isEnabled
+          ? styling.tableIconStyle : groupKey === GENERAL_INPUTS &&
+          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && isEnabled ? styling.readOnlyMode 
+          : ""
+      }
+        }`}
         onClick={() => {
           handleArresterBtnClick(
               Arrester_Table_First_Step

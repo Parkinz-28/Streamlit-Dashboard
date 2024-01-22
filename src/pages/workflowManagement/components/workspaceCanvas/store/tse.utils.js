@@ -1,5 +1,3 @@
-import { setModelPathValue, getValueByPath, anyParameterHasErrors } from "./store.utils";
-import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
 import { OBJECT, MODEL_KEYS, VALUE, ORDER, TSEMODEL_KEYS } from '@core/constants';
 
 
@@ -216,28 +214,3 @@ export const handleTSERules = (model,initValues, parameterKey, valueKey, default
     model = handleCustomRoomNameChange(model,initValues, parameterKey);
     return {model,initValues};
 }
-
-export const handleTSEErrors = (selectedNode, keyPath) => {
-    let errors;
-    if (selectedNode?.nodeDetails) {
-      const [,,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
-      const paramObject = getValueByPath(selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'));
-      errors = getValidationRuleErrors(
-        paramObject?.value,
-        selectedNode.isVectorValidationRequired,
-        false
-      );
-  
-      if (errors?.length) {
-        paramObject["errors"] = [...errors];
-        selectedNode.Input.isInputsHasAnyValidationErrors = true;
-      } else {
-        delete paramObject[MODEL_KEYS.Errors];
-        if (
-          !anyParameterHasErrors(selectedNode.Input.Input_jsonb)
-        ) {
-          selectedNode.Input.isInputsHasAnyValidationErrors = false;
-        }
-      }
-    }
-  }

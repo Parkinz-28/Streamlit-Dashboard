@@ -39,6 +39,7 @@ const useGatorDataModel = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();
     const [openLargeView, setOpenLargeView] = useState(false);
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
+    const [sourceNodeId, setSourceNodeId] = useState("");
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
 

@@ -25,8 +25,8 @@ import {
   INTEGRATOR,
   INPUT,
   ARCHIVED,
-  EMPTY_VALUE,
-  ARRESTERTABLE
+  ARRESTERTABLE,
+  GENERAL_INPUTS
 } from "@core/constants";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
@@ -115,7 +115,7 @@ function ParameterInputDisplay(props) {
   );
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+  const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED;
 
   return (
     <>
@@ -135,30 +135,29 @@ function ParameterInputDisplay(props) {
               className={
                 selectedTaskNodeDetails?.type === AGGREGATOR[0] || selectedTaskNodeDetails?.type === INTEGRATOR[0] || props.aggregatorPanel
                   ? styling.bindingBtnBorder
-                  : (props?.groupKey === t("GENERAL_INPUTS") || props?.parameterKey === ARRESTERTABLE) &&
+                  : (props?.groupKey === GENERAL_INPUTS || props?.parameterKey === ARRESTERTABLE) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
                     ? styling.textboxDropdownArrester
                     : styling.bindingBtn
               }
             >
               {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ? (props?.parameterKey === ARRESTERTABLE ||
-                props?.groupKey === t("GENERAL_INPUTS")) &&
+                props?.groupKey === GENERAL_INPUTS) &&
                 AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
                   tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   groupKey
-                  className={`${props?.parameterKey === ARRESTERTABLE ||
-                    props?.groupKey === t("GENERAL_INPUTS")
-                    ?
-                    styling.tableIconStyle
+                  className={`${(props?.parameterKey === ARRESTERTABLE ||
+                    props?.groupKey === GENERAL_INPUTS) && !readOnlyMode
+                    ? styling.tableIconStyle : (props?.parameterKey === ARRESTERTABLE ||
+                      props?.groupKey === GENERAL_INPUTS) && readOnlyMode ? styling.readOnlyMode
                     : styling.tableIconDisabledStyle
                     }`}
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
-                  disabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED}
                   onClick={() => {
-                      props?.groupKey === t("GENERAL_INPUTS")
+                      props?.groupKey === GENERAL_INPUTS
                       ? handleArresterBtnClick(
                         t("Arrester_Table_First_Step")
                       )
@@ -227,7 +226,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
-                    disabled={ (parameterDetails?.isArresterTable || props?.groupKey === t("GENERAL_INPUTS")) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? false : !parameterDetails?.value?.isEnabled}
+                    disabled={ ((parameterDetails?.isArresterTable || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) || isProjectArchived) ? false : !parameterDetails?.value?.isEnabled}
                     value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
@@ -239,7 +238,7 @@ function ParameterInputDisplay(props) {
                      ${ initInputKeys.value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
                         isexcutionSuccessorFailed ||
                         ((props?.parameterKey === ARRESTERTABLE ||
-                          parameterDetails?.groupKey === t("GENERAL_INPUTS")) &&
+                          parameterDetails?.groupKey === GENERAL_INPUTS) &&
                           AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
                       ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}`}
                     disableClear={true}
@@ -255,7 +254,7 @@ function ParameterInputDisplay(props) {
                     }}
                     readOnly={
                       parameterDetails?.value?.isReadOnly ||
-                      (((props?.groupKey === t("GENERAL_INPUTS") ||
+                      (((props?.groupKey === GENERAL_INPUTS ||
                         props?.parameterKey === ARRESTERTABLE) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
@@ -565,7 +564,8 @@ ParameterInputDisplay.propTypes = {
   initInputValues: PropTypes.object,
   groupKey: PropTypes.string,
   aggregatorPanel: PropTypes.bool,
-  keyPath: PropTypes.string
+  keyPath: PropTypes.string,
+  isProjectArchived: PropTypes.bool,
 };
 
 ParameterInputDisplay.defaultProps = {
