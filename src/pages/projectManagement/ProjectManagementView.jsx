@@ -142,7 +142,7 @@ function ProjectManagementView(props) {
               ) : allProjectsData?.search_projects.length === 0 ? (
                 ""
               ) : (
-                <HvTypography  id="projectLength">
+                <HvTypography  id="projectLength" variant="sTitle">
                   ({allProjectsData?.search_projects.length})
                 </HvTypography>
               )}

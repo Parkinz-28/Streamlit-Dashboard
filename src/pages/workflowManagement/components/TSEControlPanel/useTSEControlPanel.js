@@ -25,6 +25,7 @@ const useTSETaskControlPanel = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
+  const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const dispatch = useDispatch();
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceSliceInfo = useSelector(
@@ -265,6 +266,14 @@ const useTSETaskControlPanel = (props) => {
     await handleTSENodeClickApi(false);
   }
 
+  const onDownloadClick = (item) => {
+    setOpenTseExportDialog(true);
+  }
+  
+  const closeTseExportDialog = () => {
+    setOpenTseExportDialog(false);
+  }
+
   return {
     isViewerRole,
     anchorEl,
@@ -286,6 +295,10 @@ const useTSETaskControlPanel = (props) => {
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
+    onDownloadClick,
+    openTseExportDialog,
+    setOpenTseExportDialog,
+    closeTseExportDialog,
     isInputsHasAnyValidationErrors
   };
 };
