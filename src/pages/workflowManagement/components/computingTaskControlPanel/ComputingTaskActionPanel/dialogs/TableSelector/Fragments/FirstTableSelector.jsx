@@ -249,7 +249,7 @@ const FirstTableSelector = (props) => {
                           label: item?.guiunit
                             ? option + " " + item?.guiunit?.value
                             : option,
-                          selected: option === item?.value?.value,
+                          selected: option === initArresterInputData[item.groupKey].value,
                           value: option,
                         };
                       })
@@ -373,6 +373,7 @@ const FirstTableSelector = (props) => {
                               "value",
                               index
                             );
+                            dispatch(setIsDirtyArresterTable(true));
                           }}
                           readOnly={props.isProjectArchived || item.groupKey === NAME}
                         ></HvInput>
