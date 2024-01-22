@@ -18,7 +18,8 @@ function DropDownControl(props) {
     currentExecutingStatus,
     keyPath,
     isPreliminaryApproved,
-    isProjectArchived
+    isProjectArchived,
+    isEnabledConditional
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -27,7 +28,7 @@ function DropDownControl(props) {
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
       readOnly={readOnly || (currentExecutingStatus && !props.aggregatorPanel) || isPublished || isPreliminaryApproved || isProjectArchived || isEnabled}
-
+      disabled={isEnabledConditional}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
       values={dropDownOptions?.map((option) => {

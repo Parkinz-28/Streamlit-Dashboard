@@ -188,6 +188,7 @@ function Parameter(props) {
             currentExecutingStatus={currentExecutingStatus}
             isPreliminaryApproved={isPreliminaryApproved}
             isProjectArchived={workspaceOutdated === ARCHIVED}
+            isEnabledConditional={!parameterDetails[datDisplay]?.isEnabled}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
             initInputValues={initInputValues}
           />

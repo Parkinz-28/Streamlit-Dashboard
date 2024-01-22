@@ -647,7 +647,7 @@ function GatorDataModel(props) {
                                                             <HvButton
                                                                 className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton : classes.bindingButtonStyle}
                                                                  category="ghost"
-                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                     if(nodeType !== taskNodeTypes.integrator) {
                                                                     handleBinidngBtnClick(column, param);
@@ -655,7 +655,7 @@ function GatorDataModel(props) {
                                                                 }}
                                                                 disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isViewerRole}
                                                                 tabIndex={-1}
-                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished}
                                                             ></HvButton>
                                                             {gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
