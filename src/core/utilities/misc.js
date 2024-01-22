@@ -1,5 +1,6 @@
 import { workspaceStageType } from "../enums";
-import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
+import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
+import { orderSelectedObject } from "./arresterTableUtilities";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -199,4 +200,14 @@ export const returnOptionsList = (variables) => {
     }
   });
   return output;
+};
+
+export const returnStringValue = (resolvedValue) => {
+  return resolvedValue?.toString().length > 0
+    ? typeof resolvedValue === OBJECT && !Array.isArray(resolvedValue)
+      ? orderSelectedObject(resolvedValue)
+      : typeof resolvedValue === OBJECT && resolvedValue?.some(Array.isArray)
+      ? convert2DArrayToString(resolvedValue)
+      : resolvedValue?.toString()
+    : EMPTY_VALUE;
 };

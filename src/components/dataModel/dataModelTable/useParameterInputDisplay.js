@@ -12,7 +12,8 @@ import {
   FLOAT,
   MMT_TASKID,
   OBJECT,
-  STRING
+  STRING,
+  EMPTY_VALUE
 } from "@core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -31,7 +32,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { convertBindingValueToString } from "@core/utilities/misc";
+import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useGenerateArresterData, { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
@@ -106,7 +107,9 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   useEffect(() => {
     setTempText(
-      typeof initInputKeys === OBJECT ? typeof initInputKeys?.value === OBJECT && initInputKeys?.value ? orderSelectedObject(initInputKeys?.value) : initInputKeys?.value?.toString() : ""
+      typeof initInputKeys === OBJECT
+        ? returnStringValue(initInputKeys?.value)
+        : EMPTY_VALUE
     );
   }, [initInputKeys]);
 
