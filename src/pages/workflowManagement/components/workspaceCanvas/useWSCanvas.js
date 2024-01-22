@@ -232,6 +232,7 @@ const useWSCanvas = (props) => {
     const allNodes = useSelector((state) => state.workspaceStore.canvas?.workSpace?.Nodes);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
+    const [isOverride, setIsOverride] = useState(false);
 
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -301,7 +302,7 @@ const useWSCanvas = (props) => {
                 projectid: urlProjectId,
                 stageName: stage.toUpperCase(),
                 studyid: studyId,
-                version: workSpaceSliceInfo?.selectedDropDownVersion
+                version: (isOverride || isUpdatePullClicked) ? workSpaceSliceInfo?.majorVersion : workSpaceSliceInfo?.selectedDropDownVersion
             }
         },
             {
@@ -418,6 +419,7 @@ const useWSCanvas = (props) => {
         window.location.reload();
     }
     useEffect(() => {
+        setIsOverride(isUpdatePullClicked)
         setCurrentWorkspace(initialWorkspaceState)
         if (urlProjectId && stage && studyId) {
             getWorkspaceDetailsApi();
