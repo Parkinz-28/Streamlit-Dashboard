@@ -15,6 +15,7 @@ import {
   HvPanel,
   HvCheckBox,
   HvSwitch,
+  HvTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
@@ -423,6 +424,7 @@ function CreateNewProject(props) {
                 name={"stationCountry" + [index]}
                 control={control}
                 render={({ field: { name } }) => (
+                  <HvTooltip title={<HvTypography>{Array.isArray(element?.stationCountry) ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ') : element?.stationCountry}</HvTypography>}>
                   <HvDropdown
                     height={200}
                     className={styling.stationGridStyle}
@@ -449,7 +451,7 @@ function CreateNewProject(props) {
                     showSearch
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
-                  />
+                  /></HvTooltip>
                 )}
               />
             ) : (
