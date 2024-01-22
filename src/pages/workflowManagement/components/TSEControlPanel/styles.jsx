@@ -85,6 +85,9 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: `${theme.hv.palette.accent.acce2}`,
       height: 3,
     },
+    validationErrorImg: {
+      color: theme.hv.palette.accent.acce3,
+    }
   }));
 
   export default useStyles; 

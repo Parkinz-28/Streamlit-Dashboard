@@ -4,6 +4,7 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import useStyles from './styles';
 import PropTypes from "prop-types";
+import { EventType } from "@core/constants";
 function DropDownControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
@@ -45,7 +46,7 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: e?.type
+            eventType: EventType.onChange
         })
         );
       }}

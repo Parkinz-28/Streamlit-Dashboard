@@ -49,6 +49,7 @@ function TSETaskControlPanelView(props) {
     isEdit,
     handleEditClick,
     isViewerRole,
+    isInputsHasAnyValidationErrors
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -160,6 +161,18 @@ function TSETaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
+               {isInputsHasAnyValidationErrors ? (
+                <HvButton category="semantic">
+                  <img
+                    alt=""
+                    className={classes.linkImg}
+                    src={ICONS.WARNINGTRIANGLE}
+                  />
+                  <HvTypography className={classes.validationErrorImg}>
+                    {t("ValidationError")}
+                  </HvTypography>
+                </HvButton>
+              ) : ''}
               {!isViewerRole && !props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
                 <SaveDraftView
                   handleSaveClick={props?.handleSaveClick}

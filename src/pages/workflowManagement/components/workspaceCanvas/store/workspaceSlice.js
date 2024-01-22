@@ -250,7 +250,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb=model;
         state.canvas.selectedNode.Input.initInputValues=initValues;
       }
-      if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
+      if ((paramObject[valueKey]?.validation_rules && (eventType === EventType.Blur || eventType === EventType.onChange)) || (eventType === EventType.Submit)) {
         handleErrors(
           paramObject,
           valueKey,

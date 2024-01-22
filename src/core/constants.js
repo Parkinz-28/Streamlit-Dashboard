@@ -542,6 +542,7 @@ export const EXCLUDE_FROM_EXPORT = "excludeFromExport";
 export const EventType = {
   Blur: "blur",
   Submit: "submit",
+  onChange: "onchange"
 };
 export const CIRCULAR_CONNECTION = "circularConnection";
 export const PRIVATE = "Private";

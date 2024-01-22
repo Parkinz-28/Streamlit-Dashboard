@@ -8,7 +8,7 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
@@ -36,6 +36,8 @@ const useTSETaskControlPanel = (props) => {
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const { t } = useTranslation();  
   const [isEdit, setIsEdit] = useState(props?.node?.execution_status === t("Success"));
+  const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
+  const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   
   useEffect(() => {
     getTaskDetailsInOut();
@@ -54,6 +56,13 @@ const useTSETaskControlPanel = (props) => {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
     }
   }, [props.getTaskNodeStatus]);
+
+  useEffect(() => {
+    if (shouldTriggerCalculation) {
+      handleTSENodeClickApi(true);
+      dispatch(resetCalculationTrigger());
+    }
+  }, [shouldTriggerCalculation])
 
   /**
    * Get Task Details for initial and well when status is success
@@ -249,7 +258,7 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
-    await handleTSENodeClickApi(true)
+    dispatch(initiateCalculation())
   }
 
   const handleEditClick = async()=>{
@@ -276,7 +285,8 @@ const useTSETaskControlPanel = (props) => {
     handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,
-    handleEditClick
+    handleEditClick,
+    isInputsHasAnyValidationErrors
   };
 };
 

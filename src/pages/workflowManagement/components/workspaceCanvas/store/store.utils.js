@@ -7,100 +7,110 @@ import jsonLogic from "json-logic-js-enhanced";
 import { taskExecutionStatus } from "@core/enums";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
-    if(selectedNode?.nodeDetails){
-        let hasAnyError = false;
-        let isVectorSizeErrorFound = false;
-        const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
-        resetRowsandColumns();
-        for (const key in NodeObj) {
-            if (NodeObj[key]?.type === MODEL_KEYS.Group) {
-                const groupObj = NodeObj[key];
-                for (const pkey in groupObj) {
-                    const paramObj = groupObj[pkey];
-                    if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
-                        for (const paramkey in paramObj) {
-                            if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
-                                if (
-                                    paramObj[paramkey]?.isEnabled &&
-                                    paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
-                                ) {
-                                    const validatableObj = { ...paramObj[paramkey] , value: flatJsonInput[pkey]?.value, isBinding: flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, isFormulaGenerated: flatJsonInput[pkey]?.isFormulaGenerated ?? false };
-                                    let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
-                                    let isSourceNodeUndefined = validatableObj.isBinding  && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
-                                    if (validatableObj?.isBinding) {
-                                      const resolvedValue = resolveAliases(
-                                        validatableObj.value,
-                                        selectedNode.InputMetadata,
-                                        SOURCEVALUE
-                                      );
-                                      validatableObj.value = convertBindingValueToString(resolvedValue);
-                                      validatableObj.isBinding = false;
-                                    }
-                                    if (validatableObj?.isFormulaGenerated){
-                                        validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);                                     
-                                      }
-                                    let errors = getValidationRuleErrors(
-                                        validatableObj,
-                                        isVectorValidationRequired,
-                                        isAggregator,
-                                        isSourceNodeUndefined
-                                    );  
-
-                                    if(!errors.length && key===ARRESTER_INFO && pkey === ALIAS_NAME && aliasError){
-                                        errors = [ERRORS_MESSAGES['UniqueAliasName']];
-                                    }
-                                    // handling vector size validation.
-                                    if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                                        isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey], selectedNode)
-                                    }
-                                    if (errors?.length) {
-                                        paramObj[MODEL_KEYS.Errors] = [...errors];
-                                        if (!hasAnyError) {
-                                            hasAnyError = true;
-                                        }
-                                    } else {
-                                        delete paramObj[MODEL_KEYS.Errors];
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (
-                      paramObj?.type === MODEL_KEYS.Parameter &&
-                      selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
-                    ) {
-                      let valueObject = { ...paramObj[VALUE] };
-                      if (valueObject?.isBinding) {
-                        valueObject.value = resolveAliases(
-                          paramObj[VALUE]?.value,
-                          selectedNode.InputMetadata,
-                          SOURCEVALUE
-                        );
-                      }
-                      let errors = getValidationRuleErrorsForMMT(
-                        valueObject,
-                        { ...paramObj[MODEL_KEYS.TolPctMax], value: flatJsonInput[pkey][MODEL_KEYS.TolPctMax] },
-                        { ...paramObj[MODEL_KEYS.TolPctMin], value: flatJsonInput[pkey][MODEL_KEYS.TolPctMin] }
-                      );
-                      if (errors?.length) {
-                        paramObj[MODEL_KEYS.Errors] = [...errors];
-                        if (!hasAnyError) {
-                          hasAnyError = true;
-                        }
-                      } else {
-                        delete paramObj[MODEL_KEYS.Errors];
-                      }
-                    }
+  if (selectedNode?.nodeDetails) {
+    let hasAnyError = false;
+    let isVectorSizeErrorFound = false;
+    const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+    resetRowsandColumns();
+    const validateGroupObj = (groupObj, key) => {
+      for (const pkey in groupObj) {
+        const paramObj = groupObj[pkey];
+        if (paramObj?.type === MODEL_KEYS.Group) {
+          validateNodeObj(paramObj)
+        }
+        if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
+          for (const paramkey in paramObj) {
+            if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
+              if (
+                paramObj[paramkey]?.isEnabled &&
+                paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)
+              ) {
+                const validatableObj = { ...paramObj[paramkey], value: flatJsonInput[pkey][paramkey], isBinding: flatJsonInput[pkey]?.isBinding ? flatJsonInput[pkey]?.isBinding : false, isFormulaGenerated: flatJsonInput[pkey]?.isFormulaGenerated ?? false };
+                let sourceNodeId = resolveAliases(validatableObj.value, selectedNode?.InputMetadata, SOURCENODEID);
+                let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
+                if (validatableObj?.isBinding) {
+                  const resolvedValue = resolveAliases(
+                    validatableObj.value,
+                    selectedNode.InputMetadata,
+                    SOURCEVALUE
+                  );
+                  validatableObj.value = convertBindingValueToString(resolvedValue);
+                  validatableObj.isBinding = false;
                 }
+                if (validatableObj?.isFormulaGenerated) {
+                  validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);
+                }
+                let errors = getValidationRuleErrors(
+                  validatableObj,
+                  isVectorValidationRequired,
+                  isAggregator,
+                  isSourceNodeUndefined
+                );
+
+                if (!errors.length && key === ARRESTER_INFO && pkey === ALIAS_NAME && aliasError) {
+                  errors = [ERRORS_MESSAGES['UniqueAliasName']];
+                }
+                // handling vector size validation.
+                if (isVectorValidationRequired && !isVectorSizeErrorFound) {
+                  isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey], selectedNode)
+                }
+                if (errors?.length) {
+                  paramObj[MODEL_KEYS.Errors] = [...errors];
+                  if (!hasAnyError) {
+                    hasAnyError = true;
+                  }
+                } else {
+                  delete paramObj[MODEL_KEYS.Errors];
+                }
+              }
             }
+          }
         }
-    
-        if (isVectorSizeErrorFound) {
-            updateVectorSizeValidationError(NodeObj, selectedNode);
-            return true;
+        if (
+          paramObj?.type === MODEL_KEYS.Parameter &&
+          selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
+        ) {
+          let valueObject = { ...paramObj[VALUE] };
+          if (valueObject?.isBinding) {
+            valueObject.value = resolveAliases(
+              paramObj[VALUE]?.value,
+              selectedNode.InputMetadata,
+              SOURCEVALUE
+            );
+          }
+          let errors = getValidationRuleErrorsForMMT(
+            valueObject,
+            { ...paramObj[MODEL_KEYS.TolPctMax], value: flatJsonInput[pkey][MODEL_KEYS.TolPctMax] },
+            { ...paramObj[MODEL_KEYS.TolPctMin], value: flatJsonInput[pkey][MODEL_KEYS.TolPctMin] }
+          );
+          if (errors?.length) {
+            paramObj[MODEL_KEYS.Errors] = [...errors];
+            if (!hasAnyError) {
+              hasAnyError = true;
+            }
+          } else {
+            delete paramObj[MODEL_KEYS.Errors];
+          }
         }
-        return hasAnyError;   
+      }
     }
+    const validateNodeObj = (NodeObj) => {
+      for (const key in NodeObj) {
+        if (NodeObj[key]?.type === MODEL_KEYS.Group) {
+          const groupObj = NodeObj[key];
+          validateGroupObj(groupObj, key)
+        }
+      }
+    }
+
+    validateNodeObj(NodeObj)
+
+    if (isVectorSizeErrorFound) {
+      updateVectorSizeValidationError(NodeObj, selectedNode);
+      return true;
+    }
+    return hasAnyError;
+  }
 };
 
 export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes, initValuesJson) => {
@@ -395,7 +405,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
-    const validatableObj = { ...paramObject[valueKey], value: initParamObject.value, isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
+    const validatableObj = { ...paramObject[valueKey], value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
     if (validatableObj?.isBinding) {
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
