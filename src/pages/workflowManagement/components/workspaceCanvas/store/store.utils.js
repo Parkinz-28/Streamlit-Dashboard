@@ -1,5 +1,5 @@
 import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, CHECKBOX, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH } from '@core/constants';
+import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../../vectorGenerator/vectorGeneratorUtil";
@@ -11,6 +11,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
     let hasAnyError = false;
     let isVectorSizeErrorFound = false;
     const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+    const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
     resetRowsandColumns();
     const validateGroupObj = (groupObj, key) => {
       for (const pkey in groupObj) {
@@ -18,7 +19,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         if (paramObj?.type === MODEL_KEYS.Group) {
           validateNodeObj(paramObj)
         }
-        if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
+                if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
           for (const paramkey in paramObj) {
             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
               if (
@@ -44,7 +45,8 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   validatableObj,
                   isVectorValidationRequired,
                   isAggregator,
-                  isSourceNodeUndefined
+                  isSourceNodeUndefined,
+                  isTSENode
                 );
 
                 if (!errors.length && key === ARRESTER_INFO && pkey === ALIAS_NAME && aliasError) {
@@ -116,6 +118,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
 export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selectedNode, Nodes, initValuesJson) => {
     if (selectedNode?.nodeDetails && (!AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.nodeDetails?.data?.taskId))){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+        const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
         let hasAnyError = false;
         for (const key in NodeObj) {
             if (NodeObj[key]?.type === MODEL_KEYS.Group) {
@@ -141,6 +144,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                         isVectorValidationRequired,
                                         isAggregator,
                                         isSourceNodeUndefined,
+                                        isTSENode
                                     );
                                     if (errors?.length) {
                                         paramObj[MODEL_KEYS.Errors] = [...errors];
@@ -399,6 +403,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     let errors;
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
+        const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
         paramObject[MODEL_KEYS.Errors].includes(
@@ -414,7 +419,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     }
 
     if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID){
-        let valueObject = {...paramObject[VALUE]};
+      let valueObject = {...paramObject[VALUE]};
         if(valueObject?.isBinding){
             valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
@@ -426,7 +431,9 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         errors = getValidationRuleErrors(
             validatableObj,
             selectedNode.isVectorValidationRequired,
-            isAggregator
+            isAggregator,
+            false,
+            isTSENode
         );
     }
     if (hasAnyDimensionErrors) {
