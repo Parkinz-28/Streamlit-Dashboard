@@ -217,7 +217,7 @@ const useComputingTaskControlPanel = (props) => {
                 );
               }else if(e?.expression === null &&  e?.error != "" &&
               e?.error != null ){
-                isFormulaError === 0 ? 0 : isFormulaError - 1
+                setIsFormulaError(isFormulaError === 0 ? 0 : isFormulaError - 1);
               }
               e?.expression !== null &&
                 dispatch(
@@ -235,7 +235,7 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
-
+console.log("isFormulaError", isFormulaError);
   /**
    * Get Task Details for initial and well when status is success
    * 
