@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, AGGREGATOR, MODEL_KEYS } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -142,12 +142,21 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
-export const isFloatNumber = (input, isMctNode = false) => {
+export const isFloatNumber = (input, isMctNode = false, isTSENode = false) => {
   if (input?.toString().includes("\"") || input?.toString().includes("'")) {
     return false;
   }
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
+  
+  /**
+ * if condition for checking TSE to should be removed in future and handled in datamodel
+ * Bug ids #39455
+ */
+  if (value === TSEMODEL_KEYS.NOT_APPLICABLE && isTSENode) {
+    return true;
+  }
+
   /**
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
@@ -278,7 +287,7 @@ export const getRequiredError = (value, errorRule) => {
   return [];
 }
 
-export const getInputCheckError = (item, errorRule, isVectorValidationRequired) => {
+export const getInputCheckError = (item, errorRule, isVectorValidationRequired, isTSENode) => {
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
@@ -296,7 +305,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
        * if condition for checking MCT to should be removed in future and handled in datamodel
        * Bug ids #28117 & #28134
        */
-        errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
+        errorFound = !isFloatNumber(item.value, isVectorValidationRequired, isTSENode);
       } else {
         /**
         * if condition for checking MCT to should be removed in future and handled in datamodel
@@ -348,13 +357,13 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined) => {
+export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
   if (isSourceNodeUndefined){
     errors = [SOURCE_NODE_UNDEFINED_MSG];
   }
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
-    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired, isTSENode);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
     }
@@ -373,12 +382,12 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
           break;
         case 'InputCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
           } else if (isAggregator) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
             }
@@ -442,7 +451,8 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             let value_InputCheckerrors = getInputCheckError(
               value,
               errorRule,
-              true
+              true,
+              false
             );
             if (value_InputCheckerrors?.length > 0) {
               errors = [...errors, ...value_InputCheckerrors];
@@ -452,6 +462,7 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             const tolPCTMax_InputCheckerrors = getInputCheckError(
               tolPCTMax,
               errorRule,
+              false,
               false
             );
             if (tolPCTMax_InputCheckerrors.length > 0) {
@@ -462,6 +473,7 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             const tolPctMin_InputCheckerrors = getInputCheckError(
               tolPctMin,
               errorRule,
+              false,
               false
             );
             if (tolPctMin_InputCheckerrors.length > 0) {
@@ -605,10 +617,11 @@ export const getParameterBasedOnOrder = (order, parameter) => {
 };
 
 // this function will filter the  parameters.
-export const filterSortedParams = (sortedParam, order, sortingOrder) => {
+export const filterSortedParams = (sortedParam, order, sortingOrder, initParamObject) => {
   let filterParam = {};
   for (const key in sortedParam) {
-    if (!sortedParam[key][1]?.value?.isFormulaGenerated && !sortedParam[key][1]?.value?.isVectorGenerated && !sortedParam[key][1]?.value?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
+    let paramKey = sortedParam[key][0];
+    if (!initParamObject[paramKey]?.isFormulaGenerated && !initParamObject[paramKey]?.isVectorGenerated && !initParamObject[paramKey]?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
       if (sortingOrder === ASCENDING && sortedParam[key][1]?.order > order) {
         filterParam = sortedParam[key][0];
         break;
@@ -627,29 +640,29 @@ export const filterSortedParams = (sortedParam, order, sortingOrder) => {
 }
 
 // this fuction  will retturn up and down parameter details.
-export const downAndUpParameterDetails = (groupParams, sortingOrder) => {
+export const downAndUpParameterDetails = (groupParams, sortingOrder, initParamObject) => {
   let sortedParam = sortingParams(groupParams[1], sortingOrder);
-  let filterParam = filterSortedParams(sortedParam);
+  let filterParam = filterSortedParams(sortedParam, undefined, undefined, initParamObject);
   return filterParam;
 };
 
 // this fuction traverse the curser with in the selected group parameter up and down order.
-export const currentParameterDownAndUpOrder = (path, order, sortingOrder, parameter) => {
+export const currentParameterDownAndUpOrder = (path, order, sortingOrder, parameter, initParamObject) => {
   const groupParams = getGroupParameters(path, parameter);
   let sortedParam = sortingParams(groupParams, sortingOrder);
-  let filterParam = filterSortedParams(sortedParam, order, sortingOrder);
+  let filterParam = filterSortedParams(sortedParam, order, sortingOrder, initParamObject);
   return filterParam;
 };
 
 
 // this fuction  will retturn the next grop Paramtters based on up and down order.
-export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
+export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter, initParamObject) => {
   const groupParams = getGroupParameters(path, parameter);
   let groupOrder = sortingOrder === ASCENDING ? groupParams?.order + 1 : sortingOrder === DESCENDING ? groupParams?.order - 1 : null;
   const groupParameters = getParameterBasedOnOrder(groupOrder, parameter);
-  let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder);
+  let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder, initParamObject);
   if (groupParameters && Object.keys(resultParam).length === 0) {
-    resultParam = getNextUpAndDownGroupParam(groupParameters[0], sortingOrder, parameter);
+    resultParam = getNextUpAndDownGroupParam(groupParameters[0], sortingOrder, parameter, initParamObject);
   }
   return resultParam;
 };
@@ -658,7 +671,7 @@ export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter) => {
 export const getParsedValues = (value) => {
   if (value !== EMPTY_VALUE && value !== undefined && !isNaN(value)) {
     const convertedNumber = parseFloat(value);
-    value = convertedNumber.toString();
+    value = convertedNumber;
   }
   else if (NumberwithSeparator.test(value)) {
     if (value.includes(",") && value.includes(";")) {

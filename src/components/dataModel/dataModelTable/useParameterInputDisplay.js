@@ -13,11 +13,11 @@ import {
   MMT_TASKID,
   OBJECT,
   STRING,
-  INTEGRATOR
+  EMPTY_VALUE
 } from "@core/constants";
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setData, setToggleTableArresterWindow } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
@@ -32,14 +32,14 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { convertBindingValueToString } from "@core/utilities/misc";
-import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
+import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
+import useGenerateArresterData, { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
-  const { groupKey, parameterKey, defaultValue, parameterDetails } = props;
+  const { groupKey, parameterKey, defaultValue, parameterDetails, initInputKeys } = props;
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -59,15 +59,19 @@ const useParameterInputDisplay = (props) => {
   );
   const lipl_formula = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['inputs']?.LIPL?.value?.value
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues?.LIPL?.value
   )
   const sipl_formula = useSelector(
     (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['inputs']?.SIPL?.value?.value
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues?.SIPL?.value
   )
   const inputParamDetails = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode.Input.Input_jsonb
+  );
+  const initParamObject = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode.Input.initInputValues
   );
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
@@ -103,17 +107,17 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   useEffect(() => {
     setTempText(
-      typeof defaultValue === OBJECT && defaultValue?.some(Array.isArray)
-        ? defaultValue?.map((subArray) => subArray.join(",")).join(";")
-        : defaultValue?.toString()
+      typeof initInputKeys === OBJECT
+        ? returnStringValue(initInputKeys?.value)
+        : EMPTY_VALUE
     );
-  }, [defaultValue]);
+  }, [initInputKeys]);
 
   const hasBinding = (item) => {
     return (
-      item?.value?.isFormulaGenerated ||
-      item?.value?.isBinding ||
-      item?.value?.isVectorGenerated
+      item?.isFormulaGenerated ||
+      item?.isBinding ||
+      item?.isVectorGenerated
     );
   };
 
@@ -129,25 +133,6 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
-    }
-
-    let pathWithOutNodeLabel;
-
-    if(origin !== INTEGRATOR[0]){
-      if (taskName !== "" && taskName !== undefined) {
-        let taskIndex = boundpath.indexOf(taskName);
-        if (taskIndex !== -1) {
-          pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
-        }
-        let index = pathWithOutNodeLabel.indexOf(".");
-        if (index !== -1) {
-          pathWithOutNodeLabel =
-            pathWithOutNodeLabel.slice(0, index) +
-            pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-        }
-      }
-    } else{
-      pathWithOutNodeLabel =  boundpath
     }
 
     setTimeout(() => {
@@ -175,7 +160,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
       const aliasesData = {
         sourceNodeId: parseInt(sourceNodeId),
-        path: pathWithOutNodeLabel,
+        path: boundpath,
         sourceValue:
           sourceParamValue === EMPTY_VAL || sourceParamValue === null
             ? null
@@ -188,22 +173,9 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
       };
 
       const newValue = {
-        value: `[[${metaDataKey}]]`,
-        unit_conversion: {
-          operator: data?.targetUnitOperatorValue
-            ? data?.targetUnitOperatorValue
-            : "",
-          operand: data?.targetUnitValue
-            ? data?.targetUnitValue
-            : data?.targetUnitValue === 0
-              ? 0
-              : "",
-          targetUnitValue: data?.Unit ? data?.Unit : "",
-        },
+        value: `[[${metaDataKey}]]`
       };
-      if (selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[1]) {
-        dispatch(setAggregatorPanelDirty(true));
-      }
+
 
       if (!checkCircular) {
         dispatch(
@@ -249,30 +221,35 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   };
 
   const sourceNodePathName = (item) => {
-    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const result = workSpaceNodes?.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     return result;
   };
 
-  const handleBindingRightClick = (event, item) => {
+  const handleBindingRightClick = (event, item,paramDetails) => {
     event.preventDefault();
-    const selectedUnitVal = item?.guiunit?.value;
-    item?.guiunit?.options.map((val, index) => {
+    const selectedUnitVal = item?.guiunit;
+    let result = sourceNodePathName(item);
+    setSourceNodeName(result?.data?.label);
+
+    paramDetails?.guiunit?.options.map((val, index) => {
       setUnitValue((prevValue) => [
         ...prevValue,
         { id: index, label: val, selected: selectedUnitVal === val && true },
       ]);
     });
+
     setAnchorEl(event.target.parentElement);
-    let result = sourceNodePathName(item);
-    setSourceNodeName(result?.data?.label);
     if(result === undefined){
       setDisplayEdit(false);
     }
     setSourceNodeId(sourceNodePathName(item)?.id)
-    setBindingItemData(item);
+    const bindingItem = {
+        value:item
+    }
+    setBindingItemData(bindingItem);
   };
 
   const onEditBindingHandler = () => {
@@ -281,11 +258,11 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
 
   const boundedValue = (item) => {
 
-    if (item?.value?.isVectorGenerated) {
-      return item?.value?.value;
+    if (item?.isVectorGenerated) {
+      return item?.value;
     }
     let outPut;
-    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     // Unit Conversion may require in future so ot removeing this code.
     // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
     //     try{
@@ -310,7 +287,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
         updateKey: "value",
         valueToBeDeleted: bindingItemData?.value?.value
           ?.replace(ALIAS_START, "")
-          .replace(ALIAS_END, ""),
+          .replace(ALIAS_END  , ""),
       })
     );
     deleteEdgesFunction(sourceNodeId)
@@ -346,15 +323,15 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const keyDownHandler = (event, groupKey) => {
     let resultParamPath;
     if (event.key === ARROWDOWN) {
-      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, ASCENDING, inputParamDetails, initParamObject);
       if (Object.keys(resultParamPath).length === 0) {
-        resultParamPath = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails);
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, ASCENDING, inputParamDetails, initParamObject);
       }
     }
     if (event.key === ARROWUP) {
-      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails);
+      resultParamPath = currentParameterDownAndUpOrder(groupKey, parameterDetails?.order, DESCENDING, inputParamDetails, initParamObject);
       if (Object.keys(resultParamPath).length === 0) {
-        resultParamPath = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails);
+        resultParamPath = getNextUpAndDownGroupParam(groupKey, DESCENDING, inputParamDetails, initParamObject);
       }
     }
     let elementId = resultParamPath ? resultParamPath + '-input1-input' : '';
@@ -367,7 +344,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   //get the completed bounded path
   const boundedPathValue = (item) => {
     const result = sourceNodePathName(item);
-    const aliaseData = getAliasesData(item?.value?.value, inputMetaDataDetails);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
     return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
   };
@@ -377,6 +354,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   };
 
   const handleArresterBtnClick = (page) => {
+    dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObject))));
     if (page === t("Arrester_Table_First_Step")) {
       dispatch(setToggleTableArresterWindow(false));
     } else if (page === t("Arrester_Table_Second_Step")) {
@@ -437,7 +415,9 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     availableNodesForBinding,
     inputMetaDataDetails,
     isPublished,
-    workspaceOutdated
+    workspaceOutdated,
+    initParamObject,
+    initInputKeys
   };
 
 };

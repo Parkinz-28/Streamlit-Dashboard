@@ -4,6 +4,7 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import useStyles from './styles';
 import PropTypes from "prop-types";
+import { EventType } from "@core/constants";
 function DropDownControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
@@ -17,7 +18,8 @@ function DropDownControl(props) {
     currentExecutingStatus,
     keyPath,
     isPreliminaryApproved,
-    isProjectArchived
+    isProjectArchived,
+    isEnabledConditional
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -25,9 +27,8 @@ function DropDownControl(props) {
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      disabled={isEnabled}
-      readOnly={readOnly || (currentExecutingStatus && !props.aggregatorPanel) || isPublished || isPreliminaryApproved || isProjectArchived}
-
+      readOnly={readOnly || (currentExecutingStatus && !props.aggregatorPanel) || isPublished || isPreliminaryApproved || isProjectArchived || isEnabled}
+      disabled={isEnabledConditional}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
       values={dropDownOptions?.map((option) => {
@@ -45,8 +46,8 @@ function DropDownControl(props) {
             valueKey: valueKey,
             updateKey: "value",
             value: e?.label,
-            eventType: e?.type
-          })
+            eventType: EventType.onChange
+        })
         );
       }}
       hasTooltips={true}

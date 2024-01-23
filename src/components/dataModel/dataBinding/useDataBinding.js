@@ -24,7 +24,8 @@ import {
   OBJECT,
   ORIGINS,
   FLOAT,
-  STRING
+  STRING,
+  BINDING
 } from "@core/constants";
 import {
   getAliasesData,
@@ -368,12 +369,11 @@ const useDataBinding = (props) => {
           getParameterList(
             {
               variables: {
-                workSpaceId:
-                  workSpaceSliceInfo.workSpaceId || props.workspaceId,
-                taskInstanceId: parseFloat(selectedTaskDetails?.id),
-                taskId: selectedTaskDetails?.taskId,
-                target_taskid: props.targetTaskId,
-                value_type: props.valueType
+                workSpaceId: workSpaceSliceInfo.workSpaceId || props.workspaceId,
+                source_taskid: selectedTaskDetails?.taskId,
+                source_taskinstanceid: parseFloat(selectedTaskDetails?.id),
+                value_type: props.valueType,
+                option_code: BINDING
               },
             },
             {
@@ -390,18 +390,19 @@ const useDataBinding = (props) => {
               if (props?.parameterSelectionRule) {
                 result = showFilteredObjectList(data, props.parameterFilter);
               } else {
+                const displayName = (d) => { return d.unique_display_name ? d.unique_display_name : d.disp_name };
                 result = data.map((d, index) => {
                   return {
                     label:
                       selectedTaskDetails?.taskId === MCT_TASKID
-                        ? `${d.disp_name} (${convertBindingValueToString(
+                        ? `${displayName(d)} (${convertBindingValueToString(
                             d.value
                           )} ${d.guiunit ? d.guiunit : ""})`
                         : selectedTaskDetails?.taskId === MMT_TASKID
-                        ? `${d.group_name.trim() + "-" + d.disp_name} (${
+                        ? `${d.group_name.trim() + "-" + displayName(d)} (${
                             d.value?.toString().length > 0 ? d.value : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`
-                        : `${d.disp_name} (${
+                        : `${displayName(d)} (${
                             d.value?.toString().length > 0
                               ? typeof d.value === OBJECT &&
                                 !Array.isArray(d.value)
@@ -409,7 +410,7 @@ const useDataBinding = (props) => {
                                 : d.value
                               : EMPTY_VAL
                           } ${d.guiunit ? d.guiunit : ""})`,
-                    value: `${d.disp_name} (${
+                    value: `${displayName(d)} (${
                       typeof d.value === OBJECT && !Array.isArray(d.value)
                         ? JSON.stringify(d.value)
                         : convertBindingValueToString(d.value)
@@ -419,7 +420,7 @@ const useDataBinding = (props) => {
                     disabled: d.value_type !== props.valueType ? true : false,
                     type: d.origin,
                     index: index,
-                    path: d.path,
+                    path: d.param_key,
                   };
                 });
               }
@@ -463,8 +464,8 @@ const useDataBinding = (props) => {
 
   const setTaskNodeParameter = () => {
     const index = paramId;
-    const path = output[index].path;
-    setPath(taskName + "." + path);
+    const path = output[index].param_key;
+    setPath(path);
     setValue(BIND_VALUE, output[index].value);
     const targetValue = convertBindingValueToString(output[index].value);
     const GuiUnit = `${

@@ -5,6 +5,7 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import React from "react";
+import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
@@ -52,11 +53,12 @@ function Parameter(props) {
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId
   ); 
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const InputValue =
     parameterDetails?.value?.value_type === OBJECT
-      ? orderSelectedObject(parameterDetails?.value?.value)
-      : parameterDetails?.value?.value;
+      ? orderSelectedObject(initInputValues[parameterKey]?.value)
+      : initInputValues[parameterKey]?.value;
 
   const checkBoxDisplay =
     parameterDetails[parameterKey] !== undefined
@@ -69,7 +71,6 @@ function Parameter(props) {
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const dispatch = useDispatch();
   const { t } = useTranslation();
-
   const getToolTip = (errorMessages) => {
     return (
       <div>
@@ -131,7 +132,7 @@ function Parameter(props) {
           </HvTypography>
         </HvTooltip>
       </div>
-      {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && (
+      {parameterDetails[checkBoxDisplay]?.ui_type === "Checkbox" && Object.keys(initInputValues).length !== 0 && (
         <div
           className={`${!("guiunit" in parameterDetails) &&
             !("value" in parameterDetails)
@@ -143,14 +144,32 @@ function Parameter(props) {
             groupKey={groupKey}
             parameterKey={parameterKey}
             checkBoxDisplay={checkBoxDisplay}
-            defaultValue={parameterDetails[checkBoxDisplay]?.value}
+            defaultValue={initInputValues[parameterKey][checkBoxDisplay]}
             currentExecutingStatus={currentExecutingStatus}
             checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
             readOnly={readOnly || isPreliminaryApproved}
           ></CheckBoxControl>
         </div>
       )}
-      {datDisplay && (
+      {parameterDetails?.value?.ui_type === "Checkbox" && Object.keys(initInputValues).length !== 0 && (
+        <div
+          className={`${!("guiunit" in parameterDetails) 
+            ? styling.checkBox
+            : styling.checkBoxProperty
+            }`}
+        >
+          <CheckBoxControl
+            groupKey={groupKey}
+            parameterKey={parameterKey}
+            checkBoxDisplay={"value"}
+            defaultValue={initInputValues[parameterKey]["value"]}
+            currentExecutingStatus={currentExecutingStatus}
+            checkBoxEnable={!parameterDetails["value"]?.isEnabled ||  workspaceOutdated === ARCHIVED}
+            readOnly={readOnly || isPreliminaryApproved}
+          ></CheckBoxControl>
+        </div>
+      )}
+      {datDisplay && Object.keys(initInputValues).length !== 0 &&(
         <div
           className={
             !("guiunit" in parameterDetails) && !("value" in parameterDetails)
@@ -163,17 +182,19 @@ function Parameter(props) {
             parameterKey={parameterKey}
             valueKey={datDisplay}
             keyPath={keyPath}
-            selectedDropDownValue={parameterDetails[datDisplay]?.value}
+            selectedDropDownValue={initInputValues[parameterKey][datDisplay]}
             dropDownOptions={parameterDetails[datDisplay]?.options}
             readOnly={readOnly}
             currentExecutingStatus={currentExecutingStatus}
             isPreliminaryApproved={isPreliminaryApproved}
             isProjectArchived={workspaceOutdated === ARCHIVED}
+            isEnabledConditional={!parameterDetails[datDisplay]?.isEnabled}
             isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
+            initInputValues={initInputValues}
           />
         </div>
       )}
-      {parameterDetails?.value?.ui_type === "Textbox" && <ParameterInputDisplay
+      {parameterDetails?.value?.ui_type === "Textbox" && Object.keys(initInputValues).length !== 0 && <ParameterInputDisplay
         groupKey={groupKey}
         parameterKey={parameterKey}
         keyPath={keyPath}
@@ -183,6 +204,7 @@ function Parameter(props) {
         aggregatorPanel={props.aggregatorPanel}
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
         executionStatus={props.executionStatus}
+        initInputKeys={initInputValues[parameterKey]}
       />}
       {parameterDetails?.value?.ui_type === DROPDOWN &&
         (groupKey !== GENERAL_INPUTS &&
@@ -195,11 +217,12 @@ function Parameter(props) {
               parameterKey={parameterKey}
               valueKey={MODEL_KEYS.value}
               keyPath={keyPath}
-              selectedDropDownValue={parameterDetails?.value?.value}
+              selectedDropDownValue={initInputValues[parameterKey]?.value}
               dropDownOptions={parameterDetails?.value?.options}
               readOnly={readOnly}
               currentExecutingStatus={currentExecutingStatus}
               isEnabled={!parameterDetails?.value?.isEnabled || isPreliminaryApproved || workspaceOutdated === ARCHIVED}
+              isProjectArchived={isProjectArchived}
             />
           </div>
         ) : (
@@ -256,13 +279,14 @@ function Parameter(props) {
                 parameterKey={parameterKey}
                 valueKey={"guiunit"}
                 keyPath={keyPath}
-                selectedDropDownValue={parameterDetails["guiunit"]?.value}
+                selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
                 dropDownOptions={parameterDetails["guiunit"]?.options}
                 readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2}
                 currentExecutingStatus={currentExecutingStatus}
                 isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !(groupKey === t("GENERAL_INPUTS") &&
                   AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
                 aggregatorPanel={props.aggregatorPanel}
+                isProjectArchived={isProjectArchived}
               />
             </div>
           )}
@@ -274,20 +298,20 @@ function Parameter(props) {
       ) : (
         ""
       )}
-      {parameterDetails?.tolPctMax !== null &&
+      {
         "tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <HvTooltip
-              title={parameterDetails?.tolPctMin?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
-                <HvTypography>{parameterDetails?.tolPctMin?.value}</HvTypography> : ""}
+              title={initInputValues[parameterKey]?.tolPctMin?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                <HvTypography>{initInputValues[parameterKey]?.tolPctMin}</HvTypography> : ""}
             >
               <div>
                 <HvInput
                   id={parameterKey + "-min"}
                   inputProps={{autoComplete: "off"}}
                   className={styling.inputMinBoxContainer}
-                  value={ parameterDetails?.tolPctMin?.value } 
-                  defaultValue = {parameterDetails?.tolPctMin?.value}
+                  value={ initInputValues[parameterKey]?.tolPctMin } 
+                  defaultValue = {initInputValues[parameterKey]?.tolPctMin}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMin.placeholder_text}
                   onChange={(e) => {
@@ -327,16 +351,16 @@ function Parameter(props) {
               </div>
             </HvTooltip>
             <HvTooltip
-              title={parameterDetails?.tolPctMax?.value?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
-                <HvTypography>{parameterDetails?.tolPctMax?.value}</HvTypography> : ""}
+              title={initInputValues[parameterKey]?.tolPctMax?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+                <HvTypography>{initInputValues[parameterKey]?.tolPctMax}</HvTypography> : ""}
             >
               <div>
                 <HvInput
                   id={parameterKey + "-max"}
                   inputProps={{autoComplete: "off"}}
                   className={styling.inputMaxBoxContainer}
-                  value={parameterDetails?.tolPctMax?.value}
-                  defaultValue={parameterDetails?.tolPctMax?.value}
+                  value={initInputValues[parameterKey]?.tolPctMax}
+                  defaultValue={initInputValues[parameterKey]?.tolPctMax}
                   disableClear={true}
                   placeholder={parameterDetails.tolPctMax.placeholder_text}
                   onChange={(e) => {
@@ -392,5 +416,11 @@ function Parameter(props) {
     </HvGrid>
   );
 }
-
+Parameter.propTypes = {
+  parameterDetails: PropTypes.shape({
+    value: PropTypes.shape({
+      ui_type: PropTypes.string,
+    })
+  })
+};
 export default React.memo(Parameter);

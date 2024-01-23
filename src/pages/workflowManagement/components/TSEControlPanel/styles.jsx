@@ -85,6 +85,15 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: `${theme.hv.palette.accent.acce2}`,
       height: 3,
     },
+    validationErrorImg: {
+      color: theme.hv.palette.accent.acce3,
+    },
+    splitter: {
+      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      margin: "0 10px 0 20px",
+      padding: 0,
+      minWidth: 2,
+    },
   }));
 
   export default useStyles; 

@@ -11,12 +11,12 @@ import { sasApiRequest } from "@core/services/authService/authConfig";
 import { taskExecutionStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
-import { cleanInput } from "@core/utilities/clearInput";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { getMaxRowsAndColumns } from "@core/utilities/vectorValidation";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { clearInputFlatJson } from "@core/utilities/clearInput";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -55,15 +55,6 @@ const useCalculateButton = (props) => {
       props.setNewCalculateButtonVisible(false);
     }
   }, [props?.executionStatus]);
-
-  // useEffect(() => {
-  //   if (props.triggerCalulate) {
-  //     props.setTriggerCalulate(false);
-  //     if (props.errorCounter === 0) {
-  //       onCalculate();
-  //     }
-  //   }
-  // }, [props?.triggerCalulate])
 
   useEffect(() => {
     if (shouldTriggerCalculation) {
@@ -113,12 +104,12 @@ const useCalculateButton = (props) => {
 
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true, selectedTaskNodeDetails?.InputMetadata?.aliases);
+    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
-      "executionInputJson": cleanedInputData,
+      "executionInputJson": clearInput,
       "InputMetadata": { ...inputMetaData, vectorMaxValues },
       "ClientUpdatedAt": props.updatedAt
     }

@@ -342,7 +342,8 @@ const SecondTableSelector = (props) => {
     updateValueForCurrentSharingParam,
     onGenerateClick,
     isLoading,
-    validationCheckCurrentParams
+    validationCheckCurrentParams,
+    initArresterInputData
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -555,6 +556,7 @@ const SecondTableSelector = (props) => {
                         ? tempText.value
                         : e?.value.value
                     }
+                    defaultValue={e?.value?.value}
                     classes={{
                       label: `${classes.label}`,
                       input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,

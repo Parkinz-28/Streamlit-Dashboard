@@ -12,10 +12,11 @@ import {
   isSameObjects,
   isSame,
   loopingOverRules,
-  getValueByPath 
+  getValueByPath,
+  generateLookUpJson 
 } from "./store.utils";
-import { handleTSERules, handleTSEErrors, deleteKeyFromPath } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, UNDEFINED } from "@core/constants";
+import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -58,7 +59,6 @@ const initialState = {
       },
       Output: {},
       InputMetadata: {
-        aliases: {},
         vectorGeneratorSource: {
           [DEFAULTVECTORTABNAME]: {},
         },
@@ -140,7 +140,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeDetails = action.payload;
     },
     updateTaskDetails: (state, action) => {
-      let newInputPayload = action.payload.in_jsonb;
+      let newInputPayload = action.payload.in_data_model;
       let metaDataDetails =
         action?.payload?.in_metadata &&
         Object.keys(action?.payload?.in_metadata).length
@@ -158,17 +158,19 @@ export const workspaceSlice = createSlice({
             };
       const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
       if (shouldDisable) {
-        newInputPayload = DisableAllParameters(action.payload.in_jsonb);
+        newInputPayload = DisableAllParameters(action.payload.in_data_model);
       }
+      state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
+      state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.Input.IsInputDirty = false;
-      state.canvas.selectedNode.Output = action.payload.out_jsonb;
-      state.canvas.selectedNode.OutputCopy = action.payload.out_jsonb;
+      state.canvas.selectedNode.Output = action.payload.out_data_model;
+      state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-      state.canvas.selectedNode.InputMetadata = metaDataDetails;
+     state.canvas.selectedNode.InputMetadata = metaDataDetails;
       state.canvas.selectedNode.isVectorValidationRequired =
         action.payload.is_vector_validation;
       state.canvas.selectedNode.Input.default_Value =
@@ -181,7 +183,8 @@ export const workspaceSlice = createSlice({
           state.canvas.selectedNode.Input.Input_jsonb,
           state.canvas.selectedNode.isVectorValidationRequired,
           state.canvas.selectedNode,
-          state.canvas.workSpace.Nodes
+          state.canvas.workSpace.Nodes,
+          state.canvas.selectedNode.Input.initInputValues
         );
         state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
           hasAnyError;
@@ -204,6 +207,7 @@ export const workspaceSlice = createSlice({
         keyPath,
         key,value
       );
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     deleteGroup: (state,action)=>{
@@ -213,12 +217,13 @@ export const workspaceSlice = createSlice({
         keyPath,
         deleteReOrder
       );
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
     },
     addRule: (state, action) => {
       const { rulePath, newRule } = action.payload;
       const rules = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, rulePath);
-      rules.push(newRule);      
+      rules.push(newRule);
     },
     removeRule:(state,action)=>{
       const {rulePath,index}=action.payload;
@@ -230,46 +235,31 @@ export const workspaceSlice = createSlice({
         })
     },
     updateControlPanelValues: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, value, eventType, keyPath} =
+      const { parameterKey, valueKey, value, eventType} =
         action.payload;
-        if(keyPath && keyPath.length && !keyPath.includes(UNDEFINED) ){
-          const [,...objPaths] = keyPath?.split('.')?.reverse() ?? [];
-          const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb,objPaths.reverse().join('.'))
-          state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
-            state.canvas.selectedNode.Input.Input_jsonb,
-            keyPath,
-            value
-          );
-          state.canvas.selectedNode.Input.IsInputDirty = true;
-          if (paramObject?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
-            handleTSEErrors(
-              state.canvas.selectedNode,
-              keyPath
-            );
-          }
-          if (paramObject?.rules?.length) {
-            loopingOverRules(paramObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
-          }
-          state.canvas.selectedNode.Input.Input_jsonb=handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,keyPath,state.canvas.selectedNode.Input.default_Value)
-          return;
-        }
-      const paramObject =
-        state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
-      const inputString = Array.isArray(paramObject[valueKey][updateKey]) ? convertBindingValueToString(paramObject[valueKey][updateKey]) : paramObject[valueKey][updateKey]
+      const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
+      const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)
+      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
-        paramObject[valueKey][updateKey] = value;
+        initParamObject[valueKey] = value;
       }
-      if (paramObject[valueKey]?.ui_type === "Textbox" && (eventType === EventType.Blur || eventType === EventType.Submit)) {
+      if(TSE_TASK_IDS.includes(state.canvas.selectedNode?.nodeDetails?.data?.taskId)){
+        const {model,initValues} = handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode?.Input?.initInputValues,parameterKey, valueKey,state.canvas.selectedNode?.Input?.default_Value);
+        state.canvas.selectedNode.Input.Input_jsonb=model;
+        state.canvas.selectedNode.Input.initInputValues=initValues;
+      }
+      if ((paramObject[valueKey]?.validation_rules && (eventType === EventType.Blur || eventType === EventType.onChange)) || (eventType === EventType.Submit)) {
         handleErrors(
           paramObject,
           valueKey,
           state.canvas.selectedNode,
-          parameterKey
+          parameterKey, initParamObject
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
-        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, value)
+        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
       }
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -278,7 +268,7 @@ export const workspaceSlice = createSlice({
         hasAnyError;
     },
     updateArresterTableData: (state, action) => {
-      const { selectedRecord, general_inputs, sipl_and_lipl_inputs, sipl_lipl_margins, air_clearance, inputMetaData, isDirty } =
+      const { initArresterInputData, general_inputs, sipl_and_lipl_inputs, sipl_lipl_margins, air_clearance, inputMetaData, isDirty } =
         action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -300,11 +290,7 @@ export const workspaceSlice = createSlice({
         "air_clearance",
         air_clearance
       );
-      state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
-        state.canvas.selectedNode.Input.Input_jsonb,
-        "inserted_values.Arrester_Table.value.value",
-        JSON.stringify(selectedRecord)
-      );
+      state.canvas.selectedNode.Input.initInputValues = JSON.parse(JSON.stringify(initArresterInputData));     
       state.canvas.selectedNode.Input.Input_jsonb = setModelPathValue(
         state.canvas.selectedNode.Input.Input_jsonb,
         "inserted_values.Arrester_Table.isArresterTable",
@@ -333,11 +319,11 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
           valueKey
         ];
-      keyObject[updateKey] = value.value;
-      keyObject["unit_conversion"] = value.unit_conversion;
-      keyObject["isBinding"] = true;
-      keyObject["isVectorGenerated"] = false;
-      keyObject["isFormulaGenerated"] = false;
+      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      initParamObject[updateKey] = value.value;
+      initParamObject["isBinding"] = true;
+      initParamObject["isVectorGenerated"] = false;
+      initParamObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
         aliasesData;
       state.canvas.selectedNode.Input.IsInputDirty = true;
@@ -345,13 +331,14 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
           const resolvedValue = resolveAliases(value?.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
-          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, resolvedValue)
+          loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
       handleErrors(
         paramObject,
         valueKey,
         state.canvas.selectedNode,
-        parameterKey
+        parameterKey,
+        initParamObject
       );
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -366,18 +353,18 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
           valueKey
         ];
-      keyObject[updateKey] = "";
-      keyObject["isBinding"] = false;
-      keyObject["isVectorGenerated"] = false;
-      keyObject["isFormulaGenerated"] = false;
+      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
+      initParamObject[updateKey] = "";
+      initParamObject["isBinding"] = false;
+      initParamObject["isVectorGenerated"] = false;
+      initParamObject["isFormulaGenerated"] = false;
       state.canvas.selectedNode.Input.IsInputDirty = true;
-      delete keyObject["unit_conversion"];
-      delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
+            delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
       delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][
         parameterKey
       ]["errors"];
       if (keyObject?.rules?.length) {
-        loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, "")
+        loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
       }
       const hasAnyError = updateErrorsWhileDeletion(
         state.canvas.selectedNode.Input.Input_jsonb,
@@ -390,11 +377,14 @@ export const workspaceSlice = createSlice({
         action.payload;
       const metaDataObject = state.canvas.selectedNode.InputMetadata;
       const inputObject = state.canvas.selectedNode.Input.Input_jsonb;
+      const initValues = state.canvas.selectedNode?.Input?.initInputValues;
       metaDataObject.formulas.SIPL = {};
       metaDataObject.formulas.LIPL = {};
       metaDataObject.formulas.variables = formulaVariables;
       metaDataObject.aliases = aliasesData;
+      if(formulaExpressions?.length !== 0 || formulaVariables?.length !== 0){
       state.canvas.selectedNode.Input.IsInputDirty = true;
+      }
       formulaExpressions?.forEach((e) => {
         if (e?.expression !== null) {
           const objectKey = e.expression;
@@ -407,27 +397,27 @@ export const workspaceSlice = createSlice({
         }
       });
       for (const key in metaDataObject.formulas) {
-        const paramObject = inputObject["inputs"][key];
+        const paramObject = inputObject?.inputs[key];
         if (
-          "formula" in metaDataObject.formulas[key] &&
-          metaDataObject.formulas[key].formula !== null
+          FORMULA in metaDataObject.formulas[key] &&
+          metaDataObject.formulas[key]?.formula !== null
         ) {
-          paramObject["value"][MODEL_KEYS.isBinding] = false;
-          paramObject["value"][MODEL_KEYS.isVectorGenerated] = false;
-          paramObject["value"][MODEL_KEYS.isFormulaGenerated] = true;
-          paramObject["value"]["value"] = metaDataObject.formulas[key].formula;
-          if (paramObject?.["value"]?.rules?.length) {
-            const resolvedValue = metaDataObject.formulas[key]?.value;
-            loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, resolvedValue);
+          initValues[key].value = metaDataObject.formulas[key].formula;
+          initValues[key][MODEL_KEYS.isBinding] = false;
+          initValues[key][MODEL_KEYS.isVectorGenerated] = false;
+          initValues[key][MODEL_KEYS.isFormulaGenerated] = true;
+          if (paramObject?.value?.rules?.length) {
+            loopingOverRules(paramObject?.value?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
           }
-          handleErrors(paramObject, "value", state.canvas.selectedNode, key);
+          handleErrors(paramObject, VALUE, state.canvas.selectedNode, key, initValues[key]);
         } else {
-          if (key !== "variables" && paramObject["value"][MODEL_KEYS.isFormulaGenerated]) {
-            paramObject["value"][MODEL_KEYS.isFormulaGenerated] = false;
-            paramObject["value"]["value"] = "";
-            if (paramObject?.["value"]?.rules?.length) {
-              loopingOverRules(paramObject?.["value"]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, "");
+          if (key !== VARIABLES && initValues[key][MODEL_KEYS.isFormulaGenerated]) {
+            initValues[key][MODEL_KEYS.isFormulaGenerated] = false;
+            initValues[key].value = EMPTY_VALUE;
+            if (paramObject?.value?.rules?.length) {
+              loopingOverRules(paramObject?.value?.rules, state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues);
             }
+            delete state.canvas.selectedNode.Input.Input_jsonb?.inputs?.[key][MODEL_KEYS.Errors];
           }
         }
       }
@@ -445,6 +435,8 @@ export const workspaceSlice = createSlice({
           IsInputDirty: false,
           Input_jsonb: {},
           default_Value: {},
+          initInputValues: {},
+          initOutputValue:{},
           isInputsHasAnyValidationErrors: false,
         },
         Output: {},
@@ -492,7 +484,8 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.isVectorValidationRequired,
         state.canvas.selectedNode,
         state.canvas.workSpace.Nodes,
-        action.payload
+        action.payload,
+        state.canvas.selectedNode.Input.initInputValues
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
@@ -509,10 +502,10 @@ export const workspaceSlice = createSlice({
     updateToggleView: (state, action) => {
       state.canvas.selectedNode.OutputToggle = action.payload;
       if (action.payload) {
-        state.canvas.selectedNode.Output =
+        state.canvas.selectedNode.Input.initOutputValue =
           state.canvas.selectedNode.PreviousOutput;
       } else {
-        state.canvas.selectedNode.Output = state.canvas.selectedNode.OutputCopy;
+        state.canvas.selectedNode.Input.initOutputValue = state.canvas.selectedNode.OutputCopy;
       }
     },
     setNodeExecutionStatus: (state, action) => {
@@ -560,7 +553,8 @@ export const workspaceSlice = createSlice({
     },
     setnodeDeleted:(state,action)=>{
       state.nodeDeleted=action.payload;
-    }
+    },
+
   },
 });
 

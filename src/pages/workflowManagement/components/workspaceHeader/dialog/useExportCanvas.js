@@ -18,7 +18,7 @@ const useExportCanvas = (props) => {
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const { instance } = useMsal();
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-    const { urlProjectId, studyShortName } = useParams();
+    const { urlProjectId, studyShortName, projectStage } = useParams();
     const [showAlertMsg, setShowAlertMsg] = useState(false);
     const [isIndeterminate,setIsIndeterminate] = useState(false);
     const [isAggregatorCheckAll, setIsAggregatorCheckAll] = useState(false);
@@ -86,6 +86,7 @@ const useExportCanvas = (props) => {
         let payload = {
           workspaceId: workspaceId,
           projectName: projectName,
+          projectPhase: projectStage,
           studyId: props.studyID,
           version: workSpaceSliceInfo?.majorVersion?.toString(),
           taskInstanceInfo: selectedItems,

@@ -140,8 +140,8 @@ const AggIntNodes = (props) => {
               className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
                 statusData?.get_aggregator_table_instance_data[0]?.pulled_status ===
                   integratorStatus.Latest ||
-                (props?.data?.current_status &&
-                  props?.data?.current_status === integratorStatus.Latest)
+                ((props?.data?.current_status &&
+                  props?.data?.current_status === integratorStatus.Latest) || props?.data?.isPublished )
                   ? classes.activeStatus
                   : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ||
                     (props?.data?.current_status &&
@@ -150,7 +150,7 @@ const AggIntNodes = (props) => {
                   : classes.notExecutedStyle
               }
               ${
-                selected ? statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ? classes.selectedExecutedNode : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ?  classes.outdatedSelectedNode : classes.selectedNotExecutedNode: ""
+                selected ? statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ||  props?.data?.isPublished ? classes.selectedExecutedNode : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ?  classes.outdatedSelectedNode : classes.selectedNotExecutedNode: ""
               }`
             }
             >

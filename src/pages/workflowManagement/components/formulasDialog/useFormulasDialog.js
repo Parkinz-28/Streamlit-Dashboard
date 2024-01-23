@@ -53,8 +53,7 @@ import {
   OUTPUT_BINDING,
   CIRCULAR_CONNECTION,
   ORIGINS,
-  SOURCENODEID,
-  INTEGRATOR
+  SOURCENODEID
 } from "@core/constants";
 import { taskExecutionStatus } from '@core/enums';
 import { useTranslation } from "react-i18next";
@@ -244,28 +243,28 @@ const useFormulasDialog = (props) => {
           const token = data?.accessToken;
           postFormulaExecutionRequest(token, payload)
             .then((res) => {
-              dispatch(resetSiplLiplValues())
+              setTempExpressions((prevValue) => ({
+                ...prevValue,
+                [SIPL]: { ...prevValue[SIPL], errors: EMPTY_VALUE },
+                [LIPL]: { ...prevValue[LIPL], errors: EMPTY_VALUE }
+              }));
               res.data?.success?.map((e) => e?.expression !== null && e?.formula !== null && e?.error !== "" && e?.error !== NULL_BINDING && expressionErrorArray.push(e?.error));
-              res.data?.success?.map((e) => e?.expression !== null && dispatch(
-                updateExpressionValue({
-                  Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                  key: e?.expression,
-                  errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-                  formula: e?.formula
-                })
-              ))
+              res.data?.success?.map((e) => e?.expression !== null && setTempExpressions((prev, curr) => {
+                return {
+                  ...prev,
+                  [e?.expression]: {
+                    ...prev[e?.expression],
+                    errors:
+                      e?.error === NULL_BINDING ? EMPTY_VALUE : e?.error,
+                    value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                  },
+                };
+              })
+              )
               if (verifyVariableError || expressionErrorArray.length > 0) {
                 return;
               } else {
-                const updatedFormulaData = {
-                  variables: formulaVariables,
-                  ...tempExpressions,
-                };
-                props.setInputMetaData({
-                  ...props.inputMetaData,
-                  formulas: updatedFormulaData,
-                });
-                let expressionValues = res?.data?.success || []
+                let expressionValues = res?.data?.success || [];
                 props.setFormulaDialogResults(expressionValues, formulaVariables, aliasesData);
                 props.setShowFormulaDialog(false);
                 dispatch(updateExpressions(tempExpressions))
@@ -637,26 +636,10 @@ const useFormulasDialog = (props) => {
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
       if (!checkCircular) {
-        let pathWithOutNodeLabel = "";
-        if (origin !== INTEGRATOR[0]) {
-          if (taskName !== "" && taskName !== undefined) {
-            let taskIndex = path.indexOf(taskName);
-            if (taskIndex !== -1) {
-              pathWithOutNodeLabel = path.slice(taskIndex + taskName.length);
-            }
-            let index = pathWithOutNodeLabel.indexOf(".");
-            if (index !== -1) {
-              pathWithOutNodeLabel =
-                pathWithOutNodeLabel.slice(0, index) +
-                pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-            }
-          }
-        } else {
-          pathWithOutNodeLabel = path;
-        }
+ 
         const newAliasesData = addDetailsToMetaData(
           aliasesData,
-          pathWithOutNodeLabel,
+          path,
           sourceNodeId,
           sourceParamValue,
           sourceParamUnitValue,

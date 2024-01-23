@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { ALIAS_START, ALIAS_END, INTEGRATOR, EMPTY_VAL, FLOAT } from "@core/constants";
+import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
 import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
@@ -39,6 +39,8 @@ const useGatorDataModel = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();
     const [openLargeView, setOpenLargeView] = useState(false);
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
+    const [sourceNodeId, setSourceNodeId] = useState("");
+    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -103,6 +105,7 @@ const useGatorDataModel = (props) => {
         setAnchorEl(event.target.parentElement);
         let result = sourceNodePathName(item);
         setSourceNodeName(result?.data?.label);
+        setSourceNodeId(sourceNodePathName(item)?.id)
         setBindingItemData({ "value": { ...item } });
     };
 
@@ -138,6 +141,7 @@ const useGatorDataModel = (props) => {
         setBindingItemData({});
         setSourceNodeName("");
         setUnitValue([]);
+        getCanvasDetails?.deleteEdgesFunction(sourceNodeId);
     };
 
     const boundDataCallBack = (
@@ -153,22 +157,6 @@ const useGatorDataModel = (props) => {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
         }
         else{
-        let pathWithOutNodeLabel;
-        if (origin !== INTEGRATOR[0] && taskName !== "" && taskName !== undefined) {
-            let taskIndex = boundpath.indexOf(taskName);
-            if (taskIndex !== -1) {
-                pathWithOutNodeLabel = boundpath.slice(taskIndex + taskName.length);
-            }
-            let index = pathWithOutNodeLabel.indexOf(".");
-            if (index !== -1) {
-                pathWithOutNodeLabel =
-                    pathWithOutNodeLabel.slice(0, index) +
-                    pathWithOutNodeLabel.slice(index + 1); // Removes the character at the found index
-            }
-        }
-        else {
-            pathWithOutNodeLabel = boundpath
-        }
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
         const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
@@ -192,7 +180,7 @@ const useGatorDataModel = (props) => {
 
         const aliasesData = {
             sourceNodeId: parseInt(sourceNodeId),
-            path: pathWithOutNodeLabel,
+            path: boundpath,
             sourceValue: sourceParamValue,
             origin: origin,
             sourceUnit: sourceParamUnitValue,

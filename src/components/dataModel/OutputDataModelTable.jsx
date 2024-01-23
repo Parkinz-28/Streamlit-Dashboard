@@ -6,6 +6,7 @@ import OutputGroup from "./dataModelTable/OutputGroup";
 function OutputDataModelTable(props) {
   const {
     OutputGroups,
+    initOutputValue
   } = useOutputDataModel(props);
 
   const getAccordion = () => {
@@ -15,7 +16,7 @@ function OutputDataModelTable(props) {
       .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
       .map(([groupKey, group]) => {
         return (
-          <OutputGroup key={groupKey} groupKey={groupKey} groupDetails={group} />
+          <OutputGroup key={groupKey} groupKey={groupKey} groupDetails={group} initOutputValue={initOutputValue}  />
         );
       });
     }

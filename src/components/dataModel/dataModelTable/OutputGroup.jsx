@@ -23,6 +23,7 @@ function OutputGroup(props) {
           groupKey={groupKey}
           parameterKey={parameterKey}
           parameterDetails={parameter}
+          initOutputValue={props.initOutputValue}
         />
       );
     });
@@ -53,6 +54,7 @@ function OutputGroup(props) {
 }
 
 OutputGroup.propTypes = {
-  groupDetails: PropTypes.object
+  groupDetails: PropTypes.object,
+  initOutputValue: PropTypes.object,
 };
 export default React.memo(OutputGroup);
