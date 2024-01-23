@@ -121,6 +121,7 @@ const useComputingTaskControlPanel = (props) => {
   
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
+    setIsFormulaError(0);
   },[]);
 
 
@@ -204,31 +205,41 @@ const useComputingTaskControlPanel = (props) => {
       };
       getToken(instance, sasApiRequest).then((data) => {
         const token = data?.accessToken;
-        postFormulaExecutionRequest(token, payload)
-          .then((res) => {
-            dispatch(displayFormulaIcon(true))
-            res.data?.success?.map((e,index)=>
-            {
-              if(e?.expression !== null && e?.error != "" && e?.error != null){
-                setIsFormulaError(isFormulaError+1);
-              }else if(e?.expression !== null){
-                setIsFormulaError(isFormulaError === 0 ? 0 : isFormulaError-1);
+        if (Object.keys(inputMetaData).length !== 0) {
+          postFormulaExecutionRequest(token, payload).then((res) => {
+            dispatch(displayFormulaIcon(true));
+            res.data?.success?.map((e, index) => {
+              if (
+                e?.expression !== null &&
+                e?.error != "" &&
+                e?.error != null
+              ) {
+                setIsFormulaError(isFormulaError + 1);
+              } else if (e?.expression !== null) {
+                setIsFormulaError(
+                  isFormulaError === 0 ? 0 : isFormulaError - 1
+                );
+              }else if(e?.expression === null &&  e?.error != "" &&
+              e?.error != null ){
+                setIsFormulaError(isFormulaError === 0 ? 0 : isFormulaError - 1);
               }
-              e?.expression !== null && dispatch(
-                updateExpressionValue({
-                  Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                  key: e?.expression,
-                  errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-                  formula: e?.formula
-                })
-              )
-          })
-          })
+              e?.expression !== null &&
+                dispatch(
+                  updateExpressionValue({
+                    Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
+                    key: e?.expression,
+                    errorMessage: e?.error === NULL_BINDING ? null : e?.error,
+                    formula: e?.formula,
+                  })
+                );
+            });
+          });
+        }
       });
     }
-  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData]);
+  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
-
+console.log("isFormulaError", isFormulaError);
   /**
    * Get Task Details for initial and well when status is success
    * 
@@ -647,6 +658,7 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
+  
   return {
     isViewerRole,
     validateVectorGeneratorFlag,

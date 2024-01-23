@@ -7,6 +7,7 @@ import {
   GET_PINNED_PROJECTS,
   SEARCH_PROJECTS
 } from "@core/services/dataService/projects/queries";
+import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { DUPLICATE_PROJECT } from "@core/services/dataService/projects/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
@@ -45,6 +46,9 @@ const useDuplicateProjectDialog = (props) => {
           projectName: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         }
+      },
+      {
+        query: GET_USER_ROLE_PRIVILEGES
       }
     ]
   });
