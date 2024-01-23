@@ -215,17 +215,7 @@ function TSETaskControlPanelView(props) {
                   )}
                 </>
               )}
-              <HvButton
-                onClick={() => handleExpandPanel(!panelToggle)}
-                id="toggle"
-                icon
-                aria-label="Expand/Collapse"
-              >
-                <img
-                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
-                  alt="toggle"
-                />
-              </HvButton>
+              <HvButton category="semantic" className={classes.splitter}></HvButton>
               {
                 executionStatus === taskExecutionStatus.Success &&
                 <HvDropDownMenu
@@ -244,6 +234,18 @@ function TSETaskControlPanelView(props) {
                   }}
                 />
               }
+              <HvButton
+                onClick={() => handleExpandPanel(!panelToggle)}
+                id="toggle"
+                icon
+                aria-label="Expand/Collapse"
+              >
+                <img
+                  src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
+                  alt="toggle"
+                />
+              </HvButton>
+              
               <HvTooltip
                 placement="bottom"
                 title={
