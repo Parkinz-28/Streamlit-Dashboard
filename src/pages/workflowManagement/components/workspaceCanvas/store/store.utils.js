@@ -54,7 +54,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                 }
                 // handling vector size validation.
                 if (isVectorValidationRequired && !isVectorSizeErrorFound) {
-                  isVectorSizeErrorFound = validateVectorSizeValidaion(paramObj[paramkey], selectedNode)
+                  isVectorSizeErrorFound = validateVectorSizeValidaion(validatableObj, selectedNode)
                 }
                 if (errors?.length) {
                   paramObj[MODEL_KEYS.Errors] = [...errors];
@@ -108,7 +108,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
     validateNodeObj(NodeObj)
 
     if (isVectorSizeErrorFound) {
-      updateVectorSizeValidationError(NodeObj, selectedNode);
+      updateVectorSizeValidationError(NodeObj, selectedNode, flatJsonInput);
       return true;
     }
     return hasAnyError;
@@ -375,20 +375,20 @@ const isEligibleVectorProperty = (props, selectedNode) => {
     return (enable && type && entry && coma)
 }
 
-export const updateVectorSizeValidationError = (InputGroups, selectedNode) => {
+export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJsonInput) => {
     Object.entries(InputGroups)
         .filter(([_, groupItem]) => groupItem.type === MODEL_KEYS.Group)
         .forEach(([_, groupItem]) => {
             return Object.entries(groupItem)
                 .filter(([_, paramItem]) =>
                     paramItem.type === MODEL_KEYS.Parameter)
-                .forEach(([_, paramItem]) => {
+                .forEach(([paramKey, paramItem]) => {
                     return Object.entries(paramItem)
-                        .filter(([_, propItem]) =>
+                        .filter(([propKey, propItem]) =>
                             propItem.type === MODEL_KEYS.Property
                             && propItem.ui_type === MODEL_KEYS.TextBox
                             && propItem.isEnabled
-                            && isEligibleVectorProperty(propItem, selectedNode))
+                            && isEligibleVectorProperty({...propItem, value: flatJsonInput[paramKey][propKey]}, selectedNode))
                         .forEach((prop) => {
                             if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
                                 paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES['DimensionMismatch']]
