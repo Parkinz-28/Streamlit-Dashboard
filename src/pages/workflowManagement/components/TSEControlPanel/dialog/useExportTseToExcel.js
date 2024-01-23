@@ -1,4 +1,4 @@
-import { MODEL_KEYS, CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, PARAMETER } from "@core/constants";
+import { MODEL_KEYS, CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, PARAMETER, OBJECT } from "@core/constants";
 import { getExportTseTableToExcel } from "@core/services/executionService/exportToCsvRequest";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -31,6 +31,7 @@ const useExportTseToExcel = (props) => {
     (store) => store.workspaceStore.canvas.workSpace.study_id
   );
 
+  //Displaying the data on popup window
   const displayInputOutputData = (data) => {
     const getProcessedData = processObjectToArray(data);
     const filteredData = getFilteredData(getProcessedData);
@@ -44,6 +45,7 @@ const useExportTseToExcel = (props) => {
     setModelData(inputDataJson);
   }, [InputGroups]);
 
+  //Passing the checked property into the data model 
   const processObjectToArray = (modelData) => {
     let emptyArr = [];
     Object.entries(modelData).forEach(([groupKey, groupValue], groupIndex) => {
@@ -58,7 +60,7 @@ const useExportTseToExcel = (props) => {
   };
 
   const recursivelyCheckType = (obj) => {
-    if (typeof obj === "object" && obj !== null) {
+    if (typeof obj === OBJECT && obj !== null) {
       Object.keys(obj).forEach((key) => {
         const path = initInputValues[key]?.path;
         if (obj[key]?.type === PARAMETER) {
@@ -70,6 +72,7 @@ const useExportTseToExcel = (props) => {
     }
   };
 
+  //From the input checking all the type belongs to type Group recursively
   const getFilteredData = (data) => {
     const modifiedObject = data.map((group) => {
       const modifiedGroup = { ...group };
@@ -80,59 +83,81 @@ const useExportTseToExcel = (props) => {
     return modifiedObject;
   };
 
+  //Close the popup window
   const onDownloadCloseClick = () => {
     props.closeTseExportDialog();
   };
-
-  const dataExport = (e, val) => {
-    const modifiedInputObject = modelData?.map((group) => {
-      const modifiedGroup = { ...group };
-      Object.keys(modifiedGroup).map((key) => {
-        if (
-          modifiedGroup[key].type === PARAMETER &&
-          modifiedGroup[key].displayName === e.target.value &&
-          modifiedGroup[key].path === val.path &&
-          modifiedGroup[key].order === val?.order
-        ) {
-          modifiedGroup[key].checked = e.target.checked;
-        }
-      });
-      return modifiedGroup;
+  
+  const recursiveUpdate = (group, e, val) => {
+    const modifiedGroup = { ...group };
+    Object.keys(modifiedGroup).forEach((key) => {
+      if (
+        modifiedGroup[key]?.type === PARAMETER &&
+        modifiedGroup[key]?.displayName === e.target.value &&
+        modifiedGroup[key]?.order === val?.order
+      ) {
+        modifiedGroup[key].checked = e.target.checked;
+      }
+      if (typeof modifiedGroup[key] === OBJECT) {
+        modifiedGroup[key] = recursiveUpdate(modifiedGroup[key], e, val);
+      }
     });
+    return modifiedGroup;
+  };
+
+  //Parameter checkbox click handle
+  const dataExport = (e, val) => {
+    const modifiedInputObject = modelData?.map((group) =>
+      recursiveUpdate(group, e, val)
+    );
+    
     setModelData(modifiedInputObject);
     checkAllCheckboxChecked(modifiedInputObject);
     setIsError(false);
   };
 
-  const toggleChildCheckbox = (e, obj) => {
-    const modifiedObject = obj?.map((group) => {
-      const modifiedGroup = { ...group };
-      Object.keys(modifiedGroup).forEach((key) => {
-        if (modifiedGroup[key].type === PARAMETER) {
-          modifiedGroup[key].checked = e?.target?.checked;
-        }
-      });
-      return modifiedGroup;
+  const recursiveUpdateAllParamCheckbox = (group, e) => {
+    const modifiedGroup = { ...group };
+    Object.keys(modifiedGroup).forEach((key) => {
+      if (
+        modifiedGroup[key]?.type === PARAMETER
+      ) {
+        modifiedGroup[key].checked = e.target.checked;
+      }
+      if (typeof modifiedGroup[key] === OBJECT) {
+        modifiedGroup[key] = recursiveUpdateAllParamCheckbox(modifiedGroup[key], e);
+      }
     });
+    return modifiedGroup;
+  }
+
+  //Function to uncheck/check checkbox on Select All
+  const toggleChildCheckbox = (e, obj) => {
+    const modifiedObject =  obj?.map((group) =>
+    recursiveUpdateAllParamCheckbox(group, e))
     return modifiedObject;
   };
 
+  //Click handler of select all
   const handleSelectAll = (e) => {
     setIsCheckAll(!isCheckAll);
     let inputData = toggleChildCheckbox(e, modelData);
     setModelData(inputData);
+    setIsError(false);
   };
 
+  //Checking checked/unchecked values of particular group
   const getAllCheckboxValues = (group) => {
     let checkTrueOrFalse = [];
     checkTrueOrFalse?.push(
       Object.values(group)
-        .filter((item) => item?.type === MODEL_KEYS.Group)
+        .filter((item) => item?.type === PARAMETER)
         .every((item) => item?.checked === true)
     );
     return checkTrueOrFalse;
   };
 
+  //Function to send payload in expected output
   const getAllCheckedParams = (object) => {
     const checkedData = [];
 
@@ -152,7 +177,7 @@ const useExportTseToExcel = (props) => {
 
         // Recursively process nested groups
         Object.values(group).forEach((nestedGroup) => {
-          if(nestedGroup && typeof nestedGroup === 'object') {
+          if(nestedGroup && typeof nestedGroup === OBJECT) {
             processGroup(nestedGroup);
           }
         })
@@ -161,8 +186,10 @@ const useExportTseToExcel = (props) => {
     return checkedData;
   };
 
+  //Export button click handler
   const onExportClick = () => {
     let paramValues = getAllCheckedParams(modelData);
+    const updatedStageName = projectStage?.split('_')?.map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
     if (paramValues.length === 0) {
       setIsError(true);
       setIsLoading(false);
@@ -170,7 +197,7 @@ const useExportTseToExcel = (props) => {
       let payload = {
         workspaceId: workspaceId,
         projectName: projectName,
-        projectPhase: projectStage,
+        projectPhase: updatedStageName,
         studyId: studyID,
         taskId: props?.taskId,
         taskInstanceId: props?.taskInstanceId,
@@ -190,7 +217,7 @@ const useExportTseToExcel = (props) => {
               link.setAttribute("href", url);
               link.setAttribute(
                 DOWNLOAD_TEXT,
-                `${props?.nodeName?.data?.label}_${props?.nodeName?.data?.version}_${getTimeandDate()}.xlsx`
+                `${props?.nodeName?.data?.label}_V${props?.nodeName?.data?.version}_${getTimeandDate()}.xlsx`
               );
               link.style.visibility = HIDDEN_TEXT;
               document.body.appendChild(link);
@@ -206,6 +233,7 @@ const useExportTseToExcel = (props) => {
     }
   };
 
+  //Function to check all checkbox are checked
   const checkAllCheckboxChecked = (obj) => {
     let checkTrueOrFalse = [];
     obj?.forEach((values) => {
@@ -239,6 +267,7 @@ const useExportTseToExcel = (props) => {
     return modifiedInputObject;
   };
 
+  //Group level checkbox handler
   const groupLevelInputCheckbox = (e, value) => {
     let inputDataObject = getGroupLevelCheckboxData(e, modelData, value);
     setModelData(inputDataObject);

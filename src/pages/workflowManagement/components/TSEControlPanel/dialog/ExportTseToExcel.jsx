@@ -14,7 +14,7 @@ import {
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
-import { DocCSV, Down } from "@hitachivantara/uikit-react-icons";
+import { DocExcel, Down } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import FormControlLabel from "@material-ui/core/FormControlLabel";
@@ -160,6 +160,7 @@ const ExportTseToExcel = (props) => {
     isCheckAll,
     isError,
     modelData,
+    getAllCheckboxValues
   } = useExportTseToExcel(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -172,16 +173,6 @@ const ExportTseToExcel = (props) => {
         return getCheckBoxAndParameter(parameter);
       });
     return values;
-  };
-
-  const getAllCheckboxValues = (group) => {
-    let checkTrueOrFalse = [];
-    checkTrueOrFalse?.push(
-      Object.values(group)
-        .filter((item) => item?.type === MODEL_KEYS.Group)
-        .every((item) => item?.checked === true)
-    );
-    return checkTrueOrFalse;
   };
 
   const getAccordion = (parentKeyPath, parentObject, parentPaddingLeft) => {
@@ -295,7 +286,7 @@ const ExportTseToExcel = (props) => {
         className={styling.dialogPopUp}
         onClose={onDownloadCloseClick}
       >
-        <HvDialogTitle customIcon={<DocCSV />} className={styling.dialogTitle}>
+        <HvDialogTitle customIcon={<DocExcel />} className={styling.dialogTitle}>
           <HvTypography variant="xxsTitle">{t("ExportTaskToExcel")}</HvTypography>
         </HvDialogTitle>
         <Divider />
