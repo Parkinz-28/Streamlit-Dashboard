@@ -425,33 +425,34 @@ function CreateNewProject(props) {
                 control={control}
                 render={({ field: { name } }) => (
                   <HvTooltip title={<HvTypography>{Array.isArray(element?.stationCountry) ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ') : element?.stationCountry}</HvTypography>}>
-                  <HvDropdown
-                    height={200}
-                    className={styling.stationGridStyle}
-                    name={name}
-                    label={
-                      "stationCountry" + [index] === "stationCountry0"
-                        ? t("StationCountry")
-                        : null
-                    }
-                    id={"stationCountry" + [index]}
-                    singleSelectionToggle={false}
-                    values={
-                      element?.stationCountry
-                        ? element?.stationCountry
-                        : uniqueArray
-                    }
-                    onChange={(selection) => {
-                      const value = selection?.label;
-                      addStationCountry(selection?.label, index);
-                      setValue(name, value, { shouldValidate: true });
-                      setIsDirty(true);
-                    }}
-                    status={parseStatus(name)}
-                    showSearch
-                    statusMessage={parseStatusMessage(name)}
-                    placeholder={t("DropdownDescriptionPlaceholder")}
-                  /></HvTooltip>
+                    <HvDropdown
+                      height={200}
+                      className={styling.stationGridStyle}
+                      name={name}
+                      label={
+                        "stationCountry" + [index] === "stationCountry0"
+                          ? t("StationCountry")
+                          : null
+                      }
+                      id={"stationCountry" + [index]}
+                      singleSelectionToggle={false}
+                      values={
+                        element?.stationCountry
+                          ? element?.stationCountry
+                          : uniqueArray
+                      }
+                      onChange={(selection) => {
+                        const value = selection?.label;
+                        addStationCountry(selection?.label, index);
+                        setValue(name, value, { shouldValidate: true });
+                        setIsDirty(true);
+                      }}
+                      status={parseStatus(name)}
+                      showSearch
+                      statusMessage={parseStatusMessage(name)}
+                      placeholder={t("DropdownDescriptionPlaceholder")}
+                    />
+                  </HvTooltip>
                 )}
               />
             ) : (
