@@ -22,6 +22,7 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
+  TSE_ICON_PREFIX
 } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -132,6 +133,11 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "8px",
     marginLeft: 4
   },
+  tseIconStyle: {
+    marginRight: "8px",
+    paddingTop: "10px",
+    marginLeft: 4
+  },
   iconStyleHeader:{
     height: 32
   },
@@ -228,6 +234,17 @@ const WorkspaceDrawer = (props) => {
   const integratorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === INTEGRATOR[1];
   });
+  const getTaskIcon = (taskType, nodeIcons) => {
+    if (taskType === AGGREGATOR[1]) {
+      return ICONS.AGGNODE;
+    } else if (taskType === INTEGRATOR[1]) {
+      return ICONS.INTNODE;
+    } else if (nodeIcons === TSE_ICON_PREFIX) {
+      return ICONS.TSEDRAWERNODES;
+    } else {
+      return ICONS.COMPUTINGTASK;
+    }
+  };
   return (
     <aside className={classes.panelStyle}>
       <HvPanel className={classes.panelStyle}>
@@ -334,14 +351,9 @@ const WorkspaceDrawer = (props) => {
                                     <img
                                       alt=''
                                       src={
-                                        insideData?.task_type === AGGREGATOR[1]
-                                          ? ICONS.AGGNODE
-                                          : insideData?.task_type ===
-                                            INTEGRATOR[1]
-                                            ? ICONS.INTNODE
-                                            : ICONS.COMPUTINGTASK
+                                        getTaskIcon(insideData?.task_type, insideData?.node_icons)
                                       }
-                                      className={classes.iconStyle}
+                                      className={insideData?.node_icons === TSE_ICON_PREFIX  ? classes.tseIconStyle : classes.iconStyle}
                                     ></img>
                                   }
                                   onDragStart={(event) => {

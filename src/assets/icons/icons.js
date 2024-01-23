@@ -102,6 +102,7 @@ import NodeIconBlue from "./NodeIconBlue.svg";
 import NodeIconWhite from "./NodeIconWhite.svg";
 import StudyIconBlue from "./TSEIconBlue.svg";
 import TSEIconWhite from "./TSEIconWhite.svg";
+import TseDrawerNodes from "./TseDrawerNodes.svg"
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -208,4 +209,5 @@ export const ICONS = {
   NODEICONWHITE:NodeIconWhite,
   TSEICONBLUE:StudyIconBlue,
   TSEICONWHITE:TSEIconWhite,
+  TSEDRAWERNODES: TseDrawerNodes,
 };
