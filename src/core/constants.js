@@ -542,6 +542,7 @@ export const EXCLUDE_FROM_EXPORT = "excludeFromExport";
 export const EventType = {
   Blur: "blur",
   Submit: "submit",
+  onChange: "onchange"
 };
 export const CIRCULAR_CONNECTION = "circularConnection";
 export const PRIVATE = "Private";
@@ -584,8 +585,14 @@ export const FORMULA_SPLITTING_SYMBOL = {
   closingCurlyBracket: ")"
 };
 export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum', but found 'undefined'";
+export const ADDPARAMSEC = "AddParamSec";
+export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
+export const isenabled = "isenabled";
+export const isrequired = "isrequired";
+export const FORMULA = "formula";
+export const VARIABLES = "variables";
+export const ARRESTERTABLE = "Arrester_Table";
 export const TSE_ICON_PREFIX = "TSEICON";
 export const NODE_ICON_PREFIX = "NODEICON";
 export const BLUE_ICON_PREFIX = "BLUE";
 export const WHITE = "#414141";
-export const ADDPARAMSEC = "AddParamSec";

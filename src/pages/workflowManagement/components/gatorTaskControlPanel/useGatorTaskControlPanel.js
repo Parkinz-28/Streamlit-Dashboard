@@ -15,7 +15,7 @@ import { getToken } from "@core/services/authService/authService";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
-import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData } from "./store/gator.utils";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
 import { DRAFT } from "@core/constants";
 import { integratorStatus } from "@core/enums";
 
@@ -217,13 +217,14 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const saveData = () => {
+    let clearInput = clearInputForGatorTable(JSON.parse(JSON.stringify(gatorDataValues)), JSON.parse(JSON.stringify(gatorRenderData?.parameters)), true);
     if (!isInputsHasAnyValidationErrors) {
       saveAggregatorData({
         variables: {
           workspaceid: props.workspaceId,
           aggregatorinstancemetadata: InputMetadata,
           aggregatorinstanceid: props.taskInstanceId,
-          aggregatorinstancedata: gatorDataValues
+          aggregatorinstancedata: clearInput
         }
       }).then((res) => {
         if (res?.data) {

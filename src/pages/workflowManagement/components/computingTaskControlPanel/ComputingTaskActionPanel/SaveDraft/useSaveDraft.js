@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 
 import { saveDraftFunction, getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt, setonClickSaveDraftButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { cleanInput } from "@core/utilities/clearInput";
+import { TSE_TASK_IDS } from "@core/constants";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { checkErrorOnSaveDraft, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
@@ -47,11 +48,13 @@ const useSaveDraft = (props) => {
   // saveApi call
   const saveApiHandler = () => {
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
+    const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
     updateDraftData({
       variables: {
         task_instance_id: selectedTaskNodeDetails?.nodeDetails?.data?.id,
         workspace_id: workSpaceSliceInfo?.workSpaceId,
-        inputjsonbui: cleanedInputData,
+        inputjsonbui: selectedTaskNodeDetails.Input.initInputValues,
+        updated_input_data_model:inputTSEDataModel,
         input_metadata: selectedTaskNodeDetails?.InputMetadata || {},
         client_updated_at: props.updatedAt
       }

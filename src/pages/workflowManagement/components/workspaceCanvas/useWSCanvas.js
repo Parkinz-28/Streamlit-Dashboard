@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useEdgesState, useNodesState, MarkerType } from "reactflow";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { useTheme } from "@mui/styles";
 
@@ -83,6 +83,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
+import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError } from "./store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
@@ -232,6 +233,23 @@ const useWSCanvas = (props) => {
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
+
+    const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+        UPDATE_TIME_SUBSCRIPTION,
+        {
+          variables: {
+            workspace_id:
+              currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+          },
+          onSubscriptionData: (result) => {
+              if(result?.subscriptionData?.data?.workspace[0]?.updated_at !== updatedAt && result?.subscriptionData?.data?.workspace[0]?.updated_by !== workSpaceUsedBy?.user_id){
+                  dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
+                  dispatch(setOutdatePopup(true));
+                  dispatch(setOutdatedPopupStatus(true));
+              }
+          }
+        }
+      );
 
     //management functions start
     useEffect(() => {

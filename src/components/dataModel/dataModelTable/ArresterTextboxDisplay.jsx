@@ -43,6 +43,7 @@ const ArresterTextboxDisplay = (props) => {
     setOpenArrester(false);
   };
 
+  const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
   return (
     <div
       className={
@@ -53,15 +54,15 @@ const ArresterTextboxDisplay = (props) => {
     >
       <HvButton
         id={parameterKey + "-blueHighlightButton1"}
-        category="ghost"
-        disabled={isEnabled}
+        category="ghost" 
         focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-        className={
-          groupKey === GENERAL_INPUTS &&
-            AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-            ? styling.tableIconStyle
-            : ""
-        }
+        className={`${groupKey === GENERAL_INPUTS &&
+          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !isEnabled
+          ? styling.tableIconStyle : groupKey === GENERAL_INPUTS &&
+          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && isEnabled ? styling.readOnlyMode 
+          : ""
+      }
+        }`}
         onClick={() => {
           handleArresterBtnClick(
               Arrester_Table_First_Step
@@ -80,7 +81,7 @@ const ArresterTextboxDisplay = (props) => {
         className={styling.dropdownArresterStyle}
       >
       <HvOverflowTooltip
-        data ={parameterDetails?.value?.value}
+        data ={initParameterData[parameterKey]?.value}
       />
       </HvTypography>
       {openArrester && (

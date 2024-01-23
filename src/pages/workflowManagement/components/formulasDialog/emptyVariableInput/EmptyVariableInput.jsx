@@ -55,7 +55,7 @@ const EmptyVariableInput = (props) => {
         id="new-variable-btn"
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant="secondary"
-        className={isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
+        className={props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
         <HvTypography variant="body" className={classes.buttonTextStyles}>
@@ -67,9 +67,11 @@ const EmptyVariableInput = (props) => {
 };
 EmptyVariableInput.propTypes = {
   currentNodeStatus: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
 };
 
 EmptyVariableInput.defaultProps = {
   currentNodeStatus: false,
+  isProjectArchived: false
 };
 export default React.memo(EmptyVariableInput);

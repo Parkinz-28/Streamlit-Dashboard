@@ -462,5 +462,7 @@
   "AddFormula": "Add Formula",
   "ReportIssueText": "Report Issue",
   "ChangeAccessLevelText": "Change Access Level",
-  "DocumentationText": "Documentation"
+  "DocumentationText": "Documentation",
+  "ExportToExcel": "Export to Excel",
+  "ExportTaskToExcel": "Export Task to Excel"
 }

@@ -1,3 +1,4 @@
+
 import {
   HvGrid,
   HvInput,
@@ -13,11 +14,12 @@ import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { useState } from "react";
 import { handleOutputValues } from "@core/utilities/misc";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 
 function ParameterOutputDisplay(props) {
   const styling = useStyles();
   const { t } = useTranslation();
-  const { groupKey, parameterKey } = props;
+  const { groupKey, parameterKey,initOutputValue } = props;
 
   const [showTextModel, setShowTextModel] = useState(false)
   const parameterDetails = useSelector(
@@ -69,9 +71,9 @@ function ParameterOutputDisplay(props) {
           <div>
             <HvTooltip
               title={
-                parameterDetails?.value?.value?.toString()?.length >
+                initOutputValue[parameterKey]?.value?.toString()?.length >
                 MIN_CHAR_OUTPUT_LIMIT_DMT ? (
-                  <HvTypography>{handleOutputValues(parameterDetails?.value?.value)?.toString()}</HvTypography>
+                  <HvTypography>{handleOutputValues(initOutputValue[parameterKey]?.value)?.toString()}</HvTypography>
                 ) : (
                   ""
                 )
@@ -80,11 +82,11 @@ function ParameterOutputDisplay(props) {
               <div>
                 <HvInput
                   id={parameterKey + "-output"}
-                  value={handleOutputValues(parameterDetails?.value?.value)}
+                  value={handleOutputValues(initOutputValue[parameterKey]?.value)}
                   className={
                     `${!("guiunit" in parameterDetails)
                       ? styling.singleOutTextbox
-                      : styling.outputProperty} ${handleOutputValues(parameterDetails?.value?.value) === EMPTY_VAL ? styling.fontItalicStyle : ""}`
+                      : styling.outputProperty} ${handleOutputValues(initOutputValue[parameterKey]?.value) === EMPTY_VAL ? styling.fontItalicStyle : ""}`
                   }
                   disableClear={true}
                   readOnly={true}
@@ -113,7 +115,7 @@ function ParameterOutputDisplay(props) {
           >
             <HvTooltip
               title={
-                <HvTypography>{parameterDetails?.guiunit?.value}</HvTypography>
+                <HvTypography>{initOutputValue[parameterKey]?.guiunit}</HvTypography>
               }
             >
               <HvTypography
@@ -122,7 +124,7 @@ function ParameterOutputDisplay(props) {
                 nowrap={"true"}
                 variant={`${!props.outputToggle ? "disabledText" : ""}`}
               >
-                {parameterDetails?.guiunit?.value}
+                {initOutputValue[parameterKey]?.guiunit}
               </HvTypography>
             </HvTooltip>
           </div>
@@ -137,7 +139,7 @@ function ParameterOutputDisplay(props) {
         type={OUTPUT}
         groupKey={groupKey}
         parameterKey={parameterKey}
-        value={parameterDetails?.value?.value}
+        value={initOutputValue[parameterKey].value}
         displayName={parameterDetails?.displayName}
         isVectorGenerated={false}
         isEnabled={parameterDetails?.value?.isEnabled}
@@ -146,5 +148,11 @@ function ParameterOutputDisplay(props) {
     </>
   );
 }
+
+ParameterOutputDisplay.propTypes = {
+  groupKey: PropTypes.string,
+  parameterKey: PropTypes.string,
+  initOutputValue: PropTypes.object
+};
 
 export default React.memo(ParameterOutputDisplay);

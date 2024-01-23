@@ -194,7 +194,7 @@ function GatorDataModel(props) {
         },
         tableCell: {
             display: "flex",
-            width: 265,
+            width: 241,
         },
         tableCellPublished:{
             display: "flex",
@@ -214,7 +214,7 @@ function GatorDataModel(props) {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
         },
         labelParameter: {
-            margin: "8px 15px",
+            margin: "8px 0",
             fontSize: "12px",
             fontWeight: 400,
             width: "max-content",
@@ -245,7 +245,7 @@ function GatorDataModel(props) {
         },
         bindingBtnStyle: {
             textDecoration: "none",
-            height: 32,
+            height: 33,
             display: "flex",
             alignContent: "center",
             flexWrap: "wrap",
@@ -277,7 +277,7 @@ function GatorDataModel(props) {
         bindingStyle: {
             textDecoration: "none",
             fontSize: "small",
-            width: "175px",
+            width: "220px",
             textAlign: "right",
             display: "flex",
             paddingTop: "1px",
@@ -306,7 +306,9 @@ function GatorDataModel(props) {
             paddingLeft: 56
         },
         overflowTool: {
-            marginTop: "7px"
+            marginTop: "7px",
+            width: 132,
+            paddingRight: 7
         },
         headerStyles: {
             display: "flex",
@@ -344,12 +346,14 @@ function GatorDataModel(props) {
             letterSpacing: "0.36px"
         },
         bindingParam: {
-            marginLeft: "18px",
+            margin: "8px 15px",
             alignItems: "center",
             fontWeight: 400,
             display: "flex",
             fontStyle: "normal",
-            paddingRight: "14px"
+            paddingRight: "14px",
+            width: "max-content",
+            minWidth: 30
         },
         headerStyle:{
             position: "sticky",
@@ -643,7 +647,7 @@ function GatorDataModel(props) {
                                                             <HvButton
                                                                 className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton : classes.bindingButtonStyle}
                                                                  category="ghost"
-                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly ? "" : <img alt="" src={ICONS.BIND} />}
+                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
                                                                     if(nodeType !== taskNodeTypes.integrator) {
                                                                     handleBinidngBtnClick(column, param);
@@ -651,7 +655,7 @@ function GatorDataModel(props) {
                                                                 }}
                                                                 disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isViewerRole}
                                                                 tabIndex={-1}
-                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly}
+                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished}
                                                             ></HvButton>
                                                             {gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
@@ -678,7 +682,7 @@ function GatorDataModel(props) {
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly}
+                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly || isPublished}
                                                                 onBlur={(e) => {
                                                                     if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;

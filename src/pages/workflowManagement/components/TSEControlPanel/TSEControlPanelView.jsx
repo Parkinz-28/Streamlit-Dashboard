@@ -10,22 +10,25 @@ import {
   HvPanel,
   HvTooltip,
   HvLoading,
+  HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
   Info,
   CompletedStep,
   Edit,
+  DocExcel
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import { EXPAND } from "@core/constants";
+import { EXPAND, EXPORT_TABLE_TO_EXCEL } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
+import ExportTseToExcel from "./dialog/ExportTseToExcel";
 
 function TSETaskControlPanelView(props) {
   const {
@@ -49,6 +52,11 @@ function TSETaskControlPanelView(props) {
     isEdit,
     handleEditClick,
     isViewerRole,
+    onDownloadClick,
+    openTseExportDialog,
+    setOpenTseExportDialog,
+    closeTseExportDialog,
+    isInputsHasAnyValidationErrors
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -160,6 +168,18 @@ function TSETaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
+               {isInputsHasAnyValidationErrors ? (
+                <HvButton category="semantic">
+                  <img
+                    alt=""
+                    className={classes.linkImg}
+                    src={ICONS.WARNINGTRIANGLE}
+                  />
+                  <HvTypography className={classes.validationErrorImg}>
+                    {t("ValidationError")}
+                  </HvTypography>
+                </HvButton>
+              ) : ''}
               {!isViewerRole && !props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
                 <SaveDraftView
                   handleSaveClick={props?.handleSaveClick}
@@ -195,6 +215,25 @@ function TSETaskControlPanelView(props) {
                   )}
                 </>
               )}
+              <HvButton category="semantic" className={classes.splitter}></HvButton>
+              {
+                executionStatus === taskExecutionStatus.Success &&
+                <HvDropDownMenu
+                  id="download_dropdown"
+                  keepOpened={false}
+                  dataList={[
+                    {
+                      label: t("ExportToExcel"),
+                      name: EXPORT_TABLE_TO_EXCEL,
+                      icon: <DocExcel />,
+                    },
+                  ]}
+                  onContainerCreation={() => { }}
+                  onClick={(e, item) => {
+                    onDownloadClick(item);
+                  }}
+                />
+              }
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}
                 id="toggle"
@@ -206,6 +245,7 @@ function TSETaskControlPanelView(props) {
                   alt="toggle"
                 />
               </HvButton>
+              
               <HvTooltip
                 placement="bottom"
                 title={
@@ -240,6 +280,18 @@ function TSETaskControlPanelView(props) {
               </div>
             </div>
           </div>
+          {
+            openTseExportDialog && 
+            <ExportTseToExcel 
+            openTseExportDialog={openTseExportDialog}
+            setOpenTseExportDialog={setOpenTseExportDialog}
+            closeTseExportDialog={closeTseExportDialog}
+            taskId={props.taskId}
+            taskInstanceId={props.taskInstanceId}
+            nodeName={props.node}
+
+            />
+          }
         </HvPanel>
       )}
     </>
