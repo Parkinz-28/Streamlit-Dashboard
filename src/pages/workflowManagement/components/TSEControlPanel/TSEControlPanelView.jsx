@@ -83,7 +83,7 @@ function TSETaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.TASKNODE}
+                src={ICONS.TSEDRAWERNODES}
                 alt="tasknode"
               />
               <HvTypography
