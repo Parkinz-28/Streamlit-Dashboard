@@ -194,6 +194,7 @@ function ParameterInputDisplay(props) {
                 ></HvButton>)
               ) : ""}
               <HvTooltip
+                placement="right-start"
                 title={
                   tempText?.toString()?.length >
                     MIN_CHAR_INPUT_LIMIT_DMT ? (
