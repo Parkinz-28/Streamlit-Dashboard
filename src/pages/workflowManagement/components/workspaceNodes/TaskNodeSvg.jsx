@@ -9,7 +9,6 @@ import { WHITE} from "@core/constants";
 
 const TaskNodeSvg = (props) => {
   const theme = useTheme();
-  let iconPrefix = "";
     const { data } = useQuery(GET_NODEICON_BY_STUDYID, {
       variables: { study_id: props?.selectedStudyId },
     });
@@ -58,7 +57,9 @@ const TaskNodeSvg = (props) => {
 TaskNodeSvg.propTypes = {
   size: PropTypes.string,
   nodeType: PropTypes.string,
-  taskState: PropTypes.string
+  taskState: PropTypes.string,
+  selectedStudyId: PropTypes.number,
+  className: PropTypes.string,
 };
 
 export default TaskNodeSvg;
