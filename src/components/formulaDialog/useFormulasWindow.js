@@ -244,13 +244,27 @@ const useFormulasWindow = (props) => {
                   expressionList: updatedList,
                 })
               );
-              closeFormulaDialog();
+              closeFormulaDialog(); 
+              const nodeId = Object.values(aliasesList)
+              const isInputBinded = deleteEdgesOnOvveride(formulaUpdateControlPanel);
+              if(isInputBinded){
+                getCanvasDetails?.deleteEdgesFunction(nodeId[0]?.sourceNodeId);
+              }
             }
           })
           .catch((error) => {});
       })
       .catch((error) => {});
   };
+
+  const deleteEdgesOnOvveride = (insertedValues) => {
+    for (const key in insertedValues){
+      if(insertedValues[key].isBinding){
+        return true;
+      }
+    }
+    return false;
+  }
 
   return {
     cancelClickHandler,

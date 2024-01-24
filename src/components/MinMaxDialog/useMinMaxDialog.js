@@ -175,6 +175,7 @@ const useMinMaxDialog = (props) => {
     setSelectSubTaskChecked(getFiltered);
     setIsDirty(true);
     setValue("subTask", getFiltered, { shouldValidate: true });
+    setOpenSubTask(false);
   };
 
   /**

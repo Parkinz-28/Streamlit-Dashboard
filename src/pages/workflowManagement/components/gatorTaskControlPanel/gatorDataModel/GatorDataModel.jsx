@@ -184,6 +184,10 @@ function GatorDataModel(props) {
         bindingButtonStyle: {
             minWidth: "45px"
         },
+        bindingBtnPublish: {
+            minWidth: "45px",
+            pointerEvents: "none"
+        },
         tableRow: {
             border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
             padding: 0
@@ -645,7 +649,7 @@ function GatorDataModel(props) {
                                                     : (
                                                         <>
                                                             <HvButton
-                                                                className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton : classes.bindingButtonStyle}
+                                                                className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton :  (isPublished || tabelStatus === aggregatorPanelStatus.Draft) ? classes.bindingBtnPublish : classes.bindingButtonStyle}
                                                                  category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
@@ -653,7 +657,7 @@ function GatorDataModel(props) {
                                                                     handleBinidngBtnClick(column, param);
                                                                     }
                                                                 }}
-                                                                disabled={tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isViewerRole}
+                                                                disabled={isDisabled || isViewerRole}
                                                                 tabIndex={-1}
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished}
                                                             ></HvButton>
