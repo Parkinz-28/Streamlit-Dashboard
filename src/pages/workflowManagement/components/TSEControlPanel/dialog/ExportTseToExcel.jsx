@@ -12,7 +12,6 @@ import {
   HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
 import { DocExcel, Down } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
@@ -23,6 +22,8 @@ import {
   PARAMETER,
   EMPTY_VALUE,
   MODEL_KEYS,
+  MAIN_CIRCUIT_CONDITION,
+  ROOM_CONDITION
 } from "@core/constants";
 
 const ExportTseToExcel = (props) => {
@@ -32,19 +33,20 @@ const ExportTseToExcel = (props) => {
       "& .HvDialog-paper": {
         width: "600px",
         height: "600px",
+        borderRadius: '6px'
       },
     },
     dialogAction: {
-      margin: "0 20px",
+      margin: "0px",
       padding: "20px 0",
     },
     dialogBorder: {
-      padding: "10px !important",
+      padding: "10px 15px 0px 15px !important",
       borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
       borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
     },
     dialogTitle: {
-      paddingTop: "20px",
+      padding: "20px 0 20px 20px",
     },
     dialogSubTitle: {
       padding: "0px 0 10px 0",
@@ -131,7 +133,7 @@ const ExportTseToExcel = (props) => {
     },
     checkBoxContainer: {
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      padding: "5px 16px 5px 75px",
+      padding: "5px 16px 0px 75px",
     },
     checkBoxStyle: {
       color: `${theme.hv.palette.accent.acce1} !important`,
@@ -148,6 +150,13 @@ const ExportTseToExcel = (props) => {
     controlLabel: {
       marginRight: 0,
     },
+    exportBtn: {
+      marginRight: '20px'
+    },
+    paramCheckboxContainer: {
+      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      padding: "5px 16px 0px 95px",
+    }
   }));
 
   const {
@@ -170,7 +179,7 @@ const ExportTseToExcel = (props) => {
       .filter((e) => e.type === PARAMETER)
       .sort((a, b) => a.order - b.order)
       .map((parameter) => {
-        return getCheckBoxAndParameter(parameter);
+        return getCheckBoxAndParameter(parameter, group);
       });
     return values;
   };
@@ -214,7 +223,7 @@ const ExportTseToExcel = (props) => {
                           onFocus={(event) => event.stopPropagation()}
                           classes={{ root: styling.controlLabel }}
                           control={
-                            <Checkbox
+                            <HvCheckBox
                               id={group.displayName}
                               checked={isChecked.every((item) => item === true)}
                               onChange={(e) =>
@@ -240,14 +249,16 @@ const ExportTseToExcel = (props) => {
     }
   };
 
-  const getCheckBoxAndParameter = (parameter) => {
+  const getCheckBoxAndParameter = (parameter, group) => {
     return (
       <HvGrid
         item
         md={12}
         lg={12}
         xl={12}
-        className={styling.checkBoxContainer}
+        className={group?.displayName === MAIN_CIRCUIT_CONDITION || group?.displayName === ROOM_CONDITION ?
+          styling.paramCheckboxContainer :
+          styling.checkBoxContainer}
       >
         <HvCheckBox
           label={parameter?.displayName}
@@ -300,7 +311,7 @@ const ExportTseToExcel = (props) => {
               className={styling.inputParamLabel
               }
             >
-              {t("InputParameterLabel")}
+              {t("Parameters")}
             </div>
             <div className={styling.showCheckbox}>
               {displaySelectAllCheckbox()}
@@ -321,6 +332,7 @@ const ExportTseToExcel = (props) => {
           <HvButton
             id="Export"
             category="primary"
+            className={styling.exportBtn}
             onClick={onExportClick}
             startIcon={
               isLoading && (
