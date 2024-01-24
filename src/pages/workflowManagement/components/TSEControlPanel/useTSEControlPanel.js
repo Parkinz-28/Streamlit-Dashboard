@@ -193,10 +193,6 @@ const useTSETaskControlPanel = (props) => {
     }
   }
 
-  const handleDraftBtnClick = () => {
-    setOpenConfirmationDialog(true);
-  }
-
   const handleDiscardDraft = () => {
     dispatch(setonClickDiscardButton(true));
     //discard all edges of the target node
@@ -288,7 +284,6 @@ const useTSETaskControlPanel = (props) => {
     isLoading,
     handleApiResponse,
     executionStatus,
-    handleDraftBtnClick,
     setOpenConfirmationDialog,
     openConfirmationDialog,
     handleDiscardDraft,

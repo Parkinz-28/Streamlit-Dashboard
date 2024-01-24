@@ -125,34 +125,38 @@ export const getParameterVectors = (source) => {
   return vectorValues
 }
 
-export const updateParameterValues = (modelData, vectorresults) => {
-  const inputParameterNames = vectorresults?.map(function (vectorresult) { return vectorresult.parameterName });
-  let newModelData = { ...modelData };
-  if (newModelData) {
-    Object.values(newModelData).forEach((item) => {
-      if (item.type === PARAMETER) {
-        if (item?.value) {
-          if (item?.value?.isVectorGenerated === true) {
-            item.value.value = '';
-            item.value.isVectorGenerated = false;
-            item.value.isBinding = false;
-          }
-        }
-        if (inputParameterNames.includes(item.displayName)) {
-          const param = vectorresults.find((param) => param.parameterName === item.displayName)
-          item.value.isBinding = param.parameterVectorValue.includes(ALIAS_START)
-          delete item.binding
-          delete item.isErrorMessages;
-          item.value.value = param.parameterVectorValue;
-          item.value.isVectorGenerated = true;
+export const updateParameterValues = (modelData, initValues, vectorresults) => {
+  const vectorParameterNames = vectorresults?.map(function (vectorresult) { return vectorresult.parameterName });
+  let newinitValues = JSON.parse(JSON.stringify(initValues));
+
+  const getParameterKeyByDisplayName = (modelObj, pName) => {
+    let result = null;
+    for (const key in modelObj) {
+      if (modelObj[key].type === GROUP) {
+        result = getParameterKeyByDisplayName(modelObj[key], pName);
+        if (result) {
+          break;
         }
       }
-      if (item.type === GROUP) {
-        return updateParameterValues(item, vectorresults);
+      if (modelObj[key].type === PARAMETER && result === null && pName.includes(modelObj[key]?.displayName)) {
+        result = key;
+        break;
       }
-    })
+    }
+    return result;
   }
-  return newModelData;
+
+  vectorParameterNames.forEach((pName) => {
+    const pKey = getParameterKeyByDisplayName(modelData, pName);
+    const param = vectorresults.find((param) => param.parameterName === pName)
+    if (pKey) {
+      newinitValues[pKey].value = param.parameterVectorValue
+      newinitValues[pKey].isVectorGenerated = true;
+      newinitValues[pKey].isBinding = false;
+    }
+  })
+
+  return newinitValues;
 }
 
 export const hasAnyDuplicateValues = (inputs) => {

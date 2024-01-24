@@ -434,7 +434,7 @@ function ParameterInputDisplay(props) {
                         : false
                     }
                     value={resolveAlias(
-                      parameterDetails?.value?.value,
+                      initInputKeys.value,
                       props.inputMetaData?.aliases,
                       true
                     )}

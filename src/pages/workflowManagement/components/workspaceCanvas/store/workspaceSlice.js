@@ -512,14 +512,12 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.nodeStatus = action.payload;
     },
     updateVectorDetailsInInput: (state, action) => {
-      const { input, inputMetaData } = action.payload;
-      if(!isSameObjects(input,state.canvas.selectedNode.Input.Input_jsonb)){
-        state.canvas.selectedNode.Input.Input_jsonb = input;
+      const { initValues, inputMetaData } = action.payload;
+        state.canvas.selectedNode.Input.initInputValues = initValues;
         state.canvas.selectedNode.InputMetadata.aliases = inputMetaData?.aliases || {};
         state.canvas.selectedNode.InputMetadata.vectorGeneratorSource =
           inputMetaData.vectorGeneratorSource;
         state.canvas.selectedNode.Input.IsInputDirty = true;
-      }
     },
     addingNodeToWorkspace: (state, action) => {
       state.canvas.workSpace.Nodes.push(action.payload);

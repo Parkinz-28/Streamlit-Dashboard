@@ -456,9 +456,16 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const handleVectorResults = (vectorGeneratorSource, metaData) => {
-    const inputModelDatawithVectors = updateParameterValues(JSON.parse(JSON.stringify({...NodeInput?.Input_jsonb})), vectorGeneratorSource)
-    setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
-    dispatch(updateVectorDetailsInInput({input: inputModelDatawithVectors, inputMetaData: metaData}))
+    let newinitValues = JSON.parse(JSON.stringify(initValues));
+    Object.entries(newinitValues).forEach(([paramKey, param]) => {
+      if (param.isVectorGenerated) {
+        newinitValues[paramKey].isVectorGenerated = false;
+        newinitValues[paramKey].isBinding = false;
+        newinitValues[paramKey].value = '';
+      }
+    });
+    newinitValues = updateParameterValues(JSON.parse(JSON.stringify({ ...NodeInput?.Input_jsonb })), newinitValues, vectorGeneratorSource)
+    dispatch(updateVectorDetailsInInput({ initValues: newinitValues, inputMetaData: metaData }))
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click

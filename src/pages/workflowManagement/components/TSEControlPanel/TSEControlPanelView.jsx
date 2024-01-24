@@ -44,7 +44,6 @@ function TSETaskControlPanelView(props) {
     isLoading,
     handleApiResponse,
     executionStatus,
-    handleDraftBtnClick,
     setOpenConfirmationDialog,
     openConfirmationDialog,
     handleDiscardDraft,
@@ -139,27 +138,6 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {!isViewerRole && !props?.isProjectArchived &&
-                !loadingInOut &&
-                executionStatus === t("Draft") && (
-                  <HvButton
-                    id={"discard-draft-btn"}
-                    className={classes.discardBtn}
-                    category="semantic"
-                    onClick={() => {
-                      handleDraftBtnClick();
-                    }}
-                  >
-                    <Close iconSize="XS" />
-                    <HvTypography
-                      id={"discard-draft-btn-text"}
-                      variant={"highlightText"}
-                      className=""
-                    >
-                      {t("DiscardDraft")}
-                    </HvTypography>
-                  </HvButton>
-                )}
               {openConfirmationDialog && (
                 <ConfirmationDialogView
                   onConfirmation={handleDiscardDraft}
