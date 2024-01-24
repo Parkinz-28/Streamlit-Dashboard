@@ -22,7 +22,6 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
-  TSE_ICON_PREFIX
 } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
@@ -239,7 +238,7 @@ const WorkspaceDrawer = (props) => {
       return ICONS.AGGNODE;
     } else if (taskType === INTEGRATOR[1]) {
       return ICONS.INTNODE;
-    } else if (nodeIcons === TSE_ICON_PREFIX) {
+    } else if (nodeIcons) {
       return ICONS.TSEDRAWERNODES;
     } else {
       return ICONS.COMPUTINGTASK;
@@ -353,7 +352,7 @@ const WorkspaceDrawer = (props) => {
                                       src={
                                         getTaskIcon(insideData?.task_type, insideData?.node_icons)
                                       }
-                                      className={insideData?.node_icons === TSE_ICON_PREFIX  ? classes.tseIconStyle : classes.iconStyle}
+                                      className={insideData?.node_icons  ? classes.tseIconStyle : classes.iconStyle}
                                     ></img>
                                   }
                                   onDragStart={(event) => {
