@@ -639,7 +639,9 @@ const useWSCanvas = (props) => {
             selectedNodeData != undefined &&
             (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
         ) {
-            setPanel(true);
+            if(searchParams?.get("expand")){
+                setPanel(true);
+            }
             reactFlowInstance?.setNodes(nodeHighlightArray);
             handleNodeSelection(selectedNodeData);
             reactFlowInstance?.setViewport({
@@ -741,6 +743,11 @@ const useWSCanvas = (props) => {
                     : { ...e, selected: false }
                 );
             reactFlowInstance.setNodes(nodeHighlightArray);
+        }
+        const expandStatusOnReload = searchParams?.get("expand")
+
+        if (!expandStatusOnReload) {
+            setPanel(false)
         }
 
     }, [currentWorkspace.workspace_jsonb, reactFlowInstance]);
@@ -1586,9 +1593,6 @@ const useWSCanvas = (props) => {
             },
         };
 
-        const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
-
-        if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             setnextNodeId(nextNodeId + 1);
@@ -1597,7 +1601,7 @@ const useWSCanvas = (props) => {
             if (!outdatedPopup) {
                 setWorkSpaceState(false);
             }
-        }
+            setShowPaneContext(false)
     };
 
     //for deleting text and task nodes
