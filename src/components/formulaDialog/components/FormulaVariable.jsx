@@ -50,7 +50,7 @@ function FormulaVariable(props) {
     isFormulaBinding,
     setIsFormulaBinding,
     closingFormulaPopup,
-    isPublished
+    isPublished,
   } = useFormulaVariable(props);
   const isNew = props.isNew;
   
@@ -60,6 +60,7 @@ function FormulaVariable(props) {
     bindingButton: {
       minWidth: 45,
       padding: 0,
+      backgroundColor: !isNew ? `unset !important`: '',
     },
     hasErrorStyle: {
       height: "20px",
@@ -157,7 +158,7 @@ function FormulaVariable(props) {
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
           onInput={(event) => updateVariableName(event)}
-          onBlur={props.validateAllVariables}
+          onBlur={isNew ? "" : props.validateAllVariables}
           value={props.variableDetails?.variableName ?? ""}
           readOnly={!isNew}
         ></HvInput>
@@ -209,9 +210,9 @@ function FormulaVariable(props) {
             <HvButton
               className={classes.bindingButton}
               category="ghost"
-              startIcon={isReadOnly ? '' : <img alt="bindingIcon" src={ICONS.BIND} />}
+              startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
-                if(!isReadOnly)
+                if(!isReadOnly && isNew)
                 {bindingPopupVisibility(true)}
               }}
               tabIndex={-1}

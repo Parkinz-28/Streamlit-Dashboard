@@ -26,7 +26,7 @@ function FormulaExpression(props) {
     showAutoSuggestion,
     handleAutoSuggestion,
     handlingSuggestionClick,
-    suggestionList
+    suggestionList,
     } = useFormulaExpression(props);
 
   const isLastParameter = props.index + 1 === props.expressionList.length;

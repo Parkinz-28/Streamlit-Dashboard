@@ -158,7 +158,7 @@ const useFormulaExpression = (props) => {
     handleAutoSuggestion,
     handlingSuggestionClick,
     suggestionList,
-    hideSuggestions
+    hideSuggestions,
   };
 };
 
