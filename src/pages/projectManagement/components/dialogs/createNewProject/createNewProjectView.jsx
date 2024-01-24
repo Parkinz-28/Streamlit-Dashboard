@@ -424,7 +424,14 @@ function CreateNewProject(props) {
                 name={"stationCountry" + [index]}
                 control={control}
                 render={({ field: { name } }) => (
-                  <HvTooltip title={<HvTypography>{Array.isArray(element?.stationCountry) ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ') : element?.stationCountry}</HvTypography>}>
+                  <HvTooltip title={element?.stationCountry !== null ? (
+                    <HvTypography>
+                      {Array.isArray(element?.stationCountry)
+                        ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ')
+                        : element?.stationCountry
+                      }
+                    </HvTypography>
+                  ) : null}>
                     <HvDropdown
                       height={200}
                       className={styling.stationGridStyle}
