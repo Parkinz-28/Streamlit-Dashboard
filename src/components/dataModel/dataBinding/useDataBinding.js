@@ -398,10 +398,6 @@ const useDataBinding = (props) => {
                         ? `${displayName(d)} (${convertBindingValueToString(
                             d.value
                           )} ${d.guiunit ? d.guiunit : ""})`
-                        : selectedTaskDetails?.taskId === MMT_TASKID
-                        ? `${d.group_name.trim() + "-" + displayName(d)} (${
-                            d.value?.toString().length > 0 ? d.value : EMPTY_VAL
-                          } ${d.guiunit ? d.guiunit : ""})`
                         : `${displayName(d)} (${
                             d.value?.toString().length > 0
                               ? typeof d.value === OBJECT &&
