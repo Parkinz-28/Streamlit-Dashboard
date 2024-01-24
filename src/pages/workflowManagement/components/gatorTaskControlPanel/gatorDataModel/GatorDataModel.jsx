@@ -76,7 +76,7 @@ function GatorDataModel(props) {
     let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
     const useStyles = makeStyles((theme) => ({
         modelInputStyle: {
-            width: 132,
+            width: 134,
             marginLeft: 0,
             paddingBottom: 3,
             height: 30,
@@ -107,7 +107,7 @@ function GatorDataModel(props) {
                 border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
                 height: "31px !important",
                 marginTop: "0px !important",
-                width: 131
+                width: 133
             }
         },
         modelInputStylePublished: {
@@ -223,7 +223,7 @@ function GatorDataModel(props) {
             fontWeight: 400,
             width: "max-content",
             textAlign: "center",
-            minWidth: 30
+            minWidth: 30,
         },
         firstColumn: {
             textAlign: "left",
@@ -281,7 +281,7 @@ function GatorDataModel(props) {
         bindingStyle: {
             textDecoration: "none",
             fontSize: "small",
-            width: "220px",
+            maxWidth: "195px",
             textAlign: "right",
             display: "flex",
             paddingTop: "1px",
@@ -312,7 +312,8 @@ function GatorDataModel(props) {
         overflowTool: {
             marginTop: "7px",
             width: 132,
-            paddingRight: 7
+            marginRight: 5,
+            marginLeft: 5
         },
         headerStyles: {
             display: "flex",
@@ -350,14 +351,15 @@ function GatorDataModel(props) {
             letterSpacing: "0.36px"
         },
         bindingParam: {
-            margin: "8px 15px",
+            margin: "8px 0px",
             alignItems: "center",
             fontWeight: 400,
             display: "flex",
             fontStyle: "normal",
-            paddingRight: "14px",
+            paddingRight: "32px",
             width: "max-content",
-            minWidth: 30
+            minWidth: 62,
+            justifyContent: "center"
         },
         headerStyle:{
             position: "sticky",
@@ -387,7 +389,7 @@ function GatorDataModel(props) {
             },
           },
           warningErrorStyle: {
-            width: 100,
+            width: 101,
             marginLeft: 0,
             paddingBottom: 3,
             height: 30,
@@ -418,11 +420,10 @@ function GatorDataModel(props) {
                 border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
                 height: "31px !important",
                 marginTop: "0px !important",
-                width: 99
+                width: 100
             }
         },
     }));
-
     const classes = useStyles();
     const { t } = useTranslation();
     const cellStyling = (nodeType) => {
