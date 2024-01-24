@@ -153,10 +153,6 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                         }
                                     }
                                   }
-                                  if(paramObj[paramkey].hasOwnProperty(MODEL_KEYS.rules) && paramObj[paramkey].rules?.length){
-                                    const resolvedValue = resolveAliases(paramObj[paramkey].value, selectedNode.InputMetadata, SOURCEVALUE)
-                                    loopingOverRules(paramObj[paramkey].rules, NodeObj, selectedNode.InputMetadata, resolvedValue)
-                                  }
                                 }
                             }
                         }
@@ -178,7 +174,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                 general_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
             ) {
                 delete general_inputs[paramkey][MODEL_KEYS.Errors];
-                const validatableObj = { ...general_inputs[paramkey]?.value };
+                const validatableObj = { ...general_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
                 validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                 let errors = getValidationRuleErrors(
                     validatableObj,
@@ -204,7 +200,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                 sipl_lipl_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
             ) {
                 delete sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors];
-                const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value };
+                const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
                 validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                 let errors = getValidationRuleErrors(
                     validatableObj,
@@ -217,10 +213,6 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                         hasAnyError = true;
                     }
                 }
-            }
-            if(sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(MODEL_KEYS.rules) && sipl_lipl_inputs[paramkey]?.value?.rules?.length){
-              const resolvedValue = resolveAliases(sipl_lipl_inputs[paramkey]?.value?.value, selectedNode.InputMetadata, SOURCEVALUE)
-              loopingOverRules(sipl_lipl_inputs[paramkey]?.value?.rules, NodeObj, selectedNode.InputMetadata, resolvedValue)
             }
            }
        }
@@ -495,26 +487,22 @@ export const isSameObjects=(object1,object2)=>{
     return true;
 }
 
-export const updateObjectValue = (object, newValue, path, inputMetaData, valueObject) => {
+export const updateObjectValue = (object, newValue, path, inputMetaData, valueObject, updateObj) => {
   const stack = path.split(".");  
-  const [,value,parameter] = path.split(".").reverse();
   const isEnabled = path?.toLowerCase()?.endsWith("isenabled");
-  const valueKey = `${parameter}.${value}`
   while (stack.length > 1) {
     let key = stack.shift();
     object = object[key];
     if (newValue === false && object?.value?.ui_type === TEXTBOX && isEnabled ) {
       delete object?.errors;
-      updateObjectValue(valueObject, "", valueKey, inputMetaData, valueObject);
+    }
+    if(path.toLowerCase().endsWith('value') && object !== undefined){
+      let [paramKey, valueKey] = object.path.split(".");
+      delete updateObj[paramKey][valueKey]?.errors;
     }
   }
   let last_key = stack.shift();
   object[last_key] = newValue;
-  if(newValue === "") {
-    delete object?.isBinding
-    delete object?.isVectorGenerated
-    delete object?.isFormulaGenerated
-  }
 };
 
 /**
@@ -522,9 +510,9 @@ export const updateObjectValue = (object, newValue, path, inputMetaData, valueOb
  */
 export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData, valueObject) => {
   if(item?.toLowerCase()?.endsWith("isenabled") || item?.toLowerCase()?.endsWith("isrequired")){
-    updateObjectValue(updateObj, result, item, inputMetaData, valueObject);
+    updateObjectValue(updateObj, result, item, inputMetaData, valueObject, updateObj);
   } else {
-    updateObjectValue(valueObject, result, item, inputMetaData, valueObject);
+    updateObjectValue(valueObject, result, item, inputMetaData, valueObject, updateObj);
   }
 };
 

@@ -596,3 +596,4 @@ export const TSE_ICON_PREFIX = "TSEICON";
 export const NODE_ICON_PREFIX = "NODEICON";
 export const BLUE_ICON_PREFIX = "BLUE";
 export const WHITE = "#414141";
+export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV]
