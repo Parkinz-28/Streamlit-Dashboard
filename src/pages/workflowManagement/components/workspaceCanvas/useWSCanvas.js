@@ -2270,7 +2270,7 @@ const useWSCanvas = (props) => {
     const isAliasNameUnique = async () => {
         if (AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)) {
             let aliasNames = [];
-            let selectedNodeAliasName = selectedNodeDetails?.Input?.Input_jsonb?.arrester_info?.AliasName?.value?.value?.toLowerCase();
+            let selectedNodeAliasName = selectedNodeDetails?.Input?.initInputValues?.AliasName?.value?.toLowerCase();
             aliasNames.push(selectedNodeAliasName);
 
             const res = await arresterAliasName();

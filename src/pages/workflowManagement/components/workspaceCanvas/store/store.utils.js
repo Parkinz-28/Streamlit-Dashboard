@@ -575,7 +575,7 @@ export const generateQuery = (selectedNode,allNodes,) => {
 
     query += `
       ${series}: get_task_instance_data(args: {task_id: ${task_id}, task_instance_id: ${task_instance_id}, workspace_id: ${workspace_id}}) {
-        alias_name:in_jsonb(path: "arrester_info.AliasName.value.value")
+        alias_name:in_jsonb(path: "AliasName.value")
         task_instance_id
       }`
       }
