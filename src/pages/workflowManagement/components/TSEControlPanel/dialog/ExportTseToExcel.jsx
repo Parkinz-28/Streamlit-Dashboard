@@ -39,14 +39,15 @@ const ExportTseToExcel = (props) => {
     dialogAction: {
       margin: "0px",
       padding: "20px 0",
+      borderTop: "1px solid rgba(0, 0, 0, 0.12)"
     },
     dialogBorder: {
-      padding: "10px 15px 0px 15px !important",
+      padding: "10px 15px 0px 24px !important",
       borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
       borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
     },
     dialogTitle: {
-      padding: "20px 0 20px 20px",
+      padding: "16px 0 16px 16px",
     },
     dialogSubTitle: {
       padding: "0px 0 10px 0",
@@ -78,9 +79,9 @@ const ExportTseToExcel = (props) => {
       fontWeight: 400,
       lineHeight: "20px",
       letterSpacing: "0.02em",
-      margin: "10px 0 15px 0px",
       display: "flex",
       justifyContent: "space-between",
+      paddingBottom: '16px'
     },
     outputParamLabel: {
       fontSize: "14px",
@@ -133,7 +134,7 @@ const ExportTseToExcel = (props) => {
     },
     checkBoxContainer: {
       borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      padding: "5px 16px 0px 75px",
+      padding: "5px 16px 2px 75px",
     },
     checkBoxStyle: {
       color: `${theme.hv.palette.accent.acce1} !important`,
@@ -146,6 +147,9 @@ const ExportTseToExcel = (props) => {
     showCheckbox: {
       flex: 1,
       textAlign: "right",
+      position: 'relative',
+      bottom: '8px',
+      left: '6px'
     },
     controlLabel: {
       marginRight: 0,

@@ -783,6 +783,7 @@ function GatorDataModel(props) {
          value={tempText}
          tabelStatus={props.tabelStatus}
          nodeType={props.nodeType}
+         inputMetaDataDetails={inputMetaDataDetails}
          />
       )}
         </div>

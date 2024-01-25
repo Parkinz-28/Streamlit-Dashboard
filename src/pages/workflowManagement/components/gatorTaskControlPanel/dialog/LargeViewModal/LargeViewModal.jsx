@@ -13,9 +13,10 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { taskNodeTypes } from "@core/enums";
 
-import { ARCHIVED, DRAFT_NODE } from "@core/constants";
+import { ARCHIVED, DRAFT_NODE, EMPTY_VAL } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { updatevalues } from "../../store/gatorSlice";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -73,7 +74,31 @@ const LargeViewModal = (props) => {
     props.tabelStatus === DRAFT_NODE ||
     isProjectArchived === ARCHIVED ||
     isViewerRole || props.nodeType === taskNodeTypes.integrator ;
+    
+    const hasBinding = (item) => {
+      return item?.isBinding;
+  };
+  let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
+  const cellData = `${props?.saveGatorTableData?.column?.key}.${props?.saveGatorTableData?.param?.key}`;
+  let resolvedValue =  gatorDataValues !== null ? resolveAlias(gatorDataValues[cellData]?.value,
+  props.inputMetaDataDetails?.aliases,
+  true) : null;
+  let result;
 
+const displayDefaultValue = () => {
+  if (gatorDataValues !== null && hasBinding(gatorDataValues[cellData])) {
+    if (resolvedValue === EMPTY_VAL) {
+      result = "";
+    } else {
+      result = resolvedValue;
+    }
+  } else if (gatorDataValues !== null) {
+      result = gatorDataValues[cellData]?.value || "";
+  } else {
+    result = "";
+  }
+  return result;
+};
   return (
     <div>
       <HvDialog
@@ -107,13 +132,7 @@ const LargeViewModal = (props) => {
           >
             <HvTextArea
               name="body"
-              defaultValue={
-                props.value ?
-                props?.value[
-                    `${props?.saveGatorTableData?.column?.key}.${props?.saveGatorTableData?.param?.key}`
-                  ]?.value
-                  : ''
-              }
+              defaultValue={displayDefaultValue}
               readOnly={isReadOnly || isPublished}
               rows={6}
             />
