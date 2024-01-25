@@ -85,7 +85,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft } from "./store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./store/store.utils";
@@ -167,13 +167,7 @@ const useWSCanvas = (props) => {
     const [panel, setPanel] = useState(false);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-    const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE, {
-        onCompleted: () => {
-            if (isDirty) {
-                dispatch(setonClickSaveDraftButton(true));
-            }
-        }
-    });
+    const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE);
     const [nodeText, setNodeText] = useState("");
     const [textNodeId, setTextNodeId] = useState("");
     const [fontSize, setFontSize] = useState("");
@@ -1364,6 +1358,9 @@ const useWSCanvas = (props) => {
                     }));
                     reactFlowInstance.setNodes(newData);
                   }
+                  if(panel && isDirty){
+                    dispatch(callSaveDraft());
+                    }
                   if (!onSuccess) return;
                   onSuccess();
                 }

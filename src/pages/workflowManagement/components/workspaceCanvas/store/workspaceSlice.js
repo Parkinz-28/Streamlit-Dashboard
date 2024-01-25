@@ -99,6 +99,7 @@ const initialState = {
   nodeDeleted:false,
   arresterError: false,
   showVectorGenerator: false,
+  saveDraftStatus: false
 };
 
 PropTypes.checkPropTypes(
@@ -554,7 +555,9 @@ export const workspaceSlice = createSlice({
     setnodeDeleted:(state,action)=>{
       state.nodeDeleted=action.payload;
     },
-
+    callSaveDraft: (state, action) => {
+      state.saveDraftStatus= !state.saveDraftStatus;
+    }
   },
 });
 
@@ -593,7 +596,8 @@ export const {
   setnodeDeleted,
   setArresterError,
   addRule,
-  removeRule
+  removeRule,
+  callSaveDraft
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
