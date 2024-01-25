@@ -176,6 +176,7 @@ const TaskNode = (props) => {
     showBorder,
     textareaRef,
     selectedStudyId,
+    adjustTextAccordingToCanvas
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -355,6 +356,7 @@ const TaskNode = (props) => {
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
+            adjustTextAccordingToCanvas()
           }}
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}

@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { BIG, MID, SMALL,MAX_TEXT_LIMIT } from "@core/constants";
+import { BIG, MID, SMALL, MAX_TEXT_LIMIT } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
 
 const PlaneTextNode = (props) => {
@@ -9,10 +9,10 @@ const PlaneTextNode = (props) => {
   const {
     onKeyDownInput,
     editText,
-    setEditText,
     getRows,
     textareaRef,
-    onBlurTextNode
+    onBlurTextNode,
+    onDoubleClickText
   } = usePlaneTextNode(props);
 
   const { t } = useTranslation();
@@ -27,20 +27,25 @@ const PlaneTextNode = (props) => {
     fontWeight: "400px",
     border: "none",
     backgroundColor: "transparent",
-    fontFamily:"unset",
+    fontFamily: "unset",
     minHeight: textFontSize === SMALL || !textFontSize ? "40px" : textFontSize === MID ? "60px" : "90px",
     minWidth: textFontSize === SMALL ? "70px" : textFontSize === MID ? "100px" : textFontSize === BIG ? "170px" : "70px",
     fontSize: textFontSize === SMALL ? "12px" : textFontSize === MID ? "18px" : textFontSize === BIG ? "32px" : "12px",
     lineHeight: textFontSize === SMALL ? "18px" : textFontSize === MID ? "26px" : textFontSize === BIG ? "42px" : "18px",
   }
 
+  const { data: { isProjectArchived, isPublished } } = props
+
   return (
     <React.Fragment>
       <textarea
         id="textArea"
-        disabled={valueOfText === "" && props?.data?.isPublished}
         placeholder={t("AddText")}
-        readOnly={props.data.isProjectArchived ? true : editText}
+        readOnly={
+          editText
+          || isPublished
+          || isProjectArchived
+        }
         rows={getRows()}
         style={dynamicCSSToTextArea}
         ref={textareaRef}
@@ -55,10 +60,9 @@ const PlaneTextNode = (props) => {
         defaultValue={valueOfText ? props.data.textValue : ""}
         onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => {
-          setEditText(false);
-        }}
+        onDoubleClick={() => onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
+        onClick={(e) => e.preventDefault()}
       />
     </React.Fragment>
   );
@@ -69,6 +73,10 @@ PlaneTextNode.propTypes = {
   textValue: PropTypes.string,
   fontSize: PropTypes.string,
   textNodeHandler: PropTypes.func,
+  data: PropTypes.shape({
+    isPublished: PropTypes.bool,
+    isProjectArchived: PropTypes.bool
+  })
 };
 
 export default React.memo(PlaneTextNode);

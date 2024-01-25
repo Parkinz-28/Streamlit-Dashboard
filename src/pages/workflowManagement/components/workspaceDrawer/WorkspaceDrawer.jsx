@@ -233,14 +233,22 @@ const WorkspaceDrawer = (props) => {
   const integratorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === INTEGRATOR[1];
   });
-  const getTaskIcon = (taskType, nodeIcons) => {
-    if (taskType === AGGREGATOR[1]) {
-      return ICONS.AGGNODE;
-    } else if (taskType === INTEGRATOR[1]) {
-      return ICONS.INTNODE;
-    } else if (nodeIcons) {
+
+  let imageSrc = ""
+
+  function createDragImage(imageSrc) {
+    const dragImage = new Image();
+    dragImage.src = imageSrc;
+    dragImage.width = 50; // Set the desired width for the drag image
+    return dragImage;
+  }
+
+  const getTaskIcon = (nodeIcons) => {
+    if (nodeIcons) {
+      imageSrc = ICONS.TSEDRAWERNODES
       return ICONS.TSEDRAWERNODES;
     } else {
+      imageSrc = ICONS.COMPUTINGTASK
       return ICONS.COMPUTINGTASK;
     }
   };
@@ -350,16 +358,16 @@ const WorkspaceDrawer = (props) => {
                                     <img
                                       alt=''
                                       src={
-                                        getTaskIcon(insideData?.task_type, insideData?.node_icons)
+                                        getTaskIcon(insideData?.node_icons)
                                       }
                                       className={insideData?.node_icons  ? classes.tseIconStyle : classes.iconStyle}
                                     ></img>
                                   }
                                   onDragStart={(event) => {
-                                    onDragStart(
-                                      event,
-                                      JSON.stringify(insideData)
-                                    );
+                                    event.dataTransfer.setData("text/plain", "");
+                                    event.dataTransfer.setDragImage(createDragImage(imageSrc), 0, 0);
+
+                                    onDragStart(event, JSON.stringify(insideData));
                                     handleDragEnd();
                                   }}
                                   className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&

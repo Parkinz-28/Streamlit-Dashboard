@@ -4,7 +4,7 @@ import { ENTER, ESCAPE, BIG, MID, SMALL } from "@core/constants";
 
 const usePlaneTextNode = (props) => {
 
-  const [editText, setEditText] = useState(false);
+  const [editText, setEditText] = useState(true);
   const inputRef = useRef()
   const textareaRef = useRef(null);
 
@@ -62,14 +62,6 @@ const usePlaneTextNode = (props) => {
   }
 
   useEffect(() => {
-    if (props.data.textValue === "") {
-      setEditText(false);
-    } else {
-      setEditText(true);
-    }
-  }, []);
-
-  useEffect(() => {
     if (textareaRef.current) {
       if (props.data.fontSize === SMALL || !props.data.fontSize) {
         textareaRef.current.style.height = `${getRows() * 13.5}px`;
@@ -89,6 +81,10 @@ const usePlaneTextNode = (props) => {
     }
   }, [props.data.textValue, props.data.fontSize]);
 
+  const onDoubleClickText = () => {
+    setEditText(false)
+  }
+
 
   return {
     onKeyDownInput,
@@ -97,7 +93,8 @@ const usePlaneTextNode = (props) => {
     inputRef,
     getRows,
     textareaRef,
-    onBlurTextNode
+    onBlurTextNode,
+    onDoubleClickText
   }
 
 }
