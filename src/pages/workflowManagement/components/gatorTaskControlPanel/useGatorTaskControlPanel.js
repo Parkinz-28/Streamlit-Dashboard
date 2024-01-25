@@ -43,6 +43,7 @@ const useGatorTaskControlPanel = (props) => {
   const [studyId, setStudyId] = useState(0);
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [openNewDataView, setOpenNewDataView] = useState(false);
+  const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const { t } = useTranslation();
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
@@ -61,6 +62,9 @@ const useGatorTaskControlPanel = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+
   useEffect(() => {
     if (props.node) {
       setDisplayPanel(true);
@@ -71,12 +75,12 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      props?.saveButton &&
-      isAggregatorPanelDirty
+      workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isAggregatorPanelDirty && !saveDraftFlag
     ) {
       saveData();
     }
-  }, [props?.saveButton]);
+  }, [saveDraftStatus]);
+
   useEffect(() => {
     setIsLoading(true);
     getParameterData();
@@ -218,9 +222,11 @@ const useGatorTaskControlPanel = (props) => {
 
   const saveCanvasData = () => {
     if (!props?.saveButton) {
-      props?.handleSaveClick(saveData)
+      props?.handleSaveClick(saveData);
+      setSaveDraftFlag(true);
     }
     else{
+      setSaveDraftFlag(false);
       saveData();
     }
   } 
@@ -286,7 +292,6 @@ const useGatorTaskControlPanel = (props) => {
     handlePanelClose,
     displayPanel,
     isLoading,
-    saveData,
     isReadyOnly,
     panelToggle, setPanelToggle,
     handleExpandPanel,

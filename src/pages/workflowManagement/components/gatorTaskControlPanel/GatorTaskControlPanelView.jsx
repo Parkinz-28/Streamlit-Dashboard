@@ -51,7 +51,6 @@ function GatorTaskControlPanelView(props) {
     setSaveConfirmation,
     isInputsHasAnyValidationErrors,
     isLoading,
-    saveData,
     isReadyOnly,
     handleExpandPanel,
     editData,

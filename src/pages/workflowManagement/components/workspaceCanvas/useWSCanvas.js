@@ -1371,7 +1371,7 @@ const useWSCanvas = (props) => {
                     }));
                     reactFlowInstance.setNodes(newData);
                   }
-                  if(panel && isDirty){
+                  if(panel && (isDirty || isAggregatorPanelDirty)){
                     dispatch(callSaveDraft());
                     }
                   if (!onSuccess) return;

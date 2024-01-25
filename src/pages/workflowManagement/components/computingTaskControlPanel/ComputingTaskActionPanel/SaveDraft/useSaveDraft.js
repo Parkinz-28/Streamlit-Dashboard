@@ -25,7 +25,7 @@ const useSaveDraft = (props) => {
 
   // useEffect to call saveDraft function on canvas save call 
   useEffect(() => {
-    if ((workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && updatedAt !== "")) {
+    if (workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && updatedAt !== "") {
       saveApiHandler();
     }
   }, [saveDraftStatus]);
