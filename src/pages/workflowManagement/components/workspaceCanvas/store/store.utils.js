@@ -407,8 +407,8 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         paramObject[MODEL_KEYS.Errors].includes(
             ERRORS_MESSAGES["DimensionMismatch"]
         );
-
-    const validatableObj = getValidatableObj(paramObject, valueKey,initParamObject);
+        
+    const validatableObj = getValidatableObj(paramObject[valueKey], valueKey,initParamObject);
     if (validatableObj?.isBinding) {
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
