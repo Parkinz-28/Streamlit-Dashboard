@@ -175,12 +175,12 @@ const useDataBinding = (props) => {
     let parametersResult = outputData;
     if(searchingKey != null){
       parametersResult = parametersResult.filter(
-        (d) => d.key_name === searchingKey && d.origin === parameterFilter.origin
+        (d) => d.param_key === searchingKey && d.origin === parameterFilter.origin
       );
     }
       setOutput(parametersResult);
       return parametersResult
-        .filter((data) => data.key_name === searchingKey )
+        .filter((data) => data.param_key === searchingKey )
         .map((data, index) => ({
           label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
             data.guiunit ? data.guiunit : ""
