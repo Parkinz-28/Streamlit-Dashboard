@@ -20,28 +20,16 @@ const useSaveDraft = (props) => {
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus)
-  const onSaveDraftClick = useSelector((store) => store.workSpaceSaveInfo.onSaveDraftClick);
-
-  //Simulating onClick on the save draft button if user press control+s 
-  // const simulateDraftButtonClickEvent = () => {
-  //   const draftButton = document.querySelector('#my-draft-button');
-  //   const clickEvent = new MouseEvent('click', {
-  //     view: window,
-  //     bubbles: true,
-  //     cancelable: true,
-  //   });
-
-  //   draftButton.dispatchEvent(clickEvent);
-  // };
+  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
 
 
-  // workSpaceSliceInfo?.isWorkSpaceSavedOrNot, workSpaceSliceInfo?.saveDraftFunction, saveDraftFlag, isWorkSpaceSavedOrNot, props.updatedAt, onSaveDraftClick
+  // useEffect to call saveDraft function on canvas save call 
   useEffect(() => {
     if ((workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && updatedAt !== "")) {
       saveApiHandler();
     }
   }, [saveDraftStatus]);
+
 
   // saveApi call
   const saveApiHandler = () => {
