@@ -73,6 +73,9 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
           selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
         ) {
           let valueObject = { ...paramObj[VALUE] };
+          if(valueObject.hasOwnProperty(VALUE) ){
+            valueObject = getValidatableObj(valueObject, VALUE,flatJsonInput[pkey]);
+          }
           if (valueObject?.isBinding) {
             valueObject.value = resolveAliases(
               paramObj[VALUE]?.value,
@@ -135,7 +138,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired,selected
                                 ) {
                                   if(paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)){
                                     delete paramObj[MODEL_KEYS.Errors];
-                                    const validatableObj = { ...paramObj[paramkey], value: initValuesJson[pkey]?.value };
+                                    const validatableObj =getValidatableObj(paramObj,VALUE,initValuesJson);
                                     let sourceNodeId = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCENODEID)
                                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                                     let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success  || selectedNode?.nodeStatus === taskExecutionStatus?.Failed)  ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
@@ -391,6 +394,9 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
         })
 }
 
+export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
+  return { ...paramObject, value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
+}
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
     let errors;
     if(selectedNode?.nodeDetails){
@@ -402,7 +408,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             ERRORS_MESSAGES["DimensionMismatch"]
         );
 
-    const validatableObj = { ...paramObject[valueKey], value: initParamObject[valueKey], isBinding: initParamObject.isBinding, isFormulaGenerated: initParamObject.isFormulaGenerated};
+    const validatableObj = getValidatableObj(paramObject, valueKey,initParamObject);
     if (validatableObj?.isBinding) {
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
@@ -416,7 +422,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
             valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);
         }
         errors = getValidationRuleErrorsForMMT(
-            valueObject, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject.tolPctMax}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject.tolPctMin}, 
+          validatableObj, {...paramObject[MODEL_KEYS.TolPctMax], value: initParamObject.tolPctMax}, {...paramObject[MODEL_KEYS.TolPctMin], value: initParamObject.tolPctMin}, 
 
         );
     }else{
