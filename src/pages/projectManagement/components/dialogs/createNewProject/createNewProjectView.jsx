@@ -59,7 +59,7 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "120px",
   },
   stationSettings: {
-    padding: "0px 15px 0px 15px",
+    padding: "8px 15px 0px 15px",
   },
   tagText: {
     margin: "0 0 0 15px",
@@ -156,24 +156,32 @@ const useStyles = makeStyles((theme) => ({
   parentGridStyle: {
     maxHeight: "95%",
     display: "flex",
-    gap: '8px'
+    gap: '8px',
+    paddingTop: "8px !important",
   },
   stationGridStyle: {
     width: "158px",
-    marginLeft: "1px",
-    marginRight: "1px"
   },
   configurationStyle:{
     width: "158px",
     marginLeft: "1px",
     marginRight: "1px",
-    cursor: 'not-allowed'
+    "& .HvListItem-root.HvListItem-condensed":{
+      padding: "0px !important"
+    }
   },
   dropDownEnvStyle: {
     width: "128px",
+  },
+  dropDownEnvEditStyle: {
+    width: "128px",
+    cursor: 'not-allowed',
+  },
+  configurationEditStyle:{
+    width: "158px",
     marginLeft: "1px",
     marginRight: "1px",
-    cursor: 'not-allowed'
+    cursor: 'not-allowed',
   },
   removeStationButtonStyle: {
    marginTop: '2px'
@@ -272,6 +280,14 @@ const useStyles = makeStyles((theme) => ({
       display: "none",
     },
   },
+  dropDownList: {
+    "& .HvDropdownList-listContainer": {
+      padding: 10,
+    },
+    "& .HvListItem-gutters":{
+      padding: 0
+    }
+  },
   disabledCheckBox: {
     border: "1px solid rgba(65,65,65,0.12)",
     borderRadius: 4,
@@ -280,7 +296,7 @@ const useStyles = makeStyles((theme) => ({
       fontWeight: 600,
       color: theme.hv.palette.accent.acce1,
     }
-  }
+  },
 }));
 
 function CreateNewProject(props) {
@@ -454,6 +470,9 @@ function CreateNewProject(props) {
                         setValue(name, value, { shouldValidate: true });
                         setIsDirty(true);
                       }}
+                      classes={{
+                      rootList: styling.dropDownList,
+                    }}
                       status={parseStatus(name)}
                       showSearch
                       statusMessage={parseStatusMessage(name)}
@@ -536,7 +555,7 @@ function CreateNewProject(props) {
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={74}
-                    className={styling.dropDownEnvStyle}
+                    className={(Object.keys(props?.selectedProjectData || {}).length) ? styling.dropDownEnvEditStyle : styling.dropDownEnvStyle}
                     name={name}
                     label={
                       "stationEnvironment" + [index] === "stationEnvironment0"
@@ -562,7 +581,7 @@ function CreateNewProject(props) {
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
                     classes={{
-                      dropdownHeader: styling.disabledDropDown,
+                      dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
                     readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   /> 
@@ -593,7 +612,7 @@ function CreateNewProject(props) {
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={140}
-                    className={styling.configurationStyle}
+                    className={(Object.keys(props?.selectedProjectData || {}).length) ? styling.configurationEditStyle : styling.configurationStyle}
                     name={name}
                     label={
                       "stationConfiguration" + [index] ===
@@ -620,7 +639,7 @@ function CreateNewProject(props) {
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
                     classes={{
-                      dropdownHeader: styling.disabledDropDown,
+                      dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
                     readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   />
