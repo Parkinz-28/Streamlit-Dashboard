@@ -39,6 +39,7 @@ function CalculateButton(props) {
     closeAsset,
     handleCancelRunningExecution,
     enableInputControlPanel,
+    calculateClicked
   } = useCalculateButton(props);
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -140,7 +141,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (((props.taskId === MMT_TASKID) ||
+                (((props.taskId === MMT_TASKID) || calculateClicked ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
                   ))) &&

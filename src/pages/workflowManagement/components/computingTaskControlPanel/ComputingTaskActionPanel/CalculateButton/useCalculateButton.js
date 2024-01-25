@@ -27,6 +27,7 @@ const useCalculateButton = (props) => {
   const [selectOption, setSelectOption] = useState("");
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [calculateClicked, setCalculateClicked] = useState(false);
   const { instance } = useMsal();
   const { t } = useTranslation();
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
@@ -64,6 +65,9 @@ const useCalculateButton = (props) => {
   }, [shouldTriggerCalculation])
 
   const handleCalculate = () => {
+    if (!calculateClicked) {
+      setCalculateClicked(true);
+    }
     props.setOutputToggle(false);
     if (!props.saveButtonStatus) {
       props.handleSaveClick(props.checkIsValid);
@@ -174,7 +178,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
   };
 };
 
