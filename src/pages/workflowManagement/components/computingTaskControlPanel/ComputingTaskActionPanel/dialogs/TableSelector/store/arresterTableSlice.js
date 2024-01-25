@@ -33,7 +33,7 @@ export const arresterTableSlice = createSlice({
     },
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.initArresterInputData[key].value = state.controlPanelData.input.general_inputs[key][itemKey]?.value_type === 'float' ? parseFloat(inputvalue) : inputvalue;
+      state.initArresterInputData[key].value = state.controlPanelData.input.general_inputs[key][itemKey]?.value_type === 'float' && inputvalue !== "" ? parseFloat(inputvalue) : inputvalue;
       if (
         MODEL_KEYS.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
@@ -120,7 +120,7 @@ export const arresterTableSlice = createSlice({
       delete state.controlPanelData.input.general_inputs[key].errors;
     },
     resetGeneralData: (state,action) => {
-      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord, inputMetaData} = state.initialGeneralData;
+      const {general_inputs,sipl_and_lipl_inputs,currentSharingParam, selectedArresterTableRecord, inputMetaData, initInputData} = state.initialGeneralData;
       const {input} = state.initialControlPanelInputData;
       state.controlPanelData.input.general_inputs = general_inputs;
       state.controlPanelData.input.sipl_and_lipl_inputs = sipl_and_lipl_inputs;
@@ -129,6 +129,7 @@ export const arresterTableSlice = createSlice({
       let metaDataDetails = inputMetaData &&  Object.keys(inputMetaData).length ? inputMetaData : { aliases:{}}
       state.tempInputMetaData.aliases = metaDataDetails?.aliases;
       state.controlPanelData.input = input !== undefined ? input : state.controlPanelData?.input;
+      state.initArresterInputData = initInputData
       state.initialControlPanelInputData = {};
     },
     setSelectedRecord: (state,action) => {
@@ -185,15 +186,14 @@ export const arresterTableSlice = createSlice({
       state.isDirtyArresterTable = true;
     },
     removeBindingValueInTempData: (state, action) => {
-      const { groupKey, parameterKey, valueKey, updateKey, valueToBeDeleted } =
+      const { groupKey, parameterKey, updateKey, valueToBeDeleted } =
         action.payload;
-      const keyObject = state.controlPanelData.input[groupKey][parameterKey][valueKey];
+      const keyObject = state.initArresterInputData[parameterKey];
       keyObject[updateKey] = "";
       keyObject["isBinding"] = false;
       keyObject["isVectorGenerated"] = false;
       keyObject["isFormulaGenerated"] = false;
       state.isDirtyArresterTable = true;
-      delete keyObject["unit_conversion"];
       delete state.tempInputMetaData.aliases[valueToBeDeleted];
       delete state.controlPanelData.input[groupKey][parameterKey][ERRORS];
     }

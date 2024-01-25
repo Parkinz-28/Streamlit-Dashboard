@@ -239,7 +239,6 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
-console.log("isFormulaError", isFormulaError);
   /**
    * Get Task Details for initial and well when status is success
    * 
@@ -396,7 +395,7 @@ console.log("isFormulaError", isFormulaError);
       dispatch(setTempInputMetaData({aliases:responseData?.in_metadata}))
       getFilterdData(input?.general_inputs, currentSharingFilterData, initArresterData);
       getFilterdData(input?.sipl_and_lipl_inputs, currentSharingFilterData, initArresterData);
-      dispatch(setInitialGeneralData({general_inputs:input?.general_inputs, sipl_and_lipl_inputs:input?.sipl_and_lipl_inputs,currentSharingParam: currentSharingFilterData, selectedArresterTableRecord : input?.inserted_values?.Arrester_Table?.value?.value, inputMetaData: responseData?.in_metadata}));
+      dispatch(setInitialGeneralData({general_inputs:input?.general_inputs, sipl_and_lipl_inputs:input?.sipl_and_lipl_inputs,currentSharingParam: currentSharingFilterData, selectedArresterTableRecord : responseData.in_jsonb?.Arrester_Table?.value?.value, inputMetaData: responseData?.in_metadata, initInputData: JSON.parse(JSON.stringify(responseData.in_jsonb))}));
       dispatch(updateCurrentStatus(current_status));
       dispatch(setCurrentSharingParams(currentSharingFilterData));
     }
@@ -457,9 +456,16 @@ console.log("isFormulaError", isFormulaError);
   }
 
   const handleVectorResults = (vectorGeneratorSource, metaData) => {
-    const inputModelDatawithVectors = updateParameterValues(JSON.parse(JSON.stringify({...NodeInput?.Input_jsonb})), vectorGeneratorSource)
-    setModelData(JSON.parse(JSON.stringify({ ...modelData, input: inputModelDatawithVectors })));
-    dispatch(updateVectorDetailsInInput({input: inputModelDatawithVectors, inputMetaData: metaData}))
+    let newinitValues = JSON.parse(JSON.stringify(initValues));
+    Object.entries(newinitValues).forEach(([paramKey, param]) => {
+      if (param.isVectorGenerated) {
+        newinitValues[paramKey].isVectorGenerated = false;
+        newinitValues[paramKey].isBinding = false;
+        newinitValues[paramKey].value = '';
+      }
+    });
+    newinitValues = updateParameterValues(JSON.parse(JSON.stringify({ ...NodeInput?.Input_jsonb })), newinitValues, vectorGeneratorSource)
+    dispatch(updateVectorDetailsInInput({ initValues: newinitValues, inputMetaData: metaData }))
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click

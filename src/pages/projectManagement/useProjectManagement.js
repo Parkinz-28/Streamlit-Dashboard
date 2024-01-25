@@ -108,7 +108,7 @@ const useProjectManagement = (props) => {
   const { data: initialStateData } = useQuery(GET_ALL_STATE);
   const { data: projectsTagData} = useQuery(GET_TAG_LIST);
 
-  const stateData = verifyingPrivileges ? initialStateData?.project_status : initialStateData?.project_status.filter((e) => (e.project_status !== PROJECT_ARCHIVED))
+  const stateData = initialStateData?.project_status; 
 
   const getProjects = (options = {}) => {
     const {

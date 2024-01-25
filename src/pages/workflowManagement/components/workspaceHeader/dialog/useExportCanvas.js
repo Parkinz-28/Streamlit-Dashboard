@@ -72,6 +72,7 @@ const useExportCanvas = (props) => {
     }
     const onExportClick = () => {
         const projectName = nodeDetails?.project?.map(projName => projName?.project_name).join('')
+        const updatedStageName = projectStage?.split('_')?.map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
          const aggregatorName = selectedAggreItems?.filter((item) =>  item.selectedItem).map((item) => ({
             "aggregatorTaskInstanceId": item.aggregator_instance_id,
             "aggregatorTableId": item.aggregator_table_id,
@@ -86,7 +87,7 @@ const useExportCanvas = (props) => {
         let payload = {
           workspaceId: workspaceId,
           projectName: projectName,
-          projectPhase: projectStage,
+          projectPhase: updatedStageName,
           studyId: props.studyID,
           version: workSpaceSliceInfo?.majorVersion?.toString(),
           taskInstanceInfo: selectedItems,
@@ -171,7 +172,7 @@ const useExportCanvas = (props) => {
           }
           const itemSelected = selectedAggreItems !== undefined && selectedAggreItems !== null ? selectedAggreItems?.filter(item=> item?.selectedItem).length : '';
           const checkSelected = selectedAggreItems !== null || selectedAggreItems !== undefined ? selectedAggreItems?.length !== itemSelected && itemSelected > 0 : ''
-          setIsTransposeChecked(checkSelected);
+          setIsTransposeChecked(false);
           setIsIndeterminateCheckAll(checkSelected);
           setShowAlertMsg(false);
           setIsAggregatorIndeterminate(false);

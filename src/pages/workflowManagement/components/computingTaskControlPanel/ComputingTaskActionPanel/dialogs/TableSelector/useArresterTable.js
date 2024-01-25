@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, SYMMETRICAL, ASYMMETRICAL, FLOAT } from "@core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -105,9 +105,7 @@ const useArresterTable = (props) => {
   let errorParamKey = [];
   const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
   let parameters = processObjectToArray(arrestInputJSON);
-  const isSymmetrical = selectedTaskNodeDetails?.data?.taskName?.toString().includes(SYMMETRICAL);
-  const isAsymmetrical = selectedTaskNodeDetails?.data?.taskName?.toString().includes(ASYMMETRICAL);
-  const isEArrester = selectedTaskNodeDetails?.data?.taskName?.toString().startsWith('E');
+
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (item, index) => {
     let errors = getValidationRuleErrors(item);
@@ -311,29 +309,29 @@ const useArresterTable = (props) => {
       } ${aliaseData?.sourceUnit})`;
   };
 
-  const handleBindingRightClick = (evt, obj, index) => {
+  const handleBindingRightClick = (evt, obj, item) => {
     evt.preventDefault();
-    let sourceNodeId = resolveAliases(obj?.value?.value,tempInputMetaData, SOURCENODEID);
+    let sourceNodeId = resolveAliases(obj[item?.groupKey]?.value,tempInputMetaData, SOURCENODEID);
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     if (isSourceNodeUndefined) {
         setDisplayEdit(false);
     }
-    let path = GENERAL_INPUTS + obj?.groupKey;
+    let path = GENERAL_INPUTS + item?.groupKey;
     setBoundedPath(path);
     setAnchorEl(evt.target.parentElement);
-    const aliaseData = getAliasesData(obj?.value?.value, tempInputMetaData);
+    const aliaseData = getAliasesData(obj[item?.groupKey]?.value, tempInputMetaData);
     const result = nodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     const parameterValues = {
       value: {
-        value: obj.value.value,
+        value:obj[item?.groupKey]?.value,
         isBinding: true,
         unit_conversion: {
           operand: 1
         }
       },
-      groupKey: obj?.groupKey
+      groupKey: item?.groupKey
     };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
@@ -454,9 +452,6 @@ const useArresterTable = (props) => {
     tempInputMetaData,
     validationCheckCurrentParams,
     availableNodesForBinding,
-    isAsymmetrical,
-    isSymmetrical,
-    isEArrester,
     initArresterInputData
   };
 };

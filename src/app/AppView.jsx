@@ -35,8 +35,14 @@ const useStyles = makeStyles((theme) => ({
   },
   messageStyle: {
     "& .SnackbarItem-message": {
-      padding: "3px 0px"
-    }
+      padding: "3px 0px",
+    },
+    "& .HvSnackbarContentWrapper-root":{
+      width: "350px !important"
+      },
+      "& .HvSnackbarContentWrapper-messageText":{
+        width: "270px"
+        }
   }
 }));
 

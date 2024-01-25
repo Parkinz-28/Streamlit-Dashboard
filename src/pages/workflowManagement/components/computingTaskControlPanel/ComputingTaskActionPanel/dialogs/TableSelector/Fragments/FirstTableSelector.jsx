@@ -19,12 +19,9 @@ import {
   CONFIG_TYPE,
   NAME,
   SYMMETRICAL_ASYMMETRICAL_ARRESTER,
-  UC,
-  CCOV,
   DISABLED_ARRESTORS,
   EMPTY_VAL,
-  DCOV,
-  CONFIGURATION,
+  BINDING_ICON_ARRESTER_GROUP_KEY,
   AMPERSAND,
   FLOAT,
   DROPDOWN
@@ -36,6 +33,7 @@ import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBind
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -203,9 +201,29 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, nodes, taskId, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,
-    isAsymmetrical, isSymmetrical, isEArrester, initArresterInputData } = useArresterTable(props);
-  return (
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,initArresterInputData } = useArresterTable(props);
+  const isElligibleForBinding = (groupKey) => {
+    return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
+  }
+  const renderDisabledBinding = (item) => {
+   return isElligibleForBinding(item?.groupKey) ? (
+     <HvButton
+       category="ghost"
+       disabled={DISABLED_ARRESTORS.includes(props?.taskID) ? true : false}
+       icon
+       onClick={() => bindingIconClickHandler(item)}
+       className={
+         DISABLED_ARRESTORS.includes(props?.taskID)
+           ? styling.disabledBinding
+           : ""
+       }
+       focusVisibleClassName={appStyles.bindingButtonShadowStyles}
+     >
+       <img alt="" src={ICONS.BIND} />
+     </HvButton>
+   ) : null;
+  }
+    return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
         <>
@@ -223,12 +241,11 @@ const FirstTableSelector = (props) => {
               <div
                 className={styling.rightBaseBorder}
                 data-error={
-                  item?.errors && item?.errors.length > 0
-                    ? true
-                    : false
+                  item?.errors?.length > 0 ? true : false
                 }
               >
-                {item?.value?.ui_type === DROPDOWN && (item?.displayName === CONFIGURATION && (isAsymmetrical || isSymmetrical || isEArrester)) ? (
+                {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
+                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInput
                     type="text"
@@ -238,37 +255,7 @@ const FirstTableSelector = (props) => {
                     readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
-                ): item?.value?.ui_type === DROPDOWN && ((isAsymmetrical || isSymmetrical)) ? (
-                  <HvDropdown
-                    className={styling.singleDropDownStyle}
-                    singleSelectionToggle={false}
-                    value={initArresterInputData[item.groupKey].value}
-                    values={
-                      item?.value?.options?.map((option) => {
-                        return {
-                          label: item?.guiunit
-                            ? option + " " + item?.guiunit?.value
-                            : option,
-                          selected: option === initArresterInputData[item.groupKey].value,
-                          value: option,
-                        };
-                      })
-                    }
-                    readOnly={props.isProjectArchived || (item.groupKey === CONFIG_TYPE &&
-                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID)) ? true : false}
-                    onChange={(e) => {
-                      const value = e?.value;
-                      updateValuetoJSON(
-                        item?.groupKey,
-                        value,
-                        "value",
-                        index
-                      );
-                      dispatch(setIsDirtyArresterTable(true));
-                    }}
-                    hasTooltips={true}
-                  />
-                ):
+                ): 
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
@@ -277,16 +264,13 @@ const FirstTableSelector = (props) => {
                     values={
                       item?.value?.options?.map((option) => {
                         return {
-                          label: item?.guiunit
-                            ? option + " " + item?.guiunit?.value
-                            : option,
+                          label: option,
                           selected: option === initArresterInputData[item.groupKey].value,
                           value: option,
                         };
                       })
                     }
-                    readOnly={props.isProjectArchived || (item.groupKey === CONFIG_TYPE &&
-                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID)) ? true : false}
+                    readOnly={props.isProjectArchived}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -301,42 +285,32 @@ const FirstTableSelector = (props) => {
                   />
                 )}
                 {
-                  (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) && item.value.isBinding ?
+                  isElligibleForBinding(item?.groupKey) && initArresterInputData[item.groupKey].isBinding ?
 
                     (
                       <HvTooltip
                         className={`${styling.bindingBtnStyle}`}
                         title={
-                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(item?.value?.value))) }} />
+                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(initArresterInputData[item.groupKey].value))) }} />
                         }
                       >
                         <HvTypography
                           variant="link"
                           onContextMenu={(evt) => {
-                            handleBindingRightClick(evt, item, index);
+                            handleBindingRightClick(evt, initArresterInputData, item);
                           }}
                           onClick={() => {
-                            handleBindingNavigation(item?.value?.value);
+                            handleBindingNavigation(initArresterInputData[item.groupKey]?.value);
                           }}
                         >
                           {AMPERSAND}
                         </HvTypography>
                       </HvTooltip>
                     )
-                    : (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) ?
-                      (<HvButton
-                        category="ghost"
-                        disabled={DISABLED_ARRESTORS.includes(props?.taskID) ? true : false}
-                        icon
-                        onClick={() => bindingIconClickHandler(item)}
-                        className={DISABLED_ARRESTORS.includes(props?.taskID) ? styling.disabledBinding : ''}
-                        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-                      >
-                        <img alt="" src={ICONS.BIND} />
-                      </HvButton>) : null
+                    : renderDisabledBinding (item)
                 }
                 {
-                  (item.groupKey === UC || item.groupKey === CCOV || item.groupKey === DCOV) && item.value.isBinding ?
+                  isElligibleForBinding(item?.groupKey) && initArresterInputData[item.groupKey].isBinding ?
                     (
                       <div
                         className={styling.input}
@@ -364,7 +338,17 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                          defaultValue={initArresterInputData[item.groupKey].value}
+                          value = {
+                             initArresterInputData[item.groupKey].value
+                          }
+                          onChange={(event) => {
+                            updateValuetoJSON(
+                              item?.groupKey,
+                              event.target.value,
+                              "value",
+                              index
+                            );
+                          }}
                           disableClear={true}
                           onBlur={(e) => {
                             updateValuetoJSON(
@@ -454,5 +438,10 @@ const FirstTableSelector = (props) => {
         )}
     </div>
   );
+}
+
+FirstTableSelector.propTypes={
+  isProjectArchived: PropTypes.bool,
+  taskID: PropTypes.number
 }
 export default React.memo(FirstTableSelector);

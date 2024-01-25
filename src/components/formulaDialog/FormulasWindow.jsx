@@ -48,11 +48,11 @@ function FormulasWindow(props) {
     isPublished,
     removeTemporaryEdges,
     selectedIndex,
-    setSelectedIndex
+    setSelectedIndex,
+    outdatedPopup
   } = useFormulasWindow(props);
 
-  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished);
-
+  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished || outdatedPopup);
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
       "& .MuiPaper-root": {
@@ -186,7 +186,7 @@ function FormulasWindow(props) {
                 ) : (
                   <EmptyComponent variant={VARIABLE}/>
                 )}
-                {isNew && (
+                {outdatedPopup || isNew && (
                   <div
                     className={`${classes.flexDisplay} ${classes.variableButtonPosition}`}
                   >
@@ -235,7 +235,7 @@ function FormulasWindow(props) {
               ) : (
                 <EmptyComponent variant={EXPRESSION}/>
               )}
-              {isNew && expressionList.length < dropDownOptions.length && (
+              {outdatedPopup || isNew && expressionList.length < dropDownOptions.length && (
                 <div
                   className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
                 >

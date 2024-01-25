@@ -11,7 +11,7 @@ const useStyles = makeStyles(() => ({
       marginLeft: "-60px",
       backgroundColor: "unset",
       border: "none",
-      cursor: "pointer"
+      cursor: "pointer",
     },
   }))
 const SnackBarView = (props) => {

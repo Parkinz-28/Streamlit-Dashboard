@@ -216,6 +216,15 @@ const useGatorTaskControlPanel = (props) => {
     }
   }
 
+  const saveCanvasData = () => {
+    if (!props?.saveButton) {
+      props?.handleSaveClick(saveData)
+    }
+    else{
+      saveData();
+    }
+  } 
+  
   const saveData = () => {
     let clearInput = clearInputForGatorTable(JSON.parse(JSON.stringify(gatorDataValues)), JSON.parse(JSON.stringify(gatorRenderData?.parameters)), true);
     if (!isInputsHasAnyValidationErrors) {
@@ -310,7 +319,8 @@ const useGatorTaskControlPanel = (props) => {
     setOpenNewDataView,
     studyId,
     setDisplayPanel,
-    getUpdatedDataForIntegrator
+    getUpdatedDataForIntegrator,
+    saveCanvasData
   };
 };
 

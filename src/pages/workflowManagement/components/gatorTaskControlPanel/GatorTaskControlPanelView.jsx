@@ -79,7 +79,8 @@ function GatorTaskControlPanelView(props) {
     studyId,
     setPanelToggle,
     setDisplayPanel,
-    getUpdatedDataForIntegrator
+    getUpdatedDataForIntegrator,
+    saveCanvasData
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -466,7 +467,7 @@ function GatorTaskControlPanelView(props) {
                   <HvButton
                     id={t("Done")}
                     startIcon={<CompletedStep color={"atmo1"} />}
-                    onClick={saveData}
+                    onClick={saveCanvasData}
                   >
                     {t("Done")}
                   </HvButton>

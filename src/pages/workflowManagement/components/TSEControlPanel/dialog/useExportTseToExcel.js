@@ -94,7 +94,8 @@ const useExportTseToExcel = (props) => {
       if (
         modifiedGroup[key]?.type === PARAMETER &&
         modifiedGroup[key]?.displayName === e.target.value &&
-        modifiedGroup[key]?.order === val?.order
+        modifiedGroup[key]?.order === val?.order &&
+        modifiedGroup[key]?.path === val?.path
       ) {
         modifiedGroup[key].checked = e.target.checked;
       }
