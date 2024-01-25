@@ -424,7 +424,7 @@ function CreateNewProject(props) {
                 name={"stationCountry" + [index]}
                 control={control}
                 render={({ field: { name } }) => (
-                  <HvTooltip title={element?.stationCountry !== null ? (
+                  <HvTooltip title={element?.stationCountry?.length !==0 ? (
                     <HvTypography>
                       {Array.isArray(element?.stationCountry)
                         ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ')
