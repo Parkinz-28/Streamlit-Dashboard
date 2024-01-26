@@ -239,7 +239,7 @@ const useArresterTable = (props) => {
     setBindingItemData(item);
   };
 
-  const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
+  const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin, name) => {
     setOpenDataBindingPopup(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
     const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split("[[").join("").split("]]").join("") : "";
@@ -274,7 +274,8 @@ const useArresterTable = (props) => {
       sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : parseFloat(sourceParamValue),
       origin: origin,
       sourceUnit: sourceParamUnitValue,
-      valueType: FLOAT
+      valueType: FLOAT,
+      name: name
     };
     const [paramkey, paramValue] = Object.entries(arrestInputJSON).find(([key]) => key === bindingItemData?.groupKey)
     if (paramkey != undefined && paramValue != undefined) {
@@ -305,7 +306,7 @@ const useArresterTable = (props) => {
     const result = nodes.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
+    return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
       } ${aliaseData?.sourceUnit})`;
   };
 

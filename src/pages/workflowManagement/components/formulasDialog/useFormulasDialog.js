@@ -627,7 +627,8 @@ const useFormulasDialog = (props) => {
     sourceParamUnitValue,
     sourceNodeId,
     taskName,
-    origin
+    origin,
+    name
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
@@ -645,7 +646,8 @@ const useFormulasDialog = (props) => {
           sourceParamUnitValue,
           "",
           "",
-          origin
+          origin,
+          name
         )
         const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
         dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
@@ -664,7 +666,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    return `${result[0]?.data?.label}.${aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
+    return `${result[0]?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
       } ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`;
   };
 

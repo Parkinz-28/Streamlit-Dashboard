@@ -33,6 +33,7 @@ const useMinMaxDialog = (props) => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const [tagsFocus, setTagsFocus] = useState(false);
   /**
    * Form Validation schema
    */
@@ -175,7 +176,8 @@ const useMinMaxDialog = (props) => {
     setSelectSubTaskChecked(getFiltered);
     setIsDirty(true);
     setValue("subTask", getFiltered, { shouldValidate: true });
-    setOpenSubTask(false);
+    if(getFiltered?.length === 0 && !tagsFocus)
+      setOpenSubTask(false);
   };
 
   /**
@@ -408,7 +410,9 @@ const useMinMaxDialog = (props) => {
     setIsDirty,
     onConfirmationClick,
     handlePanel,
-    outdatedPopup
+    outdatedPopup,
+    tagsFocus,
+    setTagsFocus
   };
 };
 

@@ -137,7 +137,8 @@ const useFormulaVariable = (props) => {
     sourceParamUnitValue,
     sourceNodeId,
     taskName,
-    origin
+    origin,
+    name
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
@@ -155,7 +156,8 @@ const useFormulaVariable = (props) => {
           sourceParamUnitValue,
           "",
           "",
-          origin
+          origin,
+          name
         );
         updateAliasesList(newAliasesData, false);
         updateValue(

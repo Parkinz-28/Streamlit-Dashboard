@@ -237,11 +237,10 @@ const useStyles = makeStyles((theme) => ({
     whiteSpace: "nowrap",
   },
   parameaterInputLabel: {
-    width: "200px",
+    maxWidth: "300px",
     padding: "6px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
   },
   labelTooltip: {
     "& .HvTypography-normalText": {

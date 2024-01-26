@@ -45,7 +45,7 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
-    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin) => {
+    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin, name) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
             displayErrorToast(t("BindingDataTypeErrorMsg"))
             return;
@@ -57,7 +57,7 @@ const useBinding = (props) => {
                 let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
               
-                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin)
+                const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
                 const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
                 selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
                 props.setVectorGeneratorSource((prevState) => {
@@ -86,7 +86,7 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        return `${result?.data?.label}.${aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {

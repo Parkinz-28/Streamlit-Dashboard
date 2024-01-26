@@ -78,7 +78,7 @@ const useGatorDataModel = (props) => {
         const result = sourceNodePathName(item);
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
     };
 
     //get bounded values
@@ -151,7 +151,8 @@ const useGatorDataModel = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         taskName,
-        origin
+        origin,
+        name
     ) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT) {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
@@ -184,7 +185,8 @@ const useGatorDataModel = (props) => {
             sourceValue: sourceParamValue,
             origin: origin,
             sourceUnit: sourceParamUnitValue,
-            valueType: currentParam?.value_type
+            valueType: currentParam?.value_type,
+            name: name
         };
 
         const newValue = {

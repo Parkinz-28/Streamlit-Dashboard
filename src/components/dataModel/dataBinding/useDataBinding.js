@@ -83,6 +83,7 @@ const useDataBinding = (props) => {
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
   const [guiUnit, setGuiUnit] = useState("");
   const [origin, setOrigin] = useState();
+  const [name,setName] = useState("");
 
   const getNodeStatus = (nodesStatus) => {
     if (nodesStatus.type === taskNodeTypes.integrator) {
@@ -445,6 +446,9 @@ const useDataBinding = (props) => {
   }, [taskValue]);
 
   const setIntegratorParamData = () => {
+    setName( (output[paramId].param_target_display_name) 
+                ? output[paramId].column_source_display_name + "." + output[paramId].param_target_display_name
+                : output[paramId].column_source_display_name + "." + output[paramId].param_source_display_name);
     setPath(output[paramId].cell_key);
     setValue(BIND_VALUE, output[paramId].value);
     const targetValue = convertBindingValueToString(output[paramId].value);
@@ -461,6 +465,8 @@ const useDataBinding = (props) => {
   const setTaskNodeParameter = () => {
     const index = paramId;
     const path = output[index].param_key;
+    const name = output[index].unique_display_name ? output[index].unique_display_name : output[index].disp_name;
+    setName(name);
     setPath(path);
     setValue(BIND_VALUE, output[index].value);
     const targetValue = convertBindingValueToString(output[index].value);
@@ -561,7 +567,8 @@ const useDataBinding = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         taskName,
-        origin
+        origin,
+        name
       );
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
       if (

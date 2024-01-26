@@ -128,7 +128,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     sourceParamUnitValue,
     sourceNodeId,
     taskName,
-    origin
+    origin,
+    name
   ) => { 
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
@@ -169,7 +170,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
             : parseFloat(sourceParamValue),
         origin: origin,
         sourceUnit: sourceParamUnitValue,
-        valueType: parameterDetails?.value?.value_type
+        valueType: parameterDetails?.value?.value_type,
+        name: name
       };
 
       const newValue = {
@@ -346,7 +348,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     const result = sourceNodePathName(item);
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
-    return `${result?.data?.label}.${aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+    return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
   };
 
   const handleArresterTableDialogPopup = () => {

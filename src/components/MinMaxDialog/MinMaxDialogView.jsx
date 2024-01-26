@@ -193,7 +193,9 @@ const MinMaxDialogView = (props) => {
     openConfirmationDialog,
     setOpenConfirmationDialog,
     onConfirmationClick,
-    outdatedPopup
+    outdatedPopup,
+    tagsFocus,
+    setTagsFocus
   } = useMinMaxDialog(props);
 
   const styling = useStyles();
@@ -332,7 +334,11 @@ const MinMaxDialogView = (props) => {
                         autoComplete="off"
                         id="SubTask-Selection"
                         label={t("Tasks")}
-                        onFocus={handleOpenDropDown}
+                        onFocus={()=>{
+                          handleOpenDropDown();
+                          setTagsFocus(true);
+                        }}
+                        onBlur={()=>setTagsFocus(false)}
                         onDelete={(e, value) => {
                           handleSubTaskChange(value.label);
                         }}
@@ -340,8 +346,8 @@ const MinMaxDialogView = (props) => {
                           suggestionsContainer: styling.suggestionsContainer,
                         }}
                         placeholder={t("SelectTaskLabel")}
-                        status={parseStatus(name)}
-                        statusMessage={parseStatusMessage(name)}
+                        status={(!tagsFocus)? parseStatus(name):""}
+                        statusMessage={(!tagsFocus)? parseStatusMessage(name):""}
                         value={selectSubTaskChecked}
                       />
                     )}

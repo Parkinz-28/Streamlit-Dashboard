@@ -234,7 +234,8 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   const sourceUnit = inputMetaData?.aliases?.[bindingKey]?.sourceUnit;
   const origin = inputMetaData?.aliases?.[bindingKey]?.origin;
   const valueType = inputMetaData?.aliases?.[bindingKey]?.valueType;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType };
+  const name = inputMetaData?.aliases?.[bindingKey]?.name;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name};
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
@@ -245,10 +246,11 @@ export const getAliasesDataWithAlias = (parameterName, aliases) => {
   const sourceUnit = aliases?.[bindingKey]?.sourceUnit;
   const origin = aliases?.[bindingKey]?.origin;
   const valueType = aliases?.[bindingKey]?.valueType;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, selectedParameter: aliases?.[bindingKey]?.selectedParameter, valueType: valueType};
+  const name = aliases?.[bindingKey]?.name;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, selectedParameter: aliases?.[bindingKey]?.selectedParameter, valueType: valueType, name: name};
 }
 
-export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
+export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin, name) => {
   const aliases = inputMetaData?.aliases || {};
   const newKey = Object.keys(aliases).length === 0 ? 'V1' : `V${+Object?.keys(aliases)?.pop()?.replace("V", "") + 1}`;
   const aliasesData = {
@@ -258,14 +260,15 @@ export const addBindingToMetaData = (inputMetaData, setInputMetaData, path, node
     origin: origin,
     sourceUnit: sourceParamUnitValue,
     bindingKey,
-    selectedParameter
+    selectedParameter,
+    name: name
   }
   inputMetaData.aliases = { ...aliases, [newKey]: aliasesData };
   setInputMetaData({ ...inputMetaData })
   return newKey
 }
 
-export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin) => {
+export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, sourceParamUnitValue = "", bindingKey, selectedParameter, origin, name=null) => {
   const newKey = Object.keys(aliasesData).length === 0 ? 'V1' : `V${+Object?.keys(aliasesData)?.pop()?.replace("V", "") + 1}`;
   const newAliasesData = {
     sourceNodeId: parseInt(nodeId),
@@ -275,7 +278,8 @@ export const addDetailsToMetaData = (aliasesData, binding, nodeId, targetValue, 
     sourceUnit: sourceParamUnitValue,
     bindingKey,
     selectedParameter,
-    valueType: FLOAT
+    valueType: FLOAT,
+    name: name
   }
   return { newKey, aliasesData: newAliasesData }
 }
