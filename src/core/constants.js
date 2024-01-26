@@ -493,7 +493,8 @@ export const MODEL_KEYS = {
   isVectorGenerated: "isVectorGenerated",
   value: "value",
   path: 'path',
-  uniqueDisplayName: "uniqueDisplayName"
+  uniqueDisplayName: "uniqueDisplayName",
+  ValueType: "value_type"
 };
 export const TSEMODEL_KEYS = {
   OUTDOOR: "outdoor_conditions",

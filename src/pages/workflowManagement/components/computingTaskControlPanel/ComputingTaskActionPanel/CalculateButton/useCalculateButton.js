@@ -34,8 +34,8 @@ const useCalculateButton = (props) => {
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const dispatch = useDispatch();
 
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   useEffect(() => {
@@ -108,13 +108,13 @@ const useCalculateButton = (props) => {
 
   const onCalculate = useCallback(() => {
     let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
-    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), true);
+    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), JSON.parse(JSON.stringify(inputMetaData)));
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
       "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
-      "executionInputJson": clearInput,
-      "InputMetadata": { ...inputMetaData, vectorMaxValues },
+      "executionInputJson": clearInput?.clearedInput,
+      "InputMetadata": { ...clearInput?.metaData, vectorMaxValues },
       "ClientUpdatedAt": props.updatedAt
     }
     setCalculating(true);
@@ -137,6 +137,9 @@ const useCalculateButton = (props) => {
     });
     props.setIsDirty(false);
     dispatch(setControlPanelDirty(false));
+    if(clearInput?.edgesRemovalArray?.length){
+      getCanvasDetails?.deleteEdgesFunction(clearInput?.edgesRemovalArray);
+    }
   });
 
   const handleCancelCalculate = () => {
