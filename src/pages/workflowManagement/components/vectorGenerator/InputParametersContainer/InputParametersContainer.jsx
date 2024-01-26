@@ -221,7 +221,6 @@ const InputParametersContainer = (props) => {
   });
   if(Parameters.length===0)
   {
-    props.setShowNoParameters(true);
     props.setParamError(false);
   }
 
@@ -257,7 +256,6 @@ InputParametersContainer.propTypes = {
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
   showNoParameters: PropTypes.bool,
-  setShowNoParameters: PropTypes.func,
   setParamError: PropTypes.func,
 };
 

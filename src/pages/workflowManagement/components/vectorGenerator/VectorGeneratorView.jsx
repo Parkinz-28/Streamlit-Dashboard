@@ -120,7 +120,6 @@ const useStyles = makeStyles((theme) => ({
 
 const VectorGeneratorView = (props) => {
   const [paramError, setParamError] = useState(false)
-  const [showNoParameters, setShowNoParameters] = useState(true)
   const { t } = useTranslation();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
@@ -156,6 +155,7 @@ const VectorGeneratorView = (props) => {
     isViewerRole,
     executionStatusFlag
   } = useVectorGenerator(props);
+  const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
     vectorGeneratorSource
@@ -217,7 +217,7 @@ const VectorGeneratorView = (props) => {
           {`${t("VectorGenerator")}`}
         </HvDialogTitle>
         {!isPreviewMode ? (
-          <HvDialogContent className={!showNoParameters ? classes.contentStyle : classes.contentStyleNoParam}>
+          <HvDialogContent className={hasAnyParameters ? classes.contentStyle : classes.contentStyleNoParam}>
             <>
               <InputParametersContainer
                 vectorGeneratorSource={vectorGeneratorSource}
@@ -250,18 +250,16 @@ const VectorGeneratorView = (props) => {
                 isViewerRole={isViewerRole}
                 executionStatusFlag={executionStatusFlag}
                 isProjectArchived={props.isProjectArchived}
-                setShowNoParameters={setShowNoParameters}
                 setParamError={setParamError}
-                showNoParameters={showNoParameters}
+                showNoParameters={!hasAnyParameters}
               />
-              {!showNoParameters && <HvButton
+              { hasAnyParameters && <HvButton
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
-                className={showNoParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
+                className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
                 onClick={() => {
                   onAddParameter()
-                  setShowNoParameters(false);
                 }}
                 disabled={paramError}
               >
@@ -295,19 +293,18 @@ const VectorGeneratorView = (props) => {
           </HvDialogContent>
         )}
         {props.isProjectArchived || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
-          <div className={showNoParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
-            {showNoParameters && lastParameterValues.length === 75 && (<div className={classes.noParam}><img
+          <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
+            {!hasAnyParameters && lastParameterValues.length === 75 && (<div className={classes.noParam}><img
               src={ICONS.NOPARAMETERS}
               alt={`${t("NoParametres")}`}
             /></div>)}
-            {showNoParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButton
+            {!hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButton
               id="AddParamFirst"
               category="ghost"
               startIcon={<Add />}
-              className={showNoParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
+              className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
               onClick={() => {
                 onAddParameter()
-                setShowNoParameters(false);
               }}
               disabled={paramError}
             >

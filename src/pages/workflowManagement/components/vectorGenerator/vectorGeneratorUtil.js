@@ -138,7 +138,7 @@ export const updateParameterValues = (modelData, initValues, vectorresults) => {
           break;
         }
       }
-      if (modelObj[key].type === PARAMETER && result === null && pName.includes(modelObj[key]?.displayName)) {
+      if (modelObj[key].type === PARAMETER && result === null && pName === modelObj[key]?.displayName) {
         result = key;
         break;
       }
