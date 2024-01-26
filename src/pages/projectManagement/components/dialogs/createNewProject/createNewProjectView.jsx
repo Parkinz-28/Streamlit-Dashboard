@@ -175,13 +175,17 @@ const useStyles = makeStyles((theme) => ({
   },
   dropDownEnvEditStyle: {
     width: "128px",
+    "& .HvBaseDropdown-anchor":{
     cursor: 'not-allowed',
   },
+},
   configurationEditStyle:{
     width: "158px",
     marginLeft: "1px",
     marginRight: "1px",
-    cursor: 'not-allowed',
+    "& .HvBaseDropdown-anchor":{
+      cursor: 'not-allowed',
+    },
   },
   removeStationButtonStyle: {
    marginTop: '2px'
