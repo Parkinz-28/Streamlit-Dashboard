@@ -262,7 +262,7 @@ function FormulaExpression(props) {
           onClick={(event) => handleAutoSuggestion(event)}
         ></HvInput>
         <HvSuggestions
-          expanded={showAutoSuggestion && suggestionList?.length > 0 && props.selectedIndex === props.index}
+          expanded={isNew && showAutoSuggestion && suggestionList?.length > 0 && props.selectedIndex === props.index}
           className={`${classes.suggestInput} ${classes.suggestionListStyles}`}
           suggestionValues={suggestionList}
           onSuggestionSelected={(evt, value) => handlingSuggestionClick(value)}
