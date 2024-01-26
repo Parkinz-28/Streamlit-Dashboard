@@ -1922,6 +1922,9 @@ const useWSCanvas = (props) => {
                 handleStageChange(stageData);
                 resetDefaults();
                 setConfirmationDialog(false);
+                Navigate(
+                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${stageData}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`
+                );
             }
             if (studyOrStageLabel === STUDY) {
                 setSelection(index);
@@ -2277,7 +2280,7 @@ const useWSCanvas = (props) => {
     const isAliasNameUnique = async () => {
         if (AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)) {
             let aliasNames = [];
-            let selectedNodeAliasName = selectedNodeDetails?.Input?.initInputValues?.AliasName?.value?.toLowerCase();
+            let selectedNodeAliasName = selectedNodeDetails?.Input?.initInputValues?.AliasName?.value?.toLowerCase().trim();
             aliasNames.push(selectedNodeAliasName);
 
             const res = await arresterAliasName();
@@ -2285,7 +2288,7 @@ const useWSCanvas = (props) => {
                 for (const key in res?.data) {
                     const pkey = res.data[key];
                     let aliasName = pkey[0]?.alias_name;
-                    aliasNames.push(aliasName?.toLowerCase());
+                    aliasNames.push(aliasName?.toLowerCase().trim());
                 }
             }
             if (aliasNames.filter(i => i === selectedNodeAliasName).length > 1)

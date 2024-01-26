@@ -175,7 +175,10 @@ const useWorkspaceHeader = (props) => {
         props.headerChangeHandler(STAGE);
       }
     }
-    else {
+    else {if(props.stage !== selection.data){
+      dispatch(setIsAggregatorPanelOpen(false));
+      props.setOpenDrawer(false);
+      props.setPanel(false);
       if (!props.saveButton) {
         if (props.stage !== selection.data) {
           props.setTempStage(selection.data);
@@ -184,12 +187,10 @@ const useWorkspaceHeader = (props) => {
       } else {
         props.setStage(selection.data);
         props.setStudyFlag(!props.studyFlag);
+        navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
       }
-      dispatch(setIsAggregatorPanelOpen(false));
-      props.setOpenDrawer(false);
-      props.setPanel(false);
-      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
     }
+  }
   }
 
   stageData?.project_stage.map((data) => {
