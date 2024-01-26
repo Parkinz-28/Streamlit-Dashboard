@@ -313,7 +313,11 @@ function GatorDataModel(props) {
             marginTop: "7px",
             width: 132,
             marginRight: 5,
-            marginLeft: 5
+            marginLeft: 5,
+            fontSize: '12px',
+            fontWeight: '400',
+            lineHeight: '16px',
+            "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
         },
         headerStyles: {
             display: "flex",
@@ -605,7 +609,6 @@ function GatorDataModel(props) {
                                                             }
                                                         >
                                                             <HvTypography
-                                                                variant="link"
                                                                 onClick={(e) => {
                                                                     handleBindNavigation(e, gatorDataValues[cellData]);
                                                                 }}

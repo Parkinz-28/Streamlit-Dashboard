@@ -1,7 +1,7 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
-
 import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
@@ -105,6 +105,22 @@ const AggIntNodes = (props) => {
   const classes = useStyles();
   const { statusData } = useAggIntNodes(props);
   let { selected } = props;
+  const checkPulledStatusApplyClass = (statusData) => {
+    if (selected) {
+      if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ||
+        (props?.data?.isPublished && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.NotAvailable)) {
+        return classes.selectedExecutedNode;
+      } else {
+        if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
+          return classes.outdatedSelectedNode
+        } else {
+          return classes.selectedNotExecutedNode
+        }
+      }
+    } else {
+      return '';
+    }
+  };
   return (
     <>
       <>
@@ -150,7 +166,7 @@ const AggIntNodes = (props) => {
                   : classes.notExecutedStyle
               }
               ${
-                selected ? statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ||  props?.data?.isPublished ? classes.selectedExecutedNode : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ?  classes.outdatedSelectedNode : classes.selectedNotExecutedNode: ""
+                checkPulledStatusApplyClass(statusData)
               }`
             }
             >
@@ -176,5 +192,10 @@ const AggIntNodes = (props) => {
     </>
   );
 };
-
+AggIntNodes.propTypes = {
+  selected: PropTypes.bool,
+  data: PropTypes.shape({
+    isPublished: PropTypes.bool
+  })
+};
 export default React.memo(AggIntNodes);
