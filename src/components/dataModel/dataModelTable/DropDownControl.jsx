@@ -14,12 +14,7 @@ function DropDownControl(props) {
     selectedDropDownValue,
     dropDownOptions,
     readOnly,
-    isEnabled,
-    currentExecutingStatus,
-    keyPath,
-    isPreliminaryApproved,
-    isProjectArchived,
-    isEnabledConditional
+    keyPath
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
@@ -27,8 +22,8 @@ function DropDownControl(props) {
     <HvDropdown
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      readOnly={readOnly || (currentExecutingStatus && !props.aggregatorPanel) || isPublished || isPreliminaryApproved || isProjectArchived || isEnabled}
-      disabled={isEnabledConditional}
+      readOnly={readOnly || isPublished}
+      disabled={props?.isEnabled}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
       values={dropDownOptions?.map((option) => {
@@ -57,10 +52,9 @@ function DropDownControl(props) {
 }
 
 DropDownControl.propTypes = {
-  aggregatorPanel: PropTypes.bool,
-  isPreliminaryApproved: PropTypes.bool,
-  isProjectArchived: PropTypes.bool,
-  keyPath: PropTypes.string
+  keyPath: PropTypes.string,
+  readOnly: PropTypes.bool,
+  isEnabled: PropTypes.bool
 };
 
 export default DropDownControl;

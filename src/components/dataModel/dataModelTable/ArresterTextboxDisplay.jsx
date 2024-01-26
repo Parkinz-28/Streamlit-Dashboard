@@ -9,9 +9,10 @@ import { defaultAppStyles } from '@core/themes/defaultAppStyles';
 import { setData, setToggleTableArresterWindow } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
 import { useSearchParams } from 'react-router-dom';
+import PropTypes from "prop-types";
 
 const ArresterTextboxDisplay = (props) => {
-  const {groupKey, parameterKey, parameterDetails, isEnabled} = props;
+  const {groupKey, parameterKey, readOnly} = props;
   const {t} = useTranslation();
   const appStyles = defaultAppStyles();
   const styling = useStyles();
@@ -52,29 +53,28 @@ const ArresterTextboxDisplay = (props) => {
             : styling.textboxDropdownArrester
       }
     >
-      <HvButton
-        id={parameterKey + "-blueHighlightButton1"}
-        category="ghost" 
-        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-        className={`${groupKey === GENERAL_INPUTS &&
-          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !isEnabled
-          ? styling.tableIconStyle : groupKey === GENERAL_INPUTS &&
-          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && isEnabled ? styling.readOnlyMode 
-          : ""
-      }
-        }`}
-        onClick={() => {
-          handleArresterBtnClick(
-              Arrester_Table_First_Step
-            )
-        }}
-        startIcon={
-          groupKey === GENERAL_INPUTS &&
-          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && (
-            <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
-          )
+      {AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
+        <HvButton
+          id={parameterKey + "-blueHighlightButton1"}
+          category="ghost" 
+          focusVisibleClassName={appStyles.bindingButtonShadowStyles}
+          className={`${ !readOnly
+            ? styling.tableIconStyle : styling.readOnlyMode 
         }
-      ></HvButton>
+          }`}
+          onClick={() => {
+            handleArresterBtnClick(
+                Arrester_Table_First_Step
+              )
+          }}
+          startIcon={
+            groupKey === GENERAL_INPUTS &&
+            AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && (
+              <img alt="" src={ICONS.BLUEARRESTERTABLE}></img>
+            )
+          }
+        ></HvButton>
+    }
       <HvTypography
         id={parameterKey + "-dropdownArrester"}
         nowrap={"true"}
@@ -94,6 +94,10 @@ const ArresterTextboxDisplay = (props) => {
     )}
     </div>
   )
+}
+
+ArresterTextboxDisplay.propTypes = {
+  readOnly : PropTypes.bool
 }
 
 export default React.memo(ArresterTextboxDisplay);

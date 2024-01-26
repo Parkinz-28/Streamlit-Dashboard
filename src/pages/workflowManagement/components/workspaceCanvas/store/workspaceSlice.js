@@ -5,18 +5,16 @@ import {
   addKeyToPath,
   updateAllParameterErrors,
   setModelPathValue,
-  DisableAllParameters,
   handleErrors,
   updateBindingErrors,
   updateErrorsWhileDeletion,
-  isSameObjects,
   isSame,
   loopingOverRules,
   getValueByPath,
   generateLookUpJson 
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED } from "@core/constants";
 import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
@@ -157,10 +155,11 @@ export const workspaceSlice = createSlice({
                 LIPL: {},
               },
             };
-      const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
-      if (shouldDisable) {
-        newInputPayload = DisableAllParameters(action.payload.in_data_model);
-      }
+      //Currently handling this in UI but incase if it doesn't work need to use the below code.
+      // const shouldDisable = state.selectedProject?.projectStatus === "ARCHIVED"; // TODO: check isProjectArchieved || Executing || Queued ....
+      // if (shouldDisable) {
+      //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
+      // }
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
@@ -177,8 +176,8 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
       if (
-        !shouldDisable &&
-        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length
+        state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length 
+        && state?.selectedProject?.projectStatus !== ARCHIVED
       ) {
         const hasAnyError = updateBindingErrors(
           state.canvas.selectedNode.Input.Input_jsonb,

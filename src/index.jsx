@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom';
 import { HvProvider } from "@hitachivantara/uikit-react-core";
 import { createTheme } from '@mui/system';
 import { MsalProvider } from "@azure/msal-react";
-
 import { defaultAppTheme } from "@core/themes/defaultTheme";
 import reportWebVitals from './reportWebVitals';
 import { initMsal } from '@core/services/authService/authService.js';
@@ -35,7 +34,6 @@ ReactDOM.render(
   document.getElementById("root")
 
 );
-
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals

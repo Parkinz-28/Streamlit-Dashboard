@@ -158,6 +158,12 @@ query GetProjectNames($project_id:Int!) {
     project_name
     short_name
     status
+  },
+  study{
+    name,
+    short_name,
+    study_id,
+    description
   }
 }`
 

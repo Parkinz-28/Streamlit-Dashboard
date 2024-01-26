@@ -147,6 +147,12 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "right",
     background: theme.hv.palette.semantic.sema7,
   },
+  disabledBindingBackground:{
+    background: theme.hv.palette.atmosphere.atmo3,
+    "& $bindingBtnStyle":{
+      background:"none"
+    }
+  },
   outputStyle: {
     textAlign: "right",
   },

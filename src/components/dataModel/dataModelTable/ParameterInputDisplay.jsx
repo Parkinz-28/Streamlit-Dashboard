@@ -12,24 +12,19 @@ import {
   AMPERSAND,
   ARROWDOWN,
   ARROWUP,
-  CCOV,
   EMPTY_VAL,
   MIN_CHAR_INPUT_LIMIT_DMT,
   OBJECT,
-  UC,
   FLOAT,
-  AGGREGATOR,
   COMPLEX,
   SIPL,
-  DCOV,
-  INTEGRATOR,
   INPUT,
   ARCHIVED,
   ARRESTERTABLE,
-  GENERAL_INPUTS
+  GENERAL_INPUTS,
+  BINDING_ICON_ARRESTER_GROUP_KEY
 } from "@core/constants";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -38,7 +33,6 @@ import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   setControlPanelDirty,
-  setAggregatorPanelDirty,
   updateControlPanelValues,
 } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import DataBindingView from "../dataBinding/DataBindingView";
@@ -107,7 +101,7 @@ function ParameterInputDisplay(props) {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
   const isArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
-  const enableContextMenu = isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved || (isexcutionSuccessorFailed && selectedTaskNodeDetails?.data?.taskType !== AGGREGATOR[1]) || outdatedPopup || isArchived === ARCHIVED;
+  const enableContextMenu = isPublished || currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed  || outdatedPopup || isArchived === ARCHIVED;
   const studyResourceGroupId = useSelector(
     (state) =>
       state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
@@ -121,27 +115,18 @@ function ParameterInputDisplay(props) {
     <>
       {(
         <>
-          {!hasBinding(initInputKeys) ||
-            (props?.parameterKey === UC &&
-               initInputKeys?.isBinding) ||
-            (props?.parameterKey === CCOV &&
-               initInputKeys?.isBinding) ||
-            (props?.parameterKey === DCOV &&
-               initInputKeys?.isBinding) ? (
-
+          {!hasBinding(initInputKeys) || (BINDING_ICON_ARRESTER_GROUP_KEY.includes(props?.parameterKey) && initInputKeys?.isBinding) ? (
             <div
               tabIndex={-1}
               id="bindingInDataModel"
               className={
-                selectedTaskNodeDetails?.type === AGGREGATOR[0] || selectedTaskNodeDetails?.type === INTEGRATOR[0] || props.aggregatorPanel
-                  ? styling.bindingBtnBorder
-                  : (props?.groupKey === GENERAL_INPUTS || props?.parameterKey === ARRESTERTABLE) &&
+                (props?.groupKey === GENERAL_INPUTS || props?.parameterKey === ARRESTERTABLE) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)
                     ? styling.textboxDropdownArrester
                     : styling.bindingBtn
               }
             >
-              {selectedTaskNodeDetails?.type !== INTEGRATOR[0] ? (props?.parameterKey === ARRESTERTABLE ||
+              { (props?.parameterKey === ARRESTERTABLE ||
                 props?.groupKey === GENERAL_INPUTS) &&
                 AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id) ? (
                 <HvButton
@@ -149,12 +134,11 @@ function ParameterInputDisplay(props) {
                   id={props.parameterKey + "-button1"}
                   category="ghost"
                   groupKey
-                  className={`${(props?.parameterKey === ARRESTERTABLE ||
-                    props?.groupKey === GENERAL_INPUTS) && !readOnlyMode
-                    ? styling.tableIconStyle : (props?.parameterKey === ARRESTERTABLE ||
-                      props?.groupKey === GENERAL_INPUTS) && readOnlyMode ? styling.readOnlyMode
+                  className={`${!readOnlyMode
+                    ? styling.tableIconStyle : readOnlyMode ? styling.readOnlyMode
                     : styling.tableIconDisabledStyle
                     }`}
+                  readOnly = {readOnlyMode}
                   startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
                   onClick={() => {
                       props?.groupKey === GENERAL_INPUTS
@@ -192,7 +176,7 @@ function ParameterInputDisplay(props) {
                   }}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                 ></HvButton>)
-              ) : ""}
+              )}
               <HvTooltip
                 placement="right-start"
                 title={
@@ -232,22 +216,16 @@ function ParameterInputDisplay(props) {
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
-                    ${selectedTaskNodeDetails?.type === INTEGRATOR[0]
-                        ? styling.modelInputStyleInt
-                        : resolveAlias( initInputKeys.value, inputMetaDataDetails, true) === EMPTY_VAL && initInputKeys.isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""
-                      }
-                     ${ initInputKeys.value === EMPTY_VAL && (selectedTaskNodeDetails?.type === INTEGRATOR[0] ||
-                        isexcutionSuccessorFailed ||
-                        ((props?.parameterKey === ARRESTERTABLE ||
+                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails, true) === EMPTY_VAL && initInputKeys.isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""}
+                     ${ initInputKeys.value === EMPTY_VAL && 
+                        ( isexcutionSuccessorFailed ||
+                        ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === GENERAL_INPUTS) &&
                           AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
                       ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}`}
                     disableClear={true}
                     onChange={(e) => {
                       setTempText(e?.target?.value);
-                      if (props.aggregatorPanel && !outdatedPopup) {
-                        dispatch(setAggregatorPanelDirty(true));
-                      }
                       if(!outdatedPopup){
                         dispatch(setControlPanelDirty(true));
                       }
@@ -255,17 +233,17 @@ function ParameterInputDisplay(props) {
                     }}
                     readOnly={
                       parameterDetails?.value?.isReadOnly ||
-                      (((props?.groupKey === GENERAL_INPUTS ||
+                      ((props?.groupKey === GENERAL_INPUTS ||
                         props?.parameterKey === ARRESTERTABLE) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
-                        )) || isPublished || (currentExecutingStatus && !props.aggregatorPanel) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED || isProjectArchived ||
-                        isexcutionSuccessorFailed || selectedTaskNodeDetails?.type === INTEGRATOR[0]) && !props.aggregatorPanel || isViewerRole || isProjectArchived
+                        )) || isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED || isProjectArchived ||
+                        isexcutionSuccessorFailed  || isViewerRole
 
                     }
                     onBlur={(e) => {   
-                      if (selectedTaskNodeDetails?.type !== INTEGRATOR[0] && !isexcutionSuccessorFailed && !isViewerRole) { 
-                        if ((e?.target?.value !== '' && selectedTaskNodeDetails?.type === AGGREGATOR[0] ) || selectedTaskNodeDetails?.type !== AGGREGATOR[0]) {
+                      if (!isexcutionSuccessorFailed && !isViewerRole) { 
+                        if (e?.target?.value !== '' ) {
                           if (parameterDetails?.value?.value_type === COMPLEX) {
                             e.target.value = e?.target?.value?.replaceAll(' ', '')
                             setTempText(e?.target?.value);
@@ -286,7 +264,6 @@ function ParameterInputDisplay(props) {
                       }
                     }}
                     endAdornment={
-                      selectedTaskNodeDetails?.type !== INTEGRATOR[0] &&
                       <DropRightXS
                         className={styling.inputEditIconStyle}
                         onClick={() => { setShowTextModel(true) }}
@@ -308,13 +285,9 @@ function ParameterInputDisplay(props) {
                   parameterDetails?.errors?.length) === true
                   ? styling.rightBase
                   : styling.bindingBackground,
-              ]} ${props.aggregatorPanel
-                ? styling.rightBaseBindingAggInt
-                : ""
-                } ${selectedTaskNodeDetails?.type === INTEGRATOR[0] === true
-                  ? styling.modelInputStyleInt
-                  : ""
-                }`}
+              ]}
+              ${ !parameterDetails?.value?.isEnabled && styling.disabledBindingBackground}
+              `}
             >
               {
                 <HvTooltip
@@ -333,8 +306,9 @@ function ParameterInputDisplay(props) {
                     onClick={(e) => {
                       handleBindNavigation(e,   initInputKeys);
                     }}
+                    disabled={!parameterDetails?.value?.isEnabled}
                     onContextMenu={(event) => {
-                      if (!enableContextMenu && !isViewerRole) {
+                      if (!enableContextMenu && !isViewerRole && parameterDetails?.value?.isEnabled) {
                         handleBindingRightClick(event,initInputKeys, parameterDetails);
                       }
                     }}
@@ -358,8 +332,7 @@ function ParameterInputDisplay(props) {
                 <HvTypography
                   variant="link"
                   className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
-                              ${selectedTaskNodeDetails?.type === INTEGRATOR[0] ? styling.bindingStyleInt : ""} 
-                              ${boundedValue( initInputKeys) === EMPTY_VAL && !selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontItalicStyle : boundedValue( initInputKeys) === EMPTY_VAL && selectedTaskNodeDetails?.type === AGGREGATOR[0] ? styling.fontAggItalicStyle : boundedValue(initInputKeys) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                              ${boundedValue( initInputKeys) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
                 >
                   <HvOverflowTooltip
                     open={false}
@@ -393,8 +366,7 @@ function ParameterInputDisplay(props) {
                       handleShowVectorGenerator(true);
                     }} 
                 disabled={
-                  parameterDetails.value_type !== FLOAT ||
-                  selectedTaskNodeDetails?.type === INTEGRATOR[0]
+                  parameterDetails.value_type !== FLOAT 
                 }
                 style={{
                   cursor: currentExecutingStatus ?  'not-allowed' : ''
@@ -429,9 +401,7 @@ function ParameterInputDisplay(props) {
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
                     readOnly={
-                      selectedTaskNodeDetails?.type === INTEGRATOR[0] || isexcutionSuccessorFailed
-                        ? true
-                        : false
+                      isexcutionSuccessorFailed
                     }
                     value={resolveAlias(
                       initInputKeys.value,
@@ -564,7 +534,6 @@ ParameterInputDisplay.propTypes = {
   parameterKey: PropTypes.string,
   initInputValues: PropTypes.object,
   groupKey: PropTypes.string,
-  aggregatorPanel: PropTypes.bool,
   keyPath: PropTypes.string,
   isProjectArchived: PropTypes.bool,
 };

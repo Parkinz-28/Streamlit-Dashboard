@@ -96,15 +96,17 @@ function Parameter(props) {
     (state) => state.workspaceStore.canvas.selectedNode.nodeStatus
   );
 
-  const readOnly = isViewerRole || Object.values(readOnlyExecutionStatus).includes(nodeStatus);
-  const currentExecutingStatus =
-    nodeStatus === taskExecutionStatus.Initiated ||
-    nodeStatus === taskExecutionStatus.Queued ||
-    nodeStatus === taskExecutionStatus.Calculating;
-
+  const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(nodeStatus);
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isexcutionSuccessorFailed = nodeStatus === taskExecutionStatus.Success || nodeStatus === taskExecutionStatus.Failed;
+  
+  const readOnly =
+  isViewerRole ||
+  isPreliminaryApproved ||
+  workspaceOutdated === ARCHIVED ||
+  currentExecutingStatus ||
+  isProjectArchived;
+
   return (
     <HvGrid
       item
@@ -146,8 +148,8 @@ function Parameter(props) {
             checkBoxDisplay={checkBoxDisplay}
             defaultValue={initInputValues[parameterKey][checkBoxDisplay]}
             currentExecutingStatus={currentExecutingStatus}
-            checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled ||  workspaceOutdated === ARCHIVED}
-            readOnly={readOnly || isPreliminaryApproved}
+            checkBoxEnable={!parameterDetails[checkBoxDisplay]?.isEnabled}
+            readOnly={readOnly}
           ></CheckBoxControl>
         </div>
       )}
@@ -164,8 +166,8 @@ function Parameter(props) {
             checkBoxDisplay={"value"}
             defaultValue={initInputValues[parameterKey]["value"]}
             currentExecutingStatus={currentExecutingStatus}
-            checkBoxEnable={!parameterDetails["value"]?.isEnabled ||  workspaceOutdated === ARCHIVED}
-            readOnly={readOnly || isPreliminaryApproved}
+            checkBoxEnable={!parameterDetails["value"]?.isEnabled}
+            readOnly={readOnly}
           ></CheckBoxControl>
         </div>
       )}
@@ -184,12 +186,8 @@ function Parameter(props) {
             keyPath={keyPath}
             selectedDropDownValue={initInputValues[parameterKey][datDisplay]}
             dropDownOptions={parameterDetails[datDisplay]?.options}
-            readOnly={readOnly}
-            currentExecutingStatus={currentExecutingStatus}
-            isPreliminaryApproved={isPreliminaryApproved}
-            isProjectArchived={workspaceOutdated === ARCHIVED}
-            isEnabledConditional={!parameterDetails[datDisplay]?.isEnabled}
-            isEnabled={!parameterDetails[datDisplay]?.isEnabled || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
+            readOnly={parameterDetails[datDisplay]?.isReadOnly || readOnly}
+            isEnabled={!parameterDetails[datDisplay]?.isEnabled}
             initInputValues={initInputValues}
           />
         </div>
@@ -201,7 +199,6 @@ function Parameter(props) {
         defaultValue={InputValue}
         parameterDetails={parameterDetails}
         nodeStatus={nodeStatus}
-        aggregatorPanel={props.aggregatorPanel}
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
         executionStatus={props.executionStatus}
         initInputKeys={initInputValues[parameterKey]}
@@ -219,18 +216,15 @@ function Parameter(props) {
               keyPath={keyPath}
               selectedDropDownValue={initInputValues[parameterKey]?.value}
               dropDownOptions={parameterDetails?.value?.options}
-              readOnly={readOnly}
-              currentExecutingStatus={currentExecutingStatus}
-              isEnabled={!parameterDetails?.value?.isEnabled || isPreliminaryApproved || workspaceOutdated === ARCHIVED}
-              isProjectArchived={isProjectArchived}
+              readOnly={parameterDetails?.value?.isReadOnly || readOnly}
+              isEnabled={!parameterDetails?.value?.isEnabled}
             />
           </div>
         ) : (
           <ArresterTextboxDisplay
             groupKey={groupKey}
             parameterKey={parameterKey}
-            parameterDetails={parameterDetails}
-            isEnabled={currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED}
+            readOnly={readOnly}
           />
         ))}
       {"guiunit" in parameterDetails ? (
@@ -281,12 +275,8 @@ function Parameter(props) {
                 keyPath={keyPath}
                 selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
                 dropDownOptions={parameterDetails["guiunit"]?.options}
-                readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2}
-                currentExecutingStatus={currentExecutingStatus}
-                isEnabled={(!parameterDetails["guiunit"]?.isEnabled && !(groupKey === t("GENERAL_INPUTS") &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED}
-                aggregatorPanel={props.aggregatorPanel}
-                isProjectArchived={isProjectArchived}
+                readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2 || (groupKey === t("GENERAL_INPUTS") &&
+                AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))}
               />
             </div>
           )}
@@ -420,6 +410,11 @@ Parameter.propTypes = {
   parameterDetails: PropTypes.shape({
     value: PropTypes.shape({
       ui_type: PropTypes.string,
+      isReadOnly: PropTypes.bool,
+      isEnabled: PropTypes.bool,
+    }),
+    guiunit:PropTypes.shape({
+      options:PropTypes.array
     })
   })
 };
