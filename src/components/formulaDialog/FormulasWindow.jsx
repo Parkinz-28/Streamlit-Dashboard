@@ -116,8 +116,8 @@ function FormulasWindow(props) {
       width: 383,
     },
     expressionWidth: {
+      maxWidth: "610px",
       minWidth: 585,
-      maxWidth: "610px"
     },
     parameterTextWidth: {
       minWidth: 154,
