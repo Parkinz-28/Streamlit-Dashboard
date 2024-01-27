@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -74,7 +74,7 @@ const useStyles = makeStyles((theme) => ({
     marginTop:"20px"
   },
   imagePadding: {
-    padding: "15px",
+    padding: "35px",
   },
 }));
 
@@ -94,6 +94,8 @@ const InputParametersContainer = (props) => {
   const onRemoveParameterInput = props.onRemoveParameterInput;
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
+  const [isFocus , setIsFocus] = useState(false);
+  const [showNoParameters , setShowNoParameters] = useState(false)
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = formErrors?.[parameterName]?.length > 0;
@@ -221,7 +223,8 @@ const InputParametersContainer = (props) => {
   });
   if(Parameters.length===0)
   {
-    props.setParamError(false);
+   // props.setShowNoParameters(true);
+    props.setParamError(true);
   }
 
   return (

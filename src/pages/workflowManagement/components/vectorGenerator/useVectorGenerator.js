@@ -13,8 +13,8 @@ const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
     const proptsInputParameters = getAllParametersNames(modelInput, NAME);
     const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
-    const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
-    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
+    const vectorData = sortVectorObject(JSON.parse(JSON.stringify({ ...props.inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] })) || {})
+    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(vectorData);
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [vectorValues, setVectorValues] = useState([]);
     const [formErrors, setFormErrors] = useState({});
@@ -31,6 +31,7 @@ const useVectorGenerator = (props) => {
     );
     const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
     const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
+    const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     useEffect(() => {
         validateForm();
         if (isFormDirty) {
@@ -151,7 +152,7 @@ const useVectorGenerator = (props) => {
             setVectorGeneratorSource((prevState) => {
                 return {
                     ...prevState,
-                    [firstParameter?.label]: {
+                    [null]: {
                         values: [""],
                         order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1,
                         ...groupAndParameterNames
@@ -496,7 +497,8 @@ const useVectorGenerator = (props) => {
         openConfirmationModal,
         setOpenConfirmationModal,
         handleDirtyCheckConfirmation,
-        modelInput
+        modelInput,
+        isPublished
     };
 };
 

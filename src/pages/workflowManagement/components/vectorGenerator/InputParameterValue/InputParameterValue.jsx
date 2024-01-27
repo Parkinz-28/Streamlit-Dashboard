@@ -164,7 +164,9 @@ const InputParameterValue = (props) => {
           ) : (
             <HvInput
               id="vector-input"
-              autoFocus={isLastInput && !hasValue}
+              onFocus={()=> props.setIsFocus(true)}
+        
+              autoFocus={isLastInput && !hasValue && parameterName !=="null" }
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
