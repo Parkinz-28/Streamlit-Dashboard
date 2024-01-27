@@ -379,11 +379,23 @@ const useStyles = makeStyles((theme) => ({
     width: "80px",
     paddingLeft: "1px",
     borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    "& .HvBaseInput-readOnly": {
+      "& .HvBaseInput-inputRootFocused": {
+        boxShadow: "none",
+        outline: "none",
+      },
+    },
   },
   inputMaxBoxContainer: {
     paddingLeft: "1px",
     width: "79px",
     borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
+    "& .HvBaseInput-readOnly": {
+      "& .HvBaseInput-inputRootFocused": {
+        boxShadow: "none",
+        outline: "none",
+      },
+    },
   },
   percentageIcon: {
     padding: "3.5px",
