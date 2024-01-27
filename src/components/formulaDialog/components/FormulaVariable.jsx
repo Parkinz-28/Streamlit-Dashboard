@@ -158,7 +158,7 @@ function FormulaVariable(props) {
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
           onInput={(event) => updateVariableName(event)}
-          onBlur={isNew ? "" : props.validateAllVariables}
+          onBlur={props.validateAllVariables}
           value={props.variableDetails?.variableName ?? ""}
           readOnly={!isNew}
         ></HvInput>
