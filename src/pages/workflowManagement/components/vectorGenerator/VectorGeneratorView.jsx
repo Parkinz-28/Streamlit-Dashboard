@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
   },
   parameterTitle: {
-    minWidth: "200px",
+    minWidth: "190px",
   },
   dialogStyle: {
     "& .HvDialog-paper": {
@@ -153,7 +153,8 @@ const VectorGeneratorView = (props) => {
     handleDirtyCheckConfirmation,
     modelInput,
     isViewerRole,
-    executionStatusFlag
+    executionStatusFlag,
+    isPublished
   } = useVectorGenerator(props);
   const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
   const lastParameterValues = getFilteredParameters(
@@ -306,14 +307,13 @@ const VectorGeneratorView = (props) => {
               className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
               onClick={() => {
                 onAddParameter()
-              }}
-              disabled={paramError}
-            >
+              }}         
+            >          
               {t("AddParameter")}
             </HvButton>}
           </div>
         )}
-        <HvDialogActions className={classes.actionStyle}>
+         {!isPublished &&<HvDialogActions className={classes.actionStyle}>
           <VectorGeneratorActions
             isPreviewMode={isPreviewMode}
             onEditClick={onEditClick}
@@ -324,7 +324,7 @@ const VectorGeneratorView = (props) => {
             executionStatusFlag={executionStatusFlag}
             isProjectArchived={props.isProjectArchived}
           />
-        </HvDialogActions>
+        </HvDialogActions>}
       </HvDialog>
       {openConfirmationModal && (
         <ConfirmationDialogView

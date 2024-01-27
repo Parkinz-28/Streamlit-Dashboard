@@ -3,14 +3,20 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Previous } from "@hitachivantara/uikit-react-icons";
+import { makeStyles } from "@mui/styles";
 
+const useStyles = makeStyles((theme) => ({
+  previwButtonStyle: {
+    border: `1px solid${theme.hv.palette.accent.acce2}`,
+    color: theme.hv.palette.accent.acce2
+  }}));
 const VectorGeneratorActions = (props) => {
   const { t } = useTranslation();
-
+  const classes = useStyles(); 
   const isPreviewMode = props.isPreviewMode;
 
   return (
-    <>
+    <> 
       <HvButton
         id="cancel-btn"
         category="ghost"
@@ -30,6 +36,7 @@ const VectorGeneratorActions = (props) => {
       )}
       {!isPreviewMode && (
         <HvButton
+          className={classes.previwButtonStyle}
           id="preview-btn"
           category="ghost"
           onClick={() => props.onPreviewClick()}
