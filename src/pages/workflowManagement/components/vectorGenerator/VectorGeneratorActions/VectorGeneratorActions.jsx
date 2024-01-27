@@ -40,6 +40,7 @@ const VectorGeneratorActions = (props) => {
           id="preview-btn"
           category="ghost"
           onClick={() => props.onPreviewClick()}
+          style={{ border: '1px solid #2064B4', color: '#2064B4'}}
         >
           {t("Preview")}
         </HvButton>
