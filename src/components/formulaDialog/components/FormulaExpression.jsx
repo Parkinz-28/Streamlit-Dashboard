@@ -52,6 +52,7 @@ function FormulaExpression(props) {
         props.expressionDetails?.expressionValue === null
           ? theme.hv.palette.atmosphere.atmo3
           : theme.hv.palette.semantic.sema7,
+      maxWidth:100,
       minWidth: 66,
       fontStyle:
         props.expressionDetails?.expressionValue === "null" ? "italic" : "",
