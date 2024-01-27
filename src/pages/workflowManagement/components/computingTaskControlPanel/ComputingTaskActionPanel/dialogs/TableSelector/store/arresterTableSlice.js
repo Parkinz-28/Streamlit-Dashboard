@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { ERRORS, MODEL_KEYS, STRING } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { loopingOverRules } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
+import { floatRegex } from "@core/utilities/regex";
 
 const initialState = {
   controlPanelData: null,
@@ -33,7 +34,7 @@ export const arresterTableSlice = createSlice({
     },
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.initArresterInputData[key].value = state.controlPanelData.input.general_inputs[key][itemKey]?.value_type === 'float' && inputvalue !== "" ? parseFloat(inputvalue) : inputvalue;
+      state.initArresterInputData[key].value = floatRegex.test(inputvalue) ? parseFloat(inputvalue) : inputvalue;
       if (
         MODEL_KEYS.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
