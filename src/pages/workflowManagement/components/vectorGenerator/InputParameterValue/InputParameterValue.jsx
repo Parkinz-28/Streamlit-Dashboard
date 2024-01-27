@@ -170,15 +170,17 @@ const InputParameterValue = (props) => {
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                )
-                  ? theme.hv.palette.accent.acce3
-                  : "",
+                )&& parameterName !=="null" && !props.isFocus
+                ? theme.hv.palette.accent.acce3
+                : "",
                 width: 90,
                 background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
                   }`,
                 borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                ) ? theme.hv.palette.accent.acce3 : "transparent",
+                ) && parameterName !=="null" && !props.isFocus
+                ? theme.hv.palette.accent.acce3
+                : "",
               }}
               value={displayValue}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}

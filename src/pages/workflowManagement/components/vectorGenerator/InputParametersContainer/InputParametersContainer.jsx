@@ -158,6 +158,8 @@ const InputParametersContainer = (props) => {
                 isViewerRole={props.isViewerRole}
                 executionStatusFlag={props.executionStatusFlag}
                 isProjectArchived= {props.isProjectArchived}
+                isFocus = {isFocus}
+                setIsFocus = {setIsFocus}
               />
             </>
           );
