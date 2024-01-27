@@ -157,11 +157,11 @@ const AggIntNodes = (props) => {
                 statusData?.get_aggregator_table_instance_data[0]?.pulled_status ===
                   integratorStatus.Latest ||
                 ((props?.data?.current_status &&
-                  props?.data?.current_status === integratorStatus.Latest) || ((props?.data?.isPublished && props?.type === INTEGRATOR[0] && (props?.data?.current_status !== integratorStatus.NotAvailable))))
+                  props?.data?.current_status === integratorStatus.Latest) || ((props?.data?.isPublished && props?.type === INTEGRATOR[0] && (props?.data?.current_status !== integratorStatus.NotAvailable && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.Available))))
                   ? classes.activeStatus
                   : statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ||
                     (props?.data?.current_status &&
-                      props?.data?.current_status === integratorStatus.Outdated)
+                      props?.data?.current_status === integratorStatus.Outdated) || ((props?.data?.isPublished && props?.type === INTEGRATOR[0] && (props?.data?.current_status === integratorStatus.Available)))
                   ? classes.outdatedStyle
                   : classes.notExecutedStyle
               }
