@@ -139,6 +139,7 @@ const useCalculateButton = (props) => {
     dispatch(setControlPanelDirty(false));
     if(clearInput?.edgesRemovalArray?.length){
       getCanvasDetails?.deleteEdgesFunction(clearInput?.edgesRemovalArray);
+      props.handleSaveClick()
     }
   });
 
