@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
-import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
+import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
@@ -169,7 +169,7 @@ function CalculateButton(props) {
                   label: t("ExportToCSV"),
                   name: EXPORT_TO_CSV,
                   disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
-                  icon: <Report />,
+                  icon: <DocCSV />,
                 },
               ]}
               value={selectOption}

@@ -83,7 +83,7 @@ const EditTextModelPopUp = (props) => {
     props?.isVectorGenerated ||
     !props.isEnabled ||
     workspaceOutdated === ARCHIVED ||
-    isViewerRole;
+    isViewerRole || props.isProjectArchived;
 
   let aliaseData = null;
   if(props?.parameterDetails?.value?.isBinding){
