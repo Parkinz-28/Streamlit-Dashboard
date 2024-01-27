@@ -243,24 +243,22 @@ function ParameterInputDisplay(props) {
                     }
                     onBlur={(e) => {   
                       if (!isexcutionSuccessorFailed && !isViewerRole) { 
-                        if (e?.target?.value !== '' ) {
-                          if (parameterDetails?.value?.value_type === COMPLEX) {
+                        if (parameterDetails?.value?.value_type === COMPLEX) {
                             e.target.value = e?.target?.value?.replaceAll(' ', '')
                             setTempText(e?.target?.value);
-                          }
-                          const parsedValue = getParsedValues(e?.target?.value);
-                          dispatch(
-                            updateControlPanelValues({
-                              groupKey: props.groupKey,
-                              parameterKey: props.parameterKey,
-                              keyPath:props.keyPath+'.value.value',
-                              valueKey: "value",
-                              updateKey: "value",
-                              value: parsedValue,
-                              eventType: e.type
-                            })
-                          );
                         }
+                        const parsedValue = getParsedValues(e?.target?.value);
+                        dispatch(
+                          updateControlPanelValues({
+                            groupKey: props.groupKey,
+                            parameterKey: props.parameterKey,
+                            keyPath:props.keyPath+'.value.value',
+                            valueKey: "value",
+                            updateKey: "value",
+                            value: parsedValue,
+                            eventType: e.type
+                          })
+                        );
                       }
                     }}
                     endAdornment={
@@ -347,7 +345,7 @@ function ParameterInputDisplay(props) {
                 id="bindingAmpersandBtn"
                 category="ghost"
                 className={
-                  isProjectArchived
+                  isProjectArchived || !parameterDetails?.value?.isEnabled
                     ? styling.vectoriconArchiveStyle
                     : styling.vectoriconStyle
                 }
@@ -362,7 +360,7 @@ function ParameterInputDisplay(props) {
                   />
                 }
                 onClick={() => {
-                    !currentExecutingStatus &&
+                    !currentExecutingStatus && parameterDetails?.value?.isEnabled &&
                       handleShowVectorGenerator(true);
                     }} 
                 disabled={
@@ -396,7 +394,7 @@ function ParameterInputDisplay(props) {
                     disableClear={true}
                     inputProps={{autoComplete: "off"}}
                     className={
-                      isProjectArchived
+                      isProjectArchived || !parameterDetails?.value?.isEnabled
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }

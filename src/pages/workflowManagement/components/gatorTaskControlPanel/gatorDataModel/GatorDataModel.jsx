@@ -383,6 +383,7 @@ function GatorDataModel(props) {
             background: "none",
             paddingTop: 0, 
             height: 32,
+            maxWidth:"none"
         },
         inputEditIconStyle: {
             opacity: 0,
