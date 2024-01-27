@@ -165,6 +165,7 @@ const VectorGeneratorView = (props) => {
     const element = document.getElementById(id);
     element?.scrollIntoView();
   }, [lastParameterValues]);
+  const isAccessable = isViewerRole || !executionStatusFlag || props.isProjectArchived;
   let vectorDetails = (
     <div>
       <i className={classes.titleInfo}>{t("noPrameterSelected")}</i>
@@ -253,7 +254,7 @@ const VectorGeneratorView = (props) => {
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
               />
-              { hasAnyParameters && <HvButton
+              { hasAnyParameters && isAccessable && <HvButton
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}

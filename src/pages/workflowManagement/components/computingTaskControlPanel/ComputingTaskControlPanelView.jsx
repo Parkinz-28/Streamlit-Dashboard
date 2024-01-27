@@ -133,13 +133,14 @@ function ComputingTaskControlPanelView(props) {
     loading,
     isViewerRole,
     isFormulaGenerated,
-    isFormulaError
+    isFormulaError,
+    inputMetaDataDetails
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
   const isVectorGenerated =
     Object.keys(
-      inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}
+      inputMetaDataDetails?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {}
     )?.length > 0;
   const nodeLength =
     props?.nodes &&
