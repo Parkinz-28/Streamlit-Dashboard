@@ -130,6 +130,8 @@ const useWSCanvas = (props) => {
     const [selectedStudies, setSelectedStudies] = useState();
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+    const [saveApiStatus, setSaveApiStatus]= useState(false);
+
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
     }
@@ -227,6 +229,7 @@ const useWSCanvas = (props) => {
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
+    const [unsavedBindingRemoved,setUnsavedBindingRemoved,] = useState(false)
 
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -659,6 +662,21 @@ const useWSCanvas = (props) => {
         searchParams.get("expand"),
         selectedStudyIndex,
     ]);
+
+    useEffect(() => {
+        if(unsavedBindingRemoved){
+            setSelection(index);
+            if (study && study?.study_id) {
+                handleStudyChange(study.study_id);
+            }
+            handleSaveClick();
+            Navigate(
+                `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+            );
+            resetDefaults();
+            setUnsavedBindingRemoved(false)
+        }
+    }, [unsavedBindingRemoved])
 
     /**
      * function to set modal and panel to true when isDirty is true
@@ -1318,6 +1336,7 @@ const useWSCanvas = (props) => {
     );
 
     const handleSaveClick = (onSuccess) => {
+        setSaveApiStatus(true);
         onSave((nodes, edges, viewport) => {
             updateWorkspaceData(
                 currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
@@ -1386,6 +1405,8 @@ const useWSCanvas = (props) => {
                     }
                   if (!onSuccess) return;
                   onSuccess();
+                setSaveApiStatus(false);
+
                 }
             })
             .catch((error) => {
@@ -1569,8 +1590,10 @@ const useWSCanvas = (props) => {
                 }
             });
             reactFlowWrapper.current.focus();
-            const initialEdges = workSpaceSliceInfo.getInitialEdges;
-            newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
+            const initialEdges = workSpaceSliceInfo?.getInitialEdges;
+            if(initialEdges){
+                newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
+            }
             dispatch(getInitialEdges(newEdgesArrayObj));
             dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
         }
@@ -1762,10 +1785,14 @@ const useWSCanvas = (props) => {
         }
     };
 
-    const undoUnsavedBindingConnections = () => {
+    const undoUnsavedBindingConnections = (changeStudy) => {
         const initialEdges = workSpaceSliceInfo?.getInitialEdges;
         reactFlowInstance.setEdges(initialEdges);
+        if (changeStudy) {
+            setUnsavedBindingRemoved(true)
+        }
     };
+    
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
@@ -1820,15 +1847,8 @@ const useWSCanvas = (props) => {
                 resetDefaults();
                 dispatch(updateNavigationNodeDetails({}));
             } else if (clicked.isStudyClicked) {
-                handleSaveClick();
-                setSelection(index);
-                if (study && study?.study_id) {
-                    handleStudyChange(study.study_id);
-                }
-                Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-                );
-                resetDefaults();
+                let changeStudy = true
+                undoUnsavedBindingConnections(changeStudy)
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
                 setPanel(false);
@@ -2400,7 +2420,8 @@ const useWSCanvas = (props) => {
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique
+        isAliasNameUnique,
+        saveApiStatus
     };
 };
 

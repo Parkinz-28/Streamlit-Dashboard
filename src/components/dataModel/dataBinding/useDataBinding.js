@@ -37,6 +37,7 @@ import {
 } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { CIRCULAR_CONNECTION } from "@core/constants";
+import { ADDITIONAL_BINDING_ERROR } from "@core/constants";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -570,16 +571,22 @@ const useDataBinding = (props) => {
         origin,
         name
       );
+      let additionalBindingError = localStorage.getItem(ADDITIONAL_BINDING_ERROR)
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-      if (
-        (!isVectorValidationRequired &&props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
-        isVectorValidationRequired ||
-        (!isVectorValidationRequired && props.valueType === STRING)
-      ) {
-        getCanvasDetails.createEdgesFunction(sourceNodeId);
+        if (
+          (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
+          isVectorValidationRequired ||
+          (!isVectorValidationRequired && props.valueType === STRING)
+        ) {
+          setTimeout(() => {
+            if (!additionalBindingError) {
+              getCanvasDetails.createEdgesFunction(sourceNodeId);
+            }
+          }, 30);
+        }
       }
     }
-    }
+    localStorage.removeItem(ADDITIONAL_BINDING_ERROR)
   };
 
   const clearAllClickHandler = () => {

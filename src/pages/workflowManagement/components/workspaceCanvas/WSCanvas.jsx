@@ -135,7 +135,8 @@ const WSCanvas = (props) => {
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique
+        isAliasNameUnique,
+        saveApiStatus
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -277,7 +278,9 @@ const WSCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            openControlPanelClick(event, node);
+                                            if(!saveApiStatus){
+                                                openControlPanelClick(event, node);
+                                            }
                                         }}
                                         onPaneClick={addTextNode}
                                         nodes={nodes}
