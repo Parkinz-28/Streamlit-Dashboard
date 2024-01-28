@@ -134,7 +134,8 @@ function ComputingTaskControlPanelView(props) {
     isViewerRole,
     isFormulaGenerated,
     isFormulaError,
-    inputMetaDataDetails
+    inputMetaDataDetails,
+    setIsDiscard
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -517,6 +518,7 @@ function ComputingTaskControlPanelView(props) {
                       handleSaveDraftResponse={handleApiResponse}
                       updatedAt={props?.updatedAt}
                       setUpdatedAt={props.setUpdatedAt}
+                      setIsDiscard = {setIsDiscard}
                     ></SaveDraftView>
                   )}
                 {!loadingInOut && (

@@ -105,6 +105,7 @@ const useComputingTaskControlPanel = (props) => {
   const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
   const [formulaButtonClicked,setFormulaButtonClicked]=useState(false);
   const [isFormulaError, setIsFormulaError] = useState(0);
+  const [isDiscard, setIsDiscard] = useState(false);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
@@ -177,7 +178,8 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [props?.getTaskNodeStatus]);
 
-  useEffect(() => {
+  //NOSONAR
+  const exectionCall = async ()=>{ 
     if(Object.keys(inputMetaDataDetails).length > 0 && isOtherEquipmentsOrPhVoltageTask && !formulaButtonClicked){
       dispatch(resetSiplLiplValues());
       let aliasesData = inputMetaDataDetails?.aliases
@@ -212,7 +214,7 @@ const useComputingTaskControlPanel = (props) => {
               if (
                 e?.expression !== null &&
                 e?.error != "" &&
-                e?.error != null
+                e?.error != null && !isDiscard 
               ) {
                 setIsFormulaError(isFormulaError + 1);
               } else if (e?.expression !== null) {
@@ -237,8 +239,21 @@ const useComputingTaskControlPanel = (props) => {
         }
       });
     }
+  }
+
+
+  useEffect(async() => {
+   await exectionCall(); //NOSONAR
   }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
+
+
+  useEffect(()=>{
+    if(Object.keys(inputMetaDataDetails?.formulas?.LIPL).length === 0 && Object.keys(inputMetaDataDetails?.formulas?.SIPL).length === 0){
+      setIsFormulaError(0);
+    }
+
+  },[inputMetaDataDetails?.formulas, inputMetaData ])
   /**
    * Get Task Details for initial and well when status is success
    * 
@@ -583,6 +598,7 @@ const useComputingTaskControlPanel = (props) => {
     //discard all edges of the target node
     setTimeout(() => {
       setIsLoading(true);
+      setIsFormulaError(0);
       discardDraftChanges({
         variables: {
           "workspace_id": workSpaceSliceInfo?.workSpaceId,
@@ -626,6 +642,7 @@ const useComputingTaskControlPanel = (props) => {
       }
       })
       props.setIsDirty(false);
+      setIsDiscard(true);
     }, 1000)
   }
   const handleCreepageVoltageSLD = () => {
@@ -679,7 +696,7 @@ const useComputingTaskControlPanel = (props) => {
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
     isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue, isFormulaError, isFormulaGenerated,
-    inputMetaDataDetails
+    inputMetaDataDetails, setIsDiscard
   };
 };
 

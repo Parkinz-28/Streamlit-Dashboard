@@ -214,10 +214,10 @@ const TaskNode = (props) => {
   const classes = useStyles();
   let className = "";
   switch (true) {
-    case props.data.taskState === taskNodeStates.Executed:
-      className = `${classes.executedStyle} ${
+    case props.data.current_status === taskExecutionStatus.Success:
+      className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
-      } ${classes.nodeWrapper}`;
+      }`;
       break;
     case props?.data?.taskId === MMT_TASKID &&
       statusData?.task_instance_execution[0]?.execution_status ===
@@ -318,7 +318,7 @@ const TaskNode = (props) => {
           taskExecutionStatus.Calculating && <Spinner />}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={statusData?.task_instance_execution[0]?.execution_status}
+          taskState={(statusData?.task_instance_execution[0]?.execution_status)? statusData?.task_instance_execution[0]?.execution_status : props.data.current_status }
           size={
             statusData?.task_instance_execution[0]?.execution_status ===
             taskExecutionStatus.Calculating

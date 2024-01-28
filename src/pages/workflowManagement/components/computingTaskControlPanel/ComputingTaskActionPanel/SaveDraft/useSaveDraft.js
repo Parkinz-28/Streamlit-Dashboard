@@ -33,6 +33,7 @@ const useSaveDraft = (props) => {
 
   // saveApi call
   const saveApiHandler = () => {
+    props.setIsDiscard(false);
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
     const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
     updateDraftData({

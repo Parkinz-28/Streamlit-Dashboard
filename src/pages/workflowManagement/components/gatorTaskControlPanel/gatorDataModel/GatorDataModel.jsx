@@ -74,6 +74,7 @@ function GatorDataModel(props) {
 
     const dispatch = useDispatch();
     let {isReadyOnly, tabelStatus, isDisabled, pulledStatus, nodeType} = props;
+    const isEdit = (tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished )
     const useStyles = makeStyles((theme) => ({
         modelInputStyle: {
             width: 134,
@@ -104,11 +105,12 @@ function GatorDataModel(props) {
                 },
             },
             "& .HvBaseInput-inputRoot:hover": {
-                border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+                border: isEdit ? 'none' : `1px solid ${theme.hv.palette.atmosphere.atom4}`,
                 height: "31px !important",
                 marginTop: "0px !important",
-                width: 133
-            }
+                width: isEdit ? "132px" : "133px",
+                cursor: isEdit ? "none" : ''
+            },
         },
         modelInputStylePublished: {
             width: 150,
@@ -656,15 +658,15 @@ function GatorDataModel(props) {
                                                             <HvButton
                                                                 className={(pulledStatus ===  integratorStatus.Available) ? classes.bindingButton :  (isPublished || tabelStatus === aggregatorPanelStatus.Draft) ? classes.bindingBtnPublish : classes.bindingButtonStyle}
                                                                  category="ghost"
-                                                                startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
+                                                                startIcon={isEdit? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
-                                                                    if(nodeType !== taskNodeTypes.integrator) {
+                                                                    if(nodeType !== taskNodeTypes.integrator && !isDisabled) {
                                                                     handleBinidngBtnClick(column, param);
                                                                     }
                                                                 }}
-                                                                disabled={isDisabled || isViewerRole}
+                                                                disabled={isViewerRole}
                                                                 tabIndex={-1}
-                                                                readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished}
+                                                                readOnly={isEdit}
                                                             ></HvButton>
                                                             {gatorDataValues!== null && gatorDataValues[cellData]?.errors && gatorDataValues[cellData]?.errors?.length ?
                                                                 <HvTooltip title={getToolTip(gatorDataValues[cellData]?.errors)}>
@@ -691,7 +693,7 @@ function GatorDataModel(props) {
                                                                     update(value, param, column);
                                                                     }
                                                                 }}
-                                                                readOnly={isViewerRole || tabelStatus === aggregatorPanelStatus.Draft || isDisabled || isReadyOnly || isPublished}
+                                                                readOnly={isViewerRole || isDisabled|| isEdit}
                                                                 onBlur={(e) => {
                                                                     if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
