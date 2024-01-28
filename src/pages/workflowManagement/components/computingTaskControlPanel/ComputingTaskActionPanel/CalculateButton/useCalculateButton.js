@@ -125,6 +125,10 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
+          if(clearInput?.edgesRemovalArray?.length){
+            getCanvasDetails?.deleteEdgesFunction(clearInput?.edgesRemovalArray);
+            props.handleSaveClick()
+          }
           props.setUpdatedAt(res?.data?.updatedAt);
           dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
@@ -137,10 +141,6 @@ const useCalculateButton = (props) => {
     });
     props.setIsDirty(false);
     dispatch(setControlPanelDirty(false));
-    if(clearInput?.edgesRemovalArray?.length){
-      getCanvasDetails?.deleteEdgesFunction(clearInput?.edgesRemovalArray);
-      props.handleSaveClick()
-    }
   });
 
   const handleCancelCalculate = () => {
