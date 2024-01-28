@@ -130,6 +130,8 @@ const useWSCanvas = (props) => {
     const [selectedStudies, setSelectedStudies] = useState();
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+    const [saveApiStatus, setSaveApiStatus]= useState(false);
+
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
     }
@@ -1318,6 +1320,7 @@ const useWSCanvas = (props) => {
     );
 
     const handleSaveClick = (onSuccess) => {
+        setSaveApiStatus(true);
         onSave((nodes, edges, viewport) => {
             updateWorkspaceData(
                 currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
@@ -1386,6 +1389,8 @@ const useWSCanvas = (props) => {
                     }
                   if (!onSuccess) return;
                   onSuccess();
+                setSaveApiStatus(false);
+
                 }
             })
             .catch((error) => {
@@ -2400,7 +2405,8 @@ const useWSCanvas = (props) => {
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique
+        isAliasNameUnique,
+        saveApiStatus
     };
 };
 
