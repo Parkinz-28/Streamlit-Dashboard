@@ -110,7 +110,8 @@ function ParameterInputDisplay(props) {
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED;
-
+  const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
+  isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
   return (
     <>
       {(
@@ -237,12 +238,10 @@ function ParameterInputDisplay(props) {
                         props?.parameterKey === ARRESTERTABLE) &&
                         AC_DC_ARRESTOR_GROUP_IDS.includes(
                           selectedTaskNodeDetails?.data?.study_resource_group_id
-                        )) || isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED || isProjectArchived ||
-                        isexcutionSuccessorFailed  || isViewerRole
-
+                        )) || inputReadOnlyMode
                     }
                     onBlur={(e) => {   
-                      if (!isexcutionSuccessorFailed && !isViewerRole) { 
+                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived) { 
                         let parsedValue = e?.target?.value;
                         if (parameterDetails?.value?.value_type === COMPLEX) {
                             parsedValue = parsedValue?.replaceAll(' ', '');

@@ -49,6 +49,7 @@ const useGatorDataModel = (props) => {
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
         setSourceNodeName("");
+        setBindingItemData({});
         setCurrentParam(param);
         setColAndRow(`${column.key}.${param.key}`);
         setOpenDataBindingDialog(true);
