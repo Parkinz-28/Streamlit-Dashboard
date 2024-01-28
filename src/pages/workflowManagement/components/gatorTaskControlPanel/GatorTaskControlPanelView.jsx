@@ -489,43 +489,44 @@ function GatorTaskControlPanelView(props) {
                         </HvButton>
                       </div>
                     )}
-
-                    {pulledStatus !== integratorStatus.Available && (
-                      <div className={classes.versionDisplay}>
-                        <HvTypography
-                          className={`${classes.versionText} ${
-                            pulledStatus === integratorStatus.Latest
-                              ? classes.versionLatest
-                              : ""
-                          }`}
-                        >
-                          {t("version") + " " + pulledVersion}
-                        </HvTypography>
-                        <HvTypography
-                          variant="highlightText"
-                          className={`${classes.versionText} ${
-                            pulledStatus === integratorStatus.Latest
-                              ? classes.versionLatest
-                              : ""
-                          }`}
-                        >
-                          {releaseStatus?.toString().toUpperCase()}
-                        </HvTypography>
-                        <img alt="" src={renderIcon} />
-                      </div>
-                    )}
-                    { pulledStatus !== integratorStatus.Available &&
-                      <HvButton
-                        category="semantic"
-                        icon
-                        aria-label="Info"
-                        onClick={handlePublishDialog}
-                      >
-                        <Info />
-                      </HvButton>
-                  }
+                 </div>
+                )}
+              {!isLoading && !isViewerRole &&
+                !isProjectArchived &&
+                node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available && (
+                  <div className={classes.versionDisplay}>
+                    <HvTypography
+                      className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
+                          ? classes.versionLatest
+                          : ""
+                        }`}
+                    >
+                      {t("version") + " " + pulledVersion}
+                    </HvTypography>
+                    <HvTypography
+                      variant="highlightText"
+                      className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
+                          ? classes.versionLatest
+                          : ""
+                        }`}
+                    >
+                      {releaseStatus?.toString().toUpperCase()}
+                    </HvTypography>
+                    <img alt="" src={renderIcon} />
                   </div>
                 )}
+              {!isLoading && !isViewerRole &&
+                !isProjectArchived && !isPublished &&
+                node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available &&
+                <HvButton
+                  category="semantic"
+                  icon
+                  aria-label="Info"
+                  onClick={handlePublishDialog}
+                >
+                  <Info />
+                </HvButton>
+              }
               <HvButton
                 category="semantic"
                 className={classes.splitter}
