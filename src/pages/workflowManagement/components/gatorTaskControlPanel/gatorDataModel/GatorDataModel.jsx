@@ -658,11 +658,11 @@ function GatorDataModel(props) {
                                                                  category="ghost"
                                                                 startIcon={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished? "" : <img alt="" src={ICONS.BIND} />}
                                                                 onClick={() => {
-                                                                    if(nodeType !== taskNodeTypes.integrator) {
+                                                                    if(nodeType !== taskNodeTypes.integrator && !isDisabled) {
                                                                     handleBinidngBtnClick(column, param);
                                                                     }
                                                                 }}
-                                                                disabled={isDisabled || isViewerRole}
+                                                                disabled={isViewerRole}
                                                                 tabIndex={-1}
                                                                 readOnly={tabelStatus === aggregatorPanelStatus.Draft || isReadyOnly || isPublished}
                                                             ></HvButton>
