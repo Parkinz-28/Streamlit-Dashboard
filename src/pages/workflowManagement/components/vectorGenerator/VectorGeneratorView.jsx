@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
   },
   parameterTitle: {
-    minWidth: "190px",
+    minWidth: "200px",
   },
   dialogStyle: {
     "& .HvDialog-paper": {
