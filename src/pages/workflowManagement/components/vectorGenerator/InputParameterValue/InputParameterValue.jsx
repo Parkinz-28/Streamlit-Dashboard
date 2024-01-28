@@ -109,7 +109,7 @@ const InputParameterValue = (props) => {
   const hasValue = displayValue?.toString()?.length > 0;
   return (
     
-    <div className={`${classes.parameterInputStyle} ${isBinding && parameterName!=="null" && parameterValuseErrors?.[parameterName]?.includes(
+    <div className={`${classes.parameterInputStyle} ${isBinding && parameterName!==EMPTY_VAL && parameterValuseErrors?.[parameterName]?.includes(
       index
     ) ? classes.invalidBindingCss : ""}`}
     >
@@ -159,7 +159,7 @@ const InputParameterValue = (props) => {
                 background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
                   }`,
               }}
-              value={displayValue === null ? "null" : displayValue}
+              value={displayValue === null ? EMPTY_VAL  : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
@@ -169,11 +169,11 @@ const InputParameterValue = (props) => {
               id="vector-input"
               onFocus={()=> props.setIsFocus(true)}
         
-              autoFocus={isLastInput && !hasValue && parameterName !=="null" }
+              autoFocus={isLastInput && !hasValue && parameterName !==EMPTY_VAL  }
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                )&& parameterName !=="null" && !props.isFocus
+                )&& parameterName !==EMPTY_VAL  && !props.isFocus
                   ? theme.hv.palette.accent.acce3
                   : "",
                 width: 90,
@@ -181,7 +181,7 @@ const InputParameterValue = (props) => {
                   }`,
                 borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                ) && parameterName !=="null" && !props.isFocus
+                ) && parameterName !==EMPTY_VAL  && !props.isFocus
                 ? theme.hv.palette.accent.acce3
                 : "",
               }}

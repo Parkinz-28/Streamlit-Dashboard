@@ -12,7 +12,7 @@ import {
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
-import { SOURCEVALUE, FLOAT } from "@core/constants";
+import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
@@ -95,15 +95,9 @@ const InputParametersContainer = (props) => {
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const [isFocus , setIsFocus] = useState(false);
-  const [showNoParameters , setShowNoParameters] = useState(false)
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
-    if(parameterName === "null" ){
-      props.setIsParam(true);
-    }else{
-      props.setIsParam(false);
-    }
     const isLastParameterIndex = sourceParameterNames.length - 1;
-    const hasError = formErrors?.[parameterName]?.length > 0;
+    const hasError = Object.keys(formErrors).length > 0 ;
     (hasError)? props.setParamError(true) : props.setParamError(false);
 
     const isLastParameter = index === isLastParameterIndex;
@@ -217,21 +211,21 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && parameterName !== "null" && !isFocus&& (
-  <div className={classes.hasErrorContainer}>
-    <HvEmptyState
-      className={classes.hasErrorStyle}
-      message={formErrors[parameterName]}
-      icon={<Fail color={theme.hv.palette.accent.acce3} />}
-    />
-  </div>
-)}
+        {hasError && formErrors && formErrors[parameterName]?.length > 0 && (
+          <div className={classes.hasErrorContainer}>
+            <HvEmptyState
+              className={classes.hasErrorStyle}
+              message={formErrors[parameterName]}
+              icon={<Fail color={theme.hv.palette.accent.acce3} />}
+            />
+          </div>
+        )}
       </>
     );
   });
   if(Parameters.length===0)
   {
-   // props.setShowNoParameters(true);
+   
     props.setParamError(true);
   }
 
