@@ -156,6 +156,7 @@ function ComputingTaskControlPanelView(props) {
     executionStatus === taskExecutionStatus.Calculating;
 
   const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
+  const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -169,7 +170,7 @@ function ComputingTaskControlPanelView(props) {
       margin: "5px",
       backgroundColor: `${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""}`,
       border: `${validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` : ''}`,
-      cursor: `${currentNodeStatus || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
+      cursor: `${currentExecutingStatus || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
     },
     panelRoot: {
       position: "fixed",
@@ -679,7 +680,7 @@ function ComputingTaskControlPanelView(props) {
                       <HvButton
                         onClick={() => {
                           if (
-                            !currentNodeStatus ||
+                            !currentNodeStatus || isCurrentNodeFailed ||
                             !isVectorValidationRequired
                           ) {
                             handleShowHideVectorGenerator(true);

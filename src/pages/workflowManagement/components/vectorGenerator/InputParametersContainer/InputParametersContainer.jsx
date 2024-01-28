@@ -95,13 +95,7 @@ const InputParametersContainer = (props) => {
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const [isFocus , setIsFocus] = useState(false);
-  const [showNoParameters , setShowNoParameters] = useState(false)
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
-    if(parameterName === "null" ){
-      props.setIsParam(true);
-    }else{
-      props.setIsParam(false);
-    }
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = Object.keys(formErrors).length > 0 ;
     (hasError)? props.setParamError(true) : props.setParamError(false);

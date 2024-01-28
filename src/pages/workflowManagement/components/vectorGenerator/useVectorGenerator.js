@@ -25,7 +25,8 @@ const useVectorGenerator = (props) => {
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     const { t } = useTranslation();
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+    const executionStatusFailed = props.executionStatus === taskExecutionStatus.Failed;
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole) || executionStatusFailed;
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
@@ -473,6 +474,7 @@ const useVectorGenerator = (props) => {
 
     return {
         executionStatusFlag,
+        executionStatusFailed,
         isViewerRole,
         parameterValuseErrors,
         onOKClick,

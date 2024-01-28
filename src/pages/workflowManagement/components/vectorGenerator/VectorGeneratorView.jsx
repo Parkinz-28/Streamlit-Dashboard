@@ -156,6 +156,7 @@ const VectorGeneratorView = (props) => {
     modelInput,
     isViewerRole,
     executionStatusFlag,
+    executionStatusFailed,
     isPublished
   } = useVectorGenerator(props);
   const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
@@ -163,7 +164,7 @@ const VectorGeneratorView = (props) => {
     proptsInputParameters,
     vectorGeneratorSource
   );
-  const [isParam , setIsParam] = useState(false);
+  const isParam = Object.keys(vectorGeneratorSource).includes("null");
   useEffect(() => {
     const id = ADDPARAMSEC;
     const element = document.getElementById(id);
@@ -257,10 +258,8 @@ const VectorGeneratorView = (props) => {
                 isProjectArchived={props.isProjectArchived}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
-                setIsParam = {setIsParam}
-                isParam ={isParam}
               />
-              { !isPublished  && hasAnyParameters && isAccessable && <HvButton
+              { !isPublished  && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
@@ -318,7 +317,7 @@ const VectorGeneratorView = (props) => {
             </HvButton>}
           </div>
         )}
-         {!isPublished &&<HvDialogActions className={classes.actionStyle}>
+         {!isPublished && !executionStatusFailed && <HvDialogActions className={classes.actionStyle}>
           <VectorGeneratorActions
             isPreviewMode={isPreviewMode}
             onEditClick={onEditClick}
