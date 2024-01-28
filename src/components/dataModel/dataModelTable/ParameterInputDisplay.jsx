@@ -243,11 +243,12 @@ function ParameterInputDisplay(props) {
                     }
                     onBlur={(e) => {   
                       if (!isexcutionSuccessorFailed && !isViewerRole) { 
+                        let parsedValue = e?.target?.value;
                         if (parameterDetails?.value?.value_type === COMPLEX) {
-                            e.target.value = e?.target?.value?.replaceAll(' ', '')
-                            setTempText(e?.target?.value);
+                            parsedValue = parsedValue?.replaceAll(' ', '');
                         }
-                        const parsedValue = getParsedValues(e?.target?.value);
+                        parsedValue = getParsedValues(parsedValue);
+                        setTempText (parsedValue);
                         dispatch(
                           updateControlPanelValues({
                             groupKey: props.groupKey,
