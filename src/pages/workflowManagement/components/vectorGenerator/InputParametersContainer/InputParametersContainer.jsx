@@ -103,7 +103,7 @@ const InputParametersContainer = (props) => {
       props.setIsParam(false);
     }
     const isLastParameterIndex = sourceParameterNames.length - 1;
-    const hasError = formErrors?.[parameterName]?.length > 0;
+    const hasError = Object.keys(formErrors).length > 0 ;
     (hasError)? props.setParamError(true) : props.setParamError(false);
 
     const isLastParameter = index === isLastParameterIndex;
@@ -217,15 +217,15 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && parameterName !== "null" && !isFocus&& (
-  <div className={classes.hasErrorContainer}>
-    <HvEmptyState
-      className={classes.hasErrorStyle}
-      message={formErrors[parameterName]}
-      icon={<Fail color={theme.hv.palette.accent.acce3} />}
-    />
-  </div>
-)}
+        {hasError && formErrors && formErrors[parameterName]?.length > 0 && (
+          <div className={classes.hasErrorContainer}>
+            <HvEmptyState
+              className={classes.hasErrorStyle}
+              message={formErrors[parameterName]}
+              icon={<Fail color={theme.hv.palette.accent.acce3} />}
+            />
+          </div>
+        )}
       </>
     );
   });

@@ -53,7 +53,7 @@ const useVectorGenerator = (props) => {
         return confirmationMessage;
     }
     const validateForm = () => {
-        updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
+       updateAllInputsValidations(vectorGeneratorSource, props?.inputMetaData?.aliases);
     }
     const onPreviewClick = () => {
         let vectorGeneratorSourceCopy = JSON.parse(JSON.stringify(vectorGeneratorSource))
@@ -64,7 +64,7 @@ const useVectorGenerator = (props) => {
                 props.inputMetaData.aliases
             ).map((value) => (value === EMPTY_VAL ? EMPTY_VAL : value));
         });
-        if (isValidForm(formErrors) ) {
+        if (isValidForm(formErrors)) {
             setIsPreviewMode(true);
             const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
             setVectorValues(generatedVectorValues);
@@ -152,15 +152,15 @@ const useVectorGenerator = (props) => {
             setVectorGeneratorSource((prevState) => {
                 return {
                     ...prevState,
-                    [null]: {
+                    [EMPTY_VAL]: {
                         values: [""],
                         order: orderNumbers.length === 0 ? 1 : +Math.max(...orderNumbers) + 1,
                         ...groupAndParameterNames
                     },
                 };
             });
-            setFormErrors({...formErrors,[null]:INVALID_PARAMETER})
         }
+        setFormErrors((prevState) => { return {...prevState,[EMPTY_VAL]: INVALID_PARAMETER }});
         setIsFormDirty(true);
     }
 
@@ -249,80 +249,82 @@ const useVectorGenerator = (props) => {
             let tempInvalidNumArray = [];
             const parameter = vectorgeneratorSource[key]?.values;
             const parameterType = getParameterType(key);
-            if(key===null){
+            if(key === EMPTY_VAL){
                 formErrors[key] = INVALID_PARAMETER ;
             }
-            for (let i = 0; i < parameter?.length; i++) {
-                const isBinding = parameter[i].toString().includes('[[');
-                if (parameter[i] === '') {
-                    formErrors[key] = INVALID_INPUT;
-                    tempArray.push(i);
-                    parameterValuseErrors[key] = tempArray;
-                }
-                else {
-                    if(rangeCheck && rangeCheck.length > 0) {
-                        let errors = getRangeCheckError(parameter[i],rangeCheck[0]);
-                        if(errors?.length){
-                            formErrors[key] = errors;
+            else{
+                for (let i = 0; i < parameter?.length; i++) {
+                    const isBinding = parameter[i].toString().includes('[[');
+                    if (parameter[i] === '') {
+                        formErrors[key] = INVALID_INPUT;
+                        tempArray.push(i);
+                        parameterValuseErrors[key] = tempArray;
+                    }
+                    else {
+                        if(rangeCheck && rangeCheck.length > 0) {
+                            let errors = getRangeCheckError(parameter[i],rangeCheck[0]);
+                            if(errors?.length){
+                                formErrors[key] = errors;
+                                tempInvalidNumArray.push(i);
+                                parameterValuseErrors[key] = tempInvalidNumArray;
+                            }
+                        }
+    
+                        if (isBinding) {
+                            const value = resolveAlias(parameter[i], props.inputMetaData?.aliases);
+                            if (Array.isArray(value)) {
+                                formErrors[key] = INVALID_VECTORS;
+                                tempArray.push(i);
+                                parameterValuseErrors[key] = tempArray;
+                            }
+                        }
+                        /**
+                         * if condition for checking MCT to should be removed in future and handled in datamodel
+                         * Bug ids #28117 & #28134
+                         */
+                        if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
+                            formErrors[key] = INVALID_NUMBER;
+                            tempInvalidNumArray.push(i);
+                            parameterValuseErrors[key] = tempInvalidNumArray;
+                        }
+                        /**
+                         * if condition for checking MCT to should be removed in future and handled in datamodel
+                         * Bug ids #28117 & #28134
+                         */
+                        if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true)) {
+                            formErrors[key] = INVALID_NUMBER;
                             tempInvalidNumArray.push(i);
                             parameterValuseErrors[key] = tempInvalidNumArray;
                         }
                     }
-
-                    if (isBinding) {
-                        const value = resolveAlias(parameter[i], props.inputMetaData?.aliases);
-                        if (Array.isArray(value)) {
-                            formErrors[key] = INVALID_VECTORS;
-                            tempArray.push(i);
-                            parameterValuseErrors[key] = tempArray;
-                        }
-                    }
-                    /**
-                     * if condition for checking MCT to should be removed in future and handled in datamodel
-                     * Bug ids #28117 & #28134
-                     */
-                    if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
-                        formErrors[key] = INVALID_NUMBER;
-                        tempInvalidNumArray.push(i);
-                        parameterValuseErrors[key] = tempInvalidNumArray;
-                    }
-                    /**
-                     * if condition for checking MCT to should be removed in future and handled in datamodel
-                     * Bug ids #28117 & #28134
-                     */
-                    if (parameterType == COMPLEX && !isValidComplexNumber(parameter[i], true)) {
-                        formErrors[key] = INVALID_NUMBER;
-                        tempInvalidNumArray.push(i);
-                        parameterValuseErrors[key] = tempInvalidNumArray;
-                    }
                 }
-            }
-            if (formErrors[key] !== INVALID_INPUT  && formErrors[key] !== INVALID_NUMBER) {
-                let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
-                if (duplicatesArray.length > 0) {
-                    const parameter = vectorgeneratorSource[key];
-                    let isDataBindingValue = false
-                    if (parameter.toString().includes(ALIAS_START)) {
-                        const value = parameter.map((paramValue) => {
-                            if (paramValue.toString().includes(ALIAS_START)) {
-                                return getAliasesData(paramValue.replace(ALIAS_START, "").replace(ALIAS_END, ""), props.inputMetaData)
-                            } else return paramValue
-                        })
-                        for (let i = 0; i < parameter.length; i++) {
-                            for (let j = i + 1; j < parameter.length; j++) {
-                                if (typeof value[j] === "object" && value[i].sourceNodeId === value[j].sourceNodeId && value[i].path === value[j].path) {
-                                    isDataBindingValue = true;
-                                    break
+                if (formErrors[key] !== INVALID_INPUT  && formErrors[key] !== INVALID_NUMBER) {
+                    let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
+                    if (duplicatesArray.length > 0) {
+                        const parameter = vectorgeneratorSource[key];
+                        let isDataBindingValue = false
+                        if (parameter.toString().includes(ALIAS_START)) {
+                            const value = parameter.map((paramValue) => {
+                                if (paramValue.toString().includes(ALIAS_START)) {
+                                    return getAliasesData(paramValue.replace(ALIAS_START, "").replace(ALIAS_END, ""), props.inputMetaData)
+                                } else return paramValue
+                            })
+                            for (let i = 0; i < parameter.length; i++) {
+                                for (let j = i + 1; j < parameter.length; j++) {
+                                    if (typeof value[j] === "object" && value[i].sourceNodeId === value[j].sourceNodeId && value[i].path === value[j].path) {
+                                        isDataBindingValue = true;
+                                        break
+                                    }
                                 }
                             }
                         }
+                        if (isDataBindingValue) {
+                            formErrors[key] = BINDING_UNIQUE_VECTOR_VALUE
+                        } else {
+                            formErrors[key] = VECTOR_VALUE_UNIQUE;
+                        }
+                        parameterValuseErrors[key] = duplicatesArray;
                     }
-                    if (isDataBindingValue) {
-                        formErrors[key] = BINDING_UNIQUE_VECTOR_VALUE
-                    } else {
-                        formErrors[key] = VECTOR_VALUE_UNIQUE;
-                    }
-                    parameterValuseErrors[key] = duplicatesArray;
                 }
             }
         });
