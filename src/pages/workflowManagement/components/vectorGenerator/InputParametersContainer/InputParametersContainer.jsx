@@ -225,6 +225,14 @@ const InputParametersContainer = (props) => {
       icon={<Fail color={theme.hv.palette.accent.acce3} />}
     />
   </div>
+)}{!hasError && parameterName === "null" && !isFocus && (
+  <div className={classes.hasErrorContainer}>
+    <HvEmptyState
+      className={classes.hasErrorStyle}
+      message= {`${t("Select Parameter")}`}
+      icon={<Fail color={theme.hv.palette.accent.acce3} />}
+    />
+  </div>
 )}
       </>
     );
