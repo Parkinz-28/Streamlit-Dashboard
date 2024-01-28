@@ -97,6 +97,11 @@ const InputParametersContainer = (props) => {
   const [isFocus , setIsFocus] = useState(false);
   const [showNoParameters , setShowNoParameters] = useState(false)
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
+    if(parameterName === "null" ){
+      props.setIsParam(true);
+    }else{
+      props.setIsParam(false);
+    }
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = formErrors?.[parameterName]?.length > 0;
     (hasError)? props.setParamError(true) : props.setParamError(false);
@@ -160,6 +165,7 @@ const InputParametersContainer = (props) => {
                 isProjectArchived= {props.isProjectArchived}
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
+                
               />
             </>
           );
@@ -211,7 +217,7 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && (
+        {hasError && parameterName !== "null" && !isFocus&& (
   <div className={classes.hasErrorContainer}>
     <HvEmptyState
       className={classes.hasErrorStyle}

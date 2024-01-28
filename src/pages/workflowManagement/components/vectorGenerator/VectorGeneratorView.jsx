@@ -118,10 +118,12 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
+
 const VectorGeneratorView = (props) => {
   const [paramError, setParamError] = useState(false)
   const { t } = useTranslation();
   const classes = useStyles();
+  
   const appStyles = defaultAppStyles();
   const {
     onOKClick,
@@ -161,6 +163,7 @@ const VectorGeneratorView = (props) => {
     proptsInputParameters,
     vectorGeneratorSource
   );
+  const [isParam , setIsParam] = useState(false);
   useEffect(() => {
     const id = ADDPARAMSEC;
     const element = document.getElementById(id);
@@ -254,8 +257,10 @@ const VectorGeneratorView = (props) => {
                 isProjectArchived={props.isProjectArchived}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
+                setIsParam = {setIsParam}
+                isParam ={isParam}
               />
-              { hasAnyParameters && isAccessable && <HvButton
+              { !isPublished  && hasAnyParameters && isAccessable && <HvButton
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
@@ -263,7 +268,7 @@ const VectorGeneratorView = (props) => {
                 onClick={() => {
                   onAddParameter()
                 }}
-                disabled={paramError}
+                disabled={isParam}
               >
                 {t("AddParameter")}
               </HvButton>}
@@ -300,7 +305,7 @@ const VectorGeneratorView = (props) => {
               src={ICONS.NOPARAMETERS}
               alt={`${t("NoParametres")}`}
             /></div>)}
-            {!hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButton
+            {!isPreviewMode  && !isPublished && !hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButton
               id="AddParamFirst"
               category="ghost"
               startIcon={<Add />}
