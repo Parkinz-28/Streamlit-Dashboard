@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT, INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE } from '@core/constants';
+import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE } from '@core/constants';
 import { setControlPanelStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "@core/enums";
@@ -159,6 +159,7 @@ const useVectorGenerator = (props) => {
                     },
                 };
             });
+            setFormErrors({...formErrors,[null]:INVALID_PARAMETER})
         }
         setIsFormDirty(true);
     }
@@ -248,6 +249,9 @@ const useVectorGenerator = (props) => {
             let tempInvalidNumArray = [];
             const parameter = vectorgeneratorSource[key]?.values;
             const parameterType = getParameterType(key);
+            if(key===null){
+                formErrors[key] = INVALID_PARAMETER ;
+            }
             for (let i = 0; i < parameter?.length; i++) {
                 const isBinding = parameter[i].toString().includes('[[');
                 if (parameter[i] === '') {
@@ -293,7 +297,7 @@ const useVectorGenerator = (props) => {
                     }
                 }
             }
-            if (formErrors[key] !== INVALID_INPUT && formErrors[key] !== INVALID_NUMBER) {
+            if (formErrors[key] !== INVALID_INPUT  && formErrors[key] !== INVALID_NUMBER) {
                 let duplicatesArray = hasAnyDuplicateEntries(parameter, aliases);
                 if (duplicatesArray.length > 0) {
                     const parameter = vectorgeneratorSource[key];

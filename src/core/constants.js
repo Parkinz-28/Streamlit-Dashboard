@@ -255,6 +255,7 @@ export const MINMAXTOLERANCES = "Min/Max and Tolerances";
 export const CUSTOM_EDGE = "customEdge";
 export const DRAFT_NODE = "Draft";
 export const INVALID_INPUT = "Enter parameter values";
+export const INVALID_PARAMETER = "Select Parameter";
 export const INVALID_VECTORS =
   "Invalid - vectors/matrices are not allowed as inputs";
 export const VECTOR_VALUE_UNIQUE = "The vector values should be unique.";
@@ -600,3 +601,4 @@ export const WHITE = "#414141";
 export const MAIN_CIRCUIT_CONDITION = "Main Circuit equipment condition";
 export const ROOM_CONDITION = "Room Condition";
 export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV]
+
