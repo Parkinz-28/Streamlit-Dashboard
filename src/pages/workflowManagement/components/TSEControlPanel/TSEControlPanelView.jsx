@@ -167,6 +167,7 @@ function TSETaskControlPanelView(props) {
                   handleSaveDraftResponse={handleApiResponse}
                   updatedAt={props?.updatedAt}
                   setUpdatedAt={props?.setUpdatedAt}
+                  setIsDiscard = {()=>{}}
                 ></SaveDraftView>
               )}
               {!loadingInOut && !props?.isProjectArchived && !isViewerRole && (
