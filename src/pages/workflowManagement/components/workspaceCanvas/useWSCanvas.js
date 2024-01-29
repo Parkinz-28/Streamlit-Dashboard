@@ -1403,10 +1403,9 @@ const useWSCanvas = (props) => {
                   if(panel && (isDirty || isAggregatorPanelDirty)){
                     dispatch(callSaveDraft());
                     }
+                  setSaveApiStatus(false);
                   if (!onSuccess) return;
                   onSuccess();
-                setSaveApiStatus(false);
-
                 }
             })
             .catch((error) => {

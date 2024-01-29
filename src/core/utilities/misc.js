@@ -100,7 +100,7 @@ export const hasAnEntry = (input) => {
 }
 
 export const splitByChar = (input, splitChar) => {
-  if (input?.length > 0) {
+  if ((EMPTY_VALUE+input)?.length > 0) {
     let inputRowStrings = input?.toString().split(splitChar);
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
     if (!hasAnEntry(lastValue)) {

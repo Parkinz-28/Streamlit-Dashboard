@@ -160,7 +160,7 @@ function ParameterInputDisplay(props) {
                   tabIndex={-1}
                   id={props.parameterKey + "-button1"}
                   category="ghost"
-                  className={`${isPublished || currentExecutingStatus || isPreliminaryApproved ||
+                  className={`${currentExecutingStatus || isPreliminaryApproved ||
                     ( initInputKeys !== null &&
                       (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
                     ? styling.opacityClass

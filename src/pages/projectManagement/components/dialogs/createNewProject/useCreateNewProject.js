@@ -418,7 +418,7 @@ const useCreateNewProject = (props) => {
     );
   };
   const studySelectionCheck = (event, name) => {
-    const newStudyData = studyData.map((item) => {
+    const newStudyData = studyData?.map((item) => {
       if (name === item.name) {
         return { ...item, checked: event.target.checked };
       }
