@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -12,7 +12,7 @@ import {
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
 import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
-import { SOURCEVALUE, FLOAT } from "@core/constants";
+import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
@@ -74,7 +74,7 @@ const useStyles = makeStyles((theme) => ({
     marginTop:"20px"
   },
   imagePadding: {
-    padding: "15px",
+    padding: "35px",
   },
 }));
 
@@ -94,9 +94,10 @@ const InputParametersContainer = (props) => {
   const onRemoveParameterInput = props.onRemoveParameterInput;
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
+  const [isFocus , setIsFocus] = useState(false);
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
-    const hasError = formErrors?.[parameterName]?.length > 0;
+    const hasError = Object.keys(formErrors).length > 0 ;
     (hasError)? props.setParamError(true) : props.setParamError(false);
 
     const isLastParameter = index === isLastParameterIndex;
@@ -156,6 +157,9 @@ const InputParametersContainer = (props) => {
                 isViewerRole={props.isViewerRole}
                 executionStatusFlag={props.executionStatusFlag}
                 isProjectArchived= {props.isProjectArchived}
+                isFocus = {isFocus}
+                setIsFocus = {setIsFocus}
+                
               />
             </>
           );
@@ -207,21 +211,22 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && (
-  <div className={classes.hasErrorContainer}>
-    <HvEmptyState
-      className={classes.hasErrorStyle}
-      message={formErrors[parameterName]}
-      icon={<Fail color={theme.hv.palette.accent.acce3} />}
-    />
-  </div>
-)}
+        {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
+          <div className={classes.hasErrorContainer}>
+            <HvEmptyState
+              className={classes.hasErrorStyle}
+              message={formErrors[parameterName]}
+              icon={<Fail color={theme.hv.palette.accent.acce3} />}
+            />
+          </div>
+        )}
       </>
     );
   });
   if(Parameters.length===0)
   {
-    props.setParamError(false);
+   
+    props.setParamError(true);
   }
 
   return (

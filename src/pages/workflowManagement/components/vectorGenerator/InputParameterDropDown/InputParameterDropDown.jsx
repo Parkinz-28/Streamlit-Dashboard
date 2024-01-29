@@ -2,7 +2,6 @@ import React from "react";
 import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
-
 import { sortParameterValues } from "../vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
@@ -17,6 +16,12 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-rootDisabled": {
       margin: "0px 0px 2px 0px",
     },
+  },
+  centeredcontainer : {
+    display: "flex",
+    alignItems: "center",
+    height: "100%",
+    paddingLeft: "7px"
   },
   dropRootList: {
     "& .HvDropdownList-listContainer": {
@@ -33,36 +38,38 @@ const InputParameterDropDown = (props) => {
   const classes = useStyles();
   const parameterValues = sortParameterValues(props.values);
   return (
-    <HvDropdown
-      height={148}
-      showSearch={true}
-      singleSelectionToggle={false}
-      hasTooltips
-      name={props.parameterName}
-      id={props.parameterName}
-      className={classes.parameterDropDown}
-      classes={{
-        rootList: classes.dropRootList,
-      }}
-      values={
-        props.isLastParameter
-          ? parameterValues
-          : [
-              {
-                id: props.parameterName,
-                label: props.parameterName,
-                selected: true,
-              },
-            ]
+    <>
+
+      {
+        props?.isLastParameter ? (<HvDropdown
+          placeholder="Select Parameter"
+          height={148}
+          showSearch={true}
+          singleSelectionToggle={false}
+          hasTooltips
+          name={props.parameterName}
+          id={props.parameterName}
+          className={classes.parameterDropDown}
+          classes={{
+            rootList: classes.dropRootList,
+          }}
+          values={parameterValues}
+          value={props.parameterName}
+          disabled={
+            !props.isLastParameter ||
+            props.isViewerRole ||
+            props.executionStatusFlag ||
+            props.isProjectArchived
+          }
+          readOnly={!props.isLastParameter}
+          onChange={(seletedParameter) => {
+            props.onChange(seletedParameter);
+          }}
+        />) : (<div className={classes.centeredcontainer}>{props.parameterName}</div>)
       }
-      value={props.parameterName}
-      disabled={!props.isLastParameter || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
-      readOnly={!props.isLastParameter}
-      onChange={(seletedParameter) => {
-        props.onChange(seletedParameter);
-      }}
-    />
-  );
+
+    </>
+  )
 };
 InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,

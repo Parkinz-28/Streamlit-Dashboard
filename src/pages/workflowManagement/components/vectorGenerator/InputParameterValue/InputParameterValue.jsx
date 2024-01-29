@@ -17,6 +17,7 @@ const useStyles = makeStyles((theme) => ({
     visibility: "hidden",
     "&:hover": {
       visibility: "visible",
+      backgroundColor: theme.hv.palette.atmosphere.atmo3,
     },
   },
   parameterInputStyle: {
@@ -99,6 +100,7 @@ const InputParameterValue = (props) => {
   const validateInput = props.validateInput;
   const paramterType = props.paramterType;
   const onRemoveParameterInput = props.onRemoveParameterInput;
+  
   let isLastInput =
     props.vectorGeneratorSource[props.parameterName]?.values?.length - 1 ===
     index;
@@ -106,7 +108,8 @@ const InputParameterValue = (props) => {
     props.vectorGeneratorSource[props.parameterName]?.values?.length === 1;
   const hasValue = displayValue?.toString()?.length > 0;
   return (
-    <div className={`${classes.parameterInputStyle} ${isBinding && parameterValuseErrors?.[parameterName]?.includes(
+    
+    <div className={`${classes.parameterInputStyle} ${isBinding && parameterName!==EMPTY_VAL && parameterValuseErrors?.[parameterName]?.includes(
       index
     ) ? classes.invalidBindingCss : ""}`}
     >
@@ -156,7 +159,7 @@ const InputParameterValue = (props) => {
                 background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
                   }`,
               }}
-              value={displayValue === null ? "null" : displayValue}
+              value={displayValue === null ? EMPTY_VAL  : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
@@ -164,11 +167,13 @@ const InputParameterValue = (props) => {
           ) : (
             <HvInput
               id="vector-input"
-              autoFocus={isLastInput && !hasValue}
+              onFocus={()=> props.setIsFocus(true)}
+        
+              autoFocus={isLastInput && !hasValue && parameterName !==EMPTY_VAL  }
               style={{
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                )
+                )&& parameterName !==EMPTY_VAL  && !props.isFocus
                   ? theme.hv.palette.accent.acce3
                   : "",
                 width: 90,
@@ -176,7 +181,9 @@ const InputParameterValue = (props) => {
                   }`,
                 borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
-                ) ? theme.hv.palette.accent.acce3 : "transparent",
+                ) && parameterName !==EMPTY_VAL  && !props.isFocus
+                ? theme.hv.palette.accent.acce3
+                : "",
               }}
               value={displayValue}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
@@ -185,13 +192,15 @@ const InputParameterValue = (props) => {
               onChange={(evt) =>
                 props.onParameterInputValueChange(evt, parameterName, index)
               }
-              onBlur={(evt) =>
+              onBlur={(evt) =>{
                 props.onParameterInputValueChange(
                   evt,
                   parameterName,
                   index,
-                  BLUR
-                )
+                  BLUR,
+                );
+                props.setIsFocus(false);
+              }
               }
               endAdornment={
                 !hasOnlyOneInput && !props.isViewerRole && (
