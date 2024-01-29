@@ -254,7 +254,7 @@ const VectorGeneratorView = (props) => {
                 updateAllInputsValidations={updateAllInputsValidations}
                 proptsInputParameterWithType={proptsInputParameterWithType}
                 isViewerRole={isViewerRole}
-                executionStatusFlag={executionStatusFlag}
+                executionStatusFlag={executionStatusFlag || executionStatusFailed}
                 isProjectArchived={props.isProjectArchived}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
