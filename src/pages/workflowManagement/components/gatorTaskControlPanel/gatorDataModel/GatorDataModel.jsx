@@ -260,7 +260,7 @@ function GatorDataModel(props) {
             flex: "auto",
             paddingRight: 23,
             color: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || (pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.accent.acce1 : '',
-            background: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || (pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.semantic.sema7 : ''
+            background: (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) ? theme.hv.palette.semantic.sema20 : (pulledStatus !== integratorStatus.Latest || pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.semantic.sema7 : ''
         },
         bindingBtnWhenPublish:{
             textDecoration: "none",
@@ -289,7 +289,7 @@ function GatorDataModel(props) {
             paddingTop: "1px",
             justifyContent: "right",
             color: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || pulledStatus === integratorStatus.NotAvailable ? theme.hv.palette.accent.acce1 : '',
-            background: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || pulledStatus === integratorStatus.NotAvailable ? theme.hv.palette.semantic.sema7 : '',
+            background: (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) ? theme.hv.palette.semantic.sema20 : (pulledStatus !== integratorStatus.Latest || pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.semantic.sema7 : ''
         },
         bindingStyleWhenPublish: {
             textDecoration: "none",
