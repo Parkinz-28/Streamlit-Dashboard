@@ -260,7 +260,6 @@ function GatorDataModel(props) {
             flex: "auto",
             paddingRight: 23,
             color: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || (pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.accent.acce1 : '',
-            background: (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) ? theme.hv.palette.semantic.sema20 : (pulledStatus !== integratorStatus.Latest || pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.semantic.sema7 : ''
         },
         bindingBtnWhenPublish:{
             textDecoration: "none",
@@ -289,7 +288,6 @@ function GatorDataModel(props) {
             paddingTop: "1px",
             justifyContent: "right",
             color: ((pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished)) || pulledStatus === integratorStatus.NotAvailable ? theme.hv.palette.accent.acce1 : '',
-            background: (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) ? theme.hv.palette.semantic.sema20 : (pulledStatus !== integratorStatus.Latest || pulledStatus === integratorStatus.NotAvailable) ? theme.hv.palette.semantic.sema7 : ''
         },
         bindingStyleWhenPublish: {
             textDecoration: "none",
@@ -430,9 +428,25 @@ function GatorDataModel(props) {
                 width: 100
             }
         },
+        OutdatedStyle:{
+            background: theme.hv.palette.semantic.sema20
+        },
+        notAvailableStyle: {
+            background: theme.hv.palette.semantic.sema7 
+        }
     }));
     const classes = useStyles();
     const { t } = useTranslation();
+    const getPulledStatus = (pulledStatus,isPublished)=>{
+        if (props?.nodeType === "aggregator" && (pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished) || pulledStatus === integratorStatus.NotAvailable){
+            return `${classes.notAvailableStyle}`
+        }
+        else if(pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available){
+            return `${classes.OutdatedStyle}`
+        } else {
+            return '';
+        }
+    }
     const cellStyling = (nodeType) => {
         switch(nodeType){
             case taskNodeTypes.aggregator: 
@@ -564,7 +578,7 @@ function GatorDataModel(props) {
                                             <div className={cellStyling(nodeType)}>
                                                 {gatorDataValues!== null && hasFormulaValue(gatorDataValues[cellData]) ? <>
                                                     <HvTooltip
-                                                            className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                            className={isPublished ? classes.bindingBtnWhenPublish : `${classes.bindingBtnStyle} ${getPulledStatus(pulledStatus,isPublished)}`}
                                                             title={nodeType === taskNodeTypes.integrator ? '' : <HvTypography>{bindedFormulaValue(cellData)?.expressionFormula}</HvTypography>}
                                                         >
                                                             <HvTypography
@@ -591,7 +605,7 @@ function GatorDataModel(props) {
                                                             }
                                                         >
                                                             <HvTypography
-                                                                className={`${isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+                                                                className={`${isPublished ? classes.bindingStyleWhenPublish : `${classes.bindingStyle} ${getPulledStatus(pulledStatus,isPublished)}`}
                                                                 ${getBoundedGatorValues(bindedFormulaValue(cellData)?.expressionValue)}`}
                                                             >
                                                                 <HvOverflowTooltip
@@ -606,7 +620,7 @@ function GatorDataModel(props) {
                                                     <>
                                                         { nodeType !== taskNodeTypes.integrator &&
                                                         <HvTooltip
-                                                            className={isPublished ? classes.bindingBtnWhenPublish : classes.bindingBtnStyle}
+                                                            className={isPublished ? classes.bindingBtnWhenPublish : `${classes.bindingBtnStyle} ${getPulledStatus(pulledStatus,isPublished)}`}
                                                             title={
                                                                 <HvTypography className={classes.tooltipStyle}  >{boundedPathValue(gatorDataValues[cellData])}</HvTypography>
                                                             }
@@ -639,7 +653,7 @@ function GatorDataModel(props) {
                                                         >
                                                             <HvTypography
                                                                 variant={nodeType !== taskNodeTypes.integrator && "link"}
-                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : classes.bindingStyle}
+                                                                className={`${(gatorDataValues[cellData]?.errors?.length) === true ? classes.inputLinkStyle : isPublished ? classes.bindingStyleWhenPublish : `${classes.bindingStyle} ${getPulledStatus(pulledStatus,isPublished)}`}
                                                                 ${getBoundedGatorValues(boundedValue(gatorDataValues[cellData]))}
                                                                 ${nodeType === taskNodeTypes.integrator && classes.bindingStyleIntegrator}
                                                                 `}
