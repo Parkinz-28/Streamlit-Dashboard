@@ -380,24 +380,24 @@ function CreateNewProject(props) {
   });
 
   let editStudyData = studyData?.map((study, index) => {
-    index = study?.study_id;
+    const itemId = study?.study_id;
     return (
       <Controller
         name={""}
         control={control}
         render={({ field: { name } }) => (
           <HvCheckBox
-            id={index}
-            className={props?.selectedProjectData.selected_studies.includes(index) ? styling.disabledCheckBox : styling.checkBox}
+            id={itemId}
+            className={props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
-            defaultChecked={props?.selectedProjectData.selected_studies.includes(index)}
+            defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
             disabled={
-              props?.selectedProjectData.selected_studies.includes(index)
+              props?.selectedProjectData.selected_studies.includes(itemId)
                 ? true
                 : false
             }
             style={{cursor:
-              props?.selectedProjectData.selected_studies.includes(index) ? 'not-allowed':''
+              props?.selectedProjectData.selected_studies.includes(itemId) ? 'not-allowed':''
             }}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);

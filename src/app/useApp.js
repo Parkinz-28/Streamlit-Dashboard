@@ -4,11 +4,12 @@ import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
 import { useLazyQuery, useMutation } from "@apollo/client";
 
+import { handleLogout } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
 import ROUTECONTANT from "@core/routeConstants.js";
-import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE } from "@core/constants";
+import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
 
@@ -57,6 +58,7 @@ const useApp = () => {
           .then(() => {
             getLazyPrivilege();
             setLoadMainPage(true);
+            localStorage.setItem(IS_LOGGED_IN, true);
           })
           .catch((error) => {
             if (error.message === JWT_TOKEN_MESSAGE || error.message === NO_ROLE_MESSAGE) {
@@ -88,6 +90,20 @@ const useApp = () => {
       dispatch(setPrivileges(data));
     }
   }, [called, loading, data, dispatch, roleData]);
+
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if(event.key === IS_LOGGED_IN && event.newValue === null) {
+        handleLogout(instance);
+      }
+    }
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    }
+  }, [])
 
   const checkRequiredValues = (userInfo) => {
     // Check if all required values are present
