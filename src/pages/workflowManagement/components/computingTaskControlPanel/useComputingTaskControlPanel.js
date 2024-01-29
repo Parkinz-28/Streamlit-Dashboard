@@ -249,11 +249,11 @@ const useComputingTaskControlPanel = (props) => {
 
 
   useEffect(()=>{
-    if(Object.keys(inputMetaDataDetails?.formulas?.LIPL).length === 0 && Object.keys(inputMetaDataDetails?.formulas?.SIPL).length === 0){
+    if(inputMetaDataDetails?.formulas && Object.keys(inputMetaDataDetails?.formulas?.LIPL).length === 0 && Object.keys(inputMetaDataDetails?.formulas?.SIPL).length === 0){
       setIsFormulaError(0);
     }
 
-  },[inputMetaDataDetails?.formulas, inputMetaData ])
+  },[inputMetaDataDetails?.formulas])
   /**
    * Get Task Details for initial and well when status is success
    * 
