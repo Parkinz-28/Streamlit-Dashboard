@@ -258,6 +258,7 @@ const VectorGeneratorView = (props) => {
                 isProjectArchived={props.isProjectArchived}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
+                isPublished = {isPublished}
               />
               { !isPublished  && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
                 id={ADDPARAMSEC }

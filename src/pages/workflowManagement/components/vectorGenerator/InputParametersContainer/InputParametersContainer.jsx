@@ -184,6 +184,7 @@ const InputParametersContainer = (props) => {
               isViewerRole={props.isViewerRole}
               executionStatusFlag={props.executionStatusFlag}
               isProjectArchived= {props.isProjectArchived}
+              isPublished = {props.isPublished}
             />
           </div>
           <div className={classes.parameterValuesContainer}>

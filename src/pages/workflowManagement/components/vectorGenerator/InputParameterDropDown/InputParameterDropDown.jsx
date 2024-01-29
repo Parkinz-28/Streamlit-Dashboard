@@ -1,7 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
-import { HvDropdown } from "@hitachivantara/uikit-react-core";
+import { HvDropdown, HvTextArea } from "@hitachivantara/uikit-react-core";
 import { sortParameterValues } from "../vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
@@ -21,7 +21,8 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignItems: "center",
     height: "100%",
-    paddingLeft: "7px"
+    paddingLeft: "7px",
+    border: "none",
   },
   dropRootList: {
     "& .HvDropdownList-listContainer": {
@@ -40,8 +41,8 @@ const InputParameterDropDown = (props) => {
   return (
     <>
 
-      {
-        props?.isLastParameter ? (<HvDropdown
+      {     
+        props?.isLastParameter && !props?.isPublished  ? (<HvDropdown
           placeholder="Select Parameter"
           height={148}
           showSearch={true}
