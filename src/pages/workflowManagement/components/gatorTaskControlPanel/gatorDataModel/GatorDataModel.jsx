@@ -20,7 +20,8 @@ import {
     AMPERSAND,
     MIN_CHAR_INPUT_LIMIT_DMT,
     EMPTY_VAL,
-    SOURCENODEID
+    SOURCENODEID,
+    AGGREGATOR
 } from "@core/constants";
 
 import { Caution, DropRightXS } from "@hitachivantara/uikit-react-icons";
@@ -438,7 +439,7 @@ function GatorDataModel(props) {
     const classes = useStyles();
     const { t } = useTranslation();
     const getPulledStatus = (pulledStatus,isPublished)=>{
-        if (props?.nodeType === "aggregator" && (pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished) || pulledStatus === integratorStatus.NotAvailable){
+        if (props?.nodeType === AGGREGATOR[0] && (pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished) || pulledStatus === integratorStatus.NotAvailable){
             return `${classes.notAvailableStyle}`
         }
         else if(pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available){
