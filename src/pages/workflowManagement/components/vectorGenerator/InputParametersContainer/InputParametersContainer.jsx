@@ -211,7 +211,7 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && formErrors && formErrors[parameterName]?.length > 0 && (
+        {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
           <div className={classes.hasErrorContainer}>
             <HvEmptyState
               className={classes.hasErrorStyle}

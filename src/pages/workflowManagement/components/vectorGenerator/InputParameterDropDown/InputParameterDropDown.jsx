@@ -42,7 +42,7 @@ const InputParameterDropDown = (props) => {
 
       {
         props?.isLastParameter ? (<HvDropdown
-          placeholder="Select"
+          placeholder="Select Parameter"
           height={148}
           showSearch={true}
           singleSelectionToggle={false}
