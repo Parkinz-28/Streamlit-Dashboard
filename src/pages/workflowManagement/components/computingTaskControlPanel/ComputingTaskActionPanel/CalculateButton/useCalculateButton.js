@@ -143,10 +143,6 @@ const useCalculateButton = (props) => {
     dispatch(setControlPanelDirty(false));
   });
 
-  const handleCancelCalculate = () => {
-    setCalculating(false);
-  }
-
   const handleSaveConfirmation = () => {
     props.handleSaveClick(props.checkIsValid);
   }
@@ -176,13 +172,15 @@ const useCalculateButton = (props) => {
         "taskinstanceid": selectedTaskNodeDetails?.nodeDetails?.data?.id
       },
     }).then(res => {
-      setCalculating(false);
+      if(res.data.fn_request_cancellation[0]?.execution_status){
+        setCalculating(false);
+      }
     }).catch(error => {
     });
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
   };
 };
 
