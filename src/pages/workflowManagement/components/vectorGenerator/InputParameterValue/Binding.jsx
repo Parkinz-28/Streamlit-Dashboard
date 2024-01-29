@@ -73,7 +73,7 @@ const Binding = (props) => {
     availableNodesForBinding,
     selectedTaskNodeDetails,
     displayEdit,
-    isViewerRole
+    isViewerRole 
   } = useBinding(props);
 
   return (
@@ -119,7 +119,7 @@ const Binding = (props) => {
             }
           }}
           className={classes.bindingIconButtonStyles}
-          disabled={isViewerRole || props.isProjectArchived}
+          disabled={isViewerRole || props.isProjectArchived || props.executionStatusFlag}
         ></HvButton>
       )}
       {dataBindingPopup && (
