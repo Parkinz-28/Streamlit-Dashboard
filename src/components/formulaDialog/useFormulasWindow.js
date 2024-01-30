@@ -197,6 +197,21 @@ const useFormulasWindow = (props) => {
       formulaUpdateControlPanel[key]["isVectorGenerated"] = false;
     }
   }
+
+  const deleteEdgesWhenFormulaAdded = (allaisisDataArray, keyNameArray) => {
+    let matches = [];
+
+    allaisisDataArray?.forEach(obj => {
+      if (keyNameArray?.includes(obj.sourceDisplayName)) {
+        matches?.push(obj?.sourceNodeId);
+      }
+    });
+
+    if (matches.length > 0) {
+      getCanvasDetails?.deleteEdgesFunction(matches)
+    }
+  }
+  
   
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
@@ -211,6 +226,7 @@ const useFormulasWindow = (props) => {
           .then((res) => {
             const updatedList = [];
             const keysToUpdate = [];
+            let keyNameArray = []
             validateAllVariables();
             res?.data?.success?.forEach((value, index) => {
               updatedList.push({
@@ -223,6 +239,7 @@ const useFormulasWindow = (props) => {
               });
             });
             updatedList.forEach((value) => {
+              keyNameArray.push(value?.expressionName?.split('.').pop())
               keysToUpdate.push(value?.expressionPath);
             })
             const errorsList = updatedList.filter((value) => !checkNoError(value));
@@ -244,27 +261,15 @@ const useFormulasWindow = (props) => {
                   expressionList: updatedList,
                 })
               );
-              closeFormulaDialog(); 
-              const nodeId = Object.values(aliasesList)
-              const isInputBinded = deleteEdgesOnOvveride(formulaUpdateControlPanel);
-              if(isInputBinded){
-                getCanvasDetails?.deleteEdgesFunction(nodeId[0]?.sourceNodeId);
-              }
+              closeFormulaDialog();
+              let allaisisDataArray = Object.values(aliasesList)
+              deleteEdgesWhenFormulaAdded(allaisisDataArray, keyNameArray);
             }
           })
           .catch((error) => {});
       })
       .catch((error) => {});
   };
-
-  const deleteEdgesOnOvveride = (insertedValues) => {
-    for (const key in insertedValues){
-      if(insertedValues[key].isBinding){
-        return true;
-      }
-    }
-    return false;
-  }
 
   return {
     cancelClickHandler,
