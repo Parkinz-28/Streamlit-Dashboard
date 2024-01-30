@@ -261,11 +261,13 @@ function FormulasWindow(props) {
               onClick={evaluateClickHandler}
               className={classes.evaluateButtonStyles}
               variant="outlined"
+              disabled={!expressionList?.length}
             >
               {t("EvaluateBtnLabel")}
             </HvButton>
             <HvButton
               onClick={insetValuesClickHandler}
+              disabled={!expressionList?.length}
             >
               {t("InsertValuesBtnLabel")}
             </HvButton>
