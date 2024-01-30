@@ -233,6 +233,8 @@ InputParameterValue.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  isFocus: PropTypes.isFocus,
+  parameterValuseErrors: PropTypes.parameterValuseErrors,
 };
 
 InputParameterValue.defaultProps = {

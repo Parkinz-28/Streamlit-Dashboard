@@ -1,7 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
-import { HvDropdown, HvTextArea } from "@hitachivantara/uikit-react-core";
+import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { sortParameterValues } from "../vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
@@ -76,6 +76,8 @@ InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  isPublished:PropTypes.bool,
+  isLastParameter: PropTypes.bool
 };
 
 InputParameterDropDown.defaultProps = {

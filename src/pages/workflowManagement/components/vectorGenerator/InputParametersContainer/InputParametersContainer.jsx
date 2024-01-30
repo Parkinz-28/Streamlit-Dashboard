@@ -263,6 +263,7 @@ InputParametersContainer.propTypes = {
   isViewerRole: PropTypes.bool,
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
+  isPublished: PropTypes.bool,
 };
 
 InputParametersContainer.defaultProps = {
