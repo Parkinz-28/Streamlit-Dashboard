@@ -89,8 +89,8 @@ function FormulaVariable(props) {
       minWidth: 95,
       marginRight: 10,
       fontStyle:
-        bindedValue(props.variableDetails?.variableValue) === "null" ||
-        bindedValue(props.variableDetails?.variableValue) === null
+        bindedValue(props.variableDetails?.value) === EMPTY_VAL ||
+        bindedValue(props.variableDetails?.value) === null
           ? "italic"
           : "",
     },
@@ -141,7 +141,7 @@ function FormulaVariable(props) {
     },
     borderStyles: {
       border: `1px solid ${
-        props.variableDetails?.error
+        props.variableDetails?.errors
           ? theme.hv.palette.accent.acce3
           : theme.hv.palette.atmosphere.atmo3
       }`,
@@ -159,7 +159,7 @@ function FormulaVariable(props) {
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
           onInput={(event) => updateVariableName(event)}
           onBlur={props.validateAllVariables}
-          value={props.variableDetails?.variableName ?? ""}
+          value={props.variableDetails?.name ?? ""}
           readOnly={!isNew}
         ></HvInput>
         {props.variableDetails?.isBinding ? (
@@ -168,7 +168,7 @@ function FormulaVariable(props) {
               className={classes.bindedBtnStyle}
               title={
                 <HvTypography>
-                  {bindedPathValue(props.variableDetails?.variableValue)}
+                  {bindedPathValue(props.variableDetails?.value)}
                 </HvTypography>
               }
             >
@@ -188,10 +188,10 @@ function FormulaVariable(props) {
             </HvTooltip>
             <HvTooltip
               title={
-                bindedValue(props.variableDetails?.variableValue)?.toString()?.length >
+                bindedValue(props.variableDetails?.value)?.toString()?.length >
                 MIN_CHAR_INPUT_LIMIT_DMT ? (
                   <HvTypography className={classes.tooltipStyle}>
-                    {bindedValue(props.variableDetails?.variableValue)}
+                    {bindedValue(props.variableDetails?.value)}
                   </HvTypography>
                 ) : (
                   ""
@@ -200,7 +200,7 @@ function FormulaVariable(props) {
             >
               <HvTypography variant="link" className={classes.bindedTextStyle}>
                 <HvOverflowTooltip
-                  data={bindedValue(props.variableDetails?.variableValue) ?? EMPTY_VAL}
+                  data={bindedValue(props.variableDetails?.value) ?? EMPTY_VAL}
                 />
               </HvTypography>
             </HvTooltip>
@@ -221,7 +221,7 @@ function FormulaVariable(props) {
               disableClear={true}
               inputProps={{ autoComplete: "off" }}
               className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
-              value={props.variableDetails?.variableValue ?? ""}
+              value={props.variableDetails?.value ?? ""}
               onInput={(event) => updateVariableValue(event)}
               readOnly={!isNew}
             />
@@ -238,10 +238,10 @@ function FormulaVariable(props) {
           </HvButton>
         )}
       </div>
-      {isNew && props.variableDetails?.error && (
+      {isNew && props.variableDetails?.errors && (
         <HvEmptyState
           className={classes.hasErrorStyle}
-          message={props.variableDetails?.error}
+          message={props.variableDetails?.errors}
           icon={<Fail color={theme.hv.palette.accent.acce3} />}
         />
       )}
@@ -262,7 +262,7 @@ function FormulaVariable(props) {
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data?.tableId}
           boundDataCallBack={boundDataCallBack}
-          title={props.variableDetails?.variableName ?? ""}
+          title={props.variableDetails?.name ?? ""}
           valueType={FLOAT}
           aliasesData={props.aliasesList}
           formulaBinding={isFormulaBinding}

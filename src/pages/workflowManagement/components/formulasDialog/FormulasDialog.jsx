@@ -115,7 +115,8 @@ const FormulasDialog = (props) => {
     predefinedLiplSiplData,
     tempExpressions,
     displayEdit,
-    isViewerRole
+    isViewerRole,
+    showValues
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -620,14 +621,14 @@ const FormulasDialog = (props) => {
             xs={1}
             className={classes.bindingIconStyles}
             style={{
-              backgroundColor: `${data[key]?.value !== null
+              backgroundColor: `${showValues(key)
                 ? theme.hv.palette.semantic.sema7
                 : theme.hv.palette.accent.acce7
                 }`,
             }}
           >
             <HvButton icon disabled>
-              {tempExpressions[key]?.value !== null ? (
+              {showValues(key) ? (
                 <img alt="" src={ICONS.FORMULAICONEXECUTED} />
               ) : (
                 <img alt="" src={ICONS.FORMULAICON} />
@@ -635,7 +636,7 @@ const FormulasDialog = (props) => {
             </HvButton>
           </HvGrid>
           <HvGrid item xs={3}>
-            {tempExpressions[key]?.value !== null ? (
+            {showValues(key) ? (
               <HvTypography
                 variant="link"
                 className={`${classes.bindingTextStyles} ${tempExpressions[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""

@@ -419,7 +419,7 @@ function ParameterInputDisplay(props) {
           ) : (
             <div className={styling.bindingBackground}>
               <HvTooltip
-                title={<HvTypography>{(parameterDetails?.displayName === SIPL) ? sipl_formula : lipl_formula}</HvTypography>}
+                title={<HvTypography>{inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.formula}</HvTypography>}
               >
                 <HvButton
                   category="ghost"
@@ -428,7 +428,7 @@ function ParameterInputDisplay(props) {
                   }
                   startIcon={
                     <img
-                      alt=""
+                      alt="formulaIconInControlPanel"
                       src={ICONS.FORMULAICONEXECUTED}
                     />
                   }
@@ -441,11 +441,11 @@ function ParameterInputDisplay(props) {
               </HvTooltip>
               <HvTypography
                 variant="link"
-                className={`${styling.bindingStyle} ${formulaExpressionValues[parameterDetails?.displayName]?.value === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                className={`${styling.bindingStyle} ${inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.value === EMPTY_VAL || inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.value === null ? styling.fontItalicStyle : ""}`}
               >
                 <HvOverflowTooltip
                   data={
-                    formulaExpressionValues[parameterDetails?.displayName]?.value
+                    inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.value === null ? EMPTY_VAL : inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.value
                   }
                 />
               </HvTypography>

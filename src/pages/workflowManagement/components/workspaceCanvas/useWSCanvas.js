@@ -22,7 +22,6 @@ import {
     PAN,
     MAX_TEXT_LIMIT,
     DROPDOWN_VERSION,
-    MMT_TASKID,
     CUSTOM_EDGE,
     STUDY_MCP,
     AGGREGATOR,
@@ -68,7 +67,6 @@ import {
     setOutdatedPopupStatus,
     resetButtons,
     setWorkSpaceChangesDoneBy,
-    setonClickSaveDraftButton,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
     setPublishDialog,
@@ -78,7 +76,6 @@ import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
 import CustomEdge from "../workspaceEdges/customEdge";
 import { NumberRegex } from "@core/utilities/regex";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
@@ -1545,13 +1542,7 @@ const useWSCanvas = (props) => {
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
                 setTaskNodeStatus,
                 version: copiedNodeDetails.data.version,
-                current_status:
-                    copiedNodeDetails.data.taskId != MMT_TASKID &&
-                        !arresterTaskIdExists(
-                            copiedNodeDetails?.data?.study_resource_group_id
-                        )
-                        ? taskExecutionStatus.New
-                        : copiedNodeDetails.data.current_status,
+                current_status: taskExecutionStatus.New
             },
         };
 
