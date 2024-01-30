@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
+import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -112,7 +113,7 @@ const useFormulaVariable = (props) => {
   };
 
   const removeVariableCLickHandler = () => {
-    const requiredObject = bindedObject(props.variableDetails?.variableValue);
+    let deleteNodeID =getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList).sourceNodeId
     if (props.variableDetails?.isBinding) {
       updateAliasesList({}, true);
     }
@@ -120,7 +121,7 @@ const useFormulaVariable = (props) => {
       (variable, ind) => props.index !== ind
     );
     props.setVariablesList([...updatedList]);
-    getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
+    getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
     props.resetIconDisplay();
     props.resetParameterValues();
   };
@@ -211,10 +212,10 @@ const useFormulaVariable = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
-    const requiredObject = bindedObject(props.variableDetails?.variableValue);
+    let deleteNodeID =getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList).sourceNodeId
     updateAliasesList({}, true);
     updateValue(null, props.index, VALUE, false);
-    getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
+    getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
   };
 
   const bindedPathValue = (value) => {
