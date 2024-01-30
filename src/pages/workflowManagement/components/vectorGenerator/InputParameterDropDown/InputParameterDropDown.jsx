@@ -42,7 +42,7 @@ const InputParameterDropDown = (props) => {
     <>
 
       {     
-        props?.isLastParameter && !props?.isPublished && !props.isProjectArchived ? (<HvDropdown
+        props?.isLastParameter && !props?.isPublished && !props.isProjectArchived && !props.isViewerRole ? (<HvDropdown
           placeholder="Select Parameter"
           height={148}
           showSearch={true}
