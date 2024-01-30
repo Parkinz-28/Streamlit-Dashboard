@@ -30,7 +30,7 @@ import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
-import { readOnlyExecutionStatus, taskExecutionStatus, publishType } from "@core/enums";
+import { readOnlyExecutionStatus, publishType } from "@core/enums";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
 
@@ -395,7 +395,7 @@ function Parameter(props) {
       {<div
           className={styling.warningIcon}
         >
-          {parameterDetails?.errors && parameterDetails?.errors?.length ? (
+          {parameterDetails?.errors?.length ? (
             <HvTooltip title={getToolTip(parameterDetails?.errors)}>
               <img alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
