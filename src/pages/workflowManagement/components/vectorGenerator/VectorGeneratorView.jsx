@@ -260,7 +260,7 @@ const VectorGeneratorView = (props) => {
                 showNoParameters={!hasAnyParameters}
                 isPublished = {isPublished}
               />
-              { !isPublished  && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
+              { !isPublished && !props.isProjectArchived  && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
