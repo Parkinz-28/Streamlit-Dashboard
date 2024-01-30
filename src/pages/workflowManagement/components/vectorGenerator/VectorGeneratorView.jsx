@@ -258,8 +258,9 @@ const VectorGeneratorView = (props) => {
                 isProjectArchived={props.isProjectArchived}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
+                isPublished = {isPublished}
               />
-              { !isPublished  && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
+              { !isPublished && !props.isProjectArchived && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
@@ -317,7 +318,7 @@ const VectorGeneratorView = (props) => {
             </HvButton>}
           </div>
         )}
-         {!isPublished && !executionStatusFailed && <HvDialogActions className={classes.actionStyle}>
+         {!isPublished && !isViewerRole &&!executionStatusFailed && <HvDialogActions className={classes.actionStyle}>
           <VectorGeneratorActions
             isPreviewMode={isPreviewMode}
             onEditClick={onEditClick}

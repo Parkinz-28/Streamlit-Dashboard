@@ -21,7 +21,8 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignItems: "center",
     height: "100%",
-    paddingLeft: "7px"
+    paddingLeft: "7px",
+    border: "none",
   },
   dropRootList: {
     "& .HvDropdownList-listContainer": {
@@ -40,8 +41,8 @@ const InputParameterDropDown = (props) => {
   return (
     <>
 
-      {
-        props?.isLastParameter ? (<HvDropdown
+      {     
+        props?.isLastParameter && !props?.isPublished && !props.isProjectArchived && !props.isViewerRole ? (<HvDropdown
           placeholder="Select Parameter"
           height={148}
           showSearch={true}
@@ -75,6 +76,8 @@ InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  isPublished:PropTypes.bool,
+  isLastParameter: PropTypes.bool
 };
 
 InputParameterDropDown.defaultProps = {

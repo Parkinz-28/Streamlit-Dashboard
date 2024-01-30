@@ -184,6 +184,7 @@ const InputParametersContainer = (props) => {
               isViewerRole={props.isViewerRole}
               executionStatusFlag={props.executionStatusFlag}
               isProjectArchived= {props.isProjectArchived}
+              isPublished = {props.isPublished}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
@@ -262,6 +263,7 @@ InputParametersContainer.propTypes = {
   isViewerRole: PropTypes.bool,
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
+  isPublished: PropTypes.bool,
 };
 
 InputParametersContainer.defaultProps = {
