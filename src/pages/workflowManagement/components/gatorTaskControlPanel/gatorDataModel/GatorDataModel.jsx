@@ -438,11 +438,11 @@ function GatorDataModel(props) {
     }));
     const classes = useStyles();
     const { t } = useTranslation();
-    const getPulledStatus = (pulledStatus,isPublished)=>{
+
+    const getPulledStatus = (pulledStatus, isPublished) => {
         if (props?.nodeType === AGGREGATOR[0] && (pulledStatus !== integratorStatus.Latest) && (pulledStatus === integratorStatus.Outdated && !isPublished) || pulledStatus === integratorStatus.NotAvailable){
             return `${classes.notAvailableStyle}`
-        }
-        else if(pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available){
+        } else if(pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available){
             return `${classes.OutdatedStyle}`
         } else {
             return '';
