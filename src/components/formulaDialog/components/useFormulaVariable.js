@@ -2,7 +2,10 @@ import {
   CIRCULAR_CONNECTION,
   EMPTY_VAL,
   ALIAS_END,
-  ALIAS_START
+  ALIAS_START,
+  VALUE,
+  EMPTY_VALUE,
+  NAME_SCHEMA
 } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
@@ -22,7 +25,7 @@ const useFormulaVariable = (props) => {
   const [searchParams, setSearchParams] = useSearchParams(); // NOSONAR
 
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
-  const [sourceNodeName, setSourceNodeName] = useState("");
+  const [sourceNodeName, setSourceNodeName] = useState(EMPTY_VALUE);
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
@@ -79,8 +82,8 @@ const useFormulaVariable = (props) => {
       const aliasesObject = props.aliasesList;
       const aliasesKey = props.variableDetails?.variableValue
         ?.toString()
-        ?.replace(ALIAS_START, "")
-        ?.replace(ALIAS_END, "");
+        ?.replace(ALIAS_START, EMPTY_VALUE)
+        ?.replace(ALIAS_END, EMPTY_VALUE);
       delete aliasesObject?.[aliasesKey];
       props.setAliasesList({ ...aliasesObject });
     }
@@ -89,15 +92,15 @@ const useFormulaVariable = (props) => {
   const bindedObject = (value) => {
     const updatedKey = value
       ?.toString()
-      ?.replace(ALIAS_START, "")
-      ?.replace(ALIAS_END, "");
+      ?.replace(ALIAS_START, EMPTY_VALUE)
+      ?.replace(ALIAS_END, EMPTY_VALUE);
     return props.aliasesList[updatedKey];
   };
 
   const bindedValue = (value) => {
-    return bindedObject(value)?.sourceValue === "null" ||
-      bindedObject(value)?.sourceValue === ""
-      ? "null"
+    return bindedObject(value)?.sourceValue === EMPTY_VAL ||
+      bindedObject(value)?.sourceValue === EMPTY_VALUE
+      ? EMPTY_VAL
       : bindedObject(value)?.sourceValue;
   };
 
@@ -123,11 +126,11 @@ const useFormulaVariable = (props) => {
   };
 
   const updateVariableName = (event) => {
-    updateValue(event.target.value, props.index, "variableName");
+    updateValue(event.target.value, props.index, NAME_SCHEMA);
   };
 
   const updateVariableValue = (event) => {
-    updateValue(event.target.value, props.index, "variableValue");
+    updateValue(event.target.value, props.index, VALUE);
   };
 
   const boundDataCallBack = (
@@ -154,8 +157,8 @@ const useFormulaVariable = (props) => {
           sourceNodeId,
           sourceParamValue,
           sourceParamUnitValue,
-          "",
-          "",
+          EMPTY_VALUE,
+          EMPTY_VALUE,
           origin,
           name
         );
@@ -163,11 +166,11 @@ const useFormulaVariable = (props) => {
         updateValue(
           `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`,
           props.index,
-          "variableValue",
+          VALUE,
           true
         );
         setUnitValue([]);
-        setSourceNodeName("");
+        setSourceNodeName(EMPTY_VALUE);
         setBindingItemData(null);
         bindingPopupVisibility(false);
       }
@@ -210,7 +213,7 @@ const useFormulaVariable = (props) => {
   const onDeleteBindingHandler = () => {
     const requiredObject = bindedObject(props.variableDetails?.variableValue);
     updateAliasesList({}, true);
-    updateValue(null, props.index, "variableValue", false);
+    updateValue(null, props.index, VALUE, false);
     getCanvasDetails?.deleteEdgesFunction?.(requiredObject?.sourceNodeId);
   };
 

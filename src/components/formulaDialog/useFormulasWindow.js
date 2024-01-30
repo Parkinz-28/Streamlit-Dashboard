@@ -114,11 +114,11 @@ const useFormulasWindow = (props) => {
     setVariablesList([
       ...variablesList,
       {
-        id: (variablesList[variablesList?.length - 1]?.id || 0) + 1,
-        variableName: null,
-        variableValue: null,
+        order: (variablesList[variablesList?.length - 1]?.order || 0) + 1,
+        name: null,
+        value: null,
         isBinding: false,
-        error: null,
+        errors: null,
       },
     ]);
     resetParameterValues();
@@ -154,13 +154,13 @@ const useFormulasWindow = (props) => {
   };
 
   const validateAllVariables = () => {
-    let errors = [];
+    let errorsArray = [];
     variablesList.forEach((variable, index) => {
-      const errorMessage = validateVariableName(variable?.variableName ?? "", index, variablesList, [], []);
-      errors.push(errorMessage === "" ? null : errorMessage)
+      const errorMessage = validateVariableName(variable?.name ?? "", index, variablesList, [], []);
+      errorsArray.push(errorMessage === "" ? null : errorMessage)
     })
     const updatedList = variablesList.map((variable, index) => {
-        return { ...variable, error : errors[index]}
+        return { ...variable, errors : errorsArray[index]}
     });
     setVariablesList([...updatedList]);
     setSelectedIndex(-1);
@@ -234,7 +234,7 @@ const useFormulasWindow = (props) => {
                 updateValues(formulaUpdateControlPanel, key, keysToUpdate, updatedList)
               }
               const removingErrors = variablesList?.map((variable) => {
-                return { ...variable, error: null }
+                return { ...variable, errors: null }
               })
               dispatch(
                 updateFormulaValuesInControlPanel({

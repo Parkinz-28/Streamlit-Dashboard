@@ -165,7 +165,7 @@ function FormulasWindow(props) {
                 {variablesList?.length ? (
                   variablesList.map((variable, index) => (
                     <FormulaVariable
-                      key={variable?.id}
+                      key={variable?.order}
                       index={index}
                       variablesList={variablesList}
                       setVariablesList={setVariablesList}

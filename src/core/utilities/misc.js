@@ -195,8 +195,8 @@ export const checkMathemticalSymbols = (valueToCheck) => {
 export const returnOptionsList = (variables) => {
   let output = [];
   variables.forEach((variable, index) => {
-    if (variable?.variableName !== null && variable?.error === null) {
-      output.push({ id: index + 1, label: variable?.variableName });
+    if (variable?.name !== null && variable?.errors === null) {
+      output.push({ id: index + 1, label: variable?.name });
     }
   });
   return output;
