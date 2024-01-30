@@ -360,20 +360,22 @@ const DataBindingView = (props) => {
 
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status !== undefined ? Status[id-1] : '';
+   const className = `${(status === integratorStatus.Outdated || 
+    status === integratorStatus.Available)
+    ? classes.outdatedStyle
+    : status === integratorStatus.Latest
+    ? classes.latestStatus
+    : status === integratorStatus.NotAvailable
+    ? classes.NotAvailableStyle
+    : classes.notExecutedNode}`;
+    
     return (
       <div>
         <div
           className={`${
             Status === t("Success")
               ? classes.excutedNode
-              :(status === integratorStatus.Outdated || 
-              status === integratorStatus.Available)
-              ? classes.outdatedStyle
-              : status === integratorStatus.Latest
-              ? classes.latestStatus
-              : status === integratorStatus.NotAvailable
-              ? classes.NotAvailableStyle
-              : classes.notExecutedNode
+              : className
           } ${disabledTask ? classes.disablingText : ""}`}
         >
           <span>
@@ -882,7 +884,8 @@ DataBindingView.propTypes = {
   openDataBindingDialog: PropTypes.bool,
   valueType: PropTypes.string,
   isAggrigator: PropTypes.bool,
-  bindingItemData: PropTypes.object
+  bindingItemData: PropTypes.object,
+  id: PropTypes.number
 };
 
 export default React.memo(DataBindingView);
