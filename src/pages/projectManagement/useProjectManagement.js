@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
-import { PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE, ARCHIVED } from "@core/constants";
+import { PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "@core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
@@ -120,7 +120,7 @@ const useProjectManagement = (props) => {
       {
         variables: {
           objects: {
-            filter_status: filterStatusDetails,
+            filter_status: filterStatusDetails == null ? `{${ACTIVE}}` : filterStatusDetails,
             filter_fromdate: filterStartDateDetails,
             filter_todate: filterEndDateDetails,
             filter_tags: projectTagDetails,
