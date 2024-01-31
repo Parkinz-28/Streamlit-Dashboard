@@ -214,7 +214,8 @@ const TaskNode = (props) => {
   const classes = useStyles();
   let className = "";
   switch (true) {
-    case props.data.current_status === taskExecutionStatus.Success:
+    case props.data.current_status === taskExecutionStatus.Success || 
+      props.data.current_status === taskExecutionStatus.Failed :
       className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
       }`;
@@ -253,14 +254,6 @@ const TaskNode = (props) => {
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
-      break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
-      taskExecutionStatus.Success ||
-      statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.Failed:
-      className = `${classes.executedStyle} ${classes.successfulNode} ${
-        props.selected ? classes.selectedExecutedNode : ""
-      } `;
       break;
     default:
       className = `${classes.notExecutedStyle} ${
