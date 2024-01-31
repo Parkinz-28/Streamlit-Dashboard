@@ -553,7 +553,7 @@ const SecondTableSelector = (props) => {
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={
                       tempText?.index === index && index !== undefined
-                        ? tempText.value
+                        ? tempText?.value
                         : e?.value.value
                     }
                     defaultValue={e?.value?.value}

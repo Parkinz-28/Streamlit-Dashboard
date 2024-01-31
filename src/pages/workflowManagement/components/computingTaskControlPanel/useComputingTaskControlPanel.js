@@ -137,7 +137,7 @@ const useComputingTaskControlPanel = (props) => {
             node?.data?.study_resource_group_id
           )
         ) {
-          const [value1,value2,...rest] = node?.data?.taskName.split(SINGLE_SPACE)
+          const [value1,value2,...rest] = node?.data?.taskName?.split(SINGLE_SPACE)
           const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
             node?.data?.study_resource_group_id
           ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
