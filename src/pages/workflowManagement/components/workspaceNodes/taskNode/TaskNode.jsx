@@ -10,7 +10,7 @@ import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 
 import TaskNodeSvg from "../TaskNodeSvg";
-import { taskNodeStates, taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import { ROWS } from "@core/constants";
 import useTaskNode from "./useTaskNode";
 import {

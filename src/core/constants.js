@@ -523,6 +523,7 @@ export const CORDCURRENTSIPL = "CordCurrentSIPL";
 export const COLUMNSIPL = "columnsSIPL";
 export const PROJECT_UNIQUENESS_CHECK = "project_name_unique_idx";
 export const TEMPLATE_UNIQUENESS_CHECK = "template_name_unique_partial_idx";
+export const TEMPLATE_PUBLIC_UNIQUENESS_CHECK = "predefined_template_template_name_study_id_key";
 export const DCOV = "DCOV";
 export const GETEXPORTCANVAS_END_POINT =
   "/ExportCanvasToExcel/ExportCanvasToExcel";
@@ -586,7 +587,7 @@ export const FORMULA_SPLITTING_SYMBOL = {
   openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 };
-export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum', but found 'undefined'";
+export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum'";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
 export const isenabled = "isenabled";

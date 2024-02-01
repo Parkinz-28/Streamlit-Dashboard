@@ -61,7 +61,7 @@ const useApp = () => {
             localStorage.setItem(IS_LOGGED_IN, true);
           })
           .catch((error) => {
-            if (error.message === JWT_TOKEN_MESSAGE || error.message === NO_ROLE_MESSAGE) {
+            if (error?.message === JWT_TOKEN_MESSAGE || error?.message?.includes(NO_ROLE_MESSAGE) !== -1) {
               Navigate(`/${ROUTECONTANT.NOACCESS}`);
             }else{
               setApiCalled(false); // Reset the flag in case of an error

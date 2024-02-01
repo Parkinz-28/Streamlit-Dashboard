@@ -8,7 +8,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL } from "@core/constants";
+import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL, EMPTY_VALUE } from "@core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({
@@ -119,7 +119,7 @@ const InputParameterValue = (props) => {
       index
     ) ? classes.invalidBindingCss : parameterValuseErrors?.[parameterName]?.includes(
       index
-    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: ""}`}
+    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE}`}
     >
       <Binding
         hasBinding={isBinding}

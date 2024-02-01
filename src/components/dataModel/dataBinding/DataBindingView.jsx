@@ -360,7 +360,7 @@ const DataBindingView = (props) => {
 
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status !== undefined ? Status[id-1] : '';
-   const className = `${(status === integratorStatus.Outdated || 
+   const nodeExcutionStyle = `${(status === integratorStatus.Outdated || 
     status === integratorStatus.Available)
     ? classes.outdatedStyle
     : status === integratorStatus.Latest
@@ -375,7 +375,7 @@ const DataBindingView = (props) => {
           className={`${
             Status === t("Success")
               ? classes.excutedNode
-              : className
+              : nodeExcutionStyle
           } ${disabledTask ? classes.disablingText : ""}`}
         >
           <span>
