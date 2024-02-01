@@ -64,6 +64,12 @@ const useCalculateButton = (props) => {
     }
   }, [shouldTriggerCalculation])
 
+  useEffect(() => {
+    if (props.isInputsHasAnyValidationErrors) {
+      setCalculateClicked(false);
+    }
+  })
+
   const handleCalculate = () => {
     if (!calculateClicked) {
       setCalculateClicked(true);
@@ -84,6 +90,7 @@ const useCalculateButton = (props) => {
   }
 
   const enableInputControlPanel = () => {
+    setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
     NewCalculation({
