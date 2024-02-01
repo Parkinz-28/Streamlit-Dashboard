@@ -35,7 +35,8 @@ import {
     STUDY,
     NEXT_NODEID,
     EXPAND,
-    AC_DC_ARRESTOR_TASKIDS
+    AC_DC_ARRESTOR_TASKIDS,
+    MMT_TASKID
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -86,6 +87,7 @@ import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingN
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./store/store.utils";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -1542,7 +1544,13 @@ const useWSCanvas = (props) => {
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
                 setTaskNodeStatus,
                 version: copiedNodeDetails.data.version,
-                current_status: taskExecutionStatus.New
+                current_status: 
+                    (copiedNodeDetails.data.taskId === MMT_TASKID ||
+                    arresterTaskIdExists(
+                        copiedNodeDetails?.data?.study_resource_group_id
+                    )) && copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized
+                    ? copiedNodeDetails.data.current_status
+                    : taskExecutionStatus.New,
             },
         };
 
