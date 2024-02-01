@@ -1211,7 +1211,7 @@ const useWSCanvas = (props) => {
             y: event.clientY - 80 - reactFlowBounds.top,
         });
 
-        nodes.map((nodeData) => {
+        nodes.forEach((nodeData) => {
             //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
             if (nodeData.type === taskNodeTypes.task) {
               getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
@@ -1243,7 +1243,7 @@ const useWSCanvas = (props) => {
           let maxValOFNode = Math.max.apply(Math, nodeLabelNumber); // getting max value for the specifc node type
           let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
       
-          nodes.map((nodeData) => {
+          nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are same
             if (
               nodeData.data.label === `${data?.task_name} ${counter}` &&
@@ -1253,7 +1253,7 @@ const useWSCanvas = (props) => {
             }
           });
       
-          nodes.map((nodeData) => {
+          nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
             // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
             //max value for all nodes and +1 if already exists
