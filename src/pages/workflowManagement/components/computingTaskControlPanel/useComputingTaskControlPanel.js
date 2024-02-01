@@ -9,11 +9,11 @@ import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataSe
 import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired } from "@core/constants";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaExecutionRequest, postEvaluationWrapperRequest } from "@core/services/executionService/queueExecutionRequest";
 import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
@@ -137,7 +137,7 @@ const useComputingTaskControlPanel = (props) => {
             node?.data?.study_resource_group_id
           )
         ) {
-          const [value1,value2,...rest] = node?.data?.taskName.split(SINGLE_SPACE)
+          const [value1,value2,...rest] = node?.data?.taskName?.split(SINGLE_SPACE)
           const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
             node?.data?.study_resource_group_id
           ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
@@ -247,7 +247,6 @@ const useComputingTaskControlPanel = (props) => {
   }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
 
 
-
   useEffect(()=>{
     if(inputMetaDataDetails?.formulas && Object.keys(inputMetaDataDetails?.formulas?.LIPL).length === 0 && Object.keys(inputMetaDataDetails?.formulas?.SIPL).length === 0){
       setIsFormulaError(0);
@@ -262,7 +261,15 @@ const useComputingTaskControlPanel = (props) => {
     setModelData(initialData);
     dispatch(resetSelectedNode());
     setSelectedNodeResponse({in_jsonb: {}});
-    const nodeCopiedFromId = props?.node?.data?.copiedFrom
+    const nodeCopiedFromId = props?.node?.data?.copiedFrom;
+    getToken(instance, sasApiRequest).then((data) => {
+      const token = data?.accessToken;
+      const payload = {
+        "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
+        "taskInstanceId": parseInt(props.taskInstanceId)
+      }
+      postEvaluationWrapperRequest(token, payload)
+    });
     getTaskDetails({
       variables: {
         "objects": {
@@ -681,7 +688,19 @@ const useComputingTaskControlPanel = (props) => {
     }
   }
 
-  
+  const hasFormulaErrors = (inputMetaDataDetails) => {
+    return (
+        (inputMetaDataDetails?.formulas?.[LIPL]?.errors !== undefined &&
+        !(inputMetaDataDetails?.formulas?.[LIPL]?.errors === EMPTY_VALUE ||
+        inputMetaDataDetails?.formulas?.[LIPL]?.errors === NULL_BINDING ||
+        inputMetaDataDetails?.formulas?.[LIPL]?.errors === null))||
+        (inputMetaDataDetails?.formulas?.[SIPL]?.errors !== undefined &&
+        !(inputMetaDataDetails?.formulas?.[SIPL]?.errors === EMPTY_VALUE ||
+        inputMetaDataDetails?.formulas?.[SIPL]?.errors === NULL_BINDING ||
+        inputMetaDataDetails?.formulas?.[SIPL]?.errors === null))
+    );
+  };
+
   return {
     isViewerRole,
     validateVectorGeneratorFlag,
@@ -696,7 +715,7 @@ const useComputingTaskControlPanel = (props) => {
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
     isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue, isFormulaError, isFormulaGenerated,
-    inputMetaDataDetails, setIsDiscard
+    inputMetaDataDetails, hasFormulaErrors, setIsDiscard
   };
 };
 

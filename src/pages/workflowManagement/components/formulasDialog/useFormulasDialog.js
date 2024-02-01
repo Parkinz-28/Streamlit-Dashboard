@@ -196,6 +196,10 @@ const useFormulasDialog = (props) => {
       SIPL: inputMetaDataDetails?.formulas?.[SIPL]?.formula,
     })
     setSavedAliases(inputMetaDataDetails.aliases ? JSON.parse(JSON.stringify(inputMetaDataDetails.aliases)) : {});
+    setTempExpressions({
+      LIPL: inputMetaDataDetails?.formulas?.[LIPL],
+      SIPL: inputMetaDataDetails?.formulas?.[SIPL],
+    })
   }, []);
 
   useEffect(() => {
@@ -992,6 +996,10 @@ const useFormulasDialog = (props) => {
     expressionValueChanger();
   };
 
+  const showValues = (key) => {
+    return tempExpressions[key]?.formula && tempExpressions[key]?.formula !== null && tempExpressions[key]?.value !== null
+  }
+
   return {
     isViewerRole,
     displayEdit,
@@ -1060,7 +1068,8 @@ const useFormulasDialog = (props) => {
     presentExpressionIndex,
     handleSelectedExpressionSelection,
     predefinedLiplSiplData,
-    tempExpressions
+    tempExpressions,
+    showValues
   };
 };
 

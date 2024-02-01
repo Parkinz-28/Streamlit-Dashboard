@@ -53,10 +53,10 @@ export const returnAliasesData = (aliasesList) => {
 
 export const returnVariablesData = (variablesList) => {
   return (variablesList ?? []).reduce((prev, curr) => {
-    if (curr?.variableName !== null) {
+    if (curr?.name !== null) {
       return {
         ...prev,
-        [curr?.variableName]: curr?.variableValue,
+        [curr?.name]: curr?.value,
       };
     } else return { ...prev };
   }, {});

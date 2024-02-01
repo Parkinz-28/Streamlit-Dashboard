@@ -145,9 +145,10 @@ function CalculateButton(props) {
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
                   ))) &&
-                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) ||
+                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
                   executionStatus === taskExecutionStatus.NotSaved) ||
+                  props.hasFormulaErrors ||
                   (taskName === MCA_OFF || taskName === MCA_ON) ? true : false
               }
             >

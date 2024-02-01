@@ -97,7 +97,9 @@ const ArresterTextboxDisplay = (props) => {
 }
 
 ArresterTextboxDisplay.propTypes = {
-  readOnly : PropTypes.bool
+  readOnly : PropTypes.bool,
+  groupKey : PropTypes.string,
+  parameterKey : PropTypes.string
 }
 
 export default React.memo(ArresterTextboxDisplay);

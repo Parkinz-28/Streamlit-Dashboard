@@ -168,10 +168,12 @@ const useGatorTaskControlPanel = (props) => {
     } else if(pulledStatus === integratorStatus.Outdated){
       setOpenNewDataView(true);
     } else {
-      (props?.saveButton)?
-       getUpdatedDataForIntegrator() 
-      : ( props.handleSaveClick(),
-          getUpdatedDataForIntegrator())
+      if(props?.saveButton) {
+        getUpdatedDataForIntegrator()
+      } else {
+        props.handleSaveClick(),
+        getUpdatedDataForIntegrator()
+      }
     }
   }
 

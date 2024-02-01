@@ -8,7 +8,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL } from "@core/constants";
+import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL, EMPTY_VALUE } from "@core/constants";
 import Binding from "./Binding";
 
 const useStyles = makeStyles((theme) => ({
@@ -26,7 +26,11 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: "5px",
     display: "flex",
     height: "34px",
-    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`
+    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+    borderRadius: "2px",
+  },
+  errorStyle: {
+    borderColor:  theme.hv.palette.accent.acce3    
   },
   bindingStyle: {
     textDecoration: "none",
@@ -64,6 +68,8 @@ const useStyles = makeStyles((theme) => ({
         height: 34,
         marginTop: -1,
         border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+        borderLeft: 'none',
+        borderRadius:"0px 2px 2px 0px",
         width: "50%",
       },
     },
@@ -111,7 +117,9 @@ const InputParameterValue = (props) => {
     
     <div className={`${classes.parameterInputStyle} ${isBinding && parameterName!==EMPTY_VAL && parameterValuseErrors?.[parameterName]?.includes(
       index
-    ) ? classes.invalidBindingCss : ""}`}
+    ) ? classes.invalidBindingCss : parameterValuseErrors?.[parameterName]?.includes(
+      index
+    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE}`}
     >
       <Binding
         hasBinding={isBinding}
@@ -137,6 +145,7 @@ const InputParameterValue = (props) => {
         taskLabel={props?.taskLabel}
         executionStatusFlag={props.executionStatusFlag}
         isProjectArchived= {props.isProjectArchived}
+        parameterValuseErrors = {props.parameterValuseErrors}  
       />
       <HvTooltip
         title={
@@ -224,6 +233,8 @@ InputParameterValue.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  isFocus: PropTypes.isFocus,
+  parameterValuseErrors: PropTypes.parameterValuseErrors,
 };
 
 InputParameterValue.defaultProps = {

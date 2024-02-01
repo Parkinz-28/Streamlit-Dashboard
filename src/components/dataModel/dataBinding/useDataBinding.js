@@ -25,7 +25,9 @@ import {
   ORIGINS,
   FLOAT,
   STRING,
-  BINDING
+  BINDING,
+  CIRCULAR_CONNECTION,
+  ADDITIONAL_BINDING_ERROR
 } from "@core/constants";
 import {
   getAliasesData,
@@ -36,8 +38,6 @@ import {
   integratorStatus,
 } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { CIRCULAR_CONNECTION } from "@core/constants";
-import { ADDITIONAL_BINDING_ERROR } from "@core/constants";
 
 const useDataBinding = (props) => {
   const suggestions = [];

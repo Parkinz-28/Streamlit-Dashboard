@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 
 import { taskExecutionStatus } from "@core/enums";
-import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED, EMPTY_VALUE } from "@core/constants";
+import { OUTPUT, COMPLEX, OBJECT, EMPTY_VAL, ARCHIVED } from "@core/constants";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -172,7 +172,10 @@ const EditTextModelPopUp = (props) => {
 };
 EditTextModelPopUp.propTypes = {
   isEnabled: PropTypes.bool,
-  keyPath: PropTypes.string
+  keyPath: PropTypes.string,
+  parameterDetails: PropTypes.object,
+  isProjectArchived: PropTypes.bool,
+  value: PropTypes.string
 };
 EditTextModelPopUp.defaultProps = {
   isEnabled: false,

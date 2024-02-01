@@ -165,7 +165,7 @@ function FormulasWindow(props) {
                 {variablesList?.length ? (
                   variablesList.map((variable, index) => (
                     <FormulaVariable
-                      key={variable?.id}
+                      key={variable?.order}
                       index={index}
                       variablesList={variablesList}
                       setVariablesList={setVariablesList}
@@ -261,13 +261,11 @@ function FormulasWindow(props) {
               onClick={evaluateClickHandler}
               className={classes.evaluateButtonStyles}
               variant="outlined"
-              disabled={!expressionList?.length}
             >
               {t("EvaluateBtnLabel")}
             </HvButton>
             <HvButton
               onClick={insetValuesClickHandler}
-              disabled={!expressionList?.length}
             >
               {t("InsertValuesBtnLabel")}
             </HvButton>

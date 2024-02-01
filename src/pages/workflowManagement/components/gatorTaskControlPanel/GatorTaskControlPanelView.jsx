@@ -492,7 +492,7 @@ function GatorTaskControlPanelView(props) {
                  </div>
                 )}
               {!isLoading && !isViewerRole &&
-                !isProjectArchived &&
+                !isProjectArchived && pulledVersion !== null &&
                 node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available && (
                   <div className={classes.versionDisplay}>
                     <HvTypography
@@ -517,7 +517,7 @@ function GatorTaskControlPanelView(props) {
                 )}
               {!isLoading && !isViewerRole &&
                 !isProjectArchived && !isPublished &&
-                node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available &&
+                node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable &&
                 <HvButton
                   category="semantic"
                   icon

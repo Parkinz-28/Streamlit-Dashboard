@@ -2,7 +2,7 @@ import { useMutation } from '@apollo/client';
 import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvWarningText } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
-import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, VALID } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, TEMPLATE_PUBLIC_UNIQUENESS_CHECK, VALID } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -135,7 +135,7 @@ const SaveTemplatePopup = (props) => {
       }
     })
     .catch(error => {
-      if(error?.message?.includes(TEMPLATE_UNIQUENESS_CHECK)){
+      if(error?.message?.includes(TEMPLATE_UNIQUENESS_CHECK) !== -1 || error?.message?.includes(TEMPLATE_PUBLIC_UNIQUENESS_CHECK) !== -1){
         displayErrorSnackBar(t("TemplateNameUniquenessErrorMessage"));
       }else{
         displayErrorSnackBar(t("FailedToCreateTemplate"))

@@ -76,7 +76,6 @@ function ComputingTaskControlPanelView(props) {
     loadingInOut,
     executionStatus,
     checkIsValid,
-    checkError,
     showError,
     setShowError,
     errorCounter,
@@ -126,15 +125,14 @@ function ComputingTaskControlPanelView(props) {
     workSpaceDetails,
     selectedTaskNodeDetails,
     isInputsHasAnyValidationErrors,
-    selectedNodeResponse,
     outputToggleValue,
     loadingOut,
     validateVectorGeneratorFlag,
     loading,
     isViewerRole,
     isFormulaGenerated,
-    isFormulaError,
     inputMetaDataDetails,
+    hasFormulaErrors,
     setIsDiscard
   } = useComputingTaskControlPanel(props);
 
@@ -441,7 +439,7 @@ function ComputingTaskControlPanelView(props) {
                 {!loadingInOut &&
                 (isInputsHasAnyValidationErrors ||
                   validateVectorGeneratorFlag ||
-                  isFormulaError > 0) ? (
+                  hasFormulaErrors(inputMetaDataDetails)) ? (
                   <HvButton category="semantic" className={classes.validationErrorStyle}>
                     <Fail/>
                     <HvTypography>
@@ -558,6 +556,7 @@ function ComputingTaskControlPanelView(props) {
                     updatedAt={props?.updatedAt}
                     setUpdatedAt={props.setUpdatedAt}
                     isAliasNameUnique={props.isAliasNameUnique}
+                    hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                   />
                 )}
 
@@ -738,7 +737,7 @@ function ComputingTaskControlPanelView(props) {
                               isFormulaGenerated &&
                               classes.formulaGeneratedStyles
                             }  ${
-                            isFormulaError > 0 &&
+                            hasFormulaErrors(inputMetaDataDetails) &&
                             classes.formulaBtnErrorGeneratedStyles
                           }
                           `}
