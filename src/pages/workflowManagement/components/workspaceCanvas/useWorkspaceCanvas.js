@@ -1444,7 +1444,7 @@ const useWorkspaceCanvas = (props) => {
       } else if (clicked.isStudyClicked) {
         dispatch(setSaveDraftAggregator(false));
         setSelection(index);
-        props.setStudyId(study.study_id);
+        props.setStudyId(study?.study_id);
         Navigate(
           `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );

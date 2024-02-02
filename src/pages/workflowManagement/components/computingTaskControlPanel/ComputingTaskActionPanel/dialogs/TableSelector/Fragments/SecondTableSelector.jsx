@@ -504,12 +504,11 @@ const SecondTableSelector = (props) => {
   );
 
   const [tempText, setTempText] = useState();
-  const EmptyRow = () => {
+  const EmptyRow = () => (
     <HvTableRow>
       <HvTableCell colSpan={100}></HvTableCell>
-    </HvTableRow>;
-  };
-
+    </HvTableRow>
+  );
   const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
     AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
     

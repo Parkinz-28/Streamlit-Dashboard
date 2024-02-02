@@ -1914,7 +1914,7 @@ const useWSCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 dispatch(setAggregatorPanelDirty(false));
                 setSelection(index);
-                handleStudyChange(study.study_id);
+                handleStudyChange(study?.study_id);
                 Navigate(
                     `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
