@@ -886,6 +886,7 @@ function ComputingTaskControlPanelView(props) {
           executionStatus={executionStatus}
           taskLabel={props?.node?.data?.label}
           isProjectArchived={props.isProjectArchived}
+          inputMetaDataDetails={inputMetaDataDetails}
         ></VectorGeneratorView>
       )}
       {showFormulaDialog && (

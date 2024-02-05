@@ -259,6 +259,7 @@ const VectorGeneratorView = (props) => {
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
                 isPublished = {isPublished}
+                inputMetaDataDetails={props.inputMetaDataDetails}
               />
               { !isPublished && !props.isProjectArchived && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
                 id={ADDPARAMSEC }
@@ -344,6 +345,7 @@ const VectorGeneratorView = (props) => {
 };
 VectorGeneratorView.propTypes = {
   isProjectArchived: PropTypes.bool,
+  inputMetaDataDetails: PropTypes.object
 };
 
 VectorGeneratorView.defaultProps = {
