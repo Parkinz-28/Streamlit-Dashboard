@@ -168,7 +168,6 @@ const useStyles = makeStyles((theme) => ({
     position: "relative",
     height: 34,
     display: 'flex',
-    position: 'relative',
     marginTop: 19,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {

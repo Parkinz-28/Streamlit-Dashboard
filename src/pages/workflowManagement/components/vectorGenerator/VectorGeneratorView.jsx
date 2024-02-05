@@ -165,6 +165,13 @@ const VectorGeneratorView = (props) => {
     vectorGeneratorSource
   );
   const isParam = Object.keys(vectorGeneratorSource).includes("null");
+  const shouldRenderHvDialogActions = (
+    !isPublished &&
+    !isViewerRole &&
+    !executionStatusFailed &&
+    !executionStatusFlag &&
+    !props.isProjectArchived
+  );
   useEffect(() => {
     const id = ADDPARAMSEC;
     const element = document.getElementById(id);
@@ -319,7 +326,8 @@ const VectorGeneratorView = (props) => {
             </HvButton>}
           </div>
         )}
-         {!isPublished && !isViewerRole &&!executionStatusFailed && <HvDialogActions className={classes.actionStyle}>
+        
+         { shouldRenderHvDialogActions &&<HvDialogActions className={classes.actionStyle}>
           <VectorGeneratorActions
             isPreviewMode={isPreviewMode}
             onEditClick={onEditClick}
