@@ -18,10 +18,12 @@ import { convertBindingValueToString } from "@core/utilities/misc";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { useTranslation } from "react-i18next";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   const [searchParams, setSearchParams] = useSearchParams(); // NOSONAR
 
@@ -144,7 +146,7 @@ const useFormulaVariable = (props) => {
     origin,
     name
   ) => {
-    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+    if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
