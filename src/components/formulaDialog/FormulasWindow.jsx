@@ -49,7 +49,9 @@ function FormulasWindow(props) {
     removeTemporaryEdges,
     selectedIndex,
     setSelectedIndex,
-    outdatedPopup
+    outdatedPopup,
+    addClicked,
+    setAddClicked
   } = useFormulasWindow(props);
 
   const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished || outdatedPopup);
@@ -231,6 +233,8 @@ function FormulasWindow(props) {
                     variablesList={variablesList}
                     selectedIndex={selectedIndex}
                     setSelectedIndex={setSelectedIndex}
+                    addClicked={addClicked}
+                    setAddClicked={setAddClicked}
                   />
                 ))
               ) : (
@@ -243,7 +247,10 @@ function FormulasWindow(props) {
                   <HvButton
                     variant="secondary"
                     startIcon={<Add />}
-                    onClick={addParameterClickHandler}
+                    onClick={()=>{
+                      addParameterClickHandler();
+                      setAddClicked(true);
+                      }}
                   >
                     {t("AddFormula")}
                   </HvButton>

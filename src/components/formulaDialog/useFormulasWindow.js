@@ -29,6 +29,7 @@ const useFormulasWindow = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const [addClicked, setAddClicked] = useState(false);
 
   useEffect(() => {
     if (Object.keys(props.metaData?.aliases)?.length) {
@@ -298,7 +299,9 @@ const useFormulasWindow = (props) => {
     removeTemporaryEdges,
     selectedIndex,
     setSelectedIndex,
-    outdatedPopup
+    outdatedPopup,
+    addClicked,
+    setAddClicked
   };
 };
 
