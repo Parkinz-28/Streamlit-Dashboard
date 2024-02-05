@@ -81,7 +81,7 @@ const useFormulaVariable = (props) => {
       });
     } else {
       const aliasesObject = props.aliasesList;
-      const aliasesKey = props.variableDetails?.variableValue
+      const aliasesKey = props.variableDetails?.value
         ?.toString()
         ?.replace(ALIAS_START, EMPTY_VALUE)
         ?.replace(ALIAS_END, EMPTY_VALUE);
@@ -180,7 +180,7 @@ const useFormulaVariable = (props) => {
 
   const handleBindingRightClick = (evt) => {
     evt.preventDefault();
-    const aliaseData = bindedObject(props.variableDetails?.variableValue);
+    const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(
       aliaseData?.sourceNodeId,
       workSpaceNodes
@@ -194,7 +194,7 @@ const useFormulaVariable = (props) => {
     });
     const parameterValues = {
       value: {
-        value: props.variableDetails?.variableValue,
+        value: props.variableDetails?.value,
         isBinding: true,
         unit_conversion: {
           operand: 1,
@@ -228,7 +228,7 @@ const useFormulaVariable = (props) => {
   };
 
   const closingFormulaPopup = () => {
-    const aliaseData = bindedObject(props.variableDetails?.variableValue);
+    const aliaseData = bindedObject(props.variableDetails?.value);
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
@@ -239,7 +239,7 @@ const useFormulaVariable = (props) => {
   };
 
   const handleBindNavigation = () => {
-    const aliaseData = bindedObject(props.variableDetails?.variableValue);
+    const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(
       aliaseData?.sourceNodeId,
       workSpaceNodes
