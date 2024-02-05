@@ -1,5 +1,5 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL, ALIAS_END, DEFAULTVECTORTABNAME, DROPDOWN, INF, EMPTY_VALUE } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL, ALIAS_END, DEFAULTVECTORTABNAME, DROPDOWN, INF, EMPTY_VALUE, CHECKBOX } from "../constants";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // clean the Input json data before save draft
@@ -66,7 +66,8 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
         typeof objectValues === OBJECT &&
         MODEL_KEYS.isEnabled in objectValues &&
         !objectValues?.isEnabled &&
-        objectValues?.ui_type !== DROPDOWN
+        objectValues?.ui_type !== DROPDOWN && 
+        objectValues?.ui_type !== CHECKBOX
       ) {
         if (value?.isBinding && !value?.isVectorGenerated) {
           const aliasKey = value?.value?.toString()?.replace(ALIAS_START, "").replace(ALIAS_END, "");
