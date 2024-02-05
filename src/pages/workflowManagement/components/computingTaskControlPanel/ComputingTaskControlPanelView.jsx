@@ -335,7 +335,10 @@ function ComputingTaskControlPanelView(props) {
       backgroundColor: `${theme.hv.palette.semantic.sema7}`,
     },
     validationErrorStyle:{
-        backgroundColor: theme.hv.palette.semantic.sema9
+        backgroundColor: theme.hv.palette.semantic.sema9,
+        "&:hover":{
+          backgroundColor: theme.hv.palette.semantic.sema9,
+        }
     },
   }));
   const classes = useStyles();

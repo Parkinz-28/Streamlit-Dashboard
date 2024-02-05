@@ -217,7 +217,7 @@ function ParameterInputDisplay(props) {
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
-                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails, true) === EMPTY_VAL && initInputKeys.isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""}
+                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
                      ${ initInputKeys.value === EMPTY_VAL && 
                         ( isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
