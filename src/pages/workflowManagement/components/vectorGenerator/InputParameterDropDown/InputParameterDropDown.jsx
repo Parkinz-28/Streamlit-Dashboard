@@ -18,8 +18,8 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   centeredcontainer : {
+    paddingTop:"8px",
     display: "flex",
-    alignItems: "center",
     height: "100%",
     paddingLeft: "7px",
     border: "none",
@@ -38,46 +38,62 @@ const useStyles = makeStyles((theme) => ({
 const InputParameterDropDown = (props) => {
   const classes = useStyles();
   const parameterValues = sortParameterValues(props.values);
+  const {
+    isLastParameter,
+    isPublished,
+    isProjectArchived,
+    isViewerRole,
+    executionStatusFlag,
+    parameterName,
+    onChange,
+  } = props;
+  const shouldRenderDropdown =
+    isLastParameter &&
+    !isPublished &&
+    !isProjectArchived &&
+    !isViewerRole &&
+    !executionStatusFlag;
   return (
     <>
-
-      {     
-        props?.isLastParameter && !props?.isPublished && !props.isProjectArchived && !props.isViewerRole ? (<HvDropdown
+      {shouldRenderDropdown ? (
+        <HvDropdown
           placeholder="Select Parameter"
           height={148}
           showSearch={true}
           singleSelectionToggle={false}
           hasTooltips
-          name={props.parameterName}
-          id={props.parameterName}
+          name={parameterName}
+          id={parameterName}
           className={classes.parameterDropDown}
           classes={{
             rootList: classes.dropRootList,
           }}
           values={parameterValues}
-          value={props.parameterName}
+          value={parameterName}
           disabled={
-            !props.isLastParameter ||
-            props.isViewerRole ||
-            props.executionStatusFlag ||
-            props.isProjectArchived
+            !isLastParameter ||
+            isViewerRole ||
+            executionStatusFlag ||
+            isProjectArchived
           }
-          readOnly={!props.isLastParameter}
-          onChange={(seletedParameter) => {
-            props.onChange(seletedParameter);
+          readOnly={!isLastParameter}
+          onChange={(selectedParameter) => {
+            onChange(selectedParameter);
           }}
-        />) : (<div className={classes.centeredcontainer}>{props.parameterName}</div>)
-      }
-
+        />
+      ) : (
+        <div className={classes.centeredcontainer}>{parameterName}</div>
+      )}
     </>
-  )
+  );
 };
+
 InputParameterDropDown.propTypes = {
   executionStatusFlag: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
-  isPublished:PropTypes.bool,
-  isLastParameter: PropTypes.bool
+  isPublished: PropTypes.bool,
+  isLastParameter: PropTypes.bool,
 };
 
 InputParameterDropDown.defaultProps = {
@@ -85,4 +101,5 @@ InputParameterDropDown.defaultProps = {
   isProjectArchived: false,
   isViewerRole: false,
 };
+
 export default React.memo(InputParameterDropDown);
