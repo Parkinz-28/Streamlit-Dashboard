@@ -345,17 +345,13 @@ function ParameterInputDisplay(props) {
                 id="bindingAmpersandBtn"
                 category="ghost"
                 className={
-                  isProjectArchived || !parameterDetails?.value?.isEnabled
-                    ? styling.vectoriconArchiveStyle
-                    : styling.vectoriconStyle
+                     styling.vectoriconStyle
                 }
                 icon={
                   <img
                     alt=""
                     src={
-                      isProjectArchived
-                        ? ICONS.VECTORGENERATEDDISABLED
-                        : ICONS.VECTORGENERATED
+                         ICONS.VECTORGENERATED
                     }                 
                   />
                 }
@@ -394,9 +390,7 @@ function ParameterInputDisplay(props) {
                     disableClear={true}
                     inputProps={{autoComplete: "off"}}
                     className={
-                      isProjectArchived || !parameterDetails?.value?.isEnabled
-                        ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
-                        : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
+                        `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
                     readOnly={
                       isexcutionSuccessorFailed
