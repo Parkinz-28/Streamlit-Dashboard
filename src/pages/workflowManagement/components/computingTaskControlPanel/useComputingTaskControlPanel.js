@@ -110,7 +110,7 @@ const useComputingTaskControlPanel = (props) => {
   const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
   let currentSharingFilterData = [];
   
-  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaData);
+  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
