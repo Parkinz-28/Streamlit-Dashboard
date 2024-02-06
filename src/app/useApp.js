@@ -55,15 +55,22 @@ const useApp = () => {
             Objects: userInfo,
           },
         })
-          .then(() => {
-            getLazyPrivilege();
-            setLoadMainPage(true);
-            localStorage.setItem(IS_LOGGED_IN, true);
+          .then((res) => {
+            if (res) {
+              getLazyPrivilege();
+              setLoadMainPage(true);
+              localStorage.setItem(IS_LOGGED_IN, true);
+              setApiCalled(true);
+            }
           })
           .catch((error) => {
-            if (error?.message === JWT_TOKEN_MESSAGE || error?.message?.includes(NO_ROLE_MESSAGE) !== -1) {
+            if (
+              (error?.message === JWT_TOKEN_MESSAGE ||
+                error?.message?.includes(NO_ROLE_MESSAGE) !== -1) &&
+              userInfo?.my_roles?.data !== undefined
+            ) {
               Navigate(`/${ROUTECONTANT.NOACCESS}`);
-            }else{
+            } else {
               setApiCalled(false); // Reset the flag in case of an error
             }
           });

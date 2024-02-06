@@ -550,9 +550,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    const checkSessionStorage = sessionStorage.getItem(CIRCULAR_CONNECTION) 
-    if(!checkSessionStorage || checkSessionStorage===null){
-      const matches = suggestionParamList?.filter((v) => v?.index === paramId);
+    const matches = suggestionParamList?.filter((v) => v?.index === paramId);
     const selectedSourceNode = props?.nodes?.filter(
       (obj) =>
         (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) &&
@@ -561,32 +559,31 @@ const useDataBinding = (props) => {
 
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     if (sourceNodeId !== undefined && matches?.length !== 0) {
-      props.boundDataCallBack(
-        data,
-        path,
-        sourceParamValue,
-        sourceParamUnitValue,
-        sourceNodeId,
-        taskName,
-        origin,
-        name
-      );
       let additionalBindingError = localStorage.getItem(ADDITIONAL_BINDING_ERROR)
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-        if (
-          (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
-          isVectorValidationRequired ||
-          (!isVectorValidationRequired && props.valueType === STRING)
-        ) {
-          setTimeout(() => {
-            if (!additionalBindingError) {
-              getCanvasDetails.createEdgesFunction(sourceNodeId);
+      if (
+        (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
+        isVectorValidationRequired ||
+        (!isVectorValidationRequired && props.valueType === STRING)
+      ) {
+        setTimeout(() => {
+          if (!additionalBindingError) {
+            props.boundDataCallBack(
+              data,
+              path,
+              sourceParamValue,
+              sourceParamUnitValue,
+              sourceNodeId,
+              taskName,
+              origin,
+              name
+            );
+            getCanvasDetails.createEdgesFunction(sourceNodeId);
             }
+            localStorage.removeItem(ADDITIONAL_BINDING_ERROR)
           }, 30);
         }
       }
-    }
-    localStorage.removeItem(ADDITIONAL_BINDING_ERROR)
   };
 
   const clearAllClickHandler = () => {

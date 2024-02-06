@@ -171,8 +171,8 @@ const useGatorTaskControlPanel = (props) => {
       if(props?.saveButton) {
         getUpdatedDataForIntegrator()
       } else {
-        props.handleSaveClick(),
-        getUpdatedDataForIntegrator()
+        props.handleSaveClick();
+        getUpdatedDataForIntegrator();
       }
     }
   }

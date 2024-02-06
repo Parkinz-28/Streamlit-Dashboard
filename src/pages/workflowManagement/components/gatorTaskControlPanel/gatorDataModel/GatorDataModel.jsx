@@ -15,7 +15,7 @@ import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { useDispatch } from "react-redux";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updatevalues } from "../store/gatorSlice";
+import { updatevalues, setAggregatorPanelDirty } from "../store/gatorSlice";
 import {
     AMPERSAND,
     MIN_CHAR_INPUT_LIMIT_DMT,
@@ -489,6 +489,7 @@ function GatorDataModel(props) {
             let v = prevState[`${column}-${param}`];
             return { ...v, value: value };
         });
+        dispatch(setAggregatorPanelDirty(true));
     }
 
     const getToolTip = (errorMessages) => {

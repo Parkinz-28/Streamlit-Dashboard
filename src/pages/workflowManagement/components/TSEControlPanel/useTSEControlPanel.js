@@ -118,8 +118,7 @@ const useTSETaskControlPanel = (props) => {
     if(input != null){
       responseData.in_jsonb = input
     }
-    processResponseData(responseData, isInstanceData);
-    - 
+    processResponseData(responseData, isInstanceData); 
     setIsLoading(false);
   }
 

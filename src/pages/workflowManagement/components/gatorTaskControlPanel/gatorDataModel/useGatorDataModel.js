@@ -159,7 +159,6 @@ const useGatorDataModel = (props) => {
     ) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT) {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
-            localStorage.setItem(ADDITIONAL_BINDING_ERROR,true)
         }
         else{
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)

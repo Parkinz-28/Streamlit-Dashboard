@@ -93,7 +93,7 @@ const useFormulasDialog = (props) => {
   const [getPredefinedVariables, { loading }] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
 
   const { formulaVariables, formulaExpressions, formulaDirtyPopup,
-    expressionDataLoader, validationIconDisplay,
+    validationIconDisplay,
     masterVariables, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
       (state) => {
         const store = state.formulasStore;
@@ -101,7 +101,6 @@ const useFormulasDialog = (props) => {
           formulaVariables: store.variables,
           formulaExpressions: store.expressions,
           formulaDirtyPopup: store.isFromulaFormDirty,
-          expressionDataLoader: store.dataLoader,
           validationIconDisplay: store.displayIcon,
           masterVariables: store.masterVariables,
           suggestedVariables: store.suggestedVariables?.map((v) => v?.variable) || [],
@@ -146,7 +145,7 @@ const useFormulasDialog = (props) => {
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
-  const [tempExpressions, setTempExpressions] = useState(formulaExpressions);
+  const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
@@ -201,14 +200,6 @@ const useFormulasDialog = (props) => {
       SIPL: inputMetaDataDetails?.formulas?.[SIPL],
     })
   }, []);
-
-  useEffect(() => {
-    expressionValueChanger();
-  }, [expressionDataLoader]);
-
-  useEffect(() => {
-    setTempExpressions(formulaExpressions);
-  }, [formulaExpressions]);
 
   useEffect(() => {
     if (isFormSubmitted) {

@@ -44,7 +44,6 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "flex-start",
     flexWrap: "wrap",
     padding: 8,
-    alignItems: "flex-end",
   },
   titleStyle: {
     display: "flex",
@@ -168,6 +167,8 @@ const useStyles = makeStyles((theme) => ({
   currentSharingButtonStyles: {
     position: "relative",
     height: 34,
+    display: 'flex',
+    marginTop: 19,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
@@ -204,10 +205,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
-    },
-    "& .HvWarningText-show": {
-      position: "absolute",
-      top: 112,
+      height: 25
     },
   },
   radioButton: {
@@ -504,12 +502,11 @@ const SecondTableSelector = (props) => {
   );
 
   const [tempText, setTempText] = useState();
-  const EmptyRow = () => {
+  const EmptyRow = () => (
     <HvTableRow>
       <HvTableCell colSpan={100}></HvTableCell>
-    </HvTableRow>;
-  };
-
+    </HvTableRow>
+  );
   const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
     AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
     

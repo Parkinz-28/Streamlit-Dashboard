@@ -127,7 +127,7 @@ const useArresterTable = (props) => {
       let errors = [];
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
-          if (parameter?.value.isBinding) {
+          if (initArresterInputData[key].isBinding) {
             let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
             errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
           } else {
@@ -282,8 +282,6 @@ const useArresterTable = (props) => {
       if (arrestInputJSON[paramkey]?.errors) {
         dispatch(setRemoveErrorMessage({object: bindingItemData}));
       }
-      let value = { ...paramValue.value, ...newValue };
-      dispatch(setBindingValue({paramKey: paramkey, paramValue: value}));
     }
     dispatch(setBoundedValues(newValue?.value));
     dispatch(

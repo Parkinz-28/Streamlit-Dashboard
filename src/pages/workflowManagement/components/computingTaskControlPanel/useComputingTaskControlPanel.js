@@ -13,8 +13,7 @@ import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, 
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
-import { postFormulaExecutionRequest, postEvaluationWrapperRequest } from "@core/services/executionService/queueExecutionRequest";
-import { resetSiplLiplValues, updateExpressionValue } from "../formulasDialog/store/formulasSlice";
+import { postEvaluationWrapperRequest } from "@core/services/executionService/queueExecutionRequest";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
@@ -111,7 +110,7 @@ const useComputingTaskControlPanel = (props) => {
   const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
   let currentSharingFilterData = [];
   
-  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaData);
+  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -137,7 +136,7 @@ const useComputingTaskControlPanel = (props) => {
             node?.data?.study_resource_group_id
           )
         ) {
-          const [value1,value2,...rest] = node?.data?.taskName?.split(SINGLE_SPACE)
+          const [value1,value2,...rest] = node && node?.data?.taskName?.split(SINGLE_SPACE)
           const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
             node?.data?.study_resource_group_id
           ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
@@ -178,81 +177,6 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [props?.getTaskNodeStatus]);
 
-  //NOSONAR
-  const exectionCall = async ()=>{ 
-    if(Object.keys(inputMetaDataDetails).length > 0 && isOtherEquipmentsOrPhVoltageTask && !formulaButtonClicked){
-      dispatch(resetSiplLiplValues());
-      let aliasesData = inputMetaDataDetails?.aliases
-        ? Object.entries(inputMetaDataDetails?.aliases).reduce(
-            (prev, curr) => ({ ...prev, [curr[0]]: curr[1].sourceValue }),
-            {}
-          )
-        : {};
-      let variablesData = inputMetaDataDetails?.formulas?.variables ? inputMetaDataDetails?.formulas?.variables.reduce(
-        (prev, curr) => ({
-          ...prev,
-          [curr.name]: curr.value,
-        }),
-        {}
-      ) : {};
-      const siplValue = inputMetaDataDetails?.formulas?.[SIPL]?.formula !== null ? {[SIPL]: inputMetaDataDetails?.formulas?.[SIPL]} : {}
-      const liplValue = inputMetaDataDetails?.formulas?.[LIPL]?.formula !== null ? {[LIPL]: inputMetaDataDetails?.formulas?.[LIPL]} : {}
-      const payload = {
-        alias: aliasesData,
-        variables: variablesData,
-        expression: {
-          ...siplValue,
-          ...liplValue,
-        },
-      };
-      getToken(instance, sasApiRequest).then((data) => {
-        const token = data?.accessToken;
-        if (Object.keys(inputMetaData).length !== 0) {
-          postFormulaExecutionRequest(token, payload).then((res) => {
-            dispatch(displayFormulaIcon(true));
-            res.data?.success?.map((e, index) => {
-              if (
-                e?.expression !== null &&
-                e?.error != "" &&
-                e?.error != null && !isDiscard 
-              ) {
-                setIsFormulaError(isFormulaError + 1);
-              } else if (e?.expression !== null) {
-                setIsFormulaError(
-                  isFormulaError === 0 ? 0 : isFormulaError - 1
-                );
-              }else if(e?.expression === null &&  e?.error != "" &&
-              e?.error != null ){
-                setIsFormulaError(isFormulaError === 0 ? 0 : isFormulaError - 1);
-              }
-              e?.expression !== null &&
-                dispatch(
-                  updateExpressionValue({
-                    Value: e?.error === NULL_BINDING ? EMPTY_VAL : e?.value,
-                    key: e?.expression,
-                    errorMessage: e?.error === NULL_BINDING ? null : e?.error,
-                    formula: e?.formula,
-                  })
-                );
-            });
-          });
-        }
-      });
-    }
-  }
-
-
-  useEffect(async() => {
-   await exectionCall(); //NOSONAR
-  }, [inputMetaDataDetails?.formulas, showFormulaDialog, openSaveConfirmation, modelData, inputMetaData]);
-
-
-  useEffect(()=>{
-    if(inputMetaDataDetails?.formulas && Object.keys(inputMetaDataDetails?.formulas?.LIPL).length === 0 && Object.keys(inputMetaDataDetails?.formulas?.SIPL).length === 0){
-      setIsFormulaError(0);
-    }
-
-  },[inputMetaDataDetails?.formulas])
   /**
    * Get Task Details for initial and well when status is success
    * 

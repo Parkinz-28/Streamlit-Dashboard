@@ -35,7 +35,9 @@ import {
     STUDY,
     NEXT_NODEID,
     EXPAND,
-    AC_DC_ARRESTOR_TASKIDS
+    AC_DC_ARRESTOR_TASKIDS,
+    MMT_TASKID,
+    ADDITIONAL_BINDING_ERROR
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -86,6 +88,7 @@ import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingN
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./store/store.utils";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -1542,7 +1545,13 @@ const useWSCanvas = (props) => {
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
                 setTaskNodeStatus,
                 version: copiedNodeDetails.data.version,
-                current_status: taskExecutionStatus.New
+                current_status: 
+                    (copiedNodeDetails.data.taskId === MMT_TASKID ||
+                    arresterTaskIdExists(
+                        copiedNodeDetails?.data?.study_resource_group_id
+                    )) && copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized
+                    ? copiedNodeDetails.data.current_status
+                    : taskExecutionStatus.New,
             },
         };
 
@@ -1777,8 +1786,8 @@ const useWSCanvas = (props) => {
 
     const undoUnsavedBindingConnections = (changeStudy) => {
         const initialEdges = workSpaceSliceInfo?.getInitialEdges;
-        reactFlowInstance.setEdges(initialEdges);
-        if (changeStudy) {
+        reactFlowInstance?.setEdges(initialEdges || []);
+        if(changeStudy) {
             setUnsavedBindingRemoved(true)
         }
     };
@@ -1906,7 +1915,7 @@ const useWSCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 dispatch(setAggregatorPanelDirty(false));
                 setSelection(index);
-                handleStudyChange(study.study_id);
+                handleStudyChange(study?.study_id);
                 Navigate(
                     `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
@@ -2094,6 +2103,7 @@ const useWSCanvas = (props) => {
                 else {
                     sessionStorage.setItem(CIRCULAR_CONNECTION, true)
                     displayErrorSnackBar(t("CircularReferenceDetected"))
+                    localStorage.setItem(ADDITIONAL_BINDING_ERROR,true)
                     setTimeout(() => {
                         sessionStorage.removeItem(CIRCULAR_CONNECTION)
                     }, 100);

@@ -255,6 +255,14 @@ const TaskNode = (props) => {
       taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
       break;
+    case statusData?.task_instance_execution[0]?.execution_status ===
+      taskExecutionStatus.Success ||
+      statusData?.task_instance_execution[0]?.execution_status ===
+        taskExecutionStatus.Failed:
+      className = `${classes.executedStyle} ${classes.successfulNode} ${
+        props.selected ? classes.selectedExecutedNode : ""
+      } `;
+      break;
     default:
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""

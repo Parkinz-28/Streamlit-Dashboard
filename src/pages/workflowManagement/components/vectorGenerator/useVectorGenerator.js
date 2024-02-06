@@ -341,14 +341,14 @@ const useVectorGenerator = (props) => {
             const isBinding = paramValue.toString().includes('[[');
             if (isBinding) {
                 const currentaliasKey = extractAliasKey(paramValue);
-                const BindingValue = aliases[currentaliasKey].sourceValue;
-                const CurrentBindingPath = aliases[currentaliasKey].sourceNodeId + '.' + aliases[currentaliasKey].path
+                const BindingValue = aliases[currentaliasKey]?.sourceValue;
+                const CurrentBindingPath = aliases[currentaliasKey]?.sourceNodeId + '.' + aliases[currentaliasKey]?.path
                 if (BindingValue === '' || BindingValue === EMPTY_VAL) {
-                    const allOtherBindings = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                    const allOtherBindings = parameterValues?.filter((param) => param != paramValue && param.toString().includes('[['));
                     let foundDuplicate = false;
-                    const allParameterPaths = allOtherBindings.map((otherparameterExpression) => {
+                    const allParameterPaths = allOtherBindings?.map((otherparameterExpression) => {
                         const aliasKey1 = extractAliasKey(otherparameterExpression);
-                        const otherBindingPath = aliases[aliasKey1].sourceNodeId + '.' + aliases[aliasKey1].path
+                        const otherBindingPath = aliases[aliasKey1]?.sourceNodeId + '.' + aliases[aliasKey1]?.path
                         if (otherBindingPath === CurrentBindingPath) {
                             duplicateIndexes.push(parameterValues.indexOf(otherparameterExpression))
                             foundDuplicate = true;

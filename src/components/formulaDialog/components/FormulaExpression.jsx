@@ -261,7 +261,8 @@ function FormulaExpression(props) {
           suggestionListCallback={suggestionListForExpression}
           readOnly={!isNew}
           onClick={(event) => handleAutoSuggestion(event)}
-          autoFocus = {true}
+          autoFocus = {props.addClicked}
+          onBlur={()=>props.setAddClicked(false)}
         ></HvInput>
         <HvSuggestions
           expanded={isNew && showAutoSuggestion && suggestionList?.length > 0 && props.selectedIndex === props.index}
@@ -317,7 +318,9 @@ FormulaExpression.propTypes = {
   expressionDetails: PropTypes.object,
   isNew: PropTypes.bool,
   showValidationIcons: PropTypes.bool,
-  selectedIndex: PropTypes.number
+  selectedIndex: PropTypes.number,
+  addClicked: PropTypes.bool,
+  setAddClicked: PropTypes.func
 };
 
 FormulaExpression.defaultProps = {
