@@ -36,7 +36,8 @@ import {
     NEXT_NODEID,
     EXPAND,
     AC_DC_ARRESTOR_TASKIDS,
-    MMT_TASKID
+    MMT_TASKID,
+    ADDITIONAL_BINDING_ERROR
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -2102,6 +2103,7 @@ const useWSCanvas = (props) => {
                 else {
                     sessionStorage.setItem(CIRCULAR_CONNECTION, true)
                     displayErrorSnackBar(t("CircularReferenceDetected"))
+                    localStorage.setItem(ADDITIONAL_BINDING_ERROR,true)
                     setTimeout(() => {
                         sessionStorage.removeItem(CIRCULAR_CONNECTION)
                     }, 100);
