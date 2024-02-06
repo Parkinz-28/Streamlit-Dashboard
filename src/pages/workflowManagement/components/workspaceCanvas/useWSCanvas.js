@@ -1786,8 +1786,8 @@ const useWSCanvas = (props) => {
 
     const undoUnsavedBindingConnections = (changeStudy) => {
         const initialEdges = workSpaceSliceInfo?.getInitialEdges;
-        reactFlowInstance.setEdges(initialEdges);
-        if (changeStudy) {
+        reactFlowInstance?.setEdges(initialEdges || []);
+        if(changeStudy) {
             setUnsavedBindingRemoved(true)
         }
     };
