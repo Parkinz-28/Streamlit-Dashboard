@@ -36,8 +36,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                     SOURCEVALUE
                   );
                   validatableObj.value = convertBindingValueToString(resolvedValue);
-                  //commeted the below line because isBinding is getting false while calculating the node
-                  //validatableObj.isBinding = false;
+                  validatableObj.isBinding = false;
                 }
                 if (validatableObj?.isFormulaGenerated) {
                   validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);

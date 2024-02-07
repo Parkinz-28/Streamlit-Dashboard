@@ -181,7 +181,6 @@ const useCalculateButton = (props) => {
     }).then(res => {
       if(res.data.fn_request_cancellation[0]?.execution_status){
         setCalculating(false);
-        setCalculateClicked(false);
       }
     }).catch(error => {
     });
