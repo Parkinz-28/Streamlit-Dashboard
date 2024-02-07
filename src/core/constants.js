@@ -606,4 +606,5 @@ export const ROOM_CONDITION = "Room Condition";
 export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV];
 export const ADDITIONAL_BINDING_ERROR = "additionalBindingError";
 export const IS_LOGGED_IN = 'isLoggedIn';
+export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 
