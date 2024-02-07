@@ -392,7 +392,7 @@ function ParameterInputDisplay(props) {
                     disableClear={true}
                     inputProps={{autoComplete: "off"}}
                     className={
-                      isProjectArchived || !parameterDetails?.value?.isEnabled
+                      !parameterDetails?.value?.isEnabled
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }
