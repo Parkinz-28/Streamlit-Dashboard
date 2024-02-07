@@ -37,7 +37,11 @@ import {
     EXPAND,
     AC_DC_ARRESTOR_TASKIDS,
     MMT_TASKID,
-    ADDITIONAL_BINDING_ERROR
+    ADDITIONAL_BINDING_ERROR,
+    ARROWDOWN,
+    ARROWUP,
+    ARROWRIGHT,
+    ARROWLEFT
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -541,6 +545,9 @@ const useWSCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
+        if(event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT){
+            setWorkSpaceState(false)
+        }
         if (
             !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP)
