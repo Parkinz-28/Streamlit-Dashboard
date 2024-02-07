@@ -1564,9 +1564,9 @@ const useWSCanvas = (props) => {
                 version: copiedNodeDetails.data.version,
                 current_status: 
                     (copiedNodeDetails.data.taskId === MMT_TASKID ||
-                    arresterTaskIdExists(
-                        copiedNodeDetails?.data?.study_resource_group_id
-                    )) && copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized
+                        arresterTaskIdExists(copiedNodeDetails?.data?.study_resource_group_id)) && 
+                    (copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized ||
+                        copiedNodeDetails.data.current_status === undefined)
                     ? copiedNodeDetails.data.current_status
                     : taskExecutionStatus.New,
             },
