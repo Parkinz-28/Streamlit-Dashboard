@@ -131,7 +131,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     origin,
     name
   ) => { 
-    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
+    if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }

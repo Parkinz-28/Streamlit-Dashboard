@@ -2121,7 +2121,6 @@ const useWSCanvas = (props) => {
                 else {
                     sessionStorage.setItem(CIRCULAR_CONNECTION, true)
                     displayErrorSnackBar(t("CircularReferenceDetected"))
-                    localStorage.setItem(ADDITIONAL_BINDING_ERROR,true)
                     setTimeout(() => {
                         sessionStorage.removeItem(CIRCULAR_CONNECTION)
                     }, 100);
