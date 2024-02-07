@@ -280,8 +280,9 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
   return isValidEntry;
 }
 
-export const getRequiredError = (value, errorRule) => {
-  if (value?.length === 0 || value == null || value == undefined || value === EMPTY_VAL) {
+export const getRequiredError = (valueObj, errorRule) => {
+  const value = valueObj.value;
+  if (value?.length === 0 || value == null || value == undefined || (value === EMPTY_VAL && valueObj.isBinding)) {
     return [ERRORS_MESSAGES[errorRule.messageKey]];
   }
   return [];
@@ -374,14 +375,14 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
       switch (errorRule.type) {
         case 'Required':
           if (errorRule?.condition?.IsRequired) {
-            const Requirederror = getRequiredError(item.value, errorRule);
+            const Requirederror = getRequiredError(item, errorRule);
             if (Requirederror.length > 0) {
               errors = [...errors, ...Requirederror]
             }
           }
           break;
         case 'InputCheck':
-          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL || (item.value === EMPTY_VAL && !item.isBinding)) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
@@ -424,7 +425,7 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
         case "Required":
           if (Object.keys(value).length) {
             const value_Requirederror = getRequiredError(
-              value?.value,
+              value,
               errorRule
             );
             if (value_Requirederror.length > 0) {
@@ -432,14 +433,14 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             }
           }
           const tolPCTMax_Requirederror = getRequiredError(
-            tolPCTMax.value,
+            tolPCTMax,
             errorRule
           );
           if (tolPCTMax_Requirederror.length > 0) {
             errors = [...errors, ...tolPCTMax_Requirederror];
           }
           const tolPctMin_Requirederror = getRequiredError(
-            tolPctMin.value,
+            tolPctMin,
             errorRule
           );
           if (tolPctMin_Requirederror.length > 0) {
