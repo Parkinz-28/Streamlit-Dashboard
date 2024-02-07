@@ -135,6 +135,14 @@ const useWSCanvas = (props) => {
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const [saveApiStatus, setSaveApiStatus]= useState(false);
+    const {isInputsHasAnyValidationErrors } = useSelector(
+        (state) => {
+          const store = state.gatorStore;
+          return {
+            isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
+          }
+        }
+      );
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -1343,18 +1351,20 @@ const useWSCanvas = (props) => {
     );
 
     const handleSaveClick = (onSuccess) => {
-        setSaveApiStatus(true);
-        onSave((nodes, edges, viewport) => {
-            updateWorkspaceData(
-                currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
-                nodes,
-                edges,
-                viewport,
-                onSuccess
-            );
-            dispatch(setControlPanelStatus(false));
-            setWorkSpaceState(true);
-        });
+        if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
+            setSaveApiStatus(true);
+            onSave((nodes, edges, viewport) => {
+                updateWorkspaceData(
+                    currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+                    nodes,
+                    edges,
+                    viewport,
+                    onSuccess
+                );
+                dispatch(setControlPanelStatus(false));
+                setWorkSpaceState(true);
+            });
+        }
     };
 
     const updateWorkspaceData = (
@@ -1790,6 +1800,7 @@ const useWSCanvas = (props) => {
             setVersionValue(val);
         }
     };
+
 
     const undoUnsavedBindingConnections = (changeStudy) => {
         const initialEdges = workSpaceSliceInfo?.getInitialEdges;
