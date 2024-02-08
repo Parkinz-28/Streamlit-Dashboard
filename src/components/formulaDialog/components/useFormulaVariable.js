@@ -115,15 +115,15 @@ const useFormulaVariable = (props) => {
   };
 
   const removeVariableCLickHandler = () => {
-    let deleteNodeID =getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList).sourceNodeId
     if (props.variableDetails?.isBinding) {
+      let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId;
       updateAliasesList({}, true);
+      getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
     );
     props.setVariablesList([...updatedList]);
-    getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
     props.resetIconDisplay();
     props.resetParameterValues();
   };
@@ -214,7 +214,7 @@ const useFormulaVariable = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
-    let deleteNodeID =getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList).sourceNodeId
+    let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId
     updateAliasesList({}, true);
     updateValue(null, props.index, VALUE, false);
     getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
@@ -226,7 +226,7 @@ const useFormulaVariable = (props) => {
     const requiredValue = convertBindingValueToString(
       requiredObject?.sourceValue
     );
-    return `${result?.data?.label}.${requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`;
+    return `${result?.data?.label}.${requiredObject?.name ? requiredObject?.name : requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`;
   };
 
   const closingFormulaPopup = () => {

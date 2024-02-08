@@ -9,7 +9,6 @@ import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
-import { ADDITIONAL_BINDING_ERROR } from "@core/constants";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();

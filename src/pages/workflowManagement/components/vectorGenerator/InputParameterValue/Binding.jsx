@@ -171,6 +171,7 @@ const Binding = (props) => {
             closingBindingPopup(parameterValue);
           }}
           messageId={t("WorkspaceDirtyWarningMsg")}
+          isVector={true}
         />
       )}
     </>

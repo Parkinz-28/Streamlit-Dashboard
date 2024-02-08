@@ -37,7 +37,11 @@ import {
     EXPAND,
     AC_DC_ARRESTOR_TASKIDS,
     MMT_TASKID,
-    ADDITIONAL_BINDING_ERROR
+    ADDITIONAL_BINDING_ERROR,
+    ARROWDOWN,
+    ARROWUP,
+    ARROWRIGHT,
+    ARROWLEFT
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -131,6 +135,16 @@ const useWSCanvas = (props) => {
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const [saveApiStatus, setSaveApiStatus]= useState(false);
+    const [dropDownOpen,setDropDownOpen] = useState(false);
+    const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
+    const {isInputsHasAnyValidationErrors } = useSelector(
+        (state) => {
+          const store = state.gatorStore;
+          return {
+            isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
+          }
+        }
+      );
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -541,6 +555,9 @@ const useWSCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
+        if(event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT){
+            setWorkSpaceState(false)
+        }
         if (
             !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP)
@@ -1336,18 +1353,20 @@ const useWSCanvas = (props) => {
     );
 
     const handleSaveClick = (onSuccess) => {
-        setSaveApiStatus(true);
-        onSave((nodes, edges, viewport) => {
-            updateWorkspaceData(
-                currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
-                nodes,
-                edges,
-                viewport,
-                onSuccess
-            );
-            dispatch(setControlPanelStatus(false));
-            setWorkSpaceState(true);
-        });
+        if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
+            setSaveApiStatus(true);
+            onSave((nodes, edges, viewport) => {
+                updateWorkspaceData(
+                    currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+                    nodes,
+                    edges,
+                    viewport,
+                    onSuccess
+                );
+                dispatch(setControlPanelStatus(false));
+                setWorkSpaceState(true);
+            });
+        }
     };
 
     const updateWorkspaceData = (
@@ -1399,6 +1418,7 @@ const useWSCanvas = (props) => {
                       },
                     }));
                     reactFlowInstance.setNodes(newData);
+                    dispatch(getInitialEdges(res?.data?.fun_insert_task_instance[0]?.workspace_jsonb.edges))
                   }
                   if(panel && (isDirty || isAggregatorPanelDirty)){
                     dispatch(callSaveDraft());
@@ -1433,6 +1453,8 @@ const useWSCanvas = (props) => {
     //on opening context menu previous states will be saved to the state
     const contextHandler = (e, node) => {
         setcontextNode(node);
+        setDropDownOpen(true)
+        setDropDownOpenHeader(false)
         dispatch(setselectedNodeId(node.id));
         if (node.type === NODE_TEXT) {
             e.preventDefault();
@@ -1547,9 +1569,9 @@ const useWSCanvas = (props) => {
                 version: copiedNodeDetails.data.version,
                 current_status: 
                     (copiedNodeDetails.data.taskId === MMT_TASKID ||
-                    arresterTaskIdExists(
-                        copiedNodeDetails?.data?.study_resource_group_id
-                    )) && copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized
+                        arresterTaskIdExists(copiedNodeDetails?.data?.study_resource_group_id)) && 
+                    (copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized ||
+                        copiedNodeDetails.data.current_status === undefined)
                     ? copiedNodeDetails.data.current_status
                     : taskExecutionStatus.New,
             },
@@ -1783,6 +1805,7 @@ const useWSCanvas = (props) => {
             setVersionValue(val);
         }
     };
+
 
     const undoUnsavedBindingConnections = (changeStudy) => {
         const initialEdges = workSpaceSliceInfo?.getInitialEdges;
@@ -2103,7 +2126,6 @@ const useWSCanvas = (props) => {
                 else {
                     sessionStorage.setItem(CIRCULAR_CONNECTION, true)
                     displayErrorSnackBar(t("CircularReferenceDetected"))
-                    localStorage.setItem(ADDITIONAL_BINDING_ERROR,true)
                     setTimeout(() => {
                         sessionStorage.removeItem(CIRCULAR_CONNECTION)
                     }, 100);
@@ -2421,7 +2443,11 @@ const useWSCanvas = (props) => {
         taskNodeTypes,
         isViewerRole,
         isAliasNameUnique,
-        saveApiStatus
+        saveApiStatus,
+        dropDownOpen,
+        setDropDownOpen,
+        setDropDownOpenHeader,
+        dropDownOpenHeader
     };
 };
 
