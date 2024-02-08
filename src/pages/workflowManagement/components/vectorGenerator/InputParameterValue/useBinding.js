@@ -33,6 +33,7 @@ const useBinding = (props) => {
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+    const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
@@ -92,7 +93,7 @@ const useBinding = (props) => {
     const handleBindNavigation = (e, parameterValue, index) => {
         let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
-        if (props.isFormDirty) {
+        if (props.isFormDirty||isDirty) {
             if (isSourceNodeUndefined) {
                displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
             }else{

@@ -1418,6 +1418,7 @@ const useWSCanvas = (props) => {
                       },
                     }));
                     reactFlowInstance.setNodes(newData);
+                    dispatch(getInitialEdges(res?.data?.fun_insert_task_instance[0]?.workspace_jsonb.edges))
                   }
                   if(panel && (isDirty || isAggregatorPanelDirty)){
                     dispatch(callSaveDraft());
