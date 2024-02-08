@@ -110,7 +110,7 @@ function ParameterInputDisplay(props) {
   );
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED;
+  const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED || isPublished;
   const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
   isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
   return (
