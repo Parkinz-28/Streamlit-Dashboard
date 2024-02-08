@@ -83,7 +83,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
           }
           if (valueObject?.isBinding) {
             valueObject.value = resolveAliases(
-              paramObj[VALUE]?.value,
+              flatJsonInput[pkey]?.value,
               selectedNode.InputMetadata,
               SOURCEVALUE
             );
