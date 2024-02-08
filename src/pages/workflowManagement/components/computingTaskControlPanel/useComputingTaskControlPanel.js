@@ -111,6 +111,18 @@ const useComputingTaskControlPanel = (props) => {
   let currentSharingFilterData = [];
   
   let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
+  const initialInputMetaData =   
+      {
+        aliases: {},
+        vectorGeneratorSource: {
+          [DEFAULTVECTORTABNAME]: {},
+        },
+        formulas: {
+          variables: [],
+          SIPL: {},
+          LIPL: {},
+        },
+      }
   /*
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
@@ -296,12 +308,15 @@ const useComputingTaskControlPanel = (props) => {
       isInstanceData = true;
       responseData = res?.data?.get_task_instance_data[0];
       enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
+      setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
       enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
+      setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
       responseData = res?.data?.fn_discard_draft[0];
       enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
+      setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     }
     if(input != null){
       responseData.in_data_model = input
@@ -365,19 +380,6 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(setTempInputMetaData({aliases:{...responseData?.in_metadata}}));
     }
     setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
-    setInputMetaData(
-      {
-        aliases: {},
-        vectorGeneratorSource: {
-          [DEFAULTVECTORTABNAME]: {},
-        },
-        formulas: {
-          variables: [],
-          SIPL: {},
-          LIPL: {},
-        },
-      }
-    );
     setShowError(false);
     setExecutionStatus(responseData?.current_status);
     setPreveseResponceData(responseData?.prev_execution_out_jsonb)

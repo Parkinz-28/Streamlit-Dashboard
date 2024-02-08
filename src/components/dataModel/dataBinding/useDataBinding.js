@@ -559,33 +559,25 @@ const useDataBinding = (props) => {
 
     const sourceNodeId = selectedSourceNode[0]?.data?.id;
     if (sourceNodeId !== undefined && matches?.length !== 0) {
-      let additionalBindingError = localStorage.getItem(ADDITIONAL_BINDING_ERROR)
+      props.boundDataCallBack(
+        data,
+        path,
+        sourceParamValue,
+        sourceParamUnitValue,
+        sourceNodeId,
+        taskName,
+        origin
+      );
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
       if (
-        (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
+        (!isVectorValidationRequired &&props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
         isVectorValidationRequired ||
         (!isVectorValidationRequired && props.valueType === STRING)
       ) {
-        setTimeout(() => {
-          if (!additionalBindingError) {
-            props.boundDataCallBack(
-              data,
-              path,
-              sourceParamValue,
-              sourceParamUnitValue,
-              sourceNodeId,
-              taskName,
-              origin,
-              name
-            );
-            getCanvasDetails.createEdgesFunction(sourceNodeId);
-            }
-            localStorage.removeItem(ADDITIONAL_BINDING_ERROR)
-          }, 30);
-        }
+        getCanvasDetails.createEdgesFunction(sourceNodeId);
       }
+    }
   };
-
   const clearAllClickHandler = () => {
     setTaskValue("");
     setSuggestionParamList([]);

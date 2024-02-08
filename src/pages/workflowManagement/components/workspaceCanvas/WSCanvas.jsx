@@ -136,7 +136,11 @@ const WSCanvas = (props) => {
         taskNodeTypes,
         isViewerRole,
         isAliasNameUnique,
-        saveApiStatus
+        saveApiStatus,
+        dropDownOpen,
+        setDropDownOpen,
+        setDropDownOpenHeader,
+        dropDownOpenHeader
     } = useWSCanvas(props);
 
     const classes = useStyles();
@@ -268,6 +272,8 @@ const WSCanvas = (props) => {
                             setNewNodesFromResponse={setNewNodesFromResponse}
                             setOpenIntregtorDrawer={setOpenIntregtorDrawer}
                             updatedAt={updatedAt}
+                            dropDownOpen={dropDownOpenHeader}
+                            setDropDownOpen={setDropDownOpenHeader}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>
@@ -355,6 +361,8 @@ const WSCanvas = (props) => {
                                         setOpenDrawer={setOpenDrawer}
                                         studyId={studyId}
                                         nodes={nodes}
+                                        setDropDownOpen={setDropDownOpen}
+                                        setDropDownOpenHeader={setDropDownOpenHeader}
                                     />
                                 )}
                             </div>
@@ -396,6 +404,7 @@ const WSCanvas = (props) => {
                                 reactFlowInstance={reactFlowInstance}
                                 displaySuccessSnackBar={displaySuccessSnackBar}
                                 unlinkDependency={unlinkDependency}
+                                dropDownOpen={dropDownOpen}
                             />
                         )}
                     </div>

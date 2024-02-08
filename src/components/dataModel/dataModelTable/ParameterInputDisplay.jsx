@@ -22,7 +22,8 @@ import {
   ARCHIVED,
   ARRESTERTABLE,
   GENERAL_INPUTS,
-  BINDING_ICON_ARRESTER_GROUP_KEY
+  BINDING_ICON_ARRESTER_GROUP_KEY,
+  ARRESTER_BLOCK_SELECTION
 } from "@core/constants";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import React from "react";
@@ -223,7 +224,8 @@ function ParameterInputDisplay(props) {
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === GENERAL_INPUTS) &&
                           AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
-                      ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}`}
+                          ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}
+                          ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}`}
                     disableClear={true}
                     onChange={(e) => {
                       setTempText(e?.target?.value);

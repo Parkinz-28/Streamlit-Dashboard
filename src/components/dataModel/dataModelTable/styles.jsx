@@ -550,6 +550,8 @@ const useStyles = makeStyles((theme) => ({
         outline: "none",
       },
     },
+  },
+    disabledBack:{
     "& .HvBaseInput-inputRootDisabled":{
       background: "none !important"
     }
