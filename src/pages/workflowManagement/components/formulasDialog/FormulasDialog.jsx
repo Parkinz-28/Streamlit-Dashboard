@@ -653,11 +653,11 @@ const FormulasDialog = (props) => {
           </HvGrid>
           <HvGrid xs={1} className={classes.iconStyles}>
             {
-              (tempExpressions[key]?.value === null || tempExpressions[key]?.errors === null ? (
+              (tempExpressions[key]?.value === null && tempExpressions[key]?.errors === null ? (
                 <></>
               ) : tempExpressions[key]?.errors?.length > 0 ? (
                 <img alt="" src={ICONS.ERRORICON} />
-              ) : (
+              ) : Object.keys(tempExpressions[key]).length > 0 && tempExpressions[key]?.value !== null && tempExpressions[key]?.value &&(
                 <img alt="" src={ICONS.CORRECTICON} />
               ))}
           </HvGrid>
