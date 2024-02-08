@@ -135,6 +135,8 @@ const useWSCanvas = (props) => {
     const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const [saveApiStatus, setSaveApiStatus]= useState(false);
+    const [dropDownOpen,setDropDownOpen] = useState(false);
+    const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const {isInputsHasAnyValidationErrors } = useSelector(
         (state) => {
           const store = state.gatorStore;
@@ -1450,6 +1452,8 @@ const useWSCanvas = (props) => {
     //on opening context menu previous states will be saved to the state
     const contextHandler = (e, node) => {
         setcontextNode(node);
+        setDropDownOpen(true)
+        setDropDownOpenHeader(false)
         dispatch(setselectedNodeId(node.id));
         if (node.type === NODE_TEXT) {
             e.preventDefault();
@@ -2438,7 +2442,11 @@ const useWSCanvas = (props) => {
         taskNodeTypes,
         isViewerRole,
         isAliasNameUnique,
-        saveApiStatus
+        saveApiStatus,
+        dropDownOpen,
+        setDropDownOpen,
+        setDropDownOpenHeader,
+        dropDownOpenHeader
     };
 };
 

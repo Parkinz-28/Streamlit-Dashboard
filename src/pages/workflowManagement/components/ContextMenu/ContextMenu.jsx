@@ -106,6 +106,7 @@ const ContextMenu = (props) => {
     deletNodeConfirmation,
     deleteNodeConfirmationClose,
     useCloseIfOutsideWindow,
+    dropDownOpen,
   } = props;
 
   const classes = useStyles();
@@ -210,7 +211,7 @@ const ContextMenu = (props) => {
           position: "absolute",
         }}
       >
-        <HvDropDownMenu
+      { dropDownOpen && <HvDropDownMenu
           id="dropMenu"
           className={classes.dropdown}
           expanded={openContext}
@@ -225,7 +226,7 @@ const ContextMenu = (props) => {
             setOpenContext(s);
             setAnchorEl(false);
           }}
-        />
+        />}
         {contextNode && contextNode.type === NODE_TEXT ? textNodePopper : ""}
 
         <ConfirmationDialogView
@@ -262,6 +263,7 @@ ContextMenu.propTypes = {
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   nodeType: PropTypes.string,
   contextNode: PropTypes.object,
+  dropDownOpen: PropTypes.bool
 };
 
 export default React.memo(ContextMenu);

@@ -446,8 +446,10 @@ const WorkspaceHeaderView = (props) => {
                   container: classes.dropDownMenu,
                 }}
                 onClick={(e, item) => onCanvasMenuOptionClick(item)}
+                onToggle={()=>  props.setDropDownOpen(!props.dropDownOpen)}
                 disablePortal={true}
                 keepOpened={false}
+                expanded={props.dropDownOpen}
                 onContainerCreation={() => {}}
               ></HvDropDownMenu>
               <img src={ICONS.FRAME} className={classes.dividerStyling} />
@@ -527,6 +529,8 @@ const WorkspaceHeaderView = (props) => {
 };
 WorkspaceHeaderView.propTypes = {
   isProjectArchived: PropTypes.bool,
+  dropDownOpen: PropTypes.bool,
+  setDropDownOpen: PropTypes.bool
 };
 WorkspaceHeaderView.defaultProps = {
   isProjectArchived: false,
