@@ -34,7 +34,7 @@ const VectorGeneratorActions = (props) => {
           {t("Edit")}
         </HvButton>
       )}
-      {!isPreviewMode && (
+      {!isPreviewMode && !props.isProjectArchived && (
         <HvButton
           className={classes.previwButtonStyle}
           id="preview-btn"

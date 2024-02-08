@@ -14,6 +14,7 @@ const useVectorGenerator = (props) => {
     const proptsInputParameters = getAllParametersNames(modelInput, NAME);
     const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
     const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
+    const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata) || {};
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [vectorValues, setVectorValues] = useState([]);
@@ -272,7 +273,7 @@ const useVectorGenerator = (props) => {
                         }
     
                         if (isBinding) {
-                            const value = resolveAlias(parameter[i], props.inputMetaData?.aliases);
+                            const value = resolveAlias(parameter[i], inputMetaData?.aliases);
                             if (Array.isArray(value)) {
                                 formErrors[key] = INVALID_VECTORS;
                                 tempArray.push(i);

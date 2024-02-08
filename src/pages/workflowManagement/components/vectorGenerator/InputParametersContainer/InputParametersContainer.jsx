@@ -121,7 +121,7 @@ const InputParametersContainer = (props) => {
             paramterType = parameterTypeObj[0].type;
           }
           const displayValue = isBinding
-            ? resolveAlias(parameterValue, props?.inputMetaDataDetails?.aliases)
+            ? resolveAlias(parameterValue, inputMetaData?.aliases)
             : parameterValue;
           return (
             <>

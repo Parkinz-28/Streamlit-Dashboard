@@ -65,12 +65,14 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
-        height: 34,
-        marginTop: -1,
-        border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+        height: 32,
+        marginTop: 0,
+        borderRight: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
         borderLeft: 'none',
         borderRadius:"0px 2px 2px 0px",
         width: "50%",
+        borderTop: "none",
+        borderBottom:"none"
       },
     },
     "&:hover ": {
@@ -212,7 +214,7 @@ const InputParameterValue = (props) => {
               }
               }
               endAdornment={
-                !hasOnlyOneInput && !props.isViewerRole && (
+                !hasOnlyOneInput && !props.isViewerRole && !props.isProjectArchived && (
                   <Close
                     id = {"input-parametor-close"}
                     className={`${classes.inputRemoveIconStyle}`}

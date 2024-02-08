@@ -26,7 +26,7 @@ export const flattenJSON = (modelData,inputMetaDataAliases, initArresterData , i
         }
         if (value?.value?.value_type === 'float') {
           if(initArresterData[key]?.isBinding){
-            res[key] = { "value": Number(resolveAlias(value?.value?.value, inputMetaDataAliases))};
+            res[key] = { "value": Number(resolveAlias(initArresterData[key]?.value, inputMetaDataAliases))};
           } else {
             res[key] = { "value": Number.parseFloat(initArresterData[key]?.value) };
           }
@@ -102,6 +102,9 @@ const useGenerateArresterData = (props) =>{
 
  const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
   let payload = flattenJSON(general_inputs, inputMetaDataAliases, initArresterData);
+  if(payload?.Uc?.value.toString() === "NaN"){
+    payload.Uc.value = 0;
+  }
   let currentSharingFilterData = [];
   dispatch(setSelectedRecord());
   setLoading(true);

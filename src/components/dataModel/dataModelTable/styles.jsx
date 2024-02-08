@@ -551,6 +551,11 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
+    disabledBack:{
+    "& .HvBaseInput-inputRootDisabled":{
+      background: "none !important"
+    }
+  },
   modelInputStyleInt: {
     width: 228,
   },

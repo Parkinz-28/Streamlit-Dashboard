@@ -6,7 +6,7 @@ import { getExportToCSV } from "@core/services/executionService/exportToCsvReque
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
-import { EXCLUDE_FROM_EXPORT, PARAMETER } from "@core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS } from "@core/constants";
 
 const useExportToCSV = (props) => {
     const { instance } = useMsal();
@@ -27,8 +27,9 @@ const useExportToCSV = (props) => {
               if (
                 modifiedGroup[key].type === PARAMETER &&
                 modifiedGroup[key].displayName === e.target.value &&
-                modifiedGroup[key].path === val.path &&
-                modifiedGroup[key].order === val?.order
+                modifiedGroup[key].path === val?.path &&
+                modifiedGroup[key].order === val?.order && 
+                modifiedGroup[key].source === val?.source
               ) {
                 modifiedGroup[key].checked = !modifiedGroup[key].checked;
               }
@@ -44,7 +45,8 @@ const useExportToCSV = (props) => {
                 modifiedGroup[key].type === PARAMETER &&
                 modifiedGroup[key].displayName === e.target.value && 
                 modifiedGroup[key].path === val.path &&
-                modifiedGroup[key].order === val?.order
+                modifiedGroup[key].order === val?.order &&
+                modifiedGroup[key].source === val?.source
               ) {
                 modifiedGroup[key].checked = e.target.checked;                
               }             
@@ -126,15 +128,15 @@ const useExportToCSV = (props) => {
       setIsError(false);
     };
 
-    const displayInputOutputData = (data) => {
+    const displayInputOutputData = (data, source) => {
         const getProcessedData = processObjectToArray(data);
-        const filteredData = getFilteredData(getProcessedData);
+        const filteredData = getFilteredData(getProcessedData, source);
         return filteredData;
     }
 
     useEffect(() => {
-        let inputDataJson = displayInputOutputData(props.modelData.input)
-        let outputData = displayInputOutputData(props.modelData.output)
+        let inputDataJson = displayInputOutputData(props.modelData.input, ORIGINS.input)
+        let outputData = displayInputOutputData(props.modelData.output, ORIGINS.output)
         setParameter(outputData);
         setInputData(inputDataJson);
     }, [props.modelData.input, props.modelData.output]);
@@ -174,13 +176,14 @@ const useExportToCSV = (props) => {
         }
       };
 
-      const getFilteredData = (data) => {
+      const getFilteredData = (data, source) => {
         const modifiedObject = data.map((group) => {
           const modifiedGroup = { ...group }; // create a copy of the group object
           Object.keys(modifiedGroup).forEach((key) => {
             if (modifiedGroup[key].type === PARAMETER) {
               modifiedGroup[key].checked = true;
               modifiedGroup[key].path = modifiedGroup.pathName + "." + key;
+              modifiedGroup[key].source = source;
             }
           });
           return modifiedGroup;

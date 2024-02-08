@@ -22,7 +22,8 @@ import {
   ARCHIVED,
   ARRESTERTABLE,
   GENERAL_INPUTS,
-  BINDING_ICON_ARRESTER_GROUP_KEY
+  BINDING_ICON_ARRESTER_GROUP_KEY,
+  ARRESTER_BLOCK_SELECTION
 } from "@core/constants";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import React from "react";
@@ -109,7 +110,7 @@ function ParameterInputDisplay(props) {
   );
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED;
+  const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED || isPublished;
   const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
   isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
   return (
@@ -217,13 +218,14 @@ function ParameterInputDisplay(props) {
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
-                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails, true) === EMPTY_VAL && initInputKeys.isBinding && !parameterDetails?.isArresterTable ? styling.fontItalicStyle : ""}
+                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
                      ${ initInputKeys.value === EMPTY_VAL && 
                         ( isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === GENERAL_INPUTS) &&
                           AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
-                      ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}`}
+                          ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}
+                          ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}`}
                     disableClear={true}
                     onChange={(e) => {
                       setTempText(e?.target?.value);
@@ -345,7 +347,7 @@ function ParameterInputDisplay(props) {
                 id="bindingAmpersandBtn"
                 category="ghost"
                 className={
-                  isProjectArchived || !parameterDetails?.value?.isEnabled
+                    !parameterDetails?.value?.isEnabled
                     ? styling.vectoriconArchiveStyle
                     : styling.vectoriconStyle
                 }
@@ -353,9 +355,7 @@ function ParameterInputDisplay(props) {
                   <img
                     alt=""
                     src={
-                      isProjectArchived
-                        ? ICONS.VECTORGENERATEDDISABLED
-                        : ICONS.VECTORGENERATED
+                       ICONS.VECTORGENERATED
                     }                 
                   />
                 }
@@ -394,7 +394,7 @@ function ParameterInputDisplay(props) {
                     disableClear={true}
                     inputProps={{autoComplete: "off"}}
                     className={
-                      isProjectArchived || !parameterDetails?.value?.isEnabled
+                      !parameterDetails?.value?.isEnabled
                         ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                         : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
                     }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 import { Close, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvLabel,
@@ -321,6 +322,8 @@ const WorkspaceDrawer = (props) => {
                       className={classes.accodionStyle}
                       key={index}
                       onChange={() => {
+                        props.setDropDownOpen(false);
+                        props.setDropDownOpenHeader(false);
                         accordionChange(data?.name)
                       }}
                       expanded={isExpand !== undefined && isExpand[data?.name] === true ? true : false}
@@ -364,6 +367,8 @@ const WorkspaceDrawer = (props) => {
                                     ></img>
                                   }
                                   onDragStart={(event) => {
+                                    props.setDropDownOpen(false);
+                                    props.setDropDownOpenHeader(false);
                                     event.dataTransfer.setData("text/plain", "");
                                     event.dataTransfer.setDragImage(createDragImage(imageSrc), 0, 0);
 
@@ -449,5 +454,8 @@ const WorkspaceDrawer = (props) => {
     </aside>
   );
 };
-
+WorkspaceDrawer.propTypes = {
+  setDropDownOpen: PropTypes.bool,
+  setDropDownOpenHeader: PropTypes.bool
+};
 export default React.memo(WorkspaceDrawer);

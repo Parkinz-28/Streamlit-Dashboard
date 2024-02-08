@@ -475,6 +475,8 @@ export const MCT_TASKID = 45;
 export const DRAG_DROP = "dragDrop";
 export const ARROWDOWN = "ArrowDown";
 export const ARROWUP = "ArrowUp";
+export const ARROWRIGHT = "ArrowRight";
+export const ARROWLEFT = "ArrowLeft";
 export const ASCENDING = "ascending";
 export const DESCENDING = "descending";
 export const MODEL_KEYS = {
@@ -604,4 +606,5 @@ export const ROOM_CONDITION = "Room Condition";
 export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV];
 export const ADDITIONAL_BINDING_ERROR = "additionalBindingError";
 export const IS_LOGGED_IN = 'isLoggedIn';
+export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 

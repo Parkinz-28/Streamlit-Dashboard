@@ -9,7 +9,6 @@ import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
-import { ADDITIONAL_BINDING_ERROR } from "@core/constants";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
@@ -159,7 +158,6 @@ const useGatorDataModel = (props) => {
     ) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT) {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
-            localStorage.setItem(ADDITIONAL_BINDING_ERROR,true)
         }
         else{
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)

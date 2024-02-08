@@ -550,9 +550,7 @@ const useDataBinding = (props) => {
   };
 
   const onSubmit = (data) => {
-    const checkSessionStorage = sessionStorage.getItem(CIRCULAR_CONNECTION) 
-    if(!checkSessionStorage || checkSessionStorage===null){
-      const matches = suggestionParamList?.filter((v) => v?.index === paramId);
+    const matches = suggestionParamList?.filter((v) => v?.index === paramId);
     const selectedSourceNode = props?.nodes?.filter(
       (obj) =>
         (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) &&
@@ -568,27 +566,18 @@ const useDataBinding = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         taskName,
-        origin,
-        name
+        origin
       );
-      let additionalBindingError = localStorage.getItem(ADDITIONAL_BINDING_ERROR)
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-        if (
-          (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
-          isVectorValidationRequired ||
-          (!isVectorValidationRequired && props.valueType === STRING)
-        ) {
-          setTimeout(() => {
-            if (!additionalBindingError) {
-              getCanvasDetails.createEdgesFunction(sourceNodeId);
-            }
-          }, 30);
-        }
+      if (
+        (!isVectorValidationRequired &&props.valueType === FLOAT && (!isNaN(sourceParamValue) || sourceParamValue === EMPTY_VAL)) ||
+        isVectorValidationRequired ||
+        (!isVectorValidationRequired && props.valueType === STRING)
+      ) {
+        getCanvasDetails.createEdgesFunction(sourceNodeId);
       }
     }
-    localStorage.removeItem(ADDITIONAL_BINDING_ERROR)
   };
-
   const clearAllClickHandler = () => {
     setTaskValue("");
     setSuggestionParamList([]);

@@ -30,6 +30,7 @@ import { isSourceNodeAvailable, resolveAliases } from "../../vectorGenerator/vec
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import LargeViewModal from "../dialog/LargeViewModal/LargeViewModal";
+import { getParsedValues } from "../../../../../core/utilities/dataModelUtilities";
 function GatorDataModel(props) {
     const {
         handleBinidngBtnClick,
@@ -712,8 +713,9 @@ function GatorDataModel(props) {
                                                                 readOnly={isViewerRole || isDisabled|| isEdit}
                                                                 onBlur={(e) => {
                                                                     if(tabelStatus !== aggregatorPanelStatus.Draft) {
-                                                                    const value = e.target.value;
-                                                                    dispatch(updatevalues({ value, param: param, column }));
+                                                                    let parsedValue = e.target.value;
+                                                                    parsedValue = getParsedValues(parsedValue);
+                                                                    dispatch(updatevalues({ value: parsedValue, param: param, column }));
                                                                     }
                                                                 }}
                                                             />

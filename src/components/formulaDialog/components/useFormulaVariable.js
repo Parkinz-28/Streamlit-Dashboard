@@ -18,10 +18,12 @@ import { convertBindingValueToString } from "@core/utilities/misc";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { useTranslation } from "react-i18next";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   const [searchParams, setSearchParams] = useSearchParams(); // NOSONAR
 
@@ -113,15 +115,15 @@ const useFormulaVariable = (props) => {
   };
 
   const removeVariableCLickHandler = () => {
-    let deleteNodeID =getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList).sourceNodeId
     if (props.variableDetails?.isBinding) {
+      let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId;
       updateAliasesList({}, true);
+      getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
     );
     props.setVariablesList([...updatedList]);
-    getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
     props.resetIconDisplay();
     props.resetParameterValues();
   };
@@ -144,7 +146,7 @@ const useFormulaVariable = (props) => {
     origin,
     name
   ) => {
-    if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
+    if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       return;
     }
@@ -212,7 +214,7 @@ const useFormulaVariable = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
-    let deleteNodeID =getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList).sourceNodeId
+    let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId
     updateAliasesList({}, true);
     updateValue(null, props.index, VALUE, false);
     getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
@@ -224,7 +226,7 @@ const useFormulaVariable = (props) => {
     const requiredValue = convertBindingValueToString(
       requiredObject?.sourceValue
     );
-    return `${result?.data?.label}.${requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`;
+    return `${result?.data?.label}.${requiredObject?.name ? requiredObject?.name : requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`;
   };
 
   const closingFormulaPopup = () => {
