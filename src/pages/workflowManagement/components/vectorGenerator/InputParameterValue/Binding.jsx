@@ -33,6 +33,10 @@ const useStyles = makeStyles((theme) => ({
   bindingIconButtonStyles: {
     paddingLeft: 15,
     minWidth: 30,
+  },
+  publishedStyle:{
+    minWidth: 30,
+    height: 32,
   }
 }));
 
@@ -75,7 +79,7 @@ const Binding = (props) => {
     displayEdit,
     isViewerRole 
   } = useBinding(props);
-
+  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !props.isViewerRole;
   return (
     <>
       {hasBinding ? (
@@ -107,10 +111,10 @@ const Binding = (props) => {
           </HvTypography>
         </HvTooltip>
       ) : (
-        <HvButton
+       <HvButton
           id="ampersand-btn"
           category="ghost"
-          startIcon={<img alt="" src={ICONS.BIND} />}
+          startIcon={!isEditable ?"":<img alt="" src={ICONS.BIND} />}
           onClick={(evt) => {
             if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);
@@ -118,8 +122,8 @@ const Binding = (props) => {
               displayErrorToast(t("NotSupportedDataBinding"))
             }
           }}
-          className={classes.bindingIconButtonStyles}
-          disabled={isViewerRole || props.isProjectArchived || props.executionStatusFlag}
+          className={isEditable ? classes.publishedStyle: classes.bindingIconStyles}
+          disabled={!isEditable}
         ></HvButton>
       )}
       {dataBindingPopup && (
