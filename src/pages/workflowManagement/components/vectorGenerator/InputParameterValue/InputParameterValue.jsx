@@ -86,6 +86,16 @@ const useStyles = makeStyles((theme) => ({
   },
   invalidBindingCss:{
     borderColor: theme.hv.palette.accent.acce3
+  },
+  vecReadOnly:{
+    border: "none",
+    "& .HvBaseInput-root .HvBaseInput-inputRoot":{
+      borderRight: "none",
+      backgroundColor:theme.hv.palette.accent.acce10,
+      paddingRight: "32px",
+    },
+    backgroundColor:theme.hv.palette.accent.acce10,
+    height:32,   
   }
 }));
 
@@ -121,7 +131,7 @@ const InputParameterValue = (props) => {
       index
     ) ? classes.invalidBindingCss : parameterValuseErrors?.[parameterName]?.includes(
       index
-    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE}`}
+    )&& parameterName !==EMPTY_VAL  && !props.isFocus ? classes.errorStyle: EMPTY_VALUE} ${props.isPublished || props.isProjectArchived || props.executionStatusFlag || props.isViewerRole ? classes.vecReadOnly :""}` }
     >
       <Binding
         hasBinding={isBinding}
@@ -147,7 +157,7 @@ const InputParameterValue = (props) => {
         taskLabel={props?.taskLabel}
         executionStatusFlag={props.executionStatusFlag}
         isProjectArchived= {props.isProjectArchived}
-        parameterValuseErrors = {props.parameterValuseErrors}  
+        parameterValuseErrors = {props.parameterValuseErrors} 
       />
       <HvTooltip
         title={
@@ -166,10 +176,11 @@ const InputParameterValue = (props) => {
               style={{
                 height: 32,
                 marginTop: 0,
-                width: 88,
-                background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
+                width: 90,
+                background: `${isBinding ? theme.hv.palette.semantic.sema7 : "" 
                   }`,
               }}
+              
               value={displayValue === null ? EMPTY_VAL  : displayValue}
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
@@ -213,8 +224,8 @@ const InputParameterValue = (props) => {
                 props.setIsFocus(false);
               }
               }
-              endAdornment={
-                !hasOnlyOneInput && !props.isViewerRole && !props.isProjectArchived && (
+              endAdornment={hasOnlyOneInput ? <div></div>
+                : !props.isViewerRole && !props.isProjectArchived && (
                   <Close
                     id = {"input-parametor-close"}
                     className={`${classes.inputRemoveIconStyle}`}

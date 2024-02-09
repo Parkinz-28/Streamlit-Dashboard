@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -347,12 +347,13 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
+  const [ isAddClicked, setIsAddClicked ] = useState(false);
   useEffect(() => {
-    const id = "stationName" + (stations?.length - 1);
-    const element = document.getElementById(id);
-    if (stations?.length > 2){element?.scrollIntoView();}
-  }, [stations]);
-
+    const element = document.getElementById("AddStation");
+    if (isAddClicked){
+      element?.scrollIntoView();
+    }
+  }, [stations,isAddClicked]);
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0 );
   
@@ -912,7 +913,9 @@ function CreateNewProject(props) {
                     selectedEnvironment,
                     selectedConfiguration
                   );
+                  setIsAddClicked(true);
                 }}
+                onBlur={()=>setIsAddClicked(false)}
               >
                 {t("AddStation")}
               </HvButton>

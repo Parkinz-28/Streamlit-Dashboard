@@ -87,7 +87,7 @@ function FormulaVariable(props) {
       background: theme.hv.palette.semantic.sema7,
       padding: "8px 10px 0px 0px",
       minWidth: 95,
-      marginRight: 10,
+      marginRight: 2,
       fontStyle:
         bindedValue(props.variableDetails?.value) === EMPTY_VAL ||
         bindedValue(props.variableDetails?.value) === null

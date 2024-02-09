@@ -148,11 +148,13 @@ export const handleOutputValues = (input) => {
     if(input.some(Array.isArray)){
       return convert2DArrayToString(input)
     } else {
-      return input.toString();
+      return input?.toString();
     }
   }
   else if (input === null)
     return EMPTY_VAL;
+  else if(input === undefined)
+    return EMPTY_VALUE;
   else
     return input;
 };

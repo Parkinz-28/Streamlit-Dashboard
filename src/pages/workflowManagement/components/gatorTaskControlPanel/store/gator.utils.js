@@ -11,6 +11,7 @@ export const handleErrors = (isVectorValidationRequired, value, param, hasBindin
       validation_rules: param.validation_rules,
       value_type: param.value_type,
       ui_type: "Textbox",
+      isBinding: true
     };
   } else {
     validatableObj = {
