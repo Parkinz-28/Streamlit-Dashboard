@@ -457,6 +457,9 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
 }
 
 export const isSame=(object1, object2)=>{
+  if(typeof object1 === OBJECT && typeof object2 !== OBJECT){
+    return false;
+  }
     return String(object1) === String(object2);
 }
 

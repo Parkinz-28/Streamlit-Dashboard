@@ -382,7 +382,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
           }
           break;
         case 'InputCheck':
-          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL || (item.value === EMPTY_VAL && !item.isBinding)) {
+          if (hasAnEntry(item.value) && (item.value !== EMPTY_VAL || (item.value === EMPTY_VAL && !item.isBinding))) {
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]

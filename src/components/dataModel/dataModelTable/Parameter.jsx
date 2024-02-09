@@ -99,13 +99,15 @@ function Parameter(props) {
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(nodeStatus);
   const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   
   const readOnly =
   isViewerRole ||
   isPreliminaryApproved ||
   workspaceOutdated === ARCHIVED ||
   currentExecutingStatus ||
-  isProjectArchived;
+  isProjectArchived ||
+  isPublished;
 
   return (
     <HvGrid

@@ -159,6 +159,7 @@ const InputParametersContainer = (props) => {
                 isProjectArchived= {props.isProjectArchived}
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
+                isPublished = {props.isPublished}
                 
               />
             </>

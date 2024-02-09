@@ -298,6 +298,12 @@ function GatorTaskControlPanelView(props) {
       backgroundColor: `${theme.hv.palette.semantic.sema3}`,
       height: 3,
     },
+    validationErrorStyle: {
+      backgroundColor: theme.hv.palette.semantic.sema9,
+      "&:hover": {
+        backgroundColor: theme.hv.palette.semantic.sema9,
+      }
+    }
   }));
 
   const classes = useStyles();
@@ -410,13 +416,9 @@ function GatorTaskControlPanelView(props) {
                 />
               )}
               {isInputsHasAnyValidationErrors ? (
-                <HvButton category="semantic">
-                  <img
-                    alt=""
-                    className={classes.linkImg}
-                    src={ICONS.WARNINGTRIANGLE}
-                  />
-                  <HvTypography className={classes.ValidationErrorImg}>
+                <HvButton category="semantic" className={classes.validationErrorStyle}>
+                   <Fail/>
+                  <HvTypography>
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>

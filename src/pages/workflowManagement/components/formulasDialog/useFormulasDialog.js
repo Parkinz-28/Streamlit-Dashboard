@@ -521,7 +521,9 @@ const useFormulasDialog = (props) => {
 
   const submitClickHandler = () => {
     dispatch(submitForm());
-    dispatch(setControlPanelDirty(true));
+    if(Object.keys(inputMetaDataDetails?.formulas?.[SIPL]).length !== 0 || Object.keys(inputMetaDataDetails?.formulas?.[LIPL]).length !== 0){
+      dispatch(setControlPanelDirty(true));
+    }
   };
 
   const addVariableClickHandler = () => {

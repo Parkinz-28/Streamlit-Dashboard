@@ -18,7 +18,7 @@ import {
 import { currentParameterDownAndUpOrder, getNextUpAndDownGroupParam } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { getAliasesData, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
@@ -360,8 +360,26 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     if (page === t("Arrester_Table_First_Step")) {
       dispatch(setToggleTableArresterWindow(false));
     } else if (page === t("Arrester_Table_Second_Step")) {
-      generateArresterData(general_inputs, inputMetaDataDetails?.aliases, sipl_and_lipl_inputs);
-      dispatch(setToggleTableArresterWindow(true));
+      if (
+        initParamObject?.Uc?.value !== EMPTY_VALUE &&
+        (initParamObject?.Uc?.isBinding &&
+          (resolveAliases(initParamObject?.Uc?.value,inputMetaDataDetails,"sourceValue") !== null) 
+          && (resolveAliases(initParamObject?.Uc?.value,inputMetaDataDetails,"sourceValue") !== EMPTY_VALUE))
+      ) {
+        generateArresterData(
+          general_inputs,
+          inputMetaDataDetails?.aliases,
+          sipl_and_lipl_inputs
+        );
+        dispatch(setToggleTableArresterWindow(true));
+      }else if(initParamObject?.Uc?.value !== EMPTY_VALUE && !initParamObject?.Uc?.isBinding){
+        generateArresterData(
+          general_inputs,
+          inputMetaDataDetails?.aliases,
+          sipl_and_lipl_inputs
+        );
+        dispatch(setToggleTableArresterWindow(true));
+      }
     }
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
