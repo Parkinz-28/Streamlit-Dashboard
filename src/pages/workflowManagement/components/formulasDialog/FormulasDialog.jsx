@@ -555,9 +555,8 @@ const FormulasDialog = (props) => {
   props.currentNodeStatus === taskExecutionStatus.Success ||
   props.currentNodeStatus === taskExecutionStatus.Failed
 
-    const expressionInputValue = (data,key) =>{
-      return data[key]?.formula === null ? "" : data[key]?.formula
-    }
+  const checkIsNullOrUndefined = tempExpressions[key]?.formula === null || tempExpressions[key]?.formula === undefined;
+  
     return (
       <div>
         <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
@@ -581,8 +580,7 @@ const FormulasDialog = (props) => {
               <div>
                 <HvInput
                   id={"formula-expression-"+key}
-                  value={tempExpressions[key]?.formula === null ? EMPTY_VALUE : tempExpressions[key]?.formula}
-                  defaultValue={tempExpressions[key]?.formula === null ? EMPTY_VALUE : tempExpressions[key]?.formula}
+                  value={checkIsNullOrUndefined ? EMPTY_VALUE : tempExpressions[key]?.formula}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
