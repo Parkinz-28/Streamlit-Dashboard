@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
-import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues } from '../vectorGenerator/vectorGeneratorUtil';
+import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
@@ -586,11 +586,27 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
-   if(arresterError){
+    const resolvedVal = resolveAliases(
+      NodeInput?.initInputValues?.Uc.value,
+      inputMetaDataDetails,
+      "sourceValue"
+    );
+
+    if (arresterError) {
       dispatch(setToggleTableArresterWindow(false));
       setShowArresterTable(true);
+    } else if (
+      NodeInput?.initInputValues?.Uc.value === EMPTY_VALUE ||
+      (NodeInput?.initInputValues?.Uc.isBinding &&
+        (resolvedVal=== null) || (resolvedVal=== EMPTY_VALUE)) 
+    ) {
+      setShowArresterTable(true);
     } else {
-       generateArresterData(general_inputs, inputMetaDataDetails?.aliases, sipl_and_lipl_inputs);
+      generateArresterData(
+        general_inputs,
+        inputMetaDataDetails?.aliases,
+        sipl_and_lipl_inputs
+      );
       dispatch(setToggleTableArresterWindow(true));
       setShowArresterTable(true);
     }

@@ -566,7 +566,8 @@ const useDataBinding = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         taskName,
-        origin
+        origin,
+        name
       );
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
       if (
