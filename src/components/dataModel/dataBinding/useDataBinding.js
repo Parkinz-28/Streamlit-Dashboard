@@ -569,6 +569,7 @@ const useDataBinding = (props) => {
         origin,
         name
       );
+      
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
       if (
         (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL))) ||
