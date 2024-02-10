@@ -351,9 +351,10 @@ const FirstTableSelector = (props) => {
                           }}
                           disableClear={true}
                           onBlur={(e) => {
+                            let parsedValue =  getParsedValues(e?.target?.value);
                             updateValuetoJSON(
                               item?.groupKey,
-                              getParsedValues(e.target.value),
+                              parsedValue,
                               "value",
                               index
                             );
