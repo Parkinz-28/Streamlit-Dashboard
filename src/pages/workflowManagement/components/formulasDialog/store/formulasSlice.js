@@ -124,6 +124,7 @@ export const formulasSlice = createSlice({
         LIPL: SIPLANDLIPLINITIALSTATE,
       };
       state.isFormSubmitted = false;
+      state.aliases = {}
     },
     resetSiplLiplValues: (state) => {
       state.expressions = defaultExpressions;

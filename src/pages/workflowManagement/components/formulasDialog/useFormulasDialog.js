@@ -990,7 +990,7 @@ const useFormulasDialog = (props) => {
   };
 
   const showValues = (key) => {
-    return tempExpressions[key]?.formula && tempExpressions[key]?.formula !== null && tempExpressions[key]?.value !== null
+    return tempExpressions[key]?.formula && tempExpressions[key]?.formula !== null && tempExpressions[key]?.value !== null && tempExpressions[key]?.value !== undefined
   }
 
   return {
