@@ -80,7 +80,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogBorder: {
     padding: 15,
-    marginTop: 16,
+    marginTop: -8,
   },
   dialogStudiesBorder: {
     padding: 15,
@@ -247,6 +247,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   toggleStyle: {
+    marginTop: -2,
     marginLeft: 15,
     display: "flex",
     gap: 10,
@@ -263,7 +264,6 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 15,
     fontSize: 10,
     fontWeight: 400,
-    marginBottom: 15,
   },
   viewOnly: {
    display: "flex",
@@ -271,7 +271,7 @@ const useStyles = makeStyles((theme) => ({
    gap: 11
   },
   stationModifyMsg:{
-    margin: '-7px 0px 13px 15px'
+    margin: '-7px 0px 7px 15px'
   },
   stationModifyMsgStyle:{
     font: 'Open Sans',
@@ -300,6 +300,9 @@ const useStyles = makeStyles((theme) => ({
       fontWeight: 600,
       color: theme.hv.palette.accent.acce1,
     }
+  },
+  emptyDiv:{
+    height: 84,
   },
 }));
 
@@ -882,8 +885,8 @@ function CreateNewProject(props) {
             </HvDialogTitle>
             <div className={styling.studiesStyle}>
               {Object.keys(props?.selectedProjectData || {}).length
-                ? editStudyData
-                : studiesData}
+                ? (editStudyData)? editStudyData : <div className={styling.emptyDiv}></div>
+                : (studiesData)? studiesData: <div className={styling.emptyDiv}></div>}
               {studyCount < 1 ? (
                 <HvPanel className={styling.errorStyle}>
                   <Fail></Fail>

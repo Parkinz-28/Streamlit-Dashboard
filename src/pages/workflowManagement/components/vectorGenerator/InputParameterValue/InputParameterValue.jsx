@@ -185,6 +185,7 @@ const InputParameterValue = (props) => {
               className={`${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
+              endAdornment={!props.isViewerRole && !props.isProjectArchived && <div></div>}
             ></HvInput>
           ) : (
             <HvInput
@@ -224,7 +225,7 @@ const InputParameterValue = (props) => {
                 props.setIsFocus(false);
               }
               }
-              endAdornment={hasOnlyOneInput ? <div></div>
+              endAdornment={(hasOnlyOneInput && !props.isViewerRole && !props.isProjectArchived)? <div></div>
                 : !props.isViewerRole && !props.isProjectArchived && (
                   <Close
                     id = {"input-parametor-close"}
