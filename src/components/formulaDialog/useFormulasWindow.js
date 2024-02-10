@@ -1,4 +1,4 @@
-import { NULL_BINDING, ARCHIVED } from "@core/constants";
+import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
@@ -47,13 +47,15 @@ const useFormulasWindow = (props) => {
     let dropDownValues = [];
     gatorData?.columns?.forEach((columns) => {
       gatorData?.parameters?.forEach((parameters) => {
-        dropDownValues.push({
-          label: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
-          selected: false,
-          searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
-          unit: parameters?.guiunit === "" ? null : parameters?.guiunit,
-          pathKey: `${columns?.key}.${parameters?.key}`,
-        });
+        if(parameters?.value_type === FLOAT){
+          dropDownValues.push({
+            label: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
+            selected: false,
+            searchValue: `${columns?.sourceDisplayName}.${parameters?.sourceDisplayName}`,
+            unit: parameters?.guiunit === "" ? null : parameters?.guiunit,
+            pathKey: `${columns?.key}.${parameters?.key}`,
+          });
+        }
       });
     });
     setDropDownOptions([...dropDownValues]);

@@ -92,9 +92,9 @@ const useGatorTaskControlPanel = (props) => {
 
   const updateInitialValues = (resultObject) => {
     const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
-    const aggregatorDataModel = resultObject.aggregator_data_model;
-    const aggregatorInstanceData = resultObject.aggregator_instance_data;
-    const aggregatorInstanceMetadata = resultObject.aggregator_instance_metadata;
+    const aggregatorDataModel = resultObject?.aggregator_data_model;
+    const aggregatorInstanceData = resultObject?.aggregator_instance_data;
+    const aggregatorInstanceMetadata = resultObject?.aggregator_instance_metadata;
     setTableStatus(aggregatorInstanceStatus);
     setStudyId(resultObject?.study_id);
     setPulledStatus(resultObject.pulled_status);
@@ -234,26 +234,28 @@ const useGatorTaskControlPanel = (props) => {
   } 
   
   const saveData = () => {
-    let clearInput = clearInputForGatorTable(JSON.parse(JSON.stringify(gatorDataValues)), JSON.parse(JSON.stringify(gatorRenderData?.parameters)), true);
-    if (!isInputsHasAnyValidationErrors) {
-      saveAggregatorData({
-        variables: {
-          workspaceid: props.workspaceId,
-          aggregatorinstancemetadata: InputMetadata,
-          aggregatorinstanceid: props.taskInstanceId,
-          aggregatorinstancedata: clearInput
-        }
-      }).then((res) => {
-        if (res?.data) {
-          const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
-          setTableStatus(aggregatorInstanceStatus);
-          setReadyOnly(true);
-          dispatch(setAggregatorPanelDirty(false));
-          displaySuccessSnackBar(t("Aggregatordatasaved"));
-        }
-      }).catch((error) => {
-        displayErrorSnackBar(t("FailedToSaveData"));
-      });
+    if(gatorDataValues !== undefined && gatorRenderData?.parameters !== undefined) {
+      let clearInput = clearInputForGatorTable(JSON.parse(JSON.stringify(gatorDataValues)), JSON.parse(JSON.stringify(gatorRenderData?.parameters)), true);
+      if (!isInputsHasAnyValidationErrors) {
+        saveAggregatorData({
+          variables: {
+            workspaceid: props.workspaceId,
+            aggregatorinstancemetadata: InputMetadata,
+            aggregatorinstanceid: props.taskInstanceId,
+            aggregatorinstancedata: clearInput
+          }
+        }).then((res) => {
+          if (res?.data) {
+            const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
+            setTableStatus(aggregatorInstanceStatus);
+            setReadyOnly(true);
+            dispatch(setAggregatorPanelDirty(false));
+            displaySuccessSnackBar(t("Aggregatordatasaved"));
+          }
+        }).catch((error) => {
+          displayErrorSnackBar(t("FailedToSaveData"));
+        });
+      }
     }
   }
 
