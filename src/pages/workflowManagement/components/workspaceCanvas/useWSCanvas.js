@@ -1819,7 +1819,7 @@ const useWSCanvas = (props) => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty === true || isAggregatorPanelDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
             setConfirmationDialog(false);
             setPanel(false);
             unSelectAllNodes();
@@ -2037,6 +2037,7 @@ const useWSCanvas = (props) => {
      */
     const handleConfirmationModal = () => {
         setConfirmationDialog(true);
+        dispatch(setWorkSpaceStatus(false))
     };
 
     /**

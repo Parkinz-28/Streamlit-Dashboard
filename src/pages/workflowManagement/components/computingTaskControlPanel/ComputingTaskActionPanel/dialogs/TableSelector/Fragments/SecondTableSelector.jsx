@@ -32,6 +32,7 @@ import useArresterTable from "../useArresterTable";
 import { ICONS } from "@assets/icons/icons";
 import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
 import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -501,7 +502,6 @@ const SecondTableSelector = (props) => {
     useHvTableSticky
   );
 
-  const [tempText, setTempText] = useState();
   const EmptyRow = () => (
     <HvTableRow>
       <HvTableCell colSpan={100}></HvTableCell>
@@ -548,12 +548,7 @@ const SecondTableSelector = (props) => {
                         : false
                     }
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
-                    value={
-                      tempText?.index === index && index !== undefined
-                        ? tempText?.value
-                        : e?.value.value
-                    }
-                    defaultValue={e?.value?.value}
+                    value={ e?.value.value }
                     classes={{
                       label: `${classes.label}`,
                       input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
@@ -561,13 +556,18 @@ const SecondTableSelector = (props) => {
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
                     onChange={(event) => {
-                      setTempText({ value: event.target.value, index: index });
+                      updateValueForCurrentSharingParam(
+                        e.groupKey,
+                        event.target.value,
+                        "value"
+                      );
                     }}
                     onBlur={(event) => {
                       if (!props.isProjectArchived &&  !props.isViewerRole) {
+                        let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
-                          event.target.value,
+                          parsedValue,
                           "value"
                         );
                         validationCheckCurrentParams(index, event.target.value);

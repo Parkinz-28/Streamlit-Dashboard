@@ -69,7 +69,7 @@ const useWorkspaceHeader = (props) => {
     if (data?.study_id !== props.studyId && workSpaceSliceInfo.majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if (props.isDirty === true) {
+    if (props.isDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,

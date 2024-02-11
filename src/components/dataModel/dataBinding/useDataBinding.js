@@ -27,7 +27,8 @@ import {
   STRING,
   BINDING,
   CIRCULAR_CONNECTION,
-  ADDITIONAL_BINDING_ERROR
+  ADDITIONAL_BINDING_ERROR,
+  BOOLEAN
 } from "@core/constants";
 import {
   getAliasesData,
@@ -69,6 +70,8 @@ const useDataBinding = (props) => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
   const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
+  const isGatorVectorValidationRequired = useSelector((state) =>state.gatorStore?.gatorRenderData?.is_vector_validation);
+  const nodeType = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.type)
   const [targetUnit, setTargetUnit] = useState("");
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -549,6 +552,24 @@ const useDataBinding = (props) => {
     props.setSourceNodeName("");
   };
 
+  const checkForEdgeCreation = (sourceParamValue) => {
+    if (props.valueType === STRING || props.valueType === BOOLEAN) {
+      return true
+    } else if (nodeType !== taskNodeTypes.aggregator) {
+      if (isVectorValidationRequired){
+        return true
+      } else if (!isVectorValidationRequired && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL))){
+        return true
+      }
+    } else if (nodeType === taskNodeTypes.aggregator) {
+      if (isGatorVectorValidationRequired){
+        return true
+      } else if (!isGatorVectorValidationRequired && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL))){
+        return true
+      }
+    } else return false
+  }
+
   const onSubmit = (data) => {
     const matches = suggestionParamList?.filter((v) => v?.index === paramId);
     const selectedSourceNode = props?.nodes?.filter(
@@ -571,11 +592,8 @@ const useDataBinding = (props) => {
       );
       
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-      if (
-        (!isVectorValidationRequired && props.valueType === FLOAT && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL))) ||
-        isVectorValidationRequired ||
-        (!isVectorValidationRequired && props.valueType === STRING)
-      ) {
+      let createEdges = checkForEdgeCreation(sourceParamValue);
+      if (createEdges) {
         getCanvasDetails.createEdgesFunction(sourceNodeId);
       }
     }

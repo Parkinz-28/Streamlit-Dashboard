@@ -34,7 +34,7 @@ export const arresterTableSlice = createSlice({
     },
     updateArresterInputValue: (state, action) => {
       const { key, inputvalue, itemKey } = action.payload;
-      state.initArresterInputData[key].value = floatRegex.test(inputvalue) ? parseFloat(inputvalue) : inputvalue;
+      state.initArresterInputData[key].value = inputvalue;
       if (
         MODEL_KEYS.rules in
           state.controlPanelData.input.general_inputs[key][itemKey]
