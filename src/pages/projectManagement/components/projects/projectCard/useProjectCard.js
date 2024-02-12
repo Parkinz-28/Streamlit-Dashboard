@@ -133,7 +133,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         new_status: ARCHIVED,
       }
     }).then(() => {
-      setIsPinnedClicked(!isPinnedClicked)
+      setIsPinnedClicked(!isPinnedClicked);
+      setConfirmationDialog(false);
     });
   }
 

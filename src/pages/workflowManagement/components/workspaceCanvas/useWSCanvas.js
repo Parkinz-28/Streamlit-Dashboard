@@ -1752,6 +1752,7 @@ const useWSCanvas = (props) => {
                 deleteNodes(contextNode.id);
             }
             displaySuccessSnackBar(t("taskDeleted"));
+            setDeleteNodeConfirmation(false);
         }
     };
     //confirmation close popup for deleting node
