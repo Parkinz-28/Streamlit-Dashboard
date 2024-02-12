@@ -196,7 +196,7 @@ function TSETaskControlPanelView(props) {
               )}
               <HvButton category="semantic" className={classes.splitter}></HvButton>
               {
-                executionStatus === taskExecutionStatus.Success &&
+                executionStatus === taskExecutionStatus.Success && !isViewerRole &&
                 <HvDropDownMenu
                   id="download_dropdown"
                   keepOpened={false}
