@@ -184,7 +184,11 @@ const useGatorDataModel = (props) => {
         const aliasesData = {
             sourceNodeId: parseInt(sourceNodeId),
             path: boundpath,
-            sourceValue: sourceParamValue,
+            sourceValue: sourceParamValue === EMPTY_VAL || sourceParamValue === null
+            ? null
+            : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
+            ? sourceParamValue
+            : parseFloat(sourceParamValue),
             origin: origin,
             sourceUnit: sourceParamUnitValue,
             valueType: currentParam?.value_type,
