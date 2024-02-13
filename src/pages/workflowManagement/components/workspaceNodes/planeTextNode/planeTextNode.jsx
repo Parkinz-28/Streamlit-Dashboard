@@ -1,110 +1,68 @@
-import React, { memo } from "react";
-import { makeStyles } from "@mui/styles";
-import { HvTextArea } from "@hitachivantara/uikit-react-core";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { BIG, MID, SMALL } from "../../../../../core/constants";
+import { BIG, MID, SMALL, MAX_TEXT_LIMIT } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
 
-const useStyles = makeStyles((theme) => ({
-  nodeWrapper: {
-    width: "300px",
-    "& .HvBaseInput-inputRootMultiline": {
-      border: "none",
-    },
-    "& .HvBaseInput-input": {
-      border: "none",
-      backgroundColor: "transparent",
-      fontWeight: "400",
-      cursor: "pointer",
-      whiteSpace: "normal",
-    },
-    "& .HvBaseInput-inputRoot": {
-      MozUserSelect: "none",
-      WebkitUserSelect: "none",
-      msUserSelect: "none",
-      border: `none`,
-      "&:hover": {
-        border: `none`,
-      },
-    },
-    "& .HvBaseInput-inputRootFocused:hover": {
-      backgroundColor: "transparent",
-      border: "none",
-    },
-    "& .HvBaseInput-inputRootFocused": {
-      border: "none",
-      outline: "none",
-    },
-    "& .HvBaseInput-root:hover": {
-      border: "none",
-    },
-    "& .HvBaseInput-root:focus-within": {
-      border: "none",
-    },
-  },
-
-  fontSizeSmall: {
-    width: "300px",
-    "& .HvBaseInput-input": {
-      fontSize: "12px",
-      lineHeight: "18px",
-    },
-  },
-  fontSizeMid: {
-    width: "440px",
-    "& .HvBaseInput-input": {
-      fontSize: "18px",
-      lineHeight: "26px",
-      fontWeight: "400",
-    },
-  },
-  fontSizeBig: {
-    width: "770px",
-    "& .HvBaseInput-input": {
-      fontSize: "32px",
-      lineHeight: "42px",
-      fontWeight: "400",
-    },
-  },
-}));
-
 const PlaneTextNode = (props) => {
-  const { onKeyDownInput, editText, setEditText, inputRef } =
-    usePlaneTextNode(props);
+
+  const {
+    onKeyDownInput,
+    editText,
+    getRows,
+    textareaRef,
+    onBlurTextNode,
+    onDoubleClickText
+  } = usePlaneTextNode(props);
 
   const { t } = useTranslation();
-  const classes = useStyles();
+
+  let textFontSize = props.data.fontSize
+  let valueOfText = props.data.textValue
+
+  let dynamicCSSToTextArea = {
+    resize: 'none',
+    whiteSpace: "normal",
+    overflow: "hidden",
+    fontWeight: "400px",
+    border: "none",
+    backgroundColor: "transparent",
+    fontFamily: "unset",
+    minHeight: textFontSize === SMALL || !textFontSize ? "40px" : textFontSize === MID ? "60px" : "90px",
+    minWidth: textFontSize === SMALL ? "70px" : textFontSize === MID ? "100px" : textFontSize === BIG ? "170px" : "70px",
+    fontSize: textFontSize === SMALL ? "12px" : textFontSize === MID ? "18px" : textFontSize === BIG ? "32px" : "12px",
+    lineHeight: textFontSize === SMALL ? "18px" : textFontSize === MID ? "26px" : textFontSize === BIG ? "42px" : "18px",
+  }
+
+  const { data: { isProjectArchived, isPublished } } = props
 
   return (
     <React.Fragment>
-      <HvTextArea
+      <textarea
         id="textArea"
-        disabled={props?.data?.textValue === "" && props?.data?.isPublished}
         placeholder={t("AddText")}
-        readOnly={props.data.isProjectArchived ? true : editText}
-        inputRef={inputRef}
-        rows={0}
-        maxCharQuantity={50}
-        blockMax
-        hideCounter={true}
-        onChange={(e) => props.data.textNodeHandler(e, props.data)}
-        defaultValue={props?.data?.textValue ? props.data.textValue : ""}
-        className={`${classes.nodeWrapper} ${
-          props?.data?.fontSize == BIG
-            ? classes.fontSizeBig
-            : props?.data?.fontSize == MID
-            ? classes.fontSizeMid
-            : props?.data?.fontSize == SMALL
-            ? classes.fontSizeSmall
-            : ""
-        }`}
-        onBlur={() => setEditText(true)}
-        onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => {
-          setEditText(false);
+        readOnly={
+          editText
+          || isPublished
+          || isProjectArchived
+        }
+        rows={getRows()}
+        style={dynamicCSSToTextArea}
+        ref={textareaRef}
+        maxLength={MAX_TEXT_LIMIT}
+        onChange={(e) => {
+          const trimmedValue = e.target.value.trim();
+          if (trimmedValue === "") {
+            e.target.value = "";
+          }
+          props.data.textNodeHandler(e, props.data);
         }}
+        defaultValue={valueOfText ? props.data.textValue : ""}
+        onBlur={() => onBlurTextNode()}
+        onContextMenu={(e) => e.preventDefault()}
+        onDoubleClick={() => onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
+        onClick={(e) => e.preventDefault()}
       />
     </React.Fragment>
   );
@@ -115,6 +73,10 @@ PlaneTextNode.propTypes = {
   textValue: PropTypes.string,
   fontSize: PropTypes.string,
   textNodeHandler: PropTypes.func,
+  data: PropTypes.shape({
+    isPublished: PropTypes.bool,
+    isProjectArchived: PropTypes.bool
+  })
 };
 
 export default React.memo(PlaneTextNode);

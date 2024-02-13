@@ -1,20 +1,24 @@
-import { CREATE_NEW_VERSION } from "../../../../core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
-import { setMajorVersion, setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
-import { EMPTY, BASED } from "../../../../core/constants";
+import { useMutation } from "@apollo/client";
+
+import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
+import { cancelTemplate, createBasedWorkspace, displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { useSearchParams } from 'react-router-dom';
+
 const useNewVersionPopup = (props) => {
 
   const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const [searchParams, setSearchParams] = useSearchParams();
   // Close New Version Popup
   const handleClose = () => {
     dispatch(setShowVersionPopup(false));
   };
 
   const closeAggregatorPanel = (isEmptyVersion) => {
-    if (!isEmptyVersion) {
+    if (isEmptyVersion) {
       props.closAggregatorPanel();
       setTimeout(() => {
         props.unSelectNode();
@@ -24,23 +28,20 @@ const useNewVersionPopup = (props) => {
 
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
-    CreateVersion({
-      variables: {
-        "option_code": isEmptyVersion ? EMPTY : BASED,
-        "workspace_id": workSpaceSliceInfo?.workSpaceId,
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then(res => {
-      if (props.isAggregatorPanelOpen) {
-        closeAggregatorPanel(isEmptyVersion)
-      }
-      dispatch(setVersionClose(true))
-      dispatch(setMajorVersion(res?.data?.fn_create_new_study_version[0]?.version_num));
-      handleClose();
-    }).catch(error => {
-      console.log(error);
-    });
+    setSearchParams({});
+    props.setPanel(false);
+    if (isEmptyVersion) {
+      dispatch(displayTemplates(true));
+      dispatch(cancelTemplate(true));
+    }
+    else {
+      dispatch(createBasedWorkspace())
+    }
+    if (props.isAggregatorPanelOpen) {
+      closeAggregatorPanel(isEmptyVersion)
+    }
+    dispatch(setVersionClose(true))
+    handleClose();
   };
 
   return { handleClose, handleCreateVersion, workSpaceSliceInfo };

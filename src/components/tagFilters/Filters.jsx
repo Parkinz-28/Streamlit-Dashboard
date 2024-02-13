@@ -1,3 +1,5 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   HvGrid,
   HvButton,
@@ -7,8 +9,8 @@ import {
   HvBaseDropdown,
 } from "@hitachivantara/uikit-react-core";
 import { Add, Close } from "@hitachivantara/uikit-react-icons";
-import React from "react";
 import { makeStyles } from "@mui/styles";
+
 import PopperComponent from "./TagsPoppers";
 import useFilter from "./useFilter";
 import { UsersPopperView } from "./components/userPopper/UsersPopperView";
@@ -24,9 +26,8 @@ import {
   STATE,
   DATE,
   DROPDOWN_MENU,
-} from "../../core/constants";
-import { useTranslation } from "react-i18next";
-import { SHOW_TAGS } from "../../core/config";
+} from "@core/constants";
+import { SHOW_TAGS } from "@core/config";
 
 function TagFilters(props) {
   const {
@@ -34,8 +35,6 @@ function TagFilters(props) {
     selectedTagIndex,
     anchorEl,
     setAnchorEl,
-    addButtonClick,
-    showContextMenu,
     usersClick,
     stateClick,
     dateClick,
@@ -89,10 +88,12 @@ function TagFilters(props) {
       outline: "none",
     },
     container: {
+      marginTop: 2,
       backgroundColor: theme.hv.palette.viz.sequential.cviz2,
-      padding: "10px",
+      padding: "10px 0px 10px 10px",
       display: "flex",
       justifyContent: "space-between",
+      marginLeft: 0
     },
     clearAllContainer: {
       display: "flex",
@@ -119,6 +120,13 @@ function TagFilters(props) {
     hidingMembers: {
       display: "none",
     },
+    filterRow: {
+      paddingTop: "0px",
+      paddingLeft: "0px"
+    },
+    AddButton: {
+      marginLeft: -19,
+    }
   }));
 
   const styling = useStyles();
@@ -223,12 +231,13 @@ function TagFilters(props) {
   };
 
   return (
-    <HvGrid container spacing={0} className={styling.container}>
-      <HvGrid item xs={11}>
-        <HvStack spacing={0} direction="row">
+    <HvGrid className={styling.container}>
+      <HvGrid xs={11} className={styling.filterRow}>
+        <HvStack direction="row">
           <HvGrid className={styling.filterDisplay}>
-            {filterDataArray.map((data) => (
+            {filterDataArray.map((data, index) => (
               <FilterDisplayView
+                key={index}
                 data={data}
                 applyFilterData={props.applyFilterData}
                 setApplyFilterData={props.setApplyFilterData}
@@ -239,7 +248,7 @@ function TagFilters(props) {
               />
             ))}
           </HvGrid>
-          <HvGrid>
+          <HvGrid className={styling.AddButton}>
             <HvBaseDropdown
               adornment={<Add />}
               onToggle={toggleContextMenu}
@@ -289,10 +298,11 @@ function TagFilters(props) {
         {props.displayClearAll ? (
           <HvButton
             category="ghost"
+            id= {"clear-all-btn"}
             onClick={() => clearAllFilter(props.setApplyFilterData)}
             startIcon={<Close />}
           >
-            Clear All
+            {t("ClearAll")}
           </HvButton>
         ) : (
           ""

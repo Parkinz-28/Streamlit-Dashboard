@@ -1,99 +1,173 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { ICONS } from "../../assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import { useIsAuthenticated } from "@azure/msal-react";
 import useNoAccess from "./useNoAccess";
 
 import {
+  HvButton,
   HvContainer,
   HvGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 
 const useStyles = makeStyles((theme) => ({
-  wrapper: {
-    height: "calc(50vh - 22px)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-end",
+  imageSpecs: {
+    width: "100%",
+    objectFit: "contain",
+    objectPosition: "center",
   },
-  gridStarLogo: {
-    marginLeft: "210px",
+  containerStyle: {
+    "@media (min-width: 400px)":{
+      width: "1100px",
+      overflow: "auto",
+      height: "100%",
+    },
+    "@media (min-width: 900px)":{
+      width: "1290px",
+      overflow: "auto",
+      height: "100%",
+    },
+    "@media (min-width: 1200px)":{
+      width: "100%",
+      height: "92vh",
+    },
+    overflow: "hidden",
+    padding: "0%",
+    marginTop: '0px !important',
+    "& .css-aoy8jw-MuiContainer-root": {
+      maxWidth: "none",
+    },
   },
-  notFoundWrapper: {
-    height: "calc(50vh - 22px)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    paddingTop: "20px",
+  gridStyle: {
+    width: "-webkit-fill-available",
+    height: "100%",
+    padding: "0%",
+    marginTop: '0px !important',
+    "& .css-aoy8jw-MuiContainer-root": {
+      maxWidth: "none",
+    },
   },
-  notFoundContent: {
-    width: "375px",
-    marginLeft: "20px",
+  erroMsgStyle: {
+    display: 'grid',
+    placeItems: 'center',
+    fontSize: '20px',
+    lineHeight: '30px',
+    color: theme.hv.palette.atmosphere.atmo8,
+    paddingTop: 20,
+    "@media (min-width: 1920px)":{
+      paddingTop: 20
+      },
   },
-  notFoundContentInner: {
-    width: "325px",
+  accesStyle: {
+    display: 'grid',
+    placeItems: 'center',
+    fontSize: '42px',
+    lineHeight: '63px',
+    fontWeight: 600,
+    color: theme.hv.palette.atmosphere.atmo8,
+    paddingTop: 20,
+    "@media (min-width: 1920px)":{
+      paddingTop: 20
+      },
   },
-  mainText: {
-    margin: "10px 0 15px 20px",
-    fontSize: "60px",
+  mainContaner: {
+    paddingTop: '0px !important',
+    display: 'grid',
+    placeItems: 'center'
   },
-  clickHere: {
-    cursor: "pointer",
-    color: theme.hv.palette.viz.categorical.cviz1,
+  banStyle: {
+    height: 615,
+    filter: "grayscale(1)"
   },
-  contactSupportText: {
-    fontSize: "12px",
-    lineHeight: "18px",
-    fontWeight: "600",
-    color: theme.hv.palette.base.base2,
+  accessButton: {
+    paddingTop: 20,
+    display: 'grid',
+    placeItems: 'center',
+    "@media (min-width: 1920px)":{
+      paddingTop: 20
+      },
+  },
+  frameGridStyle: {
+    display: 'grid',
+    placeItems: 'center'
+  },
+  rameGridLogo:{
+    paddingLeft: '85px',
+    "@media (min-width: 1920px)":{
+      paddingLeft: '65px',
+       paddingTop: '10px',
+     },
+  },
+  banContanerStyle:{
+    paddingBottom: 90,
+    paddingLeft:50,
+  },
+  RequestBtn:{
+    padding: "7px 16px"
+  },
+  shapeBanStyle:{
+    display: 'grid',
+    placeItems: 'center',
+  "@media (min-width: 1920px)":{
+    width: "55vh",
+    paddingTop: '31%',
+    },
   }
 }));
 
 function NoAccessView() {
-  const { handleLogoutApp } = useNoAccess();
+  const { handleLogoutApp, onHome } = useNoAccess();
   const style = useStyles();
   const { t } = useTranslation();
   const isAuthenticated = useIsAuthenticated();
 
   return (
     !window.pageIsSigningOut && ( // This is work around solution to hide 404 page during sign out due to match with * route
-      <HvContainer>
-        <HvGrid item className={style.wrapper}>
-          <img
-            id="logo"
-            className={style.gridStarLogo}
-            src={ICONS.LOGO}
-            alt=""
-          />
-          <HvTypography
-            id="logoLabel"
-            variant="5xlTitle"
-            className={style.mainText}
-          >
-            {t("LogoLabel")}
-          </HvTypography>
-        </HvGrid>
-        <HvGrid container spacing={2} item className={style.notFoundWrapper}>
-          <HvGrid item>
-            <img src={ICONS.NOACCESS} alt="" />
+      <HvContainer className={style.containerStyle} classes={{root: style.container}}>
+        <HvGrid container classes={{root: style.gridStyle}}>
+          <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
+          <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
+         <div id="fontPageMain" className={style.banStyle}>
+         <img
+              id="frontPage"
+              src={ICONS.FRONTPAGE}
+              className={style.imageSpecs}
+              alt=""
+            />
+           <div id="frameGridMain" className={style.frameGridStyle}>
+           <img
+                id="frameGrid"
+                src={ICONS.FRAMEGRIDLOGO}
+                className={style.rameGridLogo}
+                alt=""
+                />
+           </div>
+         </div>
           </HvGrid>
-          <HvGrid item className={style.notFoundContent}>
-            <HvTypography id="error401" variant="xlTitle">
-              {t("ERROR401")}
-            </HvTypography>
-            <HvTypography
-              id="accessDenied"
-              className={style.notFoundContentInner}
-              variant="sTitle"
-            >
-              {t("ACCESSDENIED")}{" "}     
-            </HvTypography>
-            <HvTypography className={style.contactSupportText}>
-              <span id="accessDenied"> {t("ACCESSDENIEDERROR")}</span>
-            </HvTypography>
+          <HvGrid item xs={4} sm={4} classes={{root: style.mainContaner}}>
+          <div id="banContaner" className={style.banContanerStyle}>
+              <img
+                id="logoBan"
+                src={ICONS.SHAPEBAN}
+                className={style.shapeBanStyle}
+                alt=""
+              />
+              <HvTypography id="ERROR401" className={style.erroMsgStyle}>
+                {t('ERROR401')}
+              </HvTypography>
+              <HvTypography id="AccessDeniedText" className={style.accesStyle}>
+                {t('AccessDeniedText')}
+              </HvTypography>
+              <div id="RequestAccessMain" className={style.accessButton}>
+                <HvButton id="RequestBtn" className={style.RequestBtn} onClick={onHome}>
+                  <span id="RequestAccess">{t("RequestAccess")}</span>
+                </HvButton>
+              </div>
+            </div>
           </HvGrid>
+          <HvGrid xs={2} sm={2} className={style.imageSpecs}></HvGrid>
         </HvGrid>
       </HvContainer>
     )

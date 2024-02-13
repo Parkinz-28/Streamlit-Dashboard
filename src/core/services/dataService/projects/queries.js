@@ -2,22 +2,21 @@ import gql from "graphql-tag";
 
 export const GET_ALL_PROJECTS = gql`
 query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int, $filter_offset: Int, $user_id: uuid!) {
-  search_projects(args: $objects, limit: $filter_limit, offset: $filter_offset, order_by: {updated_at: desc_nulls_last}) {
+  search_projects(args: $objects, limit: $filter_limit, offset: $filter_offset) {
     project_id
     project_name
     short_name
     created_at
     updated_at
     status
+    visibility
     selected_studies,
     project_stations {
       station_id
-      station_name
+      station_name  
       country_name
-    }
-    tags {
-      name
-      value
+      environment_name
+      configuration_name
     }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id
@@ -29,7 +28,7 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
 `;
 
 export const GET_PINNED_PROJECTS = gql`
-query MyQuery($userid: uuid!) {
+query GetPinnedProjects($userid: uuid!) {
   pinned_project(where: { user_id: { _eq: $userid } },   
   order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
   distinct_on:project_id
@@ -43,14 +42,13 @@ query MyQuery($userid: uuid!) {
       selected_studies
       created_at
       updated_at
+      visibility
       project_stations {
         station_id
         station_name
         country_name
-      }
-      tags {
-        name
-        value
+        environment_name
+        configuration_name
       }
     }
   }
@@ -75,10 +73,8 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
       station_id
       station_name
       country_name
-    }
-    tags {
-      name
-      value
+      environment_name
+      configuration_name
     }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id
@@ -97,10 +93,14 @@ query GetProjectDetail($projectid : Int!)
     project_name,
     short_name,
     selected_studies,
-    status
-    project_stations{
+    status,
+    visibility
+    project_stations(order_by: {station_shortname: asc}){
       station_name,
-      country_name
+      country_name,
+      station_shortname,
+      environment_name,
+      configuration_name
     }
   }
 }`;

@@ -1,3 +1,4 @@
+import React from "react";
 import {
   HvDialog,
   HvDialogTitle,
@@ -15,21 +16,21 @@ import { ArchiveNew, Add } from "@hitachivantara/uikit-react-icons";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
+
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useDataModel from "./useDataModel";
-import { TagsView } from "../../../../../components";
+import { TagsView } from "@components";
 import {
   DESCRIPTION,
   NAME_SCHEMA,
   STATE_SCHEMA,
-} from "../../../../../core/constants";
-import { ICONS } from "../../../../../assets/icons/icons";
-import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
-import StateDropDownView from "../../../../../components/stateDropDown/StateDropDownView";
+} from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import StateDropDownView from "@components/stateDropDown/StateDropDownView";
 import CreateParameterDialogView from "./components/dialogs/createParameterDialog/CreateParameterDialogView";
 import CreateGroupDialogView from "./components/dialogs/createGroupDialog/CreateGroupDialogView";
 import DataModelParametersView from "./components/dataModelParameters/DataModelParametersView";
-import React from 'react';
 
 const useStyles = makeStyles((theme) => ({
   dialogHeaderBorder: {
@@ -132,7 +133,7 @@ const DataModelView = (props) => {
         disableBackdropClick
       >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <HvDialogTitle customIcon={<img src={ICONS.DATAMODEL} />}>
+          <HvDialogTitle customIcon={<img alt="data-model-img" src={ICONS.DATAMODEL} />}>
             <HvTypography variant="xxsTitle">{t("DataModel")}</HvTypography>
             <HvTypography>{t("DataModelSubTitle")}</HvTypography>
           </HvDialogTitle>

@@ -1,4 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { OUTDATED, CURRENT } from "@core/constants";
+import { projectStatus } from "@core/enums";
 
 const initialState = {
   projectIconClick: false,
@@ -12,7 +14,6 @@ const initialState = {
   saveDraftFunction: null,
   copiedNodeStatus: "Not saved",
   conformationPopUpState: { popupMessage: "", popupTitle: "" },
-  nodeStatus: "",
   majorVersion: null,
   allVersions: [],
   selectedDropDownVersion: "",
@@ -21,12 +22,6 @@ const initialState = {
   createEdgesFunction: null,
   deleteEdgesFunction: null,
   discardDraftFunction: null,
-  arrestInputJSON: { input: {} },
-  generateArresterData: {},
-  siplandliplinputs: { input: {} },
-  currentSharingParam: [],
-  insertValueToggle: false,
-  isDirtyArresterTable: false,
   handleEdgesOnEdit: null,
   saveDraftAggregator: false,
   isPublished: false,
@@ -35,17 +30,39 @@ const initialState = {
   overRideFlag: false,
   versionClick: false,
   versionClose: false,
-  handleSaveFunc:null,
+  handleSaveFunc: null,
   studyStatus: "",
-  saveEdgesInStorage:null,
-  getEdgesFromStorage:null,
-  copiedNodeCurrentStatus:""
+  saveEdgesInStorage: null,
+  getEdgesFromStorage: null,
+  copiedNodeCurrentStatus: "",
+  isCurrentVersionPublished: false,
+  isAggregatorPanelOpen: false,
+  homeButtonClicked: false,
+  outdatedPopup: false,
+  outdatedPopupStatus: false,
+  workspaceUpdatedAt: "",
+  discardOnClick: false,
+  onSaveDraftClick: false,
+  workspaceUsedBy_UUID: {},
+  workspaceChangesDoneBy: {},
+  workspaceOutdated: "",
+  releaseNotes: "",
+  outputStatus: "",
+  updatePullClicked: false,
+  openPublishDialog: false,
+  integratorStatusNode: [],
 };
 
 export const workspaceManagementSlice = createSlice({
   name: "workSpaceSaveInfo",
   initialState,
   reducers: {
+    setWorkspaceUsedBy: (state,action) => {
+      state.workspaceUsedBy_UUID = action.payload;
+    },
+    setWorkSpaceChangesDoneBy: (state,action) => {
+       state.workspaceChangesDoneBy = action.payload
+    }, 
     setProjectIconClick: (state, action) => {
       state.projectIconClick = action.payload;
     },
@@ -79,11 +96,11 @@ export const workspaceManagementSlice = createSlice({
     conformationPopUpState: (state, action) => {
       state.conformationPopUpState = action.payload;
     },
-    setNodeExecutionStatus: (state, action) => {
-      state.nodeStatus = action.payload;
-    },
     setAllVersions: (state, action) => {
       state.allVersions = action.payload;
+      const versionRecord = action.payload.find((version) =>
+        (version?.version_num === state.majorVersion));
+      state.isCurrentVersionPublished = versionRecord?.current_status === CURRENT || versionRecord?.current_status === OUTDATED;
     },
     setMajorVersion: (state, action) => {
       state.majorVersion = action.payload;
@@ -144,6 +161,54 @@ export const workspaceManagementSlice = createSlice({
     },
     setCopiedNodeCurrentStatus: (state, action) => {
       state.copiedNodeCurrentStatus = action.payload;
+    },
+    removeDeletedVersion: (state, action) => {
+      const filteredList = state.allVersions.filter((versionItem) => versionItem.version_num !== state.majorVersion);
+      state.majorVersion = filteredList[0]?.version_num;
+      state.isWorkSpaceSavedOrNot = true;
+    },
+    setIsAggregatorPanelOpen: (state, action) => {
+      state.isAggregatorPanelOpen = action.payload
+    },
+    setHomeButtonClicked: (state, action) => {
+      state.homeButtonClicked = action.payload
+    },
+    setOutdatePopup: (state,action) => {
+      state.outdatedPopup = action.payload
+    },
+    setWorkspaceUpdatedAt: (state,action) => {
+      state.workspaceUpdatedAt = action.payload;
+    },
+    setOutdatedPopupStatus: (state,action) => {
+      state.outdatedPopupStatus = action.payload;
+    },
+    setSavedWorkspace: (state,action) => {
+      state.savedWorkspace = action.payload;
+    },
+    disableAllButtonsInWorkSpace: (state,action) => {
+      state.workspaceOutdated = projectStatus.ARCHIVED
+    },
+    resetButtons: (state,action) => {
+      state.workspaceOutdated = ""
+    },
+    setonClickDiscardButton: (state,action) => {
+      state.discardOnClick = action.payload;
+    },
+    setonClickSaveDraftButton: (state,action) => {
+      state.onSaveDraftClick = action.payload;
+    },
+    setReleaseNotesAndOutputStatus: (state,action) => {
+      state.releaseNotes = action.payload?.release_notes;
+      state.outputStatus = action.payload?.output_status;
+    },
+    setUpdatePullClicked: (state,action) => {
+      state.updatePullClicked = action.payload;
+    },
+    setPublishDialog: (state,action) => {
+      state.openPublishDialog = action.payload;
+    },
+    integratorStatus:(state,action) =>{
+      state.integratorStatusNode = action.payload;
     }
   },
 });
@@ -161,7 +226,6 @@ export const {
   saveDraftFunction,
   checkCopiedNodeStatus,
   conformationPopUpState,
-  setNodeExecutionStatus,
   setAllVersions,
   setMajorVersion,
   setSelectedDropdownVersion,
@@ -182,7 +246,24 @@ export const {
   setStudyStatus,
   saveEdgesInStorage,
   getEdgesFromStorage,
-  setCopiedNodeCurrentStatus
+  setCopiedNodeCurrentStatus,
+  removeDeletedVersion,
+  setIsAggregatorPanelOpen,
+  setHomeButtonClicked,
+  setOutdatePopup,
+  setWorkspaceUpdatedAt,
+  setOutdatedPopupStatus,
+  setSavedWorkspace,
+  disableAllButtonsInWorkSpace,
+  resetButtons,
+  setonClickDiscardButton,
+  setonClickSaveDraftButton,
+  setWorkspaceUsedBy,
+  setWorkSpaceChangesDoneBy,
+  setReleaseNotesAndOutputStatus,
+  setUpdatePullClicked,
+  setPublishDialog,
+  integratorStatus
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

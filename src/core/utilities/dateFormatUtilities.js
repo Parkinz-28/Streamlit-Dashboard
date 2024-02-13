@@ -1,4 +1,4 @@
-import { MILLI_SECONDS, SESSION_EXPIRY_DURATION } from "core/constants";
+import { MILLI_SECONDS, SESSION_EXPIRY_DURATION } from "@core/constants";
 
 export const dateFormating = (data) => {
     const year = new Date(data).getFullYear();
@@ -19,7 +19,7 @@ export const getTimeandDate = () => {
 }
 
 export const minutesDiff = (dateTimeValue2, dateTimeValue1) => {
-  var differenceValue =
+  let differenceValue =
     (dateTimeValue2.getTime() - dateTimeValue1.getTime()) / MILLI_SECONDS;
   differenceValue /= SESSION_EXPIRY_DURATION;
   return Math.abs(Math.round(differenceValue));

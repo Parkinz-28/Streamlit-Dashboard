@@ -3,28 +3,27 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery } from "@apollo/client";
+import { useMsal } from "@azure/msal-react";
+import { v4 as uuidv4 } from 'uuid';
+
 import {
-  INVALID, VALID, NAME_SCHEMA, DESCRIPTION, CLICK_AWAY, STATE_SCHEMA, OS_SCHEMA, ERROR, MAX_TIMEOUT_LIMIT,
-  TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA, SUCCESS,
+  INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA, OS_SCHEMA, MAX_TIMEOUT_LIMIT,
+  TIMEOUT_SCHEMA, MEASURE_SCHEMA, APPLICATION_TYPE_SCHEMA, INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
   MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, COMPUTING, MIN_TIMEOUT_LIMIT, DEFAULT_TIMEOUT_VALUE, INPUT_MODEL_SCHEMA,
   OUTPUT_MODEL_SCHEMA, TASK, RESTYPE
-} from "../../../../../core/constants";
-import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "../../../../../core/services/dataService/studyManagement/tasks/mutations";
-import { useMutation, useQuery } from "@apollo/client";
-import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "../../../../../core/enums";
-import { v4 as uuidv4 } from 'uuid';
-import { useMsal } from "@azure/msal-react";
-import { getToken } from "../../../../../core/services/authService/authService";
-import useFileService from "../../../../../core/services/fileService/useFileService";
-import { sasApiRequest } from "../../../../../core/services/authService/authConfig";
-
+} from "@core/constants";
+import { GET_COMPUTING_STATE, GET_OPERATING_SYSTEM, GET_APPLICATION_TYPE, GET_DATA_MODEL } from "@core/services/dataService/studyManagement/tasks/queries";
+import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } from "@core/services/dataService/studyManagement/tasks/mutations";
+import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "@core/enums";
+import { getToken } from "@core/services/authService/authService";
+import useFileService from "@core/services/fileService/useFileService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useComputingTask = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [computingState, setComputingState] = useState([]);
   const [osListData, setOsListData] = useState([]);
@@ -173,11 +172,11 @@ const useComputingTask = (props) => {
     measure: yup.string().required(t('ComputingMeasureReqMessage')),
     timeout: yup.number().required(t('ComputingTimeoutMessage')).min(MIN_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage')).max(MAX_TIMEOUT_LIMIT, t('ComputingTimeoutLimitMessage'))
       .transform((cv, ov) => {
-        return ov.toString().trim() === '' ? undefined : cv;
+        return ov?.toString()?.trim() === '' ? undefined : cv;
       }).integer(t('InvalidChaqracter')).transform((cv, ov) => {
         return isNaN(ov) ? Math.PI : cv;  //returning Math.PI(decimal value) to show the invalid charcter message.
       }).transform((cv, ov) => {
-        return ov.toString().includes('.') ? Math.PI : cv;
+        return ov?.toString()?.includes('.') ? Math.PI : cv;
       }),
   });
 
@@ -197,6 +196,7 @@ const useComputingTask = (props) => {
   };
 
   const parseStatusMessage = (name) => {
+    // Return the error message if it exists, or an empty string if there is no error.
     return errors?.[name]?.message || "";
   };
   const onAddTag = (tag) => {
@@ -228,18 +228,14 @@ const useComputingTask = (props) => {
       await getToken(instance, sasApiRequest).then((data) => {
         token = data?.accessToken;
       }).catch(err => {
-        setVariant(ERROR);
-        setSnackMessage(t("ComputingFailedMessage"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("ComputingFailedMessage"));
         setIsLoading(false);
       });
       await getSasUrl(token).then((data) => {
         folderUrl = `${data?.data?.fileShareUri}/${uid}${data?.data?.sasToken}&${RESTYPE}`;
         fileUrl = `${data?.data?.fileShareUri}/${uid}/${fileData.name}${data?.data?.sasToken}`;
       }).catch(err => {
-        setVariant(ERROR);
-        setSnackMessage(t("ComputingFailedMessage"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("ComputingFailedMessage"))
         setIsLoading(false);
       });
 
@@ -279,9 +275,7 @@ const useComputingTask = (props) => {
                   taskId: taskId
                 }
               });
-              setVariant(ERROR);
-              setSnackMessage(t("ComputingFailedMessage"));
-              setOpenSnack(true);
+              displayErrorSnackBar(t("ComputingFailedMessage"))
               setIsLoading(false);
             });
           }
@@ -291,15 +285,11 @@ const useComputingTask = (props) => {
               taskId: taskId
             }
           });
-          setVariant(ERROR);
-          setSnackMessage(t("ComputingFailedMessage"));
-          setOpenSnack(true);
+          displayErrorSnackBar(t("ComputingFailedMessage"))
           setIsLoading(false);
         });
       }, err => {
-        setVariant(ERROR);
-        setSnackMessage(t("ComputingFailedMessage"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("ComputingFailedMessage"))
         setIsLoading(false);
       });
     }
@@ -339,18 +329,11 @@ const useComputingTask = (props) => {
       createUpdateComputingResponce.then(res => {
         props.handleCloseComputingDialog(false, true);
       }, err => {
-        setVariant(ERROR);
-        setSnackMessage(t("ComputingFailedMessage"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("ComputingFailedMessage"))
         setIsLoading(false);
       });
     }
 
-  };
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   /**
@@ -377,8 +360,7 @@ const useComputingTask = (props) => {
     parseStatus,
     parseStatusMessage, onAddTag,
     onDeleteTag, handleSubmit,
-    control, setValue, handleSnackClose, openSnack, variant,
-    snackMessage,
+    control, setValue, 
     handleComputingDialog,
     openConfirmationDialog,
     setConfirmationDialog,

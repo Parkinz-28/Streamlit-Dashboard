@@ -1,18 +1,16 @@
-import React, { Fragment } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
-import { defaultAppStyles } from "../../core/themes/defaultAppStyles";
 import {
   HvButton,
   HvContainer,
   HvGrid,
   HvTypography,
-  HvPanel,
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "../../assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
-import useLogin from "./useLogin";
 import { LogIn } from "@hitachivantara/uikit-react-icons";
+
+import { ICONS } from "@assets/icons/icons";
+import useLogin from "./useLogin";
 
 const useStyles = makeStyles((theme) => ({
   containerStyle: {
@@ -72,7 +70,7 @@ function LoginView() {
           className={pageStyles.welcomeContaner}
         >
           <div>
-            <img src={ICONS.WELCOMICON} />
+            <img alt="" src={ICONS.WELCOMICON} />
             <HvTypography
               className={pageStyles.middlePadding}
               variant="xxsTitle"
@@ -101,6 +99,7 @@ function LoginView() {
             <img
               src={ICONS.HITACHINEXT}
               className={pageStyles.hitachiNextLogo}
+              alt=""
             />
           </div>
         </HvGrid>

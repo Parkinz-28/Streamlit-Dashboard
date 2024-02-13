@@ -1,24 +1,23 @@
-import React, { memo } from "react";
+import React from "react";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
-import TaskNodeSvg from "../TaskNodeSvg";
 import PropTypes from "prop-types";
-import { taskNodeStates } from "../../../../../core/enums";
-import { SnackBarView } from "../../../../../components";
-import { ERROR, ROWS } from "../../../../../core/constants";
 import { useTranslation } from "react-i18next";
+import { CurrentStep } from "@hitachivantara/uikit-react-icons";
+import Popper from "@mui/material/Popper";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
+import styled, { keyframes } from "styled-components";
+import { useTheme } from "@mui/styles";
+
+import TaskNodeSvg from "../TaskNodeSvg";
+import { taskExecutionStatus } from "@core/enums";
+import { ROWS } from "@core/constants";
 import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
-} from "./../../../../../core/constants";
-import { CurrentStep } from "@hitachivantara/uikit-react-icons";
-import Popper from "@mui/material/Popper";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { taskExecutionStatus } from "../../../../../core/enums";
-import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
+} from "@core/constants";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
@@ -165,19 +164,19 @@ const TaskNode = (props) => {
     handleClickInfoLeave,
     handleClickInfoEnter,
     disabled,
-    openSnack,
     border,
     onDoubleClick,
     onClickEvnt,
     onBlurhandler,
-    handleSnackClose,
-    snackMessage,
     setText,
     text,
     handleKeyDown,
     setCheckRightClick,
     checkRightClick,
     showBorder,
+    textareaRef,
+    selectedStudyId,
+    adjustTextAccordingToCanvas
   } = useTaskNode(props);
 
   const { t } = useTranslation();
@@ -215,10 +214,11 @@ const TaskNode = (props) => {
   const classes = useStyles();
   let className = "";
   switch (true) {
-    case props.data.taskState === taskNodeStates.Executed:
-      className = `${classes.executedStyle} ${
+    case props.data.current_status === taskExecutionStatus.Success || 
+      props.data.current_status === taskExecutionStatus.Failed :
+      className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
-      } ${classes.nodeWrapper}`;
+      }`;
       break;
     case props?.data?.taskId === MMT_TASKID &&
       statusData?.task_instance_execution[0]?.execution_status ===
@@ -319,13 +319,15 @@ const TaskNode = (props) => {
           taskExecutionStatus.Calculating && <Spinner />}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={statusData?.task_instance_execution[0]?.execution_status}
+          taskState={(statusData?.task_instance_execution[0]?.execution_status)? statusData?.task_instance_execution[0]?.execution_status : props.data.current_status }
           size={
             statusData?.task_instance_execution[0]?.execution_status ===
             taskExecutionStatus.Calculating
               ? 20
               : 30
           }
+          taskId ={props?.data?.taskId}
+          selectedStudyId ={selectedStudyId}
         />
         <Handle
           className={classes.leftHandleWrapper}
@@ -355,11 +357,12 @@ const TaskNode = (props) => {
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
+            adjustTextAccordingToCanvas()
           }}
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
-          maxlength="49"
+          maxLength="49"
           onBlur={(e) => {
             if (!checkRightClick) {
               onBlurhandler(e);
@@ -368,19 +371,16 @@ const TaskNode = (props) => {
           rows={
             props?.data?.label?.length <= 16
               ? ROWS.ONE_ROW
-              : props?.data?.label?.length <= 32
+              : props?.data?.label?.length <= 26
               ? ROWS.TWO_ROW
+              : props?.data?.label?.length <= 32
+              ? ROWS.THREE_ROW
               : ROWS.FOUR_ROW
           }
           spellCheck="false"
+          ref={textareaRef}
         />
       </div>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={t(`${snackMessage}`)}
-        variant={ERROR}
-      />
     </>
   );
 };

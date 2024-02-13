@@ -1,5 +1,5 @@
-import { IS_ERROR_MESSAGE, EMPTY_VAL, TARGETUNITVALUE } from "../constants";
-import { evaluate } from 'core/utilities/misc';
+import { IS_ERROR_MESSAGE, EMPTY_VAL, TARGETUNITVALUE } from "@core/constants";
+import { evaluate } from '@core/utilities/misc';
 
 
 const compareAndMeregeObjects = (obj1, obj2, isUpdateDropdown, keyObj) => {
@@ -8,7 +8,7 @@ const compareAndMeregeObjects = (obj1, obj2, isUpdateDropdown, keyObj) => {
       obj1[keyObj] = obj2;
     }
   }else{
-  for (var key in obj2) {
+  for (let key in obj2) {
     if (obj2.hasOwnProperty(key)) {
       if (!obj1.hasOwnProperty(key) || obj1[key] !== obj2[key]) {
         obj1[key] = obj2[key];
@@ -92,10 +92,9 @@ export const deleteAlieseJsonData = (path, key, metaData, deleteEdgesFunction,mu
   }
   if (targetObj.hasOwnProperty(key)) {
     const sourceId = targetObj[key].sourceNodeId
-   //if multiple bindings need to be deleted send flag "multipleBinding" to true
-   if (sourceId && deleteEdgesFunction && !multipleBinding) {
-    deleteEdgesFunction(sourceId)
-  }
+    if (sourceId && deleteEdgesFunction && !multipleBinding) {
+      deleteEdgesFunction(sourceId)
+    }
     delete targetObj[key]
   };
 }

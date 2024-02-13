@@ -1,0 +1,336 @@
+import { useEffect, useState } from "react";
+import { useLazyQuery, useMutation } from "@apollo/client";
+import { useDispatch, useSelector } from "react-redux";
+import { setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
+import {
+  GET_AGGREGATOR_DATA
+} from "@core/services/dataService/workSpace/queries";
+import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { aggregatorPanelStatus } from "@core/enums";
+import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
+import { getToken } from "@core/services/authService/authService";
+import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { useMsal } from "@azure/msal-react";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
+import { DRAFT } from "@core/constants";
+import { integratorStatus } from "@core/enums";
+
+const useGatorTaskControlPanel = (props) => {
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  const { instance } = useMsal();
+  const [open, setOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
+  const [getAggregatorData] = useLazyQuery(
+    GET_AGGREGATOR_DATA,
+    { fetchPolicy: "no-cache" }
+  );
+  const [saveAggregatorData] = useMutation(SAVE_AGGREGATOR_DATA);
+  const [displayPanel, setDisplayPanel] = useState(false);
+  const dispatch = useDispatch();
+  const [tabelStatus, setTableStatus] = useState();
+  const [isReadyOnly, setReadyOnly] = useState(false);
+  const [panelToggle, setPanelToggle] = useState(false);
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+  const [openExportDialog, setOpenExportDialog] = useState(false);
+  const [pulledStatus, setPulledStatus] = useState("");
+  const [studyId, setStudyId] = useState(0);
+  const [openPublishDialog, setPublishDialog] = useState(false);
+  const [openNewDataView, setOpenNewDataView] = useState(false);
+  const [saveDraftFlag, setSaveDraftFlag] = useState(false);
+  const { t } = useTranslation();
+  const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
+    (state) => {
+      const store = state.gatorStore;
+      return {
+        gatorRenderData: store.gatorRenderData,
+        gatorDataValues: store.gatorDataValues,
+        InputMetadata: store.InputMetadata,
+        isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
+        pulledVersion: store.gatorPulledWorkspaceVersion,
+        releaseStatus: store.releaseStatus,
+        releaseNotes: store.releaseNotes
+      }
+    }
+  );
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
+  const [isLoading, setIsLoading] = useState(false);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+
+  useEffect(() => {
+    if (props.node) {
+      setDisplayPanel(true);
+    } else {
+      setDisplayPanel(false);
+    }
+  }, [props]);
+
+  useEffect(() => {
+    if (
+      workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isAggregatorPanelDirty && !saveDraftFlag
+    ) {
+      saveData();
+    }
+  }, [saveDraftStatus]);
+
+  useEffect(() => {
+    setIsLoading(true);
+    getParameterData();
+    if (isPublished) {
+      setTableStatus(aggregatorPanelStatus.Draft);
+    }
+    dispatch(resetAggregatorErrors());
+  }, [props.node]);
+
+  const updateInitialValues = (resultObject) => {
+    const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
+    const aggregatorDataModel = resultObject?.aggregator_data_model;
+    const aggregatorInstanceData = resultObject?.aggregator_instance_data;
+    const aggregatorInstanceMetadata = resultObject?.aggregator_instance_metadata;
+    setTableStatus(aggregatorInstanceStatus);
+    setStudyId(resultObject?.study_id);
+    setPulledStatus(resultObject.pulled_status);
+    dispatch(setGatorRenderData(aggregatorDataModel));
+    dispatch(setGatorValuesData(aggregatorInstanceData));
+    dispatch(setAggregatorMetaData(aggregatorInstanceMetadata || {
+      aliases: {},
+      formulas: {
+        variables: [],
+        parameters: [],
+      }
+    }));
+    if (aggregatorInstanceStatus === DRAFT) {
+      setReadyOnly(true);
+    } else {
+      setReadyOnly(false);
+    }
+    dispatch(setReleaseNotesAndVersion({ version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type }))
+    setIsLoading(false);
+  }
+
+  async function getEvaluatedValues(payload, outputObject) {
+    try {
+      const data = await getToken(instance, sasApiRequest);
+      const evalutionResponse = await postFormulaExecutionRequest(data?.accessToken, payload);
+      evalutionResponse?.data?.success?.forEach((value, index) => {
+        outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
+      });
+      updateInitialValues(outputObject);
+    } catch (error) {
+      return error
+    }
+  }
+  const getParameterData = () => {
+    setTableStatus(aggregatorPanelStatus.New);
+    getAggregatorData(
+      {
+        variables: {
+          workspaceid: props.workspaceId,
+          aggregatorinstanceid: props.taskInstanceId,
+          aggregatortableid: props.tableId
+        },
+      },
+      {
+        fetchPolicy: "network-only",
+      }
+    ).then((res) => {
+      if (
+        res?.data?.get_aggregator_table_instance_data?.length !== 0 &&
+        res?.data?.get_aggregator_table_instance_data?.length !== undefined
+      ) {
+        if (res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata?.formulas?.parameters?.length) {
+          const requiredOutputObject = JSON.parse(JSON.stringify(res?.data?.get_aggregator_table_instance_data[0]))
+          const payload = {
+            alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
+            variables: returnVariablesData(requiredOutputObject.aggregator_instance_metadata?.formulas?.variables),
+            expression: returnExpressionData(requiredOutputObject.aggregator_instance_metadata?.formulas?.parameters),
+          };
+          getEvaluatedValues(payload, requiredOutputObject)
+        } else {
+          updateInitialValues(res?.data?.get_aggregator_table_instance_data[0]);
+        }
+      }
+    });
+  };
+
+  const handleUpdatePulledData = () => {
+    if (!props?.saveButton && pulledStatus === integratorStatus.Outdated) {
+      props?.handleSaveClick();
+      setOpenNewDataView(true);
+    } else if(pulledStatus === integratorStatus.Outdated){
+      setOpenNewDataView(true);
+    } else {
+      if(props?.saveButton) {
+        getUpdatedDataForIntegrator()
+      } else {
+        props.handleSaveClick();
+        getUpdatedDataForIntegrator();
+      }
+    }
+  }
+
+  const getUpdatedDataForIntegrator = () => {
+    getPulledData({
+      variables: {
+        workspace_id: props.workspaceId,
+        study_id: studyId
+      }
+    }).then((res) => {
+      dispatch(setUpdatePullClicked(true));
+    })
+  }
+
+  const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
+  /**
+  * 
+  * @param {*} event 
+  * Event to display the node information on mouse over
+  */
+  const handleClickInfoEnter = (event) => {
+    setAnchorEl(event.currentTarget);
+    setOpen(true);
+  };
+
+  /**
+   * 
+   * @param {*} event 
+   * Event to hide the node information on mouse exit
+   */
+  const handleClickInfoLeave = (event) => {
+    setAnchorEl(event.currentTarget);
+    setOpen(false);
+  };
+
+  const handlePanelClose = () => {
+    if (isAggregatorPanelDirty === true && !outdatedPopup) {
+      props.handleConfirmationModal();
+      setDisplayPanel(true);
+    }
+    else {
+      setDisplayPanel(false);
+      setPanelToggle(false);
+      props.setPanel(false);
+      props.unSelectNode();
+    }
+  }
+
+  const saveCanvasData = () => {
+    if (!props?.saveButton && !isInputsHasAnyValidationErrors) {
+      props?.handleSaveClick(saveData);
+      setSaveDraftFlag(true);
+    }
+    else{
+      setSaveDraftFlag(false);
+      saveData();
+    }
+  } 
+  
+  const saveData = () => {
+    if(gatorDataValues !== undefined && gatorRenderData?.parameters !== undefined) {
+      let clearInput = clearInputForGatorTable(JSON.parse(JSON.stringify(gatorDataValues)), JSON.parse(JSON.stringify(gatorRenderData?.parameters)), true);
+      if (!isInputsHasAnyValidationErrors) {
+        saveAggregatorData({
+          variables: {
+            workspaceid: props.workspaceId,
+            aggregatorinstancemetadata: InputMetadata,
+            aggregatorinstanceid: props.taskInstanceId,
+            aggregatorinstancedata: clearInput
+          }
+        }).then((res) => {
+          if (res?.data) {
+            const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
+            setTableStatus(aggregatorInstanceStatus);
+            setReadyOnly(true);
+            dispatch(setAggregatorPanelDirty(false));
+            displaySuccessSnackBar(t("Aggregatordatasaved"));
+          }
+        }).catch((error) => {
+          displayErrorSnackBar(t("FailedToSaveData"));
+        });
+      }
+    }
+  }
+
+  const editData = () => {
+    setTableStatus(aggregatorPanelStatus.New);
+    setReadyOnly(false);
+  }
+
+  /**
+    * 
+    * @param {*} event 
+    * Click event to handle expand collapse the config panel
+  */
+  const handleExpandPanel = (event) => {
+    setPanelToggle(event);
+  }
+
+  const onDownloadClick = (item) => {
+    if (item.name) {
+      setOpenExportDialog(true);
+    }
+  }
+
+  const closeDownload = () => {
+    setOpenExportDialog(false);
+  }
+
+  const handleFormulasButtonClick = () => {
+    setOpenFormulaDialog(true)
+  }
+
+  const handlePublishDialog = () => {
+    setPublishDialog(prevState => !prevState);
+  }
+
+  return {
+    isViewerRole,
+    handlePanelClose,
+    displayPanel,
+    isLoading,
+    isReadyOnly,
+    panelToggle, setPanelToggle,
+    handleExpandPanel,
+    editData,
+    isInputsHasAnyValidationErrors,
+    tabelStatus,
+    handleClickInfoEnter,
+    handleClickInfoLeave,
+    open,
+    anchorEl,
+    aggregatorPanelStatus,
+    isPublished,
+    onDownloadClick,
+    openExportDialog,
+    closeDownload,
+    handleFormulasButtonClick,
+    openFormulaDialog,
+    setOpenFormulaDialog,
+    InputMetadata,
+    pulledStatus,
+    pulledVersion,
+    releaseNotes,
+    releaseStatus,
+    openPublishDialog,
+    setPublishDialog,
+    handlePublishDialog,
+    isFormulaGenerated,
+    handleUpdatePulledData,
+    openNewDataView,
+    setOpenNewDataView,
+    studyId,
+    setDisplayPanel,
+    getUpdatedDataForIntegrator,
+    saveCanvasData
+  };
+};
+
+export default useGatorTaskControlPanel;

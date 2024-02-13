@@ -1,5 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "core/constants";
+import { ALIAS_END, ALIAS_START, LIPL, SIPL, SIPLANDLIPLINITIALSTATE } from "@core/constants";
+import { handleAutoBinding, validateAllVariables } from './formulas.utilities';
+
+const defaultExpressions = {
+  SIPL: SIPLANDLIPLINITIALSTATE,
+  LIPL: SIPLANDLIPLINITIALSTATE,
+};
 
 const initialState = {
   isFromulaFormDirty: false,
@@ -7,35 +13,21 @@ const initialState = {
   masterVariables: [],
   suggestedVariables: [],
   variables: [],
-  expressions: {
-    SIPL: SIPLANDLIPLINITIALSTATE,
-    LIPL: SIPLANDLIPLINITIALSTATE,
-  },
+  expressions: defaultExpressions,
   variableFormErrors: {},
   expressionFormErrors: {},
   deletedVariable: "",
-  snackStatus: false,
-  snackMessage: "",
-  snackVariant: "",
   dataLoader: false,
   initialDraftStatus: false,
   displayIcon: false,
+  aliases: {},
+  isFormSubmitted:false
 };
 
 export const formulasSlice = createSlice({
   name: "formulasStore",
   initialState,
   reducers: {
-    loadInitialLIPLExpression: (state, action) => {
-      state.expressions[LIPL] = { ...action.payload };
-      state.dataLoader = true;
-    },
-    loadInitialSIPLExpression: (state, action) => {
-      state.expressions[SIPL] = { ...action.payload };
-    },
-    loadInitialVariables: (state, action) => {
-      state.variables = [...action.payload];
-    },
     loadMasterVariables: (state, action) => {
       state.masterVariables = [...action.payload];
     },
@@ -48,17 +40,25 @@ export const formulasSlice = createSlice({
       state.suggestedVariables = suggestedVariables;
     },
     addVariable: (state, action) => {
-      state.variables.push({ order: action.payload, name: "", value: "" });
+      state.variables.push({ order: action.payload, name: "", value: "", errors:"",isBinding:false });
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
     },
-    updateVariable: (state, action) => {
-      const { Name, index } = action.payload;
-      state.variables[index].name = Name;
+    updateExpressions: (state,action)=>{
+      state.expressions = action.payload;
+    },
+    updateFormulaVariable: (state,action) => {
+      const { Name, index, isEntryCompleted } = action.payload;
+      const suggestedName = state.suggestedVariables.find((v) => v.variable?.toLowerCase() === Name.toLowerCase())?.variable || Name;
+      state.variables[index].name = suggestedName;
       state.expressions[SIPL].value = null;
       state.expressions[LIPL].value = null;
       state.isFromulaFormDirty = true;
       state.displayIcon = false;
+      if(isEntryCompleted){
+        handleAutoBinding(state,action,suggestedName);
+        validateAllVariables(state);
+      }
     },
     updateVariableValue: (state, action) => {
       const { Value, index, bindingKey } = action.payload;
@@ -78,9 +78,10 @@ export const formulasSlice = createSlice({
       state.expressions[LIPL].value = null;
     },
     updateExpressionValue: (state, action) => {
-      const { Value, key, errorMessage } = action.payload;
+      const { formula, Value, key, errorMessage } = action.payload;
       state.expressions[key].value = Value;
       state.expressions[key].errors = errorMessage;
+      state.expressions[key].formula = formula;
       state.displayIcon = true
     },
     removeVariable: (state, action) => {
@@ -89,6 +90,14 @@ export const formulasSlice = createSlice({
       state.displayIcon = false;
       state.expressions[SIPL].value = null;
       state.expressions[LIPL].value = null;
+      validateAllVariables(state);
+    },
+    submitForm:(state,action) => {
+      validateAllVariables(state);
+      state.isFormSubmitted = true;
+    },
+    resetFormSubmittion:(state)=>{
+      state.isFormSubmitted = false;
     },
     updateVariableNameError: (state, action) => {
       const { errorMessage, index } = action.payload;
@@ -104,18 +113,9 @@ export const formulasSlice = createSlice({
     makeFormDirty: (state, action) => {
       state.isFromulaFormDirty = action.payload;
     },
-    updateSnackDetails: (state, action) => {
-      const { status, message, variant } = action.payload;
-      state.snackStatus = status;
-      state.snackMessage = message;
-      state.snackVariant = variant;
-    },
     updateExpressionNameError: (state, action) => {
       const { key, errorMessage } = action.payload;
       state.expressions[key].errors = errorMessage;
-    },
-    updateInitialDraftStatus: (state, action) => {
-      state.initialDraftStatus = action.payload
     },
     resetFormulas: (state) => {
       state.variables = [];
@@ -123,21 +123,42 @@ export const formulasSlice = createSlice({
         SIPL: SIPLANDLIPLINITIALSTATE,
         LIPL: SIPLANDLIPLINITIALSTATE,
       };
+      state.isFormSubmitted = false;
+      state.aliases = {}
     },
     resetSiplLiplValues: (state) => {
-      state.expressions[SIPL].errors = null;
-      state.expressions[SIPL].value = null;
-      state.expressions[LIPL].errors = null;
-      state.expressions[LIPL].value = null;
+      state.expressions = defaultExpressions;
+    },
+    updateFormulaMetaData: (state, action) => {
+      const { key, value } = action.payload
+      state.aliases = {
+        ...state.aliases,
+        [key] : value
+      }
+    },
+    loadInitialValues: (state, action) => {
+      const { Variables, SIPL, LIPL, initialDraftStatus, aliases } = action.payload;
+      state.variables = [...Variables];
+      state.expressions.LIPL = { ...LIPL };
+      state.expressions.SIPL = { ...SIPL };
+      state.dataLoader = true;
+      state.aliases = aliases;
+      state.initialDraftStatus = initialDraftStatus;
+      state.isFromulaFormDirty = false;
+    },
+    deleteFormulaBindingAlias: (state, action) => {
+      const aliasKey = action.payload.replace(ALIAS_START,"").replace(ALIAS_END,"");
+      delete state.aliases[aliasKey];
     }
   },
 });
 
 export const {
+  updateExpressions,
   loadMasterVariables,
   loadSuggestedVariables,
   addVariable,
-  updateVariable,
+  updateFormulaVariable,
   updateVariableValue,
   removeVariable,
   resetFormulas,
@@ -150,11 +171,16 @@ export const {
   updateDeletedVariableName,
   makeFormDirty,
   displayConfirmationPopup,
-  updateSnackDetails,
   updateExpressionNameError,
   updateInitialDraftStatus,
   resetSiplLiplValues,
-  updatedAutoBindingVariables
+  updatedAutoBindingVariables,
+  updateInitialAliases,
+  updateFormulaMetaData,
+  loadInitialValues,
+  deleteFormulaBindingAlias,
+  submitForm,
+  resetFormSubmittion
 } = formulasSlice.actions;
 
 export default formulasSlice.reducer;

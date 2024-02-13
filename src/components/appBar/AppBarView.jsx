@@ -6,22 +6,22 @@ import {
   HvStack,
   HvHeaderActions
 } from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
+
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo";
 import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
-import { makeStyles } from "@mui/styles";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
-import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from "react-i18next";
-import { ERROR_CODE_NO_ACCESS } from "./../../core/constants"
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { ERROR_CODE_NO_ACCESS } from "@core/constants"
 
 const AppBarView = () => {
   const {
-    handleSnackClose,
     anchorEl,
     isWorkspacePage,
     projectNavColor,
@@ -33,14 +33,13 @@ const AppBarView = () => {
     onRoleNavigate,
     userInfo,
     projectDetail,
-    snackBarState,
-    openCloseConfirmationDialog, 
+    openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     redirectToLogout
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
-      borderTop: `4px solid ${theme.hv.palette.accent.acce1}`,
+      borderTop: "none",
       "& .HvHeader-header": {
         padding: "0px 10px",
       },
@@ -113,17 +112,12 @@ const AppBarView = () => {
           className={classes.gridStarIcon}
           disabled={window.location.pathname === ERROR_CODE_NO_ACCESS}
         >
-          <HvBadge icon={<HitachiLogo />} onClick={ window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
+          <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
           <HvButton
             id="gridStarHomeBtn"
-            className={[
-              classes.homeWrapper,
-              isWorkspacePage
-                ? classes.homeIconsHover
-                : classes.homeWrapperBackground,
-            ]}
+            className={`${classes.homeWrapper} ${isWorkspacePage ? classes.homeIconsHover : classes.homeWrapperBackground}`}
             icon
             onClick={onHome}
           >
@@ -159,7 +153,7 @@ const AppBarView = () => {
             icon
             onClick={onStudy}
             disabled
-            className={[classes.disabledStudy, appStyles.hidingDom]}
+            className={`${classes.disabledStudy} ${appStyles.hidingDom}`}
           >
             <HvBadge icon={<StudyLogo />} />
           </HvButton>
@@ -173,12 +167,7 @@ const AppBarView = () => {
             <ProfilePic value={userInfo?.value}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
-        <SnackBarView
-          openSnack={snackBarState.open}
-          handleSnackClose={handleSnackClose}
-          snackMessage={snackBarState.message}
-          variant={snackBarState.variant}
-        />
+        <SnackBarView />
       </HvHeader>
       <ProfilePopup
         onLogout={redirectToLogout}

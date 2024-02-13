@@ -1,7 +1,7 @@
-import { PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars } from './vectorValidation';
-import { floatRegex } from 'core/utilities/regex';
+import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -46,10 +46,10 @@ export function createParameters(dataModel, output, taskName) {
 }
 
 //This function to get the output data along with parameter path for Export to CSV 
-export function createExportToCSV(dataModel,output,taskName){
+export function createExportToCSV(dataModel, output, taskName) {
   for (const key in dataModel) {
     let path = '';
-    if(taskName !== undefined){
+    if (taskName !== undefined) {
       path = taskName;
     }
     const element = dataModel[key];
@@ -142,12 +142,21 @@ export const hasCommaOrSemiColon = (input) => {
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
  */
-export const isFloatNumber = (input, isMctNode = false) => {
-  if (input?.toString().includes("\"") && input?.toString().includes("'")) {
+export const isFloatNumber = (input, isMctNode = false, isTSENode = false) => {
+  if (input?.toString().includes("\"") || input?.toString().includes("'")) {
     return false;
   }
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
+  
+  /**
+ * if condition for checking TSE to should be removed in future and handled in datamodel
+ * Bug ids #39455
+ */
+  if (value === TSEMODEL_KEYS.NOT_APPLICABLE && isTSENode) {
+    return true;
+  }
+
   /**
  * if condition for checking MCT to should be removed in future and handled in datamodel
  * Bug ids #28117 & #28134
@@ -155,7 +164,10 @@ export const isFloatNumber = (input, isMctNode = false) => {
   if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
     return true;
   }
-  return floatRegex.test(value)
+  if(value.toString()?.match(ExponentialRegex)){
+    return true;
+  }
+  return floatRegex.test(value);
 }
 
 /**
@@ -168,12 +180,11 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
   }
 
   const trimmedInput = inputString ? inputString.toString().trim().replace(/['"]+/g, '') : '';
-  const complexRegex = /^(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i]$/;
   /**
- * if condition for checking MCT to should be removed in future and handled in datamodel
- * Bug ids #28117 & #28134
- */
-  return complexRegex.test(trimmedInput) || isFloatNumber(trimmedInput, isVectorValidationRequired)
+  * if condition for checking MCT to should be removed in future and handled in datamodel
+  * Bug ids #28117 & #28134
+  */
+  return COMPLEXNUMBERREGEX.test(trimmedInput);
 }
 
 /**
@@ -183,9 +194,14 @@ export const isValidComplexNumber = (inputString, isVectorValidationRequired = f
 export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValidationRequired = false) => {
   const input = item.value;
   const isVectorGenerated = item.isVectorGenerated;
+  const isBinding = item.isBinding;
+
+  if ((input === EMPTY_VALUE) && isBinding) {
+    return false;
+  }
 
   const isNullInVectorValue = (input, isVectorGenerated) => {
-    if ((input === 'null' || input === '--') && isVectorGenerated) {
+    if ((input === EMPTY_VAL) && isVectorGenerated) {
       return false;
     }
     return true;
@@ -205,9 +221,9 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
   }
 
   /**
- * if condition for checking MCT to should be removed in future and handled in datamodel
- * Bug ids #28117 & #28134
- */
+   * if condition for checking MCT to should be removed in future and handled in datamodel
+   * Bug ids #28117 & #28134
+   */
   const isComplexNumberValid = (entry, isComplexAllowed) => { return isComplexAllowed ? isValidComplexNumber(entry, isVectorValidationRequired) : false }
 
   if (input?.toString().includes("\"") || input?.toString().includes("'") || input === "," || input === ";") {
@@ -242,10 +258,15 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
         }
         if (isNullInVectorValue(entry, isVectorGenerated)) {
           /**
-         * if condition for checking MCT to should be removed in future and handled in datamodel
-         * Bug ids #28117 & #28134
-         */
-          if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
+          * if condition for checking MCT to should be removed in future and handled in datamodel
+          * Bug ids #28117 & #28134
+          */
+          if (isComplexAllowed) {
+            if (entry.length > 0 && !isComplexNumberValid(entry, isComplexAllowed) && isValidEntry) {
+              isValidEntry = false;
+              break;
+            }
+          } else if (entry.length > 0 && !isFloatNumber(entry, isVectorValidationRequired) && isValidEntry) {
             isValidEntry = false;
             break;
           }
@@ -259,14 +280,15 @@ export const isVectorHasAllValidEntries = (item, isComplexAllowed, isVectorValid
   return isValidEntry;
 }
 
-export const getRequiredError = (value, errorRule) => {
-  if (value?.length === 0 || value == null || value == undefined || value === EMPTY_VAL) {
+export const getRequiredError = (valueObj, errorRule) => {
+  const value = valueObj.value;
+  if (value?.length === 0 || value == null || value == undefined || (value === EMPTY_VAL && valueObj.isBinding)) {
     return [ERRORS_MESSAGES[errorRule.messageKey]];
   }
   return [];
 }
 
-export const getInputCheckError = (item, errorRule, isVectorValidationRequired) => {
+export const getInputCheckError = (item, errorRule, isVectorValidationRequired, isTSENode) => {
   let errorFound = false;
   switch (item.value_type) {
     case STRING: break;
@@ -284,12 +306,12 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired) 
        * if condition for checking MCT to should be removed in future and handled in datamodel
        * Bug ids #28117 & #28134
        */
-        errorFound = !isFloatNumber(item.value, isVectorValidationRequired);
+        errorFound = !isFloatNumber(item.value, isVectorValidationRequired, isTSENode);
       } else {
         /**
-       * if condition for checking MCT to should be removed in future and handled in datamodel
-       * Bug ids #28117 & #28134
-       */
+        * if condition for checking MCT to should be removed in future and handled in datamodel
+        * Bug ids #28117 & #28134
+        */
         errorFound = !isVectorHasAllValidEntries(item, false, isVectorValidationRequired);
       }
       break;
@@ -329,10 +351,20 @@ export const getRangeCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
+const getNumberCheckError = (value, errorRule) => {
+  if (value % 1 !== 0) {
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+  }
+  return [];
+}
+
+export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
+  if (isSourceNodeUndefined){
+    errors = [SOURCE_NODE_UNDEFINED_MSG];
+  }
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
-    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired);
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired, isTSENode);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
     }
@@ -342,16 +374,23 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
     for (let errorRule of item.validation_rules) {
       switch (errorRule.type) {
         case 'Required':
-          const Requirederror = getRequiredError(item.value, errorRule);
-          if (Requirederror.length > 0) {
-            errors = [...errors, Requirederror]
+          if (errorRule?.condition?.IsRequired) {
+            const Requirederror = getRequiredError(item, errorRule);
+            if (Requirederror.length > 0) {
+              errors = [...errors, ...Requirederror]
+            }
           }
           break;
         case 'InputCheck':
-          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired);
+          if (hasAnEntry(item.value) && (item.value !== EMPTY_VAL || (item.value === EMPTY_VAL && !item.isBinding))) {
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
-              errors = [...errors, InputCheckerrors]
+              errors = [...errors, ...InputCheckerrors]
+            }
+          } else if (isAggregator) {
+            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
+            if (InputCheckerrors.length > 0) {
+              errors = [...errors, ...InputCheckerrors]
             }
           }
           break;
@@ -359,7 +398,15 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
             if (RangeCheckerrors.length > 0) {
-              errors = [...errors, RangeCheckerrors]
+              errors = [...errors, ...RangeCheckerrors]
+            }
+          }
+          break;
+        case 'NumberCheck':
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const NumberCheckerrors = getNumberCheckError(item.value, errorRule);
+            if (NumberCheckerrors.length > 0) {
+              errors = [...errors, ...NumberCheckerrors]
             }
           }
           break;
@@ -369,8 +416,112 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired) => {
   return errors;
 }
 
+export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
+  let tolPCTMax_validationRules = tolPCTMax[MODEL_KEYS.ValidationRules];
+  let errors = [];
+  if (tolPCTMax_validationRules) {
+    for (let errorRule of tolPCTMax_validationRules) {
+      switch (errorRule.type) {
+        case "Required":
+          if (Object.keys(value).length) {
+            const value_Requirederror = getRequiredError(
+              value,
+              errorRule
+            );
+            if (value_Requirederror.length > 0) {
+              errors = [...errors, ...value_Requirederror];
+            }
+          }
+          const tolPCTMax_Requirederror = getRequiredError(
+            tolPCTMax,
+            errorRule
+          );
+          if (tolPCTMax_Requirederror.length > 0) {
+            errors = [...errors, ...tolPCTMax_Requirederror];
+          }
+          const tolPctMin_Requirederror = getRequiredError(
+            tolPctMin,
+            errorRule
+          );
+          if (tolPctMin_Requirederror.length > 0) {
+            errors = [...errors, ...tolPctMin_Requirederror];
+          }
+          break;
+        case "InputCheck":
+          if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
+            let value_InputCheckerrors = getInputCheckError(
+              value,
+              errorRule,
+              true,
+              false
+            );
+            if (value_InputCheckerrors?.length > 0) {
+              errors = [...errors, ...value_InputCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
+            const tolPCTMax_InputCheckerrors = getInputCheckError(
+              tolPCTMax,
+              errorRule,
+              false,
+              false
+            );
+            if (tolPCTMax_InputCheckerrors.length > 0) {
+              errors = [...errors, ...tolPCTMax_InputCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
+            const tolPctMin_InputCheckerrors = getInputCheckError(
+              tolPctMin,
+              errorRule,
+              false,
+              false
+            );
+            if (tolPctMin_InputCheckerrors.length > 0) {
+              errors = [...errors, ...tolPctMin_InputCheckerrors];
+            }
+          }
+          break;
+        case "RangeCheck":
+          if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
+            const value_RangeCheckerrors = getRangeCheckError(
+              value.value,
+              errorRule
+            );
+            if (value_RangeCheckerrors.length > 0) {
+              errors = [...errors, ...value_RangeCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
+            const tolPCTMax_RangeCheckerrors = getRangeCheckError(
+              tolPCTMax.value,
+              errorRule
+            );
+            if (tolPCTMax_RangeCheckerrors.length > 0) {
+              errors = [...errors, ...tolPCTMax_RangeCheckerrors];
+            }
+          }
+          if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
+            const tolPctMin_RangeCheckerrors = getRangeCheckError(
+              tolPctMin.value,
+              errorRule
+            );
+            if (tolPctMin_RangeCheckerrors.length > 0) {
+              errors = [...errors, ...tolPctMin_RangeCheckerrors];
+            }
+          }
+          break;
+      }
+    }
+  }
+  errors = errors.filter((value, index) => {
+    return errors.indexOf(value) === index;
+  });
+  return errors;
+}
+
 const extractPropertyFromObject = (obj, path) => {
-  for (var i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {
+  for (let i = 0, path = path?.split('.'), len = path?.length; i < len; i++) {
     obj = obj[path[i]];
   };
   return obj;
@@ -400,8 +551,8 @@ export const getParameterByName = (parameterName, inputModel) => {
   let outputParamObject = {};
   Object.values(inputModel).forEach((item, index) => {
     if (item.type == GROUP) {
-      let param = item.nodes;
-      param.forEach((items) => {
+      let param = item;
+      Object.values(param).forEach((items) => {
         if (items.type == PARAMETER && items.displayName === parameterName) {
           outputParamObject = items
         }
@@ -427,3 +578,148 @@ export const setPropValue = (obj, path, value) => {
   const parts = path.split('.');
   return getProperty(obj, parts, value);
 }
+
+/**
+ * 
+ * @param {* } label 
+ * @returns convert label in italic form and return
+ */
+export const replaceNulltoItalic = (label) => {
+  if (label.includes(EMPTY_VAL)) {
+    return label.replace(/null/g, '<i>null</i>');
+  } else {
+    return label
+  }
+}
+
+// parameter Soritng DESCENDING and ASCENDING order
+export const sortingParams = (groupParams, order) => {
+  const sortedParam = Object.entries(groupParams)
+    .filter(([itemKey, item]) => item.type === PARAMETER)
+    .sort(([a, aitem], [b, bitem]) => ASCENDING === order ? aitem.order - bitem.order : DESCENDING === order ? bitem.order - aitem.order : aitem.order - bitem.order);
+  return sortedParam;
+}
+
+// this function will return the perticular group from parameters based on path
+export const getGroupParameters = (path, parameter) => {
+  const groupParams = parameter[path];
+  return groupParams;
+}
+
+// this function will return the perticular group from parameters based on order
+export const getParameterBasedOnOrder = (order, parameter) => {
+  const result = Object.entries(parameter)
+    .find(([itemKey, item]) => {
+      if (item?.order === order) {
+        return item;
+      }
+    });
+  return result;
+};
+
+// this function will filter the  parameters.
+export const filterSortedParams = (sortedParam, order, sortingOrder, initParamObject) => {
+  let filterParam = {};
+  for (const key in sortedParam) {
+    let paramKey = sortedParam[key][0];
+    if (!initParamObject[paramKey]?.isFormulaGenerated && !initParamObject[paramKey]?.isVectorGenerated && !initParamObject[paramKey]?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
+      if (sortingOrder === ASCENDING && sortedParam[key][1]?.order > order) {
+        filterParam = sortedParam[key][0];
+        break;
+      }
+      if (sortingOrder === DESCENDING && sortedParam[key][1]?.order < order) {
+        filterParam = sortedParam[key][0];
+        break;
+      }
+      if (sortingOrder === undefined) {
+        filterParam = sortedParam[key][0];
+        break;
+      }
+    }
+  }
+  return filterParam;
+}
+
+// this fuction  will retturn up and down parameter details.
+export const downAndUpParameterDetails = (groupParams, sortingOrder, initParamObject) => {
+  let sortedParam = sortingParams(groupParams[1], sortingOrder);
+  let filterParam = filterSortedParams(sortedParam, undefined, undefined, initParamObject);
+  return filterParam;
+};
+
+// this fuction traverse the curser with in the selected group parameter up and down order.
+export const currentParameterDownAndUpOrder = (path, order, sortingOrder, parameter, initParamObject) => {
+  const groupParams = getGroupParameters(path, parameter);
+  let sortedParam = sortingParams(groupParams, sortingOrder);
+  let filterParam = filterSortedParams(sortedParam, order, sortingOrder, initParamObject);
+  return filterParam;
+};
+
+
+// this fuction  will retturn the next grop Paramtters based on up and down order.
+export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter, initParamObject) => {
+  const groupParams = getGroupParameters(path, parameter);
+  let groupOrder = sortingOrder === ASCENDING ? groupParams?.order + 1 : sortingOrder === DESCENDING ? groupParams?.order - 1 : null;
+  const groupParameters = getParameterBasedOnOrder(groupOrder, parameter);
+  let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder, initParamObject);
+  if (groupParameters && Object.keys(resultParam).length === 0) {
+    resultParam = getNextUpAndDownGroupParam(groupParameters[0], sortingOrder, parameter, initParamObject);
+  }
+  return resultParam;
+};
+
+
+export const getParsedValues = (value) => {
+  if (value !== EMPTY_VALUE && value !== undefined && !isNaN(value)) {
+    const convertedNumber = parseFloat(value);
+    value = convertedNumber;
+  }
+  else if (NumberwithSeparator.test(value)) {
+    if (value.includes(",") && value.includes(";")) {
+      const parts = value.split(";");
+      const parsedValues = parts.map(part => {
+        const subParts = part.split(",");
+        const parsedSubValues = subParts.map(subPart => {
+          const parsedNumValue = parseFloat(subPart)
+          return isNaN(parsedNumValue) ? "" : parsedNumValue;
+        })
+        return parsedSubValues.join(",")
+      })
+      value = parsedValues.join(';')
+    }
+    else if (value.includes(",")) {
+      const parts = value.split(",")
+      const parsedValues = parts.map(part => {
+        const parsedNumValue = parseFloat(part)
+        return isNaN(parsedNumValue) ? "" : parsedNumValue;
+      })
+      value = parsedValues.join(',')
+    }
+    else if (value.includes(";")) {
+      const parts = value.split(";")
+      const parsedValues = parts.map(part => {
+        const parsedNumValue = parseFloat(part)
+        return isNaN(parsedNumValue) ? "" : parsedNumValue;
+      })
+      value = parsedValues.join(";")
+    }
+  }
+  return value;
+}
+
+export const objectFilteringAndSorting = (obj) => {
+  const result = {};
+  for (const key in obj) {
+    if (typeof obj[key] === "object" && !Array.isArray(obj[key])) {
+      result[key] = obj[key];
+    }
+  }
+  const sortedKeys = Object.keys(result).sort(
+    (a, b) => result[a].order - result[b].order
+  );
+  const orderedResult = {};
+  sortedKeys.forEach((key) => {
+    orderedResult[key] = result[key];
+  });
+  return orderedResult;
+};

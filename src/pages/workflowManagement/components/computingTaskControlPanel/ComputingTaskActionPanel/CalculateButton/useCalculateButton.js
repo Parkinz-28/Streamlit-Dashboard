@@ -1,19 +1,25 @@
 
 import { useEffect, useState, useCallback } from "react";
-import { postQueueExecutionRequest } from "../../../../../../core/services/executionService/queueExecutionRequest";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
-import { getToken } from "../../../../../../core/services/authService/authService";
-import { sasApiRequest } from "../../../../../../core/services/authService/authConfig";
-import { taskExecutionStatus } from "../../../../../../core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, ERROR, CLICK_AWAY } from "../../../../../../core/constants";
-import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "../../../../../../core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { cleanInput } from "../../../../../../core/utilities/clearInput";
+import { useDispatch, useSelector } from 'react-redux';
+
+import { postQueueExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { getToken } from "@core/services/authService/authService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { taskExecutionStatus } from "@core/enums";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "@core/constants";
+import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
-import { useDispatch } from 'react-redux';
-import { setNodeExecutionStatus } from "../../../../useWorkspaceManagementSlice";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { getMaxRowsAndColumns } from "@core/utilities/vectorValidation";
+import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { clearInputFlatJson } from "@core/utilities/clearInput";
+
 const useCalculateButton = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [calculating, setCalculating] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
@@ -21,15 +27,17 @@ const useCalculateButton = (props) => {
   const [selectOption, setSelectOption] = useState("");
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [calculateClicked, setCalculateClicked] = useState(false);
   const { instance } = useMsal();
   const { t } = useTranslation();
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState("default");
-  const [snackMessage, setSnackMessage] = useState("");
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const dispatch = useDispatch();
 
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   useEffect(() => {
     if (props?.executionStatus == taskExecutionStatus.Success
       || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
@@ -50,18 +58,25 @@ const useCalculateButton = (props) => {
   }, [props?.executionStatus]);
 
   useEffect(() => {
-    if (props.triggerCalulate) {
-      props.setTriggerCalulate(false);
-      if (props.errorCounter === 0) {
-        onCalculate();
-      }
+    if (shouldTriggerCalculation) {
+      onCalculate();
+      dispatch(resetCalculationTrigger());
     }
-  }, [props?.triggerCalulate])
+  }, [shouldTriggerCalculation])
+
+  useEffect(() => {
+    if (props.isInputsHasAnyValidationErrors) {
+      setCalculateClicked(false);
+    }
+  })
 
   const handleCalculate = () => {
+    if (!calculateClicked) {
+      setCalculateClicked(true);
+    }
     props.setOutputToggle(false);
     if (!props.saveButtonStatus) {
-      setConfirmationDialog(!props.saveButtonStatus);
+      props.handleSaveClick(props.checkIsValid);
     }
     else {
       props.checkIsValid();
@@ -69,50 +84,62 @@ const useCalculateButton = (props) => {
   }
 
   const setCalculateFailedState = () => {
-    setVariant(ERROR);
-    setSnackMessage(t("FailedToCalculate"));
-    setOpenSnack(true);
+    displayErrorSnackBar(t("FailedToCalculate"))
     setCalculating(false);
     setExecutionStatus(taskExecutionStatus.FailedToInitiate);
   }
 
   const enableInputControlPanel = () => {
+    setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
     NewCalculation({
       variables: {
-        "workspace_id": props.workspaceId,
-        "task_instance_id": props.taskInstanceId
+        "workspace_id": workSpaceSliceInfo?.workSpaceId,
+        "task_instance_id": selectedTaskNodeDetails?.nodeDetails?.data?.id,
+        "client_updated_at": props.updatedAt
       }
     }, {
       fetchPolicy: 'network-only'
     }).then(res => {
-      props.handlePanelResponseData(res, null);
       props.setIsLoading(false);
+      if (res?.data?.fn_new_calculation[0]?.is_outdated) {
+        displayErrorSnackBar(t("failedNewCalculateMessage"));
+      } else {
+        props.setUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at);
+        props.handlePanelResponseData(res, null);
+      }
     }).catch(error => {
     });
   }
 
   const onCalculate = useCallback(() => {
-    let inputMetaData = formatInputMetaData(props.inputMetaData);
+    let inputMetaData = formatInputMetaData(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.InputMetadata)));
+    let clearInput = clearInputFlatJson(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.initInputValues)), JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), JSON.parse(JSON.stringify(inputMetaData)));
+    const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
-      "workspaceId": props.workspaceId,
-      "taskInstanceId": props.taskInstanceId,
-      "executionInputJson": props.modelData?.input,
-      "InputMetadata": inputMetaData,
+      "workspaceId": workSpaceSliceInfo?.workSpaceId,
+      "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
+      "executionInputJson": clearInput?.clearedInput,
+      "InputMetadata": { ...clearInput?.metaData, vectorMaxValues },
+      "ClientUpdatedAt": props.updatedAt
     }
     setCalculating(true);
     props.setShowOutputToggle(false);
     setExecutionStatus(taskExecutionStatus.Initiated);
     dispatch(setNodeExecutionStatus('Initiated'));
-    var cleanedInputData = cleanInput(JSON.parse(JSON.stringify(props.modelData?.input)), true);
-    payload["executionInputJson"] = cleanedInputData;
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
+          if(clearInput?.edgesRemovalArray?.length){
+            getCanvasDetails?.deleteEdgesFunction(clearInput?.edgesRemovalArray);
+            props.handleSaveClick()
+          }
+          props.setUpdatedAt(res?.data?.updatedAt);
+          dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
-          dispatch(setNodeExecutionStatus('Queued'))
+          dispatch(setNodeExecutionStatus('Queued'));
         }).catch(error => {
           setCalculateFailedState();
         });
@@ -120,11 +147,8 @@ const useCalculateButton = (props) => {
       setCalculateFailedState();
     });
     props.setIsDirty(false);
+    dispatch(setControlPanelDirty(false));
   });
-
-  const handleCancelCalculate = () => {
-    setCalculating(false);
-  }
 
   const handleSaveConfirmation = () => {
     props.handleSaveClick(props.checkIsValid);
@@ -148,24 +172,23 @@ const useCalculateButton = (props) => {
     setIsAssetDialogOpened(false);
   }
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
   const handleCancelRunningExecution = () => {
     updateWorkSpace({
       variables: {
-        "workspaceid": props.workspaceId,
-        "taskinstanceid": props.taskInstanceId
+        "workspaceid": workSpaceSliceInfo?.workSpaceId,
+        "taskinstanceid": selectedTaskNodeDetails?.nodeDetails?.data?.id
       },
     }).then(res => {
-      setCalculating(false);
+      if(res.data.fn_request_cancellation[0]?.execution_status){
+        setCalculating(false);
+        setCalculateClicked(false);
+      }
     }).catch(error => {
     });
   };
 
   return {
-    handleCancelRunningExecution, handleCalculate, calculating, handleCancelCalculate, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, openSnack, variant, snackMessage, handleSnackClose, enableInputControlPanel
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
   };
 };
 

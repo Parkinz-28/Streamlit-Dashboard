@@ -1,15 +1,10 @@
 import React, { useEffect, useState, useMemo } from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  setIsDirtyArresterTable,
-  updateSelectedArresterTableRecord,
-} from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import useArresterTable from "../useArresterTable";
 import { t } from "i18next";
 import {
   HvButton,
-  HvDropdown,
   HvInput,
   HvRadio,
   HvTypography,
@@ -24,25 +19,32 @@ import {
   HvTableHead,
   HvTableHeader,
   useHvTableSticky,
-  HvWarningText,
   HvTooltip,
-  useHvRowSelection,
   HvLoading,
+  HvWarningText,
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "assets/icons/icons";
-import { checkEmptyval } from "../CurrentSharing/CurrentSharingUtils";
-import { ENERGYFACTOR } from "core/constants";
+
+import {
+  setIsDirtyArresterTable,
+  updateSelectedArresterTableRecord,
+} from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import useArresterTable from "../useArresterTable";
+import { ICONS } from "@assets/icons/icons";
+import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
+import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
     display: "flex",
     flexDirection: "row",
-    height: 80,
+    height: "auto",
     border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
-    marginTop: 5,
     justifyContent: "flex-start",
+    flexWrap: "wrap",
+    padding: 8,
   },
   titleStyle: {
     display: "flex",
@@ -72,52 +74,55 @@ const useStyles = makeStyles((theme) => ({
   },
   inputStyle: {
     display: "flex",
-    marginTop: 5,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
     width: 225,
-    height: 55,
+    height: 53,
+    marginRight: 8,
+    borderRadius: 2,
     color: `${theme.hv.palette.accent.acce1}`,
-    "& .HvBaseInput-inputRootFocused": {
-      boxShadow: "none",
-    },
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
     },
-    "& .HvInput-labelContainer": {
-      marginLeft: 10,
-    },
+    "&.HvBaseInput-inputRoot":{
+      width: 'auto',
+      marginRight: 8,
+    }
   },
   input: {
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     padding: "0px 5px 0px 0px",
-    width: 190.5,
+    width: 'auto',
     height: 32,
+    borderRadius: 2,
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     textAlign: "right",
+      marginLeft: 0,
+      marginRight: 0
   },
   dropDown: {
     display: "flex",
-    marginTop: 5,
-    marginLeft: 10,
-    marginRight: 10,
+    marginRight: 8,
     flexDirection: "column",
     alignItems: "flex-start",
     padding: 0,
-    width: 215,
-    height: 55,
-    "& .HvBaseDropdown-selection": {
-      height: 32,
-    },
-    "& .HvBaseDropdown-headerReadOnly": {
+    width: 225,
+    height: 53,
+    "& .HvBaseInput-inputRoot":{
       border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     },
-    "& .HvBaseDropdown-headerDisabled":{
+    "& .HvBaseInput-inputBorderContainer": {
+      width: 'unset',
+    },
+    "& .HvBaseInput-inputRootDisabled":{
       background:'none'
+    },
+    "&.HvBaseDropdown-anchor":{
+      width: "unset"
     }
   },
   label: {
@@ -127,7 +132,7 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     gap: 10,
     width: 190.5,
-    height: 18,
+    height: 19,
   },
   loader: {
     height: "100%",
@@ -146,11 +151,15 @@ const useStyles = makeStyles((theme) => ({
     "&:first-child": {
       width: 10,
     },
+    "& .HvTableHeader-headerContent":{
+      justifyContent: 'right',
+    }
   },
   bodyTableCell: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     lineHeight: 0,
-    padding: "0px 5px",
+    padding: 0,
+    textAlign: "right",
     "& .HvRadio-root": {
       display: "flex",
       justifyContent: "center",
@@ -158,8 +167,9 @@ const useStyles = makeStyles((theme) => ({
   },
   currentSharingButtonStyles: {
     position: "relative",
-    top: 23,
-    left: 2,
+    height: 34,
+    display: 'flex',
+    marginTop: 19,
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     "&:hover": {
       border: `1px solid ${theme.hv.palette.accent.acce1}`,
@@ -196,10 +206,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
-    },
-    "& .HvWarningText-show": {
-      position: "absolute",
-      top: 112,
+      height: 25
     },
   },
   radioButton: {
@@ -209,8 +216,8 @@ const useStyles = makeStyles((theme) => ({
   urefMinStyles: {
     display: "flex",
     flexDirection: "row",
-    marginTop: "0.5rem",
-    marginBottom: "0.5rem",
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   urefMinLabel: {
     fontWeight: 600,
@@ -221,8 +228,12 @@ const useStyles = makeStyles((theme) => ({
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
-    width: "auto",
-    fontSize: "0.72rem"
+    width: "-webkit-fill-available",
+    height: 30,
+    fontSize: "0.72rem",
+    display: "grid",
+    alignItems: "center",
+    padding: "0px 5px",
   },
   validationError: {
     "& .HvWarningText-topBorder": {
@@ -234,18 +245,82 @@ const useStyles = makeStyles((theme) => ({
       top: 7,
     },
   },
-  loaderStyle:{
+  loaderStyle: {
     height: '200px',
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'center',
   },
   tableRadioButton: {
-    height: "30px !important"
+    height: "30px !important",
+    padding: "0px 5px",
   },
   tablePaginationRoot: {
-    marginTop: 5
+    marginTop: 0,
+    marginBottom: 16,
+  "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
+    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+    height: 35
+  },
+  "& .HvPagination-pageNavigator":{
+    height: 35
+  },
+  "& .HvPagination-pageInfo":{
+    height: 35
   }
+  },
+  inputroot: {
+    "&.HvBaseInput-inputRoot":{
+      width: 'auto'
+    }
+  },
+  pagiRoot: {
+    "& .HvBaseInput-root":{
+    "& .HvBaseInput-inputBorderContainer":{
+      display: "none"
+    }}
+  }, 
+  readonlyInput: {
+    border: 'none',
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    padding: "0px 5px 0px 0px",
+    height: 33,
+    textAlign: "right",
+    "&.HvBaseInput-input":{
+      marginLeft: 0,
+      width: "50%"
+    },
+  },
+  readonlyInputStyle: {
+    width: '11%',
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+      marginRight: 8,
+    "& .HvBaseInput-inputRoot": {
+      boxShadow: 'none'
+    }
+  },
+  readonly: {
+    width: '100%'
+  },
+  displayName: {
+    fontWeight: 600,
+  },
+  tableContainer: {
+    maxHeight: 360,
+    paddingBottom: 8,
+  },
+  tableBorder:{
+    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  },
+  arresterTypeInput: {
+    "& .HvBaseInput-inputRoot": {
+      boxShadow: 'none'
+    }
+  },
 }));
 const SecondTableSelector = (props) => {
   const classes = useStyles();
@@ -264,13 +339,15 @@ const SecondTableSelector = (props) => {
   const [headerValues, setHeaderValues] = useState();
   const {
     updateValueForCurrentSharingParam,
-    validationCheckCurrentParams,
     onGenerateClick,
-    isLoading
+    isLoading,
+    validationCheckCurrentParams,
+    initArresterInputData
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
+  const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
@@ -289,6 +366,7 @@ const SecondTableSelector = (props) => {
       } else {
         setUrefdcmin(generateArresterData?.Urefdcmin);
       }
+      setTableHeaderDisplayName(generateArresterData?.meta_data)
     }
   }, [getArresterTableData]);
 
@@ -313,9 +391,9 @@ const SecondTableSelector = (props) => {
                 onChange={(e) => {
                   setCheckedIndex(cellData.cell.row.original.index);
                   dispatch(
-                    updateSelectedArresterTableRecord({
-                      ...cellData.cell.row.original,
-                    })
+                    updateSelectedArresterTableRecord(
+                      unFormatData(cellData.cell?.row?.original?.index)
+                    )
                   );
                 }}
                 checked={
@@ -324,23 +402,16 @@ const SecondTableSelector = (props) => {
                     : cellData.cell.row.original.index === checkedIndex
                 }
                 className={classes.tableRadioButton}
+                readOnly={props.isProjectArchived|| props.isViewerRole}
               />
             </>
           );
         },
       };
-    } else if (e === t("True/False")) {
+    } else if (e === ENERGYCOL) {
       return {
-        Header: t("True/False"),
-        accessor: t("True/False"),
-        Cell: (cellData) => {
-          return <>{cellData.cell.row.original?.[t("True/False")] ? 1 : 0}</>;
-        },
-      };
-    } else if (e === "EnergyCol") {
-      return {
-        Header: "Energy/column Corr",
-        accessor: "EnergyCol",
+        Header: tableHeaderDisplayName?.table_headers[e],
+        accessor: ENERGYCOL,
         width: 150,
         Cell: (cellData) => {
           return (
@@ -355,7 +426,15 @@ const SecondTableSelector = (props) => {
                 )
               }
             >
-              <HvTypography className={classes.cellData}>
+              <HvTypography className={classes.cellData} 
+                onClick={(e) => {
+                    setCheckedIndex(cellData.cell.row.original.index);
+                    dispatch(
+                      updateSelectedArresterTableRecord(
+                        unFormatData(cellData.cell?.row?.original?.index)
+                      )
+                    );
+                  }}>
                 {cellData.cell.row.original.EnergyCol}
               </HvTypography>
             </HvTooltip>
@@ -364,7 +443,7 @@ const SecondTableSelector = (props) => {
       };
     } else {
       return {
-        Header: e,
+        Header: tableHeaderDisplayName?.table_headers[e],
         accessor: e,
         Cell: (cellData) => {
           return (
@@ -377,7 +456,16 @@ const SecondTableSelector = (props) => {
                 )
               }
             >
-              <HvTypography className={classes.cellData}>
+              <HvTypography className={classes.cellData}
+                onClick={(e) => {
+                  setCheckedIndex(cellData.cell.row.original.index);
+                  dispatch(
+                    updateSelectedArresterTableRecord(
+                      unFormatData(cellData.cell?.row?.original?.index)
+                    )
+                  );
+                }}
+              >
                 {cellData.cell.row.original[e]}
               </HvTypography>
             </HvTooltip>
@@ -414,48 +502,72 @@ const SecondTableSelector = (props) => {
     useHvTableSticky
   );
 
-  const [tempText, setTempText] = useState();
-  const EmptyRow = () => {
+  const EmptyRow = () => (
     <HvTableRow>
       <HvTableCell colSpan={100}></HvTableCell>
-    </HvTableRow>;
+    </HvTableRow>
+  );
+  const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
+    AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
+    
+  const formatData = (cellRecord) => {
+    let record =JSON.parse(JSON.stringify(cellRecord?.row?.values));
+    if (record[ENERGYCOL]) {
+      record[ENERGYCOL] = parseFloat(record[ENERGYCOL]).toExponential(4);
+    }
+    customParams.forEach((param) => {
+      if (record[param]) {
+        record[param] = parseFloat(record[param]).toFixed(4);
+      }
+    })
+    cellRecord.row[ORIGINAL] = record;
+    return cellRecord.render(CELL);
   };
 
+  const unFormatData = (cellIndex) => {
+    const resultRecord = getArresterTableData.find((data) => {
+      return data?.index == cellIndex;
+    });
+    return resultRecord;
+  };
+  
   return (
     <div style={{ alignItems: "center" }}>
       <div className={classes.firstLayout}>
         {currentSharingParam.map((e, index) => {
           return (
-            <div>
+            <div key={index} className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE ? classes.arresterTypeInput : ''}`}>
               {e?.value ? (
                 <>
                   <HvInput
+                    inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     readOnly={
-                      e.groupKey === ENERGYFACTOR || props.isProjectArchived
+                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived ||  props.isViewerRole
                         ? true
                         : false
                     }
-                    label={<HvTypography>{e?.displayName}</HvTypography>}
-                    value={
-                      tempText?.index === index && index !== undefined
-                        ? tempText.value
-                        : e?.value.value
-                    }
+                    label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
+                    value={ e?.value.value }
                     classes={{
                       label: `${classes.label}`,
-                      input: `${classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
                     }}
-                    className={classes.inputStyle}
+                    className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
                     onChange={(event) => {
-                      setTempText({ value: event.target.value, index: index });
+                      updateValueForCurrentSharingParam(
+                        e.groupKey,
+                        event.target.value,
+                        "value"
+                      );
                     }}
                     onBlur={(event) => {
-                      if (!props.isProjectArchived) {
+                      if (!props.isProjectArchived &&  !props.isViewerRole) {
+                        let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
-                          event.target.value,
+                          parsedValue,
                           "value"
                         );
                         validationCheckCurrentParams(index, event.target.value);
@@ -463,27 +575,21 @@ const SecondTableSelector = (props) => {
                       }
                     }}
                   ></HvInput>
-                  {e?.isErrorMessages && e?.isErrorMessages.length > 0 && (
+                  {e?.errors && e?.errors.length > 0 && (
                     <div className={classes.warningStyle}>
                       <HvWarningText isVisible={true}>
-                        {e?.isErrorMessages[0]}
+                        {e?.errors[0]}
                       </HvWarningText>
                     </div>
                   )}
                 </>
               ) : (
-                <HvDropdown
+                <HvInput
                   id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
-                  label={<HvTypography>{e?.displayName}</HvTypography>}
+                  label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                   value={e[e?.groupKey]?.value}
-                  values={e[e?.groupKey]?.options?.map((option) => {
-                    return {
-                      label: option,
-                      selected: option === e[e?.groupKey]?.value,
-                    };
-                  })}
                   disabled={true}
                   singleSelectionToggle={false}
                   onChange={(event) => {
@@ -491,8 +597,8 @@ const SecondTableSelector = (props) => {
                     let key = e?.groupKey;
                     updateValueForCurrentSharingParam(key, value, key);
                   }}
-                  readOnly={props.isProjectArchived}
-                ></HvDropdown>
+                  readOnly={props.isProjectArchived || props.isViewerRole}
+                ></HvInput>
               )}
             </div>
           );
@@ -505,9 +611,7 @@ const SecondTableSelector = (props) => {
             props.handleCurrentSharing();
           }}
           disabled={
-            checkEmptyval(currentSharingParam) ||
-            insertValueToggle ||
-            props.isProjectArchived
+            props.isProjectArchived || props.isViewerRole
           }
         >
           {t("CurrentSharing")}
@@ -536,8 +640,8 @@ const SecondTableSelector = (props) => {
       <>
       {!insertValueToggle && Object.keys(generateArresterData).length > 0 ? (
         <>
-          <HvTableContainer style={{ maxHeight: 360 }}>
-            <HvTable {...getTableProps()}>
+          <HvTableContainer className={classes.tableContainer}>
+            <HvTable {...getTableProps()} className={classes.tableBorder}>
               <HvTableHead {...getTableHeadProps()}>
                 {headerGroups.map((headerGroup) => (
                   <HvTableRow className={classes.rootHeaderTableRow} {...headerGroup.getHeaderGroupProps()}>
@@ -568,7 +672,7 @@ const SecondTableSelector = (props) => {
                           }}
                           {...cell.getCellProps()}
                         >
-                          {cell.render("Cell")}
+                          {formatData(cell)}
                         </HvTableCell>
                       ))}
                     </HvTableRow>
@@ -578,12 +682,12 @@ const SecondTableSelector = (props) => {
             </HvTable>
           </HvTableContainer>
           {page?.length ? (
-            <HvPagination id="pagination" className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
+            <HvPagination id="pagination" classes={{root: classes.pagiRoot}} className={classes.tablePaginationRoot} {...getHvPaginationProps()} />
           ) : undefined}
         </>
       ) : (
         <div className={classes.regenerateTable}>
-          <img src={ICONS.TABLE} className={classes.iconStyle} />
+          <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
           <HvButton
             category="secondary"
             classes={{ secondary: classes.generateTable }}
@@ -604,5 +708,13 @@ const SecondTableSelector = (props) => {
     </div>
   );
 };
+SecondTableSelector.propTypes = {
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+};
 
+SecondTableSelector.defaultProps = {
+  isProjectArchived: false,
+  isViewerRole: false
+}
 export default React.memo(SecondTableSelector);

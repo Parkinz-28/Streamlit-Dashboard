@@ -8,7 +8,9 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { Add, DropDownXS } from "@hitachivantara/uikit-react-icons";
-import { ICONS } from "../../../../assets/icons/icons";
+
+import { ICONS } from "@assets/icons/icons";
+
 const useStyles = makeStyles((theme) => ({
   textWidth: { width: "61px", color: theme.hv.palette.atmosphere.atmo1 },
   DropDownMenuIconStyle: {
@@ -32,7 +34,7 @@ function NewStudyItemView(props) {
           {t("ComputingTask")}
         </HvTypography>
       ),
-      icon: <img src={ICONS.COMPUTINGTASK} />,
+      icon: <img alt="computing-task" src={ICONS.COMPUTINGTASK} />,
     },
     {
       label: (
@@ -40,7 +42,7 @@ function NewStudyItemView(props) {
           {t("DataModel")}
         </HvTypography>
       ),
-      icon: <img src={ICONS.DATAMODEL}></img>,
+      icon: <img alt="data-model" src={ICONS.DATAMODEL}></img>,
     },
     {
       label: (
@@ -48,7 +50,7 @@ function NewStudyItemView(props) {
           {t("WorkFlow")}
         </HvTypography>
       ),
-      icon: <img src={ICONS.WORKFLOW}></img>,
+      icon: <img alt="workflow" src={ICONS.WORKFLOW}></img>,
     },
   ];
   return (

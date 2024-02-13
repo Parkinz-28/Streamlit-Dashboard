@@ -1,8 +1,7 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-import { SUCCESS } from "core/constants";
+import { SUCCESS } from "@core/constants";
 const initialState = {
-  open : false,
   message : '',
   variant: SUCCESS
 };
@@ -12,12 +11,10 @@ export const snackBarSlice = createSlice({
   initialState,
   reducers: {
     displaySnackBar: (state, action) => {
-      state.open = action.payload.open;
       state.message = action.payload.message;
-      state.variant = action.payload.variant;
+      state.variant = action?.payload?.variant || SUCCESS;
     },
-    closeSnackBar: (state) => {
-        state.open = false;
+    resetMessage: (state) => {
         state.message = '';
     }
   },
@@ -25,7 +22,7 @@ export const snackBarSlice = createSlice({
 
 export const {
     displaySnackBar,
-    closeSnackBar
+    resetMessage
 } = snackBarSlice.actions;
 
 export default snackBarSlice.reducer;

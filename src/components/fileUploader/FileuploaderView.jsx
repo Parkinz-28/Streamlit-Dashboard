@@ -1,14 +1,15 @@
+import { useState } from "react";
 import {
   HvFileUploader,
   HvPanel,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { useState } from "react";
 import { makeStyles } from "@mui/styles";
-import useFileUploader from "./useFileUploader";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Fail } from "@hitachivantara/uikit-react-icons";
+
+import useFileUploader from "./useFileUploader";
 
 const useStyles = makeStyles((theme) => ({
   fileUploaderStyle: {
@@ -36,15 +37,12 @@ const useStyles = makeStyles((theme) => ({
       display: "none",
     },
     "& .HvFileUploaderFileList-list": {
-      marginTop: "0px",
+      marginTop: "10px",
       backgroundColor: theme.hv.palette.atmosphere.atmo6,
     },
     "& .HvFileUploaderFile-icon": {
       display: "none",
-    },
-    "& .HvFileUploaderFileList-list": {
-      marginTop: "10px",
-    },
+    }
   },
   errorStyle: {
     display: "flex",
@@ -100,9 +98,9 @@ const FileUploaderView = (props) => {
   );
 };
 FileUploaderView.propTypes = {
-  fileNumberLimit: PropTypes.number.isRequired,
-  fileExtensions: PropTypes.array.isRequired,
-  maxFileSize: PropTypes.number.isRequired,
+  fileNumberLimit: PropTypes.number,
+  fileExtensions: PropTypes.array,
+  maxFileSize: PropTypes.number,
 };
 
 FileUploaderView.defaultProps = {

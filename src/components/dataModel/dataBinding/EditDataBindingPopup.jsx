@@ -1,14 +1,15 @@
+import React from "react";
 import { HvListItem } from "@hitachivantara/uikit-react-core";
 import MenuItem from "@mui/material/MenuItem";
-import { makeStyles } from "@mui/styles";
-import { useTheme } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import Popper from "@mui/material/Popper";
 import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
-import { DELETE, EDIT, ESCAPE } from "../../../core/constants";
-import React from 'react';
+
+import { DELETE, EDIT, ESCAPE } from "@core/constants";
+import PropTypes from "prop-types";
 
 const EditDataBindingPopup = (props) => {
   const theme = useTheme();
@@ -73,11 +74,12 @@ const EditDataBindingPopup = (props) => {
       }}
     >
       <Paper className={classes.editPaper} placement="bottomStart">
-        <ClickAwayListener onClickAway={handleClose}>
+        <ClickAwayListener onClickAway={handleClose} mouseEvent="onMouseDown">
           <MenuList autoFocusItem={open} id="account-menuList">
+          {props.displayEdit &&
             <MenuItem className={classes.row1} onClick={editButtonHandler}>
               <HvListItem startAdornment={<Edit />}>{EDIT}</HvListItem>
-            </MenuItem>
+            </MenuItem>}
             <MenuItem className={classes.row2} onClick={deleteButtonHandler}>
               <HvListItem
                 startAdornment={
@@ -98,4 +100,16 @@ const EditDataBindingPopup = (props) => {
     </Popper>
   );
 };
+
+EditDataBindingPopup.propTypes = {
+  anchorEl: PropTypes.bool,
+  setAnchorEl: PropTypes.bool,
+  onEdit: PropTypes.bool,
+  onDelete: PropTypes.func,
+  displayEdit: PropTypes.bool
+}
+
+EditDataBindingPopup.defaultProps = {
+  displayEdit: true
+}
 export default React.memo(EditDataBindingPopup);

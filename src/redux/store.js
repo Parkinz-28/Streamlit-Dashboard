@@ -1,16 +1,23 @@
 import { configureStore } from "@reduxjs/toolkit";
-import appReducer from "../app/appSlice";
-import workSpaceSaveInfoReducer from "../pages/workflowManagement/useWorkspaceManagementSlice";
-import formulasReducer from "pages/workflowManagement/components/formulasDialog/store/formulasSlice";
-import arresterTableReducer from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import snackBarReducer from "components/snackBar/store/snackBarSlice";
+import appReducer from "@app/appSlice";
+import workSpaceSaveInfoReducer from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import formulasReducer from "@pages/workflowManagement/components/formulasDialog/store/formulasSlice";
+import workspaceReducer from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import arresterTableReducer from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import snackBarReducer from "@components/snackBar/store/snackBarSlice";
+import predefinedTemplatesReducer from "@components/predefinedTemplates/store/predefinedTemplatesSlice";
+import gatorReducer from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+
 export const store = configureStore({
   reducer: {
     appPrivileges: appReducer,
     workSpaceSaveInfo: workSpaceSaveInfoReducer,
     formulasStore: formulasReducer,
     arresterTableStore: arresterTableReducer,
+    workspaceStore: workspaceReducer,
     snackBarStore: snackBarReducer,
+    predefinedTemplatesStore: predefinedTemplatesReducer,
+    gatorStore: gatorReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: (getDefaultMiddleware) =>

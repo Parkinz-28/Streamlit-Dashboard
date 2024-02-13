@@ -1,16 +1,19 @@
-import { DUPLICATE_PROJECT } from "../../../../../core/services/dataService/projects/mutations";
+import { useMsal } from "@azure/msal-react";
+import { useTranslation } from 'react-i18next';
 import { useMutation } from "@apollo/client";
+
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
   SEARCH_PROJECTS
-} from "../../../../../core/services/dataService/projects/queries";
-import { useMsal } from "@azure/msal-react";
-import { SUCCESS, ERROR } from "../../../../../core/constants";
-import { useTranslation } from 'react-i18next';
+} from "@core/services/dataService/projects/queries";
+import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
+import { DUPLICATE_PROJECT } from "@core/services/dataService/projects/mutations";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useDuplicateProjectDialog = (props) => {
-
+  
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const { t } = useTranslation();
   const [duplicateProject] = useMutation(DUPLICATE_PROJECT, {
@@ -43,6 +46,9 @@ const useDuplicateProjectDialog = (props) => {
           projectName: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid
         }
+      },
+      {
+        query: GET_USER_ROLE_PRIVILEGES
       }
     ]
   });
@@ -64,16 +70,12 @@ const useDuplicateProjectDialog = (props) => {
         keep_data_flag: isWithData
       }
     }).then((res) => {
-      props.setVariant(SUCCESS);
-      props.setSnackMessage(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
-      props.setOpenSnack(true);
+      displaySuccessSnackBar(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
       props.allProjectsRefetch();
       handleClose();
     },
       (err) => {
-        props.setVariant(ERROR)
-        props.setSnackMessage(t("FailedToDuplicateProject"))
-        props.setOpenSnack(true)
+        displayErrorSnackBar(t("FailedToDuplicateProject"))
       })
   }
 

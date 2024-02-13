@@ -1,17 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useEdgesState, useNodesState } from "reactflow";
+import { useParams } from "react-router-dom";
+import { useMutation } from "@apollo/client";
+import { useSelector, useDispatch, batch } from "react-redux";
+import { MarkerType } from "reactflow";
+import { useTheme } from "@mui/styles";
+
 import TaskNode from "../workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
-import { useEdgesState, useNodesState } from "reactflow";
-import { taskNodeTypes, taskExecutionStatus } from "../../../../core/enums";
-import { UPDATE_WORKSPACE } from "../../../../core/services/dataService/workSpace/mutations";
-import { useParams } from "react-router-dom";
-import { useMutation } from "@apollo/client";
+import { taskNodeTypes, taskExecutionStatus } from "@core/enums";
+import { UPDATE_WORKSPACE } from "@core/services/dataService/workSpace/mutations";
 import {
   COPIEDNOTSAVED,
-  SUCCESS,
-  ERROR,
-  CLICK_AWAY,
   ESCAPE,
   SIMPLE_POPPER,
   SMALL,
@@ -28,9 +29,13 @@ import {
   AGGREGATOR,
   INTEGRATOR,
   BIND_TASK,
-  TEXT_NODE_FONT_SIZE
-} from "../../../../core/constants";
-import { useSelector, useDispatch } from "react-redux";
+  TEXT_NODE_FONT_SIZE,
+  EDGES_ARRAY_AFTER_EDIT,
+  SAVE_EDGES_ARRAY,
+  DRAG_DROP,
+  STAGE, 
+  STUDY
+} from "@core/constants";
 import {
   checkCopiedNodeStatus,
   setControlPanelStatus,
@@ -49,23 +54,18 @@ import {
   discardDraftFunction,
   handleEdgesOnEdit,
   setSaveDraftAggregator,
-  displayFormulaIcon,
   handleSaveFunc,
   saveEdgesInStorage,
   getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
-} from "../../useWorkspaceManagementSlice";
+} from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import ROUTECONTANT from "../../../../core/routeConstants";
-import { STAGE, STUDY } from "../../../../core/constants";
+import ROUTECONTANT from "@core/routeConstants";
 import CustomEdge from "../workspaceEdges/customEdge";
-import { NumberRegex } from "../../../../core/utilities/regex";
-import { MarkerType } from "reactflow";
-import { useTheme } from "@mui/styles";
-import { batch } from "react-redux";
-import { arresterTaskIdExists } from "core/utilities/arresterTableUtilities";
-import { displaySnackBar } from "components/snackBar/store/snackBarSlice";
+import { NumberRegex } from "@core/utilities/regex";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const nodeTypes = {
   text: planeTextNode,
@@ -78,6 +78,7 @@ const edgeTypes = {
   customEdge: CustomEdge,
 };
 const useWorkspaceCanvas = (props) => {
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const reactFlowWrapper = useRef(null);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [study, setStudy] = useState();
@@ -144,10 +145,15 @@ const useWorkspaceCanvas = (props) => {
   const [clicked, setClicked] = useState(initialClickedData);
   const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
   const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
+  const [nodesBeforeDrag,setNodesBeforeDrag] = useState()
   const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
   const theme = useTheme();
 
   useEffect(() => {
+    if (!panel) {
+      sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
+      sessionStorage.removeItem(SAVE_EDGES_ARRAY)
+    }
     if (!isLoggingOutInfo) {
       if (isDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
         window.addEventListener("beforeunload", handleLeavePage);
@@ -157,11 +163,11 @@ const useWorkspaceCanvas = (props) => {
         window.removeEventListener("beforeunload", handleLeavePage);
       };
     }
-  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo]);
+  }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo,panel]);
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
-    var confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    const confirmationMessage = t("WorkspaceDirtyWarningMsg");
     e.returnValue = confirmationMessage;
     return confirmationMessage;
   };
@@ -300,7 +306,7 @@ const useWorkspaceCanvas = (props) => {
       setAggregatorPanel(false);
     }
     if (
-      selectedNodeData != undefined &&
+      selectedNodeData !== undefined &&
       selectedNodeData?.type === BIND_TASK &&
       (props.currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
     ) {
@@ -367,6 +373,7 @@ const useWorkspaceCanvas = (props) => {
       });
 
       setnextNodeId(allTaskNodes.nextNodeId);
+
       const addCustom = allTaskNodes.nodes.map((element) => ({
         ...element,
         data: {
@@ -395,6 +402,7 @@ const useWorkspaceCanvas = (props) => {
       onRestore(newWorkSpaceObj);
     }
   }, [props.currentWorkspace.workspace_jsonb, reactFlowInstance]);
+
   useEffect(() => {
     if (textNodeId) {
       setNodes((nds) =>
@@ -517,6 +525,8 @@ const useWorkspaceCanvas = (props) => {
           id: nodeId,
           type: taskNodeTypes.text,
           position,
+          width:300,
+          height:28,
           data: {
             textValue: "",
             textNodeHandler,
@@ -525,12 +535,16 @@ const useWorkspaceCanvas = (props) => {
           },
         };
 
+       const checkOverLapping =  checkOverlapping(newNode,DRAG_DROP)
+
+       if(!checkOverLapping){
         reactFlowInstance.addNodes(newNode);
         setNodeText("");
         setFontSize("");
         props.setSaveButton(false);
         setnextNodeId(nextNodeId + 1);
-        setAddText(false);
+       }
+       setAddText(false);
       }
       setTextNodeId(nodeId);
     }
@@ -629,7 +643,9 @@ const useWorkspaceCanvas = (props) => {
       }
     } else {
       if (node.type !== taskNodeTypes.text) {
-        setIsSelectedNode(node.id);
+        if(node && node?.id){
+          setIsSelectedNode(node.id);
+        }
         props.setSearchParams({ expand: node?.data?.label.toLowerCase() });
         props.nodeSelection(node);
       }
@@ -670,13 +686,10 @@ const useWorkspaceCanvas = (props) => {
     hideAttribution: true,
   };
 
-  const onDragOver = useCallback((event) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = DROP_EFFECT;
-  }, []);
-
   const handlePanelMovement = () => {
-    setPanel(false);
+    if(panel && !isDirty){
+      setPanel(false);
+    }
     if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
       let nodeHighlightArray = reactFlowInstance
         ?.getNodes()
@@ -703,16 +716,57 @@ const useWorkspaceCanvas = (props) => {
       props.setSearchParams({});
     }
   };
+
+  const onDragOver = useCallback((event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = DROP_EFFECT;
+  }, []);
+
+
   const onNodeDrag = useCallback(
-    (event) => {
+    (event,node) => {
       event.preventDefault();
       props.setSaveButton(false);
       setOpenContext(false);
       setAnchorEl(null);
       handlePanelMovement();
+      checkOverlapping(node)
     },
-    [workSpaceSliceInfo.isControlPanelChangesSaved]
+    [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance,nodesBeforeDrag]
   );
+  
+  const onNodeDragStart = (evt, node) => {
+    setNodesBeforeDrag(reactFlowInstance?.getNodes())
+  };
+
+  //PREVENT OVERLAPPING OF NODES LOGIC
+  const checkOverlapping = (draggedNode,dragDrop) => {
+    const allNodes = reactFlowInstance?.getNodes();
+    // Check for overlap with other nodes
+    const overlappingNode = allNodes.find((n) => {
+      if (n.id === draggedNode.id) {
+        // Skip checking against itself
+        return false;
+      }
+      // Check for overlap on any side
+      const overlapsHorizontally =
+        draggedNode.position.x < n.position.x + n.width &&
+        draggedNode.position.x + draggedNode.width > n.position.x;
+      const overlapsVertically =
+        draggedNode.position.y < n.position.y + n.height &&
+        draggedNode.position.y + draggedNode.height > n.position.y;
+
+      return overlapsHorizontally && overlapsVertically;
+    });
+
+    if(dragDrop ===DRAG_DROP && overlappingNode){
+      return true;
+    }
+     if (overlappingNode && !dragDrop) {
+      // If overlap is detected, reset the position to the initial position
+      reactFlowInstance.setNodes(nodesBeforeDrag);
+    }
+  }
 
   const onDrop = (event) => {
     event.preventDefault();
@@ -734,16 +788,17 @@ const useWorkspaceCanvas = (props) => {
     let nodeId = nextNodeId?.toString();
 
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+
     const data = JSON.parse(
       event.dataTransfer.getData("application/reactflow")
     );
 
     const position = reactFlowInstance.project({
-      x: event.clientX - reactFlowBounds.left,
-      y: event.clientY - 85 - reactFlowBounds.top,
+      x: event.clientX - 30 - reactFlowBounds.left,
+      y: event.clientY - 80 - reactFlowBounds.top,
     });
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
       if (nodeData.type === taskNodeTypes.task) {
         getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
@@ -767,7 +822,7 @@ const useWorkspaceCanvas = (props) => {
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabelNumber); // getting max value for the all node types
 
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       //here i am comparing if the new label is not already present in the canvas and check if there task name are same
       if (nodeData.data.label === data?.task_name) {
         counter = maxValOfAllNodes === -Infinity ? 1 : maxValOfAllNodes + 1;
@@ -779,7 +834,7 @@ const useWorkspaceCanvas = (props) => {
       }
     });
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
       // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
       //max value for all nodes and +1 if already exists
@@ -800,6 +855,8 @@ const useWorkspaceCanvas = (props) => {
             ? taskNodeTypes.aggregator
             : taskNodeTypes.task,
       position,
+      width:60,
+      height:60,
       data: {
         label: `${data?.task_name} ${counter === 0 ? "" : counter}`,
         id: nodeId,
@@ -809,16 +866,17 @@ const useWorkspaceCanvas = (props) => {
         study_resource_group_id: data?.study_resource_group_id,
         study_id: data?.source_study_id,
         taskType: data?.task_type,
-        useWorkspaceCanvas,
         version: data?.version,
         workspaceId: props.currentWorkspace.workspaceId,
         setTaskNodeStatus,
       },
     };
 
-    props.setSaveButton(false);
-
-    reactFlowInstance.addNodes(newNode);
+    const overlappingDetected = checkOverlapping(newNode,DRAG_DROP)
+    if(!overlappingDetected){
+      reactFlowInstance.addNodes(newNode);
+      props.setSaveButton(false);
+    }
   };
 
 
@@ -905,21 +963,13 @@ const useWorkspaceCanvas = (props) => {
           },
         }));
         reactFlowInstance.setNodes(newData);
-        dispatch(displaySnackBar({
-          open : true,
-          message: t("WorkspaceSuccessMsg"),
-          variant: SUCCESS
-        }));
+        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
         props.setSaveButton(true);
         if (!onSuccess) return;
         onSuccess();
       })
       .catch((error) => {
-        dispatch(displaySnackBar({
-          open : true,
-          message: t("WorkspaceFailedMsg"),
-          variant: ERROR
-        }));
+        displayErrorSnackBar(t("WorkspaceFailedMsg"));
         props.setSaveButton(false);
       });
   };
@@ -980,7 +1030,7 @@ const useWorkspaceCanvas = (props) => {
   };
   //Copy a task node from the context menu
   const copyNode = () => {
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
     const nodePosition = reactFlowInstance.project({
@@ -991,15 +1041,20 @@ const useWorkspaceCanvas = (props) => {
     let allTaskArray = [];
     let allNodesLabel = [];
     let lastNumber = "";
+    let lastTwoChars ="";
     //for getting the last number from the end of the string of task node label
     const getNumberFromLabel = (label, array) => {
-      lastNumber = label.match(/[1-9][0-9]*/);
+      if(label !== null)
+      {
+        lastTwoChars = label?.toString()?.trim().substring(label?.length-2,label?.length);
+      }
+      lastNumber = lastTwoChars.match(/[1-9][0-9]*/);
       if (lastNumber !== null) {
         array.push(parseInt(lastNumber[0]));
       }
     };
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       if (nodeData.type === taskNodeTypes.task) {
         getNumberFromLabel(nodeData.data.label, allNodesLabel);
       }
@@ -1011,15 +1066,16 @@ const useWorkspaceCanvas = (props) => {
 
     let maxValOFNode = Math.max.apply(Math, allTaskArray);
     let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
-
-    let labelWithNoNumber = copiedNodeDetails.data.label.replace(
+    let copiedNodeLable = copiedNodeDetails?.data?.label?.toString()?.trim();
+    let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length-2,copiedNodeLable.length);
+    let labelWithNoNumber = copiedNodeLable.substring(0,copiedNodeLable.length-2)+lastNumCopiedNode.replace(
       NumberRegex,
       ""
     );
     let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
       }`;
 
-    nodes.map((nodeData) => {
+    nodes.forEach((nodeData) => {
       if (nodeData.data.label === newNodeLabel) {
         newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
           }`;
@@ -1032,6 +1088,8 @@ const useWorkspaceCanvas = (props) => {
       id: nodeId,
       type: taskNodeTypes.task,
       position: nodePosition,
+      width:60,
+      height:60,
       selected: false,
       data: {
         id: nodeId,
@@ -1054,54 +1112,60 @@ const useWorkspaceCanvas = (props) => {
             : copiedNodeDetails.data.current_status,
       },
     };
-    reactFlowInstance.addNodes(newNode);
-    setShowPaneContext(false);
-    setnextNodeId(nextNodeId + 1);
-    props.setSaveButton(false);
 
-    //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
-    const getAllEdges = reactFlowInstance?.getEdges();
-    const edgeDetails = `t${copiedNodeDetails?.id}`;
-    const newEdgesCreated = [];
-    let newEdgesArrayObj = [];
-    getAllEdges.map((data) => {
-      if (data.id) {
-        let edgeId = data.id;
-        const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
-        if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
-          let newEdgeObject = {
-            id: `t${nodeId}-s${data.source}`,
-            type: data.type,
-            count: data.count,
-            source: data.source,
-            target: nodeId,
-            markerEnd: data.markerEnd,
-          };
-          reactFlowInstance?.addEdges(newEdgeObject);
-          newEdgesCreated.push(newEdgeObject);
+    const checkOverLapping =  checkOverlapping(newNode,DRAG_DROP)
+    if (!checkOverLapping) {
+      reactFlowInstance.addNodes(newNode);
+      setShowPaneContext(false);
+      setnextNodeId(nextNodeId + 1);
+      props.setSaveButton(false);
+
+      //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
+      const getAllEdges = reactFlowInstance?.getEdges();
+      const edgeDetails = `t${copiedNodeDetails?.id}`;
+      const newEdgesCreated = [];
+      let newEdgesArrayObj = [];
+      getAllEdges.forEach((data) => {
+        if (data.id) {
+          let edgeId = data.id;
+          const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
+          if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
+            let newEdgeObject = {
+              id: `t${nodeId}-s${data.source}`,
+              type: data.type,
+              count: data.count,
+              source: data.source,
+              target: nodeId,
+              markerEnd: data.markerEnd,
+            };
+            reactFlowInstance?.addEdges(newEdgeObject);
+            newEdgesCreated.push(newEdgeObject);
+          }
         }
-      }
-    });
-    reactFlowWrapper.current.focus();
-    const initialEdges = workSpaceSliceInfo.getInitialEdges;
-    newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
-    dispatch(getInitialEdges(newEdgesArrayObj));
-    dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
+      });
+      reactFlowWrapper.current.focus();
+      const initialEdges = workSpaceSliceInfo.getInitialEdges;
+      newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
+      dispatch(getInitialEdges(newEdgesArrayObj));
+      dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
+    }
   };
 
   //Copy a text node from the context menu
   const copyTextNode = (event) => {
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
     const position = reactFlowInstance.project({
-      x: event.clientX - reactFlowBounds.left,
-      y: event.clientY - 85 - reactFlowBounds.top,
+      x: event.clientX - 60- reactFlowBounds.left,
+      y: event.clientY - 130 - reactFlowBounds.top,
     });
     setFontSize(copiedNodeDetails.data.fontSize);
     const newNode = {
       id: nodeId,
       type: taskNodeTypes.text,
       position,
+      width:300,
+      height:28,
       data: {
         textValue: copiedNodeDetails.data.textValue,
         textNodeHandler,
@@ -1109,11 +1173,16 @@ const useWorkspaceCanvas = (props) => {
         setFontSize,
       },
     };
-    reactFlowInstance.addNodes(newNode);
-    props.setSaveButton(false);
-    setnextNodeId(nextNodeId + 1);
-    setAddText(false);
-    setTextNodeId(nodeId);
+
+    const checkOverLapping =  checkOverlapping(newNode,DRAG_DROP)
+
+    if(!checkOverLapping){
+      reactFlowInstance.addNodes(newNode);
+      props.setSaveButton(false);
+      setnextNodeId(nextNodeId + 1);
+      setAddText(false);
+      setTextNodeId(nodeId);
+    }
   };
 
   //for deleting text and task nodes
@@ -1156,7 +1225,7 @@ const useWorkspaceCanvas = (props) => {
       let foundEdges = getAlledges.filter(
         (data) =>
           data?.id !== undefined &&
-          `s${data?.id?.match(/\d+$/)}` === sourceEdgeID
+          `s${data?.id?.match(/\d+$/)}` === sourceEdgeID //NOSONAR
       );
       if (foundEdges.length > 0) {
         dispatch(
@@ -1207,11 +1276,7 @@ const useWorkspaceCanvas = (props) => {
       return;
     } else {
       deleteNodes(taskNodeId);
-      dispatch(displaySnackBar({
-        open : true,
-        message: t("taskDeleted"),
-        variant: SUCCESS
-      }));
+      displaySuccessSnackBar(t("taskDeleted"));
     }
   };
   //confirmation close popup for deleting node
@@ -1251,7 +1316,7 @@ const useWorkspaceCanvas = (props) => {
       !(props.isPublished && studyShortName === STUDY_MCP)
     ) {
       props.setSaveButton(false);
-      var val = e.target.value.length;
+      let val = e.target.value.length;
       if (val < MAX_TEXT_LIMIT) {
         setNodeText(e.target.value.trim());
       }
@@ -1301,7 +1366,9 @@ const useWorkspaceCanvas = (props) => {
           setAggregatorPanel(false);
           handleOpenIntregtorDrawer(navigationNode?.data);
         } else {
-          setIsSelectedNode(navigationNode.id);
+          if(navigationNode && navigationNode?.id){
+            setIsSelectedNode(navigationNode.id);
+          }
           props.setSearchParams({
             expand: navigationNode?.data?.label?.toLowerCase(),
           });
@@ -1317,7 +1384,7 @@ const useWorkspaceCanvas = (props) => {
       } else if (clicked.isStudyClicked) {
         setSelection(index);
         Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );
         resetDefaults();
       } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1362,7 +1429,9 @@ const useWorkspaceCanvas = (props) => {
         if (navigationNode?.type === "text") {
           props.setSearchParams({});
         } else {
-          setIsSelectedNode(navigationNode.id);
+          if(navigationNode && navigationNode?.id){
+            setIsSelectedNode(navigationNode.id);
+          }
           props.setSearchParams({
             expand: navigationNode?.data?.label?.toLowerCase(),
           });
@@ -1375,9 +1444,9 @@ const useWorkspaceCanvas = (props) => {
       } else if (clicked.isStudyClicked) {
         dispatch(setSaveDraftAggregator(false));
         setSelection(index);
-        props.setStudyId(study.study_id);
+        props.setStudyId(study?.study_id);
         Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );
         resetDefaults();
       } else if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1406,7 +1475,7 @@ const useWorkspaceCanvas = (props) => {
         setSelection(index);
         props.setStudyId(study.study_id);
         Navigate(
-          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+          `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
         );
       }
       if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1426,13 +1495,16 @@ const useWorkspaceCanvas = (props) => {
     setIsDirty(false);
     dispatch(setControlPanelStatus(false));
     dispatch(setSaveDraftAggregator(false));
-    undoUnsavedBindingConnections();
+    setTimeout(()=> {
+      undoUnsavedBindingConnections();
+    },100)
   };
 
   // handle cancel confirmation Dialog Close and refetch the workspace details
   const confirmationDialogClose = () => {
     setConfirmationDialog(false);
     dispatch(setProjectIconClick(false));
+    resetDefaults();
   };
 
   function useCloseIfOutsideWindow(ref) {
@@ -1484,40 +1556,60 @@ const useWorkspaceCanvas = (props) => {
   const createNodeConnectionForDatabinding = (sourceNodeId, count) => {
     //Creating node connections if user try to databind a node, edges will be created
     const allNodes = reactFlowInstance?.getNodes();
+    const targetNode = allNodes?.find((node) => node.selected);
 
-    const targetNodeId = allNodes?.find((e) => e.selected === true)?.id;
+    if (!targetNode || !sourceNodeId) {
+      return;
+    }
 
+    const targetNodeId = targetNode.id;
     const multipleNodesSelectedEdges = [];
-
     //if multiple node selected create multiple edges
-    if (sourceNodeId && Array.isArray(sourceNodeId)) {
-      sourceNodeId.map((node) => {
+    if (Array.isArray(sourceNodeId)) {
+      for (const node of sourceNodeId) {
         const newEdgeObject = {
           id: `t${targetNodeId}-s${node.id}`,
           type: CUSTOM_EDGE,
-          count: count ? count : 1,
+          count: count || 1,
           source: node.id,
           target: targetNodeId,
           markerEnd: {
             type: MarkerType.Arrow,
             width: "20px",
             color: theme.hv.palette.accent.acce1,
-            strokeWidth: "3px",
+            strokeWidth: "2px",
+            orient: "horizontal",
           },
         };
         multipleNodesSelectedEdges.push(newEdgeObject);
-      });
+      }
 
       reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
-    }
-    //If only single node create single edge
-    else {
-      if (targetNodeId && sourceNodeId) {
-        //creating initial edge object after data binding
+      //If only single node create single edge
+    } else {
+      const newEdgeId = `t${targetNodeId}-s${sourceNodeId}`;
+      const getAllEdges = reactFlowInstance?.getEdges();
+      const existingEdge = getAllEdges?.find((edge) => edge.id === newEdgeId);
+
+      if (existingEdge) {
+        const updatedEdgeObject = {
+          id: existingEdge.id,
+          type: existingEdge.type,
+          count: existingEdge.count + 1,
+          source: existingEdge.source,
+          target: existingEdge.target,
+          markerEnd: existingEdge.markerEnd,
+        };
+        reactFlowInstance?.setEdges((edges) =>
+          edges.map((edge) =>
+            edge.id === newEdgeId ? updatedEdgeObject : edge
+          )
+        );
+      } else {
         const newEdgeObject = {
-          id: `t${targetNodeId}-s${sourceNodeId}`,
+          id: newEdgeId,
           type: CUSTOM_EDGE,
-          count: count ? count : 1,
+          count: count || 1,
           source: sourceNodeId,
           target: targetNodeId,
           markerEnd: {
@@ -1525,34 +1617,13 @@ const useWorkspaceCanvas = (props) => {
             width: "20px",
             color: theme.hv.palette.accent.acce1,
             strokeWidth: "3px",
+            orient: "horizontal",
           },
         };
-
-        //find edges are repeating or not
-        const getAllEdges = reactFlowInstance?.getEdges();
-        var foundIds = getAllEdges.filter((x) => x.id === newEdgeObject.id);
-        let repeatedEdge = foundIds[0];
-
-        // if the edge is already there in canvas, in edge data change count to count +1 or else add the newly created edge
-        if (foundIds.length !== 0) {
-          const updatedEdgeObject = {
-            id: repeatedEdge.id,
-            type: repeatedEdge.type,
-            count: +repeatedEdge.count + 1,
-            source: repeatedEdge.source,
-            target: repeatedEdge.target,
-            markerEnd: repeatedEdge.markerEnd,
-          };
-          reactFlowInstance?.setEdges((edges) =>
-            edges.map((edge) =>
-              edge.id === newEdgeObject.id ? updatedEdgeObject : edge
-            )
-          );
-        } else {
-          reactFlowInstance?.addEdges(newEdgeObject);
-        }
+        reactFlowInstance?.addEdges(newEdgeObject);
       }
     }
+
     props.setSaveButton(false);
   };
 
@@ -1597,7 +1668,6 @@ const useWorkspaceCanvas = (props) => {
     props.setSaveButton(false);
   };
 
-
   const discardAllEdges = (id) => {
     //if discard draft find all the target edges and delete them all
     const getAlledges = reactFlowInstance?.getEdges();
@@ -1622,7 +1692,7 @@ const useWorkspaceCanvas = (props) => {
       // saving all the edges before edit if user try to close the edit popup , previous edges will be saved
       if (getAllEdges && getAllEdges.length && getAllEdges.length > 0) {
         sessionStorage.setItem(
-          "edgesArrayAfterEdit",
+          EDGES_ARRAY_AFTER_EDIT,
           JSON.stringify(getAllEdges)
         );
       }
@@ -1659,12 +1729,12 @@ const useWorkspaceCanvas = (props) => {
       }
     } else {
       //if user close the edit data binding popup, previously stored edges will be created
-      const storedArray = sessionStorage.getItem("edgesArrayAfterEdit");
+      const storedArray = sessionStorage.getItem(EDGES_ARRAY_AFTER_EDIT);
       if (storedArray) {
         reactFlowInstance?.setEdges(JSON.parse(storedArray));
 
         setTimeout(() => {
-          sessionStorage.removeItem("edgesArrayAfterEdit");
+          sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT);
         }, 100);
       }
     }
@@ -1672,15 +1742,15 @@ const useWorkspaceCanvas = (props) => {
 
   const saveEdgesToSessionStorage = () => {
     const getAllEdges = reactFlowInstance?.getEdges();
-    sessionStorage.setItem("saveEdgesArray", JSON.stringify(getAllEdges));
+    sessionStorage.setItem(SAVE_EDGES_ARRAY, JSON.stringify(getAllEdges));
   };
 
   const getEdgesArrayFromStorage = () => {
-    const storedArray = sessionStorage.getItem("saveEdgesArray");
+    const storedArray = sessionStorage.getItem(SAVE_EDGES_ARRAY);
     if (storedArray) {
       reactFlowInstance?.setEdges(JSON.parse(storedArray));
       setTimeout(() => {
-        sessionStorage.removeItem("saveEdgesArray");
+        sessionStorage.removeItem(SAVE_EDGES_ARRAY);
       }, 100);
     }
   };
@@ -1782,7 +1852,7 @@ const useWorkspaceCanvas = (props) => {
     }
 
     setnextNodeId(nextNodeId + 1);
-    let nodeId = nextNodeId.toString();
+    let nodeId = nextNodeId?.toString();
     let newNode = {
       id: nodeId,
       type: taskNodeTypes.intAggNode,
@@ -1874,7 +1944,7 @@ const useWorkspaceCanvas = (props) => {
     openAggregatorPanel,
     studyShortName,
     closAggregatorPanel,
-    openIntregtorDrawer,
+    onNodeDragStart
   };
 };
 

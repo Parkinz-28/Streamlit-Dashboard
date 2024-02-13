@@ -1,0 +1,268 @@
+import { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { convertBindingValueToString } from "@core/utilities/misc";
+import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
+import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
+import { useSearchParams } from 'react-router-dom';
+import { aggregatorPanelStatus } from "@core/enums";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
+
+const useGatorDataModel = (props) => {
+    const dispatch = useDispatch();
+    const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+    const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+    const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+    const workSpaceId = useSelector(
+        (state) => state.workspaceStore.canvas.workSpace.workspaceId
+    );
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+    const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
+    let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
+    const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
+    const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+    const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
+    const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
+    const [unitValue, setUnitValue] = useState([]);
+    const [anchorEl, setAnchorEl] = useState(null);
+    const [bindingItemData, setBindingItemData] = useState({});
+    const [sourceNodeName, setSourceNodeName] = useState("");
+    const [colAndRow, setColAndRow] = useState("");
+    const [currentParam, setCurrentParam] = useState();
+    const [tempText, setTempText] = useState(gatorDataValues);
+    const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
+    const isVectorValidationRequired = useSelector((state) =>state.gatorStore.gatorRenderData.is_vector_validation);
+    const { displayErrorSnackBar } = useSnackBarService();
+    const [openLargeView, setOpenLargeView] = useState(false);
+    const [saveGatorTableData, setSaveGatorTableData] = useState({});
+    const [sourceNodeId, setSourceNodeId] = useState("");
+    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        setTempText(gatorDataValues)
+    },[gatorDataValues])
+    // Funtion to handle binding click
+    const handleBinidngBtnClick = (column, param) => {
+        setSourceNodeName("");
+        setBindingItemData({});
+        setCurrentParam(param);
+        setColAndRow(`${column.key}.${param.key}`);
+        setOpenDataBindingDialog(true);
+        setUnitValue((prevValue) => [
+            ...prevValue,
+            { id: 0, label: param.guiunit, selected: true },
+        ]);
+    }
+
+    const hasBinding = (item) => {
+        return item?.isBinding;
+    };
+
+    const hasFormulaValue = (item) => {
+        return item?.isFormulaGenerated;
+    };
+    //get source node path 
+    const sourceNodePathName = (item) => {
+        const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+        const result = workSpaceNodes?.find((data) => {
+            return data?.id == aliaseData?.sourceNodeId;
+        });
+        return result;
+    };
+
+    //get the completed bounded path
+    const boundedPathValue = (item) => {
+        const result = sourceNodePathName(item);
+        const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+        const value = convertBindingValueToString(aliaseData?.sourceValue);
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
+    };
+
+    //get bounded values
+    const boundedValue = (item) => {
+        if (item?.isVectorGenerated) {
+            return item?.value;
+        }
+        let outPut;
+        const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+        outPut = convertBindingValueToString(aliaseData?.sourceValue);
+        return outPut;
+    };
+
+    //handle binding right click
+    const handleBindingRightClick = (event, item, cellData, param) => {
+        setColAndRow(cellData, item);
+        setCurrentParam(param);
+        event.preventDefault();
+        const selectedUnitVal = param.guiunit;
+        setUnitValue((prevValue) => [
+            ...prevValue,
+            { id: 0, label: selectedUnitVal, selected: true },
+        ]);
+        setAnchorEl(event.target.parentElement);
+        let result = sourceNodePathName(item);
+        setSourceNodeName(result?.data?.label);
+        setSourceNodeId(sourceNodePathName(item)?.id)
+        setBindingItemData({ "value": { ...item } });
+    };
+
+    //Handle binding navigation
+    const handleBindNavigation = (e, item) => {
+        if (isAggregatorPanelDirty) {
+            const selectedNodeData = sourceNodePathName(item);
+            workSpaceSliceInfo?.confirmtionModalPopup();
+            dispatch(updateNavigationNodeDetails(selectedNodeData));
+            setSearchParams({});
+        }
+        else {
+            const selectedNodeData = sourceNodePathName(item);
+            dispatch(setSelectedNodeDetails(selectedNodeData));
+            setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
+        }
+    };
+
+    const onEditBindingHandler = () => {
+        setOpenDataBindingDialog(true);
+    };
+
+    //Delete Binding call
+    const onDeleteBindingHandler = () => {
+        dispatch(
+            removeBindingValueInControlPanel({
+                groupKey: colAndRow,
+                valueToBeDeleted: bindingItemData?.value.value
+                    ?.replace(ALIAS_START, "")
+                    .replace(ALIAS_END, ""),
+            })
+        );
+        setBindingItemData({});
+        setSourceNodeName("");
+        setUnitValue([]);
+        getCanvasDetails?.deleteEdgesFunction(sourceNodeId);
+    };
+
+    const boundDataCallBack = (
+        data,
+        boundpath,
+        sourceParamValue,
+        sourceParamUnitValue,
+        sourceNodeId,
+        taskName,
+        origin,
+        name
+    ) => {
+        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT) {
+            displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+        }
+        else{
+        let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
+        const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+
+        let metaDataKey =
+            Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
+                ? "V1"
+                : `V${parseInt(
+                    Object.keys(inputMetaDataDetails?.aliases)
+                        ?.pop()
+                        ?.replace("V", "")
+                ) + 1
+                }`;
+
+        if (allBindingKeys && editBindingKey) {
+            allBindingKeys.forEach((data) => {
+                if (data === editBindingKey) {
+                    metaDataKey = data
+                }
+            })
+        }
+
+        const aliasesData = {
+            sourceNodeId: parseInt(sourceNodeId),
+            path: boundpath,
+            sourceValue: sourceParamValue === EMPTY_VAL || sourceParamValue === null
+            ? null
+            : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
+            ? sourceParamValue
+            : parseFloat(sourceParamValue),
+            origin: origin,
+            sourceUnit: sourceParamUnitValue,
+            valueType: currentParam?.value_type,
+            name: name,
+            sourceDisplayName:currentParam?.sourceDisplayName
+        };
+
+        const newValue = {
+            value: `[[${metaDataKey}]]`
+        };
+
+        dispatch(
+            updatedBindingValuesinAggIntTable({
+                groupKey: colAndRow,
+                param: currentParam,
+                value: newValue,
+                metaDataKey: metaDataKey,
+                aliasesData: aliasesData,
+                isVectorValidationRequired: isVectorValidationRequired,
+            })
+        );
+        setOpenDataBindingDialog(false);
+        setUnitValue([]);
+        }
+    };
+
+    const bindedFormulaValue = (pathKey) => {
+        return inputMetaDataDetails?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === pathKey)
+    }
+
+    const openFormulaWindow = () => {
+        setOpenFormulaDialog(true)
+    }
+
+    return {
+        isViewerRole,
+        openDataBindingDialog,
+        handleBinidngBtnClick,
+        setOpenDataBindingDialog,
+        setUnitValue,
+        unitValue,
+        setBindingItemData,
+        bindingItemData,
+        setSourceNodeName,
+        sourceNodeName,
+        availableNodesForBinding,
+        workSpaceId,
+        selectedTaskNodeDetails,
+        boundDataCallBack,
+        gatorData,
+        gatorDataValues,
+        hasBinding,
+        inputMetaDataDetails,
+        tempText, setTempText,
+        boundedPathValue,
+        handleBindingRightClick,
+        handleBindNavigation,
+        boundedValue,
+        anchorEl, setAnchorEl,
+        onEditBindingHandler,
+        onDeleteBindingHandler,
+        currentParam,
+        aggregatorPanelStatus,
+        isPublished,
+        hasFormulaValue,
+        bindedFormulaValue,
+        openFormulaDialog,
+        setOpenFormulaDialog,
+        openFormulaWindow,
+        openLargeView,
+        setOpenLargeView,
+        saveGatorTableData,
+        setSaveGatorTableData
+    };
+};
+
+export default useGatorDataModel;

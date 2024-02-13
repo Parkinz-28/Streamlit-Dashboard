@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import useRoleManagement from "./useRoleManagement";
 import {
   HvTypography,
   HvBadge,
@@ -15,10 +14,11 @@ import {
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { People, Add } from "@hitachivantara/uikit-react-icons";
-import UserListView from "../../components/userDetailsListView/UserListView";
-import { ROLE_ACCESS_STUDIES, PRIVILEGES } from "./../../core/constants";
-import NewMemberDialog from "../../components/newMemberDialog/dialog/NewMemberDialog";
-import { SnackBarView } from "./../../components";
+
+import UserListView from "@components/userDetailsListView/UserListView";
+import useRoleManagement from "./useRoleManagement";
+import { PRIVILEGES } from "@core/constants";
+import NewMemberDialog from "@components/newMemberDialog/dialog/NewMemberDialog";
 
 function RoleManagementView(props) {
   const {
@@ -26,7 +26,6 @@ function RoleManagementView(props) {
     studiesData,
     selectedAccess,
     handleRole,
-    handleStudy,
     setRoleContent,
     setSelectedAccess,
     roleContent,
@@ -34,17 +33,12 @@ function RoleManagementView(props) {
     onSearch,
     search,
     refreshData,
-    openSnack,
-    variant,
-    snackMessage,
     showNewMemberDialog,
     showNewMember,
     hideNewMemberDialog,
     updateExitingList,
     handleRefreshState,
-    handleSnackClose,
     applicationRoles,
-    studiesRoles,
     studiesPrivileges,
     isSearched,
     onSearchChange,
@@ -429,12 +423,6 @@ function RoleManagementView(props) {
           )}
         </HvGrid>
       </HvGrid>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
       <>
         {showNewMemberDialog && (
           <NewMemberDialog

@@ -18,16 +18,16 @@ import {
   Filters,
   Archive,
 } from "@hitachivantara/uikit-react-icons";
+import PropTypes from "prop-types";
+
 import useStudyGroups from "./useStudyGroups";
 import NewStudyItemView from "../newStudyItem/NewStudyItemView";
 import ComputingTaskView from "../tasks/computingTask/ComputingTaskView";
 import DataModelView from "../tasks/dataModel/DataModelView";
 import StudyResourceListView from "../studyResourceList/StudyResourceListView";
-import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-import PropTypes from "prop-types";
-import { SnackBarView } from "../../../../components";
-import { ICONS } from "../../../../assets/icons/icons";
-import { PRIVILEGES } from "../../../../core/constants";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupPanelCss: {
@@ -155,13 +155,6 @@ function StudyGroupsView(props) {
     selectedStudyData,
     handleCloseComputingDialog,
     handleCloseDataDialog,
-    openSnack,
-    setOpenSnack,
-    variant,
-    setVariant,
-    snackMessage,
-    setSnackMessage,
-    handleSnackClose,
     resourceList,
     handleResourceRowSelection,
     computingSelectedRowData,
@@ -179,7 +172,6 @@ function StudyGroupsView(props) {
   const theme = useTheme();
   const classes = useStyles();
   const { t } = useTranslation();
-  const styling = useStyles();
   let studyGroupData = props.studyGroups
     ? props.studyGroups?.map((studyGroup, index) => {
         return (
@@ -367,7 +359,7 @@ function StudyGroupsView(props) {
                   <HvPanel className={classes.resourceGroupPanelCss}>
                     <div className={classes.content}>
                       <div>
-                        <img className={classes.imagePadding} src={ICONS.DOC} />
+                        <img alt="doc-disable" className={classes.imagePadding} src={ICONS.DOC} />
                         <HvTypography
                           className={classes.resourceTextPadding}
                           variant="disabledText"
@@ -421,12 +413,6 @@ function StudyGroupsView(props) {
           handleCloseDataDialog={handleCloseDataDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

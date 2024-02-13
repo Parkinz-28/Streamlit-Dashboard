@@ -1,26 +1,26 @@
+import React, { useRef } from 'react';
 import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
-import "reactflow/dist/style.css";
 import PropTypes from "prop-types";
-import { ICONS } from "../../../../assets/icons/icons";
 import { makeStyles } from "@mui/styles";
-import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import Fab from "@mui/material/Fab";
+import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import "reactflow/dist/style.css";
+
+import { ICONS } from "@assets/icons/icons";
+import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
 import useWorkspaceCanvas from "./useWorkspaceCanvas";
 import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
 import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
-import ConfirmationDialogView from "../../../../components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from "react-i18next";
-import { useRef } from "react";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "../ContextMenu/ContextMenu";
-import WorkspaceIntegratorDrawer from "../workspaceIntegratorDrawer/WorkspaceIntegratorDrawer";
+import { checkPrivileges } from '@core/utilities/privileges';
 import {
   EXPAND,
   AGGREGATOR,
   INTEGRATOR,
-} from "../../../../core/constants";
-import AggregatorPanelView from "../../../../components/aggregatorPanel/AggregatorPanelView";
-import { useSelector } from "react-redux";
-import React from 'react';
+  ROLE_PRIVILEGES
+} from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   fabStyle: {
@@ -154,21 +154,23 @@ const WorkSpaceCanvas = (props) => {
     openAggregatorPanel,
     creteDynamicAggIntNodes,
     closAggregatorPanel,
+    onNodeDragStart,
+    isAggregatorPanelDirty
   } = useWorkspaceCanvas(props);
 
   const classes = useStyles();
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   useCloseIfOutsideWindow(wrapperRef);
-  const isMcpPublished = props.isPublished;
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
 
   return (
     <div
       className={classes.visible}
-      tabIndex={0}
       ref={reactFlowWrapper}
       onKeyDown={(e) => {
         keydownHandler(e);
@@ -177,7 +179,7 @@ const WorkSpaceCanvas = (props) => {
       <WorkspaceHeaderView
         setClicked={setClicked}
         setShowPaneContext={setShowPaneContext}
-        isDirty={isDirty}
+        isDirty={isDirty || isAggregatorPanelDirty} 
         setIsDirty={setIsDirty}
         handleConfirmationModal={handleConfirmationModal}
         setTempStage={setTempStage}
@@ -207,7 +209,7 @@ const WorkSpaceCanvas = (props) => {
       />
       <ReactFlowProvider>
         <div className={classes.wrapperStyle}>
-          {openIntregtorDrawer && (
+          {/* {openIntregtorDrawer && (
             <WorkspaceIntegratorDrawer
               openIntregtorDrawer={openIntregtorDrawer}
               setOpenIntregtorDrawer={setOpenIntregtorDrawer}
@@ -222,7 +224,7 @@ const WorkSpaceCanvas = (props) => {
               searchParams={props.searchParams}
               isPublished={props.isPublished}
             />
-          )}
+          )} */}
           <div
             className={`${classes.flowStyle} ${
               isAggregatorPanelOpen ? classes.aggregatorOpened : ""
@@ -261,15 +263,18 @@ const WorkSpaceCanvas = (props) => {
                   contextHandler(event, node);
                 }
               }}
-              onNodeDrag={onNodeDrag}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDrag={(e,node)=>onNodeDrag(e,node)}
               onMove={onPanMovement}
               onNodeDoubleClick={(event, node) => openTextNode(event, node)}
               onPaneContextMenu={paneContextHandler}
               deleteKeyCode={null}
               nodesDraggable={!props.isProjectArchived && !props.isPublished}
+              snapToGrid={true}
+              snapGrid={[20,20]}
             >
               <Background />
-              {!props.isProjectArchived && !props.isPublished && (
+              {!props.isProjectArchived && !props.isPublished && isEditWorkSpacePriv && (
                 <>
                   <Controls
                     showInteractive={props.ableLock}
@@ -299,7 +304,7 @@ const WorkSpaceCanvas = (props) => {
               )}
             </ReactFlow>
           </div>
-          {isAggregatorPanelOpen && (
+          {/* {isAggregatorPanelOpen && (
             <AggregatorPanelView
               handleSaveClick={handleSaveClick}
               isDirty={isDirty}
@@ -315,7 +320,7 @@ const WorkSpaceCanvas = (props) => {
               closAggregatorPanel={closAggregatorPanel}
               unSelectNode={unSelectAllNodes}
             />
-          )}
+          )} */}
           {openDrawer && (
             <WorkspaceDrawer
               reactFlowWrapper={reactFlowWrapper}
@@ -358,7 +363,7 @@ const WorkSpaceCanvas = (props) => {
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setConfirmationDialog}
           messageId={
-            isDirty
+            isDirty || isAggregatorPanelDirty
               ? t("WorkspaceDirtyWarningMsg")
               : workSpaceSliceInfo.saveDraftAggregator
               ? t("AggregatorDirtyWarningMsg")

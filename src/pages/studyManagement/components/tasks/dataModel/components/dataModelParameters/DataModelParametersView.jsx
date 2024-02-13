@@ -6,15 +6,16 @@ import {
   HvBadge,
   HvPanel,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { ArchiveNew, Add, Down } from "@hitachivantara/uikit-react-icons";
-import useDataModelParameters from "./useDataModelParameters";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+
+import useDataModelParameters from "./useDataModelParameters";
 import DataModelParametersTableView from "./dataModelParametersTable/DataModelParametersTableView";
-import { ICONS } from "../../../../../../../assets/icons/icons";
-import { defaultAppStyles } from "../../../../../../../core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -160,7 +161,7 @@ const getAccordion = (
                   <div>
                     <HvPanel className={classes.groupPanelCss}>
                       <div className={classes.content}>
-                        <img className={classes.imagePadding} src={ICONS.DOC} />
+                        <img alt="doc-img" className={classes.imagePadding} src={ICONS.DOC} />
                         <HvTypography
                           className={classes.textPadding}
                           variant="disabledText"
@@ -212,7 +213,7 @@ function DataModelParametersView(props) {
         <div>
           <HvPanel className={classes.groupPanelCss}>
             <div className={classes.parametersPanelCss}>
-              <img className={classes.imagePadding} src={ICONS.DOC} />
+              <img alt="" className={classes.imagePadding} src={ICONS.DOC} />
               <HvTypography
                 className={classes.textPadding}
                 variant="disabledText"

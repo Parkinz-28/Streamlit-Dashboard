@@ -1,7 +1,7 @@
 export const msalConfig = {
     auth: {
-        clientId: process.env.REACT_APP_AD_CLIENT_ID,
-        authority: process.env.REACT_APP_AD_AUTHORITY
+        clientId: import.meta.env.REACT_APP_AD_CLIENT_ID,
+        authority: import.meta.env.REACT_APP_AD_AUTHORITY
     }
 };
 
@@ -11,13 +11,13 @@ export const loginRequest = {
 };
 
 export const hasuraApiRequest = {
-    scopes: [process.env.REACT_APP_AD_GRAPHQL_SCOPE]
+    scopes: [import.meta.env.REACT_APP_AD_GRAPHQL_SCOPE]
 };
 
 export const sasApiRequest = {
-    scopes: [process.env.REACT_APP_UTILITY_SERVICE_SCOPE]
+    scopes: [import.meta.env.REACT_APP_UTILITY_SERVICE_SCOPE]
 };
 
 export const pythonUtilityApiRequest = {
-    scopes: [process.env.REACT_APP_PYUTILITY_SCOPE]
+    scopes: [import.meta.env.REACT_APP_PYUTILITY_SCOPE]
 };

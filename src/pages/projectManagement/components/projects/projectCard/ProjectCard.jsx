@@ -1,3 +1,4 @@
+import React from "react";
 import {
   HvAvatar,
   HvButton,
@@ -16,30 +17,33 @@ import {
   Archives,
   ArchiveDropUp,
   Edit,
+  Info,
 } from "@hitachivantara/uikit-react-icons";
-import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { projectStatus } from "../../../../../core/enums";
+import { HvTimeAgo } from "@hitachivantara/uikit-react-lab";
+
+import { projectStatus } from "@core/enums";
 import useProjectCard from "./useProjectCard";
 import PopperComponent from "./PopperComponent";
-import { ICONS } from "../../../../../assets/icons/icons";
-import { HvTimeAgo } from "@hitachivantara/uikit-react-lab";
+import { ICONS } from "@assets/icons/icons";
 import {
   MAX_TAGS,
   UNARCHIVE,
   ARCHIVE,
   EDIT_PROJECT,
   DUPLICATE_PROJECT,
-} from "./../../../../../core/constants";
-import { SnackBarView } from "../../../../../components";
+  PRIVATE,
+  ROLE_PRIVILEGES,
+  PROJECT_INFO 
+} from "@core/constants";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
-import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
-import { PRIVILEGES } from "./../../../../../core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
-import { SHOW_TAGS } from "../../../../../core/config";
+import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
+import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectCard({
   projectStatusInfo,
@@ -47,8 +51,6 @@ function ProjectCard({
   pinnedProjectsData,
   isPinnedClicked,
   setIsPinnedClicked,
-  editProject,
-  selectedProject,
   allProjectsRefetch,
   studiesData,
 }) {
@@ -59,8 +61,6 @@ function ProjectCard({
     openPanel,
     anchorEl,
     setAnchorEl,
-    handleSnackClose,
-    openSnack,
     open,
     closeMemberDialog,
     openDialog,
@@ -72,20 +72,17 @@ function ProjectCard({
     openEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
-    variant,
-    snackMessage,
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
-    setOpenSnack,
-    setVariant,
-    setSnackMessage,
+    roles,
+    openProjectInfo
   } = useProjectCard({ allProjectsRefetch, studiesData });
   let stateViewer =
     (applicationRoles &&
       applicationRoles[0]?.privileges.includes(
-        PRIVILEGES.APPLICATION.EDIT_PROJECT_STATUS
-      )) ||
+        ROLE_PRIVILEGES.EDIT_PROJECT
+      )) || 
     (projectRoles &&
       projectRoles.map((e) => e.scope_id).includes(data.project_id));
   const useStyles = makeStyles((theme) => ({
@@ -108,8 +105,8 @@ function ProjectCard({
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
-      opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
       paddingTop: 8,
     },
     container: {
@@ -193,8 +190,8 @@ function ProjectCard({
       },
     },
     avatarIcon: {
-      opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus.ARCHIVED ? "none" : 1}`,
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
       minWidth: "21px !important",
       height: "22px !important",
       padding: 4,
@@ -215,64 +212,78 @@ function ProjectCard({
       justifyContent: "flex-end",
     },
     fadedTags: {
-      opacity: `${data.status === projectStatus.ARCHIVED ? "0.4" : 1}`,
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
     },
     descriptionListStyle: {
       maxWidth: "140px",
     },
+    tagDisable: {
+      cursor: "default",
+    },
   }));
 
   const pageStyles = useStyles();
-  const dropDownMenus =
-    data.status === projectStatus.ARCHIVED
-      ? [
-          { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-          {
-            id: DUPLICATE_PROJECT,
-            label: t("DuplicateProjectLabel"),
-            icon: <img src={ICONS.DUPLICATE} />,
-          },
-          data.status === projectStatus.ARCHIVED
-            ? {
-                id: UNARCHIVE,
-                label: t("UnarchiveLabel"),
-                icon: <ArchiveDropUp />,
-              }
-            : {
-                id: ARCHIVE,
-                label: t("ArchiveProjectLable"),
-                icon: <Archives />,
-              },
-        ]
-      : data.status === projectStatus.COMPLETED
-      ? [
-          { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-          {
-            id: DUPLICATE_PROJECT,
-            label: t("DuplicateProjectLabel"),
-            icon: <img src={ICONS.DUPLICATE} />,
-          },
-          { id: ARCHIVE, label: t("ArchiveProjectLable"), icon: <Archives /> },
-        ]
-      : [
-          { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-          {
-            id: DUPLICATE_PROJECT,
-            label: t("DuplicateProjectLabel"),
-            icon: <img src={ICONS.DUPLICATE} />,
-          },
-          data.status === projectStatus.ARCHIVED
-            ? {
-                id: UNARCHIVE,
-                label: t("UnarchiveLabel"),
-                icon: <ArchiveDropUp />,
-              }
-            : {
-                id: ARCHIVE,
-                label: t("ArchiveProjectLable"),
-                icon: <Archives />,
-              },
-        ];
+  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
+    ? [
+        {
+          id: PROJECT_INFO,
+          label: <HvOverflowTooltip data={"Project Info"} />,
+          icon: <Info />,
+        },
+      ]
+    : data.status === projectStatus?.ARCHIVED
+    ? [
+        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+        {
+          id: DUPLICATE_PROJECT,
+          label: t("DuplicateProjectLabel"),
+          icon: <img alt="" src={ICONS.DUPLICATE} />,
+        },
+        data.status === projectStatus?.ARCHIVED
+          ? {
+              id: UNARCHIVE,
+              label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+              icon: <ArchiveDropUp />,
+            }
+          : {
+              id: ARCHIVE,
+              label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+              icon: <Archives />,
+            },
+      ]
+    : data.status === projectStatus?.COMPLETED
+    ? [
+        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+        {
+          id: DUPLICATE_PROJECT,
+          label: t("DuplicateProjectLabel"),
+          icon: <img alt="" src={ICONS.DUPLICATE} />,
+        },
+        {
+          id: ARCHIVE,
+          label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+          icon: <Archives />,
+        },
+      ]
+    : [
+        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+        {
+          id: DUPLICATE_PROJECT,
+          label: t("DuplicateProjectLabel"),
+          icon: <img alt="" src={ICONS.DUPLICATE} />,
+        },
+        data.status === projectStatus?.ARCHIVED
+          ? {
+              id: UNARCHIVE,
+              label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+              icon: <ArchiveDropUp />,
+            }
+          : {
+              id: ARCHIVE,
+              label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+              icon: <Archives />,
+            },
+      ];
 
   const displayTags = (tagData, maxTagNum) => {
     let tagDetails = [];
@@ -297,9 +308,10 @@ function ProjectCard({
   const generateStatusButtons = (data) => {
     return projectStatusInfo?.map((element, index) => (
       <HvButton
-        id={index}
+        id={"GrpBtn" + index}
         category="secondary"
         className={pageStyles.buttonStyles}
+        key={index}
         onClick={() => handleGroups(element?.description, data)}
       >
         {element?.description}
@@ -313,7 +325,7 @@ function ProjectCard({
           <HvGrid spacing={0} container className={pageStyles.container}>
             <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
               <HvTypography
-                id={"projectName_" + [data.project_name]}
+                id={"projectName_" + [data?.project_name]}
                 variant="sTitle"
                 className={pageStyles.textStyles}
               >
@@ -384,7 +396,6 @@ function ProjectCard({
                   onToggle={(e, s) => {
                     setAnchorEl(null);
                   }}
-                  onContainerCreation={""}
                 />
               }
               {openDialog && (
@@ -396,13 +407,15 @@ function ProjectCard({
                   applicationRoles={applicationRoles}
                 />
               )}
-              {openEditProject && (
+              {(openEditProject || openProjectInfo) && (
                 <CreateNewProject
                   handleCreateProjectDialog={handleCreateProjectDialog}
                   selectedProjectData={selectedProjectData}
                   projectId={data.project_id}
                   openEditProject={openEditProject}
+                  openProjectInfo={openProjectInfo}
                   allProjectsRefetch={allProjectsRefetch}
+
                 />
               )}
               <PopperComponent
@@ -430,16 +443,23 @@ function ProjectCard({
       </HvCardContent>
       <HvActionBar className={pageStyles.actionCardStyles}>
         <HvGrid className={pageStyles.bottomContainerLeft}>
-          <img src={ICONS.TIMEMINI} />
-          <HvTypography id={"timeAgoText_" + [data.project_name]}>
-            <HvTimeAgo
-              timestamp={
-                new Date(data.updated_at).getTime() ||
-                new Date(data.created_at).getTime()
-              }
-            />
-          </HvTypography>
+          <img alt="" src={ICONS.TIMEMINI} />
+          <HvTypography
+            id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}
+          />
+          <HvTimeAgo
+            locale="en"
+            timestamp={
+              new Date(data?.updated_at).getTime() ||
+              new Date(data?.created_at).getTime()
+            }
+          />
         </HvGrid>
+        <HvTag
+          classes={{ disabled: pageStyles.tagDisable }}
+          disabled={data.visibility === PRIVATE}
+          label={data.visibility}
+        />
         <ProjectStatus data={data} />
       </HvActionBar>
       {openConfirmationDialog && (
@@ -457,18 +477,9 @@ function ProjectCard({
           projectId={data.project_id}
           confirmationMsg={openDuplicateConfirmationDialog}
           setConfirmationMsg={setOpenDuplicateConfirmationDialog}
-          setOpenSnack={setOpenSnack}
-          setVariant={setVariant}
-          setSnackMessage={setSnackMessage}
           allProjectsRefetch={allProjectsRefetch}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </HvCard>
   );
 }

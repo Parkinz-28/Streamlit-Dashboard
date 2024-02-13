@@ -1,8 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
-import useCreepageVoltage from "./useCreepageVoltage";
 import {
   HvDialog,
   HvDialogTitle,
@@ -11,6 +9,11 @@ import {
   HvButton,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
+
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import SLDAsymWithLabels from "./SLDAsymWithLabels";
+import SLDSymWithLabels from "./SLDSymWithLabels";
+import { MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKID} from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -50,7 +53,6 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 const CreepageVoltageView = (props) => {
-  const { image } = useCreepageVoltage(props);
   const { t } = useTranslation();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
@@ -71,9 +73,9 @@ const CreepageVoltageView = (props) => {
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.imgBoxStyle}>
-            {image ? (
-              <img src={image} className={classes.imgStyle} />
-            ) : (
+            {props.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ? 
+              (<SLDAsymWithLabels />) : props.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (<SLDSymWithLabels />)
+             : (
               <HvLoading className={classes.content} />
             )}
           </div>

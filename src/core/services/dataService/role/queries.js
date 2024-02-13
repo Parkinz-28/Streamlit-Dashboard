@@ -43,6 +43,6 @@ query GetMyPrivileges {
   get_my_privileges {
     privileges
     privilege_scope
-    scope_id
+    scope_id: project_id
   }
 }`;

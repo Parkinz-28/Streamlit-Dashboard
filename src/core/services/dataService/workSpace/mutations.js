@@ -13,11 +13,13 @@ mutation CreateWorkSpace($objects:[workspace_insert_input!]!)
 }`;
 
 
-export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!) {
-  fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson})
+export const UPDATE_WORKSPACE = gql`mutation SaveWorkspaceDetail($workspaceid: Int!, $workspacejson: jsonb!,$client_updated_at: String!) {
+fun_insert_task_instance(args: {workspaceid: $workspaceid, workspacejsonb: $workspacejson,client_updated_at: $client_updated_at})
   {
     workspace_id
     workspace_jsonb
+    is_outdated
+    updated_at
   }
 }`;
 export const REQUEST_CANCELLATION = gql`
@@ -29,49 +31,70 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 }`
 
 export const SAVE_DRAFT_DATA = gql`
-mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $inputjsonbui: jsonb!,$input_metadata:jsonb!) {
+mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
   get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
-    inputjsonbui: $inputjsonbui,inputmetadata:$input_metadata}) {
+    inputjsonbui: $inputjsonbui,updated_input_data_model: $updated_input_data_model,inputmetadata:$input_metadata, client_updated_at: $client_updated_at}) {
+      workspace_id
+      task_instance_id
+      task_id
+      in_data_model
+      out_data_model
       current_status
+      updated_at
       prev_execution_out_jsonb
       prev_execution_status
       in_jsonb
       out_jsonb
+      default_value
       in_metadata
+      default_value
       is_vector_validation
     }
   }`
 
 
 export const SAVE_DRAFT_NEW_CALCULATION = gql`
-  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int! )
+  mutation NewCalculation($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: String! )
   {
-  fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+  fn_new_calculation(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
   {
-    task_instance_id,
+    workspace_id
+    task_instance_id
+    task_id
+    in_data_model
+    out_data_model
     current_status
     prev_execution_out_jsonb
     prev_execution_status
     in_jsonb
     out_jsonb
     in_metadata
+    default_value
     is_vector_validation
+    is_outdated
+    updated_at
   }
 }`
 
 export const DISCARD_DRAFT_CHANGES = gql`
-mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int! )
+mutation DiscardDraft($workspace_id : Int!,$task_instance_id:Int!, $client_updated_at: String! )
 {
-get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id})
+get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskinstanceid:$task_instance_id, client_updated_at: $client_updated_at})
 {
-  current_status
-  prev_execution_out_jsonb
-  prev_execution_status
-  default_value
-  in_jsonb,
-  out_jsonb,
-  in_metadata
-  is_vector_validation
+      workspace_id
+      task_instance_id
+      task_id
+      in_data_model
+      out_data_model
+      current_status
+      updated_at
+      prev_execution_out_jsonb
+      prev_execution_status
+      in_jsonb
+      out_jsonb
+      in_metadata
+      default_value
+      is_vector_validation
 }
 }`
 
@@ -83,26 +106,112 @@ mutation CreateNewVersion ($option_code:String!, $workspace_id : Int!){
   }
 }`
 
+export const CREATE_NEW_STUDY_VERSION = gql`
+mutation Create_New_Study_Version ($projectid: Int!, $stagename: String!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int) 
+{
+  fn_create_new_study_version(args: {projectid: $projectid, stagename: $stagename, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid}) 
+  {
+    workspace_id
+    project_id
+    stage_name
+    study_id
+    template_id
+    version_num
+    major_version
+    minor_version
+    source_major_version
+    source_minor_version
+    version_description
+    workspace_jsonb
+    created_by
+    created_at
+    updated_by
+    updated_at
+  }
+}`
+
 export const COPY_DATA_MASTER_TO_LOCAL = gql`
 mutation CopyDataFromMasterToLocal($workspace_id: Int!, $study_id: Int!) {
-    fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
-    workspace_id,
-    source_study_output_id
-    }
+  fn_copy_from_master_local(args: {targetworkspaceid: $workspace_id, sourcestudyid: $study_id}) {
+    source_workspace_id,
+    target_workspace_id
   }
+}
 `
 export const PUBLISH_AGGREGATOR = gql`
-mutation PublishAggregator($outputstatus:String!,$studyoutputdata:jsonb!,
-  $workspace_id:Int!,$studyoutputmetadata:jsonb!, $releasenotes:String!) {
+mutation PublishAggregator($outputstatus:String!,
+  $workspace_id:Int!, $releasenotes:String!) {
  fn_publish_study(args: {
   outputstatus: $outputstatus,
-  studyoutputdata: $studyoutputdata, 
-  releasenotes: $releasenotes, 
-  workspaceid: $workspace_id, 
-  studyoutputmetadata: $studyoutputmetadata
+  releasenotes: $releasenotes,
+  workspaceid: $workspace_id,
 }) {
    study_id
    workspace_id
    version_num
+   is_published
+   output_status
+   release_notes
    }
 }`
+
+export const DELETE_VERSION = gql `
+mutation DeleteUnpublishedVersion($workspace_id : Int!)
+{
+fn_delete_unpublished_version(args:{workspaceid:$workspace_id})
+{
+  is_version_deleted   
+}
+}`
+
+export const SAVE_CANVAS_AS_TEMPLATE = gql `
+mutation Save_Canvas_As_Template ($workspaceid: Int!, $templatename: String!, $templatedesc: String, $ispublic: Boolean) 
+{
+  fn_save_canvas_as_template(args: {workspaceid: $workspaceid, templatename: $templatename, templatedesc: $templatedesc, ispublic: $ispublic}) 
+  {
+    template_name
+	template_desc
+	study_id
+	is_public_template
+	created_by
+	created_at
+  }
+}
+`
+export const DELETE_NODE=gql`mutation DeleteNodeWithBinding($workspaceid: Int!,$taskinstanceid: Int!) {
+  fn_delete_node_with_binding(args:{workspaceid:$workspaceid,taskinstanceid:$taskinstanceid}) {
+   workspace_id,
+    workspace_jsonb
+    __typename
+  }
+}`
+export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspaceid:Int!) {
+  update_workspace(where: {workspace_id: {_eq: $workspaceid}}, _set: {updated_at: "NOW()"}) {
+    returning {
+      updated_at
+    }
+  }
+}`
+
+export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid:Int!, $aggregatorinstancemetadata: jsonb!, $aggregatorinstanceid: Int!, $aggregatorinstancedata: jsonb!) {
+  fn_update_aggregator_instance_data(args: {aggregatorinstancedata: $aggregatorinstancedata, aggregatorinstanceid: $aggregatorinstanceid, aggregatorinstancemetadata: $aggregatorinstancemetadata, workspaceid: $workspaceid}) {
+    aggregator_instance_status
+  }
+}`
+
+export const MARK_AS_COMPLETED = gql`mutation fn_mark_as_completed($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb!, $inputjsonbui: jsonb!, $input_metadata: jsonb!, $mark_complete: Boolean!) {
+  get_task_instance_data: fn_mark_as_completed(
+    args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id, updated_input_data_model: $updated_input_data_model,inputjsonbui: $inputjsonbui, inputmetadata: $input_metadata, mark_complete: $mark_complete}
+  ) {
+    current_status
+    prev_execution_out_jsonb
+    prev_execution_status
+    in_jsonb
+    out_jsonb
+    in_metadata
+    is_vector_validation
+    updated_at
+    __typename
+  }
+}
+`

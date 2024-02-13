@@ -9,8 +9,26 @@ export const GET_NODE_STATUS_ID = gql`
 }`;
 
 export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
-subscription GetIntegratorData($sourcestudyid:Int!,$targetworkspaceid:Int! ) {
-     get_integrator_instance_data(args: {sourcestudyid: $sourcestudyid, targetworkspaceid: $targetworkspaceid}) {
-       current_status
-     }
-   }`;
+subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
+  get_aggregator_table_instance_data(
+    args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}
+  ) {
+    pulled_status,
+    aggregator_table_id
+  }
+}`;
+
+ export const UPDATE_TIME_SUBSCRIPTION = gql`subscription GetWorkspaceLastUpdatedAt($workspace_id: Int!) {
+  workspace: all_workspace_data(where: {workspace_id: {_eq: $workspace_id}}) {
+    updated_at
+    updated_by
+    updated_by_user{
+      email_id
+      family_name
+      given_name
+    }
+    workspace_updated_at{
+      updated_at
+    }
+  }
+}`

@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { useLazyQuery } from "@apollo/client";
-import { GET_ALL_STUDY_ROLE, GET_ROLES } from "../../core/services/dataService/role/queries";
 import { useSelector } from 'react-redux';
-import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS, ERROR } from "./../../core/constants";
 import { useTranslation } from "react-i18next";
 
+import { GET_ALL_STUDY_ROLE, GET_ROLES } from "@core/services/dataService/role/queries";
+import { ROLE_ACCESS_APPLICATION, ROLE_ACCESS_STUDIES, ROLE_ACCESS_STUDY, SUCCESS } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 // Every function must have comments
 /**
  * <Function description>
@@ -12,13 +13,14 @@ import { useTranslation } from "react-i18next";
  * @param   {<type>} param2 <description>
  * @param   {<type>} param3 <description>
  * @return  {<type>}        <description>
- */
+*/
 
 const useRoleManagement = () => {
-
+	
 	/**
 	 * Get all study data from database
-	 */
+	*/
+	const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
 	const [getStudyRoleList] = useLazyQuery(GET_ALL_STUDY_ROLE);
 	const [getRoleList] = useLazyQuery(GET_ROLES);
 
@@ -31,25 +33,16 @@ const useRoleManagement = () => {
 	const [showNewMemberDialog, setShowNewMemberDialog] = useState(false);
 	const [search, setOnSearch] = useState("");
 	const [refreshData, setRefreshData] = useState(false);
-	const [openSnack, setOpenSnack] = useState(false);
-	const [variant, setVariant] = useState("default");
-	const [snackMessage, setSnackMessage] = useState("");
 	const [applicationRoles, setApplicationRoles] = useState("");
-	const [studiesRoles, setStudiesRoles] = useState([]);
 	const [studiesPrivileges, setStudiesPrivileges] = useState("");
 	const [isSearched, setIsSearched] = useState(false);
 
 	const { t } = useTranslation();
-
 	const roles = useSelector((appSlice) => appSlice.appPrivileges);
 	useEffect(() => {
 		handleRole(ROLE_ACCESS_APPLICATION);
-		handleStudy(ROLE_ACCESS_STUDIES);
 		if (roles?.application.length > 0) {
 			setApplicationRoles(roles?.application[0]);
-		}
-		if (roles?.studies.length > 0) {
-			setStudiesRoles(roles?.studies);
 		}
 	}, [roles]);
 
@@ -77,15 +70,6 @@ const useRoleManagement = () => {
 		setStudiesPrivileges(studyPrivileges[0]);
 	}
 
-	/**
-	 * Click event get the list of studyies from study
-	 */
-	const handleStudy = (study) => {
-		const studyList = getStudyRoleList({ variables: { roleType: study + "%" } });
-		studyList.then(data => {
-			setStudiesData(data?.data?.study);
-		});
-	};
 
 	/**
 	 * Click event to show the new member dialog
@@ -126,13 +110,9 @@ const useRoleManagement = () => {
 		if (message === SUCCESS) {
 			setRefreshData(status);
 			setShowNewMemberDialog(false);
-			setVariant(SUCCESS);
-			setSnackMessage(t("AddUserSuccess"));
-			setOpenSnack(true);
+			displaySuccessSnackBar(t("AddUserSuccess"))
 		} else {
-			setVariant(ERROR);
-			setSnackMessage(t("AddUserFailed"));
-			setOpenSnack(true);
+			displayErrorSnackBar(t("AddUserFailed"))  
 		}
 	}
 
@@ -144,14 +124,7 @@ const useRoleManagement = () => {
 		setRefreshData(status);
 	}
 
-	/**
-	 * Function to handle the close snack bar
-	 */
-	const handleSnackClose = () => {
-		setOpenSnack(false);
-	}
-
-	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, openSnack, variant, snackMessage, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, handleStudy, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, handleSnackClose, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
+	return { selectedStudy, studiesData, selectedAccess, showStudies, roleContent, rolesData, showNewMemberDialog, search, refreshData, applicationRoles, setShowStudies, setRoleContent, setSelectedAccess, handleRole, onSearch, showNewMember, hideNewMemberDialog, updateExitingList, handleRefreshState, studiesRoles, studiesPrivileges, isSearched, onSearchChange }
 };
 
 export default useRoleManagement;

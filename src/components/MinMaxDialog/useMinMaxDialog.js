@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { useLazyQuery } from "@apollo/client";
-import { GET_TASK_DETAILS_OUTPUT } from "../../core/services/dataService/workSpace/queries";
+import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
-import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, INTAGGNODE, AGGREGATOR } from "../../core/constants";
-import postUpdateMinMaxToleranceRequest from "../../core/services/executionService/updateMinMaxToleranceRequest";
-import { getToken } from "../../core/services/authService/authService";
-import { sasApiRequest } from "../../core/services/authService/authConfig";
-import { useMsal } from "@azure/msal-react";
-import { useSelector } from "react-redux";
+import * as yup from "yup";
+
+import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "@core/constants";
+import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
+import { getToken } from "@core/services/authService/authService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
 
 const useMinMaxDialog = (props) => {
   const { nodes } = props;
@@ -19,8 +20,8 @@ const useMinMaxDialog = (props) => {
   const [openSubTask, setOpenSubTask] = useState(false);
   const [taskSelected, setTaskSelected] = useState(false);
   const [parameter, setParameter] = useState([]);
-  const [selectSubTaskChecked, setSelectSubChecked] = useState([]);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [selectSubTaskChecked, setSelectSubTaskChecked] = useState([]);
+  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [getTaskDetailsOut, { loading }] = useLazyQuery(
     GET_TASK_DETAILS_OUTPUT,
@@ -31,7 +32,8 @@ const useMinMaxDialog = (props) => {
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const [tagsFocus, setTagsFocus] = useState(false);
   /**
    * Form Validation schema
    */
@@ -110,7 +112,7 @@ const useMinMaxDialog = (props) => {
    * To handle Task Executable drop down change
    */
   const handleTaskChange = (e, item) => {
-    if (e && e.selected) {
+    if (e?.selected) {
       const selected = task.map((v) => {
         if (v.id === e.id) {
           return { ...v, selected: true };
@@ -134,13 +136,13 @@ const useMinMaxDialog = (props) => {
           }))
           .sort((a, b) => a.label.localeCompare(b.label));
       setSelectSubTask(subTask);
-      setSelectSubChecked([]);
+      setSelectSubTaskChecked([]);
       getTaskDetailsOutput(filteredData);
       setIsDirty(true);
     } else {
       setSelectSubTask([]);
       setTaskSelected(false);
-      setSelectSubChecked([]);
+      setSelectSubTaskChecked([]);
     }
   };
 
@@ -171,9 +173,11 @@ const useMinMaxDialog = (props) => {
     });
     setSelectSubTask(selected);
     const getFiltered = selected.filter((v) => v.selected);
-    setSelectSubChecked(getFiltered);
+    setSelectSubTaskChecked(getFiltered);
     setIsDirty(true);
     setValue("subTask", getFiltered, { shouldValidate: true });
+    if(getFiltered?.length === 0 && !tagsFocus)
+      setOpenSubTask(false);
   };
 
   /**
@@ -205,7 +209,7 @@ const useMinMaxDialog = (props) => {
    */
   const getParameterData = (res) => {
     if (res?.data?.get_task_instance_data?.length > 0) {
-      const data = res?.data?.get_task_instance_data[0]?.out_jsonb;
+      const data = res?.data?.get_task_instance_data[0]?.out_data_model;
       const getProcessedData = processObjectToArray(data);
       const filteredData = getFilteredData(getProcessedData);
       setParameter(filteredData);
@@ -282,21 +286,18 @@ const useMinMaxDialog = (props) => {
     const error = Object.keys(errors).length;
     if (error) {
       return;
-    } else {
-      if (
-        taskSelected &&
-        selectSubTaskChecked.length > 0 &&
-        selectedParameter.length > 0
-      ) {
-        getCanvasDetails.createEdgesFunction(selectSubTaskChecked, selectedParameter.length);
+    } else if (taskSelected && selectSubTaskChecked.length > 0 && selectedParameter.length > 0){
+          getCanvasDetails.createEdgesFunction(
+          selectSubTaskChecked,
+          selectedParameter.length
+        );
         handlePanel();
         props.closeDialog();
         setIsDirty(false);
         setTimeout(() => {
           props.handleSaveClick();
-        },300)
+        }, 300);
       }
-    }
   };
 
   /**
@@ -310,6 +311,7 @@ const useMinMaxDialog = (props) => {
    * Function to display error message
    */
   const parseStatusMessage = (name) => {
+    // Return the error message if it exists, or an empty string if there is no error.
     return errors?.[name]?.message || "";
   };
 
@@ -317,8 +319,8 @@ const useMinMaxDialog = (props) => {
    * Function to close Dialog on Dirty check
    */
   const onMinMaxCloseClick = () => {
-    if (isDirty) {
-      setConfirmationDialog(true);
+    if (isDirty && !outdatedPopup) {
+      setOpenConfirmationDialog(true);
     } else {
       props.closeDialog();
     }
@@ -338,7 +340,7 @@ const useMinMaxDialog = (props) => {
 
   let ValueArr = [];
   const getSelectedData = (parameter) => {
-    const modifiedObject = parameter.map((group) => {
+    parameter.map((group) => {
       const modifiedGroup = { ...group };
       Object.keys(modifiedGroup).forEach((key) => {
         if (
@@ -358,11 +360,8 @@ const useMinMaxDialog = (props) => {
     return ValueArr;
   };
 
-  const sorceNodeIds = selectSubTask.map((getId) => getId.id);
-  const taskIds = selectSubTask.map((getTaskId) => getTaskId.taskid);
-  const Label = selectSubTask.map((getLabel) => getLabel.label);
   const selectedParameters = getSelectedData(parameter);
-  
+
   const payload = {
     taskId: props.taskId,
     workspaceId: props.workspaceId,
@@ -407,10 +406,13 @@ const useMinMaxDialog = (props) => {
     parametercheckedChange,
     loading,
     openConfirmationDialog,
-    setConfirmationDialog,
+    setOpenConfirmationDialog,
     setIsDirty,
     onConfirmationClick,
     handlePanel,
+    outdatedPopup,
+    tagsFocus,
+    setTagsFocus
   };
 };
 

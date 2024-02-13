@@ -13,16 +13,16 @@ import {
   HvButton,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
-import ShortNameIconView from "../../../../components/shortNameIcon/ShortNameIconView";
+
+import ShortNameIconView from "@components/shortNameIcon/ShortNameIconView";
 import PlusIcon from "../../components/PlusIcon";
-import { ICONS } from "../../../../assets/icons/icons";
+import { ICONS } from "@assets/icons/icons";
 import useStudies from "./useStudies";
 import CreateEditStudyGroupView from "../dialogs/createEditStudyGroup/CreateEditStudyGroupView";
 import StudyGroupsView from "../studyGroups/StudyGroupsView";
-import { defaultAppStyles } from "../../../../core/themes/defaultAppStyles";
-import { SnackBarView } from "../../../../components";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import StudyMembersView from "../dialogs/studyMembers/StudyMembersView";
-import { PRIVILEGES } from "../../../../core/constants";
+import { PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   panelCss: {
@@ -113,11 +113,7 @@ function StudiesView(props) {
     selectedStudyData,
     openDialog,
     setOpenDialog,
-    openSnack,
-    variant,
-    snackMessage,
     handleClose,
-    handleSnackClose,
     studyGroups,
     editStudyGroup,
     editGroup,
@@ -359,12 +355,6 @@ function StudiesView(props) {
           cancelStudyMembersDialog={cancelStudyMembersDialog}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

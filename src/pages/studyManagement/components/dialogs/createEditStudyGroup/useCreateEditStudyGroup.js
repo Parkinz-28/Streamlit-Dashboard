@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from 'react-i18next';
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation } from "@apollo/client";
 import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
-import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "../../../../../core/services/dataService/studyManagement/mutations";
-import { INVALID, VALID, ERROR, CLOSE, SUCCESS, NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
-import { useTranslation } from 'react-i18next';
+
+import { CREATE_STUDY_GROUP, UPDATE_STUDY_GROUP } from "@core/services/dataService/studyManagement/mutations";
+import { INVALID, VALID, ERROR, CLOSE, SUCCESS, NAME_SCHEMA, DESCRIPTION } from "@core/constants";
 
 const useCreateEditStudyGroup = (props) => {
     const { studyId, editGroup, closeDialog } = props;
@@ -42,6 +43,7 @@ const useCreateEditStudyGroup = (props) => {
         return errors?.[name] ? INVALID : VALID;
     };
     const parseStatusMessage = (name) => {
+        // Return the error message if it exists, or an empty string if there is no error.
         return errors?.[name]?.message || "";
     };
     const onSubmit = (data) => {

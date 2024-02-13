@@ -46,30 +46,35 @@ export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid
     project_id
     }
   }
+  update_workspace(
+    where:{project_id:{_eq:$projectid}}
+    _set:{updated_at:"NOW()"}
+  ){
+    affected_rows
+  }
 }`;
 
 export const EDIT_PROJECT = gql`
 mutation UpdateProjectWithStation($projectid:Int,
   $projectname:String!,
   $shortname:String!,
-  $selectstudies:_int4,
-  $objects:[project_station_insert_input!]! 
+  $selectstudies:[Int!],
+  $visibility: String!,
+  $objects: jsonb! 
 )
 {
-  update_project(_set: {project_name:$projectname,short_name:$shortname,selected_studies:$selectstudies},
+  update_project(_set: {project_name:$projectname,short_name:$shortname,selected_studies:$selectstudies,visibility:$visibility},
   where:{project_id:{_eq:$projectid}})
   {
     returning{
       project_id
     }
   }
-  delete_project_station(where:{project_id:{_eq:$projectid}})
-  {
-    affected_rows
-  }  
-  insert_project_station(objects:$objects)
-  {
-    affected_rows
+  fn_update_project_station(args: {proj_id: $projectid, station_details: $objects}) {
+    station_shortname
+    station_name
+    country_name
+     __typename
   }
 }
 `;
@@ -83,7 +88,6 @@ mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
     status
     is_duplicate
     selected_studies
-    tagged_type
     created_by
     created_at
     updated_by

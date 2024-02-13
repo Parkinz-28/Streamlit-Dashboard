@@ -16,7 +16,7 @@ import {
   MAX_KEYWORD,
   MIN_KEYWORD,
   SQRT_KEYWORD,
-} from "core/constants";
+} from "@core/constants";
 import {
   expressionSpecialCharacterRegex,
   expressionSplitRegex,
@@ -26,12 +26,11 @@ import {
 export const validateVariableName = (val, index, formulaVariables, suggestedVariables, masterVariables) => {
   const checkVariableNames = [...formulaVariables];
   checkVariableNames.splice(index, 1);
-  const variableNames = checkVariableNames.map((e) => e.name);
+  const variableNames = checkVariableNames.map((e) => e.name || (e?.variableName ?? ""));
   const invalidCharacterCheck =
-    val.includes(" ") || /[0-9]/.test(val.charAt(0));
-
+  val?.includes(" ") || /[0-9]/.test(val.charAt(0));
   const isValidVariable = (val) => {
-    if (suggestedVariables.includes(val)) {
+    if (suggestedVariables.find(v=>v === val)) {
       return true;
     }
     if (masterVariables.includes(val)) {
@@ -39,28 +38,28 @@ export const validateVariableName = (val, index, formulaVariables, suggestedVari
     }
     return true;
   }
-
-  if (val?.toString()?.trim().length === 0) {
-    return ENTER_VARIABLE_NAME;
-  } else if (invalidCharacterCheck) {
-    return INVALID_CHARACTERS;
-  } else if (!!val.match(specialCharacterRegex)) {
-    return INVALID_CHARACTERS;
-  } else if (
-    val.includes(SQUARE_BRACKET_START) ||
-    val.includes(SQUARE_BRACKET_END) ||
-    val.includes("\\") ||
-    val.includes(TILDE)
-  ) {
-    return INVALID_CHARACTERS;
-  } else if (val.length > 30) {
-    return REACHED_MAX_NAME_LENGTH;
-  } else if (variableNames.includes(val.trim())) {
-    return DUPLICATES_NOT_ALLOWED;
-  }else if (!isValidVariable(val.trim())) {
-    return INVALID_VARIABLE_NAME;
-  } else {
-    return "";
+  const noStringCheck = val?.toString()?.trim().length === 0;
+  const specialCharacterCheck = !!val?.match(specialCharacterRegex);
+  const checkSymbols = val.includes(SQUARE_BRACKET_START) || val.includes(SQUARE_BRACKET_END) || val.includes("\\") || val.includes(TILDE);
+  const maxCharCheck = val?.length > 30;
+  
+  switch (true) {
+    case noStringCheck:
+      return ENTER_VARIABLE_NAME;
+    case invalidCharacterCheck:
+      return INVALID_CHARACTERS;
+    case specialCharacterCheck:
+      return INVALID_CHARACTERS;
+    case checkSymbols:
+      return INVALID_CHARACTERS;
+    case maxCharCheck:
+      return REACHED_MAX_NAME_LENGTH;
+    case variableNames.includes(val.trim()):
+      return DUPLICATES_NOT_ALLOWED;
+    case !isValidVariable(val.trim()):
+      return INVALID_VARIABLE_NAME
+    default:
+      return ""
   }
 };
 

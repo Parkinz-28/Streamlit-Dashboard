@@ -1,11 +1,12 @@
-import React, { memo } from "react";
+import React from "react";
+import PropTypes from "prop-types";
 import { Handle } from "reactflow";
 import { makeStyles } from "@mui/styles";
 import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
-import { integratorStatus } from "../../../../../core/enums";
-import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED } from "../../../../../core/constants";
+import { integratorStatus } from "@core/enums";
+import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   notExecutedStyle: {
@@ -38,7 +39,7 @@ const useStyles = makeStyles((theme) => ({
   },
   labelWrapper: {
     position: "absolute",
-    width: "200%",
+    width: "190%",
     top: "62px",
     left: "-28px",
     textAlign: "center",
@@ -51,9 +52,22 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "16px",
     fontFamily: "unset",
     overflow: "hidden",
+    height: "110%"
   },
   selectedNotExecutedNode: {
     boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
+  selectedExecutedNode:{
+    boxShadow: `rgba(60, 132, 13, 1) 0px 1px 4px, rgba(60, 132, 13, 0.45) 0px 0px 0px 5px`,
+    "& $labelWrapper": {
+      marginTop: "4px",
+    },
+  },
+  outdatedSelectedNode:{
+    boxShadow: `rgb(253 186 6) 0px 2px 4px, rgb(241 185 37 / 48%) 0px 0px 0px 5px`,
     "& $labelWrapper": {
       marginTop: "4px",
     },
@@ -89,16 +103,44 @@ const useStyles = makeStyles((theme) => ({
 }));
 const AggIntNodes = (props) => {
   const classes = useStyles();
-  const { statusData, statusLoading } = useAggIntNodes(props);
+  const { statusData } = useAggIntNodes(props);
+  let { selected } = props;
+  const checkPulledStatusApplyClass = (statusData) => {
+    if (selected) {
+      if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
+        return classes.outdatedSelectedNode
+      } else {
+        if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ||
+          (props?.data?.isPublished && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.NotAvailable)) {
+          return classes.selectedExecutedNode;
+        } else {
+          return classes.selectedNotExecutedNode
+        }
+      }
+    } else {
+      return '';
+    }
+  };
   return (
     <>
       <>
-        {props?.type === AGGREGATOR[0] &&
+        {props?.type === AGGREGATOR[0] && (
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${props?.data?.current_status && (props?.data?.current_status === PRELIMINARY || props?.data?.current_status === APPROVED) ? classes.activeStatus : ''}`}
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
+                props?.data?.isPublished 
+                  ? classes.activeStatus
+                  : ""
+              }
+              ${
+                 selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+              }` 
+            }
             >
-              <AggNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
+              <AggNodeSvg
+                nodeType={props?.type}
+                className={classes.iconWrapper}
+              />
               <Handle
                 className={classes.leftHandleWrapper}
                 type="target"
@@ -107,13 +149,31 @@ const AggIntNodes = (props) => {
               />
             </div>
           </>
-        }
-        {props?.type === INTEGRATOR[0] &&
+        )}
+        {props?.type === INTEGRATOR[0] && (
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Latest || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Latest) ? classes.activeStatus : statusData?.get_integrator_instance_data[0]?.current_status === integratorStatus.Outdated || (props?.data?.current_status && props?.data?.current_status === integratorStatus.Outdated) ? classes.outdatedStyle : classes.notExecutedStyle}`}
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
+                statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ||
+                    (props?.data?.current_status &&
+                      props?.data?.current_status === integratorStatus.Outdated) || ((props?.data?.isPublished && props?.type === INTEGRATOR[0] && (props?.data?.current_status === integratorStatus.Available)))
+                  ? classes.outdatedStyle :
+                statusData?.get_aggregator_table_instance_data[0]?.pulled_status ===
+                  integratorStatus.Latest ||
+                ((props?.data?.current_status &&
+                  props?.data?.current_status === integratorStatus.Latest) || ((props?.data?.isPublished && props?.type === INTEGRATOR[0] && (props?.data?.current_status !== integratorStatus.NotAvailable && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.Available))))
+                  ? classes.activeStatus
+                  : classes.notExecutedStyle
+              }
+              ${
+                checkPulledStatusApplyClass(statusData)
+              }`
+            }
             >
-              <IntNodeSvg nodeType={props?.type} className={classes.iconWrapper} />
+              <IntNodeSvg
+                nodeType={props?.type}
+                className={classes.iconWrapper}
+              />
               <Handle
                 className={classes.rightHandleWrapper}
                 type="source"
@@ -122,15 +182,20 @@ const AggIntNodes = (props) => {
               />
             </div>
           </>
-        }
+        )}
         <textarea
           className={`${classes.labelWrapper} ${classes.borderNone}`}
           value={props.data.label}
-          disable={true}
+          disabled={true}
         />
       </>
     </>
   );
 };
-
+AggIntNodes.propTypes = {
+  selected: PropTypes.bool,
+  data: PropTypes.shape({
+    isPublished: PropTypes.bool
+  })
+};
 export default React.memo(AggIntNodes);

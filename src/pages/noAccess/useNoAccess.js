@@ -1,5 +1,6 @@
 import { useMsal } from "@azure/msal-react";
-import { handleLogout } from "../../core/services/authService/authService";
+
+import { handleLogout } from "@core/services/authService/authService";
 // Every function must have comments
 /**
  * <Function description>
@@ -11,6 +12,7 @@ import { handleLogout } from "../../core/services/authService/authService";
 
 const useNoAccess = () => {
     const { instance } = useMsal();
+    
 
     /**
      * Logout the application and navigate back to login page
@@ -19,8 +21,12 @@ const useNoAccess = () => {
         handleLogout(instance);
     }
 
+    const onHome =()=>{
+        const url =  import.meta.env.REACT_APP_REQUEST_ACCESS;
+        window.open(url,"_blank");
+    }
 
-    return { handleLogoutApp };
+    return { handleLogoutApp,onHome };
 };
 
 

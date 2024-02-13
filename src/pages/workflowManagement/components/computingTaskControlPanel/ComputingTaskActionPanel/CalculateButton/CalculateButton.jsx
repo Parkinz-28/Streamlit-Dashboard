@@ -1,59 +1,56 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
-import { Download, Play, Report, Add } from "@hitachivantara/uikit-react-icons";
+import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
+import styled, { keyframes } from "styled-components";
+import { useTheme } from "@mui/styles";
+import { useDispatch, useSelector } from "react-redux";
+
 import useCalculateButton from "./useCalculateButton";
-import ConfirmationDialogView from "../../../../../../components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus } from "../../../../../../core/enums";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
   MMT_TASKID,
   AC_DC_ARRESTOR_GROUP_IDS,
-} from "core/constants";
+  MCA_OFF, 
+  MCA_ON
+} from "@core/constants";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
-import { SnackBarView } from "../../../../../../components";
-import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-import { useSelector } from "react-redux";
 
 function CalculateButton(props) {
   const { t } = useTranslation();
   const {
     handleCalculate,
     calculating,
-    handleCancelCalculate,
     openConfirmationDialog,
     setConfirmationDialog,
     handleSaveConfirmation,
     executionStatus,
     isDownloadDialogOpened,
-    setIsDownloadDialogOpened,
     onDownloadClick,
-    onDownloadCloseClick,
     closeDownload,
     selectOption,
-    setSelectOption,
     isAssetDialogOpened,
-    setIsAssetDialogOpened,
     closeAsset,
-    openSnack,
-    variant,
-    snackMessage,
-    handleSnackClose,
     handleCancelRunningExecution,
     enableInputControlPanel,
+    calculateClicked
   } = useCalculateButton(props);
   const theme = useTheme();
+  const dispatch = useDispatch();
+  let taskName = props.selectedTaskNodeDetails?.data?.taskName;
 
   const SpinnerAnimation = keyframes`
             to {
                 transform: rotate(360deg);
             }
         `;
-
+  
   const Spinner = styled.div`
     position: relative;
     width: 30px;
@@ -121,11 +118,12 @@ function CalculateButton(props) {
     return message;
   };
 
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (
     <>
       {!calculating && (
         <>
-          {props.newCalculateButtonVisible && !props.isProjectArchived? (
+          {!isViewerRole && props.newCalculateButtonVisible && !props.isProjectArchived? (
             <HvButton
               id="new_calculation"
               category="ghost"
@@ -135,7 +133,7 @@ function CalculateButton(props) {
             >
               {t("NewCalculation")}
             </HvButton>
-          ) : ( !props.isProjectArchived &&
+          ) : ( !props.isProjectArchived && !isViewerRole &&
             <HvButton
               id="calculate"
               category="ghost"
@@ -143,20 +141,22 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (((props.taskId === MMT_TASKID) ||
+                (((props.taskId === MMT_TASKID) || calculateClicked ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
                   ))) &&
-                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) ||
+                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved) ? true : false
+                  executionStatus === taskExecutionStatus.NotSaved) ||
+                  props.hasFormulaErrors ||
+                  (taskName === MCA_OFF || taskName === MCA_ON) ? true : false
               }
             >
               {t("Calculate")}
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {executionStatus === taskExecutionStatus.Success && (
+          {!isViewerRole && (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
             <HvDropDownMenu
               id="download_dropdown"
               keepOpened={false}
@@ -169,16 +169,18 @@ function CalculateButton(props) {
                 {
                   label: t("ExportToCSV"),
                   name: EXPORT_TO_CSV,
-                  icon: <Report />,
+                  disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
+                  icon: <DocCSV />,
                 },
               ]}
               value={selectOption}
-              onContainerCreation={""}
+              onContainerCreation={()=>{}}
               onClick={(e, item) => {
                 onDownloadClick(item);
               }} 
             />
           )}
+          
         </>
       )}
       {calculating && (
@@ -219,6 +221,7 @@ function CalculateButton(props) {
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
           taskInstanceId={props.taskInstanceId}
+          resorceGroupId={props?.studyResourceGroupId}
         />
       )}
       {isAssetDialogOpened && (
@@ -231,13 +234,14 @@ function CalculateButton(props) {
           taskName={props.taskName}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }
+
+CalculateButton.propTypes = {
+  isProjectArchived: PropTypes.bool,
+};
+CalculateButton.defaultProps = {
+  isProjectArchived: false,
+};
 export default React.memo(CalculateButton);

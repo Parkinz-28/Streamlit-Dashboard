@@ -1,21 +1,20 @@
-import { CREATE_STUDY, UPDATE_STUDY } from "../../../../../core/services/dataService/studyManagement/mutations";
-import { useMutation } from "@apollo/client";
 import { useEffect, useState } from "react";
+import { useMutation } from "@apollo/client";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
-import { INVALID, VALID, ERROR, CLICK_AWAY, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "../../../../../core/constants";
-import { GET_ALL_STUDY } from "../../../../../core/services/dataService/studyManagement/queries";
-import { GET_ALL_STUDY_ROLE } from "../../../../../core/services/dataService/role/queries";
-import { entityType } from "../../../../../core/enums";
 
+import { CREATE_STUDY, UPDATE_STUDY } from "@core/services/dataService/studyManagement/mutations";
+import { INVALID, VALID, NAME_SCHEMA, SHORT_NAME_SCHEMA, DESCRIPTION } from "@core/constants";
+import { GET_ALL_STUDY } from "@core/services/dataService/studyManagement/queries";
+import { GET_ALL_STUDY_ROLE } from "@core/services/dataService/role/queries";
+import { entityType } from "@core/enums";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useCreateEditStudy = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [variant, setVariant] = useState('default');
-  const [snackMessage, setSnackMessage] = useState('');
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { t } = useTranslation();
   const [defaultValues, setDefaultValue] = useState({});
@@ -43,7 +42,7 @@ const useCreateEditStudy = (props) => {
     refetchQueries: [{ query: GET_ALL_STUDY }, { query: GET_ALL_STUDY_ROLE }]
   });
 
-  const [updateStudyData, { updateData, updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {
+  const [updateStudyData, { updateStudyloading, updateStudyerror }] = useMutation(UPDATE_STUDY, {
     refetchQueries: [{
       query: GET_ALL_STUDY
     }]
@@ -74,6 +73,7 @@ const useCreateEditStudy = (props) => {
   };
 
   const parseStatusMessage = (name) => {
+    // Return the error message if it exists, or an empty string if there is no error.
     return errors?.[name]?.message || "";
   };
 
@@ -101,8 +101,7 @@ const useCreateEditStudy = (props) => {
           objects: {
             name: data.name,
             description: data.description,
-            short_name: data.shortName,
-            tags: { data: listOfTags }
+            short_name: data.shortName
           }
         }
       });
@@ -138,17 +137,9 @@ const useCreateEditStudy = (props) => {
       }
       props.handleCreateStudyDialog(false, true, saveObj);
     }, err => {
-      setVariant(ERROR);
-      setSnackMessage(t("CreateStudyFailedMessage"));
-      setOpenSnack(true);
+      displayErrorSnackBar(t("CreateStudyFailedMessage"))
     });
 
-  };
-
-
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
   };
 
   /**
@@ -170,8 +161,7 @@ const useCreateEditStudy = (props) => {
     parseStatus,
     parseStatusMessage, onAddTag,
     onDeleteTag, handleSubmit,
-    control, setValue, handleSnackClose, openSnack, variant,
-    snackMessage,
+    control, setValue,
     handleCloseStudyDialog,
     openConfirmationDialog,
     setConfirmationDialog

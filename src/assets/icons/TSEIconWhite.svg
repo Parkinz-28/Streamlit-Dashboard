@@ -1,0 +1,6 @@
+<svg width="24" height="20" viewBox="0 0 24 30" fill="none" xmlns="http://www.w3.org/2000/svg" >
+        <path d="M6.375 16.875L6.375 15H17.625V16.875H6.375Z" fill="#414141" />
+        <path d="M6.375 22.5V24.375H17.625V22.5H6.375Z" fill="#414141" />
+        <path d="M6.375 20.625V18.75H17.625V20.625H6.375Z" fill="#414141" />
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M0.75 0L13.875 0L23.25 9.375V30H0.75L0.75 0ZM13.875 9.375H20.625L13.875 2.62505V9.375ZM2.625 1.875L2.625 28.125H21.375V11.25H12V1.875L2.625 1.875Z" fill="#414141" />
+      </svg>

@@ -1,9 +1,6 @@
-// 12690 Study member popup window
-
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import useStudyMembers from "./useStudyMembers";
 import {
   HvButton,
   HvGrid,
@@ -16,8 +13,10 @@ import {
   HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
 import { People } from "@hitachivantara/uikit-react-icons";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import UserListView from "../../../../../components/userDetailsListView/UserListView";
+
+import useStudyMembers from "./useStudyMembers";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import UserListView from "@components/userDetailsListView/UserListView";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupLeftPanel: {

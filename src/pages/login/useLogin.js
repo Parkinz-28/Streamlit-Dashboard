@@ -1,5 +1,6 @@
 import { useMsal } from "@azure/msal-react";
-import { handleLogin } from "../../core/services/authService/authService";
+
+import { handleLogin } from "@core/services/authService/authService";
 
 /**
  * <Function description>

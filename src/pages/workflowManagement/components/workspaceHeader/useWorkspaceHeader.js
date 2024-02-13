@@ -1,12 +1,18 @@
-import { useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@apollo/client";
-import { GET_ALL_PROJECTS_STAGES } from "../../../../core/services/dataService/workSpace/queries";
 import { useEffect, useState } from "react";
-import ROUTECONTANT from "../../../../core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION } from "../../../../core/constants";
 import { useSelector, useDispatch } from 'react-redux';
-import { setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup } from "../../useWorkspaceManagementSlice"
+import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from "react-router-dom";
+import { useMutation, useQuery, useSubscription } from "@apollo/client";
+
+import { GET_ALL_PROJECTS_STAGES } from "@core/services/dataService/workSpace/queries";
+import ROUTECONTANT from "@core/routeConstants";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
+import { updateIsPublished } from "../workspaceCanvas/store/workspaceSlice";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -16,7 +22,33 @@ const useWorkspaceHeader = (props) => {
   let navigate = useNavigate();
   const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
   const stages = [];
+  const [openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup] = useState(false);
+  const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
+  const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+  const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const [loader,setLoader] = useState(false);
+  const [deleteVersion] = useMutation(DELETE_VERSION, {
+    fetchPolicy: 'no-cache'
+  });
+
+  const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+    UPDATE_TIME_SUBSCRIPTION,
+    {
+      variables: {
+        workspace_id: workSpaceSliceInfo.workSpaceId,
+      },
+    }
+  );
+
+  const showTemplatePopup = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
+  );
+
+  const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
       props.selectedStudies?.study?.map((studyData, index) => {
@@ -28,8 +60,16 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   const handleStudyTabsChange = (e, data, index) => {
+    dispatch(updateIsPublished(false));
+    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
-    if (props.isDirty === true) {
+    if (data?.study_id !== props.studyId && workSpaceSliceInfo.majorVersion.length === undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (data?.study_id !== props.studyId && workSpaceSliceInfo.majorVersion.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (props.isDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({
         ...props.initialClickedData,
@@ -54,7 +94,8 @@ const useWorkspaceHeader = (props) => {
         props.setOpenDrawer(false);
         props.setPanel(false);
         props.setStudy(data);
-        if (!props.saveButton) {
+        dispatch(setIsAggregatorPanelOpen(false));
+        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === props.updatedAt) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
             props.setIndex(index)
@@ -66,11 +107,51 @@ const useWorkspaceHeader = (props) => {
         }
       }
     }
-
   };
 
+  //Below function is called on clicking Delete Version button 
+  const onClickDeleteVersion = () => {
+    setOpenDeleteVersionConfirmationPopup(true);
+  }
+
+  //Below function is calling delete version api and displaying snackbar message
+  const handleDeleteVersion = (item) => {
+    deleteVersion({
+      variables: {
+        "workspace_id": workSpaceSliceInfo.workSpaceId
+      },
+    },
+      {
+        fetchPolicy: ''
+      }).then((res) => {
+        if (res?.data) {
+          if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
+            displaySuccessSnackBar(t("DeleteVersion_Successful"));
+            props?.setSearchParams({});
+            props.setPanel(false);
+            dispatch(removeDeletedVersion());
+          } else {
+            displayErrorSnackBar(t("DeleteVersion_Failed"));
+          }
+        }
+      }).catch((error) => {
+        displayErrorSnackBar(t("DeleteVersion_Failed"));
+      });
+  }
+
+  const handleConfirmationPopUp = () => {
+    setOpenExportCanvasPopup(true);
+  }
   const handleStageChange = (selection) => {
+    dispatch(updateIsPublished(false));
+    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false)
+    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length === undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
     workSpaceSliceInfo.setTaskNodeFunc();
     if (props.isDirty === true) {
       props.handleConfirmationModal();
@@ -94,8 +175,10 @@ const useWorkspaceHeader = (props) => {
         props.headerChangeHandler(STAGE);
       }
     }
-    else {
-      stages.map(obj => selection.label === obj.label);
+    else {if(props.stage !== selection.data){
+      dispatch(setIsAggregatorPanelOpen(false));
+      props.setOpenDrawer(false);
+      props.setPanel(false);
       if (!props.saveButton) {
         if (props.stage !== selection.data) {
           props.setTempStage(selection.data);
@@ -104,11 +187,10 @@ const useWorkspaceHeader = (props) => {
       } else {
         props.setStage(selection.data);
         props.setStudyFlag(!props.studyFlag);
+        navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
       }
-      props.setOpenDrawer(false);
-      props.setPanel(false);
-      navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
     }
+  }
   }
 
   stageData?.project_stage.map((data) => {
@@ -120,15 +202,23 @@ const useWorkspaceHeader = (props) => {
   });
 
   const handleVersionCreation = () => {
+    props.setOpenIntregtorDrawer(false)
+    props.setOpenDrawer(false)
+    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
-    if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
+    if (props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
+    } else if (!props.saveButton) {
+      props.handleSaveClick();
+      dispatch(setShowVersionPopup(true));
     } else {
       dispatch(setShowVersionPopup(true));
     }
   }
 
   const handleVersionChange = (selectedVersion) => {
+    props.setOpenDrawer(false)
+    props.setNewNodesFromResponse(true)
     if (selectedVersion === undefined || selectedVersion === null || workSpaceSliceInfo?.majorVersion === selectedVersion?.version) {
       return;
     } else {
@@ -144,6 +234,78 @@ const useWorkspaceHeader = (props) => {
     }
   };
 
-  return { stages, handleStudyTabsChange, handleStageChange, selectedStudyData, studyShortName, handleVersionCreation, workSpaceSliceInfo, handleVersionChange };
+  const onCanvasMenuOptionClick = (selectedOption) => {
+    switch (selectedOption?.name) {
+      case SAVE_TEMPLATE:
+        if (!props.saveButton) {
+          props.handleSaveClick();
+          setOpenSaveTemplatePopup(true);
+        } else {
+          setOpenSaveTemplatePopup(true);
+        }
+        break;
+      case DELETE_VERSIONS: setOpenDeleteVersionConfirmationPopup(true);
+        break;
+      case EXPORT_CANVAS: if (!props.saveButton) {
+        props.handleSaveClick();
+        handleConfirmationPopUp()
+      } else {
+        handleConfirmationPopUp();
+      }
+        break;
+      default: break;
+    }
+  }
+
+  const onNewTemplatePopupClose = () => {
+    setOpenSaveTemplatePopup(false);
+  }
+  const closeExporCanvasWindow = () => {
+    setOpenExportCanvasPopup(false);
+  }
+
+  const handlePublishDialog = () => {
+    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot){
+      props.handleSaveClick();
+    } 
+    if((isAggregatorPanelDirty || props?.isDirty) && workSpaceSliceInfo.isWorkSpaceSavedOrNot){
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isPublishButtonClicked: true
+      }));
+      props.handleConfirmationModal();
+    }else{
+      dispatch(setPublishDialog(!openPublishDialog));
+    }
+    props?.setOpenDrawer(false);
+  }
+
+  return {
+    stages,
+    handleStudyTabsChange,
+    handleStageChange,
+    selectedStudyData,
+    studyShortName,
+    handleVersionCreation,
+    workSpaceSliceInfo,
+    handleVersionChange,
+    onClickDeleteVersion,
+    openDeleteVersionConfirmationPopup,
+    setOpenDeleteVersionConfirmationPopup,
+    handleDeleteVersion,
+    onCanvasMenuOptionClick,
+    openSaveTemplatePopup,
+    onNewTemplatePopupClose,
+    openExportCanvasPopup,
+    setOpenExportCanvasPopup,
+    closeExporCanvasWindow,
+    saveDraftAggregator,
+    showTemplatePopup,
+    workSpaceNodes,
+    openPublishDialog,
+    handlePublishDialog,
+    loader,
+    setLoader
+  };
 }
 export default useWorkspaceHeader;

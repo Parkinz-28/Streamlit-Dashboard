@@ -7,6 +7,7 @@ import {
   HvGrid,
 } from "@hitachivantara/uikit-react-core";
 import useUserPoppers from "./useUserPoppers";
+import { v4 as uuidv4 } from 'uuid';
 
 const useStyles = makeStyles((theme) => ({
   buttonsGroup: {
@@ -38,6 +39,7 @@ const UsersPopperView = ({
 }) => {
   const { t } = useTranslation();
   const pageStyles = useStyles();
+  const uid = uuidv4();
 
   const { userClearData, userApplyFilter, temporaryArray, setTemporaryArray } =
     useUserPoppers({
@@ -58,6 +60,7 @@ const UsersPopperView = ({
           useSelector
           selectable
           values={temporaryArray}
+          key = {uid}
           onChange={(evt) => {
             setTemporaryArray(evt);
           }}

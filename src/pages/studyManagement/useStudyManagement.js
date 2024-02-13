@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_ALL_STUDY } from "../../core/services/dataService/studyManagement/queries";
 import { useTranslation } from 'react-i18next';
-import { SUCCESS, CLICK_AWAY } from "../../core/constants";
 
+import { GET_ALL_STUDY } from "@core/services/dataService/studyManagement/queries";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useStudyManagement = () => {
+	const { displaySuccessSnackBar } = useSnackBarService();
 	const [openDialog, setOpenDialog] = useState(false);
-	const [openSnack, setOpenSnack] = useState(false);
-	const [variant, setVariant] = useState('default');
-	const [snackMessage, setSnackMessage] = useState('');
 	const [selectedStudyData, setSelectedStudyData] = useState({});
 	const [editStudy, setEditStudy] = useState(false);
 	const { t } = useTranslation();
-
 	/**
 	 * Get all study data from database
 	 */
@@ -42,20 +39,12 @@ const useStudyManagement = () => {
 		setOpenDialog(isOpen);
 		if (successEditStudy) {
 			setSelectedStudyData(selectedStudy);
-			setVariant(SUCCESS);
-			setSnackMessage(t("CreateStudySuccesMessage"));
-			setOpenSnack(true);
+			displaySuccessSnackBar(t("CreateStudySuccesMessage"))
 		}
 	}
 
-	const handleSnackClose = (event, reason) => {
-		if (reason === CLICK_AWAY) return;
-		setOpenSnack(false);
-	};
-
 	return {
-		loading, error, data, handleCreateStudyDialog, openDialog, openSnack, setOpenSnack,
-		variant, setVariant, snackMessage, setSnackMessage, handleSnackClose, selectedStudyData, setSelectedStudyData, editStudy, setEditStudy, createStudyDialog, editStudyDialog
+		loading, error, data, handleCreateStudyDialog, openDialog, selectedStudyData, setSelectedStudyData, editStudy, setEditStudy, createStudyDialog, editStudyDialog
 	}
 };
 

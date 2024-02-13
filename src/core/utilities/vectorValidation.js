@@ -32,6 +32,19 @@ export function isVectorSizeValid(value) {
   return false;
 }
 
+export function getMaxRowsAndColumns() {
+  let maxRows = totalRows;
+  let maxColumns = totalColumns;
+  if (totalRows > 0 || totalColumns > 0) {
+    if (totalColumns === 0 && totalRows > 0) {
+      maxColumns = 1;
+    }
+    if (totalRows === 0 && totalColumns > 0) {
+      maxRows = 1;
+    }
+  }
+  return { maxRows, maxColumns }
+}
 
 function isRowColumnSizeValid(input) {
   let isError = false;
@@ -95,18 +108,18 @@ export function getVectorType(input) {
   if (input[input.length - 1] === ';') {
     input = input.substring(0, input.length - 1);
   }
-  if ((/,-?[0-9]*;/.test(input))
-    || (/[,](?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]/.test(input))) {
+  if ((/,-?[0-9]*;/.test(input)) //NOSONAR
+    || (/[,](?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]/.test(input))) { //NOSONAR
     return vectorType.ROWSCOLUMNS;
   }
 
   if (input.includes(',') &&
-    ((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input))
-      || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][,]*/.test(input)))) {
+    ((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input)) //NOSONAR
+      || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][,]*/.test(input)))) { //NOSONAR
     return vectorType.ONLYCOLUMNS;
   }
-  if (input.includes(';') && ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input))
-    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]*/.test(input)))) {
+  if (input.includes(';') && ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input)) //NOSONAR
+    || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]*/.test(input)))) {  //NOSONAR
     return vectorType.ONLYROWS;
   }
   return result;

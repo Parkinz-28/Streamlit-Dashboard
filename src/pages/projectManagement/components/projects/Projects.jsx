@@ -6,17 +6,17 @@ import {
   HvSimpleGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import useProjectGridView from "./useProjects";
-import InfiniteScroll from "react-infinite-scroll-component";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Info } from "@hitachivantara/uikit-react-icons";
 
+import useProjectGridView from "./useProjects";
+import InfiniteScroll from "react-infinite-scroll-component";
+import { ACTIVE, ARCHIVED } from "@core/constants";
+
 function Projects({
   initialDisplay,
   searchDisplay,
-  dataSearchProjects,
-  loadingSearchProjects,
   searchValue,
   display,
   isPinnedClicked,
@@ -26,6 +26,7 @@ function Projects({
   displayClearAll,
   allProjectsCalled,
   allProjectsRefetch,
+  filterStatusDetails,
 }) {
   const { t } = useTranslation();
   const { pinnedProjectsData, count, fetchMore, projectCardDisplay } =
@@ -78,8 +79,8 @@ function Projects({
             {t("Pinned")}
           </HvTypography>
           <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {sortedProjects.map((e) => {
-              return projectCardDisplay(e.project);
+            {sortedProjects.map((e, index) => {
+              return projectCardDisplay(e.project, index);
             })}
           </HvSimpleGrid>
           <hr className={pageStyles.rulerStyles} />
@@ -122,9 +123,19 @@ function Projects({
               )
             ) : (
               <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-                {allProjectsData?.search_projects.slice(0, count).map((e) => {
-                  return projectCardDisplay(e);
-                })}
+                {filterStatusDetails === `{${ARCHIVED}}` ||
+                filterStatusDetails === `{${ACTIVE},${ARCHIVED}}`
+                  ? allProjectsData?.search_projects
+                      .slice(0, count)
+                      .map((e, index) => {
+                        return projectCardDisplay(e, index);
+                      })
+                  : allProjectsData?.search_projects
+                      ?.filter((val) => val.status !== ARCHIVED)
+                      .slice(0, count)
+                      .map((e, index) => {
+                        return projectCardDisplay(e, index);
+                      })}
               </HvSimpleGrid>
             )
           ) : (
@@ -133,16 +144,16 @@ function Projects({
         </InfiniteScroll>
       )}
       {searchDisplay ? (
-        loadingSearchProjects ? (
+        allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
-        ) : dataSearchProjects?.project.length == 0 ? (
+        ) : allProjectsData?.search_projects.length === 0 ? (
           <HvEmptyState
             title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
             icon={<Info />}
           />
         ) : (
           <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {dataSearchProjects?.project.map((e) => {
+            {allProjectsData?.search_projects.map((e) => {
               return projectCardDisplay(e);
             })}
           </HvSimpleGrid>

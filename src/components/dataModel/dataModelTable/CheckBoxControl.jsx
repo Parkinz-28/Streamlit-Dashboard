@@ -1,0 +1,37 @@
+import { HvCheckBox } from "@hitachivantara/uikit-react-core";
+import React from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+
+function CheckBoxControl(props) {
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const { groupKey, parameterKey, checkBoxDisplay, defaultValue, currentExecutingStatus, readOnly, checkBoxEnable } = props;
+  const dispatch = useDispatch();
+
+  const checkBoxChange = (value,eventType) => {
+    dispatch(
+      updateControlPanelValues({
+        groupKey: groupKey,
+        parameterKey: parameterKey,
+        valueKey: checkBoxDisplay,
+        updateKey: "value",
+        value: value,
+        eventType: eventType
+      })
+    );
+  };
+
+  return (
+    <HvCheckBox
+      id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
+      checked={defaultValue}
+      disabled={checkBoxEnable}
+      readOnly={currentExecutingStatus || readOnly || isPublished}
+      onChange={(e) => {
+        checkBoxChange(e?.target?.checked, e?.type);
+      }}
+    />
+  );
+}
+
+export default React.memo(CheckBoxControl);

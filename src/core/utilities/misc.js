@@ -1,5 +1,6 @@
 import { workspaceStageType } from "../enums";
-import { EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START } from "../constants";
+import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
+import { orderSelectedObject } from "./arresterTableUtilities";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -11,11 +12,11 @@ export function createEnum(values) {
 
 export const evaluate = (leftValue, operator, rightValue) => {
   switch (operator) {
-    case '+': return leftValue + rightValue; break;
-    case '-': return leftValue - rightValue; break;
-    case '*': return leftValue * rightValue; break;
-    case '/': return leftValue / rightValue; break;
-    default: return null; break;
+    case '+': return leftValue + rightValue;
+    case '-': return leftValue - rightValue;
+    case '*': return leftValue * rightValue;
+    case '/': return leftValue / rightValue;
+    default: return null;
   }
 }
 
@@ -48,17 +49,17 @@ export const convertVectorToArray = (value) => {
 }
 
 export const convertArrayToVector = (value) => {
-  var str;
+  let str;
   if (Array.isArray(value[0])) {
-    str = value.map(innerArr => innerArr.map(item => item === null ? "null" : item).join(',')).join(';');
+    str = value.map(innerArr => innerArr.map(item => item === null ? EMPTY_VAL : item).join(',')).join(';');
   } else {
-    str = value.map(item => item === null ? "null" : item).join(",");
+    str = value.map(item => item === null ? EMPTY_VAL : item).join(",");
   }
   return str;
 }
 
 export const displayArrayToVector = (value) => {
-  var str = '';
+  let str = '';
   if (typeof value === 'string' || typeof value === 'number') {
     str = value
   }
@@ -99,7 +100,7 @@ export const hasAnEntry = (input) => {
 }
 
 export const splitByChar = (input, splitChar) => {
-  if (input?.length > 0) {
+  if ((EMPTY_VALUE+input)?.length > 0) {
     let inputRowStrings = input?.toString().split(splitChar);
     const lastValue = inputRowStrings[inputRowStrings.length - 1];
     if (!hasAnEntry(lastValue)) {
@@ -108,3 +109,107 @@ export const splitByChar = (input, splitChar) => {
     return inputRowStrings;
   }
 }
+
+export const checkForStringInArray = (value) => {
+  if (value.includes(";")) {
+    const subArray = value.split(";");
+    return checkForStringIn2DArray(subArray);
+  } else {
+    return value.split(",").some((subContent) => isNaN(subContent));
+  }
+};
+
+export const checkForStringIn2DArray = (value) => {
+  let output = false;
+   for(let i = 0; i < value.length; i++){
+    if(checkForStringInArray(value[i])){
+      output = true
+      break;
+    }
+  }
+  return output;
+};
+
+export const convert2DArrayToString = (input) => {
+  return input?.map((subArray) => subArray.join(",")).join(";")
+};
+
+export const convertBindingValueToString = (resolvedValue) => {
+  return resolvedValue?.toString().length > 0
+  ? typeof resolvedValue === OBJECT &&
+    resolvedValue?.some(Array.isArray)
+    ? convert2DArrayToString(resolvedValue)
+    : resolvedValue?.toString()
+  : EMPTY_VAL;
+}
+
+export const handleOutputValues = (input) => {
+  if (Array.isArray(input)){
+    if(input.some(Array.isArray)){
+      return convert2DArrayToString(input)
+    } else {
+      return input?.toString();
+    }
+  }
+  else if (input === null)
+    return EMPTY_VAL;
+  else if(input === undefined)
+    return EMPTY_VALUE;
+  else
+    return input;
+};
+
+export const getViewerRole = (roleData) => {
+  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === PROJECT_ADMIN.toLowerCase() || element?.toLowerCase() === ENGINEER.toLowerCase());
+  return isViewerRole;
+};
+
+export const getFilteredParameters = (allOptions, selectedParameters) => {
+  let selectedParams = selectedParameters?.slice(0, selectedParameters?.length -1);
+  const selectedLabels = (selectedParams ?? []).map(
+    (parameter) => parameter?.expressionName
+  );
+  return allOptions
+    .filter((parameter) => !selectedLabels.includes(parameter?.label))
+    .map((parameter, index) => {
+      if(selectedParameters[selectedParameters?.length - 1]?.expressionName === null && index === 0) {
+        return { ...parameter, selected: true };
+      } else if (selectedParameters[selectedParameters?.length - 1]?.expressionName === parameter?.label) {
+        return { ...parameter, selected: true };
+      } else return { ...parameter, selected: false };
+    });
+};
+
+export const checkMathemticalSymbols = (valueToCheck) => {
+  const value = valueToCheck?.toString();
+  return (
+    value.includes(FORMULA_SPLITTING_SYMBOL.add) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.subract) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.divide) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.comma) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.square) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.multiply) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.openingCurlyBracket) ||
+    value.includes(FORMULA_SPLITTING_SYMBOL.closingCurlyBracket)
+  );
+};
+
+export const returnOptionsList = (variables) => {
+  let output = [];
+  variables.forEach((variable, index) => {
+    if (variable?.name !== null && variable?.errors === null) {
+      output.push({ id: index + 1, label: variable?.name });
+    }
+  });
+  return output;
+};
+
+export const returnStringValue = (resolvedValue) => {
+  return resolvedValue?.toString().length > 0
+    ? typeof resolvedValue === OBJECT && !Array.isArray(resolvedValue)
+      ? orderSelectedObject(resolvedValue)
+      : typeof resolvedValue === OBJECT && resolvedValue?.some(Array.isArray)
+      ? convert2DArrayToString(resolvedValue)
+      : resolvedValue?.toString()
+    : EMPTY_VALUE;
+};

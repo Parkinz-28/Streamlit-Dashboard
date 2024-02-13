@@ -7,6 +7,7 @@ import {
   HvGrid,
 } from "@hitachivantara/uikit-react-core";
 import useStatePoppers from "./useStatePoppers";
+import { v4 as uuidv4 } from 'uuid';
 
 const useStyles = makeStyles((theme) => ({
   buttonsGroup: {
@@ -17,12 +18,17 @@ const useStyles = makeStyles((theme) => ({
   tagList: {
     maxHeight: "220px",
     overflowY: "auto",
-    padding: "0",
+    padding: 4,
   },
   topContainer: {
     maxHeight: "170px",
     overflowY: "auto",
   },
+  listStyle:{
+    "& .HvIsFocused":{
+      boxShadow: "none"
+    }
+  }
 }));
 
 const StatePopperView = ({
@@ -41,6 +47,7 @@ const StatePopperView = ({
     stateApplyFilter,
     temporaryArray,
     setTemporaryArray,
+    checkBoxFlag
   } = useStatePoppers({
     setShowContextMenu,
     applyFilterData,
@@ -52,7 +59,7 @@ const StatePopperView = ({
   });
 
   const pageStyles = useStyles();
-
+  const uid = uuidv4();
   return (
     <HvPanel className={pageStyles.tagList}>
       <HvGrid className={pageStyles.topContainer}>
@@ -61,9 +68,11 @@ const StatePopperView = ({
           useSelector
           selectable
           values={temporaryArray}
+          key = {uid}
           onChange={(evt) => {
             setTemporaryArray(evt);
           }}
+          className={pageStyles.listStyle}
         ></HvList>
       </HvGrid>
       <HvGrid className={pageStyles.buttonsGroup}>
@@ -71,7 +80,7 @@ const StatePopperView = ({
           {" "}
           {t("Clear")}
         </HvButton>
-        <HvButton category="primary" onClick={() => stateApplyFilter()}>
+        <HvButton disabled={checkBoxFlag === undefined} category="primary" onClick={() => stateApplyFilter()}>
           {" "}
           {t("ApplyFilter")}
         </HvButton>

@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-
 import {
   HvButton,
   HvDialog,
@@ -11,8 +10,8 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 import { User } from "@hitachivantara/uikit-react-icons";
+
 import useRevokeMember from "./useRevokeMember";
-import SnackBarView from "../../snackBar/SnackBarView";
 
 const useStyles = makeStyles((theme) => ({
   headerText: {
@@ -37,10 +36,6 @@ const useStyles = makeStyles((theme) => ({
 function RevokeMemberDialogView(props) {
   const {
     handleRevoke,
-    snackMessage,
-    handleSnackClose,
-    variant,
-    openSnack,
     getRolesByTitleCase,
     handleCancelDialog,
   } = useRevokeMember(props);
@@ -80,12 +75,6 @@ function RevokeMemberDialogView(props) {
           </HvButton>
         </HvDialogActions>
       </HvDialog>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

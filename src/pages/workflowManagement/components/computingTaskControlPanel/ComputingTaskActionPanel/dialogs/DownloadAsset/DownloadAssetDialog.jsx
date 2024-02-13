@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   HvDialog,
   HvDialogActions,
@@ -7,11 +8,11 @@ import {
   HvLoading,
   HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
-import useDownloadAssetDialog from "./useDownloadAssetDialog";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { SnackBarView } from "../../../../../../../components";
-import React from 'react';
+
+import useDownloadAssetDialog from "./useDownloadAssetDialog";
+
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
     overflow: "hidden",
@@ -59,12 +60,6 @@ const DownloadAssetDialog = (props) => {
     selectedAssets,
     isLoading,
     setIsLoading,
-    snackMessage,
-    setSnackMessage,
-    variant,
-    openSnack,
-    setOpenSnack,
-    handleSnackClose,
   } = useDownloadAssetDialog(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -114,7 +109,7 @@ const DownloadAssetDialog = (props) => {
             category="primary"
             disabled={selectedAssets.length == 0 ? true : false}
             onClick={() => {
-              if (selectedAssets.length > 0) {
+              if (!isLoading && selectedAssets.length > 0) {
                 setIsLoading(true);
                 onDownloadClick(selectedAssets[0]);
               }
@@ -125,12 +120,6 @@ const DownloadAssetDialog = (props) => {
         </HvDialogActions>
       </HvDialog>
 
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 };

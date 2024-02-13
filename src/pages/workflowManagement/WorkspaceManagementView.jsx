@@ -1,12 +1,12 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
+
 import useWorkspaceManagement from "./useWorkspaceManagement";
 import { WorkSpaceCanvas } from "./components";
-import { HvLoading } from "@hitachivantara/uikit-react-core";
-import { projectStatus } from "../../core/enums";
-import { useAppInsightsContext } from "@microsoft/applicationinsights-react-js";
-import { GRIDSTAR_APP_INSIGHTS } from "core/constants";
-
+import { projectStatus } from "@core/enums";
+import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
+import { GRIDSTAR_APP_INSIGHTS } from '@core/constants.js';
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
     height: "calc(100vh - 50px)",

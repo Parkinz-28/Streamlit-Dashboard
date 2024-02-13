@@ -3,15 +3,15 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import { useTranslation } from 'react-i18next';
+import { useQuery } from "@apollo/client";
+
 import {
   INVALID, VALID, NAME_SCHEMA, DESCRIPTION, STATE_SCHEMA,
   INPUT_CHECK_SCHEMA, OUTPUT_CHECK_SCHEMA,
-  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, SUCCESS,
-} from "../../../../../core/constants";
-import { GET_COMPUTING_STATE, GET_DATA_MODEL } from "../../../../../core/services/dataService/studyManagement/tasks/queries";
-import { useQuery } from "@apollo/client";
-import { taskStatusEnum } from "../../../../../core/enums";
-import { CLOSE } from "../../../../../core/constants";
+  MAX_DESCRIPTION_LIMIT, MAX_NAME_LIMIT, SUCCESS, CLOSE
+} from "@core/constants";
+import { GET_COMPUTING_STATE, GET_DATA_MODEL } from "@core/services/dataService/studyManagement/tasks/queries";
+import { taskStatusEnum } from "@core/enums";
 
 const useDataModel = (props) => {
   const [listOfTags, setListOfTags] = useState([]);
@@ -98,6 +98,7 @@ const useDataModel = (props) => {
   };
 
   const parseStatusMessage = (name) => {
+    // Return the error message if it exists, or an empty string if there is no error.
     return errors?.[name]?.message || "";
   };
 

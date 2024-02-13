@@ -12,11 +12,12 @@ import {
 import { Archive } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
-import useCreateEditStudyGroup from "./useCreateEditStudyGroup";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "../../../../../core/themes/defaultAppStyles";
-import { CLOSE } from "../../../../../core/constants";
-import ConfirmationDialogView from "../../../../../components/confirmationDialog/ConfimationDialogView";
+
+import useCreateEditStudyGroup from "./useCreateEditStudyGroup";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { CLOSE } from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   studyGroupDialog: {

@@ -1,23 +1,41 @@
-import { AC_DC_ARRESTOR_GROUP_IDS, currentSharingParamkeys } from "core/constants";
+import { AC_DC_ARRESTOR_GROUP_IDS, NODES, PROPS, currentSharingParamkeys } from "@core/constants";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
+import { useMsal } from "@azure/msal-react";
+import { useDispatch, useSelector } from "react-redux";
+import { setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { getToken } from "@core/services/authService/authService";
+import { getArresterData } from "@core/services/executionService/ArresterUtils";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useState } from "react";
+
+
+
+
 
 //This function is to flatten the object
-export const flattenJSON = (modelData, isError) => {
+export const flattenJSON = (modelData,inputMetaDataAliases, initArresterData , isError) => {
   let res = {};
   Object.entries(modelData).forEach(element => {
-    if (typeof element[1] === 'object') {
-      if (element[1].hasOwnProperty('value')) {
-        if (element[1].isErrorMessages && element[1].isErrorMessages.length > 0) {
+    const [key, value] = element;
+    if (typeof value === 'object') {
+      if (value.hasOwnProperty('value')) {
+        if (value?.errors && value?.errors.length > 0) {
           isError = true;
           return;
         }
-        if (element[1]?.value?.value_type === 'float') {
-          res[element[0]] = { "value": Number.parseFloat(element[1]?.value?.value) };
+        if (value?.value?.value_type === 'float') {
+          if(initArresterData[key]?.isBinding){
+            res[key] = { "value": Number(resolveAlias(initArresterData[key]?.value, inputMetaDataAliases))};
+          } else {
+            res[key] = { "value": Number.parseFloat(initArresterData[key]?.value) };
+          }
         } else {
-          res[element[0]] = { "value": element[1]?.value?.value };
+          res[key] = { "value": initArresterData[key]?.value };
         }
       }
-      if (element[1].hasOwnProperty(element[0])) {
-        res[element[0]] = { "value": element[1]?.[element[0]]?.value };
+      if (value.hasOwnProperty(key)) {
+        res[key] = { "value": initArresterData[key]?.value };
       }
     }
   });
@@ -25,7 +43,8 @@ export const flattenJSON = (modelData, isError) => {
 }
 
 //This function is get the required sipl and lipl input parameters for second window
-export const getFilterdData = (modelData, filter) => {
+export const getFilterdData = (modelData, filter, initArresterData) => {
+  modelData = JSON.parse(JSON.stringify(modelData));
   Object.entries(modelData).forEach(
     element => {
       if (currentSharingParamkeys.includes(element[0])) {
@@ -33,6 +52,7 @@ export const getFilterdData = (modelData, filter) => {
       }
     }
   )
+  filter.forEach(e => e.value.value = initArresterData[e?.groupKey]?.value);
   filter = filter.sort((a, b) => {
     const sort = currentSharingParamkeys;
     return ((sort.indexOf(a.groupKey) - sort.indexOf(b.groupKey)));
@@ -44,7 +64,7 @@ export const processObjectToArray = (modelData) => {
     let output = [];
     Object.entries(modelData).forEach(item => {
       const [key, value] = item;
-      if (value !== undefined) {
+      if (value !== undefined && key !== NODES && key !== PROPS) {
         if (Object.keys(value).length && typeof value === 'object') {
           output.push({ ...value, groupKey: key });
         }
@@ -60,18 +80,55 @@ export const arresterTaskIdExists = (groupId) => {
 }
 
 export const orderSelectedObject = (object) => {
-  if(typeof object === 'string'){
+  if(typeof object === 'string' && object !== null && object !== undefined){
     return orderSelectedObject(JSON.parse(object));
   }
-  if(typeof object === 'object'){
+  if(typeof object === 'object' && object !== null && object !== undefined){
   let temp_obj = {};
-    let sortKeys = Object.keys(object);
-    sortKeys.sort();
+    let sortKeys =Object.keys(object).sort((a,b) => a.localeCompare(b));;
     for (let key of sortKeys) {
       temp_obj[key] = object[key];
     }
-    delete temp_obj?.nodes;
-    delete temp_obj?.path;
     return JSON.stringify(temp_obj);
   }
 }
+
+const useGenerateArresterData = (props) =>{
+ const {instance} = useMsal();
+ const dispatch = useDispatch();
+ const initArresterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
+ const { displayErrorSnackBar } = useSnackBarService();
+ const [loading, setLoading] = useState(false);
+
+ const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
+  let payload = flattenJSON(general_inputs, inputMetaDataAliases, initArresterData);
+  if(payload?.Uc?.value.toString() === "NaN"){
+    payload.Uc.value = 0;
+  }
+  let currentSharingFilterData = [];
+  dispatch(setSelectedRecord());
+  setLoading(true);
+  getToken(instance, pythonUtilityApiRequest).then((data) => {
+    let token = data?.accessToken;
+    getArresterData(token, payload).then((response) => {
+      if (response?.data?.error) {
+        setLoading(false);
+        displayErrorSnackBar(response?.data?.error);
+      } else {
+        setLoading(false);
+        let arresterTable = response?.data;
+        getFilterdData(general_inputs, currentSharingFilterData, initArresterData);
+        getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData, initArresterData);
+        dispatch(setCurrentSharingParams(currentSharingFilterData));
+        dispatch(setGenerateArresterData(arresterTable));
+        dispatch(setToggleTableArresterWindow(true));
+      }
+    });
+  });
+};
+
+ return{
+    setLoading, generateArresterData ,loading
+ }
+};
+export default useGenerateArresterData;

@@ -1,3 +1,5 @@
+import React from 'react';
+import { makeStyles } from "@mui/styles";
 import {
   HvDialog,
   HvDialogTitle,
@@ -6,12 +8,44 @@ import {
   HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
+
 import useNewVersionPopup from "./useNewVersionPopup";
-import { ICONS } from "../../../../assets/icons/icons";
-import { makeStyles } from "@mui/styles";
-import React from 'react';
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
+  dialogStyle: {
+    "& .HvDialog-paper": {
+      maxWidth: 500,
+      borderRadius: 4,
+    },
+    "& .HvDialog-closeButton": {
+      minWidth: "auto ",
+      marginTop: -4,
+      marginRight: -4,
+    },
+    "& .HvTypography-normalText": {
+      fontSize: 14,
+      lineHeight: "21px",
+    },
+    "& .HvDialogActions-spacing": {
+      "& :not(:first-child)": {
+        marginLeft: 8,
+      },
+    },
+  },
+  titleStyle: {
+    padding: 16,
+    "& .HvDialogTitle-textWithIcon": {
+      marginLeft: 4,
+    },
+  },
+  contentStyle: {
+    padding: "0px 62px 16px 52px",
+  },
+  actionStyle: {
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    padding: 16,
+  },
   emptyVersionBtnStyle: {
     border: `1px solid ${theme.hv.palette.accent.acce2}`,
     color: theme.hv.palette.accent.acce2,
@@ -25,6 +59,7 @@ const NewVersionPopup = (props) => {
 
   return (
     <HvDialog
+      className={classes.dialogStyle}
       open={workSpaceSliceInfo?.showVersionPopup}
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
@@ -32,13 +67,14 @@ const NewVersionPopup = (props) => {
       id="cross-newversion"
     >
       <HvDialogTitle
+        className={classes.titleStyle}
         id="alert-dialog-title"
-        customIcon={<img src={ICONS.VERSION} />}
+        customIcon={<img alt='version-img' src={ICONS.VERSION} />}
       >
         {t("newVersion")}
       </HvDialogTitle>
-      <HvDialogContent>{t("newVersionMsg")}</HvDialogContent>
-      <HvDialogActions>
+      <HvDialogContent className={classes.contentStyle}>{`${t("newVersionMsgStartText")} ${t("Version")} ${workSpaceSliceInfo?.majorVersion} ${t("newVersionMsgEndText")}`}</HvDialogContent>
+      <HvDialogActions className={classes.actionStyle}>
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
         </HvButton>
@@ -50,7 +86,7 @@ const NewVersionPopup = (props) => {
           variant="primarySubtle"
           id="empty-version-btn"
         >
-          {t("emptyVersion")}
+          {t("StartFromBlank")}
         </HvButton>
         <HvButton
           onClick={() => {
@@ -58,8 +94,7 @@ const NewVersionPopup = (props) => {
           }}
           id="based-version-btn"
         >
-          {" "}
-          {t("basedVersion")}{" "}
+          {`${t("copyVersion")} ${workSpaceSliceInfo?.majorVersion}`}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

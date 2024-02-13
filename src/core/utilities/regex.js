@@ -1,8 +1,26 @@
-export const NumberRegex = new RegExp(/[1-9][0-9]*/)
-export const specialCharacterRegex = new RegExp(/[(){}".,:;!?'`@#$%^&*+=|></-]/)
-export const expressionSplitRegex = new RegExp(/[+-/^()*,]/g)
-export const expressionSpecialCharacterRegex = new RegExp(/[{}".:;!?'`@#$%&=|><]/)
-export const RemoveDOMElement = new RegExp(/(<([^>]+)>)/ig);
-export const RemoveMetaChar = new RegExp(/[^\w\s]/gi);
-export const floatRegex = /^-?\d*\.?\d+$/;
-export const stringSplitRegex = new RegExp(/([^\w\s])/)
+export const NumberRegex = new RegExp(/[1-9][0-9]*/); // NOSONAR
+export const specialCharacterRegex = new RegExp(
+  /[(){}".,:;!?'`@#$%^&*+=|></-]/
+); // NOSONAR
+export const expressionSplitRegex = new RegExp(/[+-/^()*,]/g); // NOSONAR
+export const expressionSpecialCharacterRegex = new RegExp(
+  /[{}".:;!?'`@#$%&=|><]/
+); // NOSONAR
+export const RemoveDOMElement = new RegExp(/(<([^>]+)>)/gi); // NOSONAR
+export const RemoveMetaChar = new RegExp(/[^\w\s]/gi); // NOSONAR
+export const floatRegex = /^-?\d*\.?\d+$/; // NOSONAR
+export const stringSplitRegex = new RegExp(/([^\w\s])/); // NOSONAR
+export const CommaSeparated = new RegExp(/,/g); // NOSONAR
+export const SemicolonSeparated = new RegExp(/;/g); // NOSONAR
+export const EscapedCharachter = new RegExp(/\r?\n?/g); // NOSONAR
+export const RemoveValueUnitFromParameter = new RegExp(/\([^)]*(\w*\d+\w*|null|\d+(\.\d+)?)[^)]*\)*/g); // NOSONAR
+export const AlphaSpecialChar = new RegExp(/^[A-Za-z!@#$%^&*()_+=[\]{};:'"\\|,<>/?`~-]+$/); // NOSONAR
+export const ComplexNumber = new RegExp(/^(?:-?\d+(?:\.\d+)?[+\-*/()]?i?[ ]?(?:[+\-*/()]?[-]?\d+(?:\.\d+)?i?)?(?:, ?-?\d+(?:\.\d+)?[+\-*/()]?i?[ ]?(?:[+\-*/()]?[-]?\d+(?:\.\d+)?i?)?)*)$/); // NOSONAR
+export const NumberwithSeparator = new RegExp(/^-?0*\d{0,3}(,\d{3})*(?:\.\d+)?(?:[,;]-?0*\d{0,3}(,\d{3})*(?:\.\d+)?)*[;,]?$/); // NOSONAR
+export const REPLACEBACKSLASH = new RegExp(/\\/g); // NOSONAR
+export const COMPLEXNUMBERREGEX = new RegExp(/^([-+]?\d*\.?\d+(?:[e][-+]?\d+)?)\s*([-+])\s*(\d*\.?\d+(?:[e][-+]?\d+)?)i$/); // NOSONAR
+export const ExponentialRegex = new RegExp(/[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)/g); // NOSONAR
+export const AddSpace = new RegExp(/([a-z])([A-Z])/g); // NOSONAR
+export const alphanumericRegex = new RegExp(/[a-zA-Z0-9]+$/); // NOSONAR
+export const formulaSplitRegex = new RegExp(/[a-zA-Z0-9]+|[+-/^()*,]/g) //NOSONAR
+export const onlyNumberRegex = new RegExp(/^(-?\d+(\.\d+)?)$/); //NOSONAR

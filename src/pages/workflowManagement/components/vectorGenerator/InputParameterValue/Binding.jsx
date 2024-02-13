@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -6,12 +7,14 @@ import {
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { AMPERSAND, FLOAT } from "core/constants";
-import { ICONS } from "assets/icons/icons";
-import DataBindingView from "components/dataModel/dataBinding/DataBindingView";
+
+import { AMPERSAND, FLOAT } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
+import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
-import EditDataBindingPopup from "components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "components/confirmationDialog/ConfimationDialogView";
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   bindingStyle: {
@@ -25,12 +28,16 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: "center",
     backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
-    height: "34px",
+    height: "32px",
   },
   bindingIconButtonStyles: {
     paddingLeft: 15,
     minWidth: 30,
   },
+  publishedStyle:{
+    minWidth: 30,
+    height: 32,
+  }
 }));
 
 const Binding = (props) => {
@@ -66,16 +73,20 @@ const Binding = (props) => {
     setOpenConfirmationDialog,
     closingBindingPopup,
     boundedVectorValue,
-    displayErrorToast
+    displayErrorToast,
+    availableNodesForBinding,
+    selectedTaskNodeDetails,
+    displayEdit,
+    isViewerRole 
   } = useBinding(props);
-
+  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !props.isViewerRole;
   return (
     <>
       {hasBinding ? (
         <HvTooltip
-          className={classes.bindingStyle}
+          className={`${classes.bindingStyle} `}
           title={
-            <HvTypography>{boundedVectorValue(parameterValue)}</HvTypography>
+            <HvTypography dangerouslySetInnerHTML={{__html: (replaceNulltoItalic(boundedVectorValue(parameterValue)))}}/>
           }
         >
           <HvTypography
@@ -86,22 +97,24 @@ const Binding = (props) => {
               handleBindNavigation(e, parameterValue, index);
             }}
             onContextMenu={(event) => {
-              handleBindingRightClick(
-                event,
-                parameterName,
-                index,
-                parameterValue
-              );
+              if (!isViewerRole && !props.executionStatusFlag && !props.isProjectArchived) {
+                handleBindingRightClick(
+                  event,
+                  parameterName,
+                  index,
+                  parameterValue
+                );
+              }
             }}
           >
             {AMPERSAND}
           </HvTypography>
         </HvTooltip>
       ) : (
-        <HvButton
+       <HvButton
           id="ampersand-btn"
           category="ghost"
-          startIcon={<img src={ICONS.BIND} />}
+          startIcon={!isEditable ?"":<img alt="" src={ICONS.BIND} />}
           onClick={(evt) => {
             if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);
@@ -109,7 +122,8 @@ const Binding = (props) => {
               displayErrorToast(t("NotSupportedDataBinding"))
             }
           }}
-          className={classes.bindingIconButtonStyles}
+          className={isEditable ? classes.publishedStyle: classes.bindingIconStyles}
+          disabled={!isEditable}
         ></HvButton>
       )}
       {dataBindingPopup && (
@@ -118,22 +132,27 @@ const Binding = (props) => {
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
-          nodes={props.nodes}
+          nodes={availableNodesForBinding}
           workspaceId={props.workspaceId}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          dataBindingNodes={props.nodes}
+          dataBindingNodes={availableNodesForBinding}
           setUnitValue={setUnitValue}
           bindingItemData={bindingItemData}
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
-          inputMetaData={inputMetaData}
+          aliasesData={inputMetaData}
           index={selectedIndex}
           parameterName={parameterName}
+          taskLabel={props?.taskLabel}
+          targetTaskId={selectedTaskNodeDetails?.data.taskId}
+          isVector={true}
+          valueType={FLOAT}
         />
       )}
       <EditDataBindingPopup
+        displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         id="popper"
@@ -145,6 +164,8 @@ const Binding = (props) => {
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
+        taskLabel={props?.taskLabel}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
       {openConfirmationDialog && (
         <ConfirmationDialogView
@@ -154,10 +175,19 @@ const Binding = (props) => {
             closingBindingPopup(parameterValue);
           }}
           messageId={t("WorkspaceDirtyWarningMsg")}
+          isVector={true}
         />
       )}
     </>
   );
 };
+Binding.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+};
 
+Binding.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+};
 export default React.memo(Binding);

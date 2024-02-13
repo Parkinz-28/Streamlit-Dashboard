@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
-import useDatePoppers from "./useDatePoppers";
 import {
   HvButton,
   HvDatePicker,
   HvTypography,
   HvStack,
 } from "@hitachivantara/uikit-react-core";
+
+import useDatePoppers from "./useDatePoppers";
 
 const useStyles = makeStyles((theme) => ({
   buttonsGroup: {

@@ -9,14 +9,16 @@ import {
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+
 import {
   PROJECT_DISPLAY_USERS,
   PROJECT_STATES,
   PROJECT_DATE,
   PROJECT_TAGS,
-} from "../../../../core/constants";
+} from "@core/constants";
 
 import useFilterDisplay from "./useFilterDisplay";
+import { v4 as uuidv4 } from 'uuid';
 
 function FilterDisplayView(props) {
   const { t } = useTranslation();
@@ -131,12 +133,15 @@ function FilterDisplayView(props) {
     onTagClearHandler,
     onTagApplyHandler,
   } = useFilterDisplay(props);
+  const uid = uuidv4();
 
   let tagValues = Object.entries(props.applyFilterData.ProjectTags).map(
     (entry) => {
       return { [entry[0]]: entry[1] };
     }
   );
+
+  const isAllCheckboxClicked = statePlaceHolder?.length && statePlaceHolder?.find((e) => e?.selected === true);
 
   return (
     <>
@@ -179,6 +184,7 @@ function FilterDisplayView(props) {
                   maxContent
                   selectable
                   values={userPlaceHolder}
+                  key = {uid}
                   onChange={(evt) => {
                     filterChangeHandler(evt);
                   }}
@@ -238,6 +244,7 @@ function FilterDisplayView(props) {
                   useSelector
                   selectable
                   values={statePlaceHolder}
+                  key = {uid}
                   onChange={(evt) => {
                     filterChangeHandler(evt);
                   }}
@@ -247,7 +254,7 @@ function FilterDisplayView(props) {
                 <HvButton category="secondary" onClick={onStateClearHandler}>
                   {t("Clear")}
                 </HvButton>
-                <HvButton onClick={onStateApplyHandler}>
+                <HvButton disabled={!isAllCheckboxClicked} onClick={onStateApplyHandler}>
                   {t("ApplyFilter")}
                 </HvButton>
               </HvGrid>
@@ -365,6 +372,7 @@ function FilterDisplayView(props) {
                           useSelector
                           selectable
                           values={tagPlaceHolder}
+                          key = {uid}
                           onChange={(evt) => {
                             filterChangeHandler(evt);
                           }}

@@ -4,9 +4,10 @@ import { createBrowserHistory } from "history";
 const browserHistory = createBrowserHistory({ basename: '' });
 export const reactPlugin = new ReactPlugin();
 
+
 export const appInsights = new ApplicationInsights({ config: {
   enableAutoRouteTracking: true,
-  connectionString: process.env.REACT_APP_INSIGHTS_STRING,
+  connectionString: import.meta.env.REACT_APP_APP_INSIGHTS_CONNECTION_STRING,
   extensions: [reactPlugin],
   extensionConfig: {
     [reactPlugin.identifier]: { history: browserHistory }

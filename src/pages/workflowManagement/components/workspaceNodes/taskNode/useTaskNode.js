@@ -1,24 +1,31 @@
-import { useEffect, useState } from "react";
-import { GET_NODE_STATUS_ID } from "../../../../../core/services/dataService/workSpace/subscription.js";
+import { useEffect, useState,useRef } from "react";
 import { useSubscription } from "@apollo/client";
-import { CLICK_AWAY, NODE_TEXT, DOT } from "../../../../../core/constants";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 
+import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
+import { NODE_TEXT, DOT } from "@core/constants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+
 const useTaskNode = (props) => {
+  const { displayErrorSnackBar } = useSnackBarService();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [disabled, setDisabled] = useState(true);
   const [initialText, setInitialText] = useState("");
-  const [openSnack, setOpenSnack] = useState(false);
   const [border, showBorder] = useState(false);
   const [text, setText] = useState(props?.data?.label);
-  const [snackMessage, setSnackMessage] = useState("");
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
+  const textareaRef = useRef(null);
+
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
+
+  const selectedStudyId = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
   );
   const { data: statusData, loading: statusLoading } = useSubscription(
     GET_NODE_STATUS_ID,
@@ -49,10 +56,38 @@ const useTaskNode = (props) => {
     }
   };
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
+  
+  const adjustTextAccordingToCanvas = () => {
+    const textArea = textareaRef.current;
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    const getViewportDataOfCanvas = workSpaceSliceInfo.reactFlowInstance.getViewport()
+
+    const position = textArea.getBoundingClientRect();
+
+    const rightPos = position.right + window.scrollX;
+    const bottomPos = position.bottom + window.scrollY;
+
+    if (rightPos - viewportWidth > 0) {
+      let widthDifference = rightPos - viewportWidth
+
+      workSpaceSliceInfo.reactFlowInstance?.setViewport({
+        x: getViewportDataOfCanvas.x - widthDifference,
+        y: getViewportDataOfCanvas.y,
+        zoom: getViewportDataOfCanvas.zoom,
+      });
+    }
+
+    if (bottomPos - viewportHeight > 0) {
+      let heightDifference = bottomPos - viewportHeight
+
+      props.data.reactFlowInstance?.setViewport({
+        x: getViewportDataOfCanvas.x,
+        y: getViewportDataOfCanvas.y - heightDifference,
+        zoom: getViewportDataOfCanvas.zoom,
+      });
+    }
+  }
 
   const onBlurhandler = (e) => {
     setText(text.trim());
@@ -69,8 +104,7 @@ const useTaskNode = (props) => {
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
       if (initialText.trim() !== text.trim()) {
-        setSnackMessage(t("NameAlreadyTaken"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("NameAlreadyTaken"))
         setText(initialText);
       }
     } else if (
@@ -80,15 +114,13 @@ const useTaskNode = (props) => {
     ) {
       if (initialText.trim() !== text.trim()) {
         isIntegratorDuplicateNode = true;
-        setSnackMessage(t("DISALLOWEDNAME"));
-        setOpenSnack(true);
+        displayErrorSnackBar(t("DISALLOWEDNAME"))
         setText(initialText);
       }
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
-      setSnackMessage(t("NodeEmpty"));
-      setOpenSnack(true);
+      displayErrorSnackBar(t("NodeEmpty"))
       setText(initialText);
     }
     //if name is unique and not empty then set node name
@@ -104,6 +136,12 @@ const useTaskNode = (props) => {
     ) {
       props?.data?.setSaveButton(false);
     }
+    const textarea = textareaRef.current;
+    if (textarea) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+  }
+
     showBorder(false);
     setDisabled(true);
   };
@@ -153,20 +191,19 @@ const useTaskNode = (props) => {
     setDisabled,
     initialText,
     setInitialText,
-    openSnack,
-    setOpenSnack,
     border,
     showBorder,
-    handleSnackClose,
     onBlurhandler,
     onDoubleClick,
     onClickEvnt,
-    snackMessage,
     setText,
     text,
     handleKeyDown,
     setCheckRightClick,
     checkRightClick,
+    textareaRef,
+    selectedStudyId,
+    adjustTextAccordingToCanvas
   };
 };
 

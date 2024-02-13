@@ -76,8 +76,36 @@ import Preview from "./Preview.svg";
 import WelcomIcon from "./WelcomIcon.svg";
 import HitachiNext from "./HitachiNext.svg";
 import LoginImage from "./LoginImage.svg";
+import AtSign from "./AtSign.svg";
+import AtSignBlueColor from "./AtSignBlueColor.svg";
+import Sort from "./Sort.svg";
+import NodeType from "./NodeType.svg";
+import Template from "./Template.svg";
+import SaveTemplate from "./SaveTemplate.svg";
+import Info from "./Info.svg";
+import BlankTemplate from "./BlankTemplate.svg";
+import OpenSelectionarea from "./OpenSelectionarea.svg";
+import FrontPage from "./FrontPage.svg";
+import FrameGridLogo from "./FrameGridLogo.svg";
+import ShapeBan from "./ShapeBan.svg";
+import Frame from "./Frame.svg";
+import Danger from "./Danger.svg"
+import Deploy from "./Deploy.svg";
+import DocBlue from "./DocBlue.svg";
+import AggregatorTask from "./AggregatorTask.svg";
+import NoParameters from "./NoParameters.svg";
+import DataBindingAmpersand from "./DataBindingAmpersand.svg";
+import FunctionFormula from "./FunctionFormula.svg";
+import IntegraterNodes from "./IntegraterNodes.svg";
+import VectorMenu from "./VectorMenu.svg";;
+import NodeIconBlue from "./NodeIconBlue.svg";
+import NodeIconWhite from "./NodeIconWhite.svg";
+import StudyIconBlue from "./TSEIconBlue.svg";
+import TSEIconWhite from "./TSEIconWhite.svg";
+import TseDrawerNodes from "./TseDrawerNodes.svg"
 
 export const ICONS = {
+  NOPARAMETERS: NoParameters,
   DOC: Doc,
   NOPROPERTIES: NoProperties,
   COMPUTINGTASK: ComputingTask,
@@ -123,7 +151,7 @@ export const ICONS = {
   VALVES: Valves,
   VECTORGENERATOR: VectorGenerator,
   VECTORGENERATED: VectorGenerated,
-  VECTORGENERATEDDISABLED:VectorGeneratedDisabled,
+  VECTORGENERATEDDISABLED: VectorGeneratedDisabled,
   VERSION: Version,
   WARNING: Warning,
   COMPLETED: Completed,
@@ -146,8 +174,8 @@ export const ICONS = {
   CORRECTICON: CorrectIcon,
   ERRORICON: ErrorIcon,
   FORMULAICONEXECUTED: FormulaIconExecuted,
-  TABLE:Table,
-  FormulaIconDisabled:FormulaIconDisabled,
+  TABLE: Table,
+  FormulaIconDisabled: FormulaIconDisabled,
   BLUEARRESTERTABLE: BlueArresterTable,
   AGGNODE: AggNode,
   INTNODE: IntNode,
@@ -156,4 +184,30 @@ export const ICONS = {
   WELCOMICON: WelcomIcon,
   HITACHINEXT: HitachiNext,
   LOGINIMAGE: LoginImage,
+  ATSIGNBLUECOLOR: AtSignBlueColor,
+  ATSIGN: AtSign,
+  SORT: Sort,
+  TEMPLATEICON: NodeType,
+  TEMPLATE: Template,
+  SAVETEMPLATE: SaveTemplate,
+  INFO: Info,
+  BLANKTEMPLATE: BlankTemplate,
+  OPENSELECTIONAREA: OpenSelectionarea,
+  FRONTPAGE: FrontPage,
+  FRAMEGRIDLOGO: FrameGridLogo,
+  SHAPEBAN: ShapeBan,
+  DANGER: Danger,
+  FRAME: Frame,
+  DEPLOY: Deploy,
+  DOCBLUE: DocBlue,
+  AGGREGATORTASK: AggregatorTask,
+  DATABINDINGAMPERSAND: DataBindingAmpersand,
+  FUNCTIONFORMULA: FunctionFormula,
+  INTEGRATERNODES: IntegraterNodes,
+  VECTORMENU: VectorMenu,
+  NODEICONBLUE:NodeIconBlue,
+  NODEICONWHITE:NodeIconWhite,
+  TSEICONBLUE:StudyIconBlue,
+  TSEICONWHITE:TSEIconWhite,
+  TSEDRAWERNODES: TseDrawerNodes,
 };

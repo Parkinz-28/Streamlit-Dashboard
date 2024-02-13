@@ -1,21 +1,24 @@
+import React from 'react';
 import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
 } from "@azure/msal-react";
-import { Routes, Route, Navigate } from "react-router-dom";
-import AppRoutes from "./../routes/routes";
-import AppBarView from "../components/appBar/AppBarView";
-import { Login } from "../pages";
 import { makeStyles, useTheme } from "@mui/styles";
-import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS } from "./../core/constants";
-import useApp from "./useApp";
-import { HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvLoading, HvSnackbarProvider } from "@hitachivantara/uikit-react-core";
 import { AppInsightsContext } from "@microsoft/applicationinsights-react-js";
-import { appInsights, reactPlugin } from "./../core/AppInsights/appInsights.js";
-import NoAccess from "./../pages/noAccess/NoAccessView.jsx";
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import AppRoutes from "@routes/routes";
+import AppBarView from "@components/appBar/AppBarView";
+import { Login } from "@pages";
+import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
+import useApp from "./useApp";
+import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
+import NoAccess from "@pages/noAccess/NoAccessView.jsx";
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
+
 
 const useStyles = makeStyles((theme) => ({
   header: {
@@ -30,6 +33,17 @@ const useStyles = makeStyles((theme) => ({
   centerLoading: {
     height: "calc(100vh - 50px)",
   },
+  messageStyle: {
+    "& .SnackbarItem-message": {
+      padding: "3px 0px",
+    },
+    "& .HvSnackbarContentWrapper-root":{
+      width: "350px !important"
+      },
+      "& .HvSnackbarContentWrapper-messageText":{
+        width: "270px"
+        }
+  }
 }));
 
 function AppView() {
@@ -39,6 +53,7 @@ function AppView() {
 
   return (
     <AppInsightsContext.Provider value={reactPlugin}>
+
       <style>
         {`
         ::-webkit-scrollbar {
@@ -58,9 +73,11 @@ function AppView() {
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (
-              <header className={classes.header}>
-                <AppBarView />
-              </header>
+              <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
+                <header className={classes.header}>
+                  <AppBarView />
+                </header>
+              </HvSnackbarProvider>
             )}
           </AuthenticatedTemplate>
         )}
@@ -88,7 +105,8 @@ function AppView() {
         </main>
       </div>
     </AppInsightsContext.Provider>
+
   );
 }
 
-export default AppView;
+export default React.memo(AppView);

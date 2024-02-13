@@ -1,6 +1,6 @@
 {
   "name": "gridstar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "dependencies": {
     "@apollo/client": "^3.6.9",
@@ -12,16 +12,21 @@
     "@hitachivantara/uikit-react-core": "^4.0.2",
     "@hitachivantara/uikit-react-lab": "^4.1.1",
     "@hookform/resolvers": "^2.9.9",
+    "@material-ui/core": "^4.12.4",
     "@material-ui/styles": "^4.11.5",
-    "@microsoft/applicationinsights-react-js": "^17.0.0",
+    "@microsoft/applicationinsights-react-js": "^3.4.3",
     "@microsoft/applicationinsights-web": "^3.0.2",
+    "@mui/icons-material": "^5.14.8",
     "@mui/material": "^5.10.5",
     "@mui/styles": "^5.10.3",
     "@reduxjs/toolkit": "^1.8.5",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^12.1.4",
     "@testing-library/user-event": "^12.5.0",
-    "axios": "^0.27.2",
+    "@tisoap/react-flow-smart-edge": "^3.0.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "axios": "^1.5.1",
+    "dompurify": "^3.0.5",
     "graphql": "^16.6.0",
     "graphql-ws": "^5.11.3",
     "history": "^5.3.0",
@@ -41,14 +46,15 @@
     "reactflow": "11.3.3",
     "styled-components": "^5.3.5",
     "uuid": "^9.0.0",
+    "vite": "^5.0.2",
+    "vite-plugin-env-compatible": "^1.1.1",
     "web-vitals": "^2.1.4",
     "yup": "^0.32.11"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite",
+    "build": "vite build",
+    "serve": "vite preview"
   },
   "eslintConfig": {
     "extends": [
@@ -67,11 +73,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "devDependencies": {
-    "react-scripts": "^5.1.0-next.14"
-  },
-  "overrides": {
-    "semver": "7.5.4"
   }
 }

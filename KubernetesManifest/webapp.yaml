@@ -41,6 +41,7 @@ metadata:
   namespace: gridstar-$(rgName)
 spec:
   replicas: 1
+  revisionHistoryLimit: 1
   selector:
     matchLabels:
       app: gridstarapp
@@ -92,7 +93,7 @@ metadata:
   namespace: gridstar-$(rgName)
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
-    cert-manager.io/cluster-issuer: letsencrypt   
+    cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/enable-cors: $(AllowCORS)
     nginx.ingress.kubernetes.io/cors-allow-origin: $(AllowedCORSOrigins)
 spec:

@@ -1,8 +1,7 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React from "react";
 import useStudyResourceList from "./useStudyResourceList";
 import {
   HvEmptyState,
-  hvExpandColumn,
   HvGrid,
   HvPagination,
   HvStack,
@@ -14,20 +13,18 @@ import {
   HvTableHeader,
   HvTableRow,
   HvTag,
-  hvTagColumn,
-  hvTextColumn,
   HvTypography,
   useHvData,
   useHvPagination,
   useHvRowExpand,
-  useHvRowSelection,
   useHvTableSticky,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { PRIVILEGES } from "../../../../core/constants";
 import { Info } from "@hitachivantara/uikit-react-icons";
+
+import { PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
   subElementTitle: {
@@ -149,7 +146,6 @@ function StudyResourceListView(props) {
     setPageSize,
     editStudyGroupResources,
     applicationRoles,
-    studiesRoles,
     clickableResourceRow,
   } = useStudyResourceList(props, classes);
   const {

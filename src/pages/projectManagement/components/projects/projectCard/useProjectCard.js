@@ -1,38 +1,38 @@
-import { EDIT_PROJECT, MEMBER, SUCCESS, DUPLICATE_PROJECT, ERROR, ACTIVE } from "../../../../../core/constants";
-import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
+import { useMutation, useLazyQuery } from "@apollo/client";
+import { useNavigate } from 'react-router-dom';
+import { useMsal } from "@azure/msal-react";
+import { useDispatch, useSelector } from "react-redux";
+
 import {
   PIN_PROJECTS,
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
-} from "../../../../../core/services/dataService/projects/mutations";
-import { useMutation, useLazyQuery } from "@apollo/client";
-import { CLICK_AWAY, ARCHIVED, ARCHIVE, UNARCHIVE } from "../../../../../core/constants";
-import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "../../../../../core/config";
+} from "@core/services/dataService/projects/mutations";
+import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
+import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
   GET_PROJECT_DETAILS,
   SEARCH_PROJECTS
-} from "../../../../../core/services/dataService/projects/queries";
-import { useMsal } from "@azure/msal-react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from 'react-router-dom';
-import ROUTECONTANT from "../../../../../core/routeConstants";
-import { getSelectedGroup } from "../../../../../core/utilities/misc";
-import { setProjectIconClick } from "pages/workflowManagement/useWorkspaceManagementSlice";
-
+} from "@core/services/dataService/projects/queries";
+import ROUTECONTANT from "@core/routeConstants";
+import { getSelectedGroup } from "@core/utilities/misc";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { loadProjectDetails } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * State displaying popper Menu,
-   */
+  */
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const Navigate = useNavigate();
   const { t } = useTranslation();
   const { instance } = useMsal();
   const [open, setOpen] = useState([]);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [openSnack, setOpenSnack] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -41,12 +41,11 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [openEditProject, setOpenEditProject] = useState(false);
+  const [openProjectInfo, setOpenProjectInfo] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const [variant, setVariant] = useState("");
-  const [snackMessage, setSnackMessage] = useState("");
+  const dispatch = useDispatch();
 
-  const dispatch = useDispatch()
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -88,12 +87,18 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     if (roles?.projects.length > 0) {
       setProjectRoles(roles?.projects)
     }
-  }, [])
+  }, [roles]);
+
   const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
     /**
      *  to get the context menu unique id for popper placement
      */
     // setOpen([item.id]);
+    if (item.id === PROJECT_INFO) {
+      getProjectDetails({ variables: { projectid: data?.project_id } })
+        .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenProjectInfo(true); })
+      refetch();
+    }
     if (item.id === EDIT_PROJECT) {
       getProjectDetails({ variables: { projectid: data?.project_id } })
         .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
@@ -106,7 +111,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
     if (item.id === ARCHIVE) {
       setConfirmationDialog(true);
-      handleArchiveUpdate();
     }
     else {
       if (item.id === UNARCHIVE) {
@@ -129,16 +133,16 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         new_status: ARCHIVED,
       }
     }).then(() => {
-      setIsPinnedClicked(!isPinnedClicked)
+      setIsPinnedClicked(!isPinnedClicked);
+      setConfirmationDialog(false);
     });
   }
 
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
     setOpenEditProject(openEditProject);
+    setOpenProjectInfo(openEditProject);
     if (successEditProject) {
-      setVariant(SUCCESS);
-      setSnackMessage(t("CreateProjectSuccesMessage"));
-      setOpenSnack(true);
+      displaySuccessSnackBar(t("CreateProjectSuccesMessage"))
     }
   };
 
@@ -246,15 +250,11 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         },
         (err) => {
           if (err.message !== t("UNIQUENESS_VIOLATION")) {
-            setSnackMessage(t("FailedToPinProject"));
-            setVariant(ERROR);
-            setOpenSnack(true);
+            displayErrorSnackBar(t("FailedToPinProject"))
           }
         })
     } else {
-      setSnackMessage(t("MaxLimitReached"));
-      setVariant(ERROR);
-      setOpenSnack(true);
+      displayErrorSnackBar(t("MaxLimitReached"))
     }
   };
 
@@ -272,16 +272,19 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
     const selectedGroup = getSelectedGroup(label);
+    dispatch(
+      loadProjectDetails({
+        projectId: data?.project_id,
+        groupName: selectedGroup,
+        studyName: selectedFirstStudy?.short_name,
+        projectName: data.project_name,
+        studies: studiesData?.study,
+        projectStatus: data?.status
+      })
+    );
     Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 
-  /**
-   * Handling Snackbar Popup
-   */
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    setOpenSnack(false);
-  };
 
   const tagEllipsis = (tagData) => {
     return tagData.length < CARD_TAG_MAX_LENGTH ? tagData : tagData.substr(0, CARD_TAG_MAX_LENGTH) + "..."
@@ -289,6 +292,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
 
   const closeEditProject = () => {
     setOpenEditProject(false);
+    setOpenProjectInfo(false);
   }
 
   return {
@@ -300,8 +304,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     openPanel,
     anchorEl,
     setAnchorEl,
-    handleSnackClose,
-    openSnack,
     openDialog,
     setOpenDialog,
     closeMemberDialog,
@@ -316,14 +318,11 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     closeEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
-    variant,
-    snackMessage,
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
-    setOpenSnack,
-    setVariant,
-    setSnackMessage
+    roles,
+    openProjectInfo,
   };
 };
 

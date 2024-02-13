@@ -1,17 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
+import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
-import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
-import InputParameterValue from "../InputParameterValue/InputParameterValue";
-import { resolveAlias } from "../vectorGeneratorUtil";
-import { SOURCEVALUE, FLOAT } from "core/constants";
-import { SnackBarView } from "components";
 import {
   HvButton,
   HvEmptyState,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
+
+import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
+import InputParameterValue from "../InputParameterValue/InputParameterValue";
+import { resolveAlias } from "../vectorGeneratorUtil";
+import {  FLOAT } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -59,6 +61,21 @@ const useStyles = makeStyles((theme) => ({
   addBtnCss: {
     marginLeft: "8px",
   },
+  content: {
+    minHeight: "55vh",
+    overflow: "hidden",
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    marginLeft: "45%",
+    paddingBottom: "8px",
+    paddingTop: "120px",
+  },
+  textPadding: {
+    padding: "10px",
+    marginTop:"20px"
+  },
+  imagePadding: {
+    padding: "35px",
+  },
 }));
 
 const InputParametersContainer = (props) => {
@@ -77,9 +94,11 @@ const InputParametersContainer = (props) => {
   const onRemoveParameterInput = props.onRemoveParameterInput;
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
+  const [isFocus , setIsFocus] = useState(false);
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
-    const hasError = formErrors?.[parameterName]?.length > 0;
+    const hasError = Object.keys(formErrors).length > 0 ;
+    (hasError)? props.setParamError(true) : props.setParamError(false);
 
     const isLastParameter = index === isLastParameterIndex;
     const values =
@@ -93,7 +112,7 @@ const InputParametersContainer = (props) => {
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
-          const isBinding = parameterValue.toString().includes("[[");
+          const isBinding = parameterValue?.toString()?.includes("[[");
           let paramterType = FLOAT;
           let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
             return item.name === parameterName;
@@ -102,7 +121,7 @@ const InputParametersContainer = (props) => {
             paramterType = parameterTypeObj[0].type;
           }
           const displayValue = isBinding
-            ? resolveAlias(parameterValue, inputMetaData.aliases)
+            ? resolveAlias(parameterValue, inputMetaData?.aliases)
             : parameterValue;
           return (
             <>
@@ -125,6 +144,7 @@ const InputParametersContainer = (props) => {
                 deleteDataBinding={props.deleteDataBinding}
                 modelInput={props.modelInput}
                 modelData={props.modelData}
+                taskLabel={props?.taskLabel}
                 setSearchParams={props.setSearchParams}
                 handleShowHideVectorGenerator={
                   props.handleShowHideVectorGenerator
@@ -134,6 +154,13 @@ const InputParametersContainer = (props) => {
                 updateAllInputsValidations={props.updateAllInputsValidations}
                 paramterType={paramterType}
                 setIsFormDirty={props.setIsFormDirty}
+                isViewerRole={props.isViewerRole}
+                executionStatusFlag={props.executionStatusFlag}
+                isProjectArchived= {props.isProjectArchived}
+                isFocus = {isFocus}
+                setIsFocus = {setIsFocus}
+                isPublished = {props.isPublished}
+                
               />
             </>
           );
@@ -142,13 +169,6 @@ const InputParametersContainer = (props) => {
       return (
         <>
           {displayInputValues}
-
-          <SnackBarView
-            openSnack={props.openSnack}
-            handleSnackClose={props.handleSnackClose}
-            snackMessage={props.snackMessage}
-            variant={props.variant}
-          />
         </>
       );
     };
@@ -162,19 +182,25 @@ const InputParametersContainer = (props) => {
               values={values}
               isLastParameter={isLastParameter}
               onChange={props.onLastParameterChange}
+              isViewerRole={props.isViewerRole}
+              executionStatusFlag={props.executionStatusFlag}
+              isProjectArchived= {props.isProjectArchived}
+              isPublished = {props.isPublished}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
             {getParameterValues(parameterName)}
+            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
               category="ghost"
               startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
-            ></HvButton>
+            ></HvButton>}
           </div>
           <div className={classes.parameterClose}>
+            {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               category="ghost"
               icon
@@ -182,22 +208,28 @@ const InputParametersContainer = (props) => {
                 props.onRemoveParameter(parameterName);
               }}
             >
-              <CloseXS iconSize="s"></CloseXS>
+              <CloseXS iconSize="S"></CloseXS>
             </HvButton>
+           }
           </div>
         </div>
-        <div className={classes.hasErrorContainer}>
-          {hasError && (
+        {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
+          <div className={classes.hasErrorContainer}>
             <HvEmptyState
               className={classes.hasErrorStyle}
               message={formErrors[parameterName]}
               icon={<Fail color={theme.hv.palette.accent.acce3} />}
             />
-          )}
-        </div>
+          </div>
+        )}
       </>
     );
   });
+  if(Parameters.length===0)
+  {
+   
+    props.setParamError(true);
+  }
 
   return (
     <>
@@ -206,11 +238,39 @@ const InputParametersContainer = (props) => {
           variant="highlightText"
           className={classes.parameterTitle}
         >
-          {t("Parameter")}
+          {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole  ) && sourceParameterNames.length === 0 ?
+          <div className={classes.content}>
+            <img
+              className={classes.imagePadding}
+              src={ICONS.NOPARAMETERS}
+              alt={`${t("NoParametres")}`}
+            />
+            <HvTypography
+              className={classes.textPadding}
+              variant="disabledText"
+            >
+              {t("NoParametres")}
+            </HvTypography>
+          </div> : !props.showNoParameters && t("Parameter")}
         </HvTypography>
       </div>
       <div className={classes.parameterSettings}>{Parameters}</div>
     </>
   );
+};
+InputParametersContainer.propTypes = {
+  executionStatusFlag: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isViewerRole: PropTypes.bool,
+  showNoParameters: PropTypes.bool,
+  setParamError: PropTypes.func,
+  isPublished: PropTypes.bool,
+  inputMetaDataDetails: PropTypes.object
+};
+
+InputParametersContainer.defaultProps = {
+  executionStatusFlag: false,
+  isProjectArchived: false,
+  isViewerRole: false,
 };
 export default React.memo(InputParametersContainer);

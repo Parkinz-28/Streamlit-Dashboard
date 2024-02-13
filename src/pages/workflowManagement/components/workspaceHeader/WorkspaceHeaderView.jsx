@@ -1,18 +1,30 @@
+import React from 'react';
+import PropTypes from "prop-types";
 import {
   HvButton,
   HvDropdown,
   HvMultiButton,
   HvContainer,
-  HvTypography
+  HvTypography,
+  HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete, Save, DocExcel, Deploy } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-import useWorkspaceHeader from "./useWorkspaceHeader";
 import { useTranslation } from "react-i18next";
+
+import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
-import { ICONS } from "./../../../../assets/icons/icons.js";
-import { CURRENT, OUTDATED } from "./../../../../core/constants.js";
-import React from 'react';
+import { ICONS } from "@assets/icons/icons.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK } from "@core/constants.js";
+import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import ExportCanvas from './dialog/ExportCanvas';
+import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
+import { useDispatch, useSelector } from 'react-redux';
+import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pages/workflowManagement/useWorkspaceManagementSlice';
+import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
+import { LoaderView } from '@components';
+import { checkPrivileges } from '@core/utilities/privileges';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -23,16 +35,17 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
     maxWidth: "100%",
+    position: "relative"
   },
   noBoxShadow: {
     boxShadow: "none",
   },
   studyTabStyle: {
     "& button.HvMultiButton-button": {
-      maxWidth: "100px",
+      minWidth: "auto",
     },
     "& button.HvMultiButton-button.HvMultiButton-selected": {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      border: `1px solid ${theme.hv.palette.accent.acce1}`,
     },
   },
   loaderContainer: {
@@ -56,6 +69,9 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   dropdownListContainer: {
+    "& .HvDropdownList-listContainer":{
+      padding:11
+    },
     maxHeight: 300,
     overflow: "auto",
   },
@@ -68,6 +84,14 @@ const useStyles = makeStyles((theme) => ({
   workspaceDetailsLeft: {
     display: "flex",
     alignItems: "center",
+    left: 30,
+    position: "absolute"
+  },
+  workspaceDetailsRight:{
+    display:"flex",
+    alignItems:"center",
+    right: 30,
+    position: "absolute"
   },
   multiButtonRoot: {
     marginLeft: 15,
@@ -76,23 +100,24 @@ const useStyles = makeStyles((theme) => ({
     padding: "0 15px !important",
   },
   workspaceSave: {
-    marginLeft: "auto",
-    marginRight: 5,
+    marginRight: 5
   },
   versionDropRootList: {
-    maxWidth: 300,
+    maxWidth: 240,
+    minWidth:230,
     "& .HvDropdown-dropdown": {
       marginTop: 5
     },
     "& .HvBaseDropdown-selection": {
-      "& .HvTypography-normalText": {
-        fontWeight: "bold",
-      },
+      display:"block"
+    },
+    "& .HvBaseDropdown-rootDisabled": {
+      marginBottom: 5
     },
   },
   versionDropDownRoot: {
     height: "32px",
-    width: 245
+    maxWidth: 245
   },
   versionDropDownLabel: {
     float: "left",
@@ -100,11 +125,78 @@ const useStyles = makeStyles((theme) => ({
   },
   versionIcons: {
     float: "right",
-    marginRight: 5
-  }, 
+    marginRight:1,
+  },
   versionApproved: {
     color: theme.hv.palette.semantic.sema1
   },
+  versionOutdated:{
+    color: theme.hv.palette.atmosphere.atmo5
+  },
+  deleteIcon: {
+    width: "11rem",
+    "& .HvListItem-disabled": {
+      color: theme.hv.palette.atmosphere.atmo5,
+      "& .HvTypography-selectedNavText ": {
+        color: theme.hv.palette.atmosphere.atmo5
+      },
+    },
+    "& .HvListItem-gutters": {
+      display: "flex",
+      alignItems: "center"
+    },
+    "& .HvListItem-startAdornment": {
+      padding: "0px"
+    }
+  },
+  deleteVersionTextStyle: {
+    "& .HvFocus-focusDisabled": {
+      color: theme.hv.palette.atmosphere.atmo5
+    },
+  },
+  disableVersion: {
+    float: "left",
+    margin: "8px 5px 5px 0",
+    color: `${theme.hv.palette.atmosphere.atmo8}`
+  },
+  outdatedPopupIcon: {
+    marginRight: 15,
+    marginLeft:5
+  },
+  outdatedPopupButton: {
+    minWidth: 152,
+    background: `${theme.hv.palette.semantic.sema9}`,
+    borderRadius:0,
+    padding:"0px 8px 0px 0px",
+    "&:hover":{
+      background: `${theme.hv.palette.semantic.sema9}`
+    }
+  },
+  publishButton: {
+    width:100,
+    backgroundColor: theme.hv.palette.semantic.sema1,
+    "&:hover": {
+      backgroundColor: theme.hv.palette.semantic.sema1,
+    },
+    "&:active": {
+      backgroundColor: theme.hv.palette.semantic.sema1,
+    },
+    "&:focus": {
+      backgroundColor: theme.hv.palette.semantic.sema1,
+    },
+  },
+  publishedButton: {
+    width:100,
+    color: theme.hv.palette.semantic.sema1
+  },
+  dividerStyling: {
+    height: 32,
+    width: 32,
+    margin: "0px 5px"
+  },
+  newVersionButton:{
+    minWidth: 130
+  }
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -118,20 +210,120 @@ const WorkspaceHeaderView = (props) => {
     handleVersionCreation,
     workSpaceSliceInfo,
     handleVersionChange,
+    setOpenSaveTemplatePopup,
+    openDeleteVersionConfirmationPopup,
+    setOpenDeleteVersionConfirmationPopup,
+    handleDeleteVersion,
+    onCanvasMenuOptionClick,
+    openSaveTemplatePopup,
+    onNewTemplatePopupClose,
+    openExportCanvasPopup,
+    setOpenExportCanvasPopup,
+    closeExporCanvasWindow,
+    saveDraftAggregator,
+    showTemplatePopup,
+    workSpaceNodes,
+    openPublishDialog,
+    handlePublishDialog,
+    loader,
+    setLoader
   } = useWorkspaceHeader(props);
-  const { t } = useTranslation();
 
-  const VersionControlIcon = ({ Status, Label }) => {
-    return (<div className={classes.versionDropDownRoot}>
-      <HvTypography variant="highlightText" className={`${classes.versionDropDownLabel} ${Status === CURRENT ? classes.versionApproved : Status === OUTDATED ? classes.versionOutdated : ''}`}>{Label}</HvTypography>
-      {Status === CURRENT ? <img src={ICONS.PUBLISHED} className={classes.versionIcons} /> : Status === OUTDATED ? <img src={ICONS.PREVIEW} className={classes.versionIcons} /> : ''}
-    </div>
-    )
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
+    (item) =>
+      item?.type === NODE_TASK
+  ).length;
+  const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
+    (item) =>
+      item?.type === AGGREGATOR[0]
+  ).length;
+  const VersionControlIcon = ({ Status, Label, OutputStatus }) => {
+    return (
+      <div className={classes.versionDropDownRoot}>
+        <HvTypography
+          className={`${
+            showTemplatePopup
+              ? classes.disableVersion
+              : classes.versionDropDownLabel
+          } ${
+            Status === CURRENT
+              ? classes.versionApproved
+              : Status === OUTDATED
+              ? classes.versionOutdated
+              : ""
+          }`}
+        >
+          {Label}
+        </HvTypography>
+        <HvTypography
+          variant="highlightText"
+          className={`${
+            showTemplatePopup
+              ? classes.disableVersion
+              : classes.versionDropDownLabel
+          } ${
+            Status === CURRENT
+              ? classes.versionApproved
+              : Status === OUTDATED
+              ? classes.versionOutdated
+              : ""
+          }`}
+        >
+          {OutputStatus.toString().toUpperCase()}
+        </HvTypography>
+        <img alt="" src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""} className={classes.versionIcons} />
+      </div>
+    );
   };
 
+  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const dropdownList = [
+    {
+      label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
+      id: "save-template-label",
+      icon: (
+        <img
+          alt=""
+          src={ICONS.SAVETEMPLATE}
+          style={{ width: 32, height: 32 }}
+        ></img>
+      ),
+      name: SAVE_TEMPLATE,
+    },
+    {
+      label: (
+        <HvTypography
+          variant="selectedNavText"
+          className={classes.deleteVersionTextStyle}
+        >
+          {t("DeleteVersion")}
+        </HvTypography>
+      ),
+      id: "delete-version-label",
+      icon: <Delete semantic="sema4" />,
+      disabled:
+        workSpaceSliceInfo?.allVersions.length === 1 ||
+        workSpaceSliceInfo?.isCurrentVersionPublished,
+      name: DELETE_VERSIONS,
+    },
+    {
+      label: t("ExportCanvas"),
+      id: "export-canvas",
+      icon: <DocExcel semantic="acce1" />,
+      name: EXPORT_CANVAS,
+      disabled: workSpaceNodes?.length === 0 || isWorkSpaceContainsAggIntOnly === 0 && isWorkSpaceContainsTaskOnly === 0
+    },
+  ];
+
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
   return (
     <>
-      <HvContainer className={classes.appBorder}>
+      <HvContainer className={classes.appBorder} disableGutters={true}>
         <div className={classes.workspaceDetailsLeft}>
           <HvDropdown
             singleSelectionToggle={false}
@@ -156,9 +348,11 @@ const WorkspaceHeaderView = (props) => {
             {selectedStudyData?.map((data, index) => (
               <HvButton
                 key={index}
-                id={index}
+                id={"tabs-main" + index}
                 className={classes.studyTabStyle}
-                selected={studyShortName.toUpperCase() === data.short_name}
+                selected={
+                  studyShortName.toUpperCase() === data.short_name.toUpperCase()
+                }
                 onClick={(e) => handleStudyTabsChange(e, data, index)}
               >
                 {data?.short_name}
@@ -166,60 +360,179 @@ const WorkspaceHeaderView = (props) => {
             ))}
           </HvMultiButton>
         </div>
-        {!props.isProjectArchived && (
-          <div className={classes.workspaceSave}>
-            <HvButton
-              id={"save-Button"}
-              startIcon={<CompletedStep color={"atmo1"} />}
-              disabled={
-                props.saveButton && !workSpaceSliceInfo?.saveDraftAggregator
-              }
-              onClick={props.handleSaveClick}
-            >
-              {t("Save")}
-            </HvButton>
-          </div>
-        )}
-        <HvDropdown
-          id="version"
-          className={
-            props.isProjectArchived
-              ? [classes.workspaceSave, classes.versionDropRootList]
-              : classes.versionDropRootList
-          }
-          classes={{
-            dropdownListContainer: classes.dropdownListContainer,
-          }}
-          singleSelectionToggle={false}
-          onChange={handleVersionChange}
-          values={workSpaceSliceInfo?.allVersions?.map((data) => {
-            return {
-              label: <VersionControlIcon Status={data?.current_status} Label={`Version ${data.display_name}`} />,
-              version: data.version_num,
-              selected: workSpaceSliceInfo?.majorVersion === data.version_num,
-            };
-          })}
-          hasTooltips={true}
-        ></HvDropdown>
-        {!props.isProjectArchived && (
-          <HvButton
-            id="new-version-btn"
-            startIcon={<Add />}
-            variant="secondaryGhost"
-            onClick={handleVersionCreation}
-          >
-            {t("newVersion")}
-          </HvButton>
-        )}
+        <div className={classes.workspaceDetailsRight}>
+          {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv ? (
+            <div className={classes.workspaceSave}>
+              <HvButton
+                id={"save-Button"}
+                startIcon={<CompletedStep color={"atmo1"} />}
+                disabled={props.saveButton && !saveDraftAggregator}
+                onClick={() => {
+                  dispatch(setSavedWorkspace(true));
+                  props.handleSaveClick();
+                }}
+              >
+                {t("Save")}
+              </HvButton>
+            </div>
+          ) : workspaceOutdated === ARCHIVED || outdatedPopup ? (
+            <div className={classes.workspaceSave}>
+              <HvButton
+                id={"outdatedCanvas-Button"}
+                classes={{
+                  startIcon: classes.outdatedPopupIcon,
+                  root: classes.outdatedPopupButton,
+                }}
+                startIcon={<img src={ICONS.INFORMATION} />}
+                onClick={() => {
+                  dispatch(setOutdatePopup(true));
+                  dispatch(setOutdatedPopupStatus(true));
+                }}
+                variant="ghost"
+              >
+                {t("Outdated_Canvas")}
+              </HvButton>
+            </div>
+          ) : (
+            ""
+          )}
+          <HvDropdown
+            id="version"
+            disabled={showTemplatePopup}
+            className={
+              props.isProjectArchived && !outdatedPopup
+                ? `${classes.workspaceSave} ${classes.versionDropRootList}`
+                : classes.versionDropRootList
+            }
+            classes={{
+              rootList: classes.dropdownListContainer,
+            }}
+            singleSelectionToggle={false}
+            onChange={handleVersionChange}
+            values={workSpaceSliceInfo?.allVersions?.map((data) => {
+              return {
+                label: (
+                  <VersionControlIcon
+                    Status={data?.current_status}
+                    Label={`Version ${data.version_num}`}
+                    OutputStatus={`${data.display_name}`}
+                  />
+                ),
+                version: data.version_num,
+                selected: workSpaceSliceInfo?.majorVersion === data.version_num,
+              };
+            })}
+            hasTooltips={true}
+          ></HvDropdown>
+          {!props.isProjectArchived && isEditWorkSpacePriv && (
+            <>
+              <HvButton
+                id="new-version-btn"
+                startIcon={<Add />}
+                disabled={showTemplatePopup}
+                variant="secondaryGhost"
+                onClick={handleVersionCreation}
+                classes={classes.newVersionButton}
+                style={{ minWidth: 130 }}
+              >
+                {t("newVersion")}
+              </HvButton>
+              <HvDropDownMenu
+                disabled={showTemplatePopup}
+                dataList={dropdownList}
+                id={"app-bar-drop-down-menu"}
+                classes={{
+                  menuList: classes.deleteIcon,
+                  container: classes.dropDownMenu,
+                }}
+                onClick={(e, item) => onCanvasMenuOptionClick(item)}
+                onToggle={()=>  props.setDropDownOpen(!props.dropDownOpen)}
+                disablePortal={true}
+                keepOpened={false}
+                expanded={props.dropDownOpen}
+                onContainerCreation={() => {}}
+              ></HvDropDownMenu>
+              <img src={ICONS.FRAME} className={classes.dividerStyling} />
+              {!isPublished ? (
+                <HvButton
+                  startIcon={<Deploy color={"atmo1"} />}
+                  id={"publish-study-btn"}
+                  className={classes.publishButton}
+                  disabled={showTemplatePopup}
+                  category="primary"
+                  aria-label="Play"
+                  onClick={handlePublishDialog}
+                >
+                  {t("Publish")}
+                </HvButton>
+              ) : (
+                <HvButton
+                  startIcon={<img src={ICONS.PUBLISHED}/>}
+                  id={"publish-study-btn"}
+                  className={classes.publishedButton}
+                  disabled={showTemplatePopup}
+                  category="ghost"
+                  aria-label="Published"
+                  onClick={handlePublishDialog}
+                >
+                  {t("Published")}
+                </HvButton>
+              )}
+            </>
+          )}
+        </div>
       </HvContainer>
       {
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
           unSelectNode={props.unSelectNode}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
+          setPanel={props.setPanel}
         />
       }
+      {openDeleteVersionConfirmationPopup && (
+        <ConfirmationDialogView
+          defaultButton={true}
+          onConfirmation={handleDeleteVersion}
+          confirmationMsg={openDeleteVersionConfirmationPopup}
+          setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
+          messageId={t("DeleteVersionConfirmationMessage")}
+        />
+      )}
+      {openSaveTemplatePopup && (
+        <SaveTemplatePopup
+          open={openSaveTemplatePopup}
+          onNewTemplatePopupClose={onNewTemplatePopupClose}
+        />
+      )}
+
+      {isEditWorkSpacePriv && <PredefinedTemplatesPopup></PredefinedTemplatesPopup>}
+      {openExportCanvasPopup && props.saveButton && (
+        <ExportCanvas
+          openDialog={openExportCanvasPopup}
+          closeDialog={closeExporCanvasWindow}
+          studyID={props.studyId}
+          stages={props.stage}
+        />
+      )}
+      {openPublishDialog && (
+        <PublishDialogView
+          openPublishDialog={openPublishDialog}
+          closeDialog={handlePublishDialog}
+          setLoader={setLoader}
+          handleSaveClick={props?.handleSaveClick}
+        />
+      )}
+      <LoaderView loader={loader}/>
     </>
   );
+};
+WorkspaceHeaderView.propTypes = {
+  isProjectArchived: PropTypes.bool,
+  dropDownOpen: PropTypes.bool,
+  setDropDownOpen: PropTypes.bool
+};
+WorkspaceHeaderView.defaultProps = {
+  isProjectArchived: false,
 };
 export default React.memo(WorkspaceHeaderView);

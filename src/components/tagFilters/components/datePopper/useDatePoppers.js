@@ -1,7 +1,8 @@
-import { DEFAULT_DAY } from '../../../../core/config';
 import { useState } from 'react';
-import { VALID, INVALID } from '../../../../core/constants';
-import { dateVerification } from '../../../../core/utilities/dateFormatUtilities';
+
+import { DEFAULT_DAY } from '@core/config';
+import { VALID, INVALID } from '@core/constants';
+import { dateVerification } from '@core/utilities/dateFormatUtilities';
 
 function useDatePoppers({ setShowContextMenu, applyFilterData, setApplyFilterData, setAnchorEl, setFilterGroupOpen, setApplyHandler }) {
   const [dateError, setDateError] = useState(VALID)

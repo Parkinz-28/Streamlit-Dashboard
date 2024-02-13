@@ -6,13 +6,14 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import useStudyManagement from "./useStudyManagement";
-import { ICONS } from "../../assets/icons/icons";
-import { CreateEditStudyView } from "./components";
 import { Add } from "@hitachivantara/uikit-react-icons";
+
+import useStudyManagement from "./useStudyManagement";
+import { ICONS } from "@assets/icons/icons";
+import { CreateEditStudyView } from "./components";
 import StudiesView from "./components/studies/StudiesView";
-import { defaultAppStyles } from "./../../core/themes/defaultAppStyles";
-import { SnackBarView } from "../../components";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+
 const useStyles = makeStyles((theme) => ({
   sampleComponentStyle: {
     fontWeight: "bold",
@@ -42,13 +43,6 @@ function StudyManagementView() {
     data,
     handleCreateStudyDialog,
     openDialog,
-    openSnack,
-    setOpenSnack,
-    variant,
-    setVariant,
-    snackMessage,
-    setSnackMessage,
-    handleSnackClose,
     selectedStudyData,
     setSelectedStudyData,
     editStudy,
@@ -106,12 +100,6 @@ function StudyManagementView() {
           selectedStudyData={editStudy ? selectedStudyData : {}}
         />
       )}
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={snackMessage}
-        variant={variant}
-      />
     </>
   );
 }

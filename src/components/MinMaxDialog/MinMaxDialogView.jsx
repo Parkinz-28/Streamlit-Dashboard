@@ -1,3 +1,7 @@
+import React from 'react';
+import { Controller } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { Down } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
   HvDialogActions,
@@ -15,15 +19,13 @@ import {
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import { ICONS } from "../../assets/icons/icons";
-import useMinMaxDialog from "./useMinMaxDialog";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
-import { Down } from "@hitachivantara/uikit-react-icons";
-import { Controller } from "react-hook-form";
-import { PARAMETER, COMPLEX, STRING } from "../../core/constants";
-import ConfirmationDialogView from "../../components/confirmationDialog/ConfimationDialogView";
-import React from 'react';
+
+import { ICONS } from "@assets/icons/icons";
+import useMinMaxDialog from "./useMinMaxDialog";
+import { PARAMETER, COMPLEX, STRING } from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -58,9 +60,10 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   contentBox: {
-    marginTop: "20px",
+    marginTop: "0px",
     overflowY: "scroll",
     height: "56vh",
+    padding: '16px 0 0 0',
   },
   dialogSubTitle: {
     fontSize: "14px",
@@ -96,6 +99,7 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "20px",
     letterSpacing: "0.36px",
     margin: "10px 0 15px 0",
+    paddingLeft:"16px"
   },
   parameterEmpty: {
     fontSize: "10px",
@@ -110,6 +114,7 @@ const useStyles = makeStyles((theme) => ({
   },
   accordionHeader: {
     margin: "0 !important",
+    padding: "0px 16px 16px 16px"
   },
   checkBox: {
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -117,6 +122,13 @@ const useStyles = makeStyles((theme) => ({
   tagsInput: {
     display: "block",
     height: "30px",
+    "& .HvTagsInput-singleLine":{
+      overflowX: "auto",
+      overflowY: "hidden",
+    },
+    "& .HvTagsInput-singleLine::-webkit-scrollbar":{
+      display: "none",
+    },
   },
   inputTagContainer: {
     marginTop: "28px",
@@ -152,6 +164,8 @@ const useStyles = makeStyles((theme) => ({
   },
   dropDown: {
     height: "110px",
+    paddingLeft: "16px",
+    paddingRight: "16px"
   },
 }));
 
@@ -177,14 +191,15 @@ const MinMaxDialogView = (props) => {
     parametercheckedChange,
     loading,
     openConfirmationDialog,
-    setConfirmationDialog,
+    setOpenConfirmationDialog,
     onConfirmationClick,
-    handlePanel,
+    outdatedPopup,
+    tagsFocus,
+    setTagsFocus
   } = useMinMaxDialog(props);
 
   const styling = useStyles();
   const { t } = useTranslation();
-
   const getCheckBoxAndParameter = (parameter) => {
     return (
       <HvGrid
@@ -220,6 +235,7 @@ const MinMaxDialogView = (props) => {
           className={styling.accordionHeader}
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
+          onClick={handleCloseDropDown}
         >
           <AccordionSummary
             expandIcon={<Down />}
@@ -265,7 +281,8 @@ const MinMaxDialogView = (props) => {
         <HvDialogTitle
           id="min-max-title"
           className={styling.dialogTitle}
-          customIcon={<img src={ICONS.BINDTITLE} />}
+          customIcon={<img alt='' src={ICONS.BINDTITLE} />}
+          onClick={handleCloseDropDown}
         >
           {t("SelectParameters")}
         </HvDialogTitle>
@@ -276,7 +293,7 @@ const MinMaxDialogView = (props) => {
         >
           <HvDialogContent className={styling.contentBox}>
             <HvGrid container spacing={1} className={styling.dropDown}>
-              <HvGrid item xs={4} className={styling.dropDownContainer}>
+              <HvGrid item xs={4} className={styling.dropDownContainer} onClick={handleCloseDropDown}>
                 <HvTypography
                   variant={"xxsTitle"}
                   className={styling.dialogSubTitle}
@@ -317,8 +334,11 @@ const MinMaxDialogView = (props) => {
                         autoComplete="off"
                         id="SubTask-Selection"
                         label={t("Tasks")}
-                        onFocus={handleOpenDropDown}
-                        onBlur={handleCloseDropDown}
+                        onFocus={()=>{
+                          handleOpenDropDown();
+                          setTagsFocus(true);
+                        }}
+                        onBlur={()=>setTagsFocus(false)}
                         onDelete={(e, value) => {
                           handleSubTaskChange(value.label);
                         }}
@@ -326,8 +346,8 @@ const MinMaxDialogView = (props) => {
                           suggestionsContainer: styling.suggestionsContainer,
                         }}
                         placeholder={t("SelectTaskLabel")}
-                        status={parseStatus(name)}
-                        statusMessage={parseStatusMessage(name)}
+                        status={(!tagsFocus)? parseStatus(name):""}
+                        statusMessage={(!tagsFocus)? parseStatusMessage(name):""}
                         value={selectSubTaskChecked}
                       />
                     )}
@@ -369,6 +389,7 @@ const MinMaxDialogView = (props) => {
             <HvTypography
               variant={"xxsTitle"}
               className={styling.dialogTitlePara}
+              onClick={handleCloseDropDown}
             >
               {t("Parameters")}
             </HvTypography>
@@ -387,10 +408,9 @@ const MinMaxDialogView = (props) => {
             selectSubTaskChecked.length > 0 ? (
               getAccordion()
             ) : (
-              <div className={styling.buttonsWrapper}>
-                <img src={ICONS.LIST} />
+              <div className={styling.buttonsWrapper} onClick={handleCloseDropDown} role="button" tabIndex={0} onKeyDown={handleCloseDropDown}>
+                <img alt='' src={ICONS.LIST} />
                 <HvTypography
-                  variant={"xxsTitle"}
                   variant={"sectionTitle"}
                   component="p"
                   className={styling.parameterEmpty}
@@ -400,7 +420,7 @@ const MinMaxDialogView = (props) => {
               </div>
             )}
           </HvDialogContent>
-          <HvDialogActions>
+          <HvDialogActions onClick={handleCloseDropDown}>
             <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
               {t("Cancel")}
             </HvButton>
@@ -409,6 +429,7 @@ const MinMaxDialogView = (props) => {
               category="primary"
               type="submit"
               onClick={onSubmit}
+              disabled={outdatedPopup}
             >
               {t("SubmitBtnLabel")}
             </HvButton>
@@ -419,11 +440,16 @@ const MinMaxDialogView = (props) => {
         <ConfirmationDialogView
           onConfirmation={onConfirmationClick}
           confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
+          setConfirmationMsg={setOpenConfirmationDialog}
+          messageId={t("OnCancelConfimationMessage")}
         />
       )}
     </>
   );
+};
+
+MinMaxDialogView.propTypes = {
+  open: PropTypes.bool
 };
 
 export default React.memo(MinMaxDialogView);

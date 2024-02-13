@@ -1,25 +1,39 @@
 import React from "react";
+import { useDispatch } from "react-redux";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropdown,
   HvInput,
   HvTypography,
   HvWarningText,
+  HvButton,
+  HvTooltip,
+  HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
-import useArresterTable from "../useArresterTable";
-import { useDispatch } from "react-redux";
-import { setIsDirtyArresterTable } from "pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { useTranslation } from "react-i18next";
 
+import useArresterTable from "../useArresterTable";
+import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import {
   CONFIG_TYPE,
   NAME,
-  SYMMETRICAL_ASYMMETRICAL_ARRESTER
-} from "core/constants";
-import {
-  RemoveDOMElement,
-  RemoveMetaChar,
-} from "core/utilities/regex";
+  SYMMETRICAL_ASYMMETRICAL_ARRESTER,
+  DISABLED_ARRESTORS,
+  EMPTY_VAL,
+  BINDING_ICON_ARRESTER_GROUP_KEY,
+  AMPERSAND,
+  FLOAT,
+  DROPDOWN
+} from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
+import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   displayFirstTable: {
@@ -73,7 +87,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     flexDirection: "row",
     width: "100%",
-    height: 32,
+    height: 33,
   },
   inputStyle: {
     width: "100%",
@@ -136,13 +150,80 @@ const useStyles = makeStyles((theme) => ({
       margin: 0,
     },
   },
+  opacityClass: {
+    opacity: "0.5",
+  },
+  bindingBtnStyle: {
+    textDecoration: "none",
+    height: 33,
+    width: 33,
+    padding: '0px 5px',
+    display: "flex",
+    alignContent: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    fontSize: "small",
+    flex: "auto",
+    background: theme.hv.palette.semantic.sema7,
+  },
+  bindingTextStyles: {
+    width: "100%",
+    background: theme.hv.palette.semantic.sema7,
+    height: "33px",
+    textDecoration: "none",
+    fontSize: "small",
+    textAlign: "right",
+    paddingTop: "8px",
+    paddingRight: "12px"
+  },
+  bindingFontStyle: {
+    fontStyle: "italic",
+    textAlign: "right",
+    paddingRight: 15
+  },
+  bindingInput: {
+    display: "flex",
+    flexDirection: "row",
+    width: "180px",
+    height: 32,
+  },
+  disabledBinding: {
+    opacity: "0.4",
+  },
 }));
 
 const FirstTableSelector = (props) => {
+  const { t } = useTranslation();
+  const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
-  const { parameters, updateValuetoJSON } = useArresterTable();
-  return (
+  const {displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+    setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
+    setBindingItemData,
+    setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,initArresterInputData } = useArresterTable(props);
+  const isElligibleForBinding = (groupKey) => {
+    return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
+  }
+  const renderDisabledBinding = (item) => {
+   return isElligibleForBinding(item?.groupKey) ? (
+     <HvButton
+       category="ghost"
+       disabled={DISABLED_ARRESTORS.includes(props?.taskID) ? true : false}
+       icon
+       onClick={() => bindingIconClickHandler(item)}
+       className={
+         DISABLED_ARRESTORS.includes(props?.taskID)
+           ? styling.disabledBinding
+           : ""
+       }
+       focusVisibleClassName={appStyles.bindingButtonShadowStyles}
+     >
+       <img alt="" src={ICONS.BIND} />
+     </HvButton>
+   ) : null;
+  }
+    return (
     <div className={styling.displayFirstTable}>
       {parameters && parameters?.map((item, index) => (
         <>
@@ -160,70 +241,129 @@ const FirstTableSelector = (props) => {
               <div
                 className={styling.rightBaseBorder}
                 data-error={
-                  item?.isErrorMessages && item?.isErrorMessages.length > 0
-                    ? true
-                    : false
+                  item?.errors?.length > 0 ? true : false
                 }
               >
-                {item?.[item.groupKey] && !item.value && (
+                {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
+                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
+                <div className={styling.valueWithoutUnitStyle}>
+                  <HvInput
+                    type="text"
+                    className={styling.inputStyle}
+                    value={initArresterInputData[item.groupKey].value}
+                    disableClear={true}
+                    readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
+                  ></HvInput>
+                </div>
+                ): 
+                item?.value?.ui_type === DROPDOWN && (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
-                    value={item?.[item.groupKey]?.value}
+                    value={initArresterInputData[item.groupKey].value}
                     values={
-                      item?.[item.groupKey]?.options?.map((option) => {
-                            return {
-                              label: item?.guiunit
-                                ? option + " " + item?.guiunit?.value
-                                : option,
-                              selected: option === item?.[item.groupKey]?.value,
-                              value: option,
-                            };
-                          })
+                      item?.value?.options?.map((option) => {
+                        return {
+                          label: option,
+                          selected: option === initArresterInputData[item.groupKey].value,
+                          value: option,
+                        };
+                      })
                     }
-                    readOnly={props.isProjectArchived || (item.groupKey === CONFIG_TYPE &&
-                      SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID)) ? true : false}
+                    readOnly={props.isProjectArchived}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
                         item?.groupKey,
                         value,
-                        item?.groupKey,
+                        "value",
                         index
                       );
                       dispatch(setIsDirtyArresterTable(true));
                     }}
+                    hasTooltips={true}
                   />
                 )}
-                {item?.value && (
-                  <div
-                    className={
-                      item?.guiunit
-                        ? styling.input
-                        : styling.valueWithoutUnitStyle
-                    }
-                  >
-                    {/* <HvButton category="ghost" startIcon={<img src={ICONS.BIND} style={{ height: 32, width: 32}}/>}></HvButton> */}
-                    <HvInput
-                      id="input-arrester-value"
-                      type="text"
-                      className={styling.inputStyle}
-                      defaultValue={item?.value?.value}
-                      disableClear={true}
-                      // endAdornment={<DropRightXS className={styling.displayOnHover} onClick={()=>handleEditTextClick(item,index)}/>}
-                      onBlur={(e) => {
-                        updateValuetoJSON(
-                          item?.groupKey,
-                          e.target.value,
-                          "value",
-                          index
-                        );
-                        dispatch(setIsDirtyArresterTable(true));
-                      }}
-                      readOnly={props.isProjectArchived || item.groupKey === NAME }
-                    ></HvInput>
-                  </div>
-                )}
+                {
+                  isElligibleForBinding(item?.groupKey) && initArresterInputData[item.groupKey].isBinding ?
+
+                    (
+                      <HvTooltip
+                        className={`${styling.bindingBtnStyle}`}
+                        title={
+                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(initArresterInputData[item.groupKey].value))) }} />
+                        }
+                      >
+                        <HvTypography
+                          variant="link"
+                          onContextMenu={(evt) => {
+                            handleBindingRightClick(evt, initArresterInputData, item);
+                          }}
+                          onClick={() => {
+                            handleBindingNavigation(initArresterInputData[item.groupKey]?.value);
+                          }}
+                        >
+                          {AMPERSAND}
+                        </HvTypography>
+                      </HvTooltip>
+                    )
+                    : renderDisabledBinding (item)
+                }
+                {
+                  isElligibleForBinding(item?.groupKey) && initArresterInputData[item.groupKey].isBinding ?
+                    (
+                      <div
+                        className={styling.input}
+                      >
+                        <HvTypography
+                          variant="link"
+                          className={`${styling.bindingTextStyles} ${resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
+                        >
+                          <HvOverflowTooltip
+                            data={resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === 'null' || resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases)}
+                          />
+                        </HvTypography>
+                      </div>
+                    )
+                    :
+                    item?.value?.ui_type === "Textbox" &&
+                    (
+                      <div
+                        className={
+                          item?.guiunit
+                            ? styling.input
+                            : styling.valueWithoutUnitStyle
+                        }
+                      >
+                        <HvInput
+                          type="text"
+                          className={styling.inputStyle}
+                          value = {
+                             initArresterInputData[item.groupKey].value
+                          }
+                          onChange={(event) => {
+                            updateValuetoJSON(
+                              item?.groupKey,
+                              event.target.value,
+                              "value",
+                              index
+                            );
+                          }}
+                          disableClear={true}
+                          onBlur={(e) => {
+                            let parsedValue =  getParsedValues(e?.target?.value);
+                            updateValuetoJSON(
+                              item?.groupKey,
+                              parsedValue,
+                              "value",
+                              index
+                            );
+                            dispatch(setIsDirtyArresterTable(true));
+                          }}
+                          readOnly={props.isProjectArchived || item.groupKey === NAME}
+                        ></HvInput>
+                      </div>
+                    )}
                 {item?.guiunit && item?.value && (
                   <HvTypography className={styling.guiUnitStyle}>
                     {item?.guiunit?.value}
@@ -233,20 +373,76 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!props.isProjectArchived && item?.isErrorMessages && item?.isErrorMessages.length > 0 && (
+            {!props.isProjectArchived && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
-                data-length={item?.isErrorMessages[0].length}
+                data-length={item?.errors[0].length}
               >
                 <HvWarningText isVisible={true}>
-                  {item?.isErrorMessages[0]}
+                  {item?.errors[0]}
                 </HvWarningText>
               </div>
             )}
           </>
         </>
       ))}
+      {openDataBindingPopup && (
+        <DataBindingView
+          openDataBindingDialog={openDataBindingPopup}
+          setOpenDataBindingDialog={setOpenDataBindingPopup}
+          unitValue={unitValue}
+          setUnitValue={setUnitValue}
+          bindingItemData={bindingItemData}
+          setBindingItemData={setBindingItemData}
+          sourceNodeName={sourceNodeName}
+          setSourceNodeName={setSourceNodeName}
+          nodes={availableNodesForBinding}
+          workspaceId={workSpaceId}
+          dataBindingNodes={availableNodesForBinding}
+          title={bindingItemData?.groupKey}
+          isAggrigator={false}
+          isMMT={isMMTNode}
+          taskLabel={selectedTaskNodeDetails?.data?.label}
+          targetTaskId={selectedTaskNodeDetails?.data.taskId}
+          boundDataCallBack={boundDataCallBack}
+          aliasesData={tempInputMetaData}
+          isFirstTableSelector={true}
+          valueType={FLOAT}
+        />
+      )}
+      <EditDataBindingPopup
+        displayEdit={displayEdit}
+        anchorEl={anchorEl}
+        setAnchorEl={setAnchorEl}
+        id="popper"
+        bindingItemData={bindingItemData}
+        setOpenDataBindingDialog={setOpenDataBindingPopup}
+        path={boundedPath}
+        modelData={props.modelData}
+        handleIsDirty={() => { }}
+        inputMetaData={tempInputMetaData}
+        onEdit={onEditBindingHandler}
+        onDelete={onDeleteBindingHandler}
+        taskLabel={selectedTaskNodeDetails?.data?.label}
+        targetTaskId={selectedTaskNodeDetails?.data.taskId}
+      />
+      {
+        openNavigateConfirmationDialog && (
+          <ConfirmationDialogView
+            confirmationMsg={openNavigateConfirmationDialog}
+            setConfirmationMsg={setNavigateOpenConfirmationDialog}
+            onConfirmation={() => {
+              closingBindingPopup('');
+            }}
+            messageId={t("FormulaDialogClosingMessage")}
+          />
+        )}
     </div>
   );
+}
+
+FirstTableSelector.propTypes={
+  isProjectArchived: PropTypes.bool,
+  taskID: PropTypes.number
 }
 export default React.memo(FirstTableSelector);

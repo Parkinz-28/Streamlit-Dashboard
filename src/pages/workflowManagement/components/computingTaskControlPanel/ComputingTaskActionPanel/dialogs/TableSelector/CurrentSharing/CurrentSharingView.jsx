@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "core/themes/defaultAppStyles";
 import {
   HvDialog,
   HvDialogTitle,
@@ -12,8 +11,10 @@ import {
   HvButton,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
+
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import useCurrentSharing from "./useCurrentSharing";
-import { SnackBarView } from "components";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -21,27 +22,47 @@ const useStyles = makeStyles((theme) => ({
       width: "100%",
       maxHeight: "100%",
       minWidth: "70%",
+      borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
+      top: 16,
+      right: 16,
     },
   },
   parentGridStyle: {
     display: "flex",
   },
   titleStyle: {
-    height: 75,
-    borderBottom: `2px solid${theme.hv.palette.atmosphere.atmo4}`,
-    marginBottom: 20,
+    borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+    "&.HvDialogTitle-root": {
+      padding: 16,
+    },
+    "& .HvTypography-xxsTitle": {
+      paddingTop: 4,
+      paddingBottom: 4,
+    },
   },
   contentStyle: {
     height: 401,
-    marginBottom: 5,
+    "&.HvDialogContent-root": {
+      padding: "0px 16px 0px 16px",
+      marginTop: 16,
+    },
   },
   actionStyle: {
-    height: 75,
-    "& .HvDialogActions-root": {
-      borderTop: "none",
+    height: 64,
+    "&.HvDialogActions-root": {
+      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+      padding: 16,
+      marginTop: 16,
+    },
+  },
+  actionStyleDisplay: {
+    height: 64,
+    "&.HvDialogActions-root": {
+      borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+      padding: 16,
     },
   },
   flexContainer: {
@@ -49,7 +70,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "column",
     alignItems: "stretch",
     width: "100%",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
   },
   flexContainerdiv: {
     display: "flex",
@@ -57,7 +78,8 @@ const useStyles = makeStyles((theme) => ({
   },
   cellContent: {
     display: "flex",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     fontSize: "13px",
     textAlign: "center",
     alignItems: "center",
@@ -70,17 +92,35 @@ const useStyles = makeStyles((theme) => ({
   },
   textStyles: {
     fontSize: "15px",
-    marginLeft: "2px",
-    textAlign: "center"
+    padding: 16,
+  },
+  errorDiv: {
+    padding: "4px 0px 16px 16px",
+  },
+  errorMsg: {
+    backgroundColor: theme.hv.palette.semantic.sema9,
+    width: "100%",
+    display: "flex",
+    paddingLeft: 10,
+    alignItems: "center",
+  },
+  errorTextStyles: {
+    color: theme.hv.palette.accent.acce1,
+    fontSize: "12px",
+    lineHeight: "18px",
+    letterSpacing: "0.36px",
+    padding: "17px 16px 17px 10px",
   },
   textStylesCurrentS: {
-    fontSize: "13px",
-    fontStyle: "italic  !important",
+    fontSize: "10px",
+    lineHeight: "14px",
+    letterSpacing: "0.36px",
+    paddingBottom: 4,
   },
   dialogBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    padding: 15,
-    marginTop: 10,
+    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    padding: 0,
+    marginTop: 16,
   },
   cellFirstStyle: {
     paddingTop: "3px",
@@ -97,22 +137,31 @@ const useStyles = makeStyles((theme) => ({
     flexGrow: 9,
     backgroundColor: theme.hv.palette.atmosphere.atmo2,
     color: theme.hv.palette.accent.secondary,
-    fontWeight: "600"
+    fontWeight: "600",
   },
-  fontStyleCss:{
+  fontStyleCss: {
     color: theme.hv.palette.accent.secondary,
-    fontWeight: "600"
-  }
+    fontWeight: "600",
+  },
+  currentName: {
+    paddingTop: "8px !important",
+  },
+  variantStyle: {
+    lineHeight: 31,
+  },
+  dialogBorderStyle: {
+    padding: "0px !important",
+    width: "100% !important",
+  },
 }));
 
 const CurrentSharingView = (props) => {
   const {
-    handleSnackClose,
-    openSnack,
-    variant,
-    snackMessage,
     energyFactor,
     onYesClick,
+    displayEnergyFactorErrorMessage,
+    displayEnergyFactor,
+    handleOnCloseClick,
   } = useCurrentSharing(props);
   const { t } = useTranslation();
   const classes = useStyles();
@@ -147,142 +196,155 @@ const CurrentSharingView = (props) => {
     ["50 > I >= 30", "", "", "1,3", "1,15", "1,5", "1,15", "1,5"],
   ];
   return (
-    <>
-      <HvDialog
-        open={true}
-        onClose={() => {
-          props.handleCloseCurrentSharing();
-        }}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
-        disableBackdropClick
-        className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+    <HvDialog
+      open={true}
+      onClose={() => {
+        handleOnCloseClick();
+      }}
+      aria-labelledby="alert-dialog-title"
+      aria-describedby="alert-dialog-description"
+      disableBackdropClick
+      className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+    >
+      <HvDialogTitle
+        id="data-binding-title"
+        className={classes.titleStyle}
+        classes={{ xxsTitle: classes.variantStyle }}
+        variant="xxsTitle"
       >
-        <HvDialogTitle id="data-binding-title" className={classes.titleStyle}>
-          {`${t("CurrentSharing")}`}
-        </HvDialogTitle>
-        <HvDialogContent className={classes.contentStyle}>
-          <HvGrid container spacing={2}>
-            <HvGrid item md={12} className={classes.parentGridStyle}>
-              <div className={classes.flexContainer}>
-                <div className={classes.flexContainerdiv}>
-                  <div
-                    className={`${classes.cellContent} ${classes.cellFirstStyle}`}
-                  ></div>
-                  <div
-                    className={`${classes.cellContent} ${classes.cellFirstStyle}`}
-                  ></div>
-                  <div
-                    className={`${classes.cellContent} ${classes.cellThirdStyle}`}
-                  >
-                    {"Arrester Housing Type"}
-                  </div>
+        {`${t("CurrentSharing")}`}
+      </HvDialogTitle>
+      <HvDialogContent className={classes.contentStyle}>
+        <HvGrid container spacing={2}>
+          <HvGrid item md={12} className={classes.parentGridStyle}>
+            <div className={classes.flexContainer}>
+              <div className={classes.flexContainerdiv}>
+                <div
+                  className={`${classes.cellContent} ${classes.cellFirstStyle}`}
+                ></div>
+                <div
+                  className={`${classes.cellContent} ${classes.cellFirstStyle}`}
+                ></div>
+                <div
+                  className={`${classes.cellContent} ${classes.cellThirdStyle}`}
+                >
+                  {"Arrester Housing Type"}
                 </div>
-                {DisplaytableValues.map((value) => {
-                  return (
-                    <div className={classes.flexContainerdiv}>
-                      {value.map((e) => {
-                        return (
-                          <div
-                          className={`${classes.cellContent} ${classes.fontStyleCss}`}
-                            style={{
-                              backgroundColor:
-                                theme.hv.palette.atmosphere.atmo2,
-                            }}
-                          >
-                            {e}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })}
-                {DisplaytableValuesNextRows.map((value) => {
-                  return (
-                    <div className={classes.flexContainerdiv}>
-                      {value.map((e) => {
-                        return <div className={classes.cellContent}>{e}</div>;
-                      })}
-                    </div>
-                  );
-                })}
               </div>
-            </HvGrid>
-            <HvGrid item>
-              <HvTypography
-                className={classes.textStylesCurrentS}
-                variant="title4"
-              >
-                {t("CurrentSubTitle")}
-              </HvTypography>
-              <br></br>
-              <HvTypography
-                className={classes.textStylesCurrentS}
-                variant="title4"
-              >
-                {t("CurrentSubTitleTwo")}
-              </HvTypography>
-            </HvGrid>
-            <HvGrid item style={{ width: "100%" }}>
-              {props.defualtEnergyFactor != energyFactor && (
-                <>
-                  <HvDialogTitle
-                    className={classes.dialogBorder}
-                  ></HvDialogTitle>
-                  <HvTypography
-                    className={classes.textStyles}
-                    variant="highlightText"
-                  >
-                    {energyFactor ? (
-                      t("SuggestedEnergyText") +
-                      " " +
-                      `${energyFactor}` +
-                      ", " +
-                      t("SuggestedEnergyTextTwo")
-                    ) : (
-                      <HvLoading />
-                    )}
-                  </HvTypography>
-                </>
-              )}
-            </HvGrid>
+              {DisplaytableValues.map((value) => {
+                return (
+                  <div className={classes.flexContainerdiv}>
+                    {value.map((e) => {
+                      return (
+                        <div
+                          className={`${classes.cellContent} ${classes.fontStyleCss}`}
+                          style={{
+                            backgroundColor: theme.hv.palette.atmosphere.atmo2,
+                          }}
+                        >
+                          {e}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+              {DisplaytableValuesNextRows.map((value) => {
+                return (
+                  <div className={classes.flexContainerdiv}>
+                    {value.map((e) => {
+                      return <div className={classes.cellContent}>{e}</div>;
+                    })}
+                  </div>
+                );
+              })}
+            </div>
           </HvGrid>
-          <SnackBarView
-            openSnack={openSnack}
-            handleSnackClose={handleSnackClose}
-            snackMessage={snackMessage}
-            variant={variant}
-          />
-        </HvDialogContent>
-        <HvDialogActions className={classes.actionStyle}>
-          {props.defualtEnergyFactor != energyFactor && (
-            <>
-              <HvButton
-                disabled={energyFactor ? false : true}
-                id="cancel"
-                category="ghost"
-                onClick={(e) => {
-                  props.handleCloseCurrentSharing();
-                }}
-              >
-                {t("NoKeepCurrentValue")}
-              </HvButton>
-              <HvButton
-                disabled={energyFactor ? false : true}
-                id="apply"
-                onClick={(e) => {
-                  onYesClick();
-                }}
-                category="primary"
-                type="submit"
-              >
-                {t("YesChangeValue")}
-              </HvButton>
-            </>
-          )}
-        </HvDialogActions>
-      </HvDialog>
-    </>
+          <HvGrid item className={classes.currentName}>
+            <HvTypography className={classes.textStylesCurrentS}>
+              {t("CurrentSubTitle")}
+            </HvTypography>
+            <HvTypography className={classes.textStylesCurrentS}>
+              {t("CurrentSubTitleTwo")}
+            </HvTypography>
+          </HvGrid>
+          {(props.defualtEnergyFactor != energyFactor ||
+            displayEnergyFactorErrorMessage) &&
+            displayEnergyFactor && (
+              <HvGrid item className={classes.dialogBorderStyle}>
+                {props.defualtEnergyFactor != energyFactor &&
+                (displayEnergyFactorErrorMessage === undefined ||
+                  displayEnergyFactorErrorMessage === "") ? (
+                  <>
+                    <HvDialogTitle
+                      className={classes.dialogBorder}
+                    ></HvDialogTitle>
+                    <HvTypography
+                      className={classes.textStyles}
+                      variant="highlightText"
+                    >
+                      {energyFactor ? (
+                        t("SuggestedEnergyText") +
+                        " " +
+                        `${energyFactor}` +
+                        ", " +
+                        t("SuggestedEnergyTextTwo")
+                      ) : (
+                        <HvLoading />
+                      )}
+                    </HvTypography>
+                  </>
+                ) : (
+                  <div className={classes.errorDiv}>
+                    <div className={classes.errorMsg}>
+                      <img alt="danger-icon" src={ICONS.DANGER}></img>
+                      <HvTypography className={classes.errorTextStyles}>
+                        {displayEnergyFactorErrorMessage}
+                      </HvTypography>
+                    </div>
+                  </div>
+                )}
+              </HvGrid>
+            )}
+        </HvGrid>
+      </HvDialogContent>
+      {(displayEnergyFactorErrorMessage === undefined ||
+        displayEnergyFactorErrorMessage === "") &&
+        !displayEnergyFactor && (
+          <HvDialogActions className={classes.actionStyle}></HvDialogActions>
+        )}
+      {(displayEnergyFactorErrorMessage === undefined ||
+        displayEnergyFactorErrorMessage === "") &&
+        displayEnergyFactor && (
+          <HvDialogActions className={classes.actionStyleDisplay}>
+            {props.defualtEnergyFactor != energyFactor && (
+              <>
+                <HvButton
+                  disabled={energyFactor ? false : true}
+                  id="cancel"
+                  category="ghost"
+                  onClick={(e) => {
+                    props.handleCloseCurrentSharing();
+                  }}
+                >
+                  {t("NoKeepCurrentValue")}
+                </HvButton>
+                <HvButton
+                  disabled={energyFactor ? false : true}
+                  id="apply"
+                  onClick={(e) => {
+                    onYesClick();
+                  }}
+                  category="primary"
+                  type="submit"
+                >
+                  {t("YesChangeValue")}
+                </HvButton>
+              </>
+            )}
+          </HvDialogActions>
+        )}
+    </HvDialog>
   );
 };
 export default React.memo(CurrentSharingView);

@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from 'react-router-dom';
-import ROUTECONTANT from "../../core/routeConstants";
-import { handleLogout } from "../../core/services/authService/authService";
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
-import { useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { useDispatch } from 'react-redux';
-import { setProjectIconClick } from "../../pages/workflowManagement/useWorkspaceManagementSlice";
+import { useSelector,useDispatch } from 'react-redux';
 import { useLazyQuery, useQuery } from "@apollo/client";
-import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "../../core/services/dataService/workSpace/queries";
-import { CLICK_AWAY, EVENTS, SESSION_EXPIRY_DURATION } from "../../core/constants";
 import { useTranslation } from "react-i18next";
-import { workspaceStageType } from "../../core/enums";
-import { minutesDiff } from "core/utilities/dateFormatUtilities";
-import { setLogOutState } from "app/appSlice";
-import { closeSnackBar } from "components/snackBar/store/snackBarSlice";
+
+import ROUTECONTANT from "@core/routeConstants";
+import { handleLogout } from "@core/services/authService/authService";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
+import { EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN } from "@core/constants";
+import { workspaceStageType } from "@core/enums";
+import { minutesDiff } from "@core/utilities/dateFormatUtilities";
+import { setLogOutState } from "@app/appSlice";
+import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -23,27 +23,27 @@ const useAppBar = () => {
   const { instance } = useMsal();
   const userDetails = instance?.getActiveAccount();
   const userNameInfo = userDetails?.name?.split(' ');
-  const given_name = userNameInfo[0] ? userNameInfo[0] : "";
-  const family_name = userNameInfo[1] ? userNameInfo[1] : "";
+  const given_name = userNameInfo && userNameInfo[0] ? userNameInfo[0] : "";
+  const family_name = userNameInfo && userNameInfo[1] ? userNameInfo[1] : "";
   const value = { user_id: userDetails?.idTokenClaims?.oid, given_name: given_name, family_name: family_name };
   const userInfo = { 'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
-  const [projectNavColor, setProjectNav] = useState(false);
+  const [projectNavColor, setProjectNavColor] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
   const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
-  const [projectDetail, setProjectName] = useState();
+  const [projectDetail, setProjectDetail] = useState();
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
-
-  const snackBarState = useSelector((store) => store.snackBarStore);
-
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
     variables: {
       project_id: param[2]
     }
   });
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
 
   let currentTime = new Date();
   let logOutTimer = currentTime;
@@ -52,10 +52,10 @@ const useAppBar = () => {
     logOutTimer = new Date();
   }
 
-  EVENTS.forEach(function(name) {
-  document.addEventListener(name, resetTimer, true);
+  EVENTS.forEach(function (name) {
+    document.addEventListener(name, resetTimer, true);
   });
-  
+
   setInterval(() => {
     currentTime = new Date();
     if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
@@ -68,34 +68,39 @@ const useAppBar = () => {
    */
 
   const onHome = () => {
-    setProjectNav(true);
+    setProjectNavColor(true);
     dispatch(setProjectIconClick(true));
-    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot && !workSpaceSliceInfo.isControlPanelChangesSaved) || workSpaceSliceInfo.isControlPanelChangesSaved) {
+    dispatch(setHomeButtonClicked(true));
+    if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
       return
     } else {
       Navigate(`/${ROUTECONTANT.PROJECT}`)
+      dispatch(setAllVersions([]));
+      dispatch(setOutdatePopup(false));
+      dispatch(setOutdatedPopupStatus(false));
+      dispatch(updateIsPublished(false));
+      dispatch(resetButtons());
     }
     document.title = t('Gridstar');
   };
 
-  const handleSnackClose = (event, reason) => {
-    if (reason === CLICK_AWAY) return;
-    dispatch(closeSnackBar());
-  };
   useEffect(() => {
     let param = location.pathname.split('/');
     if (param[1] === ROUTECONTANT.PROJECT || param[1] === '') {
-      setProjectNav(true);
+      setProjectNavColor(true);
     }
   }, [projectNavColor]);
 
   const projectId = param[2]
   useEffect(() => {
-    setProjectName();
+    setProjectDetail();
     if (selectedStudies && !studiesLoading) {
       const id = []
-      selectedStudies?.project[0]?.selected_studies?.map((data) => {
-        selectedStudies?.study?.map((studyData, index) => {
+      selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
+        selectedStudies?.study?.forEach((studyData, index) => {
           if (data === studyData.study_id) {
             id.push(studyData.study_id);
           }
@@ -111,7 +116,7 @@ const useAppBar = () => {
           fetchPolicy: 'network-only'
         }).then((res) => {
           if (res) {
-            setProjectName(res?.data?.project[0]);
+            setProjectDetail(res?.data?.project[0]);
           }
         });
     }
@@ -121,25 +126,26 @@ const useAppBar = () => {
     if (projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
+    dispatch(setWorkspaceUsedBy(value));
   }, [projectDetail?.project_name]);
 
   // useEffect to dispatch setLogOutState as false i.e.,isLoggingOutInfo(state) 
   useEffect(() => {
-    if(!openCloseConfirmationDialog) {
-    dispatch(setLogOutState(false));
+    if (!openCloseConfirmationDialog) {
+      dispatch(setLogOutState(false));
     }
   }, [openCloseConfirmationDialog])
   /**
    * Redirect to study managment page
    */
   const onStudy = () => {
-    setProjectNav(false);
+    setProjectNavColor(false);
     Navigate(`/${ROUTECONTANT.STUDY}`);
   }
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if(!workSpaceSliceInfo.isWorkSpaceSavedOrNot || workSpaceSliceInfo.isControlPanelChangesSaved) {
+    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
       setOpenCloseConfirmationDialog(true);
       dispatch(setLogOutState(true));
     }
@@ -150,6 +156,7 @@ const useAppBar = () => {
   const onLogout = () => {
     handleLogout(instance);
     Navigate(`/${ROUTECONTANT.LOGIN}`);
+    localStorage.removeItem(IS_LOGGED_IN);
   }
 
   const onProfile = (event) => {
@@ -160,10 +167,10 @@ const useAppBar = () => {
    * Redirect to Role Management page
    */
   const onRoleNavigate = () => {
-    setProjectNav(false);
+    setProjectNavColor(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, snackBarState, handleSnackClose, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNav, onRoleNavigate, userInfo, projectDetail }
+  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail }
 };
 
 export default useAppBar;

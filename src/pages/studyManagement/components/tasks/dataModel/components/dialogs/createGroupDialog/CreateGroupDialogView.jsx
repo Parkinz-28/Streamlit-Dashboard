@@ -11,11 +11,12 @@ import {
 import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "../../../../../../../../core/themes/defaultAppStyles";
-import { CLOSE, ERROR } from "../../../../../../../../core/constants";
-import ConfirmationDialogView from "../../../../../../../../components/confirmationDialog/ConfimationDialogView";
+
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { CLOSE } from "@core/constants";
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useCreateGroupDialog from "./useCreateGroupDialog";
-import { SnackBarView } from "../../../../../../../../components";
+
 const useStyles = makeStyles((theme) => ({
   studyGroupDialog: {
     width: "600px",
@@ -45,9 +46,6 @@ function CreateGroupDialog(props) {
     openConfirmationDialog,
     setConfirmationDialog,
     handleSubmit,
-    handleSnackClose,
-    setOpenSnack,
-    openSnack,
   } = useCreateGroupDialog({ closeDialog, modelData });
 
   return (
@@ -100,12 +98,6 @@ function CreateGroupDialog(props) {
           </HvDialogActions>
         </form>
       </HvDialog>
-      <SnackBarView
-        openSnack={openSnack}
-        handleSnackClose={handleSnackClose}
-        snackMessage={t("DataModelParametersDuplicateGroup")}
-        variant={ERROR}
-      />
       {openConfirmationDialog && (
         <ConfirmationDialogView
           onConfirmation={() => {

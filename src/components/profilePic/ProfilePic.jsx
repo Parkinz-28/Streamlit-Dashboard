@@ -1,7 +1,8 @@
 import { HvAvatar, HvLoading } from "@hitachivantara/uikit-react-core";
-import useProfilePic from "./useProfilePic";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
+
+import useProfilePic from "./useProfilePic";
 
 const useStyles = makeStyles((theme) => ({
   // Added width and height to match HvAvatar
@@ -25,12 +26,12 @@ const ProfilePic = (props) => {
         image ? (
           <HvAvatar
             src={image}
-            size={props.size}
-            backgroundColor={props.bgColor}
+            style={props?.customstyle} 
+            backgroundColor={props?.bgColor}
           />
         ) : (
-          <HvAvatar backgroundColor={props.bgColor} size={props.size}>
-            {getStatusIcon(props.value)}
+          <HvAvatar backgroundColor={props?.bgColor} style={props?.customstyle} >
+            {getStatusIcon(props?.value)}
           </HvAvatar>
         )
       ) : (

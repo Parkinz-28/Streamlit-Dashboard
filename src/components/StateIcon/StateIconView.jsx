@@ -1,6 +1,7 @@
-import { taskStatusEnum } from "../../core/enums";
 import { useTheme } from "@mui/styles";
 import PropTypes from "prop-types";
+
+import { taskStatusEnum } from "@core/enums";
 
 const StateIconView = (props) => {
   const theme = useTheme();

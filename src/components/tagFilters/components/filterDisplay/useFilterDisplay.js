@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { VALID, INVALID } from '../../../../core/constants';
-import { DEFAULT_DAY } from '../../../../core/config';
+
+import { VALID, INVALID } from '@core/constants';
+import { DEFAULT_DAY } from '@core/config';
 
 function useFilterDisplay(props) {
 
@@ -16,6 +17,7 @@ function useFilterDisplay(props) {
 
     const filterChangeHandler = (event) => {
         setCurrentFilterState([...event]);
+        setStatePlaceHolder([...event]);
     }
 
     const onUserCancelHandler = () => {
@@ -50,7 +52,7 @@ function useFilterDisplay(props) {
     }
 
     const onStateClearHandler = () => {
-        const states = props.data.states.map((e) => ({ ...e, selected: false }));
+        const states = props?.data?.states?.map((e) => ({ ...e, selected: false}));
         setStatePlaceHolder([...states]);
         filterChangeHandler([...states]);
     }
