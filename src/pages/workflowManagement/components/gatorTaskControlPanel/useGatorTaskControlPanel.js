@@ -8,7 +8,7 @@ import {
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
-import { setUpdatePullClicked } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { getToken } from "@core/services/authService/authService";

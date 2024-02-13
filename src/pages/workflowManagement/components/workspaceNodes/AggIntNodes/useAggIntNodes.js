@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useSubscription } from "@apollo/client";
 
 import { GET_INTEGRATOR_SUBSCRIPTION_DATA } from "@core/services/dataService/workSpace/subscription.js";
-import { setStudyStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setStudyStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useAggIntNodes = (props) => {
   const dispatch = useDispatch();

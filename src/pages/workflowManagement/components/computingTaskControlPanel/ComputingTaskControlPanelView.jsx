@@ -50,7 +50,7 @@ import FormulasDialog from "../formulasDialog/FormulasDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
-import { updateToggleView } from "../workspaceCanvas/store/workspaceSlice";
+import { updateToggleView } from "../store/workspaceSlice";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { useParams } from "react-router-dom";

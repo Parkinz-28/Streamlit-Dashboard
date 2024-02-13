@@ -26,12 +26,12 @@ import {
   updateNavigationNodeDetails,
   setSelectedNodeDetails,
   showVectorGenerator
-} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useGenerateArresterData, { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 

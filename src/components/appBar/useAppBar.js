@@ -7,14 +7,14 @@ import { useTranslation } from "react-i18next";
 
 import ROUTECONTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN } from "@core/constants";
 import { workspaceStageType } from "@core/enums";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { setLogOutState } from "@app/appSlice";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();

@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useTranslation } from "react-i18next";

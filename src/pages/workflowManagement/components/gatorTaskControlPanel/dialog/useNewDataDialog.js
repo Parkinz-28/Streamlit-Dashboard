@@ -1,6 +1,6 @@
 import { useDispatch } from 'react-redux';
 
-import { setShowVersionPopup } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setShowVersionPopup } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useSearchParams } from "react-router-dom";
 import { createBasedWorkspace } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 

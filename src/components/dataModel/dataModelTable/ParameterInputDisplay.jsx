@@ -35,7 +35,7 @@ import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerat
 import {
   setControlPanelDirty,
   updateControlPanelValues,
-} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+} from "@pages/workflowManagement/components/store/workspaceSlice";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";

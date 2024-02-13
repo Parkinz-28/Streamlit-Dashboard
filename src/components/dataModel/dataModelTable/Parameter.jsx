@@ -10,7 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import useStyles from "./styles";
-import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,

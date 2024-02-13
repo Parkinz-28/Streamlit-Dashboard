@@ -67,7 +67,7 @@ import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setControlPanelDirty } from "../workspaceCanvas/store/workspaceSlice";
+import { setControlPanelDirty } from "../store/workspaceSlice";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();

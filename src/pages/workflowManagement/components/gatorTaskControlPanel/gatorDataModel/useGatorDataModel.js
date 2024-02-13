@@ -4,7 +4,7 @@ import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } f
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
-import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../workspaceCanvas/store/workspaceSlice";
+import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";

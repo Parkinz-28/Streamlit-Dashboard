@@ -1,4 +1,4 @@
-import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useSelector, useDispatch } from "react-redux";
 import { ON_CANCEL_CONFIMATION_MESSAGE } from '@core/constants';
 

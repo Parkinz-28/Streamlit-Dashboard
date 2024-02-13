@@ -13,9 +13,9 @@ import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getMaxRowsAndColumns } from "@core/utilities/vectorValidation";
-import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { clearInputFlatJson } from "@core/utilities/clearInput";
 
 const useCalculateButton = (props) => {

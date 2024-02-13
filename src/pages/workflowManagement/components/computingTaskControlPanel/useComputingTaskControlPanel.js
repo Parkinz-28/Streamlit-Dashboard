@@ -15,11 +15,11 @@ import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { postEvaluationWrapperRequest } from "@core/services/executionService/queueExecutionRequest";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { removeAllSelection, resolveInput, updateValue } from "../workspaceCanvas/store/store.utils";
+import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
 import jsonLogic from "json-logic-js-enhanced";
 
 const useComputingTaskControlPanel = (props) => {
@@ -30,7 +30,6 @@ const useComputingTaskControlPanel = (props) => {
   const [panelToggle, setPanelToggle] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [open, setOpen] = useState(false);
-  const [calutating, setCalutating] = useState(false);
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
   const initialData = { "input": {}, "output": {} };
@@ -127,7 +126,6 @@ const useComputingTaskControlPanel = (props) => {
     To set ModelData to initialstate & API call for getting Workspace Control panel details
   */
   const initiateModelData = () => {
-    setModelData(initialData);
     getTaskDetailsInOut();
   }
   
@@ -135,7 +133,6 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(displayFormulaIcon(false));
     setIsFormulaError(0);
   },[]);
-
 
   useEffect(()=>{
     if(formulaButtonClicked && workSpaceSliceInfo.isWorkSpaceSavedOrNot){
@@ -164,7 +161,7 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     setExecutionStatus(currentStatus);
     setModelData(JSON.parse(JSON.stringify(controlPanelData)));
-  }, [currentStatus,controlPanelData]);
+  }, [currentStatus, controlPanelData]);
   
   useEffect(() => {
     initiateModelData()
@@ -177,7 +174,8 @@ const useComputingTaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-  }, [props]);
+  }, [props.node]);
+
   useEffect(() => {
     if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
@@ -194,18 +192,21 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsInOut = () => {
+    console.log("called");
     setModelData(initialData);
     dispatch(resetSelectedNode());
     setSelectedNodeResponse({in_jsonb: {}});
     const nodeCopiedFromId = props?.node?.data?.copiedFrom;
-    getToken(instance, sasApiRequest).then((data) => {
-      const token = data?.accessToken;
-      const payload = {
-        "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        "taskInstanceId": parseInt(props.taskInstanceId)
-      }
-      postEvaluationWrapperRequest(token, payload)
-    });
+    if(isOtherEquipmentsOrPhVoltageTask){
+      getToken(instance, sasApiRequest).then((data) => {
+        const token = data?.accessToken;
+        const payload = {
+          "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
+          "taskInstanceId": parseInt(props.taskInstanceId)
+        }
+        postEvaluationWrapperRequest(token, payload)
+      });
+    }
     getTaskDetails({
       variables: {
         "objects": {
@@ -386,13 +387,6 @@ const useComputingTaskControlPanel = (props) => {
     setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success));
   }
 
-  useEffect(() => {
-    if (props.node) {
-      setDisplayPanel(true);
-    } else {
-      setDisplayPanel(false);
-    }
-  }, [props]);
 
   /**
    * 
@@ -453,22 +447,7 @@ const useComputingTaskControlPanel = (props) => {
   const closeMinMaxDialog = () => {
     setOpenMinMaxDialog(false);
   }
-  /**
-   * Click event to handle to start the calculating
-   */
-  const handleCalculate = () => {
-    setCalutating(true);
-    setTimeout(() => {
-      setCalutating(false);
-    }, 10000)
-  }
 
-  /**
-   * Click event to handle cancel the calculate function
-   */
-  const handleCancelCalculate = () => {
-    setCalutating(false);
-  }
 
   /**
    * 
@@ -649,9 +628,9 @@ const useComputingTaskControlPanel = (props) => {
     boundValue,
     setboundValue,
     setModelData,
-    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, calutating, displayPanel,
-    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave, handleCalculate,
-    handleCancelCalculate, loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
+    handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
+    loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
     showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
     showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
