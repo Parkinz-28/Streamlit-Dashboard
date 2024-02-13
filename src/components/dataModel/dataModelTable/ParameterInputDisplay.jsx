@@ -213,7 +213,7 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
-                    disabled={ ((parameterDetails?.isArresterTable || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) ? false : !parameterDetails?.value?.isEnabled}
+                    disabled={ ((props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) ? false : !parameterDetails?.value?.isEnabled}
                     value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
