@@ -152,7 +152,7 @@ const useFormulaVariable = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
-      if (!checkCircular) {
+      if (checkCircular === "false") {
        
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,

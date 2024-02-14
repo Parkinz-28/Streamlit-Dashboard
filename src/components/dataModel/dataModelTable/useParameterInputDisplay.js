@@ -179,7 +179,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
       };
 
 
-      if (!checkCircular) {
+      if (checkCircular === "false") {
         dispatch(
           updatedBindingValueInControlPanel({
             groupKey: groupKey,

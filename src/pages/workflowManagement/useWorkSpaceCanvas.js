@@ -2125,6 +2125,10 @@ const useWorkSpaceCanvas = (props) => {
                 if (NoCircularConnection) {
                     reactFlowInstance?.addEdges(newEdgeObject)
                     setWorkSpaceState(false);
+                    sessionStorage.setItem(CIRCULAR_CONNECTION, false)
+                    setTimeout(() => {
+                        sessionStorage.removeItem(CIRCULAR_CONNECTION)
+                    }, 100);
                 }
                 else {
                     sessionStorage.setItem(CIRCULAR_CONNECTION, true)
