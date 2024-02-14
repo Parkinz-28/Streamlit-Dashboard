@@ -34,12 +34,9 @@ const ProfilePopup = (props) => {
       },
     },
     row3: {
-      display: "flexbox",
-      flexDirection: "row-reverse",
-      padding: 16,
-      "&:hover": {
-        background: "none",
-      },
+      display: "flex",
+      justifyContent: 'flex-end',
+      margin: '15px 10px'
     },
     logout: {
       padding: "0px 10px 0px 0px",
@@ -192,7 +189,7 @@ const ProfilePopup = (props) => {
           </div>
       </Paper>
        <Divider />
-            <MenuItem className={classes.row3}>
+            <div className={classes.row3}>
               <HvButton
               id="signoutBtn"
                 icon
@@ -203,7 +200,7 @@ const ProfilePopup = (props) => {
               >
                 {t("Signout")}
               </HvButton>
-            </MenuItem>
+            </div>
     </HvDialog>
   );
 };
