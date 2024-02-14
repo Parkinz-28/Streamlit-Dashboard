@@ -24,7 +24,7 @@ import {
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import useStyles from "./styles";
+import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 
 const WorkSpaceCanvas = (props) => {
