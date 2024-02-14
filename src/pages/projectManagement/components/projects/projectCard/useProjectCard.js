@@ -21,7 +21,7 @@ import {
 import ROUTECONTANT from "@core/routeConstants";
 import { getSelectedGroup } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { loadProjectDetails } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { loadProjectDetails } from '@pages/workflowManagement/components/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**

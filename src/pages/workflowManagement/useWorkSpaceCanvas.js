@@ -6,9 +6,9 @@ import { useSelector, useDispatch, batch } from "react-redux";
 import { useTheme } from "@mui/styles";
 
 import gql from "graphql-tag"
-import TaskNode from "../workspaceNodes/taskNode/TaskNode";
-import AggIntNodes from "../workspaceNodes/AggIntNodes/AggIntNodes";
-import planeTextNode from "../workspaceNodes/planeTextNode/planeTextNode";
+import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
+import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
+import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, workspaceStageType, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
 import { DELETE_NODE, UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
@@ -77,10 +77,10 @@ import {
     setUpdatePullClicked,
     setPublishDialog,
     integratorStatus
-} from "@pages/workflowManagement/useWorkspaceManagementSlice";
+} from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
-import CustomEdge from "../workspaceEdges/customEdge";
+import CustomEdge from "./components/workspaceEdges/customEdge";
 import { NumberRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
@@ -88,10 +88,10 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails } from "./store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { generateQuery, removeAllSelection } from "./store/store.utils";
+import { generateQuery, removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 
@@ -105,7 +105,7 @@ const nodeTypes = {
 const edgeTypes = {
     customEdge: CustomEdge,
 };
-const useWSCanvas = (props) => {
+const useWorkSpaceCanvas = (props) => {
     //mangement usestates start
     const { urlProjectId, studyShortName, projectStage } = useParams();
     const workSpaceSliceInfo = useSelector(
@@ -2454,4 +2454,4 @@ const useWSCanvas = (props) => {
     };
 };
 
-export default useWSCanvas;
+export default useWorkSpaceCanvas;

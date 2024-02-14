@@ -15,7 +15,7 @@ import {
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED } from "@core/constants";
-import { resolveAliases } from "../../vectorGenerator/vectorGeneratorUtil";
+import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 
 const initialState = {

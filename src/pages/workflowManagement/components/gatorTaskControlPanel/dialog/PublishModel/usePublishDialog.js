@@ -8,8 +8,8 @@ import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
 

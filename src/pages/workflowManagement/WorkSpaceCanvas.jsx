@@ -7,14 +7,14 @@ import { useSelector } from "react-redux";
 import "reactflow/dist/style.css";
 
 import { ICONS } from "@assets/icons/icons";
-import WorkspaceDrawer from "../workspaceDrawer/WorkspaceDrawer";
-import useWSCanvas from "./useWSCanvas";
-import ComputingTaskControlPanelView from "../computingTaskControlPanel/ComputingTaskControlPanelView";
-import GatorTaskControlPanelView from "../gatorTaskControlPanel/GatorTaskControlPanelView";
-import TSEControlPanelView from "../TSEControlPanel/TSEControlPanelView";
-import WorkspaceHeaderView from "../workspaceHeader/WorkspaceHeaderView";
+import WorkspaceDrawer from "./components/workspaceDrawer/WorkspaceDrawer";
+import useWorkSpaceCanvas from "./useWorkSpaceCanvas";
+import ComputingTaskControlPanelView from "./components/computingTaskControlPanel/ComputingTaskControlPanelView";
+import GatorTaskControlPanelView from "./components/gatorTaskControlPanel/GatorTaskControlPanelView";
+import TSEControlPanelView from "./components/TSEControlPanel/TSEControlPanelView";
+import WorkspaceHeaderView from "./components/workspaceHeader/WorkspaceHeaderView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import ContextMenu from "../ContextMenu/ContextMenu";
+import ContextMenu from "./components/ContextMenu/ContextMenu";
 
 import {
     AGGREGATOR,
@@ -24,10 +24,10 @@ import {
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import useStyles from "./styles";
+import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 
-const WSCanvas = (props) => {
+const WorkSpaceCanvas = (props) => {
     const ableLock = false;
     const appInsights = useAppInsightsContext();
     const metricData = {
@@ -35,7 +35,7 @@ const WSCanvas = (props) => {
         name: GRIDSTAR_APP_INSIGHTS,
         sampleCount: 1
     };
-    const additionalProperties = { COMPONENT_NAME: 'WSCanvas' };
+    const additionalProperties = { COMPONENT_NAME: 'WorkSpaceCanvas' };
     appInsights.trackMetric(metricData, additionalProperties);
 
     const {
@@ -141,7 +141,7 @@ const WSCanvas = (props) => {
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader
-    } = useWSCanvas(props);
+    } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
     const { t } = useTranslation();
@@ -420,7 +420,7 @@ const WSCanvas = (props) => {
     );
 };
 
-WSCanvas.propTypes = {
+WorkSpaceCanvas.propTypes = {
     ableLock: PropTypes.bool,
     handleDropdownClick: PropTypes.func,
     position: PropTypes.object,
@@ -438,8 +438,8 @@ WSCanvas.propTypes = {
     deletNodeConfirmation: PropTypes.func,
     deleteNodeConfirmationClose: PropTypes.func,
 };
-WSCanvas.defaultProps = {
+WorkSpaceCanvas.defaultProps = {
     ableLock: true,
 };
 
-export default React.memo(WSCanvas);
+export default React.memo(WorkSpaceCanvas);

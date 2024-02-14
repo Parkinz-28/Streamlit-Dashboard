@@ -98,8 +98,6 @@ import DataBindingAmpersand from "./DataBindingAmpersand.svg";
 import FunctionFormula from "./FunctionFormula.svg";
 import IntegraterNodes from "./IntegraterNodes.svg";
 import VectorMenu from "./VectorMenu.svg";;
-import NodeIconBlue from "./NodeIconBlue.svg";
-import NodeIconWhite from "./NodeIconWhite.svg";
 import StudyIconBlue from "./TSEIconBlue.svg";
 import TSEIconWhite from "./TSEIconWhite.svg";
 import TseDrawerNodes from "./TseDrawerNodes.svg"
@@ -205,8 +203,6 @@ export const ICONS = {
   FUNCTIONFORMULA: FunctionFormula,
   INTEGRATERNODES: IntegraterNodes,
   VECTORMENU: VectorMenu,
-  NODEICONBLUE:NodeIconBlue,
-  NODEICONWHITE:NodeIconWhite,
   TSEICONBLUE:StudyIconBlue,
   TSEICONWHITE:TSEIconWhite,
   TSEDRAWERNODES: TseDrawerNodes,

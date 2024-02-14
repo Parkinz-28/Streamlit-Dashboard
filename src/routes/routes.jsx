@@ -4,7 +4,7 @@ import ROUTECONTANT from "@core/routeConstants";
 
 import {
   ProjectManagement,
-  WSCanvas,
+  WorkSpaceCanvas,
   NotFound,
   NoAccess
 } from "../pages";
@@ -15,7 +15,7 @@ const AppRoutes = (props) => (
     <Route exact path={`/`} element={props.isNotAuthorised ? <NoAccess /> : <Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
     <Route path={`/${ROUTECONTANT.PROJECT}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />} />
     <Route path={`/${ROUTECONTANT.STUDY}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
-    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:projectStage/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WSCanvas />} />
+    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:projectStage/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />} />
     <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={<NotFound />} />
