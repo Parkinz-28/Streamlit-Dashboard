@@ -62,7 +62,7 @@ import {
 } from "@core/utilities/formulaDialogUtilitis";
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
@@ -237,7 +237,7 @@ const useFormulasDialog = (props) => {
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
-          postFormulaExecutionRequest(token, payload)
+          postFormulaEvaluationRequest(token, payload)
             .then((res) => {
               setTempExpressions((prevValue) => ({
                 ...prevValue,
@@ -487,7 +487,7 @@ const useFormulasDialog = (props) => {
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
-          postFormulaExecutionRequest(token, payload)
+          postFormulaEvaluationRequest(token, payload)
             .then((res) => {
               res.data?.success?.map(
                 (e) =>

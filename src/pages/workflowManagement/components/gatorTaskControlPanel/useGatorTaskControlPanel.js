@@ -12,7 +12,7 @@ import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagem
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { getToken } from "@core/services/authService/authService";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
@@ -119,7 +119,7 @@ const useGatorTaskControlPanel = (props) => {
   async function getEvaluatedValues(payload, outputObject) {
     try {
       const data = await getToken(instance, sasApiRequest);
-      const evalutionResponse = await postFormulaExecutionRequest(data?.accessToken, payload);
+      const evalutionResponse = await postFormulaEvaluationRequest(data?.accessToken, payload);
       evalutionResponse?.data?.success?.forEach((value, index) => {
         outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
       });

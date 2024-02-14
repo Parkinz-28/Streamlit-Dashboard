@@ -13,7 +13,7 @@ import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, 
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
-import { postEvaluationWrapperRequest } from "@core/services/executionService/queueExecutionRequest";
+import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
@@ -203,7 +203,7 @@ const useComputingTaskControlPanel = (props) => {
           "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
           "taskInstanceId": parseInt(props.taskInstanceId)
         }
-        postEvaluationWrapperRequest(token, payload)
+        formulaEvaluationWrapperRequest(token, payload)
       });
     }
     getTaskDetails({

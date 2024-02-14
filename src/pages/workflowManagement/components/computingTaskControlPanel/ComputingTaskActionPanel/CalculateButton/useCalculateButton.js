@@ -17,6 +17,7 @@ import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty }
 import { getMaxRowsAndColumns } from "@core/utilities/vectorValidation";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { clearInputFlatJson } from "@core/utilities/clearInput";
+import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -93,6 +94,14 @@ const useCalculateButton = (props) => {
     setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
+    getToken(instance, sasApiRequest).then((data) => {
+      const token = data?.accessToken;
+      const payload = {
+        "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId),
+        "taskInstanceId": parseInt(selectedTaskNodeDetails?.nodeDetails?.data?.id)
+      }
+      formulaEvaluationWrapperRequest(token, payload)
+    });
     NewCalculation({
       variables: {
         "workspace_id": workSpaceSliceInfo?.workSpaceId,
