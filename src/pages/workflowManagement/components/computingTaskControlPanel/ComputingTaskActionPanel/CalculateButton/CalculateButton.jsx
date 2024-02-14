@@ -192,7 +192,7 @@ function CalculateButton(props) {
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
-          {executionStatus === taskExecutionStatus.Calculating && (
+          {executionStatus === taskExecutionStatus.Calculating && !props.isProjectArchived && (
             <HvButton
               id="cancel"
               onClick={() => {

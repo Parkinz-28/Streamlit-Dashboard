@@ -106,7 +106,8 @@ function ProjectCard({
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
+      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
+      cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"auto" }`,
       paddingTop: 8,
     },
     container: {
