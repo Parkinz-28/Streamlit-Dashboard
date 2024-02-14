@@ -192,7 +192,6 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsInOut = () => {
-    console.log("called");
     setModelData(initialData);
     dispatch(resetSelectedNode());
     setSelectedNodeResponse({in_jsonb: {}});
