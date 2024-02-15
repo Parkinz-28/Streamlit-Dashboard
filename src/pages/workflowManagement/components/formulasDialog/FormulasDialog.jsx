@@ -480,9 +480,11 @@ const FormulasDialog = (props) => {
                         e?.value?.toString().trim().length <
                         FORMULA_VALUE_TOOLTIP ? (
                         ""
-                      ) : (
+                      ) : e?.value !== null ? 
+                      (
                         <HvTypography>{e?.value}</HvTypography>
                       )
+                      : ''
                     }
                   >
                     <div>
