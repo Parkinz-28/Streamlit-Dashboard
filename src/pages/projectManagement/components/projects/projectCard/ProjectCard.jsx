@@ -507,6 +507,7 @@ function ProjectCard({
 }
 ProjectCard.propTypes = {
   data: PropTypes.shape({
+    status: PropTypes.bool,
     project_id: PropTypes.string,
     project_stage: PropTypes.shape({
       name: PropTypes.string,
