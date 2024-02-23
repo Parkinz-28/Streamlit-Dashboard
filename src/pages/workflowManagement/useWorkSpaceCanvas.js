@@ -2329,7 +2329,7 @@ const useWorkSpaceCanvas = (props) => {
     const isAliasNameUnique = async () => {
         if (AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)) {
             let aliasNames = [];
-            let selectedNodeAliasName = selectedNodeDetails?.Input?.initInputValues?.AliasName?.value?.toLowerCase().trim();
+            let selectedNodeAliasName = selectedNodeDetails?.Input?.initInputValues?.AliasName?.value?.toString().toLowerCase().trim();
             aliasNames.push(selectedNodeAliasName);
 
             const res = await arresterAliasName();
@@ -2337,7 +2337,7 @@ const useWorkSpaceCanvas = (props) => {
                 for (const key in res?.data) {
                     const pkey = res.data[key];
                     let aliasName = pkey[0]?.alias_name;
-                    aliasNames.push(aliasName?.toLowerCase().trim());
+                    aliasNames.push(aliasName?.toString().toLowerCase().trim());
                 }
             }
             if (aliasNames.filter(i => i === selectedNodeAliasName).length > 1)
