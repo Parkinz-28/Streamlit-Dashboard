@@ -325,7 +325,6 @@ function ProjectCard({
     return (
       <div
         id={"GrpBtn"+ data.project_id}
-        category="secondary"
         className={pageStyles.buttonStyles}
         style={{backgroundColor: data?.project_stage?.background_color}}
         key={data.project_id}
@@ -506,7 +505,16 @@ function ProjectCard({
     </HvCard>
   );
 }
-ProjectCard.propTypes = {};
+ProjectCard.propTypes = {
+  data: PropTypes.shape({
+    project_id: PropTypes.string,
+    project_stage: PropTypes.shape({
+      name: PropTypes.string,
+      fore_color: PropTypes.string,
+      background_color: PropTypes.string,
+    })
+  })
+};
 
 ProjectCard.defaultProps = {};
 
