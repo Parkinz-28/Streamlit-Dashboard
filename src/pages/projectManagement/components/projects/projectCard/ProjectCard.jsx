@@ -134,6 +134,7 @@ function ProjectCard({
       color: theme.hv.palette.semantic.sema1,
     },
     topContainer: {
+      cursor: "pointer",
       display: "flex",
       alignContent: "center",
     },
@@ -325,10 +326,9 @@ function ProjectCard({
   const generateStatusButtons = (data) => {
     return (
       <div
-        id={"GrpBtn"+ data.project_id}
         className={pageStyles.buttonStyles}
         style={{backgroundColor: data?.project_stage?.background_color}}
-        key={data.project_id}
+        key={data?.project_id}
         onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
       >
         <HvTypography
@@ -336,7 +336,7 @@ function ProjectCard({
           variant="highlightText"
           className={pageStyles.buttonTextStyles}
           style={{color: data?.project_stage?.fore_color}}
-        > {data?.project_stage?.name}</HvTypography>
+        >{data?.project_stage?.name}</HvTypography>
       </div>
     );
   };
@@ -345,7 +345,7 @@ function ProjectCard({
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding} onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}>
+            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
               <HvTypography
                 id={"projectName_" + [data?.project_name]}
                 variant="sTitle"
@@ -465,7 +465,7 @@ function ProjectCard({
         {generateStatusButtons(data)}
       </HvCardContent>
       <HvActionBar className={pageStyles.actionCardStyles} onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}>
-        <HvGrid className={pageStyles.bottomContainerLeft} onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}>
+        <HvGrid className={pageStyles.bottomContainerLeft}>
           <img alt="" src={ICONS.TIMEMINI} />
           <HvTypography
             id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}
