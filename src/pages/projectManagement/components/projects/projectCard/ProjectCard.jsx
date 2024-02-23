@@ -322,7 +322,6 @@ function ProjectCard({
     return tagDetails;
   };
   const generateStatusButtons = (data) => {
-    console.log(data);
     return (
       <div
         id={"GrpBtn"+ data.project_id}

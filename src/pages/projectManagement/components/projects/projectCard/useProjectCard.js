@@ -286,7 +286,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
           projectStatus: data?.status
         })
       );
-      console.log(selectedGroup)
       Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 
