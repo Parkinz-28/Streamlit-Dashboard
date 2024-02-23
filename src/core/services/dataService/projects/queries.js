@@ -23,6 +23,11 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
       pinned_at
       user_id
     }
+    project_stage {
+      name
+      fore_color
+      background_color
+    }
   }
 }
 `;
@@ -49,6 +54,11 @@ query GetPinnedProjects($userid: uuid!) {
         country_name
         environment_name
         configuration_name
+      }
+      project_stage {
+        name
+        fore_color
+        background_color
       }
     }
   }

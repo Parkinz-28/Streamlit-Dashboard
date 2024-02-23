@@ -89,7 +89,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
   }, [roles]);
 
-  const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
+  const openPanel = (event, item, data, isPinnedClicked, setIsPinnedClicked) => {
+     event.stopPropagation();
     /**
      *  to get the context menu unique id for popper placement
      */
@@ -217,7 +218,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * unpinning the Project
    */
-  const unPinnningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
+  const unPinnningProject = (event, projectData, isPinnedClicked, setIsPinnedClicked) => {
+    event.stopPropagation();
     const getUnPinProjectResponse = unPinProjects({
       variables: {
         userid: instance.getActiveAccount()?.idTokenClaims?.oid,
@@ -268,21 +270,24 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * Displaying expert group popup
    */
-  const handleGroups = (label, data) => {
-    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
-    const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
-    const selectedGroup = getSelectedGroup(label);
-    dispatch(
-      loadProjectDetails({
-        projectId: data?.project_id,
-        groupName: selectedGroup,
-        studyName: selectedFirstStudy?.short_name,
-        projectName: data.project_name,
-        studies: studiesData?.study,
-        projectStatus: data?.status
-      })
-    );
-    Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
+  const handleGroups = (event,label, data) => {
+      event.preventDefault();
+      const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
+      const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
+      //const selectedGroup = getSelectedGroup(label);
+      const selectedGroup = label;
+      dispatch(
+        loadProjectDetails({
+          projectId: data?.project_id,
+          groupName: selectedGroup,
+          studyName: selectedFirstStudy?.short_name,
+          projectName: data.project_name,
+          studies: studiesData?.study,
+          projectStatus: data?.status
+        })
+      );
+      console.log(selectedGroup)
+      Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
   };
 
 

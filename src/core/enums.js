@@ -1,5 +1,4 @@
 import { createEnum } from "./utilities/misc";
-
 export const projectStatus = createEnum(['ACTIVE', 'ARCHIVED']);
 export const projectListDisplayType = createEnum(['Grid', 'List']);
 export const shortNameIconType = createEnum(['Dark', 'Light', 'DarkSmall']);
@@ -10,7 +9,18 @@ export const computingOSEnum = createEnum(['Window', 'Linux']);
 export const computingMesureEnum = createEnum(['Milliseconds', 'Seconds', 'Minutes', 'Hours']);
 export const taskNodeStates = createEnum(['Executed', 'NotExecuted', 'InProgress']);
 export const taskNodeTypes = createEnum(['text', 'task', "intAggNode", 'aggregator', 'integrator']);
-export const workspaceStageType = createEnum(['TENDER', 'EXPERT_GROUP', 'EXECUTION']);
+export const workspaceStageType = createEnum([
+'TENDER',
+'EXPERT_GROUP',
+'EXECUTION',
+'NOT STARTED',
+'PRE-TENDER',
+'FEED',
+'TENDER SUBMISSION',
+'TENDER WON',
+'TENDER LOST',
+'PROJECT DESIGN FREEZE',
+'COMMISSIONED']);
 export const dataModelInputTypeEnum = createEnum(['Checkbox', 'Number', 'Dropdown', 'Textbox']);
 export const taskExecutionStatus = createEnum(['NotSaved', 'Initiated', 'FailedToInitiate', 'Queued', 'Calculating', 'Success', 'Failed', 'Uninitialized', 'New', 'Draft', 'CopiedNotSaved', 'Cancelled']);
 export const vectorType = createEnum(['ROWSCOLUMNS', 'ONLYROWS', 'ONLYCOLUMNS', 'SCALAR', 'INVALID_VECTOR']);
