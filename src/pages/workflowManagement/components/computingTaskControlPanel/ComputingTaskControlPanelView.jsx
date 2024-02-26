@@ -36,8 +36,8 @@ import {
   SIPL,
   LIPL,
   AGGREGATOR,
-  CTL_RESOURCE_GROUPID,
-  ROLE_PRIVILEGES
+  ROLE_PRIVILEGES,
+  CTL_HARMONICS_TASKID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -351,12 +351,6 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   };
-
-  const studyResourceGroupId = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
-        ?.study_resource_group_id
-  );
 
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
@@ -802,7 +796,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {showOutputToggle &&
-                      studyResourceGroupId != CTL_RESOURCE_GROUPID && (
+                      props.taskId != CTL_HARMONICS_TASKID && (
                         <div className={classes.outputToggle}>
                           <HvSwitch
                             onChange={(e) => {
@@ -819,9 +813,6 @@ function ComputingTaskControlPanelView(props) {
                           </HvTypography>
                         </div>
                       )}
-                    {/* Hiding the search icon and it
-                        it will used in feature.
-                    <Search className={classes.alignRight} /> */}
                   </div>
                 </div>
                 <div className={classes.inputOutputContent}>
@@ -832,7 +823,7 @@ function ComputingTaskControlPanelView(props) {
                   isLoading ||
                   outputUpdate ? (
                     <HvLoading className={classes.loader} />
-                  ) :  studyResourceGroupId == CTL_RESOURCE_GROUPID  ?
+                  ) :  props.taskId == CTL_HARMONICS_TASKID ?
                        <HarmonicsOutputDataModel
                         executionStatus={executionStatus}
                         workspaceId={props.workspaceId}
