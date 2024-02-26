@@ -11,7 +11,8 @@ import {
   isSame,
   loopingOverRules,
   getValueByPath,
-  generateLookUpJson 
+  generateLookUpJson,
+  getNavigationDetails 
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED } from "@core/constants";
@@ -70,6 +71,7 @@ const initialState = {
       OutputToggle: false,
       PreviousOutput: {},
       OutputCopy: {},
+      panelNavigationData:[]
     },
     textNode: {
       fontSize: "",
@@ -170,6 +172,7 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
+      state.canvas.selectedNode.panelNavigationData = getNavigationDetails(newInputPayload);
       state.canvas.selectedNode.Input.IsInputDirty = false;
       state.canvas.selectedNode.Output = action.payload.out_data_model;
       state.canvas.selectedNode.OutputCopy = action.payload.out_data_model;
@@ -206,25 +209,27 @@ export const workspaceSlice = createSlice({
     setAggregatorPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
     },
-    addGroup: (state,action)=>{
-      const {keyPath,key,value} = action.payload;
+    addGroup: (state, action) => {
+      const { keyPath, key, value } = action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = addKeyToPath(
         state.canvas.selectedNode.Input.Input_jsonb,
         keyPath,
-        key,value
+        key, value
       );
-      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode.Input.initInputValues);
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
+      state.canvas.selectedNode.panelNavigationData = getNavigationDetails(state.canvas.selectedNode.Input.Input_jsonb);
     },
-    deleteGroup: (state,action)=>{
-      const {keyPath,deleteReOrder} = action.payload;
+    deleteGroup: (state, action) => {
+      const { keyPath, deleteReOrder } = action.payload;
       state.canvas.selectedNode.Input.Input_jsonb = deleteKeyFromPath(
         state.canvas.selectedNode.Input.Input_jsonb,
         keyPath,
         deleteReOrder
       );
-      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode.Input.initInputValues);
+      state.canvas.selectedNode.Input.initInputValues = generateLookUpJson(state.canvas.selectedNode.Input.Input_jsonb, state.canvas.selectedNode.Input.initInputValues);
       state.canvas.selectedNode.Input.IsInputDirty = true;
+      state.canvas.selectedNode.panelNavigationData = getNavigationDetails(state.canvas.selectedNode.Input.Input_jsonb);
     },
     addRule: (state, action) => {
       const { rulePath, newRule } = action.payload;

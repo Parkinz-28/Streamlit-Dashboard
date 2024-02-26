@@ -271,7 +271,7 @@ function ParameterInputDisplay(props) {
                     }
                     onKeyDown={(event) => {
                       if (event.key === ARROWDOWN || event.key === ARROWUP)
-                        keyDownHandler(event, props?.groupKey);
+                        keyDownHandler(event, props.parameterKey);
                     }}
                   />
                 </div>

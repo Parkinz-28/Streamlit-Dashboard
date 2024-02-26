@@ -655,3 +655,42 @@ export const generateLookUpJson = (inputJson,initValues) => {
   processGroup(inputJson, '');
   return outputJson;
 }
+
+export const getNavigationDetails = (inputJson) => {
+  let result = [];
+  let sequenceNo = 0;
+
+  const processGroup = (parentKey, model) => {
+    if (model) {
+      Object.entries(JSON.parse(JSON.stringify(model)))
+        .filter(([_, item]) => item.type === MODEL_KEYS.Parameter && item.hasOwnProperty(VALUE) && item?.value?.ui_type === TEXTBOX)
+        .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
+        .forEach(([paramKey, _]) => {
+          sequenceNo = sequenceNo + 1;
+          const navigationObj = {
+            textKey: `${paramKey}`,
+            path: `${parentKey}.${paramKey}`,
+            sequenceNo: sequenceNo
+          }
+          result.push(navigationObj);
+        });
+
+      processObj(parentKey, model)
+    }
+  };
+
+  const processObj = (parentKey, model) => {
+    if (model) {
+      Object.entries(JSON.parse(JSON.stringify(model)))
+        .filter(([_, item]) => item.type === MODEL_KEYS.Group)
+        .sort(([__, aitem], [_, bitem]) => aitem.order - bitem.order)
+        .forEach(([groupKey, group]) => {
+          const path = parentKey === '' ? groupKey : parentKey + '.' + groupKey
+          processGroup(path, group);
+        });
+    }
+  };
+
+  processObj('', inputJson);
+  return result;
+}
