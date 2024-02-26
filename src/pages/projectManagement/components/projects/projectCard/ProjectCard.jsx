@@ -329,7 +329,6 @@ function ProjectCard({
         className={pageStyles.buttonStyles}
         style={{backgroundColor: data?.project_stage?.background_color}}
         key={data?.project_id}
-        tabIndex={0}
         onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
         onKeyDown={(event) => handleGroups(event, data?.project_stage?.name, data)}
       >
