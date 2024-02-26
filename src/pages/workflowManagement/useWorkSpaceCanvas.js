@@ -245,7 +245,7 @@ const useWorkSpaceCanvas = (props) => {
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
     const [unsavedBindingRemoved,setUnsavedBindingRemoved,] = useState(false)
-
+    const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
@@ -454,7 +454,9 @@ const useWorkSpaceCanvas = (props) => {
                       studyName: studyShortName,
                       projectName:res?.data?.project[0]?.project_name,
                       studies: res?.data?.study,
-                      projectStatus: res?.data?.project[0]?.status
+                      projectStatus: res?.data?.project[0]?.status,
+                      shortName: res?.data?.project[0]?.short_name,
+                      visibility: projectVisibility?.project?.map(item => item?.visibility).join('')
                     })
                   );
                     setCurrentProjectStatus(res?.data?.project[0]?.status);
@@ -462,7 +464,7 @@ const useWorkSpaceCanvas = (props) => {
             }).catch(error => {
 
             });
-    }, [urlProjectId])
+    }, [urlProjectId, selectedStudies])
     const createWorkSpace = () => {
         {
             urlProjectId && stage && studyId &&

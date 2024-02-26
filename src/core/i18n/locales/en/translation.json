@@ -464,5 +464,9 @@
   "ChangeAccessLevelText": "Change Access Level",
   "DocumentationText": "Documentation",
   "ExportToExcel": "Export to Excel",
-  "ExportTaskToExcel": "Export Task to Excel"
+  "ExportTaskToExcel": "Export Task to Excel",
+  "Studies": "Studies",
+  "ProjectConfig": "Project Config.",
+  "ProjectHistoryLabel": "Project History",
+  "ProjectConfiguration": "Project Configuration"
 }

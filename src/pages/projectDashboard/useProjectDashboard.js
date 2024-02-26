@@ -1,0 +1,140 @@
+import { useState, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
+import { useLazyQuery, useMutation } from "@apollo/client";
+import { useNavigate, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from "react-redux";
+import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
+import ROUTECONTANT from "@core/routeConstants";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { GET_PROJECT_DETAILS } from "@core/services/dataService/projects/queries";
+import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutations";
+import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE } from "@core/constants";
+import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
+import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+
+const useProjectDashboard = () => {
+  const [loadingPage, setLoadingPage] = useState(false);
+  const { urlProjectId, projectStage } = useParams();
+  const [selectedStudies, setSelectedStudies] = useState();
+  const [openEditProject, setOpenEditProject] = useState(false);
+  const [selectedProjectData, setSelectedProjectData] = useState({});
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const { displaySuccessSnackBar } = useSnackBarService();
+  const projectInfo = useSelector(
+    (state) => state.workspaceStore.selectedProject
+  );
+  const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
+  const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
+  const Navigate = useNavigate();
+  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
+  const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
+  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
+    refetchQueries: [
+      {
+        query: GET_ALL_PROJECTS
+      }
+    ]
+  });
+
+  useEffect(() => {
+    setLoadingPage(true);
+    getProjectStatus({
+      variables: {
+        project_id: urlProjectId
+      }
+    },
+      {
+        fetchPolicy: 'network-only'
+      }).then((res) => {
+        if (res) {
+          dispatch(
+            loadProjectDetails({
+              projectId: urlProjectId,
+              groupName: projectStage,
+              studyName: projectInfo?.studyName,
+              projectName: res?.data?.project[0]?.project_name,
+              studies: res?.data?.study,
+              projectStatus: res?.data?.project[0]?.status,
+              shortName: res?.data?.project[0]?.short_name,
+              visibility: res?.data?.project[0]?.visibility
+            })
+          );
+          setCurrentProjectStatus(res?.data?.project[0]?.status);
+          setSelectedStudies(res?.data);
+          setLoadingPage(false);
+          setIsDetailsUpdated(false);
+        }
+      }).catch(() => {
+        setLoadingPage(false);
+        setIsDetailsUpdated(false);
+      });
+  }, [urlProjectId, isDetailsUpdated])
+
+  const handleStudyCardClick = (item) => {
+    const baseURL = `/${ROUTECONTANT.WORKSPACE}/${projectInfo?.projectId}`;
+    const selectedGroup = projectInfo?.groupName;
+    Navigate({ pathname: `${baseURL}/${selectedGroup}/${item?.short_name}` });
+  }
+
+  const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
+    setOpenEditProject(openEditProject);
+    if (successEditProject) {
+      displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
+      setIsDetailsUpdated(true);
+    }
+  }
+
+  const handleProjectConfig = () => {
+    dispatch(projectConfigClickHandle(true));
+    getProjectDetails({ variables: { projectid: urlProjectId } })
+      .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
+  }
+
+  const openPanel = (item) => {
+    if (item.id === ARCHIVE) {
+      setOpenConfirmationModal(true);
+    } else {
+      if (item.id === UNARCHIVE) {
+        updateProjectStatus({
+          variables: {
+            projectid: projectInfo?.projectId,
+            new_status: ACTIVE
+          }
+        });
+        setIsDetailsUpdated(true);
+      }
+    }
+  }
+
+  const handleArchiveUpdate = () => {
+    updateProjectStatus({
+      variables: {
+        projectid: urlProjectId,
+        new_status: ARCHIVED,
+      }
+    }).then((res) => {
+      setOpenConfirmationModal(false);
+      setIsDetailsUpdated(true);
+    });
+  }
+  return {
+    loadingPage,
+    selectedStudies,
+    handleStudyCardClick,
+    projectInfo,
+    openEditProject,
+    handleCreateProjectDialog,
+    setOpenEditProject,
+    handleProjectConfig,
+    selectedProjectData,
+    openPanel,
+    openConfirmationModal,
+    setOpenConfirmationModal,
+    handleArchiveUpdate,
+    currentProjectStatus
+  }
+}
+
+export default useProjectDashboard;

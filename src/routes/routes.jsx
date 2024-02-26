@@ -6,7 +6,8 @@ import {
   ProjectManagement,
   WorkSpaceCanvas,
   NotFound,
-  NoAccess
+  NoAccess,
+  ProjectDashboard
 } from "../pages";
 import PropTypes from "prop-types";
 
@@ -17,6 +18,7 @@ const AppRoutes = (props) => (
     <Route path={`/${ROUTECONTANT.STUDY}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
     <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:projectStage/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />} />
     <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
+    <Route path={`/${ROUTECONTANT.ProjectLanding}/:urlProjectId/:projectStage`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />} />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOACCESS}`} element={<NoAccess />} />
