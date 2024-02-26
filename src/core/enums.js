@@ -12,7 +12,7 @@ export const taskNodeTypes = createEnum(['text', 'task', "intAggNode", 'aggregat
 export const workspaceStageType = createEnum([
 'TENDER',
 'EXPERT_GROUP',
-'EXECUTION',
+'PROJECT EXECUTION',
 'NOT STARTED',
 'PRE-TENDER',
 'FEED',
