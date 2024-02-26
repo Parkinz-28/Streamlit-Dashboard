@@ -23,7 +23,7 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
       pinned_at
       user_id
     }
-    project_stages {
+    project_stage {
       name
       fore_color
       background_color
@@ -55,7 +55,7 @@ query GetPinnedProjects($userid: uuid!) {
         environment_name
         configuration_name
       }
-      project_stages {
+      project_stage {
         name
         fore_color
         background_color

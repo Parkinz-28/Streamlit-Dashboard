@@ -327,25 +327,25 @@ function ProjectCard({
     return (
       <div
         className={pageStyles.buttonStyles}
-        style={{backgroundColor: data?.project_stages?.background_color}}
+        style={{backgroundColor: data?.project_stage?.background_color}}
         key={data?.project_id}
-        onClick={(event) => handleGroups(event, data?.project_stages?.name, data)}
-        onKeyDown={(event) => handleGroups(event, data?.project_stages?.name, data)}
+        onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+        onKeyDown={(event) => handleGroups(event, data?.project_stage?.name, data)}
         role="button"
         tabIndex={0}
       >
         <HvTypography
           variant="highlightText"
           className={pageStyles.buttonTextStyles}
-          style={{color: data?.project_stages?.fore_color}}
-        >{data?.project_stages?.name}</HvTypography>
+          style={{color: data?.project_stage?.fore_color}}
+        >{data?.project_stage?.name}</HvTypography>
       </div>
     );
   };
   return (
     <HvCard className={pageStyles.cardStyle}
-      onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stages?.name, data)}
-      onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stages?.name, data)}
+      onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+      onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
@@ -470,8 +470,8 @@ function ProjectCard({
         {generateStatusButtons(data)}
       </HvCardContent>
       <HvActionBar className={pageStyles.actionCardStyles}
-        onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stages?.name,data)}
-        onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stages?.name,data)}
+        onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
+        onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
         >
         <HvGrid className={pageStyles.bottomContainerLeft}>
           <img alt="" src={ICONS.TIMEMINI} />
@@ -518,7 +518,7 @@ ProjectCard.propTypes = {
   data: PropTypes.shape({
     status: PropTypes.bool,
     project_id: PropTypes.string,
-    project_stages: PropTypes.shape({
+    project_stage: PropTypes.shape({
       name: PropTypes.string,
       fore_color: PropTypes.string,
       background_color: PropTypes.string,
