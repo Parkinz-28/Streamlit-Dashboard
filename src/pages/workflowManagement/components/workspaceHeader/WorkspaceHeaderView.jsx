@@ -8,7 +8,7 @@ import {
   HvTypography,
   HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add, Delete, Save, DocExcel, Deploy } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete, Save, DocExcel, Deploy, Backwards } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
@@ -35,7 +35,8 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
     maxWidth: "100%",
-    position: "relative"
+    position: "relative",
+    padding: 0
   },
   noBoxShadow: {
     boxShadow: "none",
@@ -84,7 +85,6 @@ const useStyles = makeStyles((theme) => ({
   workspaceDetailsLeft: {
     display: "flex",
     alignItems: "center",
-    left: 30,
     position: "absolute"
   },
   workspaceDetailsRight:{
@@ -226,7 +226,8 @@ const WorkspaceHeaderView = (props) => {
     openPublishDialog,
     handlePublishDialog,
     loader,
-    setLoader
+    setLoader,
+    navigateToLandingPage
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -239,6 +240,9 @@ const WorkspaceHeaderView = (props) => {
     (item) =>
       item?.type === AGGREGATOR[0]
   ).length;
+  const projectName = useSelector(
+    (state) => state?.workspaceStore?.selectedProject?.projectName
+  );
   const VersionControlIcon = ({ Status, Label, OutputStatus }) => {
     return (
       <div className={classes.versionDropDownRoot}>
@@ -325,17 +329,7 @@ const WorkspaceHeaderView = (props) => {
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
         <div className={classes.workspaceDetailsLeft}>
-          <HvDropdown
-            singleSelectionToggle={false}
-            id="stagesId"
-            values={stages}
-            classes={{
-              dropdownHeader: classes.dropHeader,
-              rootList: classes.dropRootList,
-              label: classes.labelSelected,
-            }}
-            onChange={handleStageChange}
-          />
+          <HvButton onClick={() => navigateToLandingPage()} variant="ghost" startIcon={<Backwards />}>{projectName}</HvButton>
 
           <HvMultiButton
             id="tabs-main"

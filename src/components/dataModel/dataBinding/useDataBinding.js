@@ -138,13 +138,6 @@ const useDataBinding = (props) => {
   // Form validation
   const schema = yup.object().shape({
     task: yup.string().required(t("TaskMsg")),
-    boundValue: yup
-      .mixed()
-      .test(
-        "is-not-infinity",
-        t("TargetValueErrorMessage"),
-        (value) => value !== INFINITY
-      ),
     parameter: yup.string().required(t("ParamMsg")),
     targetUnitOperatorValue: yup.string().required(t("OperatorMsg")),
   });

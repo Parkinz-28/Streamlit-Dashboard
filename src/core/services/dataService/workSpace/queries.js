@@ -13,10 +13,12 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
   project(where: {project_id: {_eq: $project_id}}) {
     project_id
     selected_studies
+    visibility
   }
   study(order_by: {short_name: desc}) {
     short_name
     study_id
+    name
   }
 }
 `;
@@ -158,6 +160,7 @@ query GetProjectNames($project_id:Int!) {
     project_name
     short_name
     status
+    visibility
   },
   study{
     name,

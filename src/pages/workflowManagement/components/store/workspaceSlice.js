@@ -97,7 +97,9 @@ const initialState = {
   nodeDeleted:false,
   arresterError: false,
   showVectorGenerator: false,
-  saveDraftStatus: false
+  saveDraftStatus: false,
+  isProjectConfigClicked: false,
+  currentProjectStatus: ''
 };
 
 PropTypes.checkPropTypes(
@@ -119,6 +121,8 @@ export const workspaceSlice = createSlice({
         projectName,
         studies,
         projectStatus,
+        visibility,
+        shortName
       } = action.payload;
       state.selectedProject = {
         projectId,
@@ -127,6 +131,8 @@ export const workspaceSlice = createSlice({
         projectName,
         studies,
         projectStatus,
+        visibility,
+        shortName
       };
     },
     showVectorGenerator:(state)=>{
@@ -554,6 +560,12 @@ export const workspaceSlice = createSlice({
     },
     callSaveDraft: (state, action) => {
       state.saveDraftStatus= !state.saveDraftStatus;
+    },
+    projectConfigClickHandle: (state, action) => {
+      state.isProjectConfigClicked = action.payload;
+    },
+    getCurrentProjectStatus: (state, action) => {
+      state.currentProjectStatus = action.payload
     }
   },
 });
@@ -594,7 +606,9 @@ export const {
   setArresterError,
   addRule,
   removeRule,
-  callSaveDraft
+  callSaveDraft,
+  projectConfigClickHandle,
+  getCurrentProjectStatus
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

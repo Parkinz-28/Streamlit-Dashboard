@@ -73,7 +73,7 @@ export const VIEWPORT = "viewport";
 export const ROLE_TYPE = "role_type";
 export const ON_HOLD_ID = "onHold";
 export const RESUME = "resume";
-export const ARCHIVE = "archive";
+export const ARCHIVE = "Archive";
 export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
 export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
@@ -590,6 +590,7 @@ export const FORMULA_SPLITTING_SYMBOL = {
   closingCurlyBracket: ")"
 };
 export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum'";
+export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
 export const isenabled = "isenabled";
@@ -607,5 +608,6 @@ export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV];
 export const ADDITIONAL_BINDING_ERROR = "additionalBindingError";
 export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
-export const BOOLEAN = "boolean"
+export const BOOLEAN = "boolean";
+export const PROJECT_HISTORY = "Project History";
 

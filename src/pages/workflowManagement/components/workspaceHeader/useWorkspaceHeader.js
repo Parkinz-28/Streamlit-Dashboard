@@ -280,6 +280,10 @@ const useWorkspaceHeader = (props) => {
     props?.setOpenDrawer(false);
   }
 
+  const navigateToLandingPage = () => {
+    navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}/${props?.stage}`);
+  }
+
   return {
     stages,
     handleStudyTabsChange,
@@ -305,7 +309,8 @@ const useWorkspaceHeader = (props) => {
     openPublishDialog,
     handlePublishDialog,
     loader,
-    setLoader
+    setLoader,
+    navigateToLandingPage
   };
 }
 export default useWorkspaceHeader;

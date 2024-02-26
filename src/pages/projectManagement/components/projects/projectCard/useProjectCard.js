@@ -270,21 +270,22 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * Displaying expert group popup
    */
   const handleGroups = (event, label, data) => {
-      event.preventDefault();
-      const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
-      const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
-      const selectedGroup = label;
-      dispatch(
-        loadProjectDetails({
-          projectId: data?.project_id,
-          groupName: selectedGroup,
-          studyName: selectedFirstStudy?.short_name,
-          projectName: data.project_name,
-          studies: studiesData?.study,
-          projectStatus: data?.status
-        })
-      );
-      Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
+    event.preventDefault();
+    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]));
+    const selectedGroup = label;
+    dispatch(
+      loadProjectDetails({
+        projectId: data?.project_id,
+        groupName: selectedGroup,
+        studyName: selectedFirstStudy?.short_name,
+        projectName: data.project_name,
+        studies: studiesData?.study,
+        projectStatus: data?.status,
+        visibility: data?.visibility,
+        shortName: data?.short_name
+      })
+    );
+    Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}/${selectedGroup}`);
   };
 
 

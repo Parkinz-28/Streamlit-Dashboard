@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setPrivileges } from "@app/appSlice";
 
 import {
@@ -28,6 +28,7 @@ import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/servi
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -60,6 +61,9 @@ const useCreateNewProject = (props) => {
   const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
+  const checkProjectConfigClicked = useSelector(
+      (state) => state.workspaceStore.isProjectConfigClicked
+    );
 
   const [createNewProject, { loading, error }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
@@ -200,31 +204,31 @@ const useCreateNewProject = (props) => {
       setDefaultValue({
         name: props?.selectedProjectData?.project_name,
         shortName: props?.selectedProjectData?.short_name,
-        stationName: props?.selectedProjectData?.project_stations.map(
+        stationName: props?.selectedProjectData?.project_stations?.map(
           (i) => i.station_name
         ),
-        stationCountry: props?.selectedProjectData?.project_stations.map(
+        stationCountry: props?.selectedProjectData?.project_stations?.map(
           (i) => i.country_name
         ),
-        stationEnvironment: props?.selectedProjectData?.project_stations.map(
+        stationEnvironment: props?.selectedProjectData?.project_stations?.map(
           (i) => i.environment_name
         ),
-        stationConfiguration: props?.selectedProjectData?.project_stations.map(
+        stationConfiguration: props?.selectedProjectData?.project_stations?.map(
           (i) => i.configuration_name
         ),
       });
       setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
       setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationName" + index, i.station_name)
       );
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationCountry" + index, i.country_name)
       );
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationEnvironment" + index, i.environment_name)
       );
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationConfiguration" + index, i.configuration_name)
       );
 
@@ -608,8 +612,11 @@ const useCreateNewProject = (props) => {
     getNewProjectResponse?.then(
       (res) => {
         props.handleCreateProjectDialog(false, true);
-        props.allProjectsRefetch();
+        if(!checkProjectConfigClicked){ 
+          props.allProjectsRefetch();
+        }
         getLazyPrivilege();
+        dispatch(projectConfigClickHandle(false));
       }).catch(error => {
         const displayErrorMessage = isNewProject
           ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
@@ -629,6 +636,7 @@ const useCreateNewProject = (props) => {
     } else {
       props.handleCreateProjectDialog(false);
       reset();
+      dispatch(projectConfigClickHandle(false));
     }
   };
 
@@ -687,7 +695,8 @@ const useCreateNewProject = (props) => {
     setKeyDownValue,
     handleKeyUp,
     handlePublicSwitch,
-    isPublicProject
+    isPublicProject,
+    checkProjectConfigClicked
   };
 };
 

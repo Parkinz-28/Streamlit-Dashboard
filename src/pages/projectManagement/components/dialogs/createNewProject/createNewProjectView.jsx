@@ -18,7 +18,7 @@ import {
   HvTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
-import { Edit, Fail, Add, CloseXS } from "@hitachivantara/uikit-react-icons";
+import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
 import { Info } from "@hitachivantara/uikit-react-icons";
 
 import { TagsView } from "@components";
@@ -346,6 +346,7 @@ function CreateNewProject(props) {
     setKeyDownValue,
     handlePublicSwitch,
     isPublicProject,
+    checkProjectConfigClicked
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -700,7 +701,8 @@ function CreateNewProject(props) {
         className={styling.dialogPopUp}
       >
         <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-          {Object.keys(props?.selectedProjectData || {}).length ? (
+          { checkProjectConfigClicked ? <HvDialogTitle id="config-title" customIcon={<Tool/>}>{t('ProjectConfiguration')}</HvDialogTitle> :
+          Object.keys(props?.selectedProjectData || {}).length ? (
             <HvDialogTitle id="projectDialogTitle" customIcon={
               <Edit />
             }>
