@@ -705,7 +705,7 @@ function GatorDataModel(props) {
                                                                 className={inputStyling(nodeType,gatorDataValues,cellData)}
                                                                 disableClear={true}
                                                                 onChange={(e) => {
-                                                                    if(e?.target?.value !== '' && tabelStatus !== aggregatorPanelStatus.Draft) {
+                                                                    if(tabelStatus !== aggregatorPanelStatus.Draft) {
                                                                     const value = e.target.value;
                                                                     update(value, param, column);
                                                                     }
