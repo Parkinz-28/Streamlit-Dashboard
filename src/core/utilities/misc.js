@@ -28,19 +28,6 @@ export const getRolesByTitleCase = (string) => {
   return splitStr.join(' ');
 }
 
-export const getSelectedGroup = (label) => {
-  switch (label) {
-    case EXPORT_GROUP:
-      return workspaceStageType.EXPERT_GROUP
-    case TENDER_GROUP:
-      return workspaceStageType.TENDER
-    case EXECUTION_GROUP:
-      return workspaceStageType.EXECUTION
-    default:
-      return ""
-  }
-}
-
 export const convertVectorToArray = (value) => {
   let array = value.split(';').map(item => {
     return item && item.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i) })
