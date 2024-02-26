@@ -331,6 +331,8 @@ function ProjectCard({
         key={data?.project_id}
         onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
         onKeyDown={(event) => handleGroups(event, data?.project_stage?.name, data)}
+        role="button"
+        tabIndex={0}
       >
         <HvTypography
           variant="highlightText"
