@@ -329,10 +329,9 @@ function ProjectCard({
         className={pageStyles.buttonStyles}
         style={{backgroundColor: data?.project_stage?.background_color}}
         key={data?.project_id}
-        onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+        onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
       >
         <HvTypography
-          onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
           variant="highlightText"
           className={pageStyles.buttonTextStyles}
           style={{color: data?.project_stage?.fore_color}}
@@ -341,7 +340,7 @@ function ProjectCard({
     );
   };
   return (
-    <HvCard className={pageStyles.cardStyle}  onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}>
+    <HvCard className={pageStyles.cardStyle}  onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)} >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
