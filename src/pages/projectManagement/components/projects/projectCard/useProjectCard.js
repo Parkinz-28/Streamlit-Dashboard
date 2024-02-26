@@ -19,7 +19,6 @@ import {
   SEARCH_PROJECTS
 } from "@core/services/dataService/projects/queries";
 import ROUTECONTANT from "@core/routeConstants";
-import { getSelectedGroup } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { loadProjectDetails } from '@pages/workflowManagement/components/store/workspaceSlice';
 
@@ -89,7 +88,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
   }, [roles]);
 
-  const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
+  const openPanel = (event, item, data, isPinnedClicked, setIsPinnedClicked) => {
+     event.stopPropagation();
     /**
      *  to get the context menu unique id for popper placement
      */
@@ -217,7 +217,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * unpinning the Project
    */
-  const unPinnningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
+  const unPinnningProject = (event, projectData, isPinnedClicked, setIsPinnedClicked) => {
+    event.stopPropagation();
     const getUnPinProjectResponse = unPinProjects({
       variables: {
         userid: instance.getActiveAccount()?.idTokenClaims?.oid,
@@ -268,9 +269,10 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * Displaying expert group popup
    */
-  const handleGroups = (label, data) => {
+  const handleGroups = (event, label, data) => {
+    event.preventDefault();
     const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]));
-    const selectedGroup = getSelectedGroup(label);
+    const selectedGroup = label;
     dispatch(
       loadProjectDetails({
         projectId: data?.project_id,

@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 import {
   HvAvatar,
   HvButton,
@@ -100,11 +101,22 @@ function ProjectCard({
     buttonStyles: {
       marginBottom: "5px",
       border: `1px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+      height: "172px",
+      radius: "2px",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      cursor: 'pointer'
+    },
+    buttonTextStyles: {
+      font:'Open Sans',
+      fontStyle: "normal",
+      fontWeight: 700,
+      fontSize: 10,
+      lineHeight: 13.42,
+      textTransform: "uppercase",
     },
     textStyles: {
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
       cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"auto" }`,
@@ -122,18 +134,23 @@ function ProjectCard({
       color: theme.hv.palette.semantic.sema1,
     },
     topContainer: {
+      cursor: "pointer",
       display: "flex",
       alignContent: "center",
     },
     containerZeroPadding: {
       padding: "0% 0%",
       display: "flex",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
     },
     containerLeftPadding: {
       paddingLeft: "2%",
       paddingRight: "0px",
     },
     cardStyle: {
+      cursor: 'pointer',
       overflow: "hidden",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       padding: "3% 4%",
@@ -141,7 +158,7 @@ function ProjectCard({
         display: "none",
       },
       border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      borderRadius: "4px",
+      borderRadius: "6px",
     },
     topContainerElements: {
       padding: "0% 0%",
@@ -176,10 +193,10 @@ function ProjectCard({
       textTransform: "uppercase",
     },
     actionCardStyles: {
+      borderTop: 'none',
       padding: "0% 0%",
       alignItems: "center",
       height: "50px",
-      marginTop: "25px",
       justifyContent: "space-between",
     },
     dropDownFocus: {
@@ -307,20 +324,29 @@ function ProjectCard({
     return tagDetails;
   };
   const generateStatusButtons = (data) => {
-    return projectStatusInfo?.map((element, index) => (
-      <HvButton
-        id={"GrpBtn" + index}
-        category="secondary"
+    return (
+      <div
         className={pageStyles.buttonStyles}
-        key={index}
-        onClick={() => handleGroups(element?.description, data)}
+        style={{backgroundColor: data?.project_stage?.background_color}}
+        key={data?.project_id}
+        onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+        onKeyDown={(event) => handleGroups(event, data?.project_stage?.name, data)}
+        role="button"
+        tabIndex={0}
       >
-        {element?.description}
-      </HvButton>
-    ));
+        <HvTypography
+          variant="highlightText"
+          className={pageStyles.buttonTextStyles}
+          style={{color: data?.project_stage?.fore_color}}
+        >{data?.project_stage?.name}</HvTypography>
+      </div>
+    );
   };
   return (
-    <HvCard className={pageStyles.cardStyle}>
+    <HvCard className={pageStyles.cardStyle}
+      onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+      onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+     >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
@@ -367,8 +393,9 @@ function ProjectCard({
                   />
                 ) : (
                   <PinSelected
-                    onClick={() =>
+                    onClick={(event) =>
                       unPinnningProject(
+                        event,
                         data,
                         isPinnedClicked,
                         setIsPinnedClicked
@@ -384,7 +411,7 @@ function ProjectCard({
                   id={data.project_name}
                   placement="left"
                   onClick={(e, item) => {
-                    openPanel(item, data, isPinnedClicked, setIsPinnedClicked);
+                    openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked);
                   }}
                   disablePortal={true}
                   keepOpened={false}
@@ -442,7 +469,10 @@ function ProjectCard({
       >
         {generateStatusButtons(data)}
       </HvCardContent>
-      <HvActionBar className={pageStyles.actionCardStyles}>
+      <HvActionBar className={pageStyles.actionCardStyles}
+        onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
+        onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
+        >
         <HvGrid className={pageStyles.bottomContainerLeft}>
           <img alt="" src={ICONS.TIMEMINI} />
           <HvTypography
@@ -456,12 +486,12 @@ function ProjectCard({
             }
           />
         </HvGrid>
+        {data.status !== projectStatus?.ACTIVE && <ProjectStatus data={data} />}
         <HvTag
           classes={{ disabled: pageStyles.tagDisable }}
           disabled={data.visibility === PRIVATE}
           label={data.visibility}
         />
-        <ProjectStatus data={data} />
       </HvActionBar>
       {openConfirmationDialog && (
         <ConfirmationDialogView
@@ -484,7 +514,17 @@ function ProjectCard({
     </HvCard>
   );
 }
-ProjectCard.propTypes = {};
+ProjectCard.propTypes = {
+  data: PropTypes.shape({
+    status: PropTypes.bool,
+    project_id: PropTypes.string,
+    project_stage: PropTypes.shape({
+      name: PropTypes.string,
+      fore_color: PropTypes.string,
+      background_color: PropTypes.string,
+    })
+  })
+};
 
 ProjectCard.defaultProps = {};
 
