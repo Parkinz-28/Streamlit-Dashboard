@@ -29,7 +29,8 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE } from "@core/constants";
+import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
+import { checkPrivileges } from "@core/utilities/privileges";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -47,6 +48,7 @@ const ProjectDashboard = (props) => {
     openConfirmationModal,
     setOpenConfirmationModal,
     handleArchiveUpdate,
+    roles
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -156,8 +158,13 @@ const ProjectDashboard = (props) => {
       cursor: "default",
     },
     loadingStyle: {
-      height: 180,
-      position: "relative",
+      position:'fixed',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      justifyContent:'center',
+      alignItems: 'center'
     },
     shortName: {
       color: theme.hv.palette.atmosphere.atmo1,
@@ -187,12 +194,20 @@ const ProjectDashboard = (props) => {
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
 
-  const dropDownMenus = [
-    {
-      id: PROJECT_HISTORY,
-      label: <HvOverflowTooltip data={t("ProjectHistoryLabel")} />,
-      icon: <Reset />,
-    },
+  const projectHistoryButton = {
+    id: PROJECT_HISTORY,
+    label: <HvOverflowTooltip data={t("ProjectHistoryLabel")} />,
+    icon: <Reset />,
+  }
+
+  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
+  ? [
+    projectHistoryButton
+    ]
+    :
+  [
+    projectHistoryButton,
+    
     projectInfo?.projectStatus === projectStatus?.ARCHIVED
       ? {
           id: UNARCHIVE,

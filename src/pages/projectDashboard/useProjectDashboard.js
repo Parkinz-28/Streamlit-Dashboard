@@ -30,6 +30,7 @@ const useProjectDashboard = () => {
   const Navigate = useNavigate();
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
+  const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -133,7 +134,8 @@ const useProjectDashboard = () => {
     openConfirmationModal,
     setOpenConfirmationModal,
     handleArchiveUpdate,
-    currentProjectStatus
+    currentProjectStatus,
+    roles
   }
 }
 
