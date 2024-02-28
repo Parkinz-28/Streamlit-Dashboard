@@ -119,7 +119,7 @@ function ProjectCard({
     textStyles: {
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
-      cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"auto" }`,
+      cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
       paddingTop: 8,
     },
     container: {
@@ -182,7 +182,9 @@ function ProjectCard({
       alignItems: "center",
     },
     moreActionsButton: {
-      transform: "rotate(90deg)",
+      width: "32px",
+      height: "32px",
+      radius: "2px"
     },
     avatarTextStyles: {
       color: theme.hv.palette.atmosphere.atmo1,
@@ -330,7 +332,7 @@ function ProjectCard({
         style={{backgroundColor: data?.project_stage?.background_color}}
         key={data?.project_id}
         onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
-        onKeyDown={(event) => handleGroups(event, data?.project_stage?.name, data)}
+        onKeyDown={() =>{}}
         role="button"
         tabIndex={0}
       >
@@ -342,16 +344,22 @@ function ProjectCard({
       </div>
     );
   };
+  const handleGroupsCallBack = (event) => {
+    handleGroups(event, data?.project_stage?.name, data)
+  };
   return (
     <HvCard className={pageStyles.cardStyle}
       onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
-      onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+      onKeyDown={() =>{}}
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding}>
+            <HvGrid item xs={9} className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+                onKeyDown={() =>{}}>
               <HvTypography
+                onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+                onKeyDown={() =>{}}
                 id={"projectName_" + [data?.project_name]}
                 variant="sTitle"
                 className={pageStyles.textStyles}
@@ -371,6 +379,8 @@ function ProjectCard({
                 }}
               >
                 <HvTypography
+                  onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+                  onKeyDown={() =>{}}
                   id={"avatarShortName_" + [data.short_name.toUpperCase()]}
                   variant="highlightText"
                   className={pageStyles.avatarTextStyles}
@@ -471,14 +481,19 @@ function ProjectCard({
       </HvCardContent>
       <HvActionBar className={pageStyles.actionCardStyles}
         onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
-        onKeyDown={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
+        onKeyDown={() =>{}}
         >
         <HvGrid className={pageStyles.bottomContainerLeft}>
-          <img alt="" src={ICONS.TIMEMINI} />
+          <img alt="" src={ICONS.TIMEMINI}
+            onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+            onKeyDown={() =>{}}
+          />
           <HvTypography
             id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}
           />
           <HvTimeAgo
+            onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+            onKeyDown={() =>{}}
             locale="en"
             timestamp={
               new Date(data?.updated_at).getTime() ||
@@ -486,12 +501,14 @@ function ProjectCard({
             }
           />
         </HvGrid>
-        {data.status !== projectStatus?.ACTIVE && <ProjectStatus data={data} />}
-        <HvTag
-          classes={{ disabled: pageStyles.tagDisable }}
-          disabled={data.visibility === PRIVATE}
-          label={data.visibility}
-        />
+        {data.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
+          <HvTag
+            classes={{ disabled: pageStyles.tagDisable }}
+            disabled={data.visibility === PRIVATE}
+            label={data.visibility}
+            onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+            onKeyDown={() =>{}}
+          />
       </HvActionBar>
       {openConfirmationDialog && (
         <ConfirmationDialogView

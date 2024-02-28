@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from "prop-types";
 import {
   HvBadge,
   HvGrid,
@@ -43,6 +44,7 @@ function ProjectStatus(props) {
     },
     archiveLabel: {
       marginTop: "8px",
+      fontWeight: 700
     },
   }));
   const containerStyles = useStyles();
@@ -89,7 +91,7 @@ function ProjectStatus(props) {
           </HvTypography>
         </HvGrid>
       ) : props.data.status === projectStatus.ARCHIVED ? (
-        <HvGrid className={containerStyles.commonStyles}>
+        <HvGrid className={containerStyles.commonStyles} onClick={props.handleGroupsCallBack}>
           <HvBadge icon={<Archives />} />
           <HvTypography
             id={"archived_" + [props.data.project_name]}
@@ -115,5 +117,8 @@ function ProjectStatus(props) {
     </>
   );
 }
+ProjectStatus.propTypes = {
+  handleGroupsCallBack: PropTypes.func,
+};
 
 export default React.memo(ProjectStatus);
