@@ -565,7 +565,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleArresterTableDialog = () => {
     const resolvedVal = resolveAliases(
-      NodeInput?.initInputValues?.Uc.value,
+      NodeInput?.initInputValues?.Uc?.value,
       inputMetaDataDetails,
       "sourceValue"
     );
@@ -574,8 +574,8 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(setToggleTableArresterWindow(false));
       setShowArresterTable(true);
     } else if (
-      NodeInput?.initInputValues?.Uc.value === EMPTY_VALUE ||
-      (NodeInput?.initInputValues?.Uc.isBinding &&
+      NodeInput?.initInputValues?.Uc?.value === EMPTY_VALUE ||
+      (NodeInput?.initInputValues?.Uc?.isBinding &&
         (resolvedVal=== null) || (resolvedVal=== EMPTY_VALUE)) 
     ) {
       setShowArresterTable(true);
