@@ -558,8 +558,16 @@ const useWorkSpaceCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
-        if(event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT){
-            setWorkSpaceState(false)
+        if (isPublished) {
+            setWorkSpaceState(true)
+        }
+        else if (propsisProjectArchived) {
+            setWorkSpaceState(true)
+        }
+        else {
+            if (event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT) {
+                setWorkSpaceState(false)
+            }
         }
         if (
             !propsisProjectArchived &&
