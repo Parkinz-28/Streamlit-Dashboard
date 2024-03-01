@@ -117,12 +117,11 @@ const useGatorDataModel = (props) => {
             const selectedNodeData = sourceNodePathName(item);
             workSpaceSliceInfo?.confirmtionModalPopup();
             dispatch(updateNavigationNodeDetails(selectedNodeData));
-            setSearchParams({});
         }
         else {
             const selectedNodeData = sourceNodePathName(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
-            setSearchParams({ expand: selectedNodeData?.data?.label?.toLowerCase() });
+            setSearchParams({});
         }
     };
 
