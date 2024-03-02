@@ -43,7 +43,9 @@ const useGatorTaskControlPanel = (props) => {
   const [studyId, setStudyId] = useState(0);
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [openNewDataView, setOpenNewDataView] = useState(false);
+  const [openNewParaView, setOpenNewParaView] = useState(false);
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
+  const [showNewParameterDail , setNewParameterDail] = useState(false);
   const { t } = useTranslation();
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
@@ -326,10 +328,14 @@ const useGatorTaskControlPanel = (props) => {
     handleUpdatePulledData,
     openNewDataView,
     setOpenNewDataView,
+    setOpenNewParaView,
+    openNewParaView,
     studyId,
     setDisplayPanel,
     getUpdatedDataForIntegrator,
-    saveCanvasData
+    saveCanvasData,
+    setNewParameterDail,
+    showNewParameterDail,
   };
 };
 

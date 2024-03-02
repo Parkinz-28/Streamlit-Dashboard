@@ -100,7 +100,10 @@ import IntegraterNodes from "./IntegraterNodes.svg";
 import VectorMenu from "./VectorMenu.svg";;
 import StudyIconBlue from "./TSEIconBlue.svg";
 import TSEIconWhite from "./TSEIconWhite.svg";
-import TseDrawerNodes from "./TseDrawerNodes.svg"
+import TseDrawerNodes from "./TseDrawerNodes.svg";
+import RowAddGator from "./RowAddGator.svg";
+import AddColumn from "./AddColumn.svg";
+import AutoBind from "./AutoBind.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -206,4 +209,7 @@ export const ICONS = {
   TSEICONBLUE:StudyIconBlue,
   TSEICONWHITE:TSEIconWhite,
   TSEDRAWERNODES: TseDrawerNodes,
+  ROWADDGATOR: RowAddGator,
+  ADDCOLUMN : AddColumn , 
+  AUTOBIND: AutoBind
 };

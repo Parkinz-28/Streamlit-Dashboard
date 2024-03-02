@@ -36,8 +36,8 @@ import {
   SIPL,
   LIPL,
   AGGREGATOR,
-  ROLE_PRIVILEGES,
-  CTL_HARMONICS_TASKID
+  CTL_RESOURCE_GROUPID,
+  ROLE_PRIVILEGES
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -352,6 +352,12 @@ function ComputingTaskControlPanelView(props) {
     }
   };
 
+  const studyResourceGroupId = useSelector(
+    (state) =>
+      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
+        ?.study_resource_group_id
+  );
+
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
@@ -397,6 +403,7 @@ function ComputingTaskControlPanelView(props) {
               >
                 <Info />
               </HvButton>
+              
               <Popper
                 open={open}
                 anchorEl={anchorEl}
@@ -796,7 +803,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {showOutputToggle &&
-                      props.taskId != CTL_HARMONICS_TASKID && (
+                      studyResourceGroupId != CTL_RESOURCE_GROUPID && (
                         <div className={classes.outputToggle}>
                           <HvSwitch
                             onChange={(e) => {
@@ -813,6 +820,9 @@ function ComputingTaskControlPanelView(props) {
                           </HvTypography>
                         </div>
                       )}
+                    {/* Hiding the search icon and it
+                        it will used in feature.
+                    <Search className={classes.alignRight} /> */}
                   </div>
                 </div>
                 <div className={classes.inputOutputContent}>
@@ -823,7 +833,7 @@ function ComputingTaskControlPanelView(props) {
                   isLoading ||
                   outputUpdate ? (
                     <HvLoading className={classes.loader} />
-                  ) :  props.taskId == CTL_HARMONICS_TASKID ?
+                  ) :  studyResourceGroupId == CTL_RESOURCE_GROUPID  ?
                        <HarmonicsOutputDataModel
                         executionStatus={executionStatus}
                         workspaceId={props.workspaceId}
