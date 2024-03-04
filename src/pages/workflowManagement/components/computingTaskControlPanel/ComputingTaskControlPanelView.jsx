@@ -37,7 +37,8 @@ import {
   LIPL,
   AGGREGATOR,
   ROLE_PRIVILEGES,
-  CTL_HARMONICS_TASKID
+  CTL_HARMONICS_TASKID,
+  CTL_PRE_PROCESSING_TASKID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -674,7 +675,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {isVectorValidationRequired &&
-                    props.taskId !== MMT_TASKID ? (
+                    props.taskId !== MMT_TASKID && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
                       <HvButton
                         onClick={() => {
                           if (

@@ -610,5 +610,6 @@ export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
 export const PROJECT_HISTORY = "Project History";
-export const CTL_HARMONICS_TASKID = 46
+export const CTL_HARMONICS_TASKID = 46;
+export const CTL_PRE_PROCESSING_TASKID =49
 
