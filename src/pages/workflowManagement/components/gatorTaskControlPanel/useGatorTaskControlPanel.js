@@ -6,7 +6,7 @@ import {
   GET_AGGREGATOR_DATA
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -293,6 +293,10 @@ const useGatorTaskControlPanel = (props) => {
     setPublishDialog(prevState => !prevState);
   }
 
+  const addColumnClickHandler = () => {
+    dispatch(openAddEditColumn(""))
+  }
+
   return {
     isViewerRole,
     handlePanelClose,
@@ -336,6 +340,7 @@ const useGatorTaskControlPanel = (props) => {
     saveCanvasData,
     setNewParameterDail,
     showNewParameterDail,
+    addColumnClickHandler
   };
 };
 

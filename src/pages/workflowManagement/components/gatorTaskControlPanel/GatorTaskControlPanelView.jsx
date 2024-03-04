@@ -34,6 +34,7 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
+import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -82,7 +83,8 @@ function GatorTaskControlPanelView(props) {
     setDisplayPanel,
     getUpdatedDataForIntegrator,
     saveCanvasData,
-    openNewParaView
+    openNewParaView,
+    addColumnClickHandler
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -450,7 +452,8 @@ function GatorTaskControlPanelView(props) {
                     
                   </HvButton>
                   <HvButton
-                    id="formula-btn"
+                    id="addColumn-btn"
+                    onClick={()=>{addColumnClickHandler()}}
                     variant="secondary"
                     className={classes.formulaButtonStyle}
                     startIcon={
@@ -704,6 +707,7 @@ function GatorTaskControlPanelView(props) {
           setOpenNewParaView={setOpenNewParaView} 
           />
       }
+      <AddEditColumnModel />
     </>
   );
 }
