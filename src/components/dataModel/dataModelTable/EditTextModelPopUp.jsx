@@ -86,8 +86,8 @@ const EditTextModelPopUp = (props) => {
     isViewerRole || props.isProjectArchived;
 
   let aliaseData = null;
-  if(props?.parameterDetails?.value?.isBinding){
-    aliaseData = getAliasesData(props?.parameterDetails?.value?.value,props?.inputMetaDataDetails);
+  if(props?.initInputKeys?.isBinding){
+    aliaseData = getAliasesData(props?.initInputKeys?.value ,props?.inputMetaDataDetails);
   }
 
   const displayDefaultValue = () => {
@@ -95,8 +95,8 @@ const EditTextModelPopUp = (props) => {
       return handleOutputValues(props?.value);
     } else if (props?.valueType === OBJECT) {
       return JSON.stringify(JSON.parse(props?.value), null, 2);
-    } else if (props?.parameterDetails?.value?.isBinding) {
-      return aliaseData?.sourceValue;
+    } else if (props?.initInputKeys?.isBinding) {
+      return aliaseData?.sourceValue ?? EMPTY_VAL;
     } else if (props?.value === null) {
       return EMPTY_VAL;
     } else {

@@ -1,5 +1,5 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropdown,
@@ -197,6 +197,7 @@ const FirstTableSelector = (props) => {
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const {displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
@@ -219,7 +220,7 @@ const FirstTableSelector = (props) => {
        }
        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
      >
-       <img alt="" src={ICONS.BIND} />
+       {!isViewerRole && <img alt="" src={ICONS.BIND} />}
      </HvButton>
    ) : null;
   }
