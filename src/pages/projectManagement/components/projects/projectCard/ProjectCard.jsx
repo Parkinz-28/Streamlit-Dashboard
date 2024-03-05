@@ -192,7 +192,7 @@ function ProjectCard({
       width: "32px",
       height: "32px",
       radius: "2px",
-      marginLeft: "7px"
+      paddingLeft: '7px'
     },
     avatarTextStyles: {
       color: theme.hv.palette.accent.acce1,
