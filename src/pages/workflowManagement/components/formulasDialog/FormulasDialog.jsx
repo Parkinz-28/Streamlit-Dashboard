@@ -579,6 +579,7 @@ const FormulasDialog = (props) => {
                   <HvTypography>{data[key]?.formula}</HvTypography>
                 ) : ""
               }
+              placement="right"
             >
               <div>
                 <HvInput

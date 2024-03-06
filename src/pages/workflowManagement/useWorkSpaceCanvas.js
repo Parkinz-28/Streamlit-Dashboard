@@ -1875,6 +1875,7 @@ const useWorkSpaceCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 let changeStudy = true
                 undoUnsavedBindingConnections(changeStudy)
+                setOpenDrawer(false);
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
                 setPanel(false);
