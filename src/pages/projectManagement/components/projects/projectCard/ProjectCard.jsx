@@ -9,7 +9,8 @@ import {
   HvActionBar,
   HvCardContent,
   HvGrid,
-  HvOverflowTooltip
+  HvOverflowTooltip,
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import {
   Pin,
@@ -76,7 +77,9 @@ function ProjectCard({
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
     roles,
-    openProjectInfo
+    openProjectInfo,
+    projectTitleRef,
+    overflowActive
   } = useProjectCard({ allProjectsRefetch, studiesData });
   let stateViewer =
     (applicationRoles &&
@@ -100,7 +103,7 @@ function ProjectCard({
     buttonStyles: {
       marginBottom: "7px",
       border: `1px solid  ${theme.hv.palette.atmosphere.atmo3}`,
-      height: "172px",
+      height: "184px",
       radius: "2px",
       display: "flex",
       justifyContent: "center",
@@ -150,7 +153,7 @@ function ProjectCard({
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
       height: '57px',
-      marginTop: '6px'
+      marginTop: '5px'
     },
     containerLeftPadding: {
       paddingLeft: "2%",
@@ -192,7 +195,7 @@ function ProjectCard({
       width: "32px",
       height: "32px",
       radius: "2px",
-      paddingLeft: '7px'
+      paddingRight: "4px"
     },
     avatarTextStyles: {
       color: theme.hv.palette.accent.acce1,
@@ -211,7 +214,7 @@ function ProjectCard({
       borderTop: 'none',
       padding: "0% 0%",
       alignItems: "center",
-      height: "50px",
+      height: "34px",
       justifyContent: "space-between",
     },
     dropDownFocus: {
@@ -239,7 +242,10 @@ function ProjectCard({
     rightContainer: {
       padding: 0,
       justifyContent: "flex-end",
-      marginTop: '5px'
+      marginTop: '5px',
+      paddingLeft:'5px',
+      display: "flex",
+      alignItems: 'flex-start'
     },
     fadedTags: {
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
@@ -258,6 +264,14 @@ function ProjectCard({
     tagDisable: {
       cursor: "default",
     },
+    projectTileTooltipText: {
+      maxWidth: 400,
+      display: "flex",
+      alignItems: 'flex-start',
+      textAlign: "left",
+      justifyContent: "space-between",
+      margin: "0 auto",
+    }
   }));
 
   const pageStyles = useStyles();
@@ -378,7 +392,15 @@ function ProjectCard({
               <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
                 onKeyDown={() => { }}
                 id={"projectName_" + [data?.project_name]}>
-                <div className={pageStyles.descriptionListStyle}><HvTypography variant="sTitle" className={pageStyles.textStyles}>{data.project_name}</HvTypography></div>
+                <div ref={projectTitleRef} className={pageStyles.descriptionListStyle}>
+                  <HvTooltip
+                    placement="top-start"
+                    title={overflowActive ?
+                      <HvTypography className={pageStyles.projectTileTooltipText}>{data.project_name}</HvTypography> : ""}
+                  >
+                    <HvTypography variant="sTitle" className={pageStyles.textStyles}>{data.project_name}</HvTypography>
+                  </HvTooltip>
+                </div>
                 <HvTypography
                   onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
                   onKeyDown={() => { }}
