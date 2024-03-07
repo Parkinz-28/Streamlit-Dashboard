@@ -17,10 +17,14 @@ import {
   MMT_TASKID,
   AC_DC_ARRESTOR_GROUP_IDS,
   MCA_OFF, 
-  MCA_ON
+  MCA_ON,
+  TASK_HISTORY
 } from "@core/constants";
+import { ICONS } from "@assets/icons/icons.js";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
+
 
 function CalculateButton(props) {
   const { t } = useTranslation();
@@ -39,7 +43,9 @@ function CalculateButton(props) {
     closeAsset,
     handleCancelRunningExecution,
     enableInputControlPanel,
-    calculateClicked
+    calculateClicked,
+    openHistoryDialog,
+    closeHistoryDialog
   } = useCalculateButton(props);
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -162,6 +168,13 @@ function CalculateButton(props) {
               keepOpened={false}
               dataList={[
                 {
+                  label: t("TaskHistoryLabel"),
+                  name: TASK_HISTORY,
+                  icon: (
+                    <img alt="" src={ICONS.HISTORY}></img>
+                  )
+                },
+                {
                   label: t("DownloadAssets"),
                   name: DOWNLOAD_ASSETS,
                   icon: <Download />,
@@ -232,6 +245,12 @@ function CalculateButton(props) {
           taskInstanceId={props.taskInstanceId}
           fileNames={props.fileNames}
           taskName={props.taskName}
+        />
+      )}
+      {openHistoryDialog && (
+        <HistoryDialogView
+          openTaskHistoryDialog={openHistoryDialog}
+          closeHistoryDialog={closeHistoryDialog}
         />
       )}
     </>

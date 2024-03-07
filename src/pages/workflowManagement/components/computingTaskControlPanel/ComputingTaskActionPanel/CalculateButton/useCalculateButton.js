@@ -9,7 +9,7 @@ import { postQueueExecutionRequest } from "@core/services/executionService/queue
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { taskExecutionStatus } from "@core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "@core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -29,6 +29,7 @@ const useCalculateButton = (props) => {
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [calculateClicked, setCalculateClicked] = useState(false);
+  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const { instance } = useMsal();
   const { t } = useTranslation();
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
@@ -165,12 +166,19 @@ const useCalculateButton = (props) => {
 
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
+    if (item.name == TASK_HISTORY) {
+      setOpenHistoryDialog(true);
+    }
     if (item.name == EXPORT_TO_CSV) {
       setIsDownloadDialogOpened(true);
     } else if (item.name == DOWNLOAD_ASSETS) {
       setIsAssetDialogOpened(true);
     }
     setIsMenuOpen(false);
+  }
+
+  const closeHistoryDialog = () => {
+    setOpenHistoryDialog(false)
   }
 
   const closeDownload = () => {
@@ -197,7 +205,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, openHistoryDialog, closeHistoryDialog
   };
 };
 
