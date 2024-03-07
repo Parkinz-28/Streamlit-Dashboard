@@ -555,6 +555,7 @@ function ComputingTaskControlPanelView(props) {
                     setUpdatedAt={props.setUpdatedAt}
                     isAliasNameUnique={props.isAliasNameUnique}
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
+                    isAggregatorPanelDirty={props.isAggregatorPanelDirty}
                   />
                 )}
 

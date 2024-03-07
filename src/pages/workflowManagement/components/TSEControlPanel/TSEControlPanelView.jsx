@@ -17,7 +17,8 @@ import {
   Info,
   CompletedStep,
   Edit,
-  DocExcel
+  DocExcel,
+  Fail
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
@@ -147,13 +148,9 @@ function TSETaskControlPanelView(props) {
                 />
               )}
                {isInputsHasAnyValidationErrors ? (
-                <HvButton category="semantic">
-                  <img
-                    alt=""
-                    className={classes.linkImg}
-                    src={ICONS.WARNINGTRIANGLE}
-                  />
-                  <HvTypography className={classes.validationErrorImg}>
+                <HvButton category="semantic"  className={classes.validationErrorImg}>
+                  <Fail/>
+                  <HvTypography>
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>
