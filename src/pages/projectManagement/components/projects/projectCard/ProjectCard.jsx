@@ -135,6 +135,7 @@ function ProjectCard({
       display: "flex",
       alignContent: "center",
       justifyContent: "space-between",
+      width: '100%',
     },
     activeTextStyles: {
       color: theme.hv.palette.accent.acce2,
@@ -153,7 +154,7 @@ function ProjectCard({
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
-      height: '57px',
+      height: '60px',
       marginTop: '5px'
     },
     containerLeftPadding: {
@@ -164,7 +165,7 @@ function ProjectCard({
       cursor: 'pointer',
       overflow: "hidden",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      padding: "16px",
+      padding:"11px 16px 16px 16px",
       "& .HvCard-sema0": {
         display: "none",
       },
@@ -180,7 +181,7 @@ function ProjectCard({
       padding: "0% 0%",
       display: "flex",
       flexDirection: "column",
-      marginTop: "10px",
+      marginTop: "5px",
     },
     bottomContainer: {
       padding: "0% 0%",
@@ -244,7 +245,6 @@ function ProjectCard({
       padding: 0,
       justifyContent: "flex-end",
       marginTop: '5px',
-      paddingLeft:'5px',
       display: "flex",
       alignItems: 'flex-start'
     },
@@ -252,7 +252,7 @@ function ProjectCard({
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
     },
     descriptionListStyle: {
-      maxWidth: "300px",
+      maxWidth: "355px",
       maxHeight: '65px' ,
       overflow: "hidden",
       whiteSpace: "pre-wrap",
@@ -386,8 +386,8 @@ function ProjectCard({
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
-          <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+          <HvGrid className={pageStyles.container}>
+            <HvGrid className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
               onKeyDown={() => { }}>
               <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
                 onKeyDown={() => { }}
@@ -410,7 +410,7 @@ function ProjectCard({
                 >{`${data.short_name.toUpperCase()}`}</HvTypography>
               </div>
             </HvGrid>
-            <HvGrid item xs={3} className={pageStyles.rightContainer}>
+            <HvGrid className={pageStyles.rightContainer}>
               <HvButton id={"pinnedIcon_" + [data.project_name]} icon>
                 {data.pinned_projects !== undefined &&
                 data.pinned_projects.length === 0 ? (
