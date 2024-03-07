@@ -443,9 +443,8 @@ const WorkspaceHeaderView = (props) => {
                 onToggle={()=>  props.setDropDownOpen(!props.dropDownOpen)}
                 disablePortal={true}
                 keepOpened={false}
-                expanded={props.dropDownOpen}
                 onContainerCreation={() => {}}
-              ></HvDropDownMenu>
+              />
               <img src={ICONS.FRAME} className={classes.dividerStyling} />
               {!isPublished ? (
                 <HvButton
