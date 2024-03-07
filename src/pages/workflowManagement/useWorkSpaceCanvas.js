@@ -558,10 +558,7 @@ const useWorkSpaceCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
-        if (isPublished) {
-            setWorkSpaceState(true)
-        }
-        else if (propsisProjectArchived) {
+        if (isPublished || propsisProjectArchived) {
             setWorkSpaceState(true)
         }
         else {
