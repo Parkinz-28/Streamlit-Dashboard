@@ -101,7 +101,7 @@ function ProjectCard({
       marginTop: "25px",
     },
     buttonStyles: {
-      marginBottom: "7px",
+      marginBottom: "16px",
       border: `1px solid  ${theme.hv.palette.atmosphere.atmo3}`,
       height: "184px",
       radius: "2px",
@@ -129,6 +129,7 @@ function ProjectCard({
       lineHeight: '21px',/* 150% */
       letterSpacing: '0.36px',
       color: theme.hv.palette.accent.acce1,
+      marginTop: '2px'
     },
     container: {
       display: "flex",
@@ -163,7 +164,7 @@ function ProjectCard({
       cursor: 'pointer',
       overflow: "hidden",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      padding: "3% 4%",
+      padding: "16px",
       "& .HvCard-sema0": {
         display: "none",
       },
@@ -214,7 +215,7 @@ function ProjectCard({
       borderTop: 'none',
       padding: "0% 0%",
       alignItems: "center",
-      height: "34px",
+      height: "16px",
       justifyContent: "space-between",
     },
     dropDownFocus: {
@@ -258,8 +259,7 @@ function ProjectCard({
       textOverflow: "ellipsis",
       display: "-webkit-box",
       WebkitLineClamp: 2,
-      WebkitBoxOrient: "vertical",
-      wordBreak: "break-all"
+      WebkitBoxOrient: "vertical"
     },
     tagDisable: {
       cursor: "default",
