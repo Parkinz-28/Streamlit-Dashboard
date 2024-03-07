@@ -13,7 +13,7 @@ export const postFormulaEvaluationRequest = async (token, data) => {
     return instance.then(res => res);
   }
   
-  export const formulaEvaluationWrapperRequest = async (token, data) => {
+  export const formulaEvaluationWrapperRequest = (token, data) => {
     const url = import.meta.env.REACT_APP_UTILITY_SERVICE + "/ExpressionEvaluationWrapper/EvaluateExpressionWrapper";
     const headers = {
       'Content-Type': 'application/json',

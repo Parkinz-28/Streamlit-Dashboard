@@ -468,5 +468,19 @@
   "Studies": "Studies",
   "ProjectConfig": "Project Config.",
   "ProjectHistoryLabel": "Project History",
-  "ProjectConfiguration": "Project Configuration"
+  "ProjectConfiguration": "Project Configuration",
+  "VectorsAllowed": "Vectors Allowed",
+  "Select": "Select...",
+  "EnterDescription": "Enter parameter description",
+  "EnterParaName" : "Enter parameter name",
+  "DataType" : "Data Type",
+  "AddColumn" : "Add Column",
+  "AutoBind"  : "Auto Bind",
+  "DescriptionRequired" :"Description is required",
+  "DataTypeRequired" : "DataType is required",
+  "UnitRequired" : "Unit is required",
+  "NameRequired" : "Name is required" ,
+  "EnterColumnName" : "Enter column name",
+  "NameExists" : "Name already exists",
+  "EditColumn" : "Edit Column"
 }

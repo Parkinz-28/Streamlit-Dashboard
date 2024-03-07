@@ -133,7 +133,9 @@ const useFormulaVariable = (props) => {
   };
 
   const updateVariableValue = (event) => {
-    updateValue(event.target.value, props.index, VALUE);
+    if (!isNaN(event.target.value)){
+      updateValue(event.target.value, props.index, VALUE);
+    }
   };
 
   const boundDataCallBack = (

@@ -1,0 +1,79 @@
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useTranslation } from "react-i18next";
+import { useSelector, useDispatch } from 'react-redux';
+import { closeAddEditColumn, createColumn, editColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+
+const useAddEditColumnModel = () => {
+    const { t } = useTranslation();
+    const dispatch = useDispatch();
+
+    const { open, isEdit, columnName, gatorColumns } = useSelector(
+        (state) => {
+            const store = state.gatorStore;
+            return {
+                open: store.addEditColumn.open,
+                isEdit: store.addEditColumn.isEdit,
+                columnName: store.addEditColumn.columnName,
+                gatorColumns: store.gatorRenderData?.columns || []
+            }
+        }
+    );
+
+    useEffect(() => {
+        setValue("name", columnName);
+    }, [columnName]);
+
+    const schemaDetails = {
+        name: yup.string()
+            .required(t("NameRequired"))
+            .test('column-existance-validation', t("NameExists"), function (value) {
+                if(isEdit){
+                    return true;
+                }
+                const column = gatorColumns?.find((col) => col.sourceDisplayName.toLowerCase() === value.toLocaleLowerCase())
+                return column === undefined;
+            }),
+    };
+
+    const schema = yup.object().shape(schemaDetails);
+    const {
+        handleSubmit,
+        formState: { errors: formErrors },
+        control,
+        setValue,
+        reset
+    } = useForm({
+        resolver: yupResolver(schema),
+    });
+
+    const onCreateClickHandler = () => {
+        handleSubmit((data) => {
+            if(isEdit){
+                dispatch(editColumn({ columnKey: columnName, columnName: data.name }));
+            }
+            else{
+                dispatch(createColumn({ columnKey: null, columnName: data.name }));
+            }
+            reset();
+        })();
+    };
+
+    const onCloseClickHandler = () => {
+        dispatch(closeAddEditColumn());
+        reset();
+    };
+
+    return {
+        onCreateClickHandler,
+        onCloseClickHandler,
+        open, isEdit,
+        formErrors,
+        handleSubmit,
+        control
+    };
+};
+
+export default useAddEditColumnModel;

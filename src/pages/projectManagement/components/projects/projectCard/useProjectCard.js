@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { useNavigate } from 'react-router-dom';
@@ -44,7 +44,20 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const dispatch = useDispatch();
+  const [overflowActive, setOverflowActive] = useState(false);
+  const projectTitleRef = useRef(null);
 
+  const isOverflowActive = (event) => {
+    return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
+  }
+  useEffect(() => {
+    if (isOverflowActive(projectTitleRef.current)) {
+      setOverflowActive(true);
+      return;
+    }
+    setOverflowActive(false);
+  }, [isOverflowActive]);
+  
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -297,9 +310,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     setOpenEditProject(false);
     setOpenProjectInfo(false);
   }
-
   return {
-
+    overflowActive,
+    projectTitleRef,
     unPinnningProject,
     pinningProject,
     open,

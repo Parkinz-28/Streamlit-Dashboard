@@ -496,6 +496,7 @@ function ParameterInputDisplay(props) {
           isPublished={isPublished}
           parameterDetails={parameterDetails}
           inputMetaDataDetails={inputMetaDataDetails}
+          initInputKeys = {initInputKeys}
         />
       )}
       <EditDataBindingPopup
