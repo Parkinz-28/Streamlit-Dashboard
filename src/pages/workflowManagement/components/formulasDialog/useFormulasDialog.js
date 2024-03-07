@@ -157,7 +157,23 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   }
+  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
 
+  useEffect(() => {
+    if (isFormulaExpressionDirty) {
+        window.addEventListener("beforeunload", handleLeavePage);
+    }
+    return () => {
+        window.removeEventListener("beforeunload", handleLeavePage);
+    };
+}, [isFormulaExpressionDirty]);
+
+    // function to check for dirty and display popup when user tries to refresh page
+    const handleLeavePage = (e) => {
+      let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+      e.returnValue = confirmationMessage;
+      return confirmationMessage;
+    };
   useEffect(() => {
     let requiredDetails = [];
     workSpaceDetails?.Nodes?.forEach((node) => {
@@ -812,6 +828,7 @@ const useFormulasDialog = (props) => {
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
+    dispatch(makeFormDirty(true));
     let missedKey = key !== LIPL ? LIPL : SIPL
     let previousValue = tempData;
     const predefinedListFromDB =
