@@ -6,9 +6,6 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useHistoryDialogView from "./useHistoryDialog";
-import ProjectHistoryView from "./components/ProjectHistoryView";
-import CanvasHistoryView from "./components/CanvasHistoryView";
-import TaskInstanceHistoryView from "./components/TaskInstanceHistoryView";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -33,26 +30,13 @@ const HistoryDialogView = (props) => {
   return (
     <>
       <HvDialog
-        open={props?.openProjectHistoryDialog || props?.openVersionHistoryDialog || props?.openTaskHistoryDialog}
+        open={props?.openHistoryDialog}
         className={styling.dialogPopUp}
         onClose={closeHistoryViewDialog}
       >
-        {props.openProjectHistoryDialog && (
+        {props?.openHistoryDialog && (
           <>
-            <HvDialogTitle customIcon={<img alt='' src={ICONS.HISTORY} />} className={styling.dialogTitle}> {t("ProjectHistoryLabel")}</HvDialogTitle>
-            <ProjectHistoryView />
-          </>
-        )}
-        {props.openVersionHistoryDialog && (
-          <>
-            <HvDialogTitle customIcon={<img alt='' src={ICONS.HISTORY} />} className={styling.dialogTitle}> {t("VersionHistoryLabel")}</HvDialogTitle>
-            <CanvasHistoryView />
-          </>
-        )}
-        {props.openTaskHistoryDialog && (
-          <>
-            <HvDialogTitle customIcon={<img alt='' src={ICONS.HISTORY} />} className={styling.dialogTitle}> {t("TaskHistoryLabel")}</HvDialogTitle>
-            <TaskInstanceHistoryView />
+            <HvDialogTitle customIcon={<img alt='' src={ICONS.HISTORY} />} className={styling.dialogTitle}>{props?.title}</HvDialogTitle>
           </>
         )}
       </HvDialog>
