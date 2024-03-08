@@ -17,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogTitle: {
     paddingTop: "20px",
-    borderBottom: "2px solid #F0F0F0"
+    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`
   }
 }));
 
