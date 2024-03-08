@@ -464,5 +464,7 @@
   "ChangeAccessLevelText": "Change Access Level",
   "DocumentationText": "Documentation",
   "ExportToExcel": "Export to Excel",
-  "ExportTaskToExcel": "Export Task to Excel"
+  "ExportTaskToExcel": "Export Task to Excel",
+  "NewUser": "New to GridStar?",
+  "GetAccessLink": "Get Access"
 }
