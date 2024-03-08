@@ -482,5 +482,7 @@
   "NameRequired" : "Name is required" ,
   "EnterColumnName" : "Enter column name",
   "NameExists" : "Name already exists",
-  "EditColumn" : "Edit Column"
+  "EditColumn" : "Edit Column",
+  "NewUser": "New to GridStar?",
+  "GetAccessLink": "Get Access"
 }
