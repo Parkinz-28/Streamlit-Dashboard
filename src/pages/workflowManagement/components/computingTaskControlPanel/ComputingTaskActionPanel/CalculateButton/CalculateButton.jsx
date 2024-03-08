@@ -249,8 +249,9 @@ function CalculateButton(props) {
       )}
       {openHistoryDialog && (
         <HistoryDialogView
-          openTaskHistoryDialog={openHistoryDialog}
+          openHistoryDialog={openHistoryDialog}
           closeHistoryDialog={closeHistoryDialog}
+          title={t("TaskHistoryLabel")}
         />
       )}
     </>

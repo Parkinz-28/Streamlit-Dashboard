@@ -356,8 +356,9 @@ const ProjectDashboard = (props) => {
           )}
           {openHistoryDialog && (
             <HistoryDialogView
-              openProjectHistoryDialog={openHistoryDialog}
+              openHistoryDialog={openHistoryDialog}
               closeHistoryDialog={closeHistoryDialog}
+              title={t("ProjectHistoryLabel")}
             />
           )}
         </>

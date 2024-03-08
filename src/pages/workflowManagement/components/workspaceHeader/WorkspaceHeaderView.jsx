@@ -530,8 +530,9 @@ const WorkspaceHeaderView = (props) => {
       <LoaderView loader={loader}/>
       {openHistoryDialog && (
         <HistoryDialogView
-          openVersionHistoryDialog={openHistoryDialog}
+          openHistoryDialog={openHistoryDialog}
           closeHistoryDialog={closeHistoryDialog}
+          title={t("VersionHistoryLabel")}
         />
       )}
     </>
