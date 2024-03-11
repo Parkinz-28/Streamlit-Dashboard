@@ -187,7 +187,7 @@ const useFormulasDialog = (props) => {
     });
     getPredefinedVariables({
       variables: {
-        "workspaceid": workSpaceSliceId || props.workspaceId,
+        "workspaceid": workSpaceSliceId || workSpaceId,
         "taskinstanceid": selectedTaskNodeDetails?.id
       }
     }, {
@@ -297,7 +297,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -330,7 +330,7 @@ const useFormulasDialog = (props) => {
           getTaskDetails({
             variables: {
               "objects": {
-                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "workspace_id": workSpaceSliceId || workSpaceId,
                 "task_instance_id": value[0]?.data?.id,
                 "task_id": value[0]?.data?.taskId,
               }
@@ -357,7 +357,7 @@ const useFormulasDialog = (props) => {
           getTaskDetails({
             variables: {
               "objects": {
-                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "workspace_id": workSpaceSliceId || workSpaceId,
                 "task_instance_id": value[0]?.data?.id,
                 "task_id": value[0]?.data?.taskId,
               }
@@ -386,7 +386,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -414,7 +414,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
