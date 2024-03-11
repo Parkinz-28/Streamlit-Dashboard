@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 
 import {
-  GET_PINNED_PROJECTS, GET_ALL_PROJECT_STAGES, GET_ALL_STUDIES_IN_PROJECT
+  GET_PINNED_PROJECTS, GET_ALL_STUDIES_IN_PROJECT
 } from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard'
@@ -19,9 +19,7 @@ import ProjectCard from './projectCard/ProjectCard'
 
 const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
   const { instance } = useMsal();
-  const [count, setCount] = useState(DISPLAY_PROJECTS_MAX)
-  const { data } = useQuery(GET_ALL_PROJECT_STAGES);
-  const projectStatusInfo = data?.project_stage;
+  const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
 
   useEffect(() => pinnedProjectRefetch())
   /**
@@ -43,7 +41,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
   const projectCardDisplay = (data, index) => {
-    return <ProjectCard projectStatusInfo={projectStatusInfo} data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
+    return <ProjectCard data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
   }
 
   return {

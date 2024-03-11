@@ -47,7 +47,6 @@ import DuplicateProjectDialogView from "../../dialogs/duplicateProject/Duplicate
 import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectCard({
-  projectStatusInfo,
   data,
   pinnedProjectsData,
   isPinnedClicked,

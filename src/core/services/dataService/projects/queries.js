@@ -114,14 +114,6 @@ query GetProjectDetail($projectid : Int!)
     }
   }
 }`;
-export const GET_ALL_PROJECT_STAGES = gql`
-  query get_all_project_stages {
-    project_stage {
-      description,
-      name
-    }
-  }
-`;
 
 export const GET_ALL_STUDIES_IN_PROJECT = gql`
 query getStudies {
