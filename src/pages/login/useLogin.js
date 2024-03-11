@@ -17,7 +17,15 @@ const useLogin = () => {
         handleLogin(instance);
     }
 
-    return { instance, onLogin }
+    const getAccess = () => {
+        const url = import.meta.env.REACT_APP_NEW_USER_ACCESS;
+        window.open(
+            url,
+            "_blank"
+        )
+    }
+
+    return { instance, onLogin, getAccess }
 };
 
 

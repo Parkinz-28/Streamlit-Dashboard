@@ -45,10 +45,27 @@ const useStyles = makeStyles((theme) => ({
       margin: "8px 0px 0px 3px",
     },
   },
+  newUser: {
+    fontSize: '12px',
+    fontWeight: 400,
+    lineHeight: '21px',
+    color: theme.hv.palette.accent.acce1,
+    margin: '20px 0 0 30px',
+    display:'flex',
+    alignItems:'center'
+  },
+  linkText: {
+    paddingLeft: '5px',
+    cursor:'pointer',
+    color: theme.hv.palette.accent.acce2,
+    fontSize: '12px',
+    lineHeight: '18px',
+    fontWeight: 600
+  }
 }));
 
 function LoginView() {
-  const { onLogin } = useLogin();
+  const { onLogin, getAccess } = useLogin();
   const { t } = useTranslation();
   const pageStyles = useStyles();
 
@@ -96,6 +113,10 @@ function LoginView() {
                 </HvTypography>
               </HvButton>
             </HvGrid>
+            <div className={pageStyles.newUser}>
+                {t("NewUser")}
+                <HvTypography className={pageStyles.linkText} variant="highlight" onClick={getAccess}>{t("GetAccessLink")}</HvTypography>
+            </div>
             <img
               src={ICONS.HITACHINEXT}
               className={pageStyles.hitachiNextLogo}
