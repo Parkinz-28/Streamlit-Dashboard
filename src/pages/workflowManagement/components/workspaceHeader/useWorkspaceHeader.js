@@ -7,7 +7,7 @@ import { useMutation, useQuery, useSubscription } from "@apollo/client";
 
 import { GET_ALL_PROJECTS_STAGES } from "@core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "@core/constants";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
@@ -31,6 +31,7 @@ const useWorkspaceHeader = (props) => {
   const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
+  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -236,6 +237,8 @@ const useWorkspaceHeader = (props) => {
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
+      case VERSION_HISTORY: setOpenHistoryDialog(true);
+        break;
       case SAVE_TEMPLATE:
         if (!props.saveButton) {
           props.handleSaveClick();
@@ -255,6 +258,10 @@ const useWorkspaceHeader = (props) => {
         break;
       default: break;
     }
+  }
+
+  const closeHistoryDialog = () => {
+    setOpenHistoryDialog(false)
   }
 
   const onNewTemplatePopupClose = () => {
@@ -310,7 +317,9 @@ const useWorkspaceHeader = (props) => {
     handlePublishDialog,
     loader,
     setLoader,
-    navigateToLandingPage
+    navigateToLandingPage,
+    openHistoryDialog,
+    closeHistoryDialog
   };
 }
 export default useWorkspaceHeader;

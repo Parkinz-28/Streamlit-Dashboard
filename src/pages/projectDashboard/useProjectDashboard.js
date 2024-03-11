@@ -8,7 +8,7 @@ import ROUTECONTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS } from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE } from "@core/constants";
+import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 
@@ -30,6 +30,7 @@ const useProjectDashboard = () => {
   const Navigate = useNavigate();
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
+  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -94,6 +95,9 @@ const useProjectDashboard = () => {
   }
 
   const openPanel = (item) => {
+    if (item.id === PROJECT_HISTORY) {
+      setOpenHistoryDialog(true);
+    }
     if (item.id === ARCHIVE) {
       setOpenConfirmationModal(true);
     } else {
@@ -107,6 +111,10 @@ const useProjectDashboard = () => {
         setIsDetailsUpdated(true);
       }
     }
+  }
+
+  const closeHistoryDialog = () => {
+    setOpenHistoryDialog(false)
   }
 
   const handleArchiveUpdate = () => {
@@ -135,7 +143,9 @@ const useProjectDashboard = () => {
     setOpenConfirmationModal,
     handleArchiveUpdate,
     currentProjectStatus,
-    roles
+    roles,
+    openHistoryDialog,
+    closeHistoryDialog
   }
 }
 
