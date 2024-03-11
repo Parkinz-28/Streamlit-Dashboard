@@ -558,8 +558,13 @@ const useWorkSpaceCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
-        if(event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT){
-            setWorkSpaceState(false)
+        if (isPublished || propsisProjectArchived) {
+            setWorkSpaceState(true)
+        }
+        else {
+            if (event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT) {
+                setWorkSpaceState(false)
+            }
         }
         if (
             !propsisProjectArchived &&
@@ -1875,6 +1880,7 @@ const useWorkSpaceCanvas = (props) => {
             } else if (clicked.isStudyClicked) {
                 let changeStudy = true
                 undoUnsavedBindingConnections(changeStudy)
+                setOpenDrawer(false);
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
                 setPanel(false);

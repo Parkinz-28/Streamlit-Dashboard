@@ -1,7 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
 import {
-  HvAvatar,
   HvButton,
   HvTag,
   HvTypography,
@@ -11,6 +10,7 @@ import {
   HvCardContent,
   HvGrid,
   HvOverflowTooltip,
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import {
   Pin,
@@ -36,7 +36,7 @@ import {
   DUPLICATE_PROJECT,
   PRIVATE,
   ROLE_PRIVILEGES,
-  PROJECT_INFO 
+  PROJECT_INFO
 } from "@core/constants";
 import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
@@ -47,7 +47,6 @@ import DuplicateProjectDialogView from "../../dialogs/duplicateProject/Duplicate
 import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectCard({
-  projectStatusInfo,
   data,
   pinnedProjectsData,
   isPinnedClicked,
@@ -77,7 +76,9 @@ function ProjectCard({
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
     roles,
-    openProjectInfo
+    openProjectInfo,
+    projectTitleRef,
+    overflowActive
   } = useProjectCard({ allProjectsRefetch, studiesData });
   let stateViewer =
     (applicationRoles &&
@@ -99,9 +100,9 @@ function ProjectCard({
       marginTop: "25px",
     },
     buttonStyles: {
-      marginBottom: "5px",
+      marginBottom: "16px",
       border: `1px solid  ${theme.hv.palette.atmosphere.atmo3}`,
-      height: "172px",
+      height: "184px",
       radius: "2px",
       display: "flex",
       justifyContent: "center",
@@ -120,12 +121,20 @@ function ProjectCard({
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
       cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
-      paddingTop: 8,
+      fontFamily: "Open Sans",
+      fontSize: '14px',
+      fontStyle: 'normal',
+      fontWeight: 600,
+      lineHeight: '21px',/* 150% */
+      letterSpacing: '0.36px',
+      color: theme.hv.palette.accent.acce1,
+      marginTop: '2px'
     },
     container: {
       display: "flex",
       alignContent: "center",
       justifyContent: "space-between",
+      width: '100%',
     },
     activeTextStyles: {
       color: theme.hv.palette.accent.acce2,
@@ -144,6 +153,8 @@ function ProjectCard({
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
+      height: '60px',
+      marginTop: '5px'
     },
     containerLeftPadding: {
       paddingLeft: "2%",
@@ -153,7 +164,7 @@ function ProjectCard({
       cursor: 'pointer',
       overflow: "hidden",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      padding: "3% 4%",
+      padding:"11px 16px 16px 16px",
       "& .HvCard-sema0": {
         display: "none",
       },
@@ -169,7 +180,7 @@ function ProjectCard({
       padding: "0% 0%",
       display: "flex",
       flexDirection: "column",
-      marginTop: "25px",
+      marginTop: "5px",
     },
     bottomContainer: {
       padding: "0% 0%",
@@ -184,21 +195,27 @@ function ProjectCard({
     moreActionsButton: {
       width: "32px",
       height: "32px",
-      radius: "2px"
+      radius: "2px",
+      paddingRight: "4px"
     },
     avatarTextStyles: {
-      color: theme.hv.palette.atmosphere.atmo1,
+      color: theme.hv.palette.accent.acce1,
       fontStyle: "normal",
-      fontWeight: 700,
-      fontSize: 10,
-      lineHeight: 14,
+      fontWeight: 400,
+      lineHeight: '21px',
       textTransform: "uppercase",
+      fontFamily: "Open Sans",
+      fontSize: 12,
+      letterSpacing: '0.36px',
+      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
+      cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
     },
     actionCardStyles: {
       borderTop: 'none',
       padding: "0% 0%",
       alignItems: "center",
-      height: "50px",
+      height: "16px",
       justifyContent: "space-between",
     },
     dropDownFocus: {
@@ -223,23 +240,37 @@ function ProjectCard({
       alignItems: "center",
       marginTop: 14,
     },
-    avatarXS: {
-      width: "auto !important",
-    },
     rightContainer: {
-      display: "flex",
       padding: 0,
       justifyContent: "flex-end",
+      marginTop: '5px',
+      display: "flex",
+      alignItems: 'flex-start'
     },
     fadedTags: {
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
     },
     descriptionListStyle: {
-      maxWidth: "140px",
+      maxWidth: "355px",
+      maxHeight: '65px' ,
+      overflow: "hidden",
+      whiteSpace: "pre-wrap",
+      textOverflow: "ellipsis",
+      display: "-webkit-box",
+      WebkitLineClamp: 2,
+      WebkitBoxOrient: "vertical"
     },
     tagDisable: {
       cursor: "default",
     },
+    projectTileTooltipText: {
+      maxWidth: 400,
+      display: "flex",
+      alignItems: 'flex-start',
+      textAlign: "left",
+      justifyContent: "space-between",
+      margin: "0 auto",
+    }
   }));
 
   const pageStyles = useStyles();
@@ -354,40 +385,31 @@ function ProjectCard({
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
-          <HvGrid spacing={0} container className={pageStyles.container}>
-            <HvGrid item xs={9} className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
-                onKeyDown={() =>{}}>
-              <HvTypography
-                onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
-                onKeyDown={() =>{}}
-                id={"projectName_" + [data?.project_name]}
-                variant="sTitle"
-                className={pageStyles.textStyles}
-              >
-                <HvOverflowTooltip
-                  data={[data.project_name]}
-                  className={pageStyles.descriptionListStyle}
-                />
-              </HvTypography>{" "}
-              <HvAvatar
-                className={pageStyles.avatarIcon}
-                variant="square"
-                size="XS"
-                backgroundColor="acce1"
-                classes={{
-                  XS: pageStyles.avatarXS,
-                }}
-              >
+          <HvGrid className={pageStyles.container}>
+            <HvGrid className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+              onKeyDown={() => { }}>
+              <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+                onKeyDown={() => { }}
+                id={"projectName_" + [data?.project_name]}>
+                <div ref={projectTitleRef} className={pageStyles.descriptionListStyle}>
+                  <HvTooltip
+                    placement="top-start"
+                    title={overflowActive ?
+                      <HvTypography className={pageStyles.projectTileTooltipText}>{data.project_name}</HvTypography> : ""}
+                  >
+                    <HvTypography variant="sTitle" className={pageStyles.textStyles}>{data.project_name}</HvTypography>
+                  </HvTooltip>
+                </div>
                 <HvTypography
                   onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
-                  onKeyDown={() =>{}}
+                  onKeyDown={() => { }}
                   id={"avatarShortName_" + [data.short_name.toUpperCase()]}
                   variant="highlightText"
                   className={pageStyles.avatarTextStyles}
                 >{`${data.short_name.toUpperCase()}`}</HvTypography>
-              </HvAvatar>
+              </div>
             </HvGrid>
-            <HvGrid item xs={3} className={pageStyles.rightContainer}>
+            <HvGrid className={pageStyles.rightContainer}>
               <HvButton id={"pinnedIcon_" + [data.project_name]} icon>
                 {data.pinned_projects !== undefined &&
                 data.pinned_projects.length === 0 ? (
@@ -533,6 +555,7 @@ function ProjectCard({
 }
 ProjectCard.propTypes = {
   data: PropTypes.shape({
+    project_name:PropTypes.string,
     status: PropTypes.bool,
     project_id: PropTypes.string,
     project_stage: PropTypes.shape({

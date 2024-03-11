@@ -219,6 +219,7 @@ const WorkSpaceCanvas = (props) => {
                         updatedAt = {updatedAt}
                         setUpdatedAt={setUpdatedAt}
                         isAliasNameUnique = {isAliasNameUnique}
+                        isAggregatorPanelDirty={isAggregatorPanelDirty}
                     />
                 );
             default:
