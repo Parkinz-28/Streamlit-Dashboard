@@ -484,5 +484,7 @@
   "NameExists" : "Name already exists",
   "EditColumn" : "Edit Column",
   "NewUser": "New to GridStar?",
-  "GetAccessLink": "Get Access"
+  "GetAccessLink": "Get Access",
+  "VersionHistoryLabel": "Version History",
+  "TaskHistoryLabel": "Task History"
 }
