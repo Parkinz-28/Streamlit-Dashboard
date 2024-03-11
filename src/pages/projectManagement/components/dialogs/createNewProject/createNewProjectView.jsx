@@ -47,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "98%",
-      minWidth: "53%",
+      minWidth: "56%",
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
@@ -372,7 +372,7 @@ function CreateNewProject(props) {
             className={styling.checkBox}
             label={study.name}
             defaultChecked={study.checked}
-            readOnly="true"
+            // readOnly="true"
             style={{cursor:'not-allowed'}}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
@@ -396,11 +396,11 @@ function CreateNewProject(props) {
             className={props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
-            disabled={
-              props?.selectedProjectData.selected_studies.includes(itemId)
-                ? true
-                : false
-            }
+            // disabled={
+            //   props?.selectedProjectData.selected_studies.includes(itemId)
+            //     ? true
+            //     : false
+            // }
             style={{cursor:
               props?.selectedProjectData.selected_studies.includes(itemId) ? 'not-allowed':''
             }}
@@ -592,7 +592,7 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                    readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
+                    //readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   /> 
                 )}
               />
@@ -650,7 +650,7 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                    readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
+                    //readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   />
                 )}
               />
@@ -670,7 +670,7 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-          {(isEditPriviliges && !props.openProjectInfo) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
+          {(isEditPriviliges && !props.openProjectInfo) &&(
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "21px" : null }}
@@ -905,7 +905,7 @@ function CreateNewProject(props) {
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>
-            {(isEditPriviliges && !props.openProjectInfo) && !(Object.keys(props?.selectedProjectData || {}).length) && (
+            {(isEditPriviliges && !props.openProjectInfo) && (
               <HvButton
                 id="AddStation"
                 category="ghost"
