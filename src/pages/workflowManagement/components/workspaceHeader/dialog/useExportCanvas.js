@@ -46,7 +46,7 @@ const useExportCanvas = (props) => {
         getAggregatorNode({
             variables: { "workspaceid": workspaceId}
         });
-    }, [workspaceId, urlProjectId, props.stage, props.studyID])
+    }, [workspaceId, urlProjectId, props.studyID])
 
     useEffect(()=>{
         if(aggregatorNodeName !== undefined){
