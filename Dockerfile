@@ -1,5 +1,5 @@
 ARG ACRREG
-FROM $ACRREG/nginx:stable-alpine
+FROM $ACRREG/nginx:stable1
 
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
