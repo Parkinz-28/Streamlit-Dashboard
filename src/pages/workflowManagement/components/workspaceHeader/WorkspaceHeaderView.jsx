@@ -203,7 +203,6 @@ const useStyles = makeStyles((theme) => ({
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
   const {
-    stages,
     handleStudyTabsChange,
     handleStageChange,
     selectedStudyData,
@@ -516,7 +515,6 @@ const WorkspaceHeaderView = (props) => {
           openDialog={openExportCanvasPopup}
           closeDialog={closeExporCanvasWindow}
           studyID={props.studyId}
-          stages={props.stage}
         />
       )}
       {openPublishDialog && (
