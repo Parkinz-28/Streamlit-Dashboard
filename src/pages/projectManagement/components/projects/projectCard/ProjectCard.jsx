@@ -385,7 +385,8 @@ function ProjectCard({
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
-          <HvGrid className={pageStyles.container}>
+          <HvGrid className={pageStyles.container}  onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+                  onKeyDown={() => {}}>
             <HvGrid className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
               onKeyDown={() => { }}>
               <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
