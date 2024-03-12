@@ -176,7 +176,6 @@ const ProjectDashboard = (props) => {
       width: "auto",
       padding: "1px 4px",
       borderRadius: "2px",
-      fontFamily: "Open Sans",
       fontWeight: 400,
       lineHeight: '21px',
       fontSize: 14,
