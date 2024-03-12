@@ -179,7 +179,6 @@ const ProjectDashboard = (props) => {
       fontFamily: "Open Sans",
       fontWeight: 400,
       lineHeight: '21px',
-      textTransform: "uppercase",
       fontSize: 14,
       letterSpacing: 0.36,
     },
