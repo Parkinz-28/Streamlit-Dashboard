@@ -312,7 +312,6 @@ const useWorkSpaceCanvas = (props) => {
         getWorkspaceData({
             variables: {
                 projectid: urlProjectId,
-                stageName: stage.toUpperCase(),
                 studyid: studyId,
                 version: (isOverride || isUpdatePullClicked) ? workSpaceSliceInfo?.majorVersion : workSpaceSliceInfo?.selectedDropDownVersion
             }
@@ -471,7 +470,6 @@ const useWorkSpaceCanvas = (props) => {
                 createStudyVersionWorkSpace({
                     variables: {
                         projectid: urlProjectId,
-                        stagename: stage.toUpperCase(),
                         studyid: studyId,
                         option_code: optionCode,
                         workspaceid: optionCode === OPTIONCODES.empty ? null : currentWorkspaceId,

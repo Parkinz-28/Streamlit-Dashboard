@@ -31,6 +31,7 @@ import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
 import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -48,7 +49,9 @@ const ProjectDashboard = (props) => {
     openConfirmationModal,
     setOpenConfirmationModal,
     handleArchiveUpdate,
-    roles
+    roles,
+    openHistoryDialog,
+    closeHistoryDialog
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -349,6 +352,13 @@ const ProjectDashboard = (props) => {
               }}
               confirmationMsg={openConfirmationModal}
               setConfirmationMsg={setOpenConfirmationModal}
+            />
+          )}
+          {openHistoryDialog && (
+            <HistoryDialogView
+              openHistoryDialog={openHistoryDialog}
+              closeHistoryDialog={closeHistoryDialog}
+              title={t("ProjectHistoryLabel")}
             />
           )}
         </>

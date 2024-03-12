@@ -64,8 +64,8 @@ query GetAllTaskNodeIcon($study_id: Int!) {
 }`;
 
 export const GET_WORKSPACE_DETAIL = gql`
-  mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,$stageName:String!, $version:String!) {
-    get_specific_or_latest_workspace_version: get_specific_or_latest_workspace_version_details(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid, version: $version}) {
+  mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!, $version:String!) {
+    get_specific_or_latest_workspace_version: get_specific_or_latest_workspace_version_details(args: {projectid: $projectid, studyid: $studyid, version: $version}) {
       workspace_id,
       workspace_jsonb,
       is_published
@@ -78,7 +78,7 @@ export const GET_WORKSPACE_DETAIL = gql`
       output_status,
       release_notes
     }
-    allversions: get_workspace_versions(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid}) {
+    allversions: get_workspace_versions(args: {projectid: $projectid, studyid: $studyid}) {
       version_num,
       display_name,
       current_status

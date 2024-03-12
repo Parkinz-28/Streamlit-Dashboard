@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -25,6 +25,7 @@ import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pag
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
+import HistoryDialogView from '@components/HistoryDialog/HistoryDialogView';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -202,7 +203,6 @@ const useStyles = makeStyles((theme) => ({
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
   const {
-    stages,
     handleStudyTabsChange,
     handleStageChange,
     selectedStudyData,
@@ -227,7 +227,9 @@ const WorkspaceHeaderView = (props) => {
     handlePublishDialog,
     loader,
     setLoader,
-    navigateToLandingPage
+    navigateToLandingPage,
+    openHistoryDialog,
+    closeHistoryDialog
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -286,6 +288,14 @@ const WorkspaceHeaderView = (props) => {
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const dropdownList = [
+    {
+      label: <HvTypography>{t("VersionHistoryLabel")}</HvTypography>,
+      id: "version-history-label",
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      ),
+      name: VERSION_HISTORY,
+    },
     {
       label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
       id: "save-template-label",
@@ -505,7 +515,6 @@ const WorkspaceHeaderView = (props) => {
           openDialog={openExportCanvasPopup}
           closeDialog={closeExporCanvasWindow}
           studyID={props.studyId}
-          stages={props.stage}
         />
       )}
       {openPublishDialog && (
@@ -517,6 +526,13 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
       <LoaderView loader={loader}/>
+      {openHistoryDialog && (
+        <HistoryDialogView
+          openHistoryDialog={openHistoryDialog}
+          closeHistoryDialog={closeHistoryDialog}
+          title={t("VersionHistoryLabel")}
+        />
+      )}
     </>
   );
 };
