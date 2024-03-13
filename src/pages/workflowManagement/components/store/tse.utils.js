@@ -51,16 +51,13 @@ const checkOutdoorTempConditions = (initValues,defaultValues) => {
     for (let key of OUTDOOR_PARAMETERS) {
         const userValue = initValues[key][VALUE];
         const defaultValue = defaultValues[OUTDOOR][key];
-        const defaultNumericValue = parseInt(defaultValue.trim(), 10);
-        if (userValue === '') {
+        if (userValue === '' || Number.isNaN(+userValue)) {
             return [false, false];
         } switch (key) {
             case maxi_temp:
-            case maxi_24h_avg_temp: if (+userValue > +defaultNumericValue) {
+            case maxi_24h_avg_temp: if (+userValue > +defaultValue) {
                 return [true, false];
-            } else{
-                return [false , false];
-            }
+            } break;
             case mini_temp: if (+userValue < +defaultValue) {
                 return [true, false];
             } break;
