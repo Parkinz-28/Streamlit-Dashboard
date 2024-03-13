@@ -170,13 +170,16 @@ const ProjectDashboard = (props) => {
       alignItems: 'center'
     },
     shortName: {
-      color: theme.hv.palette.atmosphere.atmo1,
-      background: theme.hv.palette.accent.acce1,
+      color: theme.hv.palette.accent.acce1,
       margin: "0 10px",
       height: 20,
       width: "auto",
-      padding: "2px 4px",
+      padding: "1px 4px",
       borderRadius: "2px",
+      fontWeight: 400,
+      lineHeight: '21px',
+      fontSize: 14,
+      letterSpacing: 0.36,
     },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
