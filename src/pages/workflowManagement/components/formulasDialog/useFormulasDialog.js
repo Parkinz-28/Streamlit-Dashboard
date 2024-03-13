@@ -602,7 +602,7 @@ const useFormulasDialog = (props) => {
   };
 
   const updateVariableVal = (Value, index) => {
-    // if (isNaN(Value)) return;
+    if (isNaN(Value)) return;
     if (AlphaSpecialChar.test(Value)) return;
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
     props.setIsDirty(true);
