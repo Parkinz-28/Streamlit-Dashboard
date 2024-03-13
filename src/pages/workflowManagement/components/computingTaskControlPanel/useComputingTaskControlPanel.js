@@ -23,50 +23,17 @@ import { removeAllSelection, resolveInput, updateValue } from "../store/store.ut
 import jsonLogic from "json-logic-js-enhanced";
 
 const useComputingTaskControlPanel = (props) => {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
   
-  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
-  const { instance } = useMsal();
-  const [displayPanel, setDisplayPanel] = useState(false);
-  const [panelToggle, setPanelToggle] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
-  const [open, setOpen] = useState(false);
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
-  const initialData = { "input": {}, "output": {} };
-  const [modelData, setModelData] = useState(initialData);
-  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
-  const { loading, generateArresterData } = useGenerateArresterData();
-  const [checkError, setCheckError] = useState(false);
-  const [showError, setShowError] = useState(false);
-  const [errorCounter, setErrorCounter] = useState(0);
-  const [triggerCalulate, setTriggerCalulate] = useState(false);
-  const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
-  const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
-  const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
-  const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
-  const [isLoading, setIsLoading] = useState(false);
-  const [openSaveConfirmation, setSaveConfirmation] = useState(false);
-  const [inputMetaData, setInputMetaData] = useState({});
-  const [showOutputToggle, setShowOutputToggle] = useState(false);
-  const [preveseResponceData, setPreveseResponceData] = useState({});
-  const [isMMTSubmit, setIsMMTSubmit] = useState(false);
-  const { t } = useTranslation();
-  const [outputToggle, setOutputToggle] = useState(false);
-  const [outputUpdate, setOutputUpdate] = useState(false);
-  const [showFormulaDialog, setShowFormulaDialog] = useState(false);
-  const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
-  const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
-  const [showArresterTable, setShowArresterTable] = useState(false);
-  const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
-  const [boundValue, setboundValue] = useState({});
-  const dispatch = useDispatch();
   const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
-  const workspaceUpdatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
-    const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
+  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const { loading, generateArresterData } = useGenerateArresterData();
+  const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
+  const controlPanelData = useSelector((appstore) => appstore.arresterTableStore.controlPanelData);
+  const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails);
@@ -74,41 +41,47 @@ const useComputingTaskControlPanel = (props) => {
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const isOtherEquipmentsOrPhVoltageTask =
-  OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
-    props?.node?.data?.study_resource_group_id
-  );
-  const formulaExpressions = useSelector(
-    (state) => state.formulasStore.expressions
-  );
-  const showFormulaIcon = useSelector(
-    (state) => state.workSpaceSaveInfo.showFormulaIcon
-  )
-
-  const currentStatus = useSelector(
-    (store) => store.arresterTableStore.currentStatus
-  );
+  const formulaExpressions = useSelector((state) => state.formulasStore.expressions);
+  const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
+  const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
-
-  const general_inputs = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs
-  );
-  const sipl_and_lipl_inputs = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs
-  );
+  const general_inputs = useSelector((state) =>state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs);
+  const sipl_and_lipl_inputs = useSelector((state) =>state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs);
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues)
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
-  const [selectedNodeResponse,setSelectedNodeResponse]=useState(null);
-  const [formulaButtonClicked,setFormulaButtonClicked]=useState(false);
-  const [isFormulaError, setIsFormulaError] = useState(0);
-  const [isDiscard, setIsDiscard] = useState(false);
-
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+
+  const initialData = { "input": {}, "output": {} };
+  const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id);
   const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
-  let currentSharingFilterData = [];
-  
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  const { instance } = useMsal();   
+
+  const [open, setOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [isDiscard, setIsDiscard] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isMMTSubmit, setIsMMTSubmit] = useState(false);
+  const [panelToggle, setPanelToggle] = useState(false);
+  const [inputMetaData, setInputMetaData] = useState({});
+  const [outputToggle, setOutputToggle] = useState(false);
+  const [outputUpdate, setOutputUpdate] = useState(false);
+  const [modelData, setModelData] = useState(initialData);
+  const [displayPanel, setDisplayPanel] = useState(false);
+  const [showOutputToggle, setShowOutputToggle] = useState(false);
+  const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
+  const [showArresterTable, setShowArresterTable] = useState(false);
+  const [showFormulaDialog, setShowFormulaDialog] = useState(false);
+  const [openSaveConfirmation, setSaveConfirmation] = useState(false);
+  const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
+  const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
+  const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
+  const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
+  const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
+
+  let currentSharingFilterData = [];  
   let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
   const initialInputMetaData =   
       {
@@ -131,7 +104,6 @@ const useComputingTaskControlPanel = (props) => {
   
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
-    setIsFormulaError(0);
   },[]);
 
   useEffect(()=>{
@@ -165,7 +137,6 @@ const useComputingTaskControlPanel = (props) => {
   
   useEffect(() => {
     initiateModelData()
-    setIsFormulaError(0);
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
 
   useEffect(() => {
@@ -194,7 +165,6 @@ const useComputingTaskControlPanel = (props) => {
   const getTaskDetailsInOut = () => {
     setModelData(initialData);
     dispatch(resetSelectedNode());
-    setSelectedNodeResponse({in_jsonb: {}});
     const nodeCopiedFromId = props?.node?.data?.copiedFrom;
     if(isOtherEquipmentsOrPhVoltageTask){
       getToken(instance, sasApiRequest).then((data) => {
@@ -259,10 +229,10 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const updateControlPanelValues = (resultObject, isInstanceData) => {
+   
     const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id);
     processResponseData(resultObject, isArresterTaskNode, isInstanceData)
     dispatch(updateTaskDetails(resultObject));
-    setSelectedNodeResponse(resultObject)
   }
 
   const enableOrDisableParameters = (resultObject, isInstanceData) => {
@@ -380,9 +350,7 @@ const useComputingTaskControlPanel = (props) => {
       dispatch(setTempInputMetaData({aliases:{...responseData?.in_metadata}}));
     }
     setModelData(JSON.parse(JSON.stringify({ "input": input, "output": output })));
-    setShowError(false);
     setExecutionStatus(responseData?.current_status);
-    setPreveseResponceData(responseData?.prev_execution_out_jsonb)
     setShowOutputToggle((responseData?.current_status === taskExecutionStatus.New && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Draft && responseData?.prev_execution_status === taskExecutionStatus.Success) || (responseData?.current_status === taskExecutionStatus.Cancelled && responseData?.prev_execution_status === taskExecutionStatus.Success) );
   }
 
@@ -509,7 +477,6 @@ const useComputingTaskControlPanel = (props) => {
     //discard all edges of the target node
     setTimeout(() => {
       setIsLoading(true);
-      setIsFormulaError(0);
       discardDraftChanges({
         variables: {
           "workspace_id": workSpaceSliceInfo?.workSpaceId,
@@ -624,17 +591,15 @@ const useComputingTaskControlPanel = (props) => {
   return {
     isViewerRole,
     validateVectorGeneratorFlag,
-    boundValue,
-    setboundValue,
     setModelData,
     handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
-    loadingInOut, loadingOut, executionStatus, checkIsValid, checkError,
-    showError, setShowError, errorCounter, setErrorCounter, triggerCalulate, setTriggerCalulate, isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
+    loadingInOut, loadingOut, executionStatus, checkIsValid,
+    isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
     setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
-    showOutputToggle, preveseResponceData, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, setShowArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
+    showOutputToggle, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
-    isInputsHasAnyValidationErrors, selectedNodeResponse, outputToggleValue, isFormulaError, isFormulaGenerated,
+    isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard
   };
 };
