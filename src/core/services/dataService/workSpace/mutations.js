@@ -214,3 +214,9 @@ export const MARK_AS_COMPLETED = gql`mutation fn_mark_as_completed($workspace_id
   }
 }
 `
+export const DELETE_TEMP = gql`mutation DeleteTemplate($template_id: Int!) {
+  update_predefined_template(where: {template_id: {_eq: $template_id}}, _set: {is_deleted: true}) {
+    affected_rows
+  }
+}
+`
