@@ -141,6 +141,9 @@ const useComputingTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (props.node) {
+      if(!props.saveButton){
+        props.handleSaveClick();
+      }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
