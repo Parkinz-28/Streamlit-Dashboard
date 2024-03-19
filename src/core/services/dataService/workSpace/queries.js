@@ -161,6 +161,11 @@ query GetProjectNames($project_id:Int!) {
     short_name
     status
     visibility
+    project_stage {
+      name
+      fore_color
+      background_color
+    }
   },
   study{
     name,

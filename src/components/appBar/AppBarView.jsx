@@ -35,7 +35,8 @@ const AppBarView = () => {
     projectDetail,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
-    redirectToLogout
+    redirectToLogout,
+    projectInfo
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -132,10 +133,10 @@ const AppBarView = () => {
           </HvButton>
         ) : null}
 
-        {isWorkspacePage && projectDetail ? (
+        {isWorkspacePage && projectInfo ? (
           <HvStack className={classes.projectDetails}>
             <div className={classes.projectNameText}>
-              {projectDetail?.project_name}
+              {projectInfo?.projectName}
             </div>
           </HvStack>
         ) : null}

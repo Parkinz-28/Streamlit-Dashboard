@@ -229,7 +229,8 @@ const useWorkSpaceCanvas = (props) => {
         isNodeRightClicked: false,
         isIntregtorClick: false,
         isAggregatorPanel: false,
-        isPublishButtonClicked: false
+        isPublishButtonClicked: false,
+        isDashboardButtonClicked: false
     };
     const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
@@ -455,7 +456,8 @@ const useWorkSpaceCanvas = (props) => {
                       studies: res?.data?.study,
                       projectStatus: res?.data?.project[0]?.status,
                       shortName: res?.data?.project[0]?.short_name,
-                      visibility: projectVisibility?.project?.map(item => item?.visibility).join('')
+                      visibility: projectVisibility?.project?.map(item => item?.visibility).join(''),
+                      projectStage: res?.data?.project[0]?.project_stage
                     })
                   );
                     setCurrentProjectStatus(res?.data?.project[0]?.status);
@@ -1898,6 +1900,10 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(updateNavigationNodeDetails({}));
             } else if (clicked.isPublishButtonClicked && publishButtonClicked === false) {
                 dispatch(setPublishDialog(true));
+            } else if(clicked.isDashboardButtonClicked) {
+                setWorkSpaceState(true);
+                Navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}/${stage}`);
+                resetDefaults();
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
             dispatch(setIsAggregatorPanelOpen(false));

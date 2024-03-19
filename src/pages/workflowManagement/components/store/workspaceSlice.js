@@ -124,7 +124,8 @@ export const workspaceSlice = createSlice({
         studies,
         projectStatus,
         visibility,
-        shortName
+        shortName,
+        projectStage
       } = action.payload;
       state.selectedProject = {
         projectId,
@@ -134,7 +135,8 @@ export const workspaceSlice = createSlice({
         studies,
         projectStatus,
         visibility,
-        shortName
+        shortName,
+        projectStage
       };
     },
     showVectorGenerator:(state)=>{
