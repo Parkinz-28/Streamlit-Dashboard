@@ -57,6 +57,7 @@ const TaskNode = (props) => {
       },
     },
     uninitializedStyle: {
+      position:"absolute",
       width: "60px",
       lineHeight: "60px",
       fontSize: "6px",
@@ -174,6 +175,20 @@ const TaskNode = (props) => {
         color:`${props.data.current_status === taskExecutionStatus.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
         backgroundColor:`${props.data.current_status === taskExecutionStatus.Success?"#4C82C2":"#4141411A"}`
     },
+
+    tagStyleForMMT:{
+      position:"relative",
+      bottom:"29px",
+      width:"15px",
+      left:"2px",
+      borderRadius:"2px",
+      minWidth:"16px",
+      height:"16px",
+      textAlign:"center",
+      fontSize:"10px",
+        color:`${props.data.current_status === taskExecutionStatus.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
+        backgroundColor:`${props.data.current_status === taskExecutionStatus.Success?"#4C82C2":"#4141411A"}`
+    }
   }));
 
 
@@ -404,10 +419,32 @@ const TaskNode = (props) => {
           ref={textareaRef}
         />
       </div>
-        <div className={classes.tagStyle}>
+      {console.log( props?.data?.taskId," props?.data?.taskId")}
+      {props?.data?.station !== ANY_STATION ?
+        <div className={
+          props?.data?.taskId === MMT_TASKID &&
+            statusData?.task_instance_execution[0]?.execution_status ===
+            taskExecutionStatus.New || props?.data?.taskId === 2 ||  props?.data?.taskId === 48
+            ?
+            classes.tagStyle
+            :
+            (props?.data?.taskId === MMT_TASKID ||
+              arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+              statusData?.task_instance_execution[0]?.execution_status === undefined &&
+              props?.data?.current_status === undefined || (props?.data?.taskId === MMT_TASKID ||
+                arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+              (statusData?.task_instance_execution[0]?.execution_status ===
+                taskExecutionStatus.Uninitialized ||
+                props?.data?.current_status === taskExecutionStatus.Uninitialized)
+              ?
+              classes.tagStyleForMMT
+              :
+              ""
+        }>
           <p>{props?.data?.station && props?.data?.station !== ANY_STATION ? props.data.station : "--"}</p>
         </div>
-
+        : ""
+      }
     </>
   );
 };
