@@ -158,6 +158,7 @@ query GetProjectNames($project_id:Int!) {
     project_name
     short_name
     status
+    visibility
   },
   study{
     name,
@@ -244,9 +245,9 @@ export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$pr
     template_desc
     study_id
     is_public_template
+    is_deleted
   }
 }`
-
 export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $projectId: Int!) {
   fn_get_saved_nodes_details(args: {workspaceid: $workspaceId}) {
     task_instance_id

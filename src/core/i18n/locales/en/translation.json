@@ -466,5 +466,8 @@
   "ExportToExcel": "Export to Excel",
   "ExportTaskToExcel": "Export Task to Excel",
   "NewUser": "New to GridStar?",
-  "GetAccessLink": "Get Access"
+  "GetAccessLink": "Get Access",
+  "TaskHistoryLabel": "Task History",
+  "ConfirmDeleteMsg": "Are you sure you want delete the template?",
+  "ConfirmDelete" : "Confirm Delete"
 }
