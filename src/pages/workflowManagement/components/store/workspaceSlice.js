@@ -35,6 +35,7 @@ const initialState = {
   getNextNodeId: "",
   isCanvasDirty: true,
   confirmtionModalPopup: null,
+  stationData:[],
   canvas: {
     workSpace: {
       Nodes: [],
@@ -573,6 +574,9 @@ export const workspaceSlice = createSlice({
     },
     getCurrentProjectStatus: (state, action) => {
       state.currentProjectStatus = action.payload
+    },
+    setStationData: (state, action) => {
+      state.stationData = action.payload
     }
   },
 });
@@ -615,7 +619,8 @@ export const {
   removeRule,
   callSaveDraft,
   projectConfigClickHandle,
-  getCurrentProjectStatus
+  getCurrentProjectStatus,
+  setStationData
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

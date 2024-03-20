@@ -72,6 +72,10 @@ export const GET_WORKSPACE_DETAIL = gql`
       project {
         project_name
         short_name
+        project_stations{
+          station_name
+          station_shortname        
+        }
       }
       version_num,
       updated_at,
