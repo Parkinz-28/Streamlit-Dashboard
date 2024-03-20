@@ -295,7 +295,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         studies: studiesData?.study,
         projectStatus: data?.status,
         visibility: data?.visibility,
-        shortName: data?.short_name
+        shortName: data?.short_name,
+        projectStage: data?.project_stage
       })
     );
     Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}/${selectedGroup}`);

@@ -29,7 +29,7 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
+import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY } from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
@@ -66,7 +66,7 @@ const ProjectDashboard = (props) => {
       background: theme.hv.palette.atmosphere.atmo1,
       "& .HvCardContent-content:last-child": {
         padding: "24px 8px 8px 16px",
-        height: 80,
+        height: 90,
       },
       "& .HvCardHeader-root": {
         padding: 8,
@@ -95,16 +95,16 @@ const ProjectDashboard = (props) => {
       boxSizing: "border-box",
       margin: "10px 10px",
       "@media (min-width: 600px)": {
-        gridTemplateColumns: "repeat(1, minmax(0, 1fr))",
+        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
       },
       "@media (min-width: 755px)": {
-        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
       },
       "@media (min-width: 980px)": {
-        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+        gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
       },
       "@media (min-width: 1180px)": {
-        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+        gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
       },
     },
     templateIconStyle: {
@@ -117,6 +117,7 @@ const ProjectDashboard = (props) => {
     templateName: {
       wordBreak: "break-word",
       marginBottom: 6,
+      width: '97%'
     },
     infoIcon: {
       display: "flex",
@@ -250,6 +251,7 @@ const ProjectDashboard = (props) => {
                 </HvTypography>
                 <HvTag
                   classes={{ disabled: classes.tagDisable }}
+                  disabled={projectInfo?.visibility === PRIVATE}
                   label={projectInfo?.visibility}
                   id="visibility-tag"
                 />
@@ -275,7 +277,7 @@ const ProjectDashboard = (props) => {
                     startIcon={<Archives />}
                     id="archive-btn"
                   >
-                    {t("Archived")}
+                    {t("ArchivedLabel")}
                   </HvButton>
                 )}
                 <HvDropDownMenu
@@ -319,6 +321,9 @@ const ProjectDashboard = (props) => {
                     id="card-header"
                   ></HvCardHeader>
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
+                    {
+                      item?.short_name === HARMONICS_STUDY ? <HvTypography></HvTypography>
+                      :
                     <HvTypography
                       variant="highlightText"
                       className={classes.templateName}
@@ -326,6 +331,7 @@ const ProjectDashboard = (props) => {
                     >
                       {item?.short_name}
                     </HvTypography>
+                    }
                     <HvTypography
                       variant="highlightText"
                       className={classes.templateName}

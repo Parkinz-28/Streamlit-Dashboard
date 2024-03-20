@@ -614,4 +614,5 @@ export const CTL_HARMONICS_TASKID = 46;
 export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
+export const HARMONICS_STUDY = 'Harmonics';
 
