@@ -22,7 +22,8 @@ const initialState = {
     addEditColumn:{
         isEdit:false,
         open:false,
-        columnName:""
+        columnName:"",
+        description: "",
     }
 };
 
@@ -103,23 +104,27 @@ export const gatorSlice = createSlice({
             state.releaseStatus = releaseStatus;
         },
         openAddEditColumn: (state, action) => {
+            const {sourceName, description} = action.payload
             state.addEditColumn.open = true;
-            state.addEditColumn.columnName = action.payload;
+            state.addEditColumn.columnName = sourceName;
+            state.addEditColumn.description = description;
             state.addEditColumn.isEdit = action.payload !== "";
         },
          
         closeAddEditColumn:(state,action) =>{
             state.addEditColumn.open = false;            
             state.addEditColumn.columnName = "";
+            state.addEditColumn.description = "";
         },
         editColumn:(state,action) => {
             const getColumn = (oldKey) => state.gatorRenderData?.columns?.find((col) => col.sourceDisplayName === oldKey)
-            const { columnKey, columnName } = action.payload;
+            const { columnKey, columnName, description } = action.payload;
             state.addEditColumn.open = false;
             state.addEditColumn.columnName = "";
+            state.addEditColumn.description = "";
                 const newParameterColumnName = columnName.toString()?.trim()?.replace(" ", "_")
                 const oldColumnData = getColumn(columnKey)
-                state.gatorRenderData.columns.push({ key: newParameterColumnName, sourceDisplayName: columnName })
+                state.gatorRenderData.columns.push({ key: newParameterColumnName, sourceDisplayName: columnName, description: description })
                 state.gatorRenderData.parameters.forEach((parameter)=>{
                     const { key } = parameter;
                     state.gatorDataValues = {
@@ -136,12 +141,12 @@ export const gatorSlice = createSlice({
                 })
         },
         createColumn: (state, action) => {
-            const { columnKey, columnName } = action.payload;
+            const { columnKey, columnName, description } = action.payload;
             state.addEditColumn.open = false;
             state.addEditColumn.columnName = "";
             if (columnKey === null) { 
                 const newParameterColumnName = columnName.toString()?.trim()?.replace(" ", "_")
-                state.gatorRenderData.columns.push({ key: newParameterColumnName, sourceDisplayName: columnName })
+                state.gatorRenderData.columns.push({ description: description, key: newParameterColumnName, sourceDisplayName: columnName })
                 state.gatorRenderData.parameters.forEach((parameter)=>{
                     const { key, guiunit } = parameter;
                     state.gatorDataValues = {
@@ -155,6 +160,31 @@ export const gatorSlice = createSlice({
                     }
                 })
             }
+            state.IsAggreInputDirty = true;
+        },
+        deleteColumn:(state,action) => {
+            const { columnKey} = action.payload;
+            const checkIsBinding = [];
+            const index = state?.gatorRenderData?.columns?.findIndex((obj)=> obj?.key === columnKey)            
+            if(index !== -1){
+                state?.gatorRenderData?.columns?.splice(index, 1);
+
+            };
+
+            for(let key in state?.gatorDataValues){
+                if (state?.gatorDataValues.hasOwnProperty(key) && state?.gatorDataValues[key].column_id === columnKey) {
+                    if(state?.gatorDataValues[key].hasOwnProperty("isBinding") && state?.gatorDataValues[key].isBinding === true){
+                        checkIsBinding.push(state?.gatorDataValues[key]?.value?.slice(2,-2));
+                    }
+                    delete state?.gatorDataValues[key];
+                }
+            };
+            checkIsBinding?.forEach( key =>{
+                if(state?.InputMetadata?.aliases.hasOwnProperty(key)){
+                    delete state?.InputMetadata?.aliases[key];
+                }
+            });
+            state.IsAggreInputDirty = true;
         },
     }
 });
@@ -173,7 +203,8 @@ export const {
     openAddEditColumn,
     closeAddEditColumn,
     createColumn,
-    editColumn
+    editColumn,
+    deleteColumn
 } = gatorSlice.actions;
 
 

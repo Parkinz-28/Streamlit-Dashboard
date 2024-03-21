@@ -244,7 +244,8 @@ const useGatorTaskControlPanel = (props) => {
             workspaceid: props.workspaceId,
             aggregatorinstancemetadata: InputMetadata,
             aggregatorinstanceid: props.taskInstanceId,
-            aggregatorinstancedata: clearInput
+            aggregatorinstancedata: clearInput,
+            aggregatorupdatedatamodel: JSON.parse(JSON.stringify(gatorRenderData))
           }
         }).then((res) => {
           if (res?.data) {
