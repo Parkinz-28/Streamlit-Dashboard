@@ -1299,6 +1299,8 @@ const useWorkSpaceCanvas = (props) => {
             }
           });
 
+        let defaultStationSiteName = stationData?.filter((data)=>data.station_shortname === "S1")[0].station_name
+
         newNode = {
             id: nodeId,
             type:
@@ -1322,6 +1324,8 @@ const useWorkSpaceCanvas = (props) => {
                 version: data?.version,
                 workspaceId: currentWorkspace.workspaceId,
                 setTaskNodeStatus,
+                station:"S1",
+                station_name:defaultStationSiteName
             },
         };
 
