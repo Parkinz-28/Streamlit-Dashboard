@@ -170,7 +170,7 @@ export const gatorSlice = createSlice({
                 state?.gatorRenderData?.columns?.splice(index, 1);
 
             };
-
+            // delete column data from gatorDataValues json    
             for(let key in state?.gatorDataValues){
                 if (state?.gatorDataValues.hasOwnProperty(key) && state?.gatorDataValues[key].column_id === columnKey) {
                     if(state?.gatorDataValues[key].hasOwnProperty("isBinding") && state?.gatorDataValues[key].isBinding === true){
@@ -179,6 +179,7 @@ export const gatorSlice = createSlice({
                     delete state?.gatorDataValues[key];
                 }
             };
+            // remove binding data from inputmetadata json
             checkIsBinding?.forEach( key =>{
                 if(state?.InputMetadata?.aliases.hasOwnProperty(key)){
                     delete state?.InputMetadata?.aliases[key];
