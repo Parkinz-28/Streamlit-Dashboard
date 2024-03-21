@@ -162,32 +162,26 @@ const TaskNode = (props) => {
     nodeWrapper: {
       position: "relative",
     },
-  
-    tagStyle:{
+
+    commonTagStyle:{
       position:"relative",
-      top:"31px",
-      left:"2px",
       borderRadius:"2px",
       minWidth:"16px",
       height:"16px",
       textAlign:"center",
       fontSize:"10px",
+      left:"2px",
         color:`${props.data.current_status === taskExecutionStatus.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
         backgroundColor:`${props.data.current_status === taskExecutionStatus.Success?"#4C82C2":"#4141411A"}`
     },
+  
+    normalTag:{
+      top:"40px",
+    },
 
     tagStyleForMMT:{
-      position:"relative",
       bottom:"29px",
       width:"15px",
-      left:"2px",
-      borderRadius:"2px",
-      minWidth:"16px",
-      height:"16px",
-      textAlign:"center",
-      fontSize:"10px",
-        color:`${props.data.current_status === taskExecutionStatus.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
-        backgroundColor:`${props.data.current_status === taskExecutionStatus.Success?"#4C82C2":"#4141411A"}`
     }
   }));
 
@@ -251,12 +245,14 @@ const TaskNode = (props) => {
 
   const classes = useStyles();
   let className = "";
+  let tagClass = "";
   switch (true) {
     case props.data.current_status === taskExecutionStatus.Success || 
       props.data.current_status === taskExecutionStatus.Failed :
       className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
       }`;
+      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case props?.data?.taskId === MMT_TASKID &&
       statusData?.task_instance_execution[0]?.execution_status ===
@@ -264,6 +260,7 @@ const TaskNode = (props) => {
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
+      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case (props?.data?.taskId === MMT_TASKID ||
       arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
@@ -273,6 +270,7 @@ const TaskNode = (props) => {
       className = `${classes.uninitializedStyle}  ${
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
+      tagClass=`${classes.tagStyleForMMT} ${classes.commonTagStyle}`
       break;
     case (props?.data?.taskId === MMT_TASKID ||
       arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
@@ -281,6 +279,7 @@ const TaskNode = (props) => {
       className = `${classes.uninitializedStyle} ${
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
+      tagClass=`${classes.tagStyleForMMT} ${classes.commonTagStyle}`
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Draft &&
@@ -288,10 +287,12 @@ const TaskNode = (props) => {
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
+      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
+      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Success ||
@@ -300,15 +301,17 @@ const TaskNode = (props) => {
       className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
       } `;
+      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     default:
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
+      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
   }
 
   return (
-    <>
+    <div id="mainDivTaskNode" className="mainDivClassTaskNode">
       <div
         className={className}
         selected={props.selected}
@@ -419,33 +422,13 @@ const TaskNode = (props) => {
           ref={textareaRef}
         />
       </div>
-      {console.log( props?.data?.taskId," props?.data?.taskId")}
       {props?.data?.station !== ANY_STATION ?
-        <div className={
-          props?.data?.taskId === MMT_TASKID &&
-            statusData?.task_instance_execution[0]?.execution_status ===
-            taskExecutionStatus.New || props?.data?.taskId === 2 ||  props?.data?.taskId === 48
-            ?
-            classes.tagStyle
-            :
-            (props?.data?.taskId === MMT_TASKID ||
-              arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
-              statusData?.task_instance_execution[0]?.execution_status === undefined &&
-              props?.data?.current_status === undefined || (props?.data?.taskId === MMT_TASKID ||
-                arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
-              (statusData?.task_instance_execution[0]?.execution_status ===
-                taskExecutionStatus.Uninitialized ||
-                props?.data?.current_status === taskExecutionStatus.Uninitialized)
-              ?
-              classes.tagStyleForMMT
-              :
-              ""
-        }>
+        <div className={tagClass}>
           <p>{props?.data?.station && props?.data?.station !== ANY_STATION ? props.data.station : "--"}</p>
         </div>
         : ""
       }
-    </>
+    </div>
   );
 };
 
