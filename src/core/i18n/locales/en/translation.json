@@ -487,6 +487,11 @@
   "GetAccessLink": "Get Access",
   "VersionHistoryLabel": "Version History",
   "TaskHistoryLabel": "Task History",
+  "SelectStation":"Select Station",
+  "AnyStation":"Any station",
   "ConfirmDeleteMsg": "Are you sure you want delete the template?",
-  "ConfirmDelete" : "Confirm Delete"
+  "ConfirmDelete" : "Confirm Delete",
+  "EditTemplate": "Edit Template",
+  "TemplateUpdated": "Template updated",
+  "TemplateDeleted": "Template Deleted"
 }

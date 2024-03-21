@@ -41,7 +41,10 @@ import {
     ARROWDOWN,
     ARROWUP,
     ARROWRIGHT,
-    ARROWLEFT
+    ARROWLEFT,
+    ANY_STATION,
+    STATION_SELECTiON,
+    COPY_NODE
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -88,7 +91,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
@@ -138,6 +141,7 @@ const useWorkSpaceCanvas = (props) => {
     const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
+    const [selectedStationName,setSelectedStationName] = useState({})
     const {isInputsHasAnyValidationErrors } = useSelector(
         (state) => {
           const store = state.gatorStore;
@@ -247,6 +251,7 @@ const useWorkSpaceCanvas = (props) => {
     const [isOverride, setIsOverride] = useState(false);
     const [unsavedBindingRemoved,setUnsavedBindingRemoved,] = useState(false)
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
+    const stationData = useSelector((store) => store.workspaceStore.stationData);
     const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
@@ -370,6 +375,7 @@ const useWorkSpaceCanvas = (props) => {
                             nextNodeId: res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nextNodeId,
                         })
                     );
+                    dispatch(setStationData(res?.data?.get_specific_or_latest_workspace_version[0]?.project?.project_stations))
                     setCurrentWorkspace((prevItems) => {
                         let newItems = { ...prevItems };
                         res?.data?.get_specific_or_latest_workspace_version &&
@@ -1191,11 +1197,11 @@ const useWorkSpaceCanvas = (props) => {
             }
             // Check for overlap on any side
             const overlapsHorizontally =
-                draggedNode.position.x < n.position.x + n.width &&
-                draggedNode.position.x + draggedNode.width > n.position.x;
+                draggedNode.position.x < n.position.x + n.width +40 &&
+                draggedNode.position.x + draggedNode.width + 40 > n.position.x;
             const overlapsVertically =
-                draggedNode.position.y < n.position.y + n.height &&
-                draggedNode.position.y + draggedNode.height > n.position.y;
+                draggedNode.position.y < n.position.y + n.height +40 &&
+                draggedNode.position.y + draggedNode.height + 40 > n.position.y;
 
             return overlapsHorizontally && overlapsVertically;
         });
@@ -1459,11 +1465,13 @@ const useWorkSpaceCanvas = (props) => {
     };
 
     //on opening context menu previous states will be saved to the state
+    
     const contextHandler = (e, node) => {
         setcontextNode(node);
         setDropDownOpen(true)
         setDropDownOpenHeader(false)
         dispatch(setselectedNodeId(node.id));
+        setAnchorEl(null)
         if (node.type === NODE_TEXT) {
             e.preventDefault();
             setPosition({ x: e.clientX, y: e.clientY });
@@ -1476,6 +1484,32 @@ const useWorkSpaceCanvas = (props) => {
         }
 
         if (node.type === NODE_TASK) {
+
+            let newStaionDataObject = {}
+
+            if (node.data.station && node.data.station_name) {
+
+                if (node.data.station !== ANY_STATION) {
+                    let stationName = stationData.filter((data) => data.station_shortname === node.data.station)[0]
+
+                    newStaionDataObject = {
+                        station: node.data.station,
+                        stationName: stationName.station_name
+                    }
+                } else {
+                    newStaionDataObject = {
+                        station: ANY_STATION,
+                        stationName: ANY_STATION
+                    }
+                }
+
+                setSelectedStationName(newStaionDataObject)
+            }
+
+            else{
+                setSelectedStationName({})
+            }
+
             if (isDirty || isAggregatorPanelDirty) {
                 setConfirmationModalTrue();
                 setClicked((prevState) => ({
@@ -1582,6 +1616,8 @@ const useWorkSpaceCanvas = (props) => {
                         copiedNodeDetails.data.current_status === undefined)
                     ? copiedNodeDetails.data.current_status
                     : taskExecutionStatus.New,
+                    station:copiedNodeDetails.data.station,
+                    station_name:copiedNodeDetails.data.station_name
             },
         };
 
@@ -1732,7 +1768,7 @@ const useWorkSpaceCanvas = (props) => {
             reactFlowWrapper.current.focus();
         }
         //copying the text node and task node
-        if (item.id === 1 || item.id === 4) {
+        if (item.id === 1 || item.id === COPY_NODE) {
             setCopiedNodeDetails(contextNode);
             setShowPaneContext(true);
             setOpenContext(false);
@@ -1747,6 +1783,9 @@ const useWorkSpaceCanvas = (props) => {
             }
             setOpenContext(false);
             setAnchorEl(false);
+        }
+        if (item.id === STATION_SELECTiON) {
+            setAnchorEl(anchorEl ? null : event.currentTarget);
         }
     };
 
@@ -2358,6 +2397,26 @@ const useWorkSpaceCanvas = (props) => {
         return false;
     };
 
+    const tagStationToNodes = (stationData) => {
+        let allNodes = reactFlowInstance.getNodes()
+        const selectedContextNodeID = [contextNode.id]
+
+        allNodes.forEach(item => {
+            if (selectedContextNodeID.includes(item.id)) {
+                item.data = {
+                    ...item.data,
+                    station: stationData.station_shortname,
+                    station_name: stationData.station_name
+                };
+            }
+        });
+
+        reactFlowInstance.setNodes(allNodes)
+        setTimeout(() => {
+            handleSaveClick()
+        }, 100);
+    }
+
     return {
         reactFlowWrapper,
         addTextNode,
@@ -2466,7 +2525,9 @@ const useWorkSpaceCanvas = (props) => {
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
-        dropDownOpenHeader
+        dropDownOpenHeader,
+        tagStationToNodes,
+        selectedStationName
     };
 };
 

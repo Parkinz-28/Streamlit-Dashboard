@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvTypography,HvTag,HvTagsInput } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 
@@ -16,146 +16,168 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
+  ANY_STATION
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
-const useStyles = makeStyles((theme) => ({
-  executedStyle: {
-    width: "60px",
-    lineHeight: "60px",
-    fontSize: "6px",
-    textAlign: "center",
-    backgroundColor: `${theme.hv.palette.accent.acce2}`,
-    borderRadius: "10%",
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.shadow.shad2}`,
-    },
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  notExecutedStyle: {
-    width: "60px",
-    lineHeight: "60px",
-    fontSize: "6px",
-    textAlign: "center",
-    backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
-    borderRadius: "10%",
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  uninitializedStyle: {
-    width: "60px",
-    lineHeight: "60px",
-    fontSize: "6px",
-    textAlign: "center",
-    borderRadius: "10%",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  iconWrapper: {
-    width: "35px",
-    verticalAlign: "middle",
-  },
-  rightHandleWrapper: {
-    width: "10px",
-    height: "10px",
-    right: "-7px",
-  },
-  leftHandleWrapper: {
-    width: "7px",
-    height: "14px",
-    borderRadius: "inherit",
-  },
-  labelWrapper: {
-    position: "absolute",
-    width: "200%",
-    top: "62px",
-    left: "-28px",
-    textAlign: "center",
-    backgroundColor: "transparent",
-    resize: "none",
-    border: "none",
-    outline: "none",
-    fontSize: "12px",
-    fontWeight: "600",
-    lineHeight: "16px",
-    fontFamily: "unset",
-    overflow: "hidden",
-  },
-  selectedNotExecutedNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  selectedExecutedNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  selectedExecutedMinMaxNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  calculatingNode: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-  },
-  successfulNode: {
-    backgroundColor: `${theme.hv.palette.accent.acce2}`,
-  },
-  inputBorder: {
-    border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
-  },
-  borderNone: {
-    border: "none",
-  },
-  statusIcon: {
-    position: "absolute",
-    right: "-15px",
-    top: "-15px",
-    "& .color0": {
-      fill: theme.hv.palette.accent.acce3,
-    },
-  },
-  popperStyle: {
-    boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
-    borderRadius: 4,
-    width: 250,
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
-  },
-  taskErrorTitle: {
-    padding: 15,
-    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  taskErrorMsg: {
-    padding: 15,
-  },
-  nodeWrapper: {
-    position: "relative",
-  },
-}));
+
 
 const TaskNode = (props) => {
+
+
+  const useStyles = makeStyles((theme) => ({
+    executedStyle: {
+      width: "60px",
+      position:"absolute",
+      lineHeight: "60px",
+      fontSize: "6px",
+      textAlign: "center",
+      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+      borderRadius: "10%",
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.shadow.shad2}`,
+      },
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    notExecutedStyle: {
+      width: "60px",
+      position:"absolute",
+      lineHeight: "60px",
+      fontSize: "6px",
+      textAlign: "center",
+      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+      borderRadius: "10%",
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+      },
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    uninitializedStyle: {
+      width: "60px",
+      lineHeight: "60px",
+      fontSize: "6px",
+      textAlign: "center",
+      borderRadius: "10%",
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+      },
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    iconWrapper: {
+      width: "35px",
+      verticalAlign: "middle",
+    },
+    rightHandleWrapper: {
+      width: "10px",
+      height: "10px",
+      right: "-7px",
+    },
+    leftHandleWrapper: {
+      width: "7px",
+      height: "14px",
+      borderRadius: "inherit",
+    },
+    labelWrapper: {
+      position: "absolute",
+      width: "200%",
+      top: "62px",
+      left: "-28px",
+      textAlign: "center",
+      backgroundColor: "transparent",
+      resize: "none",
+      border: "none",
+      outline: "none",
+      fontSize: "12px",
+      fontWeight: "600",
+      lineHeight: "16px",
+      fontFamily: "unset",
+      overflow: "hidden",
+    },
+    selectedNotExecutedNode: {
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    selectedExecutedNode: {
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    selectedExecutedMinMaxNode: {
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    calculatingNode: {
+      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+      },
+    },
+    successfulNode: {
+      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+    },
+    inputBorder: {
+      border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
+    },
+    borderNone: {
+      border: "none",
+    },
+    statusIcon: {
+      position: "absolute",
+      right: "-15px",
+      top: "-15px",
+      "& .color0": {
+        fill: theme.hv.palette.accent.acce3,
+      },
+    },
+    popperStyle: {
+      boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
+      borderRadius: 4,
+      width: 250,
+      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    },
+    taskErrorTitle: {
+      padding: 15,
+      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    },
+    taskErrorMsg: {
+      padding: 15,
+    },
+    nodeWrapper: {
+      position: "relative",
+    },
+  
+    tagStyle:{
+      position:"relative",
+      top:"31px",
+      left:"2px",
+      borderRadius:"2px",
+      minWidth:"16px",
+      height:"16px",
+      textAlign:"center",
+      fontSize:"10px",
+        color:`${props.data.current_status === taskExecutionStatus.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
+        backgroundColor:`${props.data.current_status === taskExecutionStatus.Success?"#4C82C2":"#4141411A"}`
+    },
+  }));
+
+
+
   const {
     statusData,
     statusLoading,
@@ -176,6 +198,7 @@ const TaskNode = (props) => {
     showBorder,
     textareaRef,
     selectedStudyId,
+    getTextWidth,
     adjustTextAccordingToCanvas
   } = useTaskNode(props);
 
@@ -381,6 +404,10 @@ const TaskNode = (props) => {
           ref={textareaRef}
         />
       </div>
+        <div className={classes.tagStyle}>
+          <p>{props?.data?.station && props?.data?.station !== ANY_STATION ? props.data.station : "--"}</p>
+        </div>
+
     </>
   );
 };

@@ -8,10 +8,12 @@ import {
   loadPredefinedTemplates, 
   createBlankWorkspace, 
   createTemplateWorkspace, 
-  resetTemplates 
+  resetTemplates
 } from "./store/predefinedTemplatesSlice";
-import { DELETE_TEMP } from "@core/services/dataService/workSpace/mutations";
+import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
+import useSnackBarService from '@core/utilities/useSnackBarService';
+import {DELETE_EDIT_PUBLIC_TEMPLATE} from '@core/constants';
 
 const usePredefinedTemplate = () => {
   const dispatch = useDispatch();
@@ -21,15 +23,27 @@ const usePredefinedTemplate = () => {
   const predefinedTemplates = useSelector((appStore) => appStore.predefinedTemplatesStore.predefinedTemplates);
   const canCancel = useSelector((appStore) => appStore.predefinedTemplatesStore.canCancel);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const [fetchTemplate] = useLazyQuery(GETTEMPLATE, { fetchPolicy: "no-cache" });
+  const [deleteTemplate] = useMutation(DELETE_TEMP);
+  const [editTemplate] = useMutation(EDIT_TEMPLATE);
+  const uid = uuidv4();
+
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [displayTemplateError, setDisplayTemplateError] = useState(false);
   const [defaultClicked, setDefaultClicked] = useState(null);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
   const [enable, setEnable] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
-  const [deleteTemplate] = useMutation(DELETE_TEMP);
-  const uid = uuidv4();
+  const [showData,setShowData] = useState()
+  const [editTemplatePopup,setEditTemplatePopup] = useState(false)
+  const [isEdit,setIsEdit] = useState(false)
+  const [inputChanged,setInputChanged] = useState(showData?.template_name);
+  const [desChanged,setDesChanged] = useState(showData?.template_desc);
+  const [isPublicChanged,setIsPublicChanged] = useState(showData?.is_public_template);
+
+  const {displaySuccessSnackBar} = useSnackBarService();
+  const disabled = getPrivilegesData.application[0].privileges.includes(DELETE_EDIT_PUBLIC_TEMPLATE)
 
   useEffect(() => {
     return () => {
@@ -59,7 +73,7 @@ const usePredefinedTemplate = () => {
         setLoadingTemplates(false);
       });
     }
-  }, [showTemplatePopup, isDelete]);
+  }, [showTemplatePopup, isDelete,isEdit]);
 
   const onCreateBlankClick = () => {
     dispatch(createBlankWorkspace());
@@ -88,22 +102,56 @@ const usePredefinedTemplate = () => {
   const handleDelete = async () => {
     await deleteTemplate({ variables: { template_id: selectedTemplate } })
       .then(({ data }) => {
+        displaySuccessSnackBar(t("TemplateDeleted"));
         setIsDelete(true);
       });
     setEnable(false);
     setIsDelete(false);
   };
 
-  const handleClick = (event, item) => {
+  
+  const onSubmit = () => {
+      editTemplate({ 
+        variables: 
+        {
+          "templateId": showData?.template_id,
+           "templateName": inputChanged,
+           "templateDesc": desChanged,
+           "isPublic": isPublicChanged
+         }
+        }).then(res => {
+        if(res?.data){
+        displaySuccessSnackBar(t("TemplateUpdated"));
+        setEditTemplatePopup(false);
+        setIsEdit(true)
+        }
+      })
+      setIsEdit(false);
+  };
+
+  const handleClick = (event, item,value) => {
+    event.preventDefault();
     if (item.id === 1) {
       setEnable(true);
+    }
+    if (item.id === 0){
+      setEditTemplatePopup(true);
+      setShowData(value);
+      setInputChanged(value.template_name);
+      setDesChanged(value.template_desc);
+      setIsPublicChanged(value.is_public_template);
     }
   };
 
   const handleClose = () => {
     setEnable(false);
+    setEditTemplatePopup(false);
   };
 
+  const handleToggle = (e)=>{
+     e.preventDefault();
+     e.stopPropagation();
+  }
   return {
     selectedTemplate,
     setSelectedTemplate,
@@ -123,7 +171,17 @@ const usePredefinedTemplate = () => {
     uid,
     handleDelete,
     handleClick,
-    handleClose
+    handleClose,
+    onSubmit,
+    setEditTemplatePopup,
+    editTemplatePopup,
+    setShowData,
+    showData,
+    handleToggle,
+    setInputChanged,
+    setDesChanged,
+    setIsPublicChanged,
+    disabled,
   };
 };
 

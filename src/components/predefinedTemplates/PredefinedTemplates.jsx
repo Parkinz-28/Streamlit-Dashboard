@@ -23,6 +23,8 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 import { ICONS } from "@assets/icons/icons";
 import { Delete, Edit } from "@hitachivantara/uikit-react-icons";
 import usePredefinedTemplate from "./usePredefinedTemplate";
+import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
+
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
   const {
@@ -44,7 +46,16 @@ const PredefinedTemplatesPopup = (props) => {
     uid,
     handleDelete,
     handleClick,
-    handleClose
+    handleClose,
+    onSubmit,
+    setEditTemplatePopup,
+    editTemplatePopup,
+    showData,
+    handleToggle,
+    setInputChanged,
+    setDesChanged,
+    setIsPublicChanged,
+    disabled
   } = usePredefinedTemplate();
 
 
@@ -354,16 +365,18 @@ const PredefinedTemplatesPopup = (props) => {
                       <div className={classes.infoIcon}>
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
                           <img alt="" src={ICONS.INFO}></img>
-                        </HvTooltip>
+                        </HvTooltip>              
                       </div>
                       {<HvDropDownMenu
                         id="item-dropDown"
+                        placement="left"
                         classes={{ root: classes.root }}
                         disablePortal={true}
                         keepOpened={true}
                         dataList={nodeDataList}
-                        onClick={(e, item) => { handleClick(e, item) }}
-                        onToggle={(e) => e.stopPropagation()}
+                        disabled = {!disabled  && value.is_public_template}
+                        onClick={(e, item) => { handleClick(e, item,value) }}
+                        onToggle={(e) => handleToggle(e)}
                       />}
                     </HvCardContent>
                   </HvCard>
@@ -371,7 +384,19 @@ const PredefinedTemplatesPopup = (props) => {
               ))}
           </HvSimpleGrid>
         )}
-      </HvDialogContent>                       
+      </HvDialogContent>      
+      {editTemplatePopup && 
+      <SaveTemplatePopup
+       open={editTemplatePopup} 
+       onClose={()=> handleClose()} 
+       enable={editTemplatePopup} 
+       setEnable={setEditTemplatePopup} 
+       onSubmit={onSubmit}
+       name={showData}
+       setInputChanged={setInputChanged}
+       setDesChanged={setDesChanged}
+       setIsPublicChanged={setIsPublicChanged}
+       />}                 
       <ConfirmationDialogView
         confirmationMsg={enable}
         onClose={() => setDeleteConfirmationOpen(false)}
