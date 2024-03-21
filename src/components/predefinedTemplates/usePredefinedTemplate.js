@@ -13,7 +13,7 @@ import {
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
 import useSnackBarService from '@core/utilities/useSnackBarService';
-import {DELETE_EDIT_PUBLIC_TEMPLATE} from '@core/constants';
+import {DELETE_EDIT_PUBLIC_TEMPLATE,TEMPLATE_UNIQUENESS_CHECK,TEMPLATE_PUBLIC_UNIQUENESS_CHECK} from '@core/constants';
 
 const usePredefinedTemplate = () => {
   const dispatch = useDispatch();
@@ -109,7 +109,7 @@ const usePredefinedTemplate = () => {
     setIsDelete(false);
   };
 
-  
+  const {displayErrorSnackBar} = useSnackBarService();
   const onSubmit = () => {
       editTemplate({ 
         variables: 
@@ -125,7 +125,10 @@ const usePredefinedTemplate = () => {
         setEditTemplatePopup(false);
         setIsEdit(true)
         }
-      })
+      }).catch(error => {
+        if(error?.message?.includes(TEMPLATE_UNIQUENESS_CHECK) !== -1 || error?.message?.includes(TEMPLATE_PUBLIC_UNIQUENESS_CHECK) !== -1){
+          displayErrorSnackBar(t("TemplateNameUniquenessErrorMessage"));
+        }})
       setIsEdit(false);
   };
 
