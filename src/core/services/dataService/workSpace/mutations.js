@@ -230,3 +230,14 @@ export const MARK_AS_COMPLETED = gql`mutation fn_mark_as_completed($workspace_id
   }
 }
 `
+export const DELETE_TEMP = gql`mutation DeleteTemplate($template_id: Int!) {
+  update_predefined_template(where: {template_id: {_eq: $template_id}}, _set: {is_deleted: true}) {
+    affected_rows
+  }
+}
+`
+export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($templateId: Int!,$templateName: String!, $templateDesc: String!, $isPublic: Boolean!) {
+  update_predefined_template(where: {template_id: {_eq: $templateId}}, _set: {template_name: $templateName, template_desc: $templateDesc, is_public_template: $isPublic}) {
+    affected_rows
+  }
+}`

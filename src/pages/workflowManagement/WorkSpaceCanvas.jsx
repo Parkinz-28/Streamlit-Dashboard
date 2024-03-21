@@ -140,7 +140,9 @@ const WorkSpaceCanvas = (props) => {
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
-        dropDownOpenHeader
+        dropDownOpenHeader,
+        tagStationToNodes,
+        selectedStationName
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -406,6 +408,8 @@ const WorkSpaceCanvas = (props) => {
                                 displaySuccessSnackBar={displaySuccessSnackBar}
                                 unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
+                                tagStationToNodes={tagStationToNodes}
+                                selectedStationName={selectedStationName}
                             />
                         )}
                     </div>

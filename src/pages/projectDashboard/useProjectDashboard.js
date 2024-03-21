@@ -39,6 +39,11 @@ const useProjectDashboard = () => {
       }
     ]
   });
+useEffect(() => {
+  if (projectInfo?.projectId && !projectInfo?.projectStage?.name?.includes(projectStage)) {
+      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+  }
+}, [projectInfo?.projectId, projectInfo?.projectStage?.name]);
 
   useEffect(() => {
     setLoadingPage(true);
@@ -60,7 +65,8 @@ const useProjectDashboard = () => {
               studies: res?.data?.study,
               projectStatus: res?.data?.project[0]?.status,
               shortName: res?.data?.project[0]?.short_name,
-              visibility: res?.data?.project[0]?.visibility
+              visibility: res?.data?.project[0]?.visibility,
+              projectStage: res?.data?.project[0]?.project_stage
             })
           );
           setCurrentProjectStatus(res?.data?.project[0]?.status);

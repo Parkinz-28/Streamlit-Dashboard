@@ -278,7 +278,15 @@ const useWorkspaceHeader = (props) => {
   }
 
   const navigateToLandingPage = () => {
-    navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}/${props?.stage}`);
+    if (props?.isDirty === true || workSpaceSliceInfo?.isWorkSpaceSavedOrNot === false) {
+      props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isDashboardButtonClicked: true
+      }));
+    } else {
+        navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}/${props?.stage}`);
+    }
   }
 
   return {

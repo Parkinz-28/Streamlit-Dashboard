@@ -35,6 +35,7 @@ const initialState = {
   getNextNodeId: "",
   isCanvasDirty: true,
   confirmtionModalPopup: null,
+  stationData:[],
   canvas: {
     workSpace: {
       Nodes: [],
@@ -124,7 +125,8 @@ export const workspaceSlice = createSlice({
         studies,
         projectStatus,
         visibility,
-        shortName
+        shortName,
+        projectStage
       } = action.payload;
       state.selectedProject = {
         projectId,
@@ -134,7 +136,8 @@ export const workspaceSlice = createSlice({
         studies,
         projectStatus,
         visibility,
-        shortName
+        shortName,
+        projectStage
       };
     },
     showVectorGenerator:(state)=>{
@@ -571,6 +574,9 @@ export const workspaceSlice = createSlice({
     },
     getCurrentProjectStatus: (state, action) => {
       state.currentProjectStatus = action.payload
+    },
+    setStationData: (state, action) => {
+      state.stationData = action.payload
     }
   },
 });
@@ -613,7 +619,8 @@ export const {
   removeRule,
   callSaveDraft,
   projectConfigClickHandle,
-  getCurrentProjectStatus
+  getCurrentProjectStatus,
+  setStationData
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

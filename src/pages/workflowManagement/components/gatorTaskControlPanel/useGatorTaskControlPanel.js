@@ -69,7 +69,10 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (props.node) {
-      setDisplayPanel(true);
+      if(!props.saveButton){
+        props.handleSaveClick();
+      }
+      setDisplayPanel(true);     
     } else {
       setDisplayPanel(false);
     }
