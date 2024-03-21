@@ -23,7 +23,7 @@ import {
   EMPTY_VAL,
   SOURCENODEID,
   AGGREGATOR,
-  DELETE,
+  DELETE_COLUMN,
 } from "@core/constants";
 
 import {
@@ -468,6 +468,18 @@ function GatorDataModel(props) {
       alignItems: "center",
       justifyContent: "space-around",
     },
+    FontColStyle: {
+      color: theme.hv.palette.accent.acce3
+    },
+    deleteColStyle:{
+      "& .HvListItem-gutters": {
+        display: "flex",
+        alignItems: "center"
+      },
+      "& .HvListItem-startAdornment": {
+        padding: "0px"
+      }
+    }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -615,17 +627,33 @@ function GatorDataModel(props) {
                     >
                       {column.sourceDisplayName}
                     </HvTypography>
-                      { tabelStatus !== aggregatorPanelStatus.Draft && <HvDropDownMenu
+                    {tabelStatus !== aggregatorPanelStatus.Draft && (
+                      <HvDropDownMenu
                         id="download_dropdown"
                         keepOpened={false}
                         dataList={[
-                          { id: "delete", label: DELETE, icon: <Delete /> },
+                          {
+                            id: "deleteCol",
+                            label: (
+                              <HvTypography
+                                variant="selectedNavText"
+                                className={classes.FontColStyle}
+                              >
+                                {DELETE_COLUMN}
+                              </HvTypography>
+                            ),
+                            icon: <Delete color={["acce3", "acce1"]} />,
+                          },
                         ]}
+                        classes={{
+                          menuList: classes.deleteColStyle,
+                        }}
                         onContainerCreation={() => {}}
                         onClick={(e, item) => {
                           onColumnClick(column, item);
                         }}
-                      />}
+                      />
+                    )}
                   </div>
                 </th>
               ))}
