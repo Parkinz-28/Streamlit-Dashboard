@@ -148,7 +148,8 @@ const SaveTemplatePopup = (props) => {
       setOpenConfirmationDialog(true);
     } else if (props?.enable) {
       props.onClose();
-      props?.setEnable(false)
+      props?.setEnable(false);
+      props.setPreviousValueID(-1);
     } else{
       props?.onNewTemplatePopupClose();
     }
@@ -259,6 +260,7 @@ const SaveTemplatePopup = (props) => {
           setConfirmationMsg={setOpenConfirmationDialog}
           editTemplate={props.enable}
           closeEditTemplate = {props.setEnable}
+          setPreviousValueID={props.setPreviousValueID}
         />
       )}
     </div>
