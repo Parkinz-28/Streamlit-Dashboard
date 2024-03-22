@@ -607,5 +607,6 @@ export const BINDING_ICON_ARRESTER_GROUP_KEY = [UC,CCOV,DCOV];
 export const ADDITIONAL_BINDING_ERROR = "additionalBindingError";
 export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
-export const BOOLEAN = "boolean"
+export const BOOLEAN = "boolean";
+export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
 

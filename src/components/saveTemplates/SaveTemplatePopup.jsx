@@ -146,20 +146,37 @@ const SaveTemplatePopup = (props) => {
   const handleCancelButton = () => {
     if(isFormDirty){
       setOpenConfirmationDialog(true);
-    }else{
+    } else if (props?.enable) {
+      props.onClose();
+      props?.setEnable(false);
+      props.setPreviousValueID(-1);
+    } else{
       props?.onNewTemplatePopupClose();
     }
   }
 
   const handlePublicSwitch = ()=>{
     setIsPublicTemplate(!isPublicTemplate);
+    if (props?.enable){
+    props.setIsPublicChanged(!props?.name?.is_public_template)
+    }
+  }
+  const handleDesc = (e)=> {
+    if (props?.enable){
+    props?.setDesChanged(e.target.value);
+    }
+  }
+  const handleName = (e)=> {
+    if (props?.enable){
+    props.setInputChanged(e.target.value);
+    }
   }
 
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
-        <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
-          {t("NewTemplate")}
+      <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
+          {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
         <HvDialogContent className={styling.dialongContentBorder}>
           <HvGrid container spacing={0} className={styling.gridContainer}>
@@ -182,6 +199,7 @@ const SaveTemplatePopup = (props) => {
                 status={errors?.name ? INVALID : VALID}
                 statusMessage={errors?.name ? errors?.name?.message : ""}
                 label={t("ResourceHeaderName")}
+                defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
                 onBlur={(e) =>{
                   setValue(NAME_SCHEMA, e.target.value, {
@@ -190,6 +208,7 @@ const SaveTemplatePopup = (props) => {
                   });
                   setIsFormDirty(true);
                 }}
+                onChange={(e)=> handleName(e)}
                 disableClear={true}
               />
               <HvTextArea
@@ -208,6 +227,7 @@ const SaveTemplatePopup = (props) => {
                 className={styling.textArea}
                 status={errors?.description ? INVALID : VALID}
                 required
+                defaultValue={props.enable ? props?.name?.template_desc : ""}
                 statusMessage={errors?.description ? errors?.description?.message : ""}
                 onBlur={(e) => {
                 setValue(DESCRIPTION, e.target.value, {
@@ -216,12 +236,13 @@ const SaveTemplatePopup = (props) => {
                 });
                 setIsFormDirty(true);
               }}
+                onChange={(e)=> handleDesc(e)}
                 placeholder={t("EnterDescripton")}
                 label={t("DescriptionAreaLabel")}
                 rows={5}
               />
               <div>
-              <HvSwitch id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
+              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
@@ -229,7 +250,8 @@ const SaveTemplatePopup = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-          <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>
+          {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
+         : <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>}
         </HvDialogActions>
     </HvDialog>
     {openConfirmationDialog && (
@@ -237,6 +259,9 @@ const SaveTemplatePopup = (props) => {
           onConfirmation={props.onNewTemplatePopupClose}
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setOpenConfirmationDialog}
+          editTemplate={props.enable}
+          closeEditTemplate = {props.setEnable}
+          setPreviousValueID={props.setPreviousValueID}
         />
       )}
     </div>
