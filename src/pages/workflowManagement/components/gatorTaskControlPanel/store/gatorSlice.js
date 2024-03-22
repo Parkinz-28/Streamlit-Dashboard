@@ -24,7 +24,8 @@ const initialState = {
         open:false,
         columnName:"",
         description: "",
-    }
+    },
+    isAddOrDeleteCol: false
 };
 
 
@@ -145,7 +146,17 @@ export const gatorSlice = createSlice({
             state.addEditColumn.open = false;
             state.addEditColumn.columnName = "";
             if (columnKey === null) { 
-                const newParameterColumnName = columnName.toString()?.trim()?.replace(" ", "_")
+                const length = state.gatorRenderData.columns.length;
+                const val = state.gatorRenderData.columns[length-1]?.key;
+                const lastIndex = val.lastIndexOf("_");
+                let data = val.slice(lastIndex + 1);
+                let newParameterColumnName;
+                if(!isNaN(data)){
+                    data = +data + 1;
+                    newParameterColumnName  = `"col"_${data}`;
+                }else{
+                    newParameterColumnName  = `"col"_1`;
+                }
                 state.gatorRenderData.columns.push({ description: description, key: newParameterColumnName, sourceDisplayName: columnName })
                 state.gatorRenderData.parameters.forEach((parameter)=>{
                     const { key, guiunit } = parameter;
@@ -161,6 +172,7 @@ export const gatorSlice = createSlice({
                 })
             }
             state.IsAggreInputDirty = true;
+            state.isAddOrDeleteCol = true;
         },
         deleteColumn:(state,action) => {
             const { columnKey} = action.payload;
@@ -186,7 +198,11 @@ export const gatorSlice = createSlice({
                 }
             });
             state.IsAggreInputDirty = true;
+            state.isAddOrDeleteCol = true;
         },
+        setIsAddOrDeleteCol:(state, action) =>{
+            state.isAddOrDeleteCol = action.payload;
+        }
     }
 });
 
@@ -205,7 +221,8 @@ export const {
     closeAddEditColumn,
     createColumn,
     editColumn,
-    deleteColumn
+    deleteColumn,
+    setIsAddOrDeleteCol
 } = gatorSlice.actions;
 
 

@@ -40,6 +40,7 @@ import { taskNodeTypes, integratorStatus } from "@core/enums";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import LargeViewModal from "../dialog/LargeViewModal/LargeViewModal";
 import { getParsedValues } from "../../../../../core/utilities/dataModelUtilities";
+import DeleteIcon from "./DeleteIcon";
 
 function GatorDataModel(props) {
   const {
@@ -466,7 +467,7 @@ function GatorDataModel(props) {
     ColumnStyle: {
       display: "flex",
       alignItems: "center",
-      justifyContent: "space-around",
+      justifyContent: "space-between",
     },
     FontColStyle: {
       color: theme.hv.palette.accent.acce3
@@ -574,7 +575,7 @@ function GatorDataModel(props) {
         {errorMessages.map((e) => (
           <div className={classes.bodyStyles}>
             <HvTypography
-              style={{ color: "#CC0000" }}
+              style={{ color: theme.hv.palette.accent.acce3 }}
               className={classes.bodyTextStyles}
             >
               {e}
@@ -642,7 +643,7 @@ function GatorDataModel(props) {
                                 {DELETE_COLUMN}
                               </HvTypography>
                             ),
-                            icon: <Delete color={["acce3", "acce1"]} />,
+                            icon: <DeleteIcon color={"#CC0000"} />,
                           },
                         ]}
                         classes={{
