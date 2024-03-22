@@ -208,7 +208,7 @@ const ProjectDashboard = (props) => {
     },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      margin: "0 5px",
+      margin: "0 16px",
       padding: 0,
       minWidth: 2,
     },
