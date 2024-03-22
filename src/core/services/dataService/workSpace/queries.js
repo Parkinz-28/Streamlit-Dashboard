@@ -170,6 +170,7 @@ query GetProjectNames($project_id:Int!) {
       fore_color
       background_color
     }
+    stage
   },
   study{
     name,
@@ -306,5 +307,24 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     
     pulled_workspace_version
     pulled_status
+  }
+}`
+
+export const GET_ALL_STAGES = gql`
+query GetProjectStages {
+  project_stages {
+    name
+    background_color
+    fore_color
+  }
+}`
+
+export const GET_PUBLISHED_STUDIES = gql`
+query PublishedStudies($projectId: Int!) {
+  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}}) {
+    study_name
+    version_num
+    output_status
+    release_notes
   }
 }`

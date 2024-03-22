@@ -11,6 +11,7 @@ import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutat
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { workspaceStageType } from "@core/enums";
 
 const useProjectDashboard = () => {
   const [loadingPage, setLoadingPage] = useState(false);
@@ -31,6 +32,7 @@ const useProjectDashboard = () => {
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
+  const [openStageWindow, setOpenStageWindow] = useState(false);
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -40,10 +42,10 @@ const useProjectDashboard = () => {
     ]
   });
 useEffect(() => {
-  if (projectInfo?.projectId && !projectInfo?.projectStage?.name?.includes(projectStage)) {
+if (projectInfo?.projectId && !Object.values(workspaceStageType).includes(projectStage)) {
       Navigate(`/${ROUTECONTANT.NOTFOUND}`);
   }
-}, [projectInfo?.projectId, projectInfo?.projectStage?.name]);
+}, [projectInfo?.projectId]);
 
   useEffect(() => {
     setLoadingPage(true);
@@ -59,7 +61,7 @@ useEffect(() => {
           dispatch(
             loadProjectDetails({
               projectId: urlProjectId,
-              groupName: projectStage,
+              groupName: res?.data?.project[0]?.stage,
               studyName: projectInfo?.studyName,
               projectName: res?.data?.project[0]?.project_name,
               studies: res?.data?.study,
@@ -134,6 +136,10 @@ useEffect(() => {
       setIsDetailsUpdated(true);
     });
   }
+
+  const openStagePopUp = () => {
+    setOpenStageWindow(true);
+  }
   return {
     loadingPage,
     selectedStudies,
@@ -151,7 +157,10 @@ useEffect(() => {
     currentProjectStatus,
     roles,
     openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
+    openStageWindow,
+    openStagePopUp,
+    setOpenStageWindow
   }
 }
 
