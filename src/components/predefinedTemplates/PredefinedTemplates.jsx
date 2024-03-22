@@ -431,7 +431,9 @@ const PredefinedTemplatesPopup = (props) => {
                 {t("Cancel")}
               </HvButton>
             )}
-            <HvButton id="create-btn-template" onClick={onCreateClick} disabled={!selectedTemplate && !defaultClicked}>
+            <HvButton id="create-btn-template" 
+            onClick={onCreateClick} 
+            disabled={!selectedTemplate && !defaultClicked && selectedTemplate ===null}>
               {t("Create")}
             </HvButton>
           </div>

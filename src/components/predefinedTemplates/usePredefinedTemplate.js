@@ -109,6 +109,7 @@ const usePredefinedTemplate = () => {
       });
     setEnable(false);
     setIsDelete(false);
+    setSelectedTemplate(null); 
   };
   const onSubmit = () => {
     if (inputChanged === '' || desChanged === ''){
