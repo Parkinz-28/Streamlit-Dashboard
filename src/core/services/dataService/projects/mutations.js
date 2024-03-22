@@ -94,3 +94,15 @@ mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
     updated_at
   }
 }`
+
+export const UPDATE_PROJECT_STAGE = gql`
+mutation UpdateProjectStage($projectid: Int!, $stagename: String!, $remarks: String!) {
+  fn_update_project_stage(args: {p_new_stage_name: $stagename, p_project_id: $projectid, p_remarks: $remarks}) {
+    stage
+    project_stage {
+      name
+      background_color
+      fore_color
+    }
+  }
+}`
