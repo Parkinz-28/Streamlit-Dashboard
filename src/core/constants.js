@@ -619,4 +619,5 @@ export const HARMONICS_STUDY = 'Harmonics';
 export const COPY_NODE="copyNode";
 export const STATION_SELECTiON="stationSelection";
 export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
+export const DELETE_COLUMN = "Delete Column";
 
