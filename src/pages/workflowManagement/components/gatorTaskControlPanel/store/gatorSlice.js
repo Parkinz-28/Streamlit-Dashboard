@@ -153,9 +153,9 @@ export const gatorSlice = createSlice({
                 let newParameterColumnName;
                 if(!isNaN(data)){
                     data = +data + 1;
-                    newParameterColumnName  = `"col"_${data}`;
+                    newParameterColumnName  = `col_${data}`;
                 }else{
-                    newParameterColumnName  = `"col"_1`;
+                    newParameterColumnName  = `col_1`;
                 }
                 state.gatorRenderData.columns.push({ description: description, key: newParameterColumnName, sourceDisplayName: columnName })
                 state.gatorRenderData.parameters.forEach((parameter)=>{
