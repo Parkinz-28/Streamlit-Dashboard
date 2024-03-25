@@ -572,42 +572,23 @@ const useCreateNewProject = (props) => {
     if (errors.length) {
       return;
     }
-    let stationsValue = filteredStations();
+
+    let stationsValue = isNewProject ? filteredStations() : filteredEditStations();
     let studiesId = getFilteredStudyId();
     let getNewProjectResponse;
     if (stationsValue?.length >= 1 && studiesId?.length >= 1) {
-      if (isNewProject) {
         getNewProjectResponse = createNewProject({
           variables: {
-            objects: {
+            projectid: !isNewProject ? props.projectId : null,
+            projectDetails: {
               project_name: data.name.replace(RemoveDOMElement, ""),
-              status: ACTIVE,
-              selected_studies: "{" + studiesId.join() + "}",
+              short_name: !isNewProject ? data?.shortName : '',
+              selected_studies:  studiesId,
               visibility: isPublicProject ? t("Public") : t("Private"),
-              project_stations: {
-                data: stationsValue,
-              }
-            },
+              stations: stationsValue,
+            }
           },
         });
-      } else {
-        let stationsValue = filteredEditStations();
-        let studiesID = getFilteredStudyId();
-        getNewProjectResponse = updateProject({
-          variables: {
-            projectid: props.projectId,
-            projectname:
-              keyDownValue.length > 0
-                ? keyDownValue.replace(RemoveDOMElement, "")
-                : data.name,
-            shortname: data.shortName,
-            visibility: isPublicProject ? t("Public") : t("Private"),
-            selectstudies: "{" + studiesID.join() + "}",
-            objects: stationsValue,
-          },
-        });
-        setKeyDownValue("");
-      }
     }
     getNewProjectResponse?.then(
       (res) => {
