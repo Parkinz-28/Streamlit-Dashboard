@@ -288,7 +288,7 @@ const ProjectDashboard = (props) => {
                 variant="highlight"
                 id="project-name"
               >
-                <HvTypography className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
+                <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
                     ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
                 <HvTypography variant="highlight" id="short-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
                     ? classes.fadedShortName: classes.shortName}>
@@ -330,6 +330,7 @@ const ProjectDashboard = (props) => {
                     background: projectInfo?.projectStage?.background_color,
                     color: projectInfo?.projectStage?.fore_color,
                   }}
+                  id="stage-button"
                 >
                   {projectInfo?.groupName}
                 </HvButton>
