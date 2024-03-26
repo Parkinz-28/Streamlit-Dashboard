@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn } from "../store/gatorSlice";
+import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
+    const horizontalScroll = useRef(null);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -42,10 +43,18 @@ const useGatorDataModel = (props) => {
     const [sourceNodeId, setSourceNodeId] = useState("");
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
+    const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
 
     useEffect(() => {
         setTempText(gatorDataValues)
     },[gatorDataValues])
+
+    useEffect(()=>{
+        if(horizontalScroll.current && autoScrollBar){
+            horizontalScroll.current.scrollLeft += horizontalScroll.current.scrollWidth;
+            dispatch(setAutoScrollBar(false));
+        }
+    },[autoScrollBar])
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
         setSourceNodeName("");
@@ -294,6 +303,7 @@ const useGatorDataModel = (props) => {
         saveGatorTableData,
         setSaveGatorTableData,
         onColumnClick,
+        horizontalScroll
     };
 };
 
