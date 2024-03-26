@@ -43,7 +43,8 @@ import {
     ARROWRIGHT,
     ARROWLEFT,
     STATION_SELECTION,
-    COPY_NODE
+    COPY_NODE,
+    DEFAULT_STATION
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -1323,7 +1324,7 @@ const useWorkSpaceCanvas = (props) => {
                 version: data?.version,
                 workspaceId: currentWorkspace.workspaceId,
                 setTaskNodeStatus,
-                station:"S1",
+                station:DEFAULT_STATION,
                 station_name:defaultStationSiteName
             },
         };
