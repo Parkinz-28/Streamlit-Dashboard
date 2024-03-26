@@ -361,7 +361,7 @@ const getNumberCheckError = (value, errorRule) => {
 
 const getVectorCheckError = (value, errorRule) => {
   let type = getVectorType(value);
-  if (!errorRule?.condition?.isScalarAllowed && isNaN(value)) {
+  if (!errorRule?.condition?.isScalarAllowed && floatRegex.test(value)) {
     return [ERRORS_MESSAGES[errorRule.messageKey]];
   }
   if (!errorRule?.condition?.isOneDimensionAllowed && vectorType.ONLYCOLUMNS === type) {
