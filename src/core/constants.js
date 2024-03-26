@@ -614,11 +614,12 @@ export const CTL_HARMONICS_TASKID = 46;
 export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
-export const ANY_STATION = "any station";
+export const NO_TAG = "No Tag";
 export const HARMONICS_STUDY = 'Harmonics';
 export const COPY_NODE="copyNode";
-export const STATION_SELECTiON="stationSelection";
+export const STATION_SELECTION="stationSelection";
 export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
 export const DELETE_COLUMN = "Delete Column";
 export const BEFORE_UNLOAD = "beforeunload";
+export const DEFAULT_STATION="S1"
 
