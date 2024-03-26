@@ -55,7 +55,9 @@ const PredefinedTemplatesPopup = (props) => {
     setInputChanged,
     setDesChanged,
     setIsPublicChanged,
-    disabled
+    disabled,
+    previousValueID,
+    setPreviousValueID
   } = usePredefinedTemplate();
 
 
@@ -315,7 +317,7 @@ const PredefinedTemplatesPopup = (props) => {
               predefinedTemplates?.length > 0 &&
               predefinedTemplates
               .filter(value => !value?.is_deleted)
-              ?.map((value) => (
+              ?.map((value,index) => (
                 <>
                   <HvCard
                     className={classes.cardStyle}
@@ -368,15 +370,15 @@ const PredefinedTemplatesPopup = (props) => {
                         </HvTooltip>              
                       </div>
                       {<HvDropDownMenu
-                        id="item-dropDown"
+                        id={"item-dropDown" + [index]}
                         placement="left"
                         classes={{ root: classes.root }}
                         disablePortal={true}
-                        keepOpened={true}
+                        expanded={editTemplatePopup === false && previousValueID === index}
                         dataList={nodeDataList}
                         disabled = {!disabled  && value.is_public_template}
-                        onClick={(e, item) => { handleClick(e, item,value) }}
-                        onToggle={(e) => handleToggle(e)}
+                        onClick={(e, item) => { handleClick(e, item,value,index) }}
+                        onToggle={(e) => handleToggle(e,index)}
                       />}
                     </HvCardContent>
                   </HvCard>
@@ -396,6 +398,7 @@ const PredefinedTemplatesPopup = (props) => {
        setInputChanged={setInputChanged}
        setDesChanged={setDesChanged}
        setIsPublicChanged={setIsPublicChanged}
+       setPreviousValueID={setPreviousValueID}
        />}                 
       <ConfirmationDialogView
         confirmationMsg={enable}
@@ -429,7 +432,9 @@ const PredefinedTemplatesPopup = (props) => {
                 {t("Cancel")}
               </HvButton>
             )}
-            <HvButton id="create-btn-template" onClick={onCreateClick} disabled={!selectedTemplate && !defaultClicked}>
+            <HvButton id="create-btn-template" 
+            onClick={onCreateClick} 
+            disabled={!selectedTemplate && !defaultClicked && selectedTemplate ===null}>
               {t("Create")}
             </HvButton>
           </div>

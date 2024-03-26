@@ -278,6 +278,9 @@ const useWorkspaceHeader = (props) => {
   }
 
   const navigateToLandingPage = () => {
+    if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
     if (props?.isDirty === true || workSpaceSliceInfo?.isWorkSpaceSavedOrNot === false) {
       props.handleConfirmationModal();
       props.setClicked(prevState => ({

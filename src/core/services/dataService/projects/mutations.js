@@ -1,10 +1,10 @@
 import gql from "graphql-tag";
 
 export const CREATE_PROJECT = gql`
-  mutation CreateProject($objects: project_insert_input!) {
-    insert_project_one(object: $objects) {
-      project_name
+  mutation ManageProject($projectDetails: jsonb!, $projectid: Int!) {
+    fn_manage_project(args: {project_details: $projectDetails, projectid: $projectid}) {
       project_id
+      project_name
     }
   }
 `;
@@ -92,5 +92,17 @@ mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
     created_at
     updated_by
     updated_at
+  }
+}`
+
+export const UPDATE_PROJECT_STAGE = gql`
+mutation UpdateProjectStage($projectid: Int!, $stagename: String!, $remarks: String!) {
+  fn_update_project_stage(args: {p_new_stage_name: $stagename, p_project_id: $projectid, p_remarks: $remarks}) {
+    stage
+    project_stage {
+      name
+      background_color
+      fore_color
+    }
   }
 }`

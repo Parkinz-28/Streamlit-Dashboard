@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
+import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
@@ -222,6 +222,38 @@ const useGatorDataModel = (props) => {
         setOpenFormulaDialog(true)
     }
 
+    /**
+     * delete Edges after removing the column
+     * @param {*} column 
+     */
+    const deleteColEdges = (column)=>{
+        const bindingColValue = [];
+        const result = [];
+        for(let key in gatorDataValues){
+            if (gatorDataValues.hasOwnProperty(key) && gatorDataValues[key].column_id === column?.key) {
+                if(gatorDataValues[key].hasOwnProperty("isBinding") && gatorDataValues[key].isBinding === true){
+                    bindingColValue.push(gatorDataValues[key]?.value);
+                }
+            }
+        }
+        bindingColValue?.length !== 0 && bindingColValue.forEach((val)=>{
+            const aliaseData = getAliasesData(val, inputMetaDataDetails);
+
+            workSpaceNodes?.find((data) => {
+                if(data?.id == aliaseData?.sourceNodeId){
+                    result.push(data?.id)
+                }
+            });
+
+        })
+        result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
+    }
+
+    const onColumnClick = (column, item) =>{
+        dispatch(deleteColumn({columnKey: column?.key, sourceName: column?.sourceDisplayName, description : column.description}));
+        deleteColEdges(column);
+    }
+
     return {
         isViewerRole,
         openDataBindingDialog,
@@ -260,7 +292,8 @@ const useGatorDataModel = (props) => {
         openLargeView,
         setOpenLargeView,
         saveGatorTableData,
-        setSaveGatorTableData
+        setSaveGatorTableData,
+        onColumnClick,
     };
 };
 

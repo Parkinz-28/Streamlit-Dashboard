@@ -10,13 +10,14 @@ const useAddEditColumnModel = () => {
     const { t } = useTranslation();
     const dispatch = useDispatch();
 
-    const { open, isEdit, columnName, gatorColumns } = useSelector(
+    const { open, isEdit, columnName, gatorColumns, description } = useSelector(
         (state) => {
             const store = state.gatorStore;
             return {
                 open: store.addEditColumn.open,
                 isEdit: store.addEditColumn.isEdit,
                 columnName: store.addEditColumn.columnName,
+                description: store.addEditColumn.description,
                 gatorColumns: store.gatorRenderData?.columns || []
             }
         }
@@ -24,7 +25,8 @@ const useAddEditColumnModel = () => {
 
     useEffect(() => {
         setValue("name", columnName);
-    }, [columnName]);
+        setValue("description", description);
+    }, [columnName, description]);
 
     const schemaDetails = {
         name: yup.string()
@@ -52,10 +54,10 @@ const useAddEditColumnModel = () => {
     const onCreateClickHandler = () => {
         handleSubmit((data) => {
             if(isEdit){
-                dispatch(editColumn({ columnKey: columnName, columnName: data.name }));
+                dispatch(editColumn({ columnKey: columnName, columnName: data.name, description: data.description }));
             }
             else{
-                dispatch(createColumn({ columnKey: null, columnName: data.name }));
+                dispatch(createColumn({ description: data.description, columnKey: null, columnName: data.name }));
             }
             reset();
         })();

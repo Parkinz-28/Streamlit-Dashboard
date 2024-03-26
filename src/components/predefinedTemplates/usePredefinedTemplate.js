@@ -41,6 +41,7 @@ const usePredefinedTemplate = () => {
   const [inputChanged,setInputChanged] = useState(showData?.template_name);
   const [desChanged,setDesChanged] = useState(showData?.template_desc);
   const [isPublicChanged,setIsPublicChanged] = useState(showData?.is_public_template);
+  const [previousValueID,setPreviousValueID] = useState(-1);
 
   const {displaySuccessSnackBar} = useSnackBarService();
   const disabled = getPrivilegesData.application[0].privileges.includes(DELETE_EDIT_PUBLIC_TEMPLATE)
@@ -92,6 +93,7 @@ const usePredefinedTemplate = () => {
   const onCancelClick = () => {
     dispatch(resetTemplates());
     resetStates();
+    setPreviousValueID(-1);
   };
 
   const resetStates = () => {
@@ -107,10 +109,14 @@ const usePredefinedTemplate = () => {
       });
     setEnable(false);
     setIsDelete(false);
+    setSelectedTemplate(null); 
   };
 
   const {displayErrorSnackBar} = useSnackBarService();
   const onSubmit = () => {
+     if (inputChanged === '' || desChanged === ''){
+      setEditTemplatePopup(true);
+    } else {
       editTemplate({ 
         variables: 
         {
@@ -123,16 +129,18 @@ const usePredefinedTemplate = () => {
         if(res?.data){
         displaySuccessSnackBar(t("TemplateUpdated"));
         setEditTemplatePopup(false);
-        setIsEdit(true)
+        setIsEdit(true);
+        setPreviousValueID(-1);
         }
       }).catch(error => {
         if(error?.message?.includes(TEMPLATE_UNIQUENESS_CHECK) !== -1 || error?.message?.includes(TEMPLATE_PUBLIC_UNIQUENESS_CHECK) !== -1){
           displayErrorSnackBar(t("TemplateNameUniquenessErrorMessage"));
         }})
       setIsEdit(false);
+    }
   };
 
-  const handleClick = (event, item,value) => {
+  const handleClick = (event, item,value,index) => {
     event.preventDefault();
     if (item.id === 1) {
       setEnable(true);
@@ -151,9 +159,14 @@ const usePredefinedTemplate = () => {
     setEditTemplatePopup(false);
   };
 
-  const handleToggle = (e)=>{
+  const handleToggle = (e,index)=>{
      e.preventDefault();
      e.stopPropagation();
+     if(previousValueID === -1){
+     setPreviousValueID(index);
+     } else {
+      setPreviousValueID(-1);
+     }
   }
   return {
     selectedTemplate,
@@ -185,6 +198,8 @@ const usePredefinedTemplate = () => {
     setDesChanged,
     setIsPublicChanged,
     disabled,
+    previousValueID,
+    setPreviousValueID
   };
 };
 

@@ -9,7 +9,8 @@ import {
   HvButton,
   HvInput,
   HvDialogContent,
-  HvEmptyState
+  HvEmptyState,
+  HvTextArea
 } from "@hitachivantara/uikit-react-core";
 import useAddEditColumnModel from "./useAddEditColumnModel";
 import { Fail } from "@hitachivantara/uikit-react-icons";
@@ -61,7 +62,13 @@ const useStyles = makeStyles((theme) => ({
   action_Style: {
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 16,
-  } 
+  },
+  textArea:{
+    "& .HvBaseInput-input":{
+      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      padding: 8,
+    }, 
+  }
 
 }));
 const AddEditColumnModel = (props) => {
@@ -81,46 +88,71 @@ const AddEditColumnModel = (props) => {
     <HvDialog
       className={classes.dialog_style}
       open={open}
-      onClose={() => { onCloseClickHandler() }}
+      onClose={() => {
+        onCloseClickHandler();
+      }}
       disableBackdropClick
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       id="add-edit-column-dialog-cross-btn"
     >
       <HvDialogTitle className={classes.title_Style}>
-        {isEdit ? t("EditColumn"):t("AddColumn")}
+        {isEdit ? t("EditColumn") : t("AddColumn")}
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer}>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>
-
           <Controller
             name="name"
             control={control}
             render={({ field }) => (
-                <HvInput
-                  {...field}
-                  className={classes.name_Style}
-                  type="text"
-                  label={t("Name")}
-                  placeholder={t("EnterColumnName")}
-                />
+              <HvInput
+                {...field}
+                className={classes.name_Style}
+                type="text"
+                label={t("Name")}
+                placeholder={t("EnterColumnName")}
+              />
             )}
-          />  <div >{formErrors?.name?.message ?
-            <HvEmptyState
-              className={classes.hasErrorStyle}
-              message={formErrors?.name?.message}
-              icon={<Fail color={theme.hv.palette.accent.acce3} />}
-            /> : ""} </div>
+          />{" "}
+          <div>
+            {formErrors?.name?.message ? (
+              <HvEmptyState
+                className={classes.hasErrorStyle}
+                message={formErrors?.name?.message}
+                icon={<Fail color={theme.hv.palette.accent.acce3} />}
+              />
+            ) : (
+              ""
+            )}{" "}
+          </div>
+          <Controller
+            name="description"
+            control={control}
+            render={({ field }) => (
+          <HvTextArea
+            {...field}
+            id={"column-description"}
+            className= {classes.textArea}
+            placeholder={"Enter Parameter Description"}
+            label={t("DescriptionAreaLabel")}
+            rows={5}
+          />
+            )}></Controller>
         </form>
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={() => { onCloseClickHandler() }}>
+        <HvButton
+          category="ghost"
+          onClick={() => {
+            onCloseClickHandler();
+          }}
+        >
           {t("Cancel")}
         </HvButton>
         <HvButton
           id="Create-new-version-btn"
           onClick={() => {
-            onCreateClickHandler()
+            onCreateClickHandler();
           }}
         >
           {t("Create")}
