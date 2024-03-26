@@ -377,7 +377,7 @@ const PredefinedTemplatesPopup = (props) => {
                         expanded={editTemplatePopup === false && previousValueID === index}
                         dataList={nodeDataList}
                         disabled = {!disabled  && value.is_public_template}
-                        onClick={(e, item) => { handleClick(e, item,value,index) }}
+                        onClick={(e, item) => { handleClick(e, item,value) }}
                         onToggle={(e) => handleToggle(e,index)}
                       />}
                     </HvCardContent>
