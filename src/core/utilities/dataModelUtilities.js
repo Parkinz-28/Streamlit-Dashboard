@@ -1,7 +1,8 @@
 import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
-import { trimSpecialchars } from './vectorValidation';
+import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
+import { vectorType } from "../enums";
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -358,6 +359,21 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
+const getVectorCheckError = (value, errorRule) => {
+  let type = getVectorType(value);
+  if (!errorRule?.condition?.isScalarAllowed && isNaN(value)) {
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+  }
+  if (!errorRule?.condition?.isOneDimensionAllowed && vectorType.ONLYCOLUMNS === type) {
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+  }
+  if (!errorRule?.condition?.isTwoDimensionAllowed && (vectorType.ROWSCOLUMNS === type || vectorType.ONLYROWS === type)) {
+    return [ERRORS_MESSAGES[errorRule.messageKey]];
+  }
+  return [];
+}
+
+
 export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
   if (isSourceNodeUndefined){
@@ -407,6 +423,14 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
             const NumberCheckerrors = getNumberCheckError(item.value, errorRule);
             if (NumberCheckerrors.length > 0) {
               errors = [...errors, ...NumberCheckerrors]
+            }
+          }
+          break;
+        case 'VectorCheck':
+          if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+            const VectorCheckerrors = getVectorCheckError(item.value, errorRule);
+            if (VectorCheckerrors.length > 0) {
+              errors = [...errors, ...VectorCheckerrors]
             }
           }
           break;
