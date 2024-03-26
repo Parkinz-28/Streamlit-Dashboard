@@ -156,15 +156,17 @@ const usePredefinedTemplate = () => {
     setEditTemplatePopup(false);
   };
 
-  const handleToggle = (e,index)=>{
+  const handleToggle = (e, index) => {
     e.preventDefault();
     e.stopPropagation();
-    if(previousValueID === -1){
+    if (previousValueID === -1) {
       setPreviousValueID(index);
-      } else {
-       setPreviousValueID(-1);
-      }
- }
+    } else if (previousValueID === index) {
+      setPreviousValueID(-1);
+    } else {
+      setPreviousValueID(index);
+    }
+  }
 
   return {
     selectedTemplate,
