@@ -1936,6 +1936,7 @@ const useWorkSpaceCanvas = (props) => {
             } else if(clicked.isDashboardButtonClicked) {
                 setWorkSpaceState(true);
                 Navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}/${stage}`);
+                handleSaveClick();
                 resetDefaults();
             }
         } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {

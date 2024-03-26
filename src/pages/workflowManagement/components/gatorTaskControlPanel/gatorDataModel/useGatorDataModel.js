@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "../store/gatorSlice";
+import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
+    const horizontalScroll = useRef(null);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -42,10 +43,18 @@ const useGatorDataModel = (props) => {
     const [sourceNodeId, setSourceNodeId] = useState("");
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
+    const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
 
     useEffect(() => {
         setTempText(gatorDataValues)
     },[gatorDataValues])
+
+    useEffect(()=>{
+        if(horizontalScroll.current && autoScrollBar){
+            horizontalScroll.current.scrollLeft += horizontalScroll.current.scrollWidth;
+            dispatch(setAutoScrollBar(false));
+        }
+    },[autoScrollBar])
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
         setSourceNodeName("");
@@ -121,7 +130,7 @@ const useGatorDataModel = (props) => {
         else {
             const selectedNodeData = sourceNodePathName(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
-            setSearchParams({});
+            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()})
         }
     };
 
@@ -222,6 +231,38 @@ const useGatorDataModel = (props) => {
         setOpenFormulaDialog(true)
     }
 
+    /**
+     * delete Edges after removing the column
+     * @param {*} column 
+     */
+    const deleteColEdges = (column)=>{
+        const bindingColValue = [];
+        const result = [];
+        for(let key in gatorDataValues){
+            if (gatorDataValues.hasOwnProperty(key) && gatorDataValues[key].column_id === column?.key) {
+                if(gatorDataValues[key].hasOwnProperty("isBinding") && gatorDataValues[key].isBinding === true){
+                    bindingColValue.push(gatorDataValues[key]?.value);
+                }
+            }
+        }
+        bindingColValue?.length !== 0 && bindingColValue.forEach((val)=>{
+            const aliaseData = getAliasesData(val, inputMetaDataDetails);
+
+            workSpaceNodes?.find((data) => {
+                if(data?.id == aliaseData?.sourceNodeId){
+                    result.push(data?.id)
+                }
+            });
+
+        })
+        result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
+    }
+
+    const onColumnClick = (column, item) =>{
+        dispatch(deleteColumn({columnKey: column?.key, sourceName: column?.sourceDisplayName, description : column.description}));
+        deleteColEdges(column);
+    }
+
     return {
         isViewerRole,
         openDataBindingDialog,
@@ -260,7 +301,9 @@ const useGatorDataModel = (props) => {
         openLargeView,
         setOpenLargeView,
         saveGatorTableData,
-        setSaveGatorTableData
+        setSaveGatorTableData,
+        onColumnClick,
+        horizontalScroll
     };
 };
 

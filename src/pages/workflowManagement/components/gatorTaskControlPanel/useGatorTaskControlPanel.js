@@ -6,7 +6,7 @@ import {
   GET_AGGREGATOR_DATA
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -47,6 +47,7 @@ const useGatorTaskControlPanel = (props) => {
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
   const { t } = useTranslation();
+  const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
     (state) => {
       const store = state.gatorStore;
@@ -235,6 +236,7 @@ const useGatorTaskControlPanel = (props) => {
     else{
       setSaveDraftFlag(false);
       saveData();
+      dispatch(setIsAddOrDeleteCol(false));
     }
   } 
   
@@ -247,7 +249,8 @@ const useGatorTaskControlPanel = (props) => {
             workspaceid: props.workspaceId,
             aggregatorinstancemetadata: InputMetadata,
             aggregatorinstanceid: props.taskInstanceId,
-            aggregatorinstancedata: clearInput
+            aggregatorinstancedata: clearInput,
+            aggregatorupdatedatamodel: isAddOrDeleteCol ? JSON.parse(JSON.stringify(gatorRenderData)) : null
           }
         }).then((res) => {
           if (res?.data) {

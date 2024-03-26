@@ -291,7 +291,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         projectId: data?.project_id,
         groupName: selectedGroup,
         studyName: selectedFirstStudy?.short_name,
-        projectName: data.project_name,
+        projectName: data?.project_name,
         studies: studiesData?.study,
         projectStatus: data?.status,
         visibility: data?.visibility,

@@ -29,9 +29,10 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY } from "@core/constants";
+import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED } from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
+import SelectStageDialog from "./dialog/SelectStageDialog";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -51,7 +52,10 @@ const ProjectDashboard = (props) => {
     handleArchiveUpdate,
     roles,
     openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
+    openStageWindow,
+    openStagePopUp,
+    setOpenStageWindow,
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -140,6 +144,12 @@ const ProjectDashboard = (props) => {
       display: "flex",
       alignItems: "center",
     },
+    displayName: {
+      fontSize: "20px",
+      fontWeight: 400,
+      lineHeight: "30px",
+      color: theme.hv.palette.accent.acce1,
+    },
     fadedStyle: {
       fontSize: "20px",
       fontWeight: 400,
@@ -184,13 +194,36 @@ const ProjectDashboard = (props) => {
     },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      margin: "0 5px",
+      margin: "0 16px",
       padding: 0,
       minWidth: 2,
     },
     archiveBtn: {
       cursor: "default",
     },
+    stagingBtn: {
+      fontSize: '12px',
+      fontWeight: 700,
+      marginRight: '10px',
+      "&:hover": {
+        background: theme.hv.palette.atmosphere.atmo3,
+      },
+    },
+    stageBtnArchived: {
+      fontSize: '12px',
+      fontWeight: 700,
+      marginRight: '10px',
+      cursor: 'default',
+      "&:hover": {
+        background: theme.hv.palette.atmosphere.atmo3,
+        },
+    },
+    emptyName:{
+      paddingTop:'23px'
+    },
+    statusTag: {
+      margin: '3px 0 0 5px'
+    }
   }));
   const classes = useStyles();
   const uid = uuidv4();
@@ -231,22 +264,19 @@ const ProjectDashboard = (props) => {
   return (
     <>
       {loadingPage ? (
-        <HvLoading id='loading' className={classes.loadingStyle}></HvLoading>
+        <HvLoading id="loading" className={classes.loadingStyle}></HvLoading>
       ) : (
         <>
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
               <HvTypography
-                className={
-                  projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedStyle
-                    : classes.displayProjectName
-                }
+                className={classes.displayProjectName}
                 variant="highlight"
                 id="project-name"
               >
-                {projectInfo?.projectName}
-                <HvTypography id="short-name" className={classes.shortName}>
+                <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
+                    ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
+                <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
                   {projectInfo?.shortName}
                 </HvTypography>
                 <HvTag
@@ -254,6 +284,7 @@ const ProjectDashboard = (props) => {
                   disabled={projectInfo?.visibility === PRIVATE}
                   label={projectInfo?.visibility}
                   id="visibility-tag"
+                  className={classes.statusTag}
                 />
               </HvTypography>
               <div>
@@ -270,6 +301,24 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
+                <HvButton
+                  className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
+                  disabled={
+                    !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
+                  }
+                  onClick={() => {
+                    if (projectInfo?.projectStatus !== ARCHIVED) {
+                      openStagePopUp();
+                    }
+                  }}
+                  style={{
+                    background: projectInfo?.projectStage?.background_color,
+                    color: projectInfo?.projectStage?.fore_color,
+                  }}
+                  id="stage-button"
+                >
+                  {projectInfo?.groupName}
+                </HvButton>
                 {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
                   <HvButton
                     className={classes.archiveBtn}
@@ -294,7 +343,9 @@ const ProjectDashboard = (props) => {
               </div>
             </div>
           </HvContainer>
-          <div id="studies-text" className={classes.studyLabel}>{t("Studies")}</div>
+          <div id="studies-text" className={classes.studyLabel}>
+            {t("Studies")}
+          </div>
           <HvSimpleGrid
             className={classes.container}
             breakpoints={breakPointsArray}
@@ -322,7 +373,7 @@ const ProjectDashboard = (props) => {
                   ></HvCardHeader>
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
                     {
-                      item?.short_name === HARMONICS_STUDY ? <HvTypography></HvTypography>
+                      item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
                       :
                     <HvTypography
                       variant="highlightText"
@@ -368,6 +419,12 @@ const ProjectDashboard = (props) => {
               openHistoryDialog={openHistoryDialog}
               closeHistoryDialog={closeHistoryDialog}
               title={t("ProjectHistoryLabel")}
+            />
+          )}
+          {openStageWindow && (
+            <SelectStageDialog
+              openStageWindow={openStageWindow}
+              setOpenStageWindow={setOpenStageWindow}
             />
           )}
         </>

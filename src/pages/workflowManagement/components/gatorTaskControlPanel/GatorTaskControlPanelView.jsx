@@ -430,13 +430,12 @@ function GatorTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!isLoading && isAggregator && (
+              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && (
                 <>
                 <HvButton
                     id="formula-btn"
                     onClick={()=>{setOpenNewParaView(true)}}
                     variant="secondary"
-                    className={classes.formulaButtonStyle}
                     startIcon={
                       <img
                         alt=""
@@ -455,7 +454,6 @@ function GatorTaskControlPanelView(props) {
                     id="addColumn-btn"
                     onClick={()=>{addColumnClickHandler()}}
                     variant="secondary"
-                    className={classes.formulaButtonStyle}
                     startIcon={
                       <img
                         alt=""
@@ -472,7 +470,6 @@ function GatorTaskControlPanelView(props) {
                   <HvButton
                     id="formula-btn"
                     variant="secondary"
-                    className={classes.formulaButtonStyle}
                     startIcon={
                       <img
                         alt=""

@@ -487,6 +487,16 @@
   "GetAccessLink": "Get Access",
   "VersionHistoryLabel": "Version History",
   "TaskHistoryLabel": "Task History",
+  "ChangeStageLabel": "Change Stage",
+  "NoteLabel": "Note",
+  "NoteDescription": "Enter note",
+  "PresentStageLabel": "Present Stage",
+  "NewStageLabel": "New Stage",
+  "SelectStatePlaceholder": "Select state",
+  "NoteTextMaxLength": "Note must be between 0 and 1000 characters long.",
+  "StageUpdatedSuccessMsg": "Project stage updated successfully",
+  "StageUpdateFailedMsg": "Failed to update project stage",
+  "StageDropdownErrorMsg": "Select stage",
   "SelectStation":"Select Station",
   "AnyStation":"Any station",
   "ConfirmDeleteMsg": "Are you sure you want delete the template?",
@@ -494,5 +504,7 @@
   "EditTemplate": "Edit Template",
   "TemplateUpdated": "Template updated",
   "TemplateDeleted": "Template Deleted",
-  "StationTagging":"Station Tagging"
+  "StationTagging":"Station Tagging",
+  "PublishedStudiesLabel": "Published studies:",
+  "NoPublishedStuiesLabel": "No published studies"
 }

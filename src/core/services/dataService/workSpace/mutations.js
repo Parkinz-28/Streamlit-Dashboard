@@ -192,11 +192,27 @@ export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspace
   }
 }`
 
-export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid:Int!, $aggregatorinstancemetadata: jsonb!, $aggregatorinstanceid: Int!, $aggregatorinstancedata: jsonb!) {
-  fn_update_aggregator_instance_data(args: {aggregatorinstancedata: $aggregatorinstancedata, aggregatorinstanceid: $aggregatorinstanceid, aggregatorinstancemetadata: $aggregatorinstancemetadata, workspaceid: $workspaceid}) {
-    aggregator_instance_status
+export const SAVE_AGGREGATOR_DATA = gql`
+  mutation SaveAggregatorData(
+    $workspaceid: Int!
+    $aggregatorinstancemetadata: jsonb!
+    $aggregatorinstanceid: Int!
+    $aggregatorinstancedata: jsonb!
+    $aggregatorupdatedatamodel: jsonb!
+  ) {
+    fn_update_aggregator_instance_data(
+      args: {
+        aggregatorinstancedata: $aggregatorinstancedata
+        aggregatorinstanceid: $aggregatorinstanceid
+        aggregatorinstancemetadata: $aggregatorinstancemetadata
+        workspaceid: $workspaceid
+        aggregatorupdatedatamodel:$aggregatorupdatedatamodel
+      }
+    ) {
+      aggregator_instance_status
+    }
   }
-}`
+`;
 
 export const MARK_AS_COMPLETED = gql`mutation fn_mark_as_completed($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb!, $inputjsonbui: jsonb!, $input_metadata: jsonb!, $mark_complete: Boolean!) {
   get_task_instance_data: fn_mark_as_completed(
