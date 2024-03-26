@@ -25,7 +25,7 @@ import {
   NODE_TASK,
   PAN,
   COPY_NODE,
-  STATION_SELECTiON,
+  STATION_SELECTION,
   NO_TAG
 } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -151,7 +151,7 @@ const ContextMenu = (props) => {
   } else if (contextNode && contextNode.type === NODE_TASK) {
 
     nodeDataList = [
-      { label:t("StationTagging"), id: STATION_SELECTiON, showNavIcon: true },
+      { label:t("StationTagging"), id: STATION_SELECTION, showNavIcon: true },
       { label: t("Copy"), id: COPY_NODE, icon: <Duplicate /> },
       {
         label: t("Delete"),

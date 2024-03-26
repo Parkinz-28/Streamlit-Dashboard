@@ -42,7 +42,7 @@ import {
     ARROWUP,
     ARROWRIGHT,
     ARROWLEFT,
-    STATION_SELECTiON,
+    STATION_SELECTION,
     COPY_NODE
 } from "@core/constants";
 import {
@@ -1778,7 +1778,7 @@ const useWorkSpaceCanvas = (props) => {
             setOpenContext(false);
             setAnchorEl(false);
         }
-        if (item.id === STATION_SELECTiON) {
+        if (item.id === STATION_SELECTION) {
             setAnchorEl(anchorEl ? null : event.currentTarget);
         }
     };
