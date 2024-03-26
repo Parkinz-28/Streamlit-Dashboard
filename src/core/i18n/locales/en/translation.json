@@ -493,5 +493,6 @@
   "ConfirmDelete" : "Confirm Delete",
   "EditTemplate": "Edit Template",
   "TemplateUpdated": "Template updated",
-  "TemplateDeleted": "Template Deleted"
+  "TemplateDeleted": "Template Deleted",
+  "StationTagging":"Station Tagging"
 }

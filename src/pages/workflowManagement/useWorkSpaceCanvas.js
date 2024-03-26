@@ -42,7 +42,6 @@ import {
     ARROWUP,
     ARROWRIGHT,
     ARROWLEFT,
-    ANY_STATION,
     STATION_SELECTiON,
     COPY_NODE
 } from "@core/constants";
@@ -1197,11 +1196,11 @@ const useWorkSpaceCanvas = (props) => {
             }
             // Check for overlap on any side
             const overlapsHorizontally =
-                draggedNode.position.x < n.position.x + n.width +40 &&
-                draggedNode.position.x + draggedNode.width + 40 > n.position.x;
+                draggedNode.position.x < n.position.x + n.width &&
+                draggedNode.position.x + draggedNode.width > n.position.x;
             const overlapsVertically =
-                draggedNode.position.y < n.position.y + n.height +40 &&
-                draggedNode.position.y + draggedNode.height + 40 > n.position.y;
+                draggedNode.position.y < n.position.y + n.height &&
+                draggedNode.position.y + draggedNode.height > n.position.y;
 
             return overlapsHorizontally && overlapsVertically;
         });
@@ -1492,19 +1491,10 @@ const useWorkSpaceCanvas = (props) => {
             let newStaionDataObject = {}
 
             if (node.data.station && node.data.station_name) {
-
-                if (node.data.station !== ANY_STATION) {
-                    let stationName = stationData.filter((data) => data.station_shortname === node.data.station)[0]
-
-                    newStaionDataObject = {
-                        station: node.data.station,
-                        stationName: stationName.station_name
-                    }
-                } else {
-                    newStaionDataObject = {
-                        station: ANY_STATION,
-                        stationName: ANY_STATION
-                    }
+                
+                newStaionDataObject = {
+                    station: node.data.station,
+                    stationName: node.data.station_name
                 }
 
                 setSelectedStationName(newStaionDataObject)
@@ -2402,23 +2392,27 @@ const useWorkSpaceCanvas = (props) => {
     };
 
     const tagStationToNodes = (stationData) => {
-        let allNodes = reactFlowInstance.getNodes()
-        const selectedContextNodeID = [contextNode.id]
 
-        allNodes.forEach(item => {
-            if (selectedContextNodeID.includes(item.id)) {
-                item.data = {
-                    ...item.data,
-                    station: stationData.station_shortname,
-                    station_name: stationData.station_name
-                };
-            }
-        });
+        if (contextNode.data.station !== stationData.station_shortname) {
 
-        reactFlowInstance.setNodes(allNodes)
-        setTimeout(() => {
-            handleSaveClick()
-        }, 100);
+            let allNodes = reactFlowInstance.getNodes()
+            const selectedContextNodeID = [contextNode.id]
+
+            allNodes.forEach(item => {
+                if (selectedContextNodeID.includes(item.id)) {
+                    item.data = {
+                        ...item.data,
+                        station: stationData.station_shortname,
+                        station_name: stationData.station_name
+                    };
+                }
+            });
+
+            reactFlowInstance.setNodes(allNodes)
+            setTimeout(() => {
+                handleSaveClick()
+            }, 100);
+        } else return
     }
 
     return {
