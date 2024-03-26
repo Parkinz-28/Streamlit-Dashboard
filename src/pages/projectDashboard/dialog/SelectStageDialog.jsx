@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Next } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
@@ -192,6 +192,7 @@ const SelectStageDialog = (props) => {
     setNoteValue
   } = useSelectStageDialog(props);
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const DropdownColor = ({ label, backgroundColor, textColor, status }) => {
     return (
@@ -349,7 +350,7 @@ const SelectStageDialog = (props) => {
               id={"submit-btn"}
               onClick={handleSubmit(onSubmit)}
             >
-              {t("Submit")}
+              {t("SubmitBtnLabel")}
             </HvButton>
           </HvDialogActions>
         </form>
