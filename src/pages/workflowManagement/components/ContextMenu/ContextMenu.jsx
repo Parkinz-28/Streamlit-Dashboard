@@ -2,9 +2,9 @@ import React, { useRef } from "react";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropDownMenu,
-  HvTypography,
-  HvContainer,
-  HvStack,
+  HvListContainer,
+  HvPanel,
+  HvListItem
 } from "@hitachivantara/uikit-react-core";
 import {
   Duplicate,
@@ -24,100 +24,13 @@ import {
   NODE_TEXT,
   NODE_TASK,
   PAN,
-  ANY_STATION,
   COPY_NODE,
-  STATION_SELECTiON
+  STATION_SELECTION,
+  NO_TAG
 } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 const ContextMenu = (props) => {
-
-
-  const useStyles = makeStyles((theme) => ({
-    dropdown: {
-      "& .HvDropDownMenu-baseContainer": {
-        left: "652px",
-        top: "329px",
-        position: "relative",
-      },
   
-      "& .HvBaseDropdown-containerl": {
-        left: "652px",
-        top: "329px",
-        position: "relative",
-      },
-  
-      "& .HvIconBase-s": {
-        display: "none",
-      },
-      "& .HvDropDownMenu-container": {
-        visibility: "hidden",
-      },
-    },
-    baseContainer: {
-      "& .HvPanel-root": {
-        padding: "20px",
-        maxWidth:"500px",
-        minWidth:"169px"
-      },
-    },
-    panelRight: {
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      width: "153px",
-      height: "168px",
-      padding: "20px",
-      marginLeft: "22px",
-  
-      "& .HvTypography-root": {
-        cursor: "pointer",
-      },
-    },
-    popper: {
-      left: "400px",
-      "& .HvStack-sm": {
-        gap:"12px"
-      }
-    },
-    fontSizeSmall: {
-      "& .HvBaseInput-input": {
-        fontSize: "12px",
-        lineHeight: "18px",
-      },
-    },
-    fontSizeMid: {
-      "& .HvBaseInput-input": {
-        fontSize: "18px",
-        lineHeight: "26px",
-      },
-    },
-    fontSizeBig: {
-      "& .HvBaseInput-input": {
-        fontSize: "32px",
-        lineHeight: "42px",
-      },
-    },
-    stationTagFont: {
-      fontFamily: "Open Sans",
-      fontSize: "12px",
-      fontWeight: "400",
-      lineHeight: "20px",
-      letterSpacing: " 0.36px",
-      textAlign: "left",
-    },
-    stationPopperStyle:{
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      minWidth: "153px",
-      height: "170px",
-      padding: "20px",
-      marginLeft: "22px",
-  
-      "& .HvTypography-root": {
-        cursor: "pointer",
-      },
-    }
-  }));
-  
-
-
   const {
     contextNode,
     popperId,
@@ -140,24 +53,92 @@ const ContextMenu = (props) => {
     selectedStationName
   } = props;
 
+
+  const useStyles = makeStyles((theme) => ({
+    dropdown: {
+      "& .HvIconBase-s": {
+        display: "none",
+      },
+      "& .HvDropDownMenu-container": {
+        visibility: "hidden",
+      },
+    },
+    baseContainer: {
+      "& .HvPanel-root": {
+        minWidth:"200px",
+        borderRadius:"4px",
+      },
+    },
+    popper: {
+      left: "400px",
+      "& .HvStack-sm": {
+        gap:"12px"
+      }
+    },
+    fontSizeSmall: {
+        fontSize: "12px",
+        lineHeight: "18px",
+    },
+    fontSizeMid: {
+        fontSize: "18px",
+        lineHeight: "26px",
+        paddingTop:"7px"
+    },
+    fontSizeBig: {
+        fontSize: "32px",
+        lineHeight: "42px"
+    },
+    stationTagFont: {
+      fontFamily: "Open Sans",
+      fontSize: "12px",
+      fontWeight: "400",
+      letterSpacing: " 0.36px",
+      textAlign: "left",
+    },
+    contextSubmenuStyle:{
+      maxWidth: "500px",
+      left: "25px",
+      bottom: "20px",
+      boxShadow: "0px 2px 12px 0px rgba(65, 65, 65, 0.12)",
+      borderRadius:"4px",
+      minWidth:"180px",
+      "& .HvListItem-root":{
+        height:contextNode?.type === NODE_TASK ? "30px" : contextNode?.type === NODE_TEXT ? "40px" : "30px",
+      }
+    }
+  }));
+
   const classes = useStyles();
   const { t } = useTranslation();
+  const wrapperRef = useRef(null);
+  const element = document.getElementById("dropMenu");  
 
-  const element = document.getElementById("dropMenu");
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const wrapperRef = useRef(null);
+
   useCloseIfOutsideWindow(wrapperRef);
   const stationData = useSelector((store) => store.workspaceStore.stationData);
+
+  let nodeDataList = [];
+  let sortedStations = []
+  const fontSizes = [
+    { fontSize: BIG,text:t("Big") },
+    { fontSize: MID,text:t("Medium") },
+    { fontSize: SMALL,text:t("Small") }
+  ] 
+
+  const noTagObject = {
+    station_name: NO_TAG,
+    station_shortname: NO_TAG
+  }
 
   if (element) {
     element.style.visibility = "hidden";
   }
 
-  let nodeDataList = [];
 
-  if (contextNode && contextNode.type === NODE_TEXT) {
+  if (contextNode && contextNode.type === NODE_TEXT) {  
     nodeDataList = [
       { label: t("Copy"), id: 1, icon: <Duplicate /> },
       { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
@@ -168,8 +149,9 @@ const ContextMenu = (props) => {
       },
     ];
   } else if (contextNode && contextNode.type === NODE_TASK) {
+
     nodeDataList = [
-      { label:selectedStationName.station ==ANY_STATION?t("AnyStation"): !selectedStationName.station&&!selectedStationName.stationName?t("SelectStation"):`${selectedStationName.station} (${selectedStationName.stationName})`, id: STATION_SELECTiON, showNavIcon: true },
+      { label:t("StationTagging"), id: STATION_SELECTION, showNavIcon: true },
       { label: t("Copy"), id: COPY_NODE, icon: <Duplicate /> },
       {
         label: t("Delete"),
@@ -177,82 +159,53 @@ const ContextMenu = (props) => {
         icon: <Delete color={["acce3", "acce1"]} />,
       },
     ];
+    sortedStations = [...stationData].sort((a, b) => {
+      const stationShortnameA = parseInt(a.station_shortname.substring(1));
+      const stationShortnameB = parseInt(b.station_shortname.substring(1));
+      return stationShortnameA - stationShortnameB;
+    });
+  
+    sortedStations.push(noTagObject)
   }
   else if (contextNode && contextNode.type === PAN) {
     nodeDataList = [{ label: t("Paste"), id: 7, icon: <Doc /> }];
   }
 
-  const fontSizes = [
-    { fontSize: BIG, variant: "lTitle",text:t("Big") },
-    { fontSize: MID, variant: "xxsTitle",text:t("Medium") },
-    { fontSize: SMALL, variant: "normalText",text:t("Small") }
-  ]
-
-  const anyStationData = {
-    station_name: ANY_STATION,
-    station_shortname: ANY_STATION
-  }
-
-
-  const sortedStations = [...stationData].sort((a, b) => {
-    const stationShortnameA = parseInt(a.station_shortname.substring(1));
-    const stationShortnameB = parseInt(b.station_shortname.substring(1));
-    return stationShortnameA - stationShortnameB;
-  });
-
-//POPPER FOR DIFFEREENT FONT SIZE LIST
-  let fontSizePopper = <HvContainer className={classes.panelRight}>
-    <HvStack direction="column" withNavigation>
-      {fontSizes.map((data, i) => {
+//CONTEXT FOR DIFFEREENT FONT SIZE LIST
+  let fontSizeLsit = 
+      fontSizes.map((data, i) => {
         return (
-          <HvTypography
+          <HvListItem
             onClick={() => {
               setFontSize(data.fontSize);
               setSaveButton(false);
             }}
-            id={`textNodeFontSize1${i}`}
-            variant={data.variant}
-            className="textNodeFontSize"
+            id={`textNodeFontSize${i}`}
+            className={ data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL }
           >
             {t(data.text)}
-          </HvTypography>
+          </HvListItem>
         )
-      })}
-    </HvStack>
-  </HvContainer>
-//POPPER FOR STATION TAGGING LIST
-  let stationTagPopper = <HvContainer className={classes.stationPopperStyle}>
-    <HvStack style={{overflowY: "auto",maxHeight: "120px"}} direction="column" withNavigation>
-      <HvTypography
-        id="textNodeFontSize0"
-        variant="xxsTitle"
-        className={classes.stationTagFont}
-      >
-        {t("SelectStation")}
-      </HvTypography>
-      {sortedStations.map((data) => {
-        return (
-          <HvTypography
-            id="textNodeFontSize1"
-            variant="xxsTitle"
-            className={classes.stationTagFont}
-            onClick={() => tagStationToNodes(data)}
-          >
-            {`${data.station_shortname} (${data.station_name})`}
-          </HvTypography>
-        )
-      })}
+      })
 
-      <HvTypography
-        id="textNodeFontSize0"
-        variant="xxsTitle"
+//CONTEXT FOR STATION TAGGING LIST
+  let stationTagList =
+    sortedStations.map((data) => {
+    return (
+      <HvListItem
+        id="textNodeFontSize1"
         className={classes.stationTagFont}
-        onClick={() => tagStationToNodes(anyStationData)}
+        onClick={() => tagStationToNodes(data)}
+        selected={data?.station_shortname === contextNode?.data?.station}
       >
-        {t("AnyStation")}
-      </HvTypography>
-    </HvStack>
-  </HvContainer>
+        {`${data?.station_shortname} ${data?.station_name !== NO_TAG  ?(data?.station_name) :""}`}
+      </HvListItem> 
+    )
+  })
+
+
+//POPPER FOR DIFFEREENT FONT SIZE LIST
+
 
   const commonPopper = (
     <Popper
@@ -260,9 +213,16 @@ const ContextMenu = (props) => {
       open={openPopper}
       placement="right-start"
       anchorEl={anchorEl}
-      className={classes.popper}
     >
-     {contextNode?.type === NODE_TEXT ? fontSizePopper : stationTagPopper}
+      <HvPanel
+        className={classes.contextSubmenuStyle}
+      >
+        <HvListContainer
+          interactive
+        >
+          {contextNode?.type === NODE_TASK ? stationTagList : contextNode?.type === NODE_TEXT ? fontSizeLsit : ""}
+        </HvListContainer>
+      </HvPanel>
     </Popper>
   );
 

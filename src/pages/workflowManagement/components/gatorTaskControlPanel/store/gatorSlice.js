@@ -25,7 +25,8 @@ const initialState = {
         columnName:"",
         description: "",
     },
-    isAddOrDeleteCol: false
+    isAddOrDeleteCol: false,
+    autoScrollBar: false
 };
 
 
@@ -173,6 +174,7 @@ export const gatorSlice = createSlice({
             }
             state.IsAggreInputDirty = true;
             state.isAddOrDeleteCol = true;
+            state.autoScrollBar = true;
         },
         deleteColumn:(state,action) => {
             const { columnKey} = action.payload;
@@ -202,6 +204,9 @@ export const gatorSlice = createSlice({
         },
         setIsAddOrDeleteCol:(state, action) =>{
             state.isAddOrDeleteCol = action.payload;
+        },
+        setAutoScrollBar: (state, action) =>{
+            state.autoScrollBar = action.payload;
         }
     }
 });
@@ -222,7 +227,8 @@ export const {
     createColumn,
     editColumn,
     deleteColumn,
-    setIsAddOrDeleteCol
+    setIsAddOrDeleteCol,
+    setAutoScrollBar
 } = gatorSlice.actions;
 
 

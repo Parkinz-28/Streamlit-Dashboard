@@ -85,6 +85,7 @@ function GatorDataModel(props) {
     setSaveGatorTableData,
     tempText,
     onColumnClick,
+    horizontalScroll
   } = useGatorDataModel(props);
 
   const dispatch = useDispatch();
@@ -1066,7 +1067,7 @@ function GatorDataModel(props) {
   };
 
   return (
-    <div className={classes.inputOutputContainer} id="inputOutput">
+    <div className={classes.inputOutputContainer} id="inputOutput" ref={horizontalScroll}>
       <style>
         {`
             #inputOutput::-webkit-scrollbar-track{

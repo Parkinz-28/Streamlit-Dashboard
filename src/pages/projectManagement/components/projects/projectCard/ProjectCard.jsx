@@ -523,13 +523,12 @@ function ProjectCard({
           />
         </HvGrid>
         {data.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
-          <HvTag
+          <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+            onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
             disabled={data.visibility === PRIVATE}
             label={data.visibility}
-            onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
-            onKeyDown={() =>{}}
-          />
+          /></div>
       </HvActionBar>
       {openConfirmationDialog && (
         <ConfirmationDialogView

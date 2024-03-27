@@ -192,20 +192,6 @@ const ProjectDashboard = (props) => {
       fontSize: 14,
       letterSpacing: 0.36,
     },
-    fadedShortName:{
-      color: theme.hv.palette.accent.acce1,
-      margin: "0 10px",
-      height: 20,
-      width: "auto",
-      padding: "1px 4px",
-      borderRadius: "2px",
-      fontWeight: 400,
-      lineHeight: '21px',
-      fontSize: 14,
-      letterSpacing: 0.36,
-      opacity: 0.4,
-      cursor: "default",
-    },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
       margin: "0 16px",
@@ -290,8 +276,7 @@ const ProjectDashboard = (props) => {
               >
                 <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
                     ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
-                <HvTypography variant="highlight" id="short-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedShortName: classes.shortName}>
+                <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
                   {projectInfo?.shortName}
                 </HvTypography>
                 <HvTag

@@ -5,7 +5,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { HvTypography,HvTag,HvTagsInput } from "@hitachivantara/uikit-react-core";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 
@@ -16,21 +16,21 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
-  ANY_STATION
+  NO_TAG
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
+import { useSelector } from "react-redux";
 
 
 
 const TaskNode = (props) => {
 
-
   const useStyles = makeStyles((theme) => ({
     executedStyle: {
+      position:"relative",
       width: "60px",
-      position:"absolute",
-      lineHeight: "60px",
-      fontSize: "6px",
+      height:"60px",
       textAlign: "center",
       backgroundColor: `${theme.hv.palette.accent.acce2}`,
       borderRadius: "10%",
@@ -42,10 +42,9 @@ const TaskNode = (props) => {
       },
     },
     notExecutedStyle: {
+      position:"relative",
       width: "60px",
-      position:"absolute",
-      lineHeight: "60px",
-      fontSize: "6px",
+      height:"60px",
       textAlign: "center",
       backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
       borderRadius: "10%",
@@ -57,9 +56,9 @@ const TaskNode = (props) => {
       },
     },
     uninitializedStyle: {
-      position:"absolute",
+      position:"relative",
       width: "60px",
-      lineHeight: "60px",
+      height:"60px",
       fontSize: "6px",
       textAlign: "center",
       borderRadius: "10%",
@@ -73,7 +72,8 @@ const TaskNode = (props) => {
     },
     iconWrapper: {
       width: "35px",
-      verticalAlign: "middle",
+      position:"relative",
+      top:"16px"
     },
     rightHandleWrapper: {
       width: "10px",
@@ -164,7 +164,8 @@ const TaskNode = (props) => {
     },
 
     commonTagStyle:{
-      position:"relative",
+      top:"40px",
+      position:"absolute",
       borderRadius:"2px",
       minWidth:"16px",
       height:"16px",
@@ -178,10 +179,8 @@ const TaskNode = (props) => {
     normalTag:{
       top:"40px",
     },
-
-    tagStyleForMMT:{
-      bottom:"29px",
-      width:"15px",
+    hiddenTag: {
+      visibility:"hidden"
     }
   }));
 
@@ -206,13 +205,14 @@ const TaskNode = (props) => {
     checkRightClick,
     showBorder,
     textareaRef,
-    selectedStudyId,
-    getTextWidth,
-    adjustTextAccordingToCanvas
+    selectedStudyId
   } = useTaskNode(props);
 
   const { t } = useTranslation();
   const theme = useTheme();
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
 
   const SpinnerAnimation = keyframes`
   to {
@@ -225,8 +225,8 @@ const TaskNode = (props) => {
     width: 45px;
     height: 45px;
     border-radius: 50%;
-    left: 8px;
-    top: 8px;
+    left: 7px;
+    top: 3px;
     border: 2px solid ${theme.hv.palette.atmosphere.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {
@@ -244,15 +244,14 @@ const TaskNode = (props) => {
   `;
 
   const classes = useStyles();
+  let reactFlowInstance = workSpaceSliceInfo.reactFlowInstance
   let className = "";
-  let tagClass = "";
   switch (true) {
     case props.data.current_status === taskExecutionStatus.Success || 
       props.data.current_status === taskExecutionStatus.Failed :
       className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
       }`;
-      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case props?.data?.taskId === MMT_TASKID &&
       statusData?.task_instance_execution[0]?.execution_status ===
@@ -260,7 +259,6 @@ const TaskNode = (props) => {
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
-      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case (props?.data?.taskId === MMT_TASKID ||
       arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
@@ -270,7 +268,6 @@ const TaskNode = (props) => {
       className = `${classes.uninitializedStyle}  ${
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
-      tagClass=`${classes.tagStyleForMMT} ${classes.commonTagStyle}`
       break;
     case (props?.data?.taskId === MMT_TASKID ||
       arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
@@ -279,7 +276,6 @@ const TaskNode = (props) => {
       className = `${classes.uninitializedStyle} ${
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
-      tagClass=`${classes.tagStyleForMMT} ${classes.commonTagStyle}`
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Draft &&
@@ -287,12 +283,10 @@ const TaskNode = (props) => {
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
-      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
-      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Success ||
@@ -301,22 +295,22 @@ const TaskNode = (props) => {
       className = `${classes.executedStyle} ${classes.successfulNode} ${
         props.selected ? classes.selectedExecutedNode : ""
       } `;
-      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
       break;
     default:
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
-      tagClass=`${classes.normalTag} ${classes.commonTagStyle}`
   }
 
   return (
-    <div id="mainDivTaskNode" className="mainDivClassTaskNode">
       <div
         className={className}
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
+      <div className={`${classes.commonTagStyle} ${props?.data?.station === NO_TAG ? classes.hiddenTag : "" }`}>
+        {props?.data?.station && props?.data?.station}
+      </div>
         {!statusLoading &&
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
@@ -398,7 +392,7 @@ const TaskNode = (props) => {
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
-            adjustTextAccordingToCanvas()
+            adjustCanvasViewport(textareaRef,reactFlowInstance)
           }}
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
@@ -422,13 +416,6 @@ const TaskNode = (props) => {
           ref={textareaRef}
         />
       </div>
-      {props?.data?.station !== ANY_STATION ?
-        <div className={tagClass}>
-          <p>{props?.data?.station && props?.data?.station !== ANY_STATION ? props.data.station : "--"}</p>
-        </div>
-        : ""
-      }
-    </div>
   );
 };
 

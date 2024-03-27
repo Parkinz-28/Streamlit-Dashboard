@@ -354,6 +354,7 @@ const useCreateNewProject = (props) => {
       }
       return item;
     });
+    setIsDirty(true);
 
     setListOfStation(newStaion);
   };
