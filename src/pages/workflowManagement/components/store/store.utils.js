@@ -1,4 +1,4 @@
-import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
 import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
@@ -404,6 +404,7 @@ export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
 }
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
     let errors;
+    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.taskAttributes);
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
@@ -433,7 +434,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     }else{
         errors = getValidationRuleErrors(
             validatableObj,
-            selectedNode.isVectorValidationRequired,
+            isVectorValidationRequired,
             isAggregator,
             false,
             isTSENode

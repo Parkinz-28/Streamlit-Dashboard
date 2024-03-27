@@ -18,6 +18,7 @@ import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED } from "@core/constants";
 import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -49,7 +50,6 @@ const initialState = {
     selectedTextNode: null,
     selectedNode: {
       nodeDetails: {},
-      isVectorValidationRequired: false,
       Input: {
         IsInputDirty: false,
         isAggregatorPanelDirty: false,
@@ -183,17 +183,22 @@ export const workspaceSlice = createSlice({
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
      state.canvas.selectedNode.InputMetadata = metaDataDetails;
-      state.canvas.selectedNode.isVectorValidationRequired =
-        action.payload.is_vector_validation;
+        state.canvas.selectedNode.taskAttributes =
+        // action.payload.taskAttributes;
+        { // MCT
+          InputParameterDimensionType: 'Scalar', // 'Scalar(T) || '1D'(T) || '2D'(T)
+          ExcludeScalarUserValues: true
+        };  
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
       if (
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length 
         && state?.selectedProject?.projectStatus !== ARCHIVED
       ) {
+        const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.taskAttributes);
         const hasAnyError = updateBindingErrors(
           state.canvas.selectedNode.Input.Input_jsonb,
-          state.canvas.selectedNode.isVectorValidationRequired,
+          isVectorValidationRequired,
           state.canvas.selectedNode,
           state.canvas.workSpace.Nodes,
           state.canvas.selectedNode.Input.initInputValues
@@ -250,7 +255,7 @@ export const workspaceSlice = createSlice({
     },
     updateControlPanelValues: (state, action) => {
       const { parameterKey, valueKey, value, eventType} =
-        action.payload;
+        action.payload;  
       const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
       const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
@@ -444,7 +449,6 @@ export const workspaceSlice = createSlice({
     resetSelectedNode: (state, action) => {
       state.canvas.selectedNode = {
         ...state.canvas.selectedNode,
-        isVectorValidationRequired: false,
         Input: {
           IsInputDirty: false,
           Input_jsonb: {},
@@ -493,9 +497,10 @@ export const workspaceSlice = createSlice({
     },
     initiateCalculation: (state, action) => {
       state.canvas.selectedNode.OutputToggle = false;
+      const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.taskAttributes);
       let hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
-        state.canvas.selectedNode.isVectorValidationRequired,
+        isVectorValidationRequired,
         state.canvas.selectedNode,
         state.canvas.workSpace.Nodes,
         action.payload,

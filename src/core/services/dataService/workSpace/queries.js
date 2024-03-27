@@ -108,6 +108,9 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       in_metadata
       default_value
       is_vector_validation
+      is_scalar_allowed
+      is_one_dimension_allowed
+      is_two_dimension_allowed
     }
   }`
 

@@ -39,6 +39,7 @@ import {
   integratorStatus,
 } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -69,7 +70,8 @@ const useDataBinding = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
+  const taskAttributes = useSelector((state) =>state.workspaceStore.canvas.selectedNode.taskAttributes);
+  const isVectorValidationRequired = isDimensionsAllowed(taskAttributes);
   const isGatorVectorValidationRequired = useSelector((state) =>state.gatorStore?.gatorRenderData?.is_vector_validation);
   const nodeType = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.type)
   const [targetUnit, setTargetUnit] = useState("");

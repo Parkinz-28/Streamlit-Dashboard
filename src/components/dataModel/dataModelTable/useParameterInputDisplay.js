@@ -31,7 +31,7 @@ import { useSearchParams } from "react-router-dom";
 import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
-
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 const useParameterInputDisplay = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
@@ -80,7 +80,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
+  const taskAttributes = useSelector((state) =>state.workspaceStore.canvas.selectedNode.taskAttributes);
+  const isVectorValidationRequired = isDimensionsAllowed(taskAttributes);
   const dispatch = useDispatch();
 
   // States for Input

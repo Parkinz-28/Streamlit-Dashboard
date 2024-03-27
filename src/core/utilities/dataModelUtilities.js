@@ -4,6 +4,11 @@ import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
 import { vectorType } from "../enums";
 
+
+export const isDimensionsAllowed = (taskAttributes) =>{
+  return taskAttributes.InputParameterDimensionType === '1D' || taskAttributes.InputParameterDimensionType === '2D';
+}
+
 export function createParameters(dataModel, output, taskName) {
 
   for (const key in dataModel) {
