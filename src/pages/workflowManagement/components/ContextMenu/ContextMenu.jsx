@@ -49,8 +49,7 @@ const ContextMenu = (props) => {
     deleteNodeConfirmationClose,
     useCloseIfOutsideWindow,
     dropDownOpen,
-    tagStationToNodes,
-    selectedStationName
+    tagStationToNodes
   } = props;
 
 
@@ -66,14 +65,8 @@ const ContextMenu = (props) => {
     baseContainer: {
       "& .HvPanel-root": {
         minWidth:"200px",
-        borderRadius:"4px",
+        borderRadius:"4px"
       },
-    },
-    popper: {
-      left: "400px",
-      "& .HvStack-sm": {
-        gap:"12px"
-      }
     },
     fontSizeSmall: {
         fontSize: "12px",
@@ -105,6 +98,11 @@ const ContextMenu = (props) => {
       "& .HvListItem-root":{
         height:contextNode?.type === NODE_TASK ? "30px" : contextNode?.type === NODE_TEXT ? "40px" : "30px",
       }
+    },
+    borderBottomList:{
+      "& li:nth-child(1)": {
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      },
     }
   }));
 
@@ -140,8 +138,8 @@ const ContextMenu = (props) => {
 
   if (contextNode && contextNode.type === NODE_TEXT) {  
     nodeDataList = [
-      { label: t("Copy"), id: 1, icon: <Duplicate /> },
       { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
+      { label: t("Copy"), id: 1, icon: <Duplicate /> },
       {
         label: t("Delete"),
         id: 3,
@@ -176,12 +174,12 @@ const ContextMenu = (props) => {
       fontSizes.map((data, i) => {
         return (
           <HvListItem
+            id={`textNodeFontSize${i}`}
             onClick={() => {
               setFontSize(data.fontSize);
               setSaveButton(false);
             }}
-            id={`textNodeFontSize${i}`}
-            className={ data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL }
+            className={data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL}
           >
             {t(data.text)}
           </HvListItem>
@@ -190,10 +188,10 @@ const ContextMenu = (props) => {
 
 //CONTEXT FOR STATION TAGGING LIST
   let stationTagList =
-    sortedStations.map((data) => {
-    return (
+    sortedStations.map((data,i) => {
+    return (  
       <HvListItem
-        id="textNodeFontSize1"
+        id={`taskNodeFontSize${i}`}
         className={classes.stationTagFont}
         onClick={() => tagStationToNodes(data)}
         selected={data?.station_shortname === contextNode?.data?.station}
@@ -245,8 +243,9 @@ const ContextMenu = (props) => {
           disablePortal={true}
           aria-label="dropdownMenu-1"
           keepOpened={true}
-          classes={{ baseContainer: classes.baseContainer }}
+          classes={{ baseContainer: classes.baseContainer,root:classes.borderBottomList }}
           dataList={nodeDataList}
+          onContainerCreation={() => {}}
           onToggle={(e, s) => {
             e.preventDefault();
             setOpenContext(s);

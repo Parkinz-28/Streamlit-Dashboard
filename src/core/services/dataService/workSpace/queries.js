@@ -312,7 +312,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
 
 export const GET_ALL_STAGES = gql`
 query GetProjectStages {
-  project_stages {
+  project_stages(order_by: {stage_id: asc}) {
     name
     background_color
     fore_color

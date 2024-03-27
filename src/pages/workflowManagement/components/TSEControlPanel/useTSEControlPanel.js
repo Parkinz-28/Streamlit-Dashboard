@@ -53,7 +53,7 @@ const useTSETaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-  }, [props]);
+  }, [props.node]);
 
   useEffect(() => {
     if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {

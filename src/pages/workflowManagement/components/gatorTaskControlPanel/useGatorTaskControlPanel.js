@@ -77,7 +77,7 @@ const useGatorTaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-  }, [props]);
+  }, [props.node]);
 
   useEffect(() => {
     if (

@@ -141,7 +141,6 @@ const useWorkSpaceCanvas = (props) => {
     const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
-    const [selectedStationName,setSelectedStationName] = useState({})
     const {isInputsHasAnyValidationErrors } = useSelector(
         (state) => {
           const store = state.gatorStore;
@@ -564,14 +563,6 @@ const useWorkSpaceCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
-        if (isPublished || propsisProjectArchived) {
-            setWorkSpaceState(true)
-        }
-        else {
-            if (event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT) {
-                setWorkSpaceState(false)
-            }
-        }
         if (
             !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP)
@@ -1488,23 +1479,6 @@ const useWorkSpaceCanvas = (props) => {
         }
 
         if (node.type === NODE_TASK) {
-
-            let newStaionDataObject = {}
-
-            if (node.data.station && node.data.station_name) {
-                
-                newStaionDataObject = {
-                    station: node.data.station,
-                    stationName: node.data.station_name
-                }
-
-                setSelectedStationName(newStaionDataObject)
-            }
-
-            else{
-                setSelectedStationName({})
-            }
-
             if (isDirty || isAggregatorPanelDirty) {
                 setConfirmationModalTrue();
                 setClicked((prevState) => ({
@@ -1514,6 +1488,8 @@ const useWorkSpaceCanvas = (props) => {
             } else {
                 setPositionAndOpenContextMenu(e, node);
             }
+        }if(node.type === taskNodeTypes.aggregator){
+            setOpenContext(false)
         }
     };
 
@@ -1611,9 +1587,7 @@ const useWorkSpaceCanvas = (props) => {
                         copiedNodeDetails.data.current_status === undefined)
                     ? copiedNodeDetails.data.current_status
                     : taskExecutionStatus.New,
-                    station:copiedNodeDetails.data.station,
-                    station_name:copiedNodeDetails.data.station_name
-            },
+                    station:copiedNodeDetails.data.station            },
         };
 
         const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
@@ -2526,8 +2500,7 @@ const useWorkSpaceCanvas = (props) => {
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader,
-        tagStationToNodes,
-        selectedStationName
+        tagStationToNodes   
     };
 };
 
