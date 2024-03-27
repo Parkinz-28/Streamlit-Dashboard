@@ -240,6 +240,7 @@ const ContextMenu = (props) => {
           keepOpened={true}
           classes={{ baseContainer: classes.baseContainer }}
           dataList={nodeDataList}
+          onContainerCreation={() => {}}
           onToggle={(e, s) => {
             e.preventDefault();
             setOpenContext(s);
