@@ -98,6 +98,11 @@ const ContextMenu = (props) => {
       "& .HvListItem-root":{
         height:contextNode?.type === NODE_TASK ? "30px" : contextNode?.type === NODE_TEXT ? "40px" : "30px",
       }
+    },
+    borderBottomList:{
+      "& li:nth-child(1)": {
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      },
     }
   }));
 
@@ -133,8 +138,8 @@ const ContextMenu = (props) => {
 
   if (contextNode && contextNode.type === NODE_TEXT) {  
     nodeDataList = [
-      { label: t("Copy"), id: 1, icon: <Duplicate /> },
       { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
+      { label: t("Copy"), id: 1, icon: <Duplicate /> },
       {
         label: t("Delete"),
         id: 3,
@@ -238,7 +243,7 @@ const ContextMenu = (props) => {
           disablePortal={true}
           aria-label="dropdownMenu-1"
           keepOpened={true}
-          classes={{ baseContainer: classes.baseContainer }}
+          classes={{ baseContainer: classes.baseContainer,root:classes.borderBottomList }}
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
