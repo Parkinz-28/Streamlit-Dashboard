@@ -563,14 +563,6 @@ const useWorkSpaceCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
-        if (isPublished || propsisProjectArchived) {
-            setWorkSpaceState(true)
-        }
-        else {
-            if (event.key === ARROWDOWN || event.key === ARROWUP || event.key === ARROWRIGHT || event.key === ARROWLEFT) {
-                setWorkSpaceState(false)
-            }
-        }
         if (
             !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP)
