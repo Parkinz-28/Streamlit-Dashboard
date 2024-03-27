@@ -21,10 +21,10 @@ import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ICONS } from "@assets/icons/icons";
-import { Delete, Edit } from "@hitachivantara/uikit-react-icons";
+import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
 import usePredefinedTemplate from "./usePredefinedTemplate";
 import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
-
+import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
   const {
@@ -400,18 +400,16 @@ const PredefinedTemplatesPopup = (props) => {
        setIsPublicChanged={setIsPublicChanged}
        setPreviousValueID={setPreviousValueID}
        />}                 
-      <ConfirmationDialogView
-        confirmationMsg={enable}
-        onClose={() => setDeleteConfirmationOpen(false)}
-        messageId={t("ConfirmDeleteMsg")}
-        titleId={t("ConfirmDelete")}
-        showCancelButton
-        confirmationDialogClose={handleClose}
-        onConfirmation={handleDelete}
-        setConfirmationMsg={() => setEnable(false)}
-        setEnable={false}
-      >
-      </ConfirmationDialogView>
+      <DeleteConfirmatioView
+          openDeleteConfirmationModal={enable}
+          headingMessage ={t("ConfirmDelete")}
+          message = {t("ConfirmDeleteMsg")}
+          setOpenDeleteConfirmationModal={setEnable}
+          onDelete={handleDelete}
+          customIcon = { <Info />}
+          onClose = {handleClose}
+          onCancelButtonClick = {handleClose}
+        />
       <HvDialogActions className={classes.actionBarContainer}>
         <div className={classes.footerContainer}>
           <div className={classes.errorContainer}>
