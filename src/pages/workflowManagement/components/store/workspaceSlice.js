@@ -185,8 +185,8 @@ export const workspaceSlice = createSlice({
      state.canvas.selectedNode.InputMetadata = metaDataDetails;
         state.canvas.selectedNode.taskAttributes =
         // action.payload.taskAttributes;
-        { // MCT
-          InputParameterDimensionType: 'Scalar', // 'Scalar(T) || '1D'(T) || '2D'(T)
+        { 
+          InputParameterDimensionType: '1D', // 'Scalar(T) || '1D'(T) || '2D'(T)
           ExcludeScalarUserValues: true
         };  
       state.canvas.selectedNode.Input.default_Value =

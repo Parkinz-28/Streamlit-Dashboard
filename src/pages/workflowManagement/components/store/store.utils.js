@@ -43,6 +43,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);
                 }
                 let errors = getValidationRuleErrors(
+                  selectedNode,
                   validatableObj,
                   isVectorValidationRequired,
                   isAggregator,
@@ -148,6 +149,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                     let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                     let errors = getValidationRuleErrors(
+                      selectedNode,
                       validatableObj,
                       isVectorValidationRequired,
                       isAggregator,
@@ -185,6 +187,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
           const validatableObj = { ...general_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
           validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
           let errors = getValidationRuleErrors(
+            selectedNode,
             validatableObj,
             isVectorValidationRequired,
             false
@@ -211,6 +214,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
           const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
           validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
           let errors = getValidationRuleErrors(
+            selectedNode,
             validatableObj,
             isVectorValidationRequired,
             false
@@ -433,6 +437,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         );
     }else{
         errors = getValidationRuleErrors(
+            selectedNode,
             validatableObj,
             isVectorValidationRequired,
             isAggregator,
