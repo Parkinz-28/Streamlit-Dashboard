@@ -84,7 +84,8 @@ function GatorTaskControlPanelView(props) {
     getUpdatedDataForIntegrator,
     saveCanvasData,
     openNewParaView,
-    addColumnClickHandler
+    addColumnClickHandler,
+    autoBindClickHandler
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -473,6 +474,7 @@ function GatorTaskControlPanelView(props) {
                     startIcon={
                       <img
                         alt=""
+                        onClick={() => { autoBindClickHandler(); }}
                         src={
                           ICONS.AUTOBIND                         
                        }

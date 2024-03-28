@@ -1,0 +1,262 @@
+import { makeStyles } from "@mui/styles";
+const useStyles = makeStyles((theme) => ({
+  bindingContainer: {
+    display: "flex",
+    width: '93px',
+    height: '32px'
+  },
+  flexGrow3: {
+    flexGrow: 3
+  },
+  rightMargin: {
+    marginRight: "10px"
+  },
+  bindingCount: {
+    display: "flex",
+    width: '55px',
+    height: '28px',
+    marginTop: '2px',
+    color: theme.hv.palette.atmosphere.atmo1,
+    border: `0px 2px solid  ${theme.hv.palette.accent.acce2}`,
+    backgroundColor: theme.hv.palette.accent.acce2,
+    borderRadius: '15px',
+    alignItems: "center",
+    justifyContent: "space-evenly"
+  },
+  bindingNoCount: {
+    display: "flex",
+    width: '55px',
+    height: '28px',
+    marginTop: '2px',
+    border: `2px dotted ${theme.hv.palette.accent.acce1}`,
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    borderRadius: '15px',
+    alignItems: "center",
+    justifyContent: "space-evenly"
+  },
+  flexDisplay: {
+    display: "flex"
+  },
+  precedenceStyle: {
+    marginRight: "10px"
+  },
+
+  rootDropdown: {
+    padding: 5,
+    position: "absolute",
+    "& .HvDropdownList-listContainer": {
+      padding: 5,
+    },
+    "& .HvListItem-root": {
+      padding: 5,
+    },
+    "& .inputBorderContainer": {
+      backgroundColor: "none",
+      width: "0px",
+    },
+  },
+  moreActionsButton: {
+    transform: "rotate(0deg)",
+    "& .HvDropDownMenu-container": {
+      visibility: "hidden",
+    },
+  },
+  labelText: {
+    margin: '20px 0 10px 0',
+    alignItems: 'center'
+  },
+  inputDefaultStyles: {
+    width: '80%',
+    paddingTop: '4px',
+    "& .HvBaseInput-inputRootFocused": {
+      boxShadow: "none",
+    },
+    "& .HvBaseInput-inputRoot": {
+      height: "32px",
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      "&:hover": {
+        border: `1px solid ${theme.hv.palette.base.base2}`,
+      },
+    },
+    "& .HvBaseInput-input": {
+      height: "18px",
+    },
+    "& .HvBaseInput-inputBorderContainer": {
+      display: "none",
+    },
+    "& .HvBaseInput-invalid": {
+      "& .HvBaseInput-inputRoot": {
+        border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+        "&:hover": {
+          border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+        },
+      },
+    },
+  },
+  targetColumn: {
+    width: '50%',
+    paddingTop: '4px'
+  },
+  sourceColumn: {
+    width: '50%'
+  },
+  paraInputIcon: {
+    width: "22px",
+    paddingTop: "2px",
+  },
+  inputDefaultStyle: {
+    width: '50%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+  },
+  targetInputDefaultStyle: {
+    width: '50%',
+    background: theme.hv.palette.semantic.sema7,
+    border: `1px solid ${theme.hv.palette.accent.acce2}`
+  },
+  paramName: {
+    position: 'relative',
+    top: '6px',
+    left: '10px',
+    fontSize: '12px',
+    fontWeight: 400,
+    color: theme.hv.palette.accent.acce1
+  },
+  targetPlaceholder: {
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    marginTop: '14px'
+  },
+  arrowIcon: {
+    height: '22px',
+    width: '22px'
+  },
+  indicatorIcon: {
+    margin: '5px 10px 0 10px'
+  },
+
+  textItem: {
+    flexGrow: 3,
+    fontSize: '16px',
+    fontWeight: 400,
+    lineHeight: '24px',
+    color: theme.hv.palette.accent.acce1
+  },
+  infoText: {
+    padding: '3px 0 0 5px',
+    fontSize: '10px',
+    fontWeight: 400,
+    color: theme.hv.palette.accent.acce1
+  },
+  dropdownMenu: {
+    width: '80%'
+  },
+
+  warningAlert: {
+    width: '80%',
+    borderTop: 'none !important'
+  },
+  drodownBox: {
+    width: '80%',
+  },
+  selectedValue: {
+    display: 'flex',
+    width: '30%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderRadius: '4px'
+  },
+  wrapper: {
+    display: 'flex',
+    width: '80%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    marginBottom: '5px'
+  },
+  targetValuesInput: {
+    width: '40%',
+    marginLeft: '25px',
+    "& .HvBaseInput-inputRootFocused": {
+      boxShadow: "none",
+    },
+    "& .HvBaseInput-inputRoot": {
+      height: "32px",
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      "&:hover": {
+        border: `1px solid ${theme.hv.palette.base.base2}`,
+      },
+    },
+    "& .HvBaseInput-input": {
+      height: "18px",
+    },
+    "& .HvBaseInput-inputBorderContainer": {
+      display: "none",
+    },
+    "& .HvBaseInput-invalid": {
+      "& .HvBaseInput-inputRoot": {
+        border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+        "&:hover": {
+          border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+        },
+      },
+    },
+  },
+  taskIcon: {
+    flexGrow: 4
+  },
+  actionBtn: {
+    display: 'flex'
+  },
+  notExecutedNode: {
+    borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    paddingLeft: 5,
+    display: "flex",
+    height: "31px",
+  },
+  excutedNode: {
+      borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+      paddingLeft: 5,
+      display: "flex",
+      height: "31px",
+  },
+  outdatedStyle: {
+    borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
+    paddingLeft: 5,
+    display: "flex",
+    height: "20px",
+  },
+  latestStatus: {
+    borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
+    paddingLeft: 5,
+    display: "flex",
+    height: "20px",
+  },
+  NotAvailableStyle: {
+      borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
+      paddingLeft: 5,
+      display: "flex",
+      height: "20px",
+  },
+  mappingText: {
+    position: 'relative',
+    bottom: '4px',
+    left: '10px',
+    fontSize: '12px',
+    fontWeight: 400,
+    color: theme.hv.palette.accent.acce1
+  },
+  accordionContainer: {
+    width: "100%",
+    padding: '0',
+  },
+  dataAccordionTable: {
+    padding: "0"
+  },
+  accordionRoot: {
+    borderLeft: 0,
+    "&.MuiAccordion-root:before": {
+      backgroundColor: "transparent"
+    }
+  },
+  accordionHeader: {      
+    margin: "0 !important",
+  },
+}));
+
+export default useStyles;
