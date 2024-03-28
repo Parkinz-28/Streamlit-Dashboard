@@ -25,7 +25,7 @@ const useAutoBindSources = (props) => {
         if (shouldRefreshParameterMappings) {
             const sourceInstances = selectedSourceNodes.map((node) => {
                 return {
-                    "instance_id": node.sourceInstance.nodeId,
+                    "instance_id": node?.sourceInstance?.nodeId,
                     "precedence": node?.precedence  
                 }
             }) || [];

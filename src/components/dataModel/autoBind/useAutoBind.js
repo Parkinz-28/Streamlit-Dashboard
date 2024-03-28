@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { closeAutoBind, addNewSource, loadSourceDetails, validateSources } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
@@ -6,7 +6,8 @@ import { useMutation } from "@apollo/client";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
-    const [getAutoBindSourcesData] = useMutation(GET_AUTOBIND_SOURCES, {fetchPolicy: 'no-cache'});
+    const [isSourcesLoading, setIsSourcesloading] = useState(true);
+    const [getAutoBindSourcesData] = useMutation(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
     const TargetInstance = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails);
     const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
 
@@ -16,13 +17,14 @@ const useAutoBind = () => {
 
             return {
                 open: store.open,
-                sourceSuggestions:store.sourceSuggestions,
-                canAddSource: store.canAddSource  
+                sourceSuggestions: store.sourceSuggestions,
+                canAddSource: store.canAddSource
             }
         }
     );
     useEffect(() => {
         if (open) {
+            setIsSourcesloading(true);
             getAutoBindSourcesData({
                 variables: {
                     workspaceid: workSpaceId,
@@ -32,10 +34,11 @@ const useAutoBind = () => {
                 {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
-                if (res?.data) {
-                    dispatch(loadSourceDetails(res?.data?.fn_get_auto_bind_sources))
-                }
-            })
+                    setIsSourcesloading(false);
+                    if (res?.data) {
+                        dispatch(loadSourceDetails(res?.data?.fn_get_auto_bind_sources))
+                    }
+                })
         }
     }, [open]);
 
@@ -56,7 +59,8 @@ const useAutoBind = () => {
         workSpaceId,
         TargetInstance,
         open,
-        canAddSource
+        canAddSource,
+        isSourcesLoading
     };
 };
 

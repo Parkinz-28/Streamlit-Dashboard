@@ -2,7 +2,7 @@ import React from 'react';
 import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
-import { HvButton, HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvGrid, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import { deleteParameter } from '../store/autoBindSlice';
 import useStyles from "./styles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
@@ -15,11 +15,12 @@ const AutoBindParameterMappings = () => {
   const classes = useStyles();
   const { t } = useTranslation();
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const { mappings } = useSelector(
+  const { mappings, shouldRefreshParameterMappings } = useSelector(
     (state) => {
       const store = state.autoBindStore;
       return {
-        mappings: store.mappings
+        mappings: store.mappings,
+        shouldRefreshParameterMappings: store.shouldRefreshParameterMappings
       }
     }
   );
@@ -29,7 +30,8 @@ const AutoBindParameterMappings = () => {
   }
 
   return (<>
-    {
+    {shouldRefreshParameterMappings && <HvLoading></HvLoading>}
+    {!shouldRefreshParameterMappings &&
       mappings?.appliedMappings?.length !== 0 &&
       <Accordion
         className={classes.accordionHeader}
@@ -51,14 +53,21 @@ const AutoBindParameterMappings = () => {
         <AccordionDetails className={classes.dataAccordionTable}>
           {mappings?.appliedMappings &&
             [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number)
-              .map((mapping) => {
+              .map((mapping, index) => {
+                const lastMapping = mappings?.appliedMappings.length - 1;
+                let sourceborderStyle = classes.sourceInputDefaultStyle;
+                let borderStyle = classes.targetInputDefaultStyle;
+                if (mappings?.appliedMappings.length > 1) {
+                  borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
+                  sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
+                }
                 return <div className={classes.flexDisplay}>
-                  <div className={classes.inputDefaultStyle}>
+                  <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mappings?.appliedMappings?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
                     <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
-                  <div className={classes.targetInputDefaultStyle}>
+                  <div className={borderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mappings?.appliedMappings?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key}</span>
                   </div>

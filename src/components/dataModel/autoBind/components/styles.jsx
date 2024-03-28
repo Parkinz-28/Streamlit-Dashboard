@@ -1,5 +1,8 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  addSourceButton: {
+    marginTop: "5px"
+  },
   bindingContainer: {
     display: "flex",
     width: '93px',
@@ -62,7 +65,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   labelText: {
-    margin: '20px 0 10px 0',
+    margin: '20px 0 14px 0',
     alignItems: 'center'
   },
   inputDefaultStyles: {
@@ -109,9 +112,86 @@ const useStyles = makeStyles((theme) => ({
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
   },
   targetInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
     width: '50%',
     background: theme.hv.palette.semantic.sema7,
-    border: `1px solid ${theme.hv.palette.accent.acce2}`
+    border: "1px",
+    borderStyle: "solid",
+    borderColor: theme.hv.palette.accent.acce2,
+    borderRadius: "7px",
+  },
+  targetFirstInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    background: theme.hv.palette.semantic.sema7,
+    border: "1px",
+    borderStyle: "solid",
+    borderColor: theme.hv.palette.accent.acce2,
+    borderTopLeftRadius: "7px",
+    borderTopRightRadius: "7px"
+  },
+  targetMiddleInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    background: theme.hv.palette.semantic.sema7,
+    border: "1px",
+    borderTop:"0px",
+    borderStyle: "solid",
+    borderColor: theme.hv.palette.accent.acce2,
+  },
+  targetLastInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    background: theme.hv.palette.semantic.sema7,
+    border: "1px",
+    borderTop:"0px",
+    borderStyle: "solid",
+    borderColor: theme.hv.palette.accent.acce2,
+    borderBottomLeftRadius: "7px",
+    borderBottomRightRadius: "7px"
+  },
+  sourceInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    border: "1px",
+    borderStyle: "solid",
+    borderRadius: "7px",
+    borderColor: theme.hv.palette.atmosphere.atmo4,
+  },
+  sourceFirstInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    border: "1px",
+    borderStyle: "solid",
+    borderTopLeftRadius: "7px",
+    borderTopRightRadius: "7px",
+    borderColor: theme.hv.palette.atmosphere.atmo4,
+  },
+  sourceMiddleInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    border: "1px",
+    borderTop:"0px",
+    borderStyle: "solid",
+    borderColor: theme.hv.palette.atmosphere.atmo4,
+  },
+  sourceLastInputDefaultStyle: {
+    paddingTop:"3px",
+    paddingLeft: "5px",
+    width: '50%',
+    border: "1px",
+    borderTop:"0px",
+    borderStyle: "solid",
+    borderColor: theme.hv.palette.atmosphere.atmo4,
+    borderBottomLeftRadius: "7px",
+    borderBottomRightRadius: "7px"
   },
   paramName: {
     position: 'relative',
@@ -155,7 +235,8 @@ const useStyles = makeStyles((theme) => ({
     borderTop: 'none !important'
   },
   drodownBox: {
-    width: '80%',
+    width: "85%",
+    paddingLeft: "4.5%"
   },
   selectedValue: {
     display: 'flex',
@@ -210,10 +291,10 @@ const useStyles = makeStyles((theme) => ({
     height: "31px",
   },
   excutedNode: {
-      borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
-      paddingLeft: 5,
-      display: "flex",
-      height: "31px",
+    borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+    paddingLeft: 5,
+    display: "flex",
+    height: "31px",
   },
   outdatedStyle: {
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
@@ -228,10 +309,10 @@ const useStyles = makeStyles((theme) => ({
     height: "20px",
   },
   NotAvailableStyle: {
-      borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
-      paddingLeft: 5,
-      display: "flex",
-      height: "20px",
+    borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
+    paddingLeft: 5,
+    display: "flex",
+    height: "20px",
   },
   mappingText: {
     position: 'relative',
@@ -254,7 +335,7 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: "transparent"
     }
   },
-  accordionHeader: {      
+  accordionHeader: {
     margin: "0 !important",
   },
 }));

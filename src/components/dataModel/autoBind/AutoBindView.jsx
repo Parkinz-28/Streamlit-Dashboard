@@ -1,5 +1,4 @@
 import React from 'react';
-import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import {
@@ -25,7 +24,8 @@ const AutoBindView = (props) => {
     workSpaceId,
     TargetInstance,
     open,
-    canAddSource
+    canAddSource,
+    isSourcesLoading
   } = useAutoBind(props);
 
   return (
@@ -48,24 +48,17 @@ const AutoBindView = (props) => {
       <HvDialogContent className={classes.themeContainer}>
         <div className={classes.flexDisplay}>
           <div className={classes.sourcesContainer}>
-          <AutoBindSources workSpaceId={workSpaceId}
-            TargetInstance={TargetInstance}></AutoBindSources>
-            </div>
-            <div className={classes.targetContainer}>
+            <AutoBindSources workSpaceId={workSpaceId}
+              TargetInstance={TargetInstance}
+              canAddSource={canAddSource}
+              onAddSource={onAddSource}
+              isSourcesLoading={isSourcesLoading}>
+            </AutoBindSources>
+          </div>
+          <div className={classes.targetContainer}>
             <AutoBindTarget></AutoBindTarget>
-            </div>
+          </div>
         </div>
-        <HvButton
-          id={"AddSource"}
-          category="ghost"
-          startIcon={<Add />}
-          onClick={() => {
-            onAddSource()
-          }}
-          disabled={!canAddSource}
-        >
-          {t("AddSource")}
-        </HvButton>
         <AutoBindParameterMappings
           workSpaceId={workSpaceId}
           TargetInstance={TargetInstance}>

@@ -33,7 +33,7 @@ export const autoBindSlice = createSlice({
                 appliedMappings: [],
                 deletedMappings: []
             },
-            state.hasError = false;
+                state.hasError = false;
         },
         loadSourceSuggestions: (state, action) => {
             state.sourceSuggestions = action.payload;
@@ -50,7 +50,13 @@ export const autoBindSlice = createSlice({
                     status: node?.source_current_status,
                 });
             });
-            state.canAddSource = suggestions.length > 0;
+            if (suggestions.length > 0) {
+                state.selectedSourceNodes = [{
+                    sourceInstance: null,
+                    precedence: 1
+                }];
+            }
+            state.canAddSource = false;
         },
         addNewSource: (state) => {
             const currentPrecedence = state.selectedSourceNodes.reduce((max, current) => Math.max(max, current.precedence), 0);
@@ -86,6 +92,13 @@ export const autoBindSlice = createSlice({
             })
             state.canAddSource = true;
             state.shouldRefreshParameterMappings = true;
+            if (state.selectedSourceNodes.length === 0) {
+                state.selectedSourceNodes = [{
+                    sourceInstance: null,
+                    precedence: 1
+                }];
+                state.canAddSource = false;
+            }
         },
         increasePrecedence: (state, action) => {
             const currentPrecedence = action.payload.precedence;
@@ -128,10 +141,13 @@ export const autoBindSlice = createSlice({
             }
             state.mappings.deletedMappings = [...state.mappings?.deletedMappings, deleteMapping];
         },
-        validateSources:(state)=>{
+        validateSources: (state) => {
+            if (state.sourceSuggestions.length === 0) {
+                state.hasError = true;
+            }
             const hasAnyUnSelectedSource = state.selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-            if(hasAnyUnSelectedSource){
-                state.hasError= true;
+            if (hasAnyUnSelectedSource) {
+                state.hasError = true;
             }
         },
         setErrorState: (state, action) => {

@@ -2,11 +2,12 @@ import React from 'react';
 import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { HvButton, HvDropdown, HvDropDownMenu, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvDropdown, HvDropDownMenu, HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import TaskControlIcon from '../../TaskControlIcon/TaskControlIcon';
 import useStyles from "./styles";
 import useAutoBindSources from './useAutoBindSources';
 import { taskExecutionStatus } from '@core/enums';
+import { Add } from "@hitachivantara/uikit-react-icons";
 
 const AutoBindSources = (props) => {
     const { t } = useTranslation();
@@ -60,101 +61,124 @@ const AutoBindSources = (props) => {
     };
 
     return (<>
+
         <div className={classes.labelText}>
             <HvTypography className={classes.textItem} variant="highlight" id='source-label'>
                 {t("Sources")}  <HvTypography className={classes.infoText} variant='highlight'>{t("InOrderOfPrecedency")}</HvTypography>
             </HvTypography>
         </div>
-        {sourceSuggestions?.length === 0 && <div>
-            <HvDropdown disabled className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} />
-            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
-        </div>}
-        {
-            [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)
-                .map((sourceNode) => {
-                    if (sourceNode.sourceInstance === null) {
-                        return <div key={sourceNode.precedence}>
-                            <div className={classes.flexDisplay}>
-                                <span className={classes.precedenceStyle}>{sourceNode.precedence}</span>
-                                <HvDropdown
-                                    maxHeight={250}
-                                    placeholder={t("Select_Task")}
-                                    className={classes.drodownBox}
-                                    id={"nodeTask"}
-                                    classes={{ rootList: classes.rootDropdown }}
-                                    values={suggestionData()}
-                                    onChange={(node) => onSourceChange(node, sourceNode.precedence)}
-                                    showSearch
-                                />
+        {props?.isSourcesLoading && <HvLoading></HvLoading>}
+        {!props?.isSourcesLoading && <>
+            {sourceSuggestions?.length === 0 && <div className={classes.flexDisplay}>
+                <HvDropdown disabled className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} />
+                <div className={classes.bindingContainer}>
+                    <img alt="" src={ICONS.LINE}></img>
+                    <div id="count" className={classes.bindingNoCount}>
+                        <span>@</span></div>
+                    <img alt="" src={ICONS.RIGHTARROW}></img>
+                </div>
+            </div>}
+            {selectedSourceNodes?.length > 0 &&
+                [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)
+                    .map((sourceNode) => {
+                        if (sourceNode.sourceInstance === null) {
+                            return <div key={sourceNode.precedence}>
+                                <div className={classes.flexDisplay}>
+                                    <HvDropdown
+                                        maxHeight={250}
+                                        placeholder={t("Select_Task")}
+                                        className={classes.drodownBox}
+                                        id={"nodeTask"}
+                                        classes={{ rootList: classes.rootDropdown }}
+                                        values={suggestionData()}
+                                        onChange={(node) => onSourceChange(node, sourceNode.precedence)}
+                                        showSearch
+                                    />
+                                    <div className={classes.bindingContainer}>
+                                        <img alt="" src={ICONS.LINE}></img>
+                                        <div id="count" className={classes.bindingNoCount}>
+                                            <span>@</span></div>
+                                        <img alt="" src={ICONS.RIGHTARROW}></img>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else {
+                            return <div key={sourceNode.precedence} className={classes.flexDisplay}>
+                                <span className={classes.rightMargin}>{sourceNode.precedence}</span>
+                                <div className={classes.wrapper}>
+                                    <div className={classes.taskIcon}>
+                                        <TaskControlIcon
+                                            type={sourceNode.sourceInstance?.type}
+                                            Status={sourceNode.sourceInstance?.status}
+                                            label={sourceNode.sourceInstance?.label}
+                                            id={sourceNode.sourceInstance.id}
+                                            disabledTask={false}
+                                        />
+                                    </div>
+                                    <div className={classes.actionBtn}>
+                                        <HvDropDownMenu
+                                            className={classes.moreActionsButton}
+                                            placement="left"
+                                            onClick={(e, item) => {
+                                                openPanel(item);
+                                            }}
+                                            disablePortal={true}
+                                            keepOpened={false}
+                                            dataList={[
+                                                {
+                                                    label: t("MoveUpPrecedency"),
+                                                    name: "MOVE_UP",
+                                                    icon: (
+                                                        <img alt="" src={ICONS.UPARROW}></img>
+                                                    ),
+                                                    source: sourceNode
+                                                },
+                                                {
+                                                    label: t("MoveDownPrecedency"),
+                                                    name: "MOVE_DOWN",
+                                                    icon: (
+                                                        <img alt="" src={ICONS.DOWNARROW}></img>
+                                                    ),
+                                                    source: sourceNode
+                                                },
+                                            ]}
+                                            id="dropdown-menus"
+                                        />
+
+                                        <HvButton category="ghost" icon className={classes.rightMargin} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
+                                        </HvButton>
+                                    </div>
+                                </div>
                                 <div className={classes.bindingContainer}>
                                     <img alt="" src={ICONS.LINE}></img>
-                                    <div id="count" className={classes.bindingNoCount}>
-                                        <span>@</span></div>
+                                    <div id="count" className={classes.bindingCount}>
+                                        <span>{getBindingsCount(sourceNode)}</span><span>@</span></div>
                                     <img alt="" src={ICONS.RIGHTARROW}></img>
                                 </div>
                             </div>
-                        </div>
-                    }
-                    else {
-                        return <div key={sourceNode.precedence} className={classes.flexDisplay}>
-                            <span className={classes.rightMargin}>{sourceNode.precedence}</span>
-                            <div className={classes.wrapper}>
-                                <div className={classes.taskIcon}>
-                                    <TaskControlIcon
-                                        type={sourceNode.sourceInstance?.type}
-                                        Status={sourceNode.sourceInstance?.status}
-                                        label={sourceNode.sourceInstance?.label}
-                                        id={sourceNode.sourceInstance.id}
-                                        disabledTask={false}
-                                    />
-                                </div>
-                                <div className={classes.actionBtn}>
-                                    <HvDropDownMenu
-                                        className={classes.moreActionsButton}
-                                        placement="left"
-                                        onClick={(e, item) => {
-                                            openPanel(item);
-                                        }}
-                                        disablePortal={true}
-                                        keepOpened={false}
-                                        dataList={[
-                                            {
-                                                label: t("MoveUpPrecedency"),
-                                                name: "MOVE_UP",
-                                                icon: (
-                                                    <img alt="" src={ICONS.UPARROW}></img>
-                                                ),
-                                                source: sourceNode
-                                            },
-                                            {
-                                                label: t("MoveDownPrecedency"),
-                                                name: "MOVE_DOWN",
-                                                icon: (
-                                                    <img alt="" src={ICONS.DOWNARROW}></img>
-                                                ),
-                                                source: sourceNode
-                                            },
-                                        ]}
-                                        id="dropdown-menus"
-                                    />
+                        }
+                    })
+            }
+            {hasError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
+            }
+            <div className={classes.addSourceButton}>
+                <HvButton
+                    id={"AddSource"}
+                    category="ghost"
+                    startIcon={<Add />}
+                    onClick={() => {
+                        props.onAddSource()
+                    }}
+                    disabled={!props.canAddSource}
+                >
+                    {t("AddSource")}
+                </HvButton>
+            </div>
+        </>
+        }
 
-                                    <HvButton category="ghost" icon className={classes.rightMargin} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
-                                    </HvButton>
-                                </div>
-                            </div>
-                            <div className={classes.bindingContainer}>
-                                <img alt="" src={ICONS.LINE}></img>
-                                <div id="count" className={classes.bindingCount}>
-                                    <span>{getBindingsCount(sourceNode)}</span><span>@</span></div>
-                                <img alt="" src={ICONS.RIGHTARROW}></img>
-                            </div>
-                        </div>
-                    }
-                })
-        }
-        {hasError &&   
-        <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
-        }
     </>)
 };
 
