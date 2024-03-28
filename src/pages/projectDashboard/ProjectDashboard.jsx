@@ -277,7 +277,7 @@ const ProjectDashboard = (props) => {
                 <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
                     ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
                 <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                  {projectInfo?.shortName}
+                  {projectInfo?.shortName?.toUpperCase()}
                 </HvTypography>
                 <HvTag
                   classes={{ disabled: classes.tagDisable }}
