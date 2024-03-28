@@ -147,10 +147,10 @@ export const gatorSlice = createSlice({
             state.addEditColumn.open = false;
             state.addEditColumn.columnName = "";
             if (columnKey === null) { 
-                const length = state.gatorRenderData.columns.length;
+                const length = state.gatorRenderData.columns?.length;
                 const val = state.gatorRenderData.columns[length-1]?.key;
-                const lastIndex = val.lastIndexOf("_");
-                let data = val.slice(lastIndex + 1);
+                const lastIndex = val?.lastIndexOf("_");
+                let data = val?.slice(lastIndex + 1);
                 let newParameterColumnName;
                 if(!isNaN(data)){
                     data = +data + 1;

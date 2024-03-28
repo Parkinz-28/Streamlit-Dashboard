@@ -53,7 +53,6 @@ import { updateToggleView } from "../store/workspaceSlice";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { useParams } from "react-router-dom";
-
 function ComputingTaskControlPanelView(props) {
   const {
     handleCloseCreepageVoltageSLD,
@@ -122,7 +121,8 @@ function ComputingTaskControlPanelView(props) {
     isFormulaGenerated,
     inputMetaDataDetails,
     hasFormulaErrors,
-    setIsDiscard
+    setIsDiscard,
+    autoBindClickHandler
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -288,6 +288,9 @@ function ComputingTaskControlPanelView(props) {
     formulaButtonStyle: {
       margin: "0px 10px 0px 10px",
     },
+    formulaIconStyle: {
+      margin: "0px 5px",
+    },
     formulaGeneratedStyles: {
       "&:hover": {
         backgroundColor: theme.hv.palette.semantic.sema7,
@@ -422,6 +425,25 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               <>
+                {!loadingInOut && (<HvButton
+                  id="autobind-btn"
+                  variant="secondary"
+                  className={classes.formulaButtonStyle}
+                  onClick={() => {
+                    autoBindClickHandler();
+                  }}
+                  startIcon={
+                    <img
+                      alt=""
+                      src={
+                        ICONS.AUTOBIND
+                      }
+                      className={classes.formulaIconStyle}
+                    />
+                  }
+                >
+                  {t("AutoBind")}
+                </HvButton>)}
                 {!loadingInOut &&
                 (isInputsHasAnyValidationErrors ||
                   validateVectorGeneratorFlag ||
@@ -642,6 +664,7 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
+                   
                     {isVectorValidationRequired &&
                     props.taskId !== MMT_TASKID && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
                       <HvButton
@@ -884,7 +907,7 @@ function ComputingTaskControlPanelView(props) {
           groupId={props?.node?.data?.study_resource_group_id}
           isLoading={loading}
         />
-      )}
+      )}      
     </>
   );
 }

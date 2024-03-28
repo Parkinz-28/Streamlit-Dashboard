@@ -303,6 +303,7 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(openAddEditColumn(""))
   }
 
+  
   return {
     isViewerRole,
     handlePanelClose,

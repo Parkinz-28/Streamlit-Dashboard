@@ -476,6 +476,11 @@
   "DataType" : "Data Type",
   "AddColumn" : "Add Column",
   "AutoBind"  : "Auto Bind",
+  "AddSource" : "Add Source",
+  "Sources":"Sources",
+  "InOrderOfPrecedency": " in order of predecency",
+  "CreateBindings":"Create Bindings",
+  "NoSourcesParameterMessage": "No value on the Source Parameter",
   "DescriptionRequired" :"Description is required",
   "DataTypeRequired" : "DataType is required",
   "UnitRequired" : "Unit is required",
@@ -506,5 +511,8 @@
   "TemplateDeleted": "Template Deleted",
   "StationTagging":"Station Tagging",
   "PublishedStudiesLabel": "Published studies:",
-  "NoPublishedStuiesLabel": "No published studies"
+  "NoPublishedStuiesLabel": "No published studies",
+  "MoveUpPrecedency":"Move up in precedency",
+  "MoveDownPrecedency":"Move down in precedency",
+  "NoCompatibleTasksErrorMessage":"No compatible tasks available"
 }
