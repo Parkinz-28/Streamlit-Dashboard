@@ -173,7 +173,8 @@ const TaskNode = (props) => {
       fontSize:"10px",
       left:"2px",
         color:`${props?.data?.current_status === taskExecutionStatus?.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
-        backgroundColor:`${props?.data?.current_status === taskExecutionStatus?.Success?"#4C82C2":"#4141411A"}`
+        //backgroundColor:`${props?.data?.current_status === taskExecutionStatus?.Success?"#4C82C2":"#4141411A"}`
+        backgroundColor:`${props?.data?.current_status === taskExecutionStatus?.Success?"rgba(252,252,252,0.2)":"rgba(62,62,62,0.1)"}`
     },
   
     normalTag:{

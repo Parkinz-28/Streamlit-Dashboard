@@ -121,12 +121,12 @@ const AggIntNodes = (props) => {
 
     commonTagStyleAggrigator:{
       color: `${theme.hv.palette.atmosphere.atom1}`,
-      backgroundColor: `${props?.data?.isPublished? "#629C3D" : "#666666"}`
+      backgroundColor: `${props?.data?.isPublished? "rgba(252,252,252,0.2)" : "rgba(62,62,62,0.1)"}`
     },
 
     commonTagStyleIntegrator:{
       color: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? theme.hv.palette.accent.acce1 :theme.hv.palette.atmosphere.atom1}`,
-      backgroundColor: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? "#E7BA46" : props?.data?.current_status === integratorStatus.Latest ? "#629C3D" : "#666666"}`
+      backgroundColor: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? "rgba(252,252,252,0.2)" : props?.data?.current_status === integratorStatus.Latest ? "rgba(62,62,62,0.1)" : "rgba(252,252,252,0.2)"}`
     },
     
     stationTagTextstyle:{
