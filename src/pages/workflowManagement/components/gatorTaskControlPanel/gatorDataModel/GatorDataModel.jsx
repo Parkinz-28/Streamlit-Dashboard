@@ -629,7 +629,7 @@ function GatorDataModel(props) {
                     >
                       {column.sourceDisplayName}
                     </HvTypography>
-                    {tabelStatus !== aggregatorPanelStatus.Draft && (
+                    {tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && nodeType !== taskNodeTypes.integrator && !isPublished &&(
                       <HvDropDownMenu
                         id="download_dropdown"
                         keepOpened={false}
