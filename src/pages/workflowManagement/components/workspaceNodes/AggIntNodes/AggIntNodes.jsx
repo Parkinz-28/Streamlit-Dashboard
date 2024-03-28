@@ -6,7 +6,7 @@ import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
-import { AGGREGATOR, INTEGRATOR, PRELIMINARY, APPROVED,NO_TAG } from "@core/constants";
+import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 
 
 const AggIntNodes = (props) => {
