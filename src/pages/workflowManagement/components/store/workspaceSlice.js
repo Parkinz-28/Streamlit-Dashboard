@@ -182,20 +182,16 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.PreviousOutput =
         action.payload.prev_execution_out_jsonb;
       state.canvas.selectedNode.OutputToggle = false;
-     state.canvas.selectedNode.InputMetadata = metaDataDetails;
-        state.canvas.selectedNode.taskAttributes =
-        // action.payload.taskAttributes;
-        { 
-          InputParameterDimensionType: '1D', // 'Scalar(T) || '1D'(T) || '2D'(T)
-          ExcludeScalarUserValues: true
-        };  
+      state.canvas.selectedNode.InputMetadata = metaDataDetails;
+      state.canvas.selectedNode.additional_configuration =
+        action.payload.additional_configuration;
       state.canvas.selectedNode.Input.default_Value =
         action.payload.default_value ||  {};
       if (
         state?.canvas?.selectedNode?.InputMetadata?.aliases &&  Object.keys(state?.canvas?.selectedNode?.InputMetadata?.aliases).length 
         && state?.selectedProject?.projectStatus !== ARCHIVED
       ) {
-        const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.taskAttributes);
+        const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
         const hasAnyError = updateBindingErrors(
           state.canvas.selectedNode.Input.Input_jsonb,
           isVectorValidationRequired,
@@ -497,7 +493,7 @@ export const workspaceSlice = createSlice({
     },
     initiateCalculation: (state, action) => {
       state.canvas.selectedNode.OutputToggle = false;
-      const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.taskAttributes);
+      const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
       let hasAnyError = updateAllParameterErrors(
         state.canvas.selectedNode.Input.Input_jsonb,
         isVectorValidationRequired,

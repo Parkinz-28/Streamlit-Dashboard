@@ -408,7 +408,7 @@ export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
 }
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
     let errors;
-    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.taskAttributes);
+    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);

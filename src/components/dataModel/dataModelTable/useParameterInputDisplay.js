@@ -80,8 +80,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const taskAttributes = useSelector((state) =>state.workspaceStore.canvas.selectedNode.taskAttributes);
-  const isVectorValidationRequired = isDimensionsAllowed(taskAttributes);
+  const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
   const dispatch = useDispatch();
 
   // States for Input

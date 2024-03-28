@@ -70,8 +70,8 @@ const useDataBinding = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const taskAttributes = useSelector((state) =>state.workspaceStore.canvas.selectedNode.taskAttributes);
-  const isVectorValidationRequired = isDimensionsAllowed(taskAttributes);
+  const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
   const isGatorVectorValidationRequired = useSelector((state) =>state.gatorStore?.gatorRenderData?.is_vector_validation);
   const nodeType = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.type)
   const [targetUnit, setTargetUnit] = useState("");

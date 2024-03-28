@@ -5,8 +5,8 @@ import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex }
 import { vectorType } from "../enums";
 
 
-export const isDimensionsAllowed = (taskAttributes) => {
-  return taskAttributes.InputParameterDimensionType === '1D' || taskAttributes.InputParameterDimensionType === '2D';
+export const isDimensionsAllowed = (additional_configuration) => {
+  return additional_configuration?.InputParameterDimensionType === '1D' || additional_configuration?.InputParameterDimensionType === '2D';
 }
 
 export function createParameters(dataModel, output, taskName) {
@@ -369,7 +369,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   if (isSourceNodeUndefined) {
     errors = [SOURCE_NODE_UNDEFINED_MSG];
   }
-  //implicit validation of user entry based on taskAttributes
+  //implicit validation of user entry based on additional_configuration
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
     const isScalar = (item, isTSENode) => {
@@ -395,7 +395,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
       }
       return false;
     }
-    switch (selectedNode?.taskAttributes?.InputParameterDimensionType) {
+    switch (selectedNode?.additional_configuration?.InputParameterDimensionType) {
       case 'Scalar':
         const isScalarValue = isScalar(item, isTSENode);
         if (!isScalarValue) {
