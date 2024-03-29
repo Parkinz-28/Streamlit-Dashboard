@@ -299,7 +299,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         projectStage: data?.project_stage
       })
     );
-    Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}/${selectedGroup}`);
+    Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}`);
   };
 
 

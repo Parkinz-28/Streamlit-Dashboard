@@ -11,7 +11,6 @@ import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutat
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { workspaceStageType } from "@core/enums";
 
 const useProjectDashboard = () => {
   const [loadingPage, setLoadingPage] = useState(false);
@@ -41,11 +40,6 @@ const useProjectDashboard = () => {
       }
     ]
   });
-useEffect(() => {
-if (projectInfo?.projectId && !Object.values(workspaceStageType).includes(projectStage)) {
-      Navigate(`/${ROUTECONTANT.NOTFOUND}`);
-  }
-}, [projectInfo?.projectId]);
 
   useEffect(() => {
     setLoadingPage(true);
@@ -84,8 +78,7 @@ if (projectInfo?.projectId && !Object.values(workspaceStageType).includes(projec
 
   const handleStudyCardClick = (item) => {
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${projectInfo?.projectId}`;
-    const selectedGroup = projectInfo?.groupName;
-    Navigate({ pathname: `${baseURL}/${selectedGroup}/${item?.short_name}` });
+    Navigate({ pathname: `${baseURL}/${item?.short_name}` });
   }
 
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
