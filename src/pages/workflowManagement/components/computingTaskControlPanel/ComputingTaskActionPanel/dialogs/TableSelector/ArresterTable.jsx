@@ -120,7 +120,8 @@ const ArresterTable = (props) => {
     checkAllErrors,
     taskId,
     selectedArresterTableRecord,
-    isViewerRole
+    isViewerRole,
+    selectedNode
   } = useArresterTable(props);
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
@@ -193,7 +194,7 @@ const ArresterTable = (props) => {
           {!toggleTableArresterWindow ? (
             <HvButton
               onClick={() => {
-                checkAllErrors();
+                checkAllErrors(selectedNode);
                 onGenerateClick();
               }}
               id="table-btn-arrester"

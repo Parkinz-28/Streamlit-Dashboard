@@ -342,7 +342,8 @@ const SecondTableSelector = (props) => {
     onGenerateClick,
     isLoading,
     validationCheckCurrentParams,
-    initArresterInputData
+    initArresterInputData,
+    selectedNode
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -570,7 +571,7 @@ const SecondTableSelector = (props) => {
                           parsedValue,
                           "value"
                         );
-                        validationCheckCurrentParams(index, event.target.value);
+                        validationCheckCurrentParams(selectedNode, index, event.target.value);
                         dispatch(setIsDirtyArresterTable(true));
                       }
                     }}

@@ -376,7 +376,11 @@ const isEligibleVectorProperty = (props, selectedNode) => {
     let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
     let entry = hasAnEntry(prop.value)
     let coma = hasCommaOrSemiColon(prop.value)
-    return (enable && type && entry && coma)
+    if(selectedNode?.additional_configuration?.ExcludeScalarUserValues){
+      return (enable && type && entry && coma)
+    } else{
+      return (enable && type && entry)
+    }
 }
 
 export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJsonInput) => {
