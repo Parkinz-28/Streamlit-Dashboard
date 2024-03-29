@@ -101,7 +101,7 @@ const useWorkspaceHeader = (props) => {
         } else {
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
+          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
         }
       }
     }
@@ -140,57 +140,6 @@ const useWorkspaceHeader = (props) => {
   const handleConfirmationPopUp = () => {
     setOpenExportCanvasPopup(true);
   }
-  const handleStageChange = (selection) => {
-    dispatch(updateIsPublished(false));
-    props.setNewNodesFromResponse(true)
-    props.setShowPaneContext(false)
-    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length === undefined) {
-      dispatch(displayTemplates(false));
-    }
-    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length !== undefined) {
-      dispatch(displayTemplates(false));
-    }
-    workSpaceSliceInfo.setTaskNodeFunc();
-    if (props.isDirty === true) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isStageClicked: true
-      }));
-      if (props.stage !== selection.data) {
-        props.setTempStage(selection.data);
-        props.headerChangeHandler(STAGE);
-      }
-    }
-    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isStageClicked: true
-      }));
-      if (props.stage !== selection.data) {
-        props.setTempStage(selection.data);
-        props.headerChangeHandler(STAGE);
-      }
-    }
-    else {if(props.stage !== selection.data){
-      dispatch(setIsAggregatorPanelOpen(false));
-      props.setOpenDrawer(false);
-      props.setPanel(false);
-      if (!props.saveButton) {
-        if (props.stage !== selection.data) {
-          props.setTempStage(selection.data);
-          props.headerChangeHandler(STAGE);
-        }
-      } else {
-        props.setStage(selection.data);
-        props.setStudyFlag(!props.studyFlag);
-        navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
-      }
-    }
-  }
-  }
-
 
   const handleVersionCreation = () => {
     props.setOpenIntregtorDrawer(false)
@@ -288,13 +237,12 @@ const useWorkspaceHeader = (props) => {
         isDashboardButtonClicked: true
       }));
     } else {
-        navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}/${props?.stage}`);
+        navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
     }
   }
 
   return {
     handleStudyTabsChange,
-    handleStageChange,
     selectedStudyData,
     studyShortName,
     handleVersionCreation,
