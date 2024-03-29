@@ -276,8 +276,8 @@ const useDataBinding = (props) => {
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
-  const targetNodeId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data.id)
-  const targetNodeStation = getCanvasDetails.reactFlowInstance.getNode(targetNodeId).data.station
+  const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
+  const targetNodeStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
 
   const allNodeIds = suggestionList.map((node) => {
     return node.id;
