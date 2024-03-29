@@ -154,6 +154,7 @@ const usePredefinedTemplate = () => {
   const handleClose = () => {
     setEnable(false);
     setEditTemplatePopup(false);
+    setPreviousValueID(-1);
   };
 
   const handleToggle = (e, index) => {
