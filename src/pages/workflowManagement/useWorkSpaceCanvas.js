@@ -2027,7 +2027,6 @@ const useWorkSpaceCanvas = (props) => {
      */
     const handleConfirmationModal = () => {
         setConfirmationDialog(true);
-        dispatch(setWorkSpaceStatus(false))
     };
 
     /**
