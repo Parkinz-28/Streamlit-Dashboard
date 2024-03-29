@@ -473,7 +473,7 @@
   "Select": "Select...",
   "EnterDescription": "Enter parameter description",
   "EnterParaName" : "Enter parameter name",
-  "DataType" : "Data Type",
+  "DataType" : "Data Type*",
   "AddColumn" : "Add Column",
   "AutoBind"  : "Auto Bind",
   "AddSource" : "Add Source",
@@ -482,7 +482,7 @@
   "CreateBindings":"Create Bindings",
   "NoSourcesParameterMessage": "No value on the Source Parameter",
   "DescriptionRequired" :"Description is required",
-  "DataTypeRequired" : "DataType is required",
+  "DataTypeRequired" : "Select Data type",
   "UnitRequired" : "Unit is required",
   "NameRequired" : "Name is required" ,
   "EnterColumnName" : "Enter column name",
@@ -512,7 +512,12 @@
   "StationTagging":"Station Tagging",
   "PublishedStudiesLabel": "Published studies:",
   "NoPublishedStuiesLabel": "No published studies",
+  "Description": "Description*",
+  "horizontal": "horizontal",
+  "vertical": "vertical",
   "MoveUpPrecedency":"Move up in precedency",
   "MoveDownPrecedency":"Move down in precedency",
-  "NoCompatibleTasksErrorMessage":"No compatible tasks available"
+  "NoCompatibleTasksErrorMessage":"No compatible tasks available",
+  "String": "String",
+  "DeleteParameter" : "Delete Parameter"
 }

@@ -350,3 +350,13 @@ query PublishedStudies($projectId: Int!) {
     release_notes
   }
 }`
+
+export const GET_PARAMETER_DATA_TYPE = gql`
+query GetUnitParameterListWithUnit {
+  UnitParameterList:fn_get_unit_parameter_list {  
+    unit
+  }
+  DataType:parameter_data_type{
+    data_type
+  }
+}`
