@@ -339,9 +339,7 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                          value = {
-                             initArresterInputData[item.groupKey].value
-                          }
+                          value = {initArresterInputData[item.groupKey].value}
                           onChange={(event) => {
                             updateValuetoJSON(
                               item?.groupKey,

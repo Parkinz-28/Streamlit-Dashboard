@@ -16,9 +16,9 @@ const AppRoutes = (props) => (
     <Route exact path={`/`} element={props.isNotAuthorised ? <NoAccess /> : <Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
     <Route path={`/${ROUTECONTANT.PROJECT}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />} />
     <Route path={`/${ROUTECONTANT.STUDY}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
-    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:projectStage/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />} />
+    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />} />
     <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
-    <Route path={`/${ROUTECONTANT.ProjectLanding}/:urlProjectId/:projectStage`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />} />
+    <Route path={`/${ROUTECONTANT.ProjectLanding}/:urlProjectId`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />} />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={<NotFound />} />
     <Route exact path={`/${ROUTECONTANT.NOACCESS}`} element={<NoAccess />} />

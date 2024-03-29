@@ -1,10 +1,10 @@
 import gql from "graphql-tag";
 
 export const CREATE_PROJECT = gql`
-  mutation CreateProject($objects: project_insert_input!) {
-    insert_project_one(object: $objects) {
-      project_name
+  mutation ManageProject($projectDetails: jsonb!, $projectid: Int!) {
+    fn_manage_project(args: {project_details: $projectDetails, projectid: $projectid}) {
       project_id
+      project_name
     }
   }
 `;

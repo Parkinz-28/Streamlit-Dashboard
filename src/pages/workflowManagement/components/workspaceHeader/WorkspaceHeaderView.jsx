@@ -104,8 +104,8 @@ const useStyles = makeStyles((theme) => ({
     marginRight: 5
   },
   versionDropRootList: {
-    maxWidth: 240,
-    minWidth:230,
+    maxWidth: 260,
+    minWidth:250,
     "& .HvDropdown-dropdown": {
       marginTop: 5
     },
@@ -204,7 +204,6 @@ const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
   const {
     handleStudyTabsChange,
-    handleStageChange,
     selectedStudyData,
     studyShortName,
     handleVersionCreation,

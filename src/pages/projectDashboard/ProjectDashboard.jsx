@@ -192,20 +192,6 @@ const ProjectDashboard = (props) => {
       fontSize: 14,
       letterSpacing: 0.36,
     },
-    fadedShortName:{
-      color: theme.hv.palette.accent.acce1,
-      margin: "0 10px",
-      height: 20,
-      width: "auto",
-      padding: "1px 4px",
-      borderRadius: "2px",
-      fontWeight: 400,
-      lineHeight: '21px',
-      fontSize: 14,
-      letterSpacing: 0.36,
-      opacity: 0.4,
-      cursor: "default",
-    },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
       margin: "0 16px",
@@ -227,7 +213,7 @@ const ProjectDashboard = (props) => {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
-      cursor: 'default',
+      cursor: 'not-allowed',
       "&:hover": {
         background: theme.hv.palette.atmosphere.atmo3,
         },
@@ -288,11 +274,10 @@ const ProjectDashboard = (props) => {
                 variant="highlight"
                 id="project-name"
               >
-                <HvTypography className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
+                <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
                     ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
-                <HvTypography variant="highlight" id="short-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedShortName: classes.shortName}>
-                  {projectInfo?.shortName}
+                <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
+                  {projectInfo?.shortName?.toUpperCase()}
                 </HvTypography>
                 <HvTag
                   classes={{ disabled: classes.tagDisable }}
@@ -316,7 +301,17 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                <HvButton
+                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
+                  <HvButton
+                    className={classes.archiveBtn}
+                    category="semantic"
+                    startIcon={<Archives />}
+                    id="archive-btn"
+                  >
+                    {t("ArchivedLabel")}
+                  </HvButton>
+                )}
+                 <HvButton
                   className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
                   disabled={
                     !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
@@ -330,19 +325,10 @@ const ProjectDashboard = (props) => {
                     background: projectInfo?.projectStage?.background_color,
                     color: projectInfo?.projectStage?.fore_color,
                   }}
+                  id="stage-button"
                 >
                   {projectInfo?.groupName}
                 </HvButton>
-                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
-                  <HvButton
-                    className={classes.archiveBtn}
-                    category="semantic"
-                    startIcon={<Archives />}
-                    id="archive-btn"
-                  >
-                    {t("ArchivedLabel")}
-                  </HvButton>
-                )}
                 <HvDropDownMenu
                   className={classes.moreActionsButton}
                   placement="left"

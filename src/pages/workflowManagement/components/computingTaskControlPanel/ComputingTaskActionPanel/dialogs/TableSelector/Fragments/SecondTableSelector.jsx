@@ -564,7 +564,7 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!props.isProjectArchived &&  !props.isViewerRole) {
+                      if (!props.isProjectArchived && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,

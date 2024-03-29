@@ -13,7 +13,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Next } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
@@ -192,6 +192,7 @@ const SelectStageDialog = (props) => {
     setNoteValue
   } = useSelectStageDialog(props);
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const DropdownColor = ({ label, backgroundColor, textColor, status }) => {
     return (
@@ -202,6 +203,7 @@ const SelectStageDialog = (props) => {
           height: "25px",
           borderRadius: "3px",
         }}
+        id='dropdown-stages'
         className={classes.listItems}
       >
         {label}
@@ -237,18 +239,20 @@ const SelectStageDialog = (props) => {
             {t("ChangeStageLabel")}
           </HvDialogTitle>
 
-          <HvDialogContent className={classes.dialongContentBorder}>
+          <HvDialogContent id='stage-dialog-content' className={classes.dialongContentBorder}>
             <div
               className={
                 Object.keys(errors)?.length
                   ? classes.itemsTextError
                   : classes.itemsText
               }
+              id='dialog-div'
             >
-              <div className={classes.buttonDiv}>
+              <div className={classes.buttonDiv} id='button-div'>
                 <HvLabel
                   label={t("PresentStageLabel")}
                   className={classes.labelText}
+                  id='present-stage'
                 />
                 <HvButton
                   category="ghost"
@@ -257,13 +261,14 @@ const SelectStageDialog = (props) => {
                     background: projectInfo?.projectStage?.background_color,
                     color: projectInfo?.projectStage?.fore_color,
                   }}
+                  id='present-stage-btn'
                 >
                   {projectInfo?.groupName}
                 </HvButton>
               </div>
 
               <div className={classes.iconStyle}>
-                <Next />
+                <Next id='icon-next'/>
               </div>
 
               <div>
@@ -321,13 +326,13 @@ const SelectStageDialog = (props) => {
               )}
             />
 
-            <HvTypography className={classes.publishedText}>
+            <HvTypography id='published-typography' className={classes.publishedText}>
               {publishedStudyData?.view_published_data?.length ? (
                 <>
-                  <HvLabel className={classes.publishedVersionLabel} label={t('PublishedStudiesLabel')} />
+                  <HvLabel id="published-label" className={classes.publishedVersionLabel} label={t('PublishedStudiesLabel')} />
                     {publishedStudyData?.view_published_data?.map((item,index) => (
                       <>
-                      <HvTag className={classes.publishedTags} disabled label={`${item?.study_name} v${item?.version_num}`}/>
+                      <HvTag id="published-tag" className={classes.publishedTags} disabled label={`${item?.study_name} v${item?.version_num}`}/>
                       </>
                     ))}
                 </>
@@ -346,10 +351,10 @@ const SelectStageDialog = (props) => {
             </HvButton>
             <HvButton
               type="submit"
-              id={"submit-btn"}
+              id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}
             >
-              {t("Submit")}
+              {t("SubmitBtnLabel")}
             </HvButton>
           </HvDialogActions>
         </form>

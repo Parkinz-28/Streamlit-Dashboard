@@ -102,8 +102,7 @@ const useSelectStageDialog = (props) => {
                 projectStage: res?.data?.fn_update_project_stage[0]?.project_stage
               })
             );
-            const selectedGroup = res?.data?.fn_update_project_stage[0]?.stage;
-            Navigate(`/${ROUTECONTANT.ProjectLanding}/${projectInfo?.projectId}/${selectedGroup}`);
+            Navigate(`/${ROUTECONTANT.ProjectLanding}/${projectInfo?.projectId}`);
           } else {
             displayErrorSnackBar(t('StageUpdateFailedMsg'));
             props.setOpenStageWindow(false);

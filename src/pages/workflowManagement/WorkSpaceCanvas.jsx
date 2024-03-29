@@ -26,6 +26,7 @@ import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
+import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 
 const WorkSpaceCanvas = (props) => {
     const ableLock = false;
@@ -141,8 +142,7 @@ const WorkSpaceCanvas = (props) => {
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader,
-        tagStationToNodes,
-        selectedStationName
+        tagStationToNodes
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -409,7 +409,6 @@ const WorkSpaceCanvas = (props) => {
                                 unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
                                 tagStationToNodes={tagStationToNodes}
-                                selectedStationName={selectedStationName}
                             />
                         )}
                     </div>
@@ -421,6 +420,7 @@ const WorkSpaceCanvas = (props) => {
                     onDiscardClick = {onDiscardChangesAndRefreshClick}
                 />
             }
+            <AutoBindView></AutoBindView>
         </>
     );
 };

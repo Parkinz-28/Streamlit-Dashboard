@@ -140,7 +140,7 @@ const usePredefinedTemplate = () => {
     }
   };
 
-  const handleClick = (event, item,value,index) => {
+  const handleClick = (event, item,value) => {
     event.preventDefault();
     if (item.id === 1) {
       setEnable(true);
@@ -157,6 +157,7 @@ const usePredefinedTemplate = () => {
   const handleClose = () => {
     setEnable(false);
     setEditTemplatePopup(false);
+    setPreviousValueID(-1);
   };
 
   const handleToggle = (e,index)=>{
@@ -164,8 +165,10 @@ const usePredefinedTemplate = () => {
      e.stopPropagation();
      if(previousValueID === -1){
      setPreviousValueID(index);
-     } else {
+     } else if(previousValueID === index){
       setPreviousValueID(-1);
+      } else {
+      setPreviousValueID(index);
      }
   }
   return {

@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT } from "@core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -129,10 +129,11 @@ const useArresterTable = (props) => {
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
+            if (key != DCOV){
             let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
-            errors = getValidationRuleErrors(selectedNode, {...parameter.value,value:resolvedValue});
-          } else {
-            errors = getValidationRuleErrors(selectedNode, {...parameter?.value,value : initArresterInputData[key]?.value});
+            errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
+         } } else {
+            errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
           }
         }
         if (errors.length > 0 && !errorParamKey.includes(key)) {

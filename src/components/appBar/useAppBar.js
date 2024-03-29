@@ -10,7 +10,6 @@ import { handleLogout } from "@core/services/authService/authService";
 import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN } from "@core/constants";
-import { workspaceStageType } from "@core/enums";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { setLogOutState } from "@app/appSlice";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
@@ -126,7 +125,7 @@ const useAppBar = () => {
 
   }, [studiesLoading, selectedStudies]);
   useEffect(() => {
-    if (projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)) {
+    if (projectDetail?.project_name || param[1] === ROUTECONTANT.WORKSPACE ) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
     dispatch(setWorkspaceUsedBy(value));

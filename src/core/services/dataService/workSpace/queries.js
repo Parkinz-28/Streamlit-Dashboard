@@ -282,6 +282,28 @@ export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid:
   }
 }`
 
+export const GET_MAPPING_PARAMETERS = gql`query GetListMappingParameter($workspaceid:Int!,$taskinstanceid:Int!,$sourcetaskinstances:jsonb!)
+{
+  fn_get_list_mapping_parameter(args: {workspaceid: $workspaceid, taskinstanceid:$taskinstanceid, source_task_instances:$sourcetaskinstances }) {
+    mappings
+    non_applied_mappings
+    target_task_instance_id
+    workspace_id
+  }
+}`
+
+export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid: Int!, $taskinstanceid: Int!) {
+  fn_get_auto_bind_sources(args: {taskinstanceid: $taskinstanceid, workspaceid: $workspaceid}) {
+    source_current_status
+    source_node_name
+    source_task_id
+    source_task_instance_id
+    source_task_name
+    target_task_id
+    target_task_instance_id
+    workspace_id
+  }
+}`
 
 export const GET_AGGREGATOR_DATA = gql`
 query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
@@ -313,7 +335,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
 
 export const GET_ALL_STAGES = gql`
 query GetProjectStages {
-  project_stages {
+  project_stages(order_by: {stage_id: asc}) {
     name
     background_color
     fore_color
@@ -327,5 +349,15 @@ query PublishedStudies($projectId: Int!) {
     version_num
     output_status
     release_notes
+  }
+}`
+
+export const GET_PARAMETER_DATA_TYPE = gql`
+query GetUnitParameterListWithUnit {
+  UnitParameterList:fn_get_unit_parameter_list {  
+    unit
+  }
+  DataType:parameter_data_type{
+    data_type
   }
 }`

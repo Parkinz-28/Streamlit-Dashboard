@@ -71,6 +71,17 @@ const useStyles = makeStyles((theme) => ({
     marginTop: "30px"
   },
 
+  dropRootList: {
+    "& .HvDropdownList-listContainer": {
+      padding: 5,
+      minHeight: "50px",
+      maxHeight: "140px",
+      display: "block",
+      position: "relative",
+      overflowY: "scroll",
+    },
+  },
+
   border_Style: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 16,
@@ -128,21 +139,27 @@ const NewParameterView = (props) => {
   const classes = useStyles();
   const theme = useTheme();
   const { t } = useTranslation();
+  const dropdownValues = props.dataType?.data?.DataType;
+  const dropdownValuesForUnit = props.dataType?.data?.UnitParameterList[0]?.unit;
   const {
-    description,
     dataType, 
     unit, 
-    createNewData,
+    parseStatus,
+    parseStatusMessage,
+    onSubmit,
+    updateName,
+    updateDescription,
     handleDataTypeChange,
-    isUnitDisabled,
     handleUnitChanges,
     formErrors,
     handleSubmit,
     control,
-    isDescriptionError,
-    setIsdescriptionError
+    setValue,
+    isVectorCheck,
+    onCheckClick
   } = useNewParameter(props);
   
+  const flag = dataType === t("String") ? true :false;
   return (
     <HvDialog
       className={classes.dialog_style}
@@ -155,24 +172,27 @@ const NewParameterView = (props) => {
        <HvDialogTitle className={classes.title_Style}>
         {t("NewParameter")}
       </HvDialogTitle>
+      
+      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" >
       <HvDialogContent className={classes.themeContainer}>
-      <form onSubmit={handleSubmit(createNewData)}>
-       
       <Controller
             name="name"
             control={control}
-            render={({ field }) => (
-              <>
+            render={({ field: { name } }) => (
                 <HvInput
-                  
-                  {...field}
-                  //value = {name}
+                  name={name}
                   className={classes.name_Style}
+                  value={props.name }
                   type="text"
                   label={t("Name")}
+                  onChange={(event) => updateName(event)}
                   placeholder={t("EnterParaName")}
+                  status={parseStatus(name)}
+                  statusMessage={parseStatusMessage(name)}
+                  onBlur={(evt, value) =>
+                  setValue(name, value, { shouldValidate: true })
+                }
                 />
-              </>
             )}
           />  <div >{ formErrors?.name?.message ?
              <HvEmptyState
@@ -182,22 +202,28 @@ const NewParameterView = (props) => {
             /> : ""} </div>
      
      <Controller
-            name="Description"
+            name="description"
             control={control}
-            render={({ field }) => (
-              <>
+            render={({ field: { name } }) => (
                 <HvTextArea
-                   value = {description}
-                  {...field}
+                  name={name}
                   className={classes.desc_Style}
-                  onChange={(e) => setIsdescriptionError(true)}
+                  value={props.description}
+                  onChange={(event) => updateDescription(event)}
                   type="text"
                   label={t("Description")}
                   placeholder={t("EnterParaName")}
+                  status={parseStatus(name)}
+                  statusMessage={parseStatusMessage(name)}
+                  onBlur={(e) => {
+                  setValue(name, e.target.value, {
+                    shouldValidate: true,
+                    shouldDirty: true
+                  })
+                }}
                 />
-              </>
             )}
-          />  <div >{ formErrors?.description?.message && !isDescriptionError ?
+          />  <div >{ formErrors?.description?.message ?
              <HvEmptyState
               className={classes.hasErrorDescStyle}
              message={formErrors?.description?.message}
@@ -208,28 +234,58 @@ const NewParameterView = (props) => {
         <Controller
             name="dataType"
             control={control}
-            render={({ field }) => (
+            render={({ field: { name } }) => (
               <HvDropdown
-                {...field}
-                onChange={(e) => handleDataTypeChange(e.value)}
-                value={dataType}
+                maxHeight={200}
+                name={name}
+                values={dropdownValues?.map((item) => {
+                  return {
+                    label: item.data_type,
+                    selected: item.data_type === dataType,
+                  };
+                })}
+                status={parseStatus(name)}
+                statusMessage={parseStatusMessage(name)}
+                onChange={(e, item) => {
+                  setValue(name, e?.label, { shouldValidate: true });
+                  handleDataTypeChange(e);
+                }}
                 className={classes.drop_Style}
                 label={t("DataType")}
               />
             )}
           />
-        <HvDropdown
-          onChange={handleUnitChanges}
-          value={unit}
-          className={classes.unit_Style}
-          label={t("Unit")}
-          disabled={isUnitDisabled}
-        />
+          <Controller
+            name="unit"
+            control={control}
+            render={({ field: { name } }) => (
+            <HvDropdown
+              values={dropdownValuesForUnit?.map((item) => {
+                return {
+                  label: item,
+                  selected: item === unit,
+                };
+              })}
+              className={classes.unit_Style}
+              classes={{
+                rootList: classes.dropRootList,
+              }}
+              label={t("Unit")}
+              disabled={flag}
+              disableClear={true}
+              onChange={(e, item) => {
+                setValue(name, e?.label, { shouldValidate: true });
+                handleUnitChanges(e);
+              }}
+            />)}
+          />
+        
         <HvCheckBox
-        label = {t("VectorsAllowed")}
-        height={148}
-        className={classes.vector_Style}
-      
+          label = {t("VectorsAllowed")}
+          height={148}
+          className={classes.vector_Style}
+          checked = {isVectorCheck}
+          onClick={onCheckClick}    
          />
       </div>
     
@@ -240,22 +296,19 @@ const NewParameterView = (props) => {
       icon={<Fail color={theme.hv.palette.accent.acce3} />}
     />
   )}
-  
-      </form>
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
         <HvButton category="ghost" onClick={()=>{props.setOpenNewParaView(false)}}>
           {t("Cancel")}
         </HvButton>
         <HvButton
-          id="Create-new-version-btn"
-          onClick={() => {
-            createNewData()
-          }}
+          type="submit"
+          category="primary"
         >
           {t("Create")}
         </HvButton>
       </HvDialogActions>
+      </form>
     </HvDialog>
   );
 };

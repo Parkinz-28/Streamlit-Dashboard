@@ -13,6 +13,7 @@ import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowMana
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
+import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useTSETaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -53,7 +54,7 @@ const useTSETaskControlPanel = (props) => {
     } else {
       setDisplayPanel(false);
     }
-  }, [props]);
+  }, [props.node]);
 
   useEffect(() => {
     if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
@@ -273,6 +274,9 @@ const useTSETaskControlPanel = (props) => {
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
   }
+  const autoBindClickHandler = () => {
+    dispatch(displayAutoBind())
+  }
 
   return {
     isViewerRole,
@@ -298,7 +302,8 @@ const useTSETaskControlPanel = (props) => {
     openTseExportDialog,
     setOpenTseExportDialog,
     closeTseExportDialog,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors,
+    autoBindClickHandler
   };
 };
 

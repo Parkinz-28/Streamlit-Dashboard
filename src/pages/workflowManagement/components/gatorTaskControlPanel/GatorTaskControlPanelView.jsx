@@ -84,7 +84,11 @@ function GatorTaskControlPanelView(props) {
     getUpdatedDataForIntegrator,
     saveCanvasData,
     openNewParaView,
-    addColumnClickHandler
+    addColumnClickHandler,
+    addRowClickHandler,
+    dataType,
+    setDataType,
+    autoBindClickHandler
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -430,13 +434,12 @@ function GatorTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!isLoading && isAggregator && (
+              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !props?.isProjectArchived && !isPublished && (
                 <>
                 <HvButton
                     id="formula-btn"
-                    onClick={()=>{setOpenNewParaView(true)}}
+                    onClick={()=>{addRowClickHandler()}}
                     variant="secondary"
-                    className={classes.formulaButtonStyle}
                     startIcon={
                       <img
                         alt=""
@@ -455,7 +458,6 @@ function GatorTaskControlPanelView(props) {
                     id="addColumn-btn"
                     onClick={()=>{addColumnClickHandler()}}
                     variant="secondary"
-                    className={classes.formulaButtonStyle}
                     startIcon={
                       <img
                         alt=""
@@ -472,10 +474,10 @@ function GatorTaskControlPanelView(props) {
                   <HvButton
                     id="formula-btn"
                     variant="secondary"
-                    className={classes.formulaButtonStyle}
                     startIcon={
                       <img
                         alt=""
+                        onClick={() => { autoBindClickHandler(); }}
                         src={
                           ICONS.AUTOBIND                         
                        }
@@ -704,7 +706,9 @@ function GatorTaskControlPanelView(props) {
         <NewParameterView
         openNewParaView={openNewParaView} 
         setOpenNewDataView={setOpenNewDataView} 
-          setOpenNewParaView={setOpenNewParaView} 
+          setOpenNewParaView={setOpenNewParaView}
+          dataType = {dataType} 
+          setDataType = {setDataType}
           />
       }
       <AddEditColumnModel />
