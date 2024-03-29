@@ -36,7 +36,6 @@ const AutoBindParameterMappings = () => {
       <Accordion
         className={classes.accordionHeader}
         classes={{ root: classes.accordionRoot }}
-        defaultExpanded
       >
         <AccordionSummary
           expandIcon={<Down />}

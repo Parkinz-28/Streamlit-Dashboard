@@ -16,8 +16,11 @@ const hasAnySources = (state) => {
     const suggestions = [...state.sourceSuggestions]
         .filter((node) => !state.selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label)) || []
     return suggestions.length > 0
-}
-
+};
+const hasAnyEmptySource = (state) => {
+    const emptySource = state.selectedSourceNodes.find((node)=> node.sourceInstance === null);
+    return emptySource === undefined || emptySource === null;
+};
 export const autoBindSlice = createSlice({
     name: "autoBindStore",
     initialState,
@@ -90,7 +93,7 @@ export const autoBindSlice = createSlice({
                     node.precedence = node.precedence - 1;
                 }
             })
-            state.canAddSource = true;
+            state.canAddSource = hasAnyEmptySource(state);
             state.shouldRefreshParameterMappings = true;
             if (state.selectedSourceNodes.length === 0) {
                 state.selectedSourceNodes = [{
@@ -119,11 +122,13 @@ export const autoBindSlice = createSlice({
         refreshParameterMappings: (state) => {
             state.shouldRefreshParameterMappings = true;
         },
+        resetRefreshParameterMappings: (state) => {
+            state.shouldRefreshParameterMappings = false;
+        },
         loadParameterMappings: (state, action) => {
             const { appliedMappings, deletedMappings } = action.payload;
             state.mappings.appliedMappings = appliedMappings || [];
             state.mappings.deletedMappings = deletedMappings || [];
-            state.shouldRefreshParameterMappings = false;
         },
         deleteParameter: (state, action) => {
             const deleteMapping = action.payload;
@@ -171,7 +176,8 @@ export const {
     decreasePrecedence,
     loadParameterMappings,
     deleteParameter,
-    validateSources
+    validateSources,
+    resetRefreshParameterMappings
 } = autoBindSlice.actions;
 
 export default autoBindSlice.reducer;

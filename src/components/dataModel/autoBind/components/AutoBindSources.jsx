@@ -80,7 +80,7 @@ const AutoBindSources = (props) => {
             </div>}
             {selectedSourceNodes?.length > 0 &&
                 [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)
-                    .map((sourceNode) => {
+                    .map((sourceNode, index) => {
                         if (sourceNode.sourceInstance === null) {
                             return <div key={sourceNode.precedence}>
                                 <div className={classes.flexDisplay}>
@@ -119,6 +119,7 @@ const AutoBindSources = (props) => {
                                     <div className={classes.actionBtn}>
                                         <HvDropDownMenu
                                             className={classes.moreActionsButton}
+                                            classes={{root: classes.root}}
                                             placement="left"
                                             onClick={(e, item) => {
                                                 openPanel(item);
@@ -129,6 +130,7 @@ const AutoBindSources = (props) => {
                                                 {
                                                     label: t("MoveUpPrecedency"),
                                                     name: "MOVE_UP",
+                                                    disabled: index === 0,
                                                     icon: (
                                                         <img alt="" src={ICONS.UPARROW}></img>
                                                     ),
@@ -137,6 +139,7 @@ const AutoBindSources = (props) => {
                                                 {
                                                     label: t("MoveDownPrecedency"),
                                                     name: "MOVE_DOWN",
+                                                    disabled: index === selectedSourceNodes.length - 1,
                                                     icon: (
                                                         <img alt="" src={ICONS.DOWNARROW}></img>
                                                     ),
