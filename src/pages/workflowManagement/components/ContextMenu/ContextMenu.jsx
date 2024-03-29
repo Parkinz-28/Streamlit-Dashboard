@@ -196,7 +196,7 @@ const ContextMenu = (props) => {
         onClick={() => tagStationToNodes(data)}
         selected={data?.station_shortname === contextNode?.data?.station}
       >
-        {`${data?.station_shortname} ${data?.station_name !== NO_TAG  ?(data?.station_name) :""}`}
+        {`${data?.station_shortname} ${data?.station_name !== data?.station_shortname ? "("+data?.station_name+")" :""}`}
       </HvListItem> 
     )
   })
@@ -243,7 +243,7 @@ const ContextMenu = (props) => {
           disablePortal={true}
           aria-label="dropdownMenu-1"
           keepOpened={true}
-          classes={{ baseContainer: classes.baseContainer,root:classes.borderBottomList }}
+          classes={{ baseContainer: classes.baseContainer,root:contextNode.type !== PAN ? classes.borderBottomList :"" }}
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
