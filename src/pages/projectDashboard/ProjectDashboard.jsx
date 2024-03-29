@@ -213,7 +213,7 @@ const ProjectDashboard = (props) => {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
-      cursor: 'default',
+      cursor: 'not-allowed',
       "&:hover": {
         background: theme.hv.palette.atmosphere.atmo3,
         },
@@ -277,7 +277,7 @@ const ProjectDashboard = (props) => {
                 <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
                     ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
                 <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                  {projectInfo?.shortName}
+                  {projectInfo?.shortName?.toUpperCase()}
                 </HvTypography>
                 <HvTag
                   classes={{ disabled: classes.tagDisable }}
@@ -301,7 +301,17 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                <HvButton
+                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
+                  <HvButton
+                    className={classes.archiveBtn}
+                    category="semantic"
+                    startIcon={<Archives />}
+                    id="archive-btn"
+                  >
+                    {t("ArchivedLabel")}
+                  </HvButton>
+                )}
+                 <HvButton
                   className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
                   disabled={
                     !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
@@ -319,16 +329,6 @@ const ProjectDashboard = (props) => {
                 >
                   {projectInfo?.groupName}
                 </HvButton>
-                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
-                  <HvButton
-                    className={classes.archiveBtn}
-                    category="semantic"
-                    startIcon={<Archives />}
-                    id="archive-btn"
-                  >
-                    {t("ArchivedLabel")}
-                  </HvButton>
-                )}
                 <HvDropDownMenu
                   className={classes.moreActionsButton}
                   placement="left"

@@ -3,7 +3,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
 import { setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
 import {
-  GET_AGGREGATOR_DATA
+  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
@@ -46,6 +46,7 @@ const useGatorTaskControlPanel = (props) => {
   const [openNewParaView, setOpenNewParaView] = useState(false);
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
+  const [dataType, setDataType] = useState([]);
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
@@ -67,6 +68,10 @@ const useGatorTaskControlPanel = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+  const [getParameterDataType] = useLazyQuery(
+    GET_PARAMETER_DATA_TYPE,
+     { fetchPolicy: "no-cache" }
+   );  
 
   useEffect(() => {
     if (props.node) {
@@ -303,6 +308,24 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(openAddEditColumn(""))
   }
 
+  const addRowClickHandler =() =>{
+    getDataTypes();
+    setOpenNewParaView(true)
+  }
+
+  const getDataTypes = ()=>{
+    getParameterDataType(
+      {
+        fetchPolicy: "network-only",
+      }
+    )
+    .then((res) => {
+      setDataType(res);
+    })
+    .catch((err) => {});
+  }
+
+  
   return {
     isViewerRole,
     handlePanelClose,
@@ -346,7 +369,11 @@ const useGatorTaskControlPanel = (props) => {
     saveCanvasData,
     setNewParameterDail,
     showNewParameterDail,
-    addColumnClickHandler
+    addColumnClickHandler,
+    addRowClickHandler,
+    getDataTypes,
+    dataType,
+    setDataType
   };
 };
 

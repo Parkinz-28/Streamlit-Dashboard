@@ -84,7 +84,11 @@ function GatorTaskControlPanelView(props) {
     getUpdatedDataForIntegrator,
     saveCanvasData,
     openNewParaView,
-    addColumnClickHandler
+    addColumnClickHandler,
+    addRowClickHandler,
+    dataType,
+    setDataType,
+    autoBindClickHandler
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -434,7 +438,7 @@ function GatorTaskControlPanelView(props) {
                 <>
                 <HvButton
                     id="formula-btn"
-                    onClick={()=>{setOpenNewParaView(true)}}
+                    onClick={()=>{addRowClickHandler()}}
                     variant="secondary"
                     startIcon={
                       <img
@@ -473,6 +477,7 @@ function GatorTaskControlPanelView(props) {
                     startIcon={
                       <img
                         alt=""
+                        onClick={() => { autoBindClickHandler(); }}
                         src={
                           ICONS.AUTOBIND                         
                        }
@@ -701,7 +706,9 @@ function GatorTaskControlPanelView(props) {
         <NewParameterView
         openNewParaView={openNewParaView} 
         setOpenNewDataView={setOpenNewDataView} 
-          setOpenNewParaView={setOpenNewParaView} 
+          setOpenNewParaView={setOpenNewParaView}
+          dataType = {dataType} 
+          setDataType = {setDataType}
           />
       }
       <AddEditColumnModel />

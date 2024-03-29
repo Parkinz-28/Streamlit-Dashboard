@@ -85,7 +85,8 @@ function GatorDataModel(props) {
     setSaveGatorTableData,
     tempText,
     onColumnClick,
-    horizontalScroll
+    rowColAutoScroll,
+    onDeleteRowData
   } = useGatorDataModel(props);
 
   const dispatch = useDispatch();
@@ -370,6 +371,7 @@ function GatorDataModel(props) {
     },
     parameterDisplayName: {
       flex: "auto",
+      display: "flex",
       "& .HvTypography-normalText": {
         width: "225px",
         fontSize: "14px",
@@ -471,17 +473,33 @@ function GatorDataModel(props) {
       justifyContent: "space-between",
     },
     FontColStyle: {
-      color: theme.hv.palette.accent.acce3
+      color: theme.hv.palette.accent.acce3,
     },
-    deleteColStyle:{
+    deleteColStyle: {
       "& .HvListItem-gutters": {
         display: "flex",
-        alignItems: "center"
+        alignItems: "center",
       },
       "& .HvListItem-startAdornment": {
-        padding: "0px"
-      }
-    }
+        padding: "0px",
+      },
+    },
+    deleteIcon: {
+      width: "11rem",
+      "& .HvListItem-disabled": {
+        color: theme.hv.palette.atmosphere.atmo5,
+        "& .HvTypography-selectedNavText ": {
+          color: theme.hv.palette.atmosphere.atmo5,
+        },
+      },
+      "& .HvListItem-gutters": {
+        display: "flex",
+        alignItems: "center",
+      },
+      "& .HvListItem-startAdornment": {
+        padding: "0px",
+      },
+    },
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -629,33 +647,36 @@ function GatorDataModel(props) {
                     >
                       {column.sourceDisplayName}
                     </HvTypography>
-                    {tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && nodeType !== taskNodeTypes.integrator && !isPublished &&(
-                      <HvDropDownMenu
-                        id="download_dropdown"
-                        keepOpened={false}
-                        dataList={[
-                          {
-                            id: "deleteCol",
-                            label: (
-                              <HvTypography
-                                variant="selectedNavText"
-                                className={classes.FontColStyle}
-                              >
-                                {DELETE_COLUMN}
-                              </HvTypography>
-                            ),
-                            icon: <DeleteIcon color={"#CC0000"} />,
-                          },
-                        ]}
-                        classes={{
-                          menuList: classes.deleteColStyle,
-                        }}
-                        onContainerCreation={() => {}}
-                        onClick={(e, item) => {
-                          onColumnClick(column, item);
-                        }}
-                      />
-                    )}
+                    {tabelStatus !== aggregatorPanelStatus.Draft &&
+                      !isDisabled &&
+                      nodeType !== taskNodeTypes.integrator &&
+                      !isPublished && (
+                        <HvDropDownMenu
+                          id="col_dropdown"
+                          keepOpened={false}
+                          dataList={[
+                            {
+                              id: "deleteCol",
+                              label: (
+                                <HvTypography
+                                  variant="selectedNavText"
+                                  className={classes.FontColStyle}
+                                >
+                                  {DELETE_COLUMN}
+                                </HvTypography>
+                              ),
+                              icon: <DeleteIcon color={"#CC0000"} />,
+                            },
+                          ]}
+                          classes={{
+                            menuList: classes.deleteColStyle,
+                          }}
+                          onContainerCreation={() => {}}
+                          onClick={(e, item) => {
+                            onColumnClick(column, item);
+                          }}
+                        />
+                      )}
                   </div>
                 </th>
               ))}
@@ -685,6 +706,34 @@ function GatorDataModel(props) {
                           : param.sourceDisplayName}
                       </HvTypography>
                     </HvTooltip>
+                    {tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && nodeType !== taskNodeTypes.integrator && !isPublished && (
+                      <HvDropDownMenu
+                        id="row_dropdown"
+                        keepOpened={false}
+                        dataList={[
+                          {
+                            id: "deleteRow",
+                            label: (
+                              <HvTypography
+                                variant="selectedNavText"
+                                className={classes.FontColStyle}
+                              >
+                                {t("DeleteParameter")}
+                              </HvTypography>
+                            ),
+                            icon: <DeleteIcon color={"#CC0000"} />,
+                          },
+                        ]}
+                        classes={{
+                          menuList: classes.deleteIcon,
+                          container: classes.dropDownMenu,
+                        }}
+                        onContainerCreation={() => {}}
+                        onClick={(e, item) => {
+                          onDeleteRowData(param);
+                        }}
+                      />
+                    )}
                   </div>
                 </td>
                 {gatorData.columns.map((column, index) => {
@@ -1067,7 +1116,7 @@ function GatorDataModel(props) {
   };
 
   return (
-    <div className={classes.inputOutputContainer} id="inputOutput" ref={horizontalScroll}>
+    <div className={classes.inputOutputContainer} id="inputOutput" ref={rowColAutoScroll}>
       <style>
         {`
             #inputOutput::-webkit-scrollbar-track{

@@ -104,6 +104,10 @@ import TseDrawerNodes from "./TseDrawerNodes.svg";
 import RowAddGator from "./RowAddGator.svg";
 import AddColumn from "./AddColumn.svg";
 import AutoBind from "./AutoBind.svg";
+import UpArrow from "./UpArrow.svg";
+import DownArrow from "./DownArrow.svg";
+import RightArrow from "./RightArrow.svg";
+import Line from "./Line.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -211,5 +215,9 @@ export const ICONS = {
   TSEDRAWERNODES: TseDrawerNodes,
   ROWADDGATOR: RowAddGator,
   ADDCOLUMN : AddColumn , 
-  AUTOBIND: AutoBind
+  AUTOBIND: AutoBind,
+  UPARROW: UpArrow,
+  DOWNARROW: DownArrow,
+  RIGHTARROW: RightArrow,
+  LINE: Line,
 };

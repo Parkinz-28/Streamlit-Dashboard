@@ -56,7 +56,8 @@ function TSETaskControlPanelView(props) {
     openTseExportDialog,
     setOpenTseExportDialog,
     closeTseExportDialog,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors,
+    autoBindClickHandler
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -156,6 +157,24 @@ function TSETaskControlPanelView(props) {
                 </HvButton>
               ) : ''}
               {!isViewerRole && !props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
+                <>
+                  <HvButton
+                    id="formula-btn"
+                    variant="secondary"
+                    className={classes.formulaButtonStyle}
+                    onClick={() => { autoBindClickHandler(); }}
+                    startIcon={
+                      <img
+                        alt=""
+                        src={
+                          ICONS.AUTOBIND
+                        }
+                        className={classes.formulaIconStyle}
+                      />
+                    }
+                  >
+                    {t("AutoBind")}
+                  </HvButton>
                 <SaveDraftView
                   handleSaveClick={props?.handleSaveClick}
                   saveButtonStatus={props?.saveButton}
@@ -166,6 +185,7 @@ function TSETaskControlPanelView(props) {
                   setUpdatedAt={props?.setUpdatedAt}
                   setIsDiscard = {()=>{}}
                 ></SaveDraftView>
+                </>
               )}
               {!loadingInOut && !props?.isProjectArchived && !isViewerRole && (
                 <>

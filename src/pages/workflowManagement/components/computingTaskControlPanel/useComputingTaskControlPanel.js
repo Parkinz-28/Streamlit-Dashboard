@@ -21,6 +21,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
 import jsonLogic from "json-logic-js-enhanced";
+import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
@@ -591,6 +592,10 @@ const useComputingTaskControlPanel = (props) => {
     );
   };
 
+  const autoBindClickHandler = () =>{
+    dispatch(displayAutoBind())
+  }
+  
   return {
     isViewerRole,
     validateVectorGeneratorFlag,
@@ -603,7 +608,7 @@ const useComputingTaskControlPanel = (props) => {
     showOutputToggle, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
-    inputMetaDataDetails, hasFormulaErrors, setIsDiscard
+    inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler
   };
 };
 

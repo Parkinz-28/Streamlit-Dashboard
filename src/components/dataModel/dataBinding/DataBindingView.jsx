@@ -223,7 +223,7 @@ const useStyles = makeStyles((theme) => ({
     alignItem: "center",
   },
   allInputIcon: {
-    width: "24px",
+    width: "22px",
     paddingBottom: "2px",
   },
   paraInputIcon: {
