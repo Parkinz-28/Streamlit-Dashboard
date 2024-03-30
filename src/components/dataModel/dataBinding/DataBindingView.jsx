@@ -28,7 +28,8 @@ import {
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
   INPUT,
-  STRING
+  STRING,
+  NO_TAG
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
@@ -433,7 +434,7 @@ const DataBindingView = (props) => {
             }
           </span>
           <span >
-            {stationShortName[0]?.data?.station !== undefined && <HvTypography className={classes.stationDisplay} variant="normalText">
+            {stationShortName[0]?.data?.station !== undefined && stationShortName[0]?.data?.station !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
               {stationShortName[0]?.data?.station}
             </HvTypography>}
           </span>
@@ -512,9 +513,21 @@ const DataBindingView = (props) => {
       if (a.station > b.station) return 1;
       return a.label.localeCompare(b.label);     
   });
+  const sortedTargetStation = targetStationTag.slice().sort((a, b) => {
+    if (a.station < b.station) return -1;
+    if (a.station > b.station) return 1;
+    return a.label.localeCompare(b.label);     
+});
+
+const sortedNoTagStation = noTagStation.slice().sort((a, b) => {
+  if (a.station < b.station) return -1;
+  if (a.station > b.station) return 1;
+  return a.label.localeCompare(b.label);     
+});
+
   const sortedSuggestions = [
-    ...targetStationTag, 
-    ...noTagStation,
+    ...sortedTargetStation,
+    ...sortedNoTagStation,
     ...sortedStationData]
     return sortedSuggestions.map(arr => {
         let isDisabled =

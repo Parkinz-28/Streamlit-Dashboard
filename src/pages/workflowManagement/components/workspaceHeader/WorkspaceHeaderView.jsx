@@ -204,7 +204,6 @@ const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
   const {
     handleStudyTabsChange,
-    handleStageChange,
     selectedStudyData,
     studyShortName,
     handleVersionCreation,

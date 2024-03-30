@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
-import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings } from '../store/autoBindSlice';
+import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings } from '../store/autoBindSlice';
 import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
 
 const useAutoBindSources = (props) => {
@@ -23,6 +23,7 @@ const useAutoBindSources = (props) => {
 
     const loadParameters = () => {
         if (shouldRefreshParameterMappings) {
+            dispatch(resetRefreshParameterMappings());
             const sourceInstances = selectedSourceNodes.map((node) => {
                 return {
                     "instance_id": node?.sourceInstance?.nodeId,

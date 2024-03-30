@@ -118,7 +118,8 @@ export const getParameterVectors = (source) => {
     if (prameterVectors[index]) {
       vectorValues.push({
         parameterName: key,
-        parameterVectorValue: prameterVectors[index]
+        parameterVectorValue: prameterVectors[index],
+        parameterKey: source[key].parameter
       })
     }
   });

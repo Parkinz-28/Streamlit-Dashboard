@@ -338,6 +338,11 @@ const useStyles = makeStyles((theme) => ({
   accordionHeader: {
     margin: "0 !important",
   },
+  root:{
+    "& .HvListItem-root":{
+      width: 194
+    }
+  }
 }));
 
 export default useStyles;

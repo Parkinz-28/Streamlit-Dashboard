@@ -348,7 +348,7 @@ const useComputingTaskControlPanel = (props) => {
       });;
       const generatedVectorValues = getParameterVectors(vectorGeneratorSourceCopy)
       generatedVectorValues.forEach((key)=>(
-        responseData.in_jsonb[key.parameterName].value= key.parameterVectorValue
+        responseData.in_jsonb[key.parameterKey].value= key.parameterVectorValue
         ))
       dispatch(updateSelectedNodeInputDetails({...input}));
       dispatch(setTempInputMetaData({aliases:{...responseData?.in_metadata}}));
