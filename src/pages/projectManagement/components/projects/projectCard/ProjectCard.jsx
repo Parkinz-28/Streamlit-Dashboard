@@ -538,6 +538,9 @@ function ProjectCard({
           }}
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setConfirmationDialog}
+          defaultButton={true}
+          titleId={"ArchiveConfirmationTitle"}
+          messageId={"ArchiveConfirmationMsg"}
         />
       )}
       {openDuplicateConfirmationDialog && (
