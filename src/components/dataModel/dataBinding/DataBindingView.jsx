@@ -790,7 +790,7 @@ const sortedNoTagStation = noTagStation.slice().sort((a, b) => {
                               }
                               className={classes.allInputIcon}
                             />
-                            {targetNodeStation && <HvTypography  className={classes.bindedStationDispaly} >
+                            {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
                                 {targetNodeStation}
                               </HvTypography> }
                             </>
