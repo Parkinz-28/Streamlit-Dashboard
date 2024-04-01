@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef,useEffect } from "react";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropDownMenu,
@@ -60,13 +60,13 @@ const ContextMenu = (props) => {
       },
       "& .HvDropDownMenu-container": {
         visibility: "hidden",
-      },
+      }
     },
     baseContainer: {
       "& .HvPanel-root": {
         minWidth:"200px",
         borderRadius:"4px"
-      },
+      }
     },
     fontSizeSmall: {
         fontSize: "12px",
@@ -93,23 +93,28 @@ const ContextMenu = (props) => {
       left: "25px",
       bottom: "20px",
       boxShadow: "0px 2px 12px 0px rgba(65, 65, 65, 0.12)",
+      maxHeight:"50vh",
       borderRadius:"4px",
       minWidth:"180px",
       "& .HvListItem-root":{
         height:contextNode?.type === NODE_TASK ? "30px" : contextNode?.type === NODE_TEXT ? "40px" : "30px",
       }
     },
+
     borderBottomList:{
       "& li:nth-child(1)": {
         borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      },
+      }
+    },
+    hidden: {
+      display: "none"
     }
   }));
 
   const classes = useStyles();
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
-  const element = document.getElementById("dropMenu");  
+  const element = document.getElementById("dropMenu");
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -233,6 +238,8 @@ const ContextMenu = (props) => {
           left: `${position?.x - 20}px`,
           top: `${position?.y - 40}px`,
           position: "absolute",
+          display:openContext ? "": "none"
+
         }}
       >
       { dropDownOpen && <HvDropDownMenu
