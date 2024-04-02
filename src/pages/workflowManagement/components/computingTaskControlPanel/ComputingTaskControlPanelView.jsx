@@ -332,6 +332,10 @@ function ComputingTaskControlPanelView(props) {
           backgroundColor: theme.hv.palette.semantic.sema9,
         }
     },
+    autoBindButton: {
+      margin: "0px 10px 0px 10px",
+      border: `1px solid ${theme.hv.palette.accent.acce1}`
+    }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -428,7 +432,7 @@ function ComputingTaskControlPanelView(props) {
                 {!loadingInOut && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
-                  className={classes.formulaButtonStyle}
+                  className={classes.autoBindButton}
                   onClick={() => {
                     autoBindClickHandler();
                   }}

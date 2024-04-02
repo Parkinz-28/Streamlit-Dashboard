@@ -46,6 +46,7 @@ const useStyles = makeStyles((theme) => ({
 
   rootDropdown: {
     padding: 5,
+    boxShadow: "0 2px 12px rgb(65 65 65 / 30%)",
     position: "absolute",
     "& .HvDropdownList-listContainer": {
       padding: 5,
@@ -203,7 +204,8 @@ const useStyles = makeStyles((theme) => ({
   },
   targetPlaceholder: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    marginTop: '14px'
+    marginTop: '14px',
+    background: theme.hv.palette.atmosphere.atmo2
   },
   arrowIcon: {
     height: '22px',
@@ -227,7 +229,10 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.accent.acce1
   },
   dropdownMenu: {
-    width: '80%'
+    width: '80%',
+    "& .HvBaseDropdown-header": {
+      background: theme.hv.palette.atmosphere.atmo2
+    }
   },
 
   warningAlert: {
