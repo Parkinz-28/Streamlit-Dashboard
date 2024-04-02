@@ -123,7 +123,8 @@ const usePredefinedTemplate = () => {
           "templateId": showData?.template_id,
            "templateName": inputChanged,
            "templateDesc": desChanged,
-           "isPublic": isPublicChanged
+           "isPublic": isPublicChanged,
+           "studyId": showData?.study_id
          }
         }).then(res => {
         if(res?.data){
@@ -133,9 +134,9 @@ const usePredefinedTemplate = () => {
         setPreviousValueID(-1);
         }
       }).catch(error => {
-        if(error?.message?.includes(TEMPLATE_UNIQUENESS_CHECK) !== -1 || error?.message?.includes(TEMPLATE_PUBLIC_UNIQUENESS_CHECK) !== -1){
-          displayErrorSnackBar(t("TemplateNameUniquenessErrorMessage"));
-        }})
+          displayErrorSnackBar(error?.message);
+      }
+        )
       setIsEdit(false);
     }
   };

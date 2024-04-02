@@ -216,7 +216,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !props.isProjectArchived) {
+    if (isDirtyArresterTable && !props.isProjectArchived && !isViewerRole) {
       setConfirmationDialog(true);
     } else {
       dispatch(setToggleTableArresterWindow(false));

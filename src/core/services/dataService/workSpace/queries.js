@@ -344,13 +344,14 @@ query GetProjectStages {
 
 export const GET_PUBLISHED_STUDIES = gql`
 query PublishedStudies($projectId: Int!) {
-  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}}) {
+  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}}, order_by: {study_name: desc}) {
     study_name
     version_num
     output_status
     release_notes
   }
-}`
+}
+`
 
 export const GET_PARAMETER_DATA_TYPE = gql`
 query GetUnitParameterListWithUnit {
