@@ -1665,20 +1665,21 @@ const useWorkSpaceCanvas = (props) => {
         const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
         reactFlowInstance.setNodes(removingDeletedNode);
         dispatch(removingNodeInWorkspace(removingDeletedNode))
-        const getAlledges = reactFlowInstance?.getEdges();
-        let sourceEdgeID = `t${taskNodeId}`;
-        let foundEdges = getAlledges.filter(
-            (data) =>
-                data?.id !== undefined &&
-                `${data.id.substring(0, data.id.indexOf("-"))}` === sourceEdgeID
-        );
-        //deleting edges of taget node if any are present
-        let someArray = getAlledges?.filter(function (obj) {
-            return !this.has(obj.id);
-        }, new Set(foundEdges?.map((obj) => obj.id)));
+        if(contextNode.type !== NODE_TEXT){
+            const getAlledges = reactFlowInstance?.getEdges();
+            let sourceEdgeID = `t${taskNodeId}`;
+            let foundEdges = getAlledges.filter(
+                (data) =>
+                    data?.id !== undefined &&
+                    `${data.id.substring(0, data.id.indexOf("-"))}` === sourceEdgeID
+            );
+            //deleting edges of taget node if any are present
+            let someArray = getAlledges?.filter(function (obj) {
+                return !this.has(obj.id);
+            }, new Set(foundEdges?.map((obj) => obj.id)));
 
-        reactFlowInstance?.setEdges(someArray);
-
+            reactFlowInstance?.setEdges(someArray);
+        }
         setWorkSpaceState(false);
         setOpenContext(false);
         setAnchorEl(false);
