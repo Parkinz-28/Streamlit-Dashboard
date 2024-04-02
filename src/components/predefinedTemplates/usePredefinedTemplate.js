@@ -110,6 +110,7 @@ const usePredefinedTemplate = () => {
     setEnable(false);
     setIsDelete(false);
     setSelectedTemplate(null); 
+    setPreviousValueID(null); 
   };
 
   const {displayErrorSnackBar} = useSnackBarService();

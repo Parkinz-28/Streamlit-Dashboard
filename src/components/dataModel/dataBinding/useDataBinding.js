@@ -647,6 +647,7 @@ const useDataBinding = (props) => {
     setSuggestionList,
     targetNodeStation,
     filteredNodes,
+    getCanvasDetails
   };
 };
 export default useDataBinding;
