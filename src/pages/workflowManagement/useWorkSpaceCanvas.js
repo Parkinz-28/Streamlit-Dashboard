@@ -1713,6 +1713,7 @@ const useWorkSpaceCanvas = (props) => {
                         defaultButton: true,
                         showCancelButton: false,
                         closePopup: true,
+                        delete: true,
                     })
                 );
                 setDeleteNodeConfirmation(true);
@@ -1722,7 +1723,8 @@ const useWorkSpaceCanvas = (props) => {
                     conformationPopUpState({
                         popupMessage: "DeleteNodeWarning",
                         popupTitle: "DeleteNodeTitle",
-                        defaultButton: false,
+                        defaultButton: true,
+                        delete: true
                     })
                 );
                 setDeleteNodeConfirmation(true);

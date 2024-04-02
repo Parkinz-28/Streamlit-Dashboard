@@ -494,11 +494,12 @@ const WorkspaceHeaderView = (props) => {
       }
       {openDeleteVersionConfirmationPopup && (
         <ConfirmationDialogView
-          defaultButton={true}
+          defaultButton={false}
           onConfirmation={handleDeleteVersion}
           confirmationMsg={openDeleteVersionConfirmationPopup}
           setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
           messageId={t("DeleteVersionConfirmationMessage")}
+          reverseVarint={true}
         />
       )}
       {openSaveTemplatePopup && (

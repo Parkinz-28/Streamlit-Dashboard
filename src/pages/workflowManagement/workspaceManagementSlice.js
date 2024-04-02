@@ -13,7 +13,7 @@ const initialState = {
   setTaskNodeFunc: null,
   saveDraftFunction: null,
   copiedNodeStatus: "Not saved",
-  conformationPopUpState: { popupMessage: "", popupTitle: "" },
+  conformationPopUpState: { popupMessage: "", popupTitle: "", delete: false },
   majorVersion: null,
   allVersions: [],
   selectedDropDownVersion: "",

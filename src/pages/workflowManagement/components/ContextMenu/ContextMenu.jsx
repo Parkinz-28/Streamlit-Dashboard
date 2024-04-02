@@ -269,6 +269,7 @@ const ContextMenu = (props) => {
           onConfirmation={deletNodeConfirmation}
           confirmationDialogClose={deleteNodeConfirmationClose}
           titleId={workSpaceSliceInfo?.conformationPopUpState?.popupTitle}
+          delete={workSpaceSliceInfo?.conformationPopUpState?.delete}
           defaultButton={
             workSpaceSliceInfo?.conformationPopUpState?.defaultButton
           }
