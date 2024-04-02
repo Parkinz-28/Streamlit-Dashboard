@@ -70,12 +70,12 @@ const AutoBindSources = (props) => {
         {props?.isSourcesLoading && <HvLoading></HvLoading>}
         {!props?.isSourcesLoading && <>
             {sourceSuggestions?.length === 0 && <div className={classes.flexDisplay}>
-                <HvDropdown disabled className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} />
+                <HvDropdown className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} />
                 <div className={classes.bindingContainer}>
-                    <img alt="" src={ICONS.LINE}></img>
+                    <img alt="" src={ICONS.DOTTEDLINE}></img>
                     <div id="count" className={classes.bindingNoCount}>
                         <span>@</span></div>
-                    <img alt="" src={ICONS.RIGHTARROW}></img>
+                    <img alt="" src={ICONS.DOTTEDRIGHTARROW}></img>
                 </div>
             </div>}
             {selectedSourceNodes?.length > 0 &&
@@ -95,10 +95,10 @@ const AutoBindSources = (props) => {
                                         showSearch
                                     />
                                     <div className={classes.bindingContainer}>
-                                        <img alt="" src={ICONS.LINE}></img>
+                                        <img alt="" src={ICONS.DOTTEDLINE}></img>
                                         <div id="count" className={classes.bindingNoCount}>
                                             <span>@</span></div>
-                                        <img alt="" src={ICONS.RIGHTARROW}></img>
+                                        <img alt="" src={ICONS.DOTTEDRIGHTARROW}></img>
                                     </div>
                                 </div>
                             </div>
