@@ -21,7 +21,8 @@ export const handleErrors = (isVectorValidationRequired, value, param, hasBindin
       ui_type: "Textbox",
     };
   }
-  let errors = getValidationRuleErrors(validatableObj, isVectorValidationRequired, false);
+  let selectedNode = {};
+  let errors = getValidationRuleErrors(selectedNode, validatableObj, isVectorValidationRequired, false);
   if (errors?.length) {
     return errors;
   }
