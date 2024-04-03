@@ -54,6 +54,7 @@ const useStyles = makeStyles((theme) => ({
     marginTop: "-20px",
     "& .HvEmptyState-messageContainer": {
       color: theme.hv.palette.accent.acce3,
+      fontSize: "12px",
     }, "& .HvEmptyState-root ": {
       justifyContent: "flex-start",
       marginTop: "-20px"
