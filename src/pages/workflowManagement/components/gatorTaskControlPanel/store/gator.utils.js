@@ -96,10 +96,10 @@ export const clearInputForGatorTable = (obj, model, isVectorConversionRequired) 
       if (typeof value.value === STRING && isVectorConversionRequired && !value.isBinding){
         value.value = convertVectorToArray(value?.value);
       }
-    } else if (currentParam.hasOwnProperty("value_type") && currentParam["value_type"] === OBJECT) {
+    } else if (currentParam?.hasOwnProperty("value_type") && currentParam["value_type"] === OBJECT) {
        value.value = typeof(value?.value) === STRING ?  JSON.parse(value?.value) : value?.value;
     }
-    else if (currentParam.hasOwnProperty("value_type") && currentParam["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
+    else if (currentParam?.hasOwnProperty("value_type") && currentParam["value_type"] === FLOAT && !value?.value?.toString().includes('Inf') && !value?.value?.toString().includes(ALIAS_START)) {
       if(value?.value !== '' && value?.value !== undefined) {
         const convertedNumber = parseFloat(value?.value);
         value.value =  isNaN(convertedNumber) ? value?.value : convertedNumber;

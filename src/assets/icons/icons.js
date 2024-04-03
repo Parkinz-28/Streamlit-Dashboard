@@ -75,7 +75,7 @@ import Published from "./Published.svg";
 import Preview from "./Preview.svg";
 import WelcomIcon from "./WelcomIcon.svg";
 import HitachiNext from "./HitachiNext.svg";
-import LoginImage from "./LoginImage.svg";
+import LoginImage from "./GridStarLogin.png";
 import AtSign from "./AtSign.svg";
 import AtSignBlueColor from "./AtSignBlueColor.svg";
 import Sort from "./Sort.svg";
@@ -104,6 +104,12 @@ import TseDrawerNodes from "./TseDrawerNodes.svg";
 import RowAddGator from "./RowAddGator.svg";
 import AddColumn from "./AddColumn.svg";
 import AutoBind from "./AutoBind.svg";
+import UpArrow from "./UpArrow.svg";
+import DownArrow from "./DownArrow.svg";
+import RightArrow from "./RightArrow.svg";
+import Line from "./Line.svg";
+import DottedLine from "./DottedLine.svg";
+import DottedRightArrow from "./DottedRightArrow.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -211,5 +217,11 @@ export const ICONS = {
   TSEDRAWERNODES: TseDrawerNodes,
   ROWADDGATOR: RowAddGator,
   ADDCOLUMN : AddColumn , 
-  AUTOBIND: AutoBind
+  AUTOBIND: AutoBind,
+  UPARROW: UpArrow,
+  DOWNARROW: DownArrow,
+  RIGHTARROW: RightArrow,
+  LINE: Line,
+  DOTTEDLINE: DottedLine,
+  DOTTEDRIGHTARROW: DottedRightArrow
 };

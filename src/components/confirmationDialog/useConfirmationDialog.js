@@ -19,6 +19,11 @@ const useConfirmationDialog = (props) => {
        dispatch(setWorkSpaceStatus(false));
   };
   const handleClickOK = () => {
+    if (props.editTemplate) {
+      props.setConfirmationMsg(false);
+      props.closeEditTemplate(false);
+      props.setPreviousValueID(-1);
+    }
     dispatch(setControlPanelStatus(false));
     props.onConfirmation(false);
     props.setConfirmationMsg(false);
@@ -34,6 +39,10 @@ const useConfirmationDialog = (props) => {
       } else{
         getCanvasDetails.reactFlowInstance.setEdges(getCanvasDetails.getInitialEdges)
       }
+    }
+    if (props.editTemplate) {
+      props.setConfirmationMsg(false);
+      props.setEditTemplate(false)
     }
   };
 

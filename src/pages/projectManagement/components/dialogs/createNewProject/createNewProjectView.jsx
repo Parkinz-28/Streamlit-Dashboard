@@ -534,7 +534,6 @@ function CreateNewProject(props) {
                       setValue(name, value, { shouldValidate: true });
                       setName(value);
                       setShortName(value);
-                      setIsDirty(true);
                     }}
                   />
                 )}

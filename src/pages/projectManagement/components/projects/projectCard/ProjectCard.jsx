@@ -121,7 +121,6 @@ function ProjectCard({
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
       pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
       cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
-      fontFamily: "Open Sans",
       fontSize: '14px',
       fontStyle: 'normal',
       fontWeight: 600,
@@ -204,7 +203,6 @@ function ProjectCard({
       fontWeight: 400,
       lineHeight: '21px',
       textTransform: "uppercase",
-      fontFamily: "Open Sans",
       fontSize: 12,
       letterSpacing: '0.36px',
       opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
@@ -385,7 +383,8 @@ function ProjectCard({
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
-          <HvGrid className={pageStyles.container}>
+          <HvGrid className={pageStyles.container}  onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
+                  onKeyDown={() => {}}>
             <HvGrid className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
               onKeyDown={() => { }}>
               <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
@@ -524,13 +523,12 @@ function ProjectCard({
           />
         </HvGrid>
         {data.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
-          <HvTag
+          <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+            onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
             disabled={data.visibility === PRIVATE}
             label={data.visibility}
-            onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
-            onKeyDown={() =>{}}
-          />
+          /></div>
       </HvActionBar>
       {openConfirmationDialog && (
         <ConfirmationDialogView
@@ -540,6 +538,9 @@ function ProjectCard({
           }}
           confirmationMsg={openConfirmationDialog}
           setConfirmationMsg={setConfirmationDialog}
+          defaultButton={true}
+          titleId={"ArchiveConfirmationTitle"}
+          messageId={"ArchiveConfirmationMsg"}
         />
       )}
       {openDuplicateConfirmationDialog && (

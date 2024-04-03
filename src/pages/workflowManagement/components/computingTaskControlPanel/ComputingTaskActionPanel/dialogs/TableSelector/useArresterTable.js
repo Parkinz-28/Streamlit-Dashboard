@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT } from "@core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -128,9 +128,10 @@ const useArresterTable = (props) => {
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
+            if (key != DCOV){
             let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
             errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
-          } else {
+         } } else {
             errors = getValidationRuleErrors({...parameter?.value,value : initArresterInputData[key]?.value});
           }
         }
@@ -213,7 +214,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !props.isProjectArchived) {
+    if (isDirtyArresterTable && !props.isProjectArchived && !isViewerRole) {
       setConfirmationDialog(true);
     } else {
       dispatch(setToggleTableArresterWindow(false));

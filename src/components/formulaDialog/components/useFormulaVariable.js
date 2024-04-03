@@ -5,14 +5,15 @@ import {
   ALIAS_START,
   VALUE,
   EMPTY_VALUE,
-  NAME_SCHEMA
+  NAME_SCHEMA,
+  BEFORE_UNLOAD
 } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   addDetailsToMetaData,
   isSourceNodeAvailable,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -56,6 +57,22 @@ const useFormulaVariable = (props) => {
     (state) => state.gatorStore?.IsAggreInputDirty
   );
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+
+  useEffect(() => {
+    if (props.isFormulaWindowDirty) {
+        window.addEventListener(BEFORE_UNLOAD, handleLeavePage);
+    }
+    return () => {
+        window.removeEventListener(BEFORE_UNLOAD, handleLeavePage);
+    };
+}, [props.isFormulaWindowDirty]);
+
+  // function to check for dirty and display popup when user tries to refresh page
+  const handleLeavePage = (e) => {
+  let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+  e.returnValue = confirmationMessage;
+  return confirmationMessage;
+  };
 
   const bindingPopupVisibility = (value) => {
     setOpenDataBindingDialog(value);
@@ -154,7 +171,7 @@ const useFormulaVariable = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
-      if (checkCircular === "false") {
+      if (checkCircular === "false" || checkCircular === null) {
        
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,

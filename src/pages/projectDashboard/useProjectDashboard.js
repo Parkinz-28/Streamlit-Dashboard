@@ -31,6 +31,7 @@ const useProjectDashboard = () => {
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
+  const [openStageWindow, setOpenStageWindow] = useState(false);
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -54,13 +55,14 @@ const useProjectDashboard = () => {
           dispatch(
             loadProjectDetails({
               projectId: urlProjectId,
-              groupName: projectStage,
+              groupName: res?.data?.project[0]?.stage,
               studyName: projectInfo?.studyName,
               projectName: res?.data?.project[0]?.project_name,
               studies: res?.data?.study,
               projectStatus: res?.data?.project[0]?.status,
               shortName: res?.data?.project[0]?.short_name,
-              visibility: res?.data?.project[0]?.visibility
+              visibility: res?.data?.project[0]?.visibility,
+              projectStage: res?.data?.project[0]?.project_stage
             })
           );
           setCurrentProjectStatus(res?.data?.project[0]?.status);
@@ -76,8 +78,7 @@ const useProjectDashboard = () => {
 
   const handleStudyCardClick = (item) => {
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${projectInfo?.projectId}`;
-    const selectedGroup = projectInfo?.groupName;
-    Navigate({ pathname: `${baseURL}/${selectedGroup}/${item?.short_name}` });
+    Navigate({ pathname: `${baseURL}/${item?.short_name}` });
   }
 
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
@@ -128,6 +129,10 @@ const useProjectDashboard = () => {
       setIsDetailsUpdated(true);
     });
   }
+
+  const openStagePopUp = () => {
+    setOpenStageWindow(true);
+  }
   return {
     loadingPage,
     selectedStudies,
@@ -145,7 +150,10 @@ const useProjectDashboard = () => {
     currentProjectStatus,
     roles,
     openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
+    openStageWindow,
+    openStagePopUp,
+    setOpenStageWindow
   }
 }
 

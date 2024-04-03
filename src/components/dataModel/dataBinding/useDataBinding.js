@@ -109,8 +109,6 @@ const useDataBinding = (props) => {
       return nodesStatus?.data?.current_status;
     }    
   };
-
-  // Fill all node details in suggestion
   props.nodes?.forEach((arr) => {
     if (
       (arr.type === TASK.toLowerCase() ||
@@ -124,6 +122,7 @@ const useDataBinding = (props) => {
         taskId: arr.data.taskId,
         status: getNodeStatus(arr),
         groupID: arr?.data?.study_resource_group_id,
+        station : arr.data.station,
         selected:
           props?.sourceNodeName?.toString()?.trim() ===
           arr.data.label.toString().trim(),
@@ -277,7 +276,18 @@ const useDataBinding = (props) => {
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
+  const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
+  const targetNodeStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
 
+  const allNodeIds = suggestionList.map((node) => {
+    return node.id;
+  })
+  const allNodes = useSelector((store) => store.workspaceStore.canvas.workSpace.Nodes);
+  const filteredNodes = allNodes.filter((node) => {
+    if (allNodeIds.includes(node.id)) {
+      return node;
+    }
+  })
 
   const getIntegratorNodeData = (arr, taskValue) => {
     arr?.data &&
@@ -635,6 +645,9 @@ const useDataBinding = (props) => {
     paramId,
     setSourceTargetUnit,
     setSuggestionList,
+    targetNodeStation,
+    filteredNodes,
+    getCanvasDetails
   };
 };
 export default useDataBinding;

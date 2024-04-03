@@ -64,7 +64,7 @@ const DeleteConfirmationView = (props) => {
     <HvDialog
       className={classes.dialogStyle}
       open={props.openDeleteConfirmationModal}
-      onClose={handleClose}
+      onClose={props.onClose ? props.onClose : handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       id="delete-confirmation-dialog-cross-btn"
@@ -72,17 +72,17 @@ const DeleteConfirmationView = (props) => {
       <HvDialogTitle
         id="alert-dialog-title"
         className={classes.titleStyle}
-        customIcon={<img alt="dialog-info" src={ICONS.DELETE}></img>}
+        customIcon={props.customIcon ? props.customIcon : <img alt="dialog-info" src={ICONS.DELETE}></img>} 
       >
-        {t("DeleteHallLabel")}
+       {props.headingMessage ? props.headingMessage : t("DeleteHallLabel")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        {t("DeleteHallMsg")}
+        {props.message ? props.message : t("DeleteHallMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
         <HvButton
           id="confirmation-dialog-cancel"
-          onClick={handleClose}
+          onClick={props.onCancelButtonClick ? props.onCancelButtonClick : handleClose}
           category="ghost"
         >
           {t("Cancel")}
@@ -100,7 +100,12 @@ const DeleteConfirmationView = (props) => {
 };
 
 DeleteConfirmationView.propTypes = {
-    openDeleteConfirmationModal: PropTypes.bool
+    openDeleteConfirmationModal: PropTypes.bool,
+    headingMessage: PropTypes.string,
+    message : PropTypes.string,
+    onCancelButtonClick: PropTypes.func, 
+    customIcon: PropTypes.element,
+    onClose: PropTypes.func,
 };
 
 export default React.memo(DeleteConfirmationView);

@@ -104,8 +104,8 @@ const useStyles = makeStyles((theme) => ({
     marginRight: 5
   },
   versionDropRootList: {
-    maxWidth: 240,
-    minWidth:230,
+    maxWidth: 260,
+    minWidth:250,
     "& .HvDropdown-dropdown": {
       marginTop: 5
     },
@@ -203,9 +203,7 @@ const useStyles = makeStyles((theme) => ({
 const WorkspaceHeaderView = (props) => {
   const classes = useStyles();
   const {
-    stages,
     handleStudyTabsChange,
-    handleStageChange,
     selectedStudyData,
     studyShortName,
     handleVersionCreation,
@@ -496,11 +494,12 @@ const WorkspaceHeaderView = (props) => {
       }
       {openDeleteVersionConfirmationPopup && (
         <ConfirmationDialogView
-          defaultButton={true}
+          defaultButton={false}
           onConfirmation={handleDeleteVersion}
           confirmationMsg={openDeleteVersionConfirmationPopup}
           setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
           messageId={t("DeleteVersionConfirmationMessage")}
+          reverseVarint={true}
         />
       )}
       {openSaveTemplatePopup && (
@@ -516,7 +515,6 @@ const WorkspaceHeaderView = (props) => {
           openDialog={openExportCanvasPopup}
           closeDialog={closeExporCanvasWindow}
           studyID={props.studyId}
-          stages={props.stage}
         />
       )}
       {openPublishDialog && (

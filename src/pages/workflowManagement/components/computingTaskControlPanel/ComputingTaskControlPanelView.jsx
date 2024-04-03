@@ -33,8 +33,6 @@ import {
   DEFAULTVECTORTABNAME,
   NODE_TEXT,
   MINMAXTOLERANCES,
-  SIPL,
-  LIPL,
   AGGREGATOR,
   ROLE_PRIVILEGES,
   CTL_HARMONICS_TASKID,
@@ -55,7 +53,6 @@ import { updateToggleView } from "../store/workspaceSlice";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { useParams } from "react-router-dom";
-
 function ComputingTaskControlPanelView(props) {
   const {
     handleCloseCreepageVoltageSLD,
@@ -77,12 +74,6 @@ function ComputingTaskControlPanelView(props) {
     loadingInOut,
     executionStatus,
     checkIsValid,
-    showError,
-    setShowError,
-    errorCounter,
-    setErrorCounter,
-    triggerCalulate,
-    setTriggerCalulate,
     isVectorValidationRequired,
     setNewCalculateButtonVisible,
     newCalculateButtonVisible,
@@ -100,8 +91,7 @@ function ComputingTaskControlPanelView(props) {
     handleSaveConfirmation,
     openSaveConfirmation,
     setSaveConfirmation,
-    showOutputToggle,
-    preveseResponceData,
+    showOutputToggle,a,
     handleApiResponse,
     setIsMMTSubmit,
     outputToggle,
@@ -120,10 +110,7 @@ function ComputingTaskControlPanelView(props) {
     nodeStatus,
     onGenerateTableClick,
     setModelData,
-    boundValue,
-    setboundValue,
     handleArresterTableDialog,
-    workSpaceDetails,
     selectedTaskNodeDetails,
     isInputsHasAnyValidationErrors,
     outputToggleValue,
@@ -134,7 +121,8 @@ function ComputingTaskControlPanelView(props) {
     isFormulaGenerated,
     inputMetaDataDetails,
     hasFormulaErrors,
-    setIsDiscard
+    setIsDiscard,
+    autoBindClickHandler
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -300,6 +288,9 @@ function ComputingTaskControlPanelView(props) {
     formulaButtonStyle: {
       margin: "0px 10px 0px 10px",
     },
+    formulaIconStyle: {
+      margin: "0px 5px",
+    },
     formulaGeneratedStyles: {
       "&:hover": {
         backgroundColor: theme.hv.palette.semantic.sema7,
@@ -341,6 +332,10 @@ function ComputingTaskControlPanelView(props) {
           backgroundColor: theme.hv.palette.semantic.sema9,
         }
     },
+    autoBindButton: {
+      margin: "0px 10px 0px 10px",
+      border: `1px solid ${theme.hv.palette.accent.acce1}`
+    }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -434,6 +429,25 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               <>
+                {!loadingInOut && (<HvButton
+                  id="autobind-btn"
+                  variant="secondary"
+                  className={classes.autoBindButton}
+                  onClick={() => {
+                    autoBindClickHandler();
+                  }}
+                  startIcon={
+                    <img
+                      alt=""
+                      src={
+                        ICONS.AUTOBIND
+                      }
+                      className={classes.formulaIconStyle}
+                    />
+                  }
+                >
+                  {t("AutoBind")}
+                </HvButton>)}
                 {!loadingInOut &&
                 (isInputsHasAnyValidationErrors ||
                   validateVectorGeneratorFlag ||
@@ -496,19 +510,10 @@ function ComputingTaskControlPanelView(props) {
                   !loadingInOut &&
                   checkEditWorkSpacePriv && (
                     <SaveDraftView
-                      workspaceId={props.workspaceId}
-                      taskName={props?.node?.data?.label}
-                      taskInstanceId={props.taskInstanceId}
-                      modelData={modelData}
-                      executionStatus={executionStatus}
                       isDirty={props.isDirty}
                       setIsDirty={props.setIsDirty}
-                      isVectorValidationRequired={isVectorValidationRequired}
                       saveButtonStatus={props.saveButton}
-                      checkIsValid={checkIsValid}
                       handleSaveClick={props.handleSaveClick}
-                      inputMetaData={inputMetaData}
-                      showError={showError}
                       setOutputToggle={setOutputToggle}
                       outputToggle={outputToggle}
                       handleSaveDraftResponse={handleApiResponse}
@@ -520,10 +525,7 @@ function ComputingTaskControlPanelView(props) {
                 {!loadingInOut && (
                   <CalculateButton
                     selectedTaskNodeDetails={selectedTaskNodeDetails}
-                    outputToggle={outputToggle}
-                    disabled={!props.isProjectArchived}
                     setOutputToggle={setOutputToggle}
-                    inputMetaData={inputMetaData}
                     setIsDirty={props.setIsDirty}
                     setShowOutputToggle={setShowOutputToggle}
                     checkIsValid={checkIsValid}
@@ -534,13 +536,7 @@ function ComputingTaskControlPanelView(props) {
                     modelData={modelData}
                     saveButtonStatus={props.saveButton}
                     executionStatus={executionStatus}
-                    errorCounter={errorCounter}
-                    triggerCalulate={triggerCalulate}
-                    setTriggerCalulate={setTriggerCalulate}
-                    isVectorValidationRequired={isVectorValidationRequired}
-                    isInputsHasAnyValidationErrors={
-                      isInputsHasAnyValidationErrors
-                    }
+                    isInputsHasAnyValidationErrors={isInputsHasAnyValidationErrors}
                     taskId={props.taskId}
                     newCalculateButtonVisible={newCalculateButtonVisible}
                     setNewCalculateButtonVisible={setNewCalculateButtonVisible}
@@ -548,12 +544,9 @@ function ComputingTaskControlPanelView(props) {
                     setIsLoading={setIsLoading}
                     isProjectArchived={props.isProjectArchived}
                     isDirty={props.isDirty}
-                    studyResourceGroupId={
-                      props?.node?.data?.study_resource_group_id
-                    }
+                    studyResourceGroupId={props?.node?.data?.study_resource_group_id}
                     updatedAt={props?.updatedAt}
                     setUpdatedAt={props.setUpdatedAt}
-                    isAliasNameUnique={props.isAliasNameUnique}
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                     isAggregatorPanelDirty={props.isAggregatorPanelDirty}
                   />
@@ -675,6 +668,7 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
+                   
                     {isVectorValidationRequired &&
                     props.taskId !== MMT_TASKID && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
                       <HvButton
@@ -773,9 +767,6 @@ function ComputingTaskControlPanelView(props) {
                           {t("ARRESTERTABLE")}
                         </HvButton>
                       )}
-                    {/* Hiding the search icon and it
-                        it will used in feature. 
-                    <Search className={classes.marginAlign} /> */}
                   </div>
                 </div>
                 <div
@@ -863,7 +854,6 @@ function ComputingTaskControlPanelView(props) {
           setIsMMTSubmit={setIsMMTSubmit}
           setIsLoading={setIsLoading}
           handleSaveClick={props.handleSaveClick}
-          taskLabel={props?.node?.data?.label}
         />
       )}
 
@@ -871,7 +861,6 @@ function ComputingTaskControlPanelView(props) {
         <VectorGeneratorView
           modelData={modelData}
           setIsDirty={props.setIsDirty}
-          modelInput={modelData?.input}
           handleShowHideVectorGenerator={handleShowHideVectorGenerator}
           setVectorResults={handleVectorResults}
           setInputMetaData={setInputMetaData}
@@ -889,15 +878,11 @@ function ComputingTaskControlPanelView(props) {
         <FormulasDialog
           setShowFormulaDialog={setShowFormulaDialog}
           showFormulaDialog={showFormulaDialog}
-          nodes={workSpaceDetails?.Nodes}
-          workspaceId={workSpaceDetails?.workspaceId}
           inputMetaData={inputMetaData}
           modelData={modelData}
-          setInputMetaData={setInputMetaData}
           isProjectArchived={props.isProjectArchived}
           setSearchParams={props.setSearchParams}
           setFormulaDialogResults={handleFormulaDialogResults}
-          taskId={selectedTaskNodeDetails?.data?.taskId}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
           requiredVariableDetails={requiredVariableDetails}
@@ -917,21 +902,16 @@ function ComputingTaskControlPanelView(props) {
           nodes={props.nodes}
           showArresterTable={showArresterTable}
           handleArresterTableDialogPopup={handleArresterTableDialogPopup}
-          taskID={props.taskId}
           isProjectArchived={props.isProjectArchived}
-          setIsDirty={props.setIsDirty}
-          isDirty={props.isDirty}
           setInputMetaData={setInputMetaData}
           inputMetaData={inputMetaData}
           modelData={modelData}
           setModelData={setModelData}
-          boundValue={boundValue}
           taskLabel={props?.node?.data?.label}
-          setboundValue={setboundValue}
           groupId={props?.node?.data?.study_resource_group_id}
           isLoading={loading}
         />
-      )}
+      )}      
     </>
   );
 }

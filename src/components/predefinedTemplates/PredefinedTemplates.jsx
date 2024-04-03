@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useLazyQuery } from "@apollo/client";
+import React from "react";
 import {
   HvButton,
   HvCard,
@@ -21,45 +19,47 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-import { useParams } from "react-router-dom";
-
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ICONS } from "@assets/icons/icons";
-import { Info } from "@hitachivantara/uikit-react-icons";
-import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
-import {
-  createBlankWorkspace,
-  loadPredefinedTemplates,
-  createTemplateWorkspace,
-  resetTemplates,
-} from "./store/predefinedTemplatesSlice";
-
-import { v4 as uuidv4 } from 'uuid';
-
+import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
+import usePredefinedTemplate from "./usePredefinedTemplate";
+import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
+import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
-  const { urlProjectId } = useParams();
-  const dispatch = useDispatch();
-  const [fetchTemplate] = useLazyQuery(GETTEMPLATE, {
-    fetchPolicy: "no-cache",
-  });
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
-  const [displayTemplateError, setDisplayTemplateError] = useState(false);
-  const [defaultClicked, setDefaultClicked] = useState(null);
-  const showTemplatePopup = useSelector(
-    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
-  );
-  const selectedStudyId = useSelector(
-    (appStore) => appStore.predefinedTemplatesStore.selectedStudyId
-  );
-  const predefinedTemplates = useSelector(
-    (appStore) => appStore.predefinedTemplatesStore.predefinedTemplates
-  );
-  const canCancel = useSelector(
-    (appStore) => appStore.predefinedTemplatesStore.canCancel
-  );
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === 'ARCHIVED');
-  const selectedprojectId=useSelector((state)=>state.workspaceStore.selectedProject?.projectId);
-  const [loadingTemplates, setLoadingTemplates] = useState(false);
+  const {
+    selectedTemplate,
+    setSelectedTemplate,
+    displayTemplateError,
+    setDisplayTemplateError,
+    defaultClicked,
+    setDefaultClicked,
+    loadingTemplates,
+    enable,
+    setEnable,
+    onCreateClick,
+    onCancelClick,
+    showTemplatePopup,
+    predefinedTemplates,
+    canCancel,
+    isProjectArchived,
+    uid,
+    handleDelete,
+    handleClick,
+    handleClose,
+    onSubmit,
+    setEditTemplatePopup,
+    editTemplatePopup,
+    showData,
+    handleToggle,
+    setInputChanged,
+    setDesChanged,
+    setIsPublicChanged,
+    disabled,
+    previousValueID,
+    setPreviousValueID
+  } = usePredefinedTemplate();
+
 
   const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -232,78 +232,30 @@ const PredefinedTemplatesPopup = (props) => {
       "& .HvDialog-background": {
         top: 100
       },
+    },
+    root: {
+      "& .HvPanel-root": {
+      width: "131px"
+      },
+      deleteButton: {
+        color: `${theme.hv.palette.accent.acce3}`,
+      },
     }
   }));
   const classes = useStyles();
-  const uid = uuidv4();
-
-  useEffect(() => {
-    return () => {
-      setDefaultClicked(null);
-    }
-  }, [showTemplatePopup])
-
-  useEffect(() => {
-    if (showTemplatePopup) {
-      setLoadingTemplates(true);
-      fetchTemplate(
-        {
-          variables: {
-            studyid: selectedStudyId,
-            projectid: urlProjectId
-          },
-        },
-        {
-          fetchPolicy: "network-only",
-        }
-      )
-        .then((res) => {
-          if (res) {
-            setLoadingTemplates(false);
-            if (res?.data) {
-              dispatch(
-                loadPredefinedTemplates(res?.data?.fn_get_predefined_templates)
-              );
-            }
-          }
-        })
-        .catch((error) => {
-          setLoadingTemplates(false);
-        });
-    }
-  }, [showTemplatePopup]);
-
-  const onCreateBlankClick = (event) => {
-    dispatch(createBlankWorkspace());
-  };
-
-  const onCreateClick = (event) => {
-    if (selectedTemplate) {
-      dispatch(createTemplateWorkspace(selectedTemplate));
-      return;
-    }
-    else if (defaultClicked === t("BlankCanvas")) {
-      onCreateBlankClick();
-    }
-    else setDisplayTemplateError(true);
-  };
-
-  const onCancelClick = () => {
-    dispatch(resetTemplates());
-    resetStates();
-  };
-
-  const resetStates = () => {
-    setSelectedTemplate(null);
-    setDisplayTemplateError(false);
-  };
-
   const breakPointsArray = [
     { minWidth: 1180, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
+  const nodeDataList = [
+    { label: t("Edit"), id: 0, icon: <Edit/> },
+    {
+      label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
+    },
+  ];
+  
 
   return (
     <HvDialog className={`${canCancel ? classes.closeButton : classes.dialogPopUp}`} open={showTemplatePopup && !isProjectArchived}
@@ -363,15 +315,19 @@ const PredefinedTemplatesPopup = (props) => {
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length > 0 &&
-              predefinedTemplates?.map((value) => (
+              predefinedTemplates
+              .filter(value => !value?.is_deleted)
+              ?.map((value,index) => (
                 <>
                   <HvCard
                     className={classes.cardStyle}
                     bgcolor={theme.hv.palette.atmosphere.atmo2}
                     id={value.template_id}
-                    selected={selectedTemplate === value.template_id}
+                    selected={selectedTemplate === value.template_id } 
                     key={value.template_id}
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       setSelectedTemplate(value.template_id);
                       setDisplayTemplateError(false);
                       setDefaultClicked(null)
@@ -390,6 +346,8 @@ const PredefinedTemplatesPopup = (props) => {
                             className={classes.radioButtonStyle}
                             checked={selectedTemplate === value.template_id}
                             onChange={(event, selectedTemplate) => {
+                              event.preventDefault();
+                              event.stopPropagation();
                               setSelectedTemplate(value.template_id);
                               setDisplayTemplateError(false);
                             }}
@@ -409,15 +367,49 @@ const PredefinedTemplatesPopup = (props) => {
                       <div className={classes.infoIcon}>
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
                           <img alt="" src={ICONS.INFO}></img>
-                        </HvTooltip>
+                        </HvTooltip>              
                       </div>
+                      {<HvDropDownMenu
+                        id={"item-dropDown" + [index]}
+                        placement="left"
+                        classes={{ root: classes.root }}
+                        disablePortal={true}
+                        expanded={editTemplatePopup === false && previousValueID === index}
+                        dataList={nodeDataList}
+                        disabled = {!disabled  && value.is_public_template}
+                        onClick={(e, item) => { handleClick(e, item,value) }}
+                        onToggle={(e) => handleToggle(e,index)}
+                      />}
                     </HvCardContent>
                   </HvCard>
                 </>
               ))}
           </HvSimpleGrid>
         )}
-      </HvDialogContent>
+      </HvDialogContent>      
+      {editTemplatePopup && 
+      <SaveTemplatePopup
+       open={editTemplatePopup} 
+       onClose={()=> handleClose()} 
+       enable={editTemplatePopup} 
+       setEnable={setEditTemplatePopup} 
+       onSubmit={onSubmit}
+       name={showData}
+       setInputChanged={setInputChanged}
+       setDesChanged={setDesChanged}
+       setIsPublicChanged={setIsPublicChanged}
+       setPreviousValueID={setPreviousValueID}
+       />}                 
+      <DeleteConfirmatioView
+          openDeleteConfirmationModal={enable}
+          headingMessage ={t("ConfirmDelete")}
+          message = {t("ConfirmDeleteMsg")}
+          setOpenDeleteConfirmationModal={setEnable}
+          onDelete={handleDelete}
+          customIcon = { <Info />}
+          onClose = {handleClose}
+          onCancelButtonClick = {handleClose}
+        />
       <HvDialogActions className={classes.actionBarContainer}>
         <div className={classes.footerContainer}>
           <div className={classes.errorContainer}>
@@ -438,7 +430,9 @@ const PredefinedTemplatesPopup = (props) => {
                 {t("Cancel")}
               </HvButton>
             )}
-            <HvButton id="create-btn-template" onClick={onCreateClick} disabled={!selectedTemplate && !defaultClicked}>
+            <HvButton id="create-btn-template" 
+            onClick={onCreateClick} 
+            disabled={!selectedTemplate && !defaultClicked && selectedTemplate ===null}>
               {t("Create")}
             </HvButton>
           </div>
