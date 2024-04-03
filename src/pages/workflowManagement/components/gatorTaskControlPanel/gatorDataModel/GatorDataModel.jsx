@@ -511,8 +511,6 @@ function GatorDataModel(props) {
   }));
   const classes = useStyles();
   const { t } = useTranslation();
-  const rowlength = gatorData?.parameters?.length ===1;
-  const columnLength = gatorData?.columns?.length <=1;
 
   const getPulledStatus = (pulledStatus, isPublished) => {
     if (
@@ -685,7 +683,7 @@ function GatorDataModel(props) {
                           onClick={(e, item) => {
                             onColumnClick(column, item);
                           }}
-                          disabled ={columnLength}
+                          disabled ={gatorData?.columns?.length <=1}
                         />
                       )}
                   </div>
@@ -743,7 +741,7 @@ function GatorDataModel(props) {
                         onClick={(e, item) => {
                           onDeleteRowData(param);
                         }}
-                        disabled ={rowlength}
+                        disabled ={gatorData?.parameters?.length <=1}
                       />
                     )}
                   </div>
