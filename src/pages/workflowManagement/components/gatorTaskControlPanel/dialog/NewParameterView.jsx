@@ -119,7 +119,7 @@ const useStyles = makeStyles((theme) => ({
     marginTop:"-20px",
     "& .HvEmptyState-messageContainer": {
       color: theme.hv.palette.accent.acce3, 
-    
+      fontSize:"12px"
     } , "& .HvEmptyState-root ":{
         justifyContent: "flex-start",
         marginTop: "-20px"
@@ -127,8 +127,8 @@ const useStyles = makeStyles((theme) => ({
     hasErrorDescStyle: {
       justifyContent: "flex-start",
       "& .HvEmptyState-messageContainer": {
-        color: theme.hv.palette.accent.acce3, 
-      
+        color: theme.hv.palette.accent.acce3,
+        fontSize:"12px"
       } , "& .HvEmptyState-root ":{
           justifyContent: "flex-start",
           marginTop: "-20px"
@@ -212,7 +212,7 @@ const NewParameterView = (props) => {
                   onChange={(event) => updateDescription(event)}
                   type="text"
                   label={t("Description")}
-                  placeholder={t("EnterParaName")}
+                  placeholder={t("EnterDescription")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
                   onBlur={(e) => {

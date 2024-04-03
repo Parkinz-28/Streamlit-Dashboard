@@ -246,6 +246,10 @@ function GatorDataModel(props) {
       width: "max-content",
       textAlign: "center",
       minWidth: 30,
+      maxWidth: "300px",
+      padding: "6px 0px 5px 4px",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
     },
     firstColumn: {
       textAlign: "left",
@@ -378,7 +382,8 @@ function GatorDataModel(props) {
         fontWeight: 400,
         letterSpacing: "0.36px",
         textOverflow: "ellipsis",
-        paddingLeft: 7,
+        paddingLeft: "7px",
+        paddingTop:"7px",
       },
     },
     columnDisplayName: {
@@ -397,6 +402,9 @@ function GatorDataModel(props) {
       width: "max-content",
       minWidth: 62,
       justifyContent: "center",
+      maxWidth: "300px",
+      overflow: "hidden",
+      textOverflow: "ellipsis"
     },
     headerStyle: {
       position: "sticky",
@@ -503,6 +511,8 @@ function GatorDataModel(props) {
   }));
   const classes = useStyles();
   const { t } = useTranslation();
+  const rowlength = gatorData?.parameters?.length ===1;
+  const columnLength = gatorData?.columns?.length <=1;
 
   const getPulledStatus = (pulledStatus, isPublished) => {
     if (
@@ -675,6 +685,7 @@ function GatorDataModel(props) {
                           onClick={(e, item) => {
                             onColumnClick(column, item);
                           }}
+                          disabled ={columnLength}
                         />
                       )}
                   </div>
@@ -732,6 +743,7 @@ function GatorDataModel(props) {
                         onClick={(e, item) => {
                           onDeleteRowData(param);
                         }}
+                        disabled ={rowlength}
                       />
                     )}
                   </div>
@@ -862,7 +874,12 @@ function GatorDataModel(props) {
                                 />
                                 <HvLabel
                                   className={classes.bindingParam}
-                                  label={param.guiunit}
+                                  label={
+                                    <HvOverflowTooltip
+                                      data={param.guiunit}
+                                      placement="top"
+                                    />
+                                  }
                                 ></HvLabel>
                               </HvTypography>
                             </HvTooltip>
@@ -974,7 +991,12 @@ function GatorDataModel(props) {
                                 />
                                 <HvLabel
                                   className={classes.bindingParam}
-                                  label={param.guiunit}
+                                  label={
+                                    <HvOverflowTooltip
+                                      data={param.guiunit}
+                                      placement="top"
+                                    />
+                                  }
                                 ></HvLabel>
                               </HvTypography>
                             </HvTooltip>
@@ -1091,7 +1113,12 @@ function GatorDataModel(props) {
                             </HvTooltip>
                             <HvLabel
                               id="parameterLabel"
-                              label={param.guiunit}
+                              label={
+                                <HvOverflowTooltip
+                                  data={param.guiunit}
+                                  placement="top"
+                                />
+                              }
                               className={classes.labelParameter}
                             />
 
