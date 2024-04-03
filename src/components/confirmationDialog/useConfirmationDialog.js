@@ -40,11 +40,11 @@ const useConfirmationDialog = (props) => {
         getCanvasDetails.reactFlowInstance.setEdges(getCanvasDetails.getInitialEdges)
       }
     }
-  };
   if (props.editTemplate) {
     props.setConfirmationMsg(false);
     props.setEditTemplate(false)
   }
+  };
 
   return {
     handleClose, handleClickOK,handleClickContinue

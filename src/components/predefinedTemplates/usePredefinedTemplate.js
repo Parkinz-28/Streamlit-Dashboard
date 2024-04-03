@@ -110,6 +110,7 @@ const usePredefinedTemplate = () => {
     setEnable(false);
     setIsDelete(false);
     setSelectedTemplate(null); 
+    setPreviousValueID(-1); 
   };
   const onSubmit = () => {
     if (inputChanged === '' || desChanged === ''){
@@ -154,7 +155,6 @@ const usePredefinedTemplate = () => {
   const handleClose = () => {
     setEnable(false);
     setEditTemplatePopup(false);
-    setPreviousValueID(-1);
   };
 
   const handleToggle = (e, index) => {
