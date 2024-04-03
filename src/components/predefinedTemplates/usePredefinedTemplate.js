@@ -112,6 +112,7 @@ const usePredefinedTemplate = () => {
     setSelectedTemplate(null); 
     setPreviousValueID(-1); 
   };
+  const {displayErrorSnackBar} = useSnackBarService();
   const onSubmit = () => {
     if (inputChanged === '' || desChanged === ''){
       setEditTemplatePopup(true);
