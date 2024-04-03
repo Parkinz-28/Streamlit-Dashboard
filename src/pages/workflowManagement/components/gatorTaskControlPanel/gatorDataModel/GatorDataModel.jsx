@@ -28,8 +28,7 @@ import {
 
 import {
   Caution,
-  DropRightXS,
-  Delete
+  DropRightXS
 } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import {
@@ -650,7 +649,7 @@ function GatorDataModel(props) {
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
                       !isDisabled &&
                       nodeType !== taskNodeTypes.integrator &&
-                      !isPublished && (
+                      !isPublished && !isViewerRole && (
                         <HvDropDownMenu
                           id="col_dropdown"
                           keepOpened={false}
@@ -706,7 +705,7 @@ function GatorDataModel(props) {
                           : param.sourceDisplayName}
                       </HvTypography>
                     </HvTooltip>
-                    {tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && nodeType !== taskNodeTypes.integrator && !isPublished && (
+                    {tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && nodeType !== taskNodeTypes.integrator && !isPublished && !isViewerRole && (
                       <HvDropDownMenu
                         id="row_dropdown"
                         keepOpened={false}

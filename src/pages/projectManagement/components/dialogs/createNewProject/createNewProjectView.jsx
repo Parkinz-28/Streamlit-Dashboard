@@ -292,15 +292,6 @@ const useStyles = makeStyles((theme) => ({
       padding: 0
     }
   },
-  disabledCheckBox: {
-    border: "1px solid rgba(65,65,65,0.12)",
-    borderRadius: 4,
-    margin: "0px 8px 8px 0px",
-    "& .HvCheckBox-label": {
-      fontWeight: 600,
-      color: theme.hv.palette.accent.acce1,
-    }
-  },
   emptyDiv:{
     height: 84,
   },
@@ -372,8 +363,6 @@ function CreateNewProject(props) {
             className={styling.checkBox}
             label={study.name}
             defaultChecked={study.checked}
-            // readOnly="true"
-            style={{cursor:'not-allowed'}}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
@@ -393,17 +382,9 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId}
-            className={props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
+            className= {styling.checkBox}
             label={study.name}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
-            // disabled={
-            //   props?.selectedProjectData.selected_studies.includes(itemId)
-            //     ? true
-            //     : false
-            // }
-            style={{cursor:
-              props?.selectedProjectData.selected_studies.includes(itemId) ? 'not-allowed':''
-            }}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
