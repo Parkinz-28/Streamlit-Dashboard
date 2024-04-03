@@ -572,7 +572,6 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                    //readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   /> 
                 )}
               />
@@ -630,7 +629,6 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                    //readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   />
                 )}
               />
