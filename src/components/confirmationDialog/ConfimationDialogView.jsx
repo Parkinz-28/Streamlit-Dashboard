@@ -75,10 +75,10 @@ const ConfirmationDialogView = (props) => {
         className={classes.titleStyle}
         customIcon={<img alt="dialog-info" src={ICONS.INFO}></img>}
       >
-        {t(props.titleId)}
+        {props.titleId && t(props.titleId)}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        {t(props.messageId)}
+        {props.messageId && t(props.messageId)}
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
         {props.defaultButton ? (
