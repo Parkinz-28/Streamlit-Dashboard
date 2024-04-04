@@ -188,7 +188,7 @@ const useDataBinding = (props) => {
           value_type: data.value_type,
           type: data.origin,
           index: index,
-          path: data.path,
+          path: data?.param_key,
         }));
   };
 
