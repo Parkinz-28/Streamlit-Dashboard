@@ -480,7 +480,7 @@ function GatorTaskControlPanelView(props) {
                   <HvButton
                     id="formula-btn"
                     variant="secondary"
-                    className={classes.controlPanelButtonStyle}
+                    className= {classes.controlPanelButtonStyle}
                     startIcon={
                       <img
                         alt=""

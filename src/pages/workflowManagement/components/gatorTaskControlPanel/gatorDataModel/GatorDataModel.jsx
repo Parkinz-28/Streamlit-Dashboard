@@ -602,7 +602,7 @@ function GatorDataModel(props) {
         {errorMessages.map((e) => (
           <div className={classes.bodyStyles}>
             <HvTypography
-              className={classes.bodyTextStyles}
+              className= {classes.bodyTextStyles}
             >
               {e}
             </HvTypography>
