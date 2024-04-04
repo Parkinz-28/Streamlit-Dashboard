@@ -24,7 +24,7 @@ const adjustCanvasViewport = (ref,reactFlowInstance) => {
     if (bottomPos - viewportHeight > 0) {
       let heightDifference = bottomPos - viewportHeight
 
-      props.data.reactFlowInstance?.setViewport({
+      reactFlowInstance?.setViewport({
         x: getViewportDataOfCanvas.x,
         y: getViewportDataOfCanvas.y - heightDifference,
         zoom: getViewportDataOfCanvas.zoom,
