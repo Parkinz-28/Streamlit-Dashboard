@@ -252,6 +252,7 @@ const NewParameterView = (props) => {
                 }}
                 className={classes.drop_Style}
                 label={t("DataType")}
+                singleSelectionToggle={false}
               />
             )}
           />
