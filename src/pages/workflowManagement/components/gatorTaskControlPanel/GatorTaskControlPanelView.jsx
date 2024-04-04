@@ -434,7 +434,7 @@ function GatorTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !props?.isProjectArchived && !isPublished && (
+              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !props?.isProjectArchived && !isPublished &&  !isViewerRole && (
                 <>
                 <HvButton
                     id="formula-btn"
