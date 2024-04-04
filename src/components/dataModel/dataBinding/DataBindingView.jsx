@@ -394,7 +394,7 @@ const DataBindingView = (props) => {
     guiUnit,
     paramId,
     targetNodeStation,
-    filteredNodes,
+    getCanvasDetails
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status !== undefined ? Status[id-1] : '';
@@ -406,12 +406,9 @@ const DataBindingView = (props) => {
     : status === integratorStatus.NotAvailable
     ? classes.NotAvailableStyle
     : classes.notExecutedNode}`;
-    const stationShortName = filteredNodes.filter((node) => {
-      if (id === node.id) {
-        return node;
-      }
-    });
-    return (
+     
+    const stationShortName = getCanvasDetails?.reactFlowInstance?.getNode(id)?.data?.station
+      return(
       <div>
         <div
           className={`${
@@ -434,8 +431,8 @@ const DataBindingView = (props) => {
             }
           </span>
           <span >
-            {stationShortName[0]?.data?.station !== undefined && stationShortName[0]?.data?.station !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
-              {stationShortName[0]?.data?.station}
+            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
+              {stationShortName}
             </HvTypography>}
           </span>
           <HvTooltip
@@ -790,7 +787,7 @@ const sortedNoTagStation = noTagStation.slice().sort((a, b) => {
                               }
                               className={classes.allInputIcon}
                             />
-                            {targetNodeStation && <HvTypography  className={classes.bindedStationDispaly} >
+                            {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
                                 {targetNodeStation}
                               </HvTypography> }
                             </>
