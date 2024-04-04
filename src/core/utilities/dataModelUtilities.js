@@ -395,7 +395,11 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
       }
       return false;
     }
-    switch (selectedNode?.additional_configuration?.InputParameterDimensionType) {
+    let dimensionType = selectedNode?.additional_configuration?.InputParameterDimensionType;
+    if (item?.InputParameterDimensionType !== undefined) {
+      dimensionType = item?.InputParameterDimensionType;
+    }
+    switch (dimensionType) {
       case 'Scalar':
         const isScalarValue = isScalar(item, isTSENode);
         if (!isScalarValue) {

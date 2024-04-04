@@ -55,6 +55,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   errors = [ERRORS_MESSAGES['UniqueAliasName']];
                 }
                 // handling vector size validation.
+                isVectorValidationRequired = validatableObj?.InputParameterDimensionType ==='1D' || validatableObj?.InputParameterDimensionType ==='2D' || isVectorValidationRequired;
                 if (isVectorValidationRequired && !isVectorSizeErrorFound) {
                   isVectorSizeErrorFound = validateVectorSizeValidaion(validatableObj, selectedNode)
                 }
@@ -375,11 +376,17 @@ const isEligibleVectorProperty = (props, selectedNode) => {
     let enable = isEnabledTextBox(prop)
     let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
     let entry = hasAnEntry(prop.value)
-    let coma = hasCommaOrSemiColon(prop.value)
-    if(selectedNode?.additional_configuration?.ExcludeScalarUserValues){
-      return (enable && type && entry && coma)
-    } else{
-      return (enable && type && entry)
+    let coma = hasCommaOrSemiColon(prop.value);
+    let isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
+    if(prop?.InputParameterDimensionType !== undefined){
+      isVectorValidationRequired = prop?.InputParameterDimensionType === '1D' || prop?.InputParameterDimensionType === '2D'
+    }
+    if (isVectorValidationRequired) {
+      if (selectedNode?.additional_configuration?.ExcludeScalarUserValues) {
+        return (enable && type && entry && coma)
+      }else{
+        return (enable && type && entry)
+      }
     }
 }
 
