@@ -519,5 +519,9 @@
   "MoveDownPrecedency":"Move down in precedency",
   "NoCompatibleTasksErrorMessage":"No compatible tasks available",
   "String": "String",
-  "DeleteParameter" : "Delete Parameter"
+  "DeleteParameter" : "Delete Parameter",
+  "COPYPREVIOUSVERSION" : "Copy from previous version",
+  "CREATEFROMTEMPLATE" : "Start from template",
+  "CREATEFROMBLANK" : "Start from blank",
+  "VERSIONNOTES" : "Version Notes"
 }

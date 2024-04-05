@@ -86,6 +86,7 @@ export const GET_WORKSPACE_DETAIL = gql`
       version_num,
       display_name,
       current_status
+      workspace_id
     }
 }`
 
