@@ -270,15 +270,14 @@ export const gatorSlice = createSlice({
           sourceDisplayName: rowName,
           targetDescription: rowDescription,
           targetDisplayName: rowName,
-          ///Need changes here
           validation_rules: [
             {
-              condition: { type: "float" },
+              condition: { type: rowDataType },
               messageKey: "InvalidInput",
               type: "InputCheck",
             },
           ],
-          value_type: rowDataType, ///Need changes here
+          value_type: rowDataType,
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;
