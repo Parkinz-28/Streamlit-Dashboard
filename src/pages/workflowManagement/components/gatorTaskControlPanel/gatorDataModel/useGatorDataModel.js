@@ -68,7 +68,7 @@ const useGatorDataModel = (props) => {
         setOpenDataBindingDialog(true);
         setUnitValue((prevValue) => [
             ...prevValue,
-            { id: 0, label: param.guiunit, selected: true },
+            { id: 0, label: param.guiunit ? param.guiunit :"", selected: true },
         ]);
     }
 
