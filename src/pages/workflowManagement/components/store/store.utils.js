@@ -1,10 +1,10 @@
-import { hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
 import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
-import { taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus, messageKeys } from "@core/enums";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
   if (selectedNode?.nodeDetails) {
@@ -43,6 +43,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);
                 }
                 let errors = getValidationRuleErrors(
+                  selectedNode,
                   validatableObj,
                   isVectorValidationRequired,
                   isAggregator,
@@ -54,6 +55,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   errors = [ERRORS_MESSAGES['UniqueAliasName']];
                 }
                 // handling vector size validation.
+                isVectorValidationRequired = validatableObj?.InputParameterDimensionType ==='1D' || validatableObj?.InputParameterDimensionType ==='2D' || isVectorValidationRequired;
                 if (isVectorValidationRequired && !isVectorSizeErrorFound) {
                   isVectorSizeErrorFound = validateVectorSizeValidaion(validatableObj, selectedNode)
                 }
@@ -148,6 +150,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
                     validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
                     let isSourceNodeUndefined = validatableObj.isBinding && !(selectedNode?.nodeStatus === taskExecutionStatus?.Success || selectedNode?.nodeStatus === taskExecutionStatus?.Failed) ? isSourceNodeAvailable(sourceNodeId, Nodes) : false;
                     let errors = getValidationRuleErrors(
+                      selectedNode,
                       validatableObj,
                       isVectorValidationRequired,
                       isAggregator,
@@ -185,6 +188,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
           const validatableObj = { ...general_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
           validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
           let errors = getValidationRuleErrors(
+            selectedNode,
             validatableObj,
             isVectorValidationRequired,
             false
@@ -211,6 +215,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
           const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
           validatableObj.value = resolveAliases(validatableObj.value, selectedNode.InputMetadata, SOURCEVALUE)
           let errors = getValidationRuleErrors(
+            selectedNode,
             validatableObj,
             isVectorValidationRequired,
             false
@@ -371,8 +376,18 @@ const isEligibleVectorProperty = (props, selectedNode) => {
     let enable = isEnabledTextBox(prop)
     let type = (prop.value_type === FLOAT || prop.value_type === COMPLEX)
     let entry = hasAnEntry(prop.value)
-    let coma = hasCommaOrSemiColon(prop.value)
-    return (enable && type && entry && coma)
+    let coma = hasCommaOrSemiColon(prop.value);
+    let isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
+    if(prop?.InputParameterDimensionType !== undefined){
+      isVectorValidationRequired = prop?.InputParameterDimensionType === '1D' || prop?.InputParameterDimensionType === '2D'
+    }
+    if (isVectorValidationRequired) {
+      if (selectedNode?.additional_configuration?.ExcludeScalarUserValues) {
+        return (enable && type && entry && coma)
+      }else{
+        return (enable && type && entry)
+      }
+    }
 }
 
 export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJsonInput) => {
@@ -391,9 +406,9 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
                             && isEligibleVectorProperty({...propItem, value: flatJsonInput[paramKey][propKey]}, selectedNode))
                         .forEach((prop) => {
                             if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
-                                paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES['DimensionMismatch']]
+                                paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
                             else
-                                paramItem[MODEL_KEYS.Errors] = [ERRORS_MESSAGES['DimensionMismatch']]
+                                paramItem[MODEL_KEYS.Errors] = [ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
                         })
                 })
         })
@@ -404,13 +419,14 @@ export const getValidatableObj = (paramObject, valueKey,initParamObject) => {
 }
 export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, initParamObject) => {
     let errors;
+    const isVectorValidationRequired = isDimensionsAllowed(selectedNode?.additional_configuration);
     if(selectedNode?.nodeDetails){
         const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
         const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
         paramObject[MODEL_KEYS.Errors].includes(
-            ERRORS_MESSAGES["DimensionMismatch"]
+            ERRORS_MESSAGES[messageKeys.DimensionMismatch]
         );
         
     const validatableObj = getValidatableObj(paramObject[valueKey], valueKey,initParamObject);
@@ -432,15 +448,16 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         );
     }else{
         errors = getValidationRuleErrors(
+            selectedNode,
             validatableObj,
-            selectedNode.isVectorValidationRequired,
+            isVectorValidationRequired,
             isAggregator,
             false,
             isTSENode
         );
     }
     if (hasAnyDimensionErrors) {
-        errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
+        errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
     }
     if (errors?.length) {
         paramObject["errors"] = [...errors];
