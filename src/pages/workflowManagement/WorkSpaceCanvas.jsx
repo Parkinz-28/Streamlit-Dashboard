@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
+import ReactFlow, { Controls, Background, ReactFlowProvider,SelectionMode } from "reactflow";
 import PropTypes from "prop-types";
 import Fab from "@mui/material/Fab";
 import { useTranslation } from "react-i18next";
@@ -142,13 +142,17 @@ const WorkSpaceCanvas = (props) => {
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader,
-        tagStationToNodes
+        tagStationToNodes,
+        onSelectionContextMenu,
+        allSelectedNodes,
+        singleNodeSelectionRubberband,
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
     const { t } = useTranslation();
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
+    const panOnDrag = [1, 2];
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
@@ -325,6 +329,13 @@ const WorkSpaceCanvas = (props) => {
                                         nodesDraggable={!propsisProjectArchived && !isPublished && !isViewerRole}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
+                                        panOnScroll={true}
+                                        zoomOnScroll={true}
+                                        selectionOnDrag={true}
+                                        panOnDrag={addText ? true : panOnDrag}
+                                        zoomOnDoubleClick={false}
+                                        //selectionMode={SelectionMode.Partial}
+                                        onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
                                     >
                                         <Background />
                                         {!propsisProjectArchived && !isPublished && !isViewerRole && (
@@ -386,7 +397,7 @@ const WorkSpaceCanvas = (props) => {
                             />
                         )}
                         {/* Node and Canvas context menu */}
-                        {!propsisProjectArchived && !isPublished && (
+                        {!propsisProjectArchived && !isPublished && openContext && (
                             <ContextMenu
                                 position={position}
                                 openContext={openContext}
@@ -409,6 +420,8 @@ const WorkSpaceCanvas = (props) => {
                                 unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
                                 tagStationToNodes={tagStationToNodes}
+                                allSelectedNodes={allSelectedNodes}
+                                singleNodeSelectionRubberband={singleNodeSelectionRubberband}
                             />
                         )}
                     </div>

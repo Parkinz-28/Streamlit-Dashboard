@@ -622,4 +622,5 @@ export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
 export const DELETE_COLUMN = "Delete Column";
 export const BEFORE_UNLOAD = "beforeunload";
 export const DEFAULT_STATION="S1"
+export const MULTI_SELECTION = 'multiSelection'
 

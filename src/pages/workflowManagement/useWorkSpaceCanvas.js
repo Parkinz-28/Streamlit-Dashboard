@@ -43,7 +43,8 @@ import {
     ARROWLEFT,
     STATION_SELECTION,
     COPY_NODE,
-    DEFAULT_STATION
+    DEFAULT_STATION,
+    MULTI_SELECTION
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -208,6 +209,8 @@ const useWorkSpaceCanvas = (props) => {
     );
     const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
     const [versionValue, setVersionValue] = useState();
+    const [allSelectedNodes,setAllSelectedNodes] = useState([])
+    const [singleNodeSelectionRubberband,setSingleNodeSelectionRubberband] = useState()
     const Navigate = useNavigate();
     const openPopper = Boolean(anchorEl);
     const popperId = openPopper ? SIMPLE_POPPER : undefined;
@@ -1457,6 +1460,7 @@ const useWorkSpaceCanvas = (props) => {
         setcontextNode(node);
         setDropDownOpen(true)
         setDropDownOpenHeader(false)
+        setSingleNodeSelectionRubberband([])
         dispatch(setselectedNodeId(node.id));
         setAnchorEl(null)
         if (node.type === NODE_TEXT) {
@@ -1748,7 +1752,7 @@ const useWorkSpaceCanvas = (props) => {
             setOpenContext(false);
             setAnchorEl(false);
         }
-        if (item.id === STATION_SELECTION) {
+        if (item.id === STATION_SELECTION || item.id === MULTI_SELECTION) {
             setAnchorEl(anchorEl ? null : event.currentTarget);
         }
     };
@@ -1773,6 +1777,7 @@ const useWorkSpaceCanvas = (props) => {
     const onPanMovement = () => {
         setOpenContext(false);
         setAnchorEl(null);
+        setAddText(false)
     };
 
     //on double clicking the task and text node will able to edit the lable
@@ -2337,29 +2342,65 @@ const useWorkSpaceCanvas = (props) => {
         return false;
     };
 
+
+    const setNewNodesWithStationTagged = (selected,stationData) => {
+        let allNodes = reactFlowInstance.getNodes()
+        allNodes.forEach(item => {
+            if (selected.includes(item.id)) {
+                item.data = {
+                    ...item.data,
+                    station: stationData?.station_shortname,
+                    station_name: stationData?.station_name
+                };
+            }
+        });
+        setSingleNodeSelectionRubberband([])
+        reactFlowInstance.setNodes(allNodes)
+        setTimeout(() => {
+            handleSaveClick()
+        }, 100);
+    }
+
+
     const tagStationToNodes = (stationData) => {
 
-        if (contextNode.data.station !== stationData.station_shortname) {
+        const selectedContextNodeID = [contextNode.id]
 
-            let allNodes = reactFlowInstance.getNodes()
-            const selectedContextNodeID = [contextNode.id]
+        if (contextNode.type === MULTI_SELECTION) {
+            setNewNodesWithStationTagged(allSelectedNodes,stationData)
+        }
 
-            allNodes.forEach(item => {
-                if (selectedContextNodeID.includes(item.id)) {
-                    item.data = {
-                        ...item.data,
-                        station: stationData.station_shortname,
-                        station_name: stationData.station_name
-                    };
-                }
-            });
-
-            reactFlowInstance.setNodes(allNodes)
-            setTimeout(() => {
-                handleSaveClick()
-            }, 100);
-        } else return
+        else if (contextNode.data.station !== stationData.station_shortname) {
+            setNewNodesWithStationTagged(selectedContextNodeID,stationData)
+        }
     }
+
+
+    const onSelectionContextMenu = (e,nodes) => {
+        setSingleNodeSelectionRubberband([])
+        let isGatorOrTextNode = false
+        e.preventDefault()
+        let allSelectedNodesId = []
+        if(nodes.length){
+            nodes.forEach((data)=>{
+                if(data.type === AGGREGATOR[0] || data.type === INTEGRATOR[0] || data.type === NODE_TEXT){
+                    isGatorOrTextNode = true
+                }else{
+                    allSelectedNodesId.push(data.id)
+                }
+            })
+            setAllSelectedNodes(allSelectedNodesId)
+        }
+        if(nodes.length === 1){
+            setSingleNodeSelectionRubberband(nodes[0])
+        }if(!isGatorOrTextNode){
+            setDropDownOpen(true)
+            setcontextNode({ type: MULTI_SELECTION });
+            setPosition({ x: e.clientX, y: e.clientY });
+            setOpenContext(true);
+        }
+    }
+
 
     return {
         reactFlowWrapper,
@@ -2468,7 +2509,11 @@ const useWorkSpaceCanvas = (props) => {
         setDropDownOpen,
         setDropDownOpenHeader,
         dropDownOpenHeader,
-        tagStationToNodes   
+        tagStationToNodes,
+        onSelectionContextMenu,
+        allSelectedNodes,
+        singleNodeSelectionRubberband,
+        addText
     };
 };
 
