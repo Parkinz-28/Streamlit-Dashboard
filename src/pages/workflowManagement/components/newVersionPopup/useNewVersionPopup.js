@@ -11,7 +11,7 @@ const useNewVersionPopup = (props) => {
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
   );
-  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.majorVersion);
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [searchParams, setSearchParams] = useSearchParams();

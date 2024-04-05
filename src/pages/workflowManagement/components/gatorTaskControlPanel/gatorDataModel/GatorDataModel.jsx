@@ -279,7 +279,7 @@ function GatorDataModel(props) {
       alignContent: "center",
       flexWrap: "wrap",
       paddingLeft: 11,
-      fontSize: "small",
+      fontSize: "large",
       flex: "auto",
       paddingRight: 23,
       color:
