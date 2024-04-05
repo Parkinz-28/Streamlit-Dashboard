@@ -4,7 +4,7 @@ import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorVal
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
-import { taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus, messageKeys } from "@core/enums";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
   if (selectedNode?.nodeDetails) {
@@ -406,9 +406,9 @@ export const updateVectorSizeValidationError = (InputGroups, selectedNode, flatJ
                             && isEligibleVectorProperty({...propItem, value: flatJsonInput[paramKey][propKey]}, selectedNode))
                         .forEach((prop) => {
                             if (paramItem.hasOwnProperty(MODEL_KEYS.Errors))
-                                paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES['DimensionMismatch']]
+                                paramItem[MODEL_KEYS.Errors] = [...paramItem[MODEL_KEYS.Errors], ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
                             else
-                                paramItem[MODEL_KEYS.Errors] = [ERRORS_MESSAGES['DimensionMismatch']]
+                                paramItem[MODEL_KEYS.Errors] = [ERRORS_MESSAGES[messageKeys.DimensionMismatch]]
                         })
                 })
         })
@@ -426,7 +426,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
     const hasAnyDimensionErrors =
         paramObject?.hasOwnProperty(MODEL_KEYS.Errors) &&
         paramObject[MODEL_KEYS.Errors].includes(
-            ERRORS_MESSAGES["DimensionMismatch"]
+            ERRORS_MESSAGES[messageKeys.DimensionMismatch]
         );
         
     const validatableObj = getValidatableObj(paramObject[valueKey], valueKey,initParamObject);
@@ -457,7 +457,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         );
     }
     if (hasAnyDimensionErrors) {
-        errors = [...errors, ERRORS_MESSAGES["DimensionMismatch"]];
+        errors = [...errors, ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
     }
     if (errors?.length) {
         paramObject["errors"] = [...errors];

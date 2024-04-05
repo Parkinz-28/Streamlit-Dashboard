@@ -2,7 +2,7 @@ import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DR
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
-import { vectorType } from "../enums";
+import { vectorType, messageKeys } from "../enums";
 
 
 export const isDimensionsAllowed = (additional_configuration) => {
@@ -370,17 +370,21 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     errors = [SOURCE_NODE_UNDEFINED_MSG];
   }
   //implicit validation of user entry based on additional_configuration
+  if(!isVectorValidationRequired){
+    isVectorValidationRequired = item?.InputParameterDimensionType === '1D' || item?.InputParameterDimensionType === '2D'
+  }
   if (hasAnEntry(item.value)) {
     let valueType = getVectorType(item.value);
     const isScalar = (item, isTSENode) => {
-      const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, false, isTSENode);
+      const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, false, isTSENode);
       if (InputTypeCheckError.length > 0) {
         return false;
       }
       return true;
     }
     const is1D = (value) => {
-      if (hasAnEntry(value) && value !== EMPTY_VAL) {
+      const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, isVectorValidationRequired, isTSENode);
+      if (hasAnEntry(value) && value !== EMPTY_VAL && InputTypeCheckError?.length === 0) {
         if (vectorType.ONLYCOLUMNS === valueType) {
           return true;
         }
@@ -388,7 +392,8 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
       return false;
     }
     const is2D = (value) => {
-      if (hasAnEntry(value) && value !== EMPTY_VAL) {
+      const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, isVectorValidationRequired, isTSENode);
+      if (hasAnEntry(value) && value !== EMPTY_VAL && InputTypeCheckError?.length === 0 ) {
         if (vectorType.ROWSCOLUMNS === valueType || vectorType.ONLYROWS === valueType) {
           return true;
         }
@@ -403,7 +408,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
       case 'Scalar':
         const isScalarValue = isScalar(item, isTSENode);
         if (!isScalarValue) {
-          errors = [...errors, ERRORS_MESSAGES['InvalidInput']]
+          errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
         }
         break;
       case '1D':
@@ -411,7 +416,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           const isScalarValue = isScalar(item, isTSENode)
           let is1Dimension = is1D(item.value);
           if (!(isScalarValue || is1Dimension)) {
-            errors = [...errors, ERRORS_MESSAGES['InvalidInput']]
+            errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
           }
         }
         break;
@@ -421,7 +426,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           let is1Dimension = is1D(item.value);
           let is2Dimension = is2D(item.value);
           if (!(isScalarValue || is1Dimension || is2Dimension)) {
-            errors = [...errors, ERRORS_MESSAGES['InvalidInput']]
+            errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
           }
         }
         break;
@@ -430,7 +435,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   }
 
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
-    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired, isTSENode);
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, isVectorValidationRequired, isTSENode);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
     }
@@ -598,9 +603,9 @@ export const isDimensionErrorExist = (displayJson, path) => {
     splitPath.splice(splitPath.length - 1, 1);
     ModelProperty = extractPropertyFromObject(group, splitPath.join('.'));
     if (ModelProperty.hasOwnProperty('isErrorMessages')) {
-      const foundItem = ModelProperty.isErrorMessages.includes(ERRORS_MESSAGES['DimensionMismatch'])
+      const foundItem = ModelProperty.isErrorMessages.includes(ERRORS_MESSAGES[messageKeys.DimensionMismatch])
       if (foundItem) {
-        return [ERRORS_MESSAGES['DimensionMismatch']];
+        return [ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
       }
     }
   }
