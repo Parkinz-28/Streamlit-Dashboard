@@ -342,7 +342,6 @@ const SecondTableSelector = (props) => {
     onGenerateClick,
     isLoading,
     validationCheckCurrentParams,
-    initArresterInputData,
     selectedNode
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
