@@ -278,7 +278,7 @@ export const gatorSlice = createSlice({
               type: "InputCheck",
             },
           ],
-          value_type: "float", ///Need changes here
+          value_type: rowDataType, ///Need changes here
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;
