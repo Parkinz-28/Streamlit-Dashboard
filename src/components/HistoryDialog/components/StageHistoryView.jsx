@@ -60,6 +60,7 @@ const StageHistoryView = (props) => {
     } = useHistoryDialogView(props);
     const styling = useStyles();
     const { t } = useTranslation();
+    console.log(props?.auditTracingData?.note == "","note")
 
     return (
         <>
@@ -78,6 +79,7 @@ const StageHistoryView = (props) => {
                     {props?.auditTracingData?.updated_values?.stage?.new}
                 </HvTypography>
             </HvDialogContent>
+            {props?.auditTracingData?.note !== "" &&
             <HvDialogContent className={styling.noteContentStyle}>
                 <HvTypography >
                     {t("Note")}
@@ -85,7 +87,7 @@ const StageHistoryView = (props) => {
                 <HvTypography className={styling.noteCommenttStyle}>
                     {props?.auditTracingData?.note}
                 </HvTypography>
-            </HvDialogContent>
+            </HvDialogContent>}
             {props?.auditTracingData?.updated_values?.CurrentPublished !== null && props?.auditTracingData?.updated_values?.CurrentPublished !== undefined &&
                 <HvDialogContent className={styling.publishedStudyStyle}>
                     <HvTypography>
