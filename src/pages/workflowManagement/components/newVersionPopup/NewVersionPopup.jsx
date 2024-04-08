@@ -95,7 +95,7 @@ const useStyles = makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
     cursor: 'pointer',
-    minWidth: '300px'
+    minWidth: '260px'
   },
   circle: {
     width: '16px',
@@ -108,8 +108,10 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: '50%',
     border: `4px solid ${theme.hv.palette.accent.acce1}`,
   },
-  dropdownContainer: {
-    marginLeft: '16px', // Adjust the spacing as needed
+  dropdownWidth: {
+    marginLeft: 20,
+    minWidth: '275px',
+    maxWidth: '285px', 
   },
   flexx:{
     display: 'flex',
@@ -157,6 +159,8 @@ const NewVersionPopup = (props) => {
           variant="outlined"
           value={versionNotes}
           onChange={(e) => setVersionNotes(e.target.value)}
+          maxCharQuantity = {1500}
+          hideCounter = {true}
         />
         <div className={classes.buttonContainer}>
           <div className={classes.flexx}>
@@ -167,6 +171,7 @@ const NewVersionPopup = (props) => {
             <HvDropdown
               id="version"
               disabled={showTemplatePopup || selectedOption !== COPY }
+              className={classes.dropdownWidth}
               classes={{ rootList: classes.dropdownListContainer }}
               singleSelectionToggle={false}
               onChange={handleVersionChange}

@@ -36,6 +36,7 @@ const useNewVersionPopup = (props) => {
   // Close New Version Popup
   const handleClose = () => {
     dispatch(setShowVersionPopup(false));
+    setVersionNotes('');
   };
   const allWorkspaceId = workSpaceSliceInfo.allVersions;
   const matchingWorkspace = allWorkspaceId.find(workspace => workspace.version_num === versionValue);
