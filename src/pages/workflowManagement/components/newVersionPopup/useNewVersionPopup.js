@@ -1,22 +1,44 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useMutation } from "@apollo/client";
-
+import { COPY , TEMPLATE , BLANK } from "@core/constants.js";
 import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutations";
-import { setShowVersionPopup, setVersionClose } from "../../workspaceManagementSlice"
-import { cancelTemplate, createBasedWorkspace, displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
+import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace  } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
 
 const useNewVersionPopup = (props) => {
-
-  const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
+  const showTemplatePopup = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
+  );
+  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.majorVersion);
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [versionValue, setVersionValue] = useState(currentWorkspaceId);
+  const [versionNotes, setVersionNotes] = useState("");
+  const [selectedOption, setSelectedOption] = useState(COPY);
+ 
+  // Function to handle option selection in the popup
+  const handleOptionSelection = (option) => {
+    setSelectedOption(option);
+  };
+
+  // Function to handle the selected action when creating a new version
+  const handleCreateVersionAction = () => {
+    let isCopyAction = selectedOption === TEMPLATE;
+    handleCreateVersion(isCopyAction);
+    if (selectedOption === BLANK ) {
+      onCreateBlankClick();
+    }
+  };
+
   // Close New Version Popup
   const handleClose = () => {
     dispatch(setShowVersionPopup(false));
   };
-
+  const allWorkspaceId = workSpaceSliceInfo.allVersions;
+  const matchingWorkspace = allWorkspaceId.find(workspace => workspace.version_num === versionValue);
   const closeAggregatorPanel = (isEmptyVersion) => {
     if (isEmptyVersion) {
       props.closAggregatorPanel();
@@ -25,7 +47,6 @@ const useNewVersionPopup = (props) => {
       }, 10);
     }
   }
-
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
@@ -35,6 +56,7 @@ const useNewVersionPopup = (props) => {
       dispatch(cancelTemplate(true));
     }
     else {
+      dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));
       dispatch(createBasedWorkspace())
     }
     if (props.isAggregatorPanelOpen) {
@@ -43,8 +65,29 @@ const useNewVersionPopup = (props) => {
     dispatch(setVersionClose(true))
     handleClose();
   };
+  const onCreateBlankClick = () => {
+    dispatch(createBlankWorkspace());
+  };
+  const handleVersionChange = (selectedVersion) => {
+    dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));
+    setVersionValue(selectedVersion?.version)
+  };
 
-  return { handleClose, handleCreateVersion, workSpaceSliceInfo };
+  return {
+    handleClose,
+    handleCreateVersion,
+    workSpaceSliceInfo,
+    showTemplatePopup,
+    handleVersionChange,
+    versionValue,
+    matchingWorkspace,
+    onCreateBlankClick,
+    handleOptionSelection,
+    handleCreateVersionAction,
+    versionNotes, setVersionNotes,
+    selectedOption, setSelectedOption,
+    currentWorkspaceId
+  };
 };
 
 export default useNewVersionPopup;

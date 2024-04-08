@@ -86,6 +86,7 @@ export const GET_WORKSPACE_DETAIL = gql`
       version_num,
       display_name,
       current_status
+      workspace_id
     }
 }`
 
@@ -108,6 +109,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
     }
   }`
 

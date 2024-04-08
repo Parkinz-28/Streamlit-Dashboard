@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from "react-redux";
-import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
+import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS } from "@core/services/dataService/projects/queries";
@@ -28,7 +28,8 @@ const useProjectDashboard = () => {
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const Navigate = useNavigate();
-  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
+  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
+  const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const [openStageWindow, setOpenStageWindow] = useState(false);
@@ -43,6 +44,15 @@ const useProjectDashboard = () => {
 
   useEffect(() => {
     setLoadingPage(true);
+     getAllProjectId().then((res) => {
+      const data =   res?.data?.project.filter((data) => {
+          return data?.project_id == urlProjectId && data?.project_id;
+        });
+      if(data?.length === 0){ 
+        Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+      }
+      
+     });
     getProjectStatus({
       variables: {
         project_id: urlProjectId

@@ -85,7 +85,7 @@ const AutoBindSources = (props) => {
                             return <div key={sourceNode.precedence}>
                                 <div className={classes.flexDisplay}>
                                     <HvDropdown
-                                        maxHeight={250}
+                                        maxHeight={180}
                                         placeholder={t("Select_Task")}
                                         className={classes.drodownBox}
                                         id={"nodeTask"}

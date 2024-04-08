@@ -49,6 +49,7 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_in
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
     }
   }`
 
@@ -71,6 +72,7 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     in_metadata
     default_value
     is_vector_validation
+    additional_configuration
     is_outdated
     updated_at
   }
@@ -95,6 +97,7 @@ get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskins
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
 }
 }`
 

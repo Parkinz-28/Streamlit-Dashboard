@@ -94,6 +94,7 @@ const useArresterTable = (props) => {
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
+  const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
@@ -107,8 +108,8 @@ const useArresterTable = (props) => {
   let parameters = processObjectToArray(arrestInputJSON);
 
   //This function is to check validation of each parameter in the First Table Arrester
-  const checkValidationRules = (item, index) => {
-    let errors = getValidationRuleErrors(item);
+  const checkValidationRules = (selectedNode, item, index) => {
+    let errors = getValidationRuleErrors(selectedNode, item);
     if (errors && errors.length > 0) {
       dispatch(
         setArresterErrorMessage({ object: parameters[index], isError: errors })
@@ -121,7 +122,7 @@ const useArresterTable = (props) => {
     }
   };
 
-  const checkAllErrors = () => {
+  const checkAllErrors = (selectedNode) => {
     Object.entries(arrestInputJSON).forEach((paramObj) => {
       const [key, parameter] = paramObj;
       let errors = [];
@@ -130,9 +131,9 @@ const useArresterTable = (props) => {
           if (initArresterInputData[key].isBinding) {
             if (key != DCOV){
             let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
-            errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
+            errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
          } } else {
-            errors = getValidationRuleErrors({...parameter?.value,value : initArresterInputData[key]?.value});
+            errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
           }
         }
         if (errors.length > 0 && !errorParamKey.includes(key)) {
@@ -148,6 +149,7 @@ const useArresterTable = (props) => {
   const updateValuetoJSON = (key, inputvalue, itemKey, index) => {
     dispatch(updateArresterInputValue({ key, inputvalue, itemKey, index: -1 }));
     checkValidationRules(
+      selectedNode,
       {
         ...arrestInputJSON[key].value,
         value: inputvalue,
@@ -167,9 +169,9 @@ const useArresterTable = (props) => {
   };
 
   //This function is to check validation for current sharing params in Second Table Arrester
-  const validationCheckCurrentParams = (index, invalue) => {
+  const validationCheckCurrentParams = (selectedNode, index, invalue) => {
     let object = currentSharingParam[index];
-    let errors = invalue !== "" && getValidationRuleErrors({ ...object?.value, value: invalue });
+    let errors = invalue !== "" && getValidationRuleErrors(selectedNode, { ...object?.value, value: invalue });
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
 
@@ -401,6 +403,7 @@ const useArresterTable = (props) => {
   };
 
   return {
+    selectedNode,
     isViewerRole,
     displayEdit,
     setNavigateOpenConfirmationDialog,

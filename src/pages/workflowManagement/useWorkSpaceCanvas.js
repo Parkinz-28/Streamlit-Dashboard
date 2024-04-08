@@ -129,6 +129,7 @@ const useWorkSpaceCanvas = (props) => {
     const sourceId = useSelector((appStore) => appStore.predefinedTemplatesStore.sourceStudyId);
     const optionCode = useSelector((appStore) => appStore.predefinedTemplatesStore.optionCode);
     const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+    const selectedWorkspaceID = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.selectedDropdownVersionWorkspace );
     const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
     const [isPublished, setIsPublished] = useState(false);
     const isPublishClicked = workSpaceSliceInfo.isPublished;
@@ -478,7 +479,7 @@ const useWorkSpaceCanvas = (props) => {
                         projectid: urlProjectId,
                         studyid: studyId,
                         option_code: optionCode,
-                        workspaceid: optionCode === OPTIONCODES.empty ? null : currentWorkspaceId,
+                        workspaceid: optionCode === OPTIONCODES.empty ? null : selectedWorkspaceID,
                         templateid: selectedTemplateId,
                         sourcestudyid: sourceId
                     }

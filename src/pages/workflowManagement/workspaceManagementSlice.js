@@ -17,6 +17,7 @@ const initialState = {
   majorVersion: null,
   allVersions: [],
   selectedDropDownVersion: "",
+  selectedDropdownVersionWorkspace: "",
   showVersionPopup: false,
   getInitialEdges: [],
   createEdgesFunction: null,
@@ -107,6 +108,9 @@ export const workspaceManagementSlice = createSlice({
     },
     setSelectedDropdownVersion: (state, action) => {
       state.selectedDropDownVersion = action.payload;
+    },
+    setSelectedDropdownVersionWorkspace: (state, action) => {
+      state.selectedDropdownVersionWorkspace = action.payload;
     },
     setShowVersionPopup: (state, action) => {
       state.showVersionPopup = action.payload;
@@ -263,7 +267,8 @@ export const {
   setReleaseNotesAndOutputStatus,
   setUpdatePullClicked,
   setPublishDialog,
-  integratorStatus
+  integratorStatus,
+  setSelectedDropdownVersionWorkspace
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;
