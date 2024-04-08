@@ -12,12 +12,16 @@ const useStyles = makeStyles((theme) => ({
         display: "flex"
     },
     copiedProjectNameStyle: {
-        margin: "-15px 0px 0px 25px",
+        margin: "-15px 0px -15px 25px",
         display: "flex"
     },
     resourceNameStyle: {
         margin: "-2px 0px 0px 5px",
         padding: "2px 4px 2px 4px",
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
+    },
+    projectCopiedName: {
+        margin: "0px 5px 0px 5px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
     }
 }));
@@ -46,11 +50,19 @@ const CreatedHistoryView = (props) => {
                             {props?.auditTracingData?.updated_values?.project_name?.new}
                         </HvTypography>
                     </HvDialogContent>
-                    <HvDialogContent className={styling.copiedProjectNameStyle}>
-                        <HvTypography>
-                            {props?.auditTracingData?.note.split('-').join('')}
-                        </HvTypography>
-                    </HvDialogContent>
+                    {props?.auditTracingData?.note &&
+                        <HvDialogContent className={styling.copiedProjectNameStyle}>
+                            <HvTypography>
+                                {props?.auditTracingData?.note.split('-')[0]}
+                            </HvTypography>
+                            <HvTypography className={styling.projectCopiedName}>
+                                {props?.auditTracingData?.note.split('-')[1]}
+                            </HvTypography>
+                            <HvTypography>
+                                {props?.auditTracingData?.note.split('-')[2].toLowerCase()}
+                            </HvTypography>
+                        </HvDialogContent>
+                    }
                 </>
             )
             }

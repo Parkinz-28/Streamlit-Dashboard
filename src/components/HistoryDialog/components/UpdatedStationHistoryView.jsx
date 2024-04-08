@@ -98,6 +98,7 @@ const UpdatedStationHistoryView = (props) => {
                                     <HvTypography className={styling.resourceOldNameStyle}>
                                         {station?.old}
                                     </HvTypography>
+                                    <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
                                     <HvTypography className={styling.resourceNameStyle}>
                                         {station?.new}
                                     </HvTypography>
@@ -111,6 +112,7 @@ const UpdatedStationHistoryView = (props) => {
                                     <HvTypography className={styling.resourceOldNameStyle}>
                                         {station?.old}
                                     </HvTypography>
+                                    <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
                                     <HvTypography className={styling.resourceNameStyle}>
                                         {station?.new}
                                     </HvTypography>
@@ -124,6 +126,7 @@ const UpdatedStationHistoryView = (props) => {
                                     <HvTypography className={styling.resourceOldNameStyle}>
                                         {station?.old}
                                     </HvTypography>
+                                    <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
                                     <HvTypography className={styling.resourceNameStyle}>
                                         {station?.new}
                                     </HvTypography>

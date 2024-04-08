@@ -107,7 +107,7 @@ const HistoryDialogView = (props) => {
                                     {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                   </HvTypography>
                                   <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                    {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0]}`}
+                                    {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
                                   </HvTypography>
                                 </div>
                                 {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -183,7 +183,7 @@ const HistoryDialogView = (props) => {
                                   {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                 </HvTypography>
                                 <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                  {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0]}`}
+                                  {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
                                 </HvTypography>
                               </div>
                               {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -257,7 +257,7 @@ const HistoryDialogView = (props) => {
                                   {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                 </HvTypography>
                                 <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                  {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0]}`}
+                                  {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
                                 </HvTypography>
                               </div>
                               {projectCreate && audit?.updated_values?.project_name?.old === null && (
