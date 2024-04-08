@@ -110,6 +110,8 @@ import RightArrow from "./RightArrow.svg";
 import Line from "./Line.svg";
 import DottedLine from "./DottedLine.svg";
 import DottedRightArrow from "./DottedRightArrow.svg";
+import Next from "./Next.svg";
+import LastSeen from "./LastSeen.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -223,5 +225,7 @@ export const ICONS = {
   RIGHTARROW: RightArrow,
   LINE: Line,
   DOTTEDLINE: DottedLine,
-  DOTTEDRIGHTARROW: DottedRightArrow
+  DOTTEDRIGHTARROW: DottedRightArrow,
+  NEXT: Next,
+  LASTSEEN: LastSeen,
 };

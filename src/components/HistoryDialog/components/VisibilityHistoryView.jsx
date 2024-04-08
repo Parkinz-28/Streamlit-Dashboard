@@ -1,0 +1,42 @@
+import React from "react";
+import {
+    HvTypography, HvDialogContent
+} from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
+import { useTranslation } from "react-i18next";
+
+const useStyles = makeStyles((theme) => ({
+    projectNameStyle: {
+        margin: "0px 0px -18px 25px",
+        display: "flex"
+    },
+    resourceNameStyle: {
+        marginRight: "5px",
+        lineHeight: "21px"
+    },
+    stateStyle: {
+        marginTop: "1px",
+        padding: "2px 4px 2px 4px",
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
+    }
+}));
+
+const StatusHistoryView = (props) => {
+    const styling = useStyles();
+    const { t } = useTranslation();
+
+    return (
+        <>
+            <HvDialogContent className={styling.projectNameStyle}>
+                <HvTypography className={styling.resourceNameStyle}>
+                    {t("ChangedVisibilty")}
+                </HvTypography>
+                <HvTypography className={styling.stateStyle}>
+                    {props?.auditTracingData?.updated_values?.visibility?.new}
+                </HvTypography>
+            </HvDialogContent>
+        </>
+    )
+};
+
+export default React.memo(StatusHistoryView);

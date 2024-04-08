@@ -125,3 +125,9 @@ query getStudies {
   }
 }
 `
+export const GET_LAST_AUDIT_SEEN = gql`
+query GetLastAuditSeen($projectId:Int!) {
+  project_audit_seen(where: {project_id: {_eq: $projectId}}) {
+    last_audit_id_seen
+  }
+}`

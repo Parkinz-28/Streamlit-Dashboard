@@ -626,4 +626,11 @@ export const DEFAULT_STATION="S1";
 export const COPY = "copy";
 export const TEMPLATE = "template";
 export const BLANK = "blank";
+export const COUNTRY = "country_name";
+export const SITE = "station_name";
+export const CONFIGURATIONNAME = "configuration_name";
+export const ENVIRONMENT = "environment_name";
+export const PROJECT_CREATED ="PROJECT_CREATED";
+export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
+export const FALSE = "false";
 

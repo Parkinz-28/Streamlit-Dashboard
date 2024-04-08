@@ -8,9 +8,10 @@ import ROUTECONTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS } from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY } from "@core/constants";
+import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND} from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useSearchParams } from 'react-router-dom';
 
 const useProjectDashboard = () => {
   const [loadingPage, setLoadingPage] = useState(false);
@@ -32,7 +33,9 @@ const useProjectDashboard = () => {
   const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
+  const [openProjectHistory, setOpenProjectHistory] = useState(false)
   const [openStageWindow, setOpenStageWindow] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -105,9 +108,18 @@ const useProjectDashboard = () => {
       .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
   }
 
+  useEffect(() => {
+    if (searchParams?.get(EXPAND)) {
+        setOpenHistoryDialog(true);
+        setOpenProjectHistory(true);
+    }
+}, [searchParams?.get(EXPAND)])
+
   const openPanel = (item) => {
     if (item.id === PROJECT_HISTORY) {
       setOpenHistoryDialog(true);
+      setOpenProjectHistory(true);
+      setSearchParams({expand: item?.id.toLowerCase()})
     }
     if (item.id === ARCHIVE) {
       setOpenConfirmationModal(true);
@@ -126,6 +138,7 @@ const useProjectDashboard = () => {
 
   const closeHistoryDialog = () => {
     setOpenHistoryDialog(false)
+    setSearchParams({});
   }
 
   const handleArchiveUpdate = () => {
@@ -163,7 +176,8 @@ const useProjectDashboard = () => {
     closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
-    setOpenStageWindow
+    setOpenStageWindow,
+    openProjectHistory
   }
 }
 

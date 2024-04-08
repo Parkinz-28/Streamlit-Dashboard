@@ -106,3 +106,19 @@ mutation UpdateProjectStage($projectid: Int!, $stagename: String!, $remarks: Str
     }
   }
 }`
+
+export const AUDIT_TRACING = gql`
+mutation GetProjectAudit ($p_project_id:Int!){
+  fn_get_project_audit(args: {p_project_id: $p_project_id}, order_by: { audit_id: desc }) {
+    updated_values
+    changed_by {
+      email_id
+      family_name
+      given_name
+    }
+    audit_id
+    updated_at
+    note
+    action
+  }
+}`
