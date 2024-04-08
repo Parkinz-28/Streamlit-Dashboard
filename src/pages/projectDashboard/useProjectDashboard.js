@@ -79,7 +79,15 @@ const useProjectDashboard = () => {
             })
           );
           setCurrentProjectStatus(res?.data?.project[0]?.status);
-          setSelectedStudies(res?.data);
+          const selectedStudyData = [];
+          res?.data?.project?.[0]?.selected_studies?.forEach(element => {
+            for(let i = 0; i < res?.data?.study?.length; i++){
+              if(res?.data?.study[i]?.study_id === element){
+                selectedStudyData.push(res?.data?.study[i]);
+              }
+            }
+          });
+          setSelectedStudies(selectedStudyData);
           setLoadingPage(false);
           setIsDetailsUpdated(false);
         }

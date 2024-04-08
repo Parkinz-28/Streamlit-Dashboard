@@ -161,7 +161,7 @@ query GetProjectIds {
 }`;
 
 export const GET_PROJECT_NAME = gql`
-query GetProjectNames($project_id:Int!) {
+query GetProjectNames($project_id: Int!) {
   project(where: {project_id: {_eq: $project_id}}) {
     project_name
     short_name
@@ -171,14 +171,19 @@ query GetProjectNames($project_id:Int!) {
       name
       fore_color
       background_color
+      __typename
     }
     stage
-  },
-  study{
-    name,
-    short_name,
-    study_id,
+    __typename
+    selected_studies
+  }
+  study {
+    name
+    short_name
+    study_id
     description
+    __typename
+
   }
 }`
 
