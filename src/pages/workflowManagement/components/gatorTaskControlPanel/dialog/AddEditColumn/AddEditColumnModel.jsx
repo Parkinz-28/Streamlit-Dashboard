@@ -98,7 +98,7 @@ const AddEditColumnModel = (props) => {
       id="add-edit-column-dialog-cross-btn"
     >
       <HvDialogTitle className={classes.title_Style}>
-        {isEdit ? t("EditColumn") : t("AddColumn")}
+        {isEdit ? t("EditColumn") : t("NewColumn")}
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer}>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>

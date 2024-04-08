@@ -59,6 +59,7 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "120px",
   },
   stationSettings: {
+    marginTop: 10,
     padding: "8px 15px 0px 15px",
   },
   tagText: {
@@ -273,12 +274,7 @@ const useStyles = makeStyles((theme) => ({
   stationModifyMsg:{
     margin: '-7px 0px 7px 15px'
   },
-  stationModifyMsgStyle:{
-    font: 'Open Sans',
-    fontSize: "10px",
-    fontWeight: 400,
-    lineHeight: "18px",
-  },
+
   disabledDropDown: {
     "& .HvDropdown-arrow": {
       display: "none",
@@ -879,7 +875,7 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>
               {t("StationSettings")}
             </HvDialogTitle>
-            <div className={styling.stationModifyMsg}><HvTypography variant='label' className={styling.stationModifyMsgStyle}>{t("CanNotModifyErrorMsg")}</HvTypography></div>
+            <div className={styling.stationModifyMsg}></div>
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>

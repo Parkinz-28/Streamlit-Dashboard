@@ -475,6 +475,7 @@
   "EnterParaName" : "Enter parameter name",
   "DataType" : "Data Type*",
   "AddColumn" : "Add Column",
+  "NewColumn" : "New Column",
   "AutoBind"  : "Auto Bind",
   "AddSource" : "Add Source",
   "Sources":"Sources",
