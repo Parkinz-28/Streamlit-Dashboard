@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import ReactFlow, { Controls, Background, ReactFlowProvider,SelectionMode } from "reactflow";
+import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
 import PropTypes from "prop-types";
 import Fab from "@mui/material/Fab";
 import { useTranslation } from "react-i18next";
@@ -334,7 +334,6 @@ const WorkSpaceCanvas = (props) => {
                                         selectionOnDrag={true}
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
-                                        //selectionMode={SelectionMode.Partial}
                                         onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
                                     >
                                         <Background />
