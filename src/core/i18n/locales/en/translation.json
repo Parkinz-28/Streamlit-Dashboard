@@ -464,5 +464,13 @@
   "ChangeAccessLevelText": "Change Access Level",
   "DocumentationText": "Documentation",
   "ExportToExcel": "Export to Excel",
-  "ExportTaskToExcel": "Export Task to Excel"
+  "ExportTaskToExcel": "Export Task to Excel",
+  "NewUser": "New to GridStar?",
+  "GetAccessLink": "Get Access",
+  "TaskHistoryLabel": "Task History",
+  "ConfirmDeleteMsg": "Are you sure you want to delete this template?",
+  "ConfirmDelete" : "Delete Template?",
+  "EditTemplate": "Edit Template",
+  "TemplateUpdated": "Template updated",
+  "TemplateDeleted": "Template Deleted"
 }
