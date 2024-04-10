@@ -4,9 +4,9 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME } from "@core/constants";
+import { MAX_TASK_NAME , NO_TAG  } from "@core/constants";
 
-const TaskControlIcon = ({ Status, label, type, disabledTask, id }) => {
+const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const useStyles = makeStyles((theme) => ({
         outdatedStyle: {
             borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
@@ -19,6 +19,21 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id }) => {
             paddingLeft: 5,
             display: "flex",
             height: "20px",
+        },
+        stationDisplay: {
+            backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+            height: "15px",
+            width: "17px",
+            lineHeight: "12px",
+            fontSize: "8px",
+            textAlign:"center",
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+            borderRadius: 1,
+            marginTop: "10px",
+            marginLeft: "2px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
         },
         NotAvailableStyle: {
             borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
@@ -44,13 +59,14 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id }) => {
         allInputIcon: {
             width: "22px",
             paddingBottom: "2px",
+            marginTop:"2px"
         },
         tooltipValue: {
             maxHeight: "250px",
             overflow: "auto",
         },
         taskInputLabel: {
-            padding: "4px 0px 5px 4px",
+            padding: "7px 0px 5px 4px",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -92,6 +108,9 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id }) => {
                             className={classes.allInputIcon}
                         />
                     }
+                </span>
+                <span>
+                    {station !== NO_TAG && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
                 </span>
                 <HvTooltip
                     title={

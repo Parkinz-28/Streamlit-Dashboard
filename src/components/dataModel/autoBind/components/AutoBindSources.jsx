@@ -19,7 +19,9 @@ const AutoBindSources = (props) => {
         onSourceChange,
         hasError,
         sourceSuggestions,
-        selectedSourceNodes
+        selectedSourceNodes,
+        getCanvasDetails,
+        targetStation
     } = useAutoBindSources(props);
 
     const suggestionData = () => {
@@ -40,6 +42,7 @@ const AutoBindSources = (props) => {
                         : false;
                 return {
                     id: arr.id,
+                    stationShortName : arr.id ? getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station : null,
                     label: (
                         <TaskControlIcon
                             type={arr?.type}
@@ -47,6 +50,7 @@ const AutoBindSources = (props) => {
                             label={arr?.label}
                             id={arr.id}
                             disabledTask={isDisabled}
+                            station = { getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station }                          
                         />
                     ),
                     taskId: arr?.taskId,
@@ -56,7 +60,35 @@ const AutoBindSources = (props) => {
                     type: arr?.type?.toString()?.trim(),
                     disabled: isDisabled,
                 };
-            });
+            })
+            .sort((stationA, stationB) => {
+                // Sort based on stationShortName
+                if (stationA.stationShortName && stationB.stationShortName) {
+                    // First, sort by matching targetStation
+                    if (stationA.stationShortName === targetStation && stationB.stationShortName !== targetStation) {
+                        return -1; 
+                    } else if (stationB.stationShortName === targetStation && stationA.stationShortName !== targetStation) {
+                        return 1; 
+                    } else if (stationA.stationShortName !== targetStation && stationB.stationShortName !== targetStation) {
+                        // If neither matches targetStation, sort by presence of station tag
+                        if (stationA.stationShortName === null && stationB.stationShortName !== null) {
+                            return 1; 
+                        } else if (stationB.stationShortName === null && stationA.stationShortName !== null) {
+                            return -1;
+                        } else {
+                            const stationComparison = stationA.stationShortName.localeCompare(stationB.stationShortName);
+                            if (stationComparison !== 0) {
+                                return stationComparison;
+                            } else {
+                                // If stationShortName is the same, sort by label
+                                return stationA.label.props.label.localeCompare(stationB.label.props.label);
+                            }
+                        }
+                    }
+                } else {
+                    return 0;
+                }
+            });            
         return result;
     };
 
@@ -112,7 +144,8 @@ const AutoBindSources = (props) => {
                                             type={sourceNode.sourceInstance?.type}
                                             Status={sourceNode.sourceInstance?.status}
                                             label={sourceNode.sourceInstance?.label}
-                                            id={sourceNode.sourceInstance.id}
+                                            id={sourceNode.sourceInstance.nodeId}
+                                            station={getCanvasDetails?.reactFlowInstance?.getNode(sourceNode.sourceInstance.nodeId.toString())?.data?.station}
                                             disabledTask={false}
                                         />
                                     </div>

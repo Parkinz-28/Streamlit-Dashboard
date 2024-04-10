@@ -37,6 +37,18 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     justifyContent: "space-evenly"
   },
+   bindedStationDispaly: {
+    height: 12,
+    width: 13,
+    marginLeft: "4px",
+    marginTop: "11px",
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    borderRadius: 2,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: "-6px",
+  },
   flexDisplay: {
     display: "flex"
   },

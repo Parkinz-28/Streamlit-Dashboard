@@ -19,7 +19,7 @@ const useStyles = makeStyles((theme) => ({
       minWidth: "auto",
     },
     "& .HvTypography-normalText": {
-      fontSize: 14,
+      fontSize: 10,
       lineHeight: "21px",
     },
   },
