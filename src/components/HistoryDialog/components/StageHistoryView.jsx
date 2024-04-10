@@ -60,7 +60,6 @@ const StageHistoryView = (props) => {
     } = useHistoryDialogView(props);
     const styling = useStyles();
     const { t } = useTranslation();
-    console.log(props?.auditTracingData?.note == "","note")
 
     return (
         <>
