@@ -352,7 +352,7 @@ const ProjectDashboard = (props) => {
             breakpoints={breakPointsArray}
             key={uid}
           >
-            {selectedStudies?.study?.map((item) => {
+            {selectedStudies?.map((item) => {
               return (
                 <HvCard
                   className={classes.cardStyle}

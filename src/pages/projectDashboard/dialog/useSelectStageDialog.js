@@ -78,6 +78,7 @@ const useSelectStageDialog = (props) => {
     }
 
     const onSubmit = () => {
+      props.setOpenStageWindow(false);
       updateProjectStage({
         variables:{
           "projectid": projectInfo?.projectId,
@@ -88,7 +89,7 @@ const useSelectStageDialog = (props) => {
         if(res?.data) {
           if(res?.data?.fn_update_project_stage[0]?.stage) {
             displaySuccessSnackBar(t('StageUpdatedSuccessMsg'));
-            props.setOpenStageWindow(false);
+
             dispatch(
               loadProjectDetails({
                 projectId: projectInfo?.projectId,

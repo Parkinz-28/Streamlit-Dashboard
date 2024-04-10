@@ -291,6 +291,16 @@ const useStyles = makeStyles((theme) => ({
   emptyDiv:{
     height: 84,
   },
+  disabledCheckBox: {
+    border: "1px solid rgba(65,65,65,0.12)",
+    borderRadius: 4,
+    margin: "0px 8px 8px 0px",
+    cursor: "not-allowed",
+    "& .HvCheckBox-label": {
+      fontWeight: 600,
+      color: theme.hv.palette.accent.acce1,
+    }
+  },
 }));
 
 function CreateNewProject(props) {
@@ -378,8 +388,9 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId}
-            className= {styling.checkBox}
+            className= {props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
+            disabled= {props?.selectedProjectData.selected_studies.includes(itemId)}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
