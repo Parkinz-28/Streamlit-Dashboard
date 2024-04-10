@@ -492,41 +492,27 @@ const DataBindingView = (props) => {
   };
 
   const suggestionData = (suggestionList) => {
-    const noTagStation = [];
-    const targetStationTag = [];
-    const otherStations = []; 
-    suggestionList.forEach(arr => {
-      if (arr.station === targetNodeStation) {
-        targetStationTag.push(arr);
-    }
-        else if (arr.station === undefined) {
-            noTagStation.push(arr);
-        }  else {
-            otherStations.push(arr);
+    return suggestionList
+    .sort((stationA, stationB) => {
+      // Sorting logic based on station and label
+      if (stationA.station === targetNodeStation && stationB.station !== targetNodeStation) {
+        return -1;
+      } else if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
+        return 1;
+      } else if (stationA.station === null && stationB.station !== null) {
+        return 1;
+      } else if (stationB.station === null && stationA.station !== null) {
+        return -1;
+      } else {
+        const stationComparison = stationA.station.localeCompare(stationB.station);
+        if (stationComparison !== 0) {
+          return stationComparison;
+        } else {
+          return stationA.label.localeCompare(stationB.label);
         }
-    });
-    const sortedStationData = otherStations.slice().sort((a, b) => {
-      if (a.station < b.station) return -1;
-      if (a.station > b.station) return 1;
-      return a.label.localeCompare(b.label);     
-  });
-  const sortedTargetStation = targetStationTag.slice().sort((a, b) => {
-    if (a.station < b.station) return -1;
-    if (a.station > b.station) return 1;
-    return a.label.localeCompare(b.label);     
-});
-
-const sortedNoTagStation = noTagStation.slice().sort((a, b) => {
-  if (a.station < b.station) return -1;
-  if (a.station > b.station) return 1;
-  return a.label.localeCompare(b.label);     
-});
-
-  const sortedSuggestions = [
-    ...sortedTargetStation,
-    ...sortedNoTagStation,
-    ...sortedStationData]
-    return sortedSuggestions.map(arr => {
+    }}
+      )
+      .map((arr) => {
         let isDisabled =
           arr?.status === taskExecutionStatus.Uninitialized ||
           ((arr?.status === taskExecutionStatus.NotSaved ||
