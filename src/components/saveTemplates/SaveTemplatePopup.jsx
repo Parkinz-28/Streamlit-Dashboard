@@ -194,6 +194,7 @@ const SaveTemplatePopup = (props) => {
                 status={errors?.name ? INVALID : VALID}
                 statusMessage={errors?.name ? errors?.name?.message : ""}
                 label={t("ResourceHeaderName")}
+                defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 onBlur={(e) =>{
