@@ -62,7 +62,7 @@ function Projects({
   let sortedProjects =
     pinnedProjectsData &&
     [...pinnedProjectsData.pinned_project].sort(
-      (a, b) => new Date(b.project.updated_at) - new Date(a.project.updated_at)
+      (a, b) => new Date(b?.project?.updated_at) - new Date(a?.project?.updated_at)
     );
   const breakPointsArray = [
     { minWidth: 1090, cols: 4, spacing: "md" },

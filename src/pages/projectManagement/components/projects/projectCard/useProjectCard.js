@@ -235,7 +235,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     const getUnPinProjectResponse = unPinProjects({
       variables: {
         userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        projectid: projectData.project_id,
+        projectid: projectData?.project_id,
       },
     });
     getUnPinProjectResponse.then((res) => {
@@ -247,13 +247,13 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * pinning the Project
    */
   const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
+    //if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
         variables: {
           object: [
             {
-              project_id: projectData.project_id
+              project_id: projectData?.project_id
             },
           ],
         },
@@ -267,9 +267,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
             displayErrorSnackBar(t("FailedToPinProject"))
           }
         })
-    } else {
-      displayErrorSnackBar(t("MaxLimitReached"))
-    }
+    // } else {
+    //   displayErrorSnackBar(t("MaxLimitReached"))
+    // }
   };
 
   /**
