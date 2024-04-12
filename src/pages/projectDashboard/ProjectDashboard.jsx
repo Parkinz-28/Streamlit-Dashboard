@@ -56,7 +56,12 @@ const ProjectDashboard = (props) => {
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory
+    openProjectHistory,
+    auditData,
+    auditLastSeen,
+    auditInitialData,
+    auditResponse,
+    lastSeenResponse
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -421,6 +426,11 @@ const ProjectDashboard = (props) => {
               closeHistoryDialog={closeHistoryDialog}
               title={t("ProjectHistoryLabel")}
               openProjectHistory={openProjectHistory}
+              auditData={auditData}
+              auditLastSeen={auditLastSeen}
+              auditInitialData={auditInitialData}
+              auditResponse={auditResponse}
+              lastSeenResponse={lastSeenResponse}
             />
           )}
           {openStageWindow && (

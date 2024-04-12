@@ -41,6 +41,8 @@ const useStyles = makeStyles((theme) => ({
         margin: "0px 0px 0px 5px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
         padding: "0px 4px 2px 4px",
+        overflow: "hidden",
+        wordWrap: "break-word"
     },
     publishedStudyStyle: {
         margin: "0px 0px -15px 25px",

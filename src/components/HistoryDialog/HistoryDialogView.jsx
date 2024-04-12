@@ -60,12 +60,7 @@ const useStyles = makeStyles((theme) => ({
 
 const HistoryDialogView = (props) => {
   const {
-    closeHistoryViewDialog,
-    auditData,
-    auditLastSeen,
-    auditInitialData,
-    auditResponse,
-    lastSeenResponse
+    closeHistoryViewDialog
   } = useHistoryDialogView(props);
   const styling = useStyles();
 
@@ -88,12 +83,12 @@ const HistoryDialogView = (props) => {
             </HvDialogTitle>
             {props?.openProjectHistory &&
               <>
-                {auditResponse &&
+                {props?.auditResponse &&
                   <HvLoading className={styling.loader} />
                 }
-                {!auditResponse && !lastSeenResponse && auditInitialData > 0 &&
+                {!props?.auditResponse && !props?.lastSeenResponse && props?.auditInitialData > 0 &&
                   <HvDialogContent>
-                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id)?.map((audit) => {
+                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id)?.map((audit) => {
                       const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                       return (
                         <>
@@ -164,12 +159,12 @@ const HistoryDialogView = (props) => {
                         </>
                       )
                     })}
-                     {auditData?.filter(audit => auditLastSeen < audit?.audit_id).length > 0 && (
+                     {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id).length > 0 && (
                       <>
                         <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                       </>
                     )}
-                    {auditData?.filter(audit => auditLastSeen >= audit?.audit_id)?.map((audit) => {
+                    {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
                       const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                       return (
                         <>
@@ -241,9 +236,9 @@ const HistoryDialogView = (props) => {
                       )
                     })}
                   </HvDialogContent>}
-                {!auditResponse && auditInitialData === 0 &&
+                {!props?.auditResponse && props?.auditInitialData === 0 &&
                   <HvDialogContent>
-                    {auditData?.map((audit) => {
+                    {props?.auditData?.map((audit) => {
                       const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                       return (
                         <>
@@ -260,11 +255,55 @@ const HistoryDialogView = (props) => {
                                   {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
                                 </HvTypography>
                               </div>
-                              {projectCreate && audit?.updated_values?.project_name?.old === null && (
-                                <CreatedHistoryView
-                                  auditTracingData={audit}
-                                />)}
-                                <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
+                              {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
+                                  <TitleHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.short_name?.old !== null && audit?.updated_values?.short_name?.old !== undefined && (
+                                  <ShortNameHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                                  <StageHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.AddedStudies !== null && audit?.updated_values?.AddedStudies !== undefined && (
+                                  <AddedStudiesHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.AddedStation !== null && audit?.updated_values?.AddedStation !== undefined && (
+                                  <AddedStationHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
+                                  <DeletedStationHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.UpdatedStation !== null && audit?.updated_values?.UpdatedStation !== undefined && (
+                                  <UpdatedStationHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.status?.old !== null && audit?.updated_values?.status?.old !== undefined && (
+                                  <StatusHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {!projectCreate && audit?.updated_values?.visibility?.old !== null && audit?.updated_values?.visibility?.old !== undefined && (
+                                  <VisibilityHistoryView
+                                    auditTracingData={audit}
+                                  />
+                                )}
+                                {projectCreate && audit?.updated_values?.project_name?.old === null && (
+                                  <CreatedHistoryView
+                                    auditTracingData={audit}
+                                  />)}
                             </>
                           }
                         </>
