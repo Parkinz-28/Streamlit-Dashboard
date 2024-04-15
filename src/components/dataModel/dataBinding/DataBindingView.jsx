@@ -504,11 +504,19 @@ const DataBindingView = (props) => {
       } else if (stationB.station === null && stationA.station !== null) {
         return -1;
       } else {
+        const numA = parseInt(stationA.station.match(/\d+/)?.[0]) || 0;
+        const numB = parseInt(stationB.station.match(/\d+/)?.[0]) || 0;
+
+        if (numA !== numB) {
+          return numA - numB;
+        } else {
+          // Compare the whole label alphabetically if numeric(Station number) parts are equal
         const stationComparison = stationA.station.localeCompare(stationB.station);
         if (stationComparison !== 0) {
           return stationComparison;
         } else {
           return stationA.label.localeCompare(stationB.label);
+        }
         }
     }}
       )
