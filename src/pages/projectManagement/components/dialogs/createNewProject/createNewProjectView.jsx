@@ -59,7 +59,6 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "120px",
   },
   stationSettings: {
-    marginTop: 10,
     padding: "8px 15px 0px 15px",
   },
   tagText: {

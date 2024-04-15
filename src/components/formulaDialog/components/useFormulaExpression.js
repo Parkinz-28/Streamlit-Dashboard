@@ -159,7 +159,7 @@ const handleLeavePage = (e) => {
   };
 
   const handlingSuggestionClick = (selectedValue) => {
-    updateValue(props.expressionDetails?.expressionFormula === null ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, "expressionFormula");
+    updateValue(props.expressionDetails?.expressionFormula === null || props.expressionDetails?.expressionFormula ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, "expressionFormula");
     setShowAutoSuggestion(false);
   }
 
