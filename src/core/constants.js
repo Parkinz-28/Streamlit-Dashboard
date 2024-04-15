@@ -633,4 +633,5 @@ export const ENVIRONMENT = "environment_name";
 export const PROJECT_CREATED ="PROJECT_CREATED";
 export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
 export const FALSE = "false";
+export const EXPRESSIONFORMULA = "expressionFormula"
 
