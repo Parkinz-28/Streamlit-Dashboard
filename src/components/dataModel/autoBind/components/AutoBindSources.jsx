@@ -102,7 +102,7 @@ const AutoBindSources = (props) => {
         {props?.isSourcesLoading && <HvLoading></HvLoading>}
         {!props?.isSourcesLoading && <>
             {sourceSuggestions?.length === 0 && <div className={classes.flexDisplay}>
-                <HvDropdown className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} />
+                <HvDropdown className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} disabled />
                 <div className={classes.bindingContainer}>
                     <img alt="" src={ICONS.DOTTEDLINE}></img>
                     <div id="count" className={classes.bindingNoCount}>
@@ -182,7 +182,7 @@ const AutoBindSources = (props) => {
                                             id="dropdown-menus"
                                         />
 
-                                        <HvButton category="ghost" icon className={classes.rightMargin} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
+                                        <HvButton category="ghost" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
                                         </HvButton>
                                     </div>
                                 </div>

@@ -17,11 +17,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
-    },
-    "& .HvTypography-normalText": {
-      fontSize: 10,
-      lineHeight: "21px",
-    },
+    }
   },
   titleStyle: {
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,

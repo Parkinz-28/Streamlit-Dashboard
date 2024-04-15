@@ -57,7 +57,8 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             opacity: 0.4,
         },
         allInputIcon: {
-            width: "22px",
+            width: "24px",
+            height:'24px',
             paddingBottom: "2px",
             marginTop:"2px"
         },
@@ -66,7 +67,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             overflow: "auto",
         },
         taskInputLabel: {
-            padding: "7px 0px 5px 4px",
+            padding: "10px 0px 5px 4px",
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",

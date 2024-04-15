@@ -45,7 +45,7 @@ const AutoBindParameterMappings = () => {
         >
           <HvGrid container spacing={0}>
             <HvGrid item md={12} lg={12} xl={12}>
-              <HvTypography>{t('Parameters')}</HvTypography>
+              <HvTypography className={classes.parameterText}>{t('Parameters')}</HvTypography>
             </HvGrid>
           </HvGrid>
         </AccordionSummary>
@@ -67,7 +67,7 @@ const AutoBindParameterMappings = () => {
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
                   <div className={borderStyle}>
-                    <img className={classes.paraInputIcon} alt="" src={mappings?.appliedMappings?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
+                    <img className={classes.paraInputIcon} alt="" src={ICONS.AGGNODE} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key}</span>
                   </div>
                   <HvButton category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButton>

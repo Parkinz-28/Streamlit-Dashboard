@@ -333,7 +333,7 @@ function ComputingTaskControlPanelView(props) {
         }
     },
     autoBindButton: {
-      margin: "0px 10px 0px 10px",
+      margin: "5px 10px 0px 10px",
       border: `1px solid ${theme.hv.palette.accent.acce1}`
     }
   }));
@@ -429,25 +429,6 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               <>
-                {!loadingInOut && (<HvButton
-                  id="autobind-btn"
-                  variant="secondary"
-                  className={classes.autoBindButton}
-                  onClick={() => {
-                    autoBindClickHandler();
-                  }}
-                  startIcon={
-                    <img
-                      alt=""
-                      src={
-                        ICONS.AUTOBIND
-                      }
-                      className={classes.formulaIconStyle}
-                    />
-                  }
-                >
-                  {t("AutoBind")}
-                </HvButton>)}
                 {!loadingInOut &&
                 (isInputsHasAnyValidationErrors ||
                   validateVectorGeneratorFlag ||
@@ -668,6 +649,25 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
+                  {!loadingInOut && (<HvButton
+                  id="autobind-btn"
+                  variant="secondary"
+                  className={classes.autoBindButton}
+                  onClick={() => {
+                    autoBindClickHandler();
+                  }}
+                  startIcon={
+                    <img
+                      alt=""
+                      src={
+                        ICONS.AUTOBIND
+                      }
+                      className={classes.formulaIconStyle}
+                    />
+                  }
+                >
+                  {t("AutoBind")}
+                </HvButton>)}
                    
                     {isVectorValidationRequired &&
                     props.taskId !== MMT_TASKID && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
