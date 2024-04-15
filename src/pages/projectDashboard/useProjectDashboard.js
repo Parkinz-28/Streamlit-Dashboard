@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from "react-redux";
-import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
+import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { GET_PROJECT_DETAILS } from "@core/services/dataService/projects/queries";
-import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY } from "@core/constants";
+import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/projects/queries";
+import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
+import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useSearchParams } from 'react-router-dom';
 
 const useProjectDashboard = () => {
   const [loadingPage, setLoadingPage] = useState(false);
@@ -28,11 +29,21 @@ const useProjectDashboard = () => {
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const Navigate = useNavigate();
-  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
+  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
+  const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
+  const [openProjectHistory, setOpenProjectHistory] = useState(false)
   const [openStageWindow, setOpenStageWindow] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
+  const [auditTracing] = useMutation(AUDIT_TRACING);
+  const [auditLastSeen, setAuditLastSeen] = useState();
+  const [auditInitialData, setAuditInitialData] = useState();
+  const [auditResponse, setAuditResponse] = useState(true);
+  const [lastSeenResponse, setLastSeenResponse] = useState(true);
+  const [auditData, setAuditData] = useState();
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -43,6 +54,15 @@ const useProjectDashboard = () => {
 
   useEffect(() => {
     setLoadingPage(true);
+     getAllProjectId().then((res) => {
+      const data =   res?.data?.project.filter((data) => {
+          return data?.project_id == urlProjectId && data?.project_id;
+        });
+      if(data?.length === 0){ 
+        Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+      }
+      
+     });
     getProjectStatus({
       variables: {
         project_id: urlProjectId
@@ -66,7 +86,15 @@ const useProjectDashboard = () => {
             })
           );
           setCurrentProjectStatus(res?.data?.project[0]?.status);
-          setSelectedStudies(res?.data);
+          const selectedStudyData = [];
+          res?.data?.project?.[0]?.selected_studies?.forEach(element => {
+            for(let i = 0; i < res?.data?.study?.length; i++){
+              if(res?.data?.study[i]?.study_id === element){
+                selectedStudyData.push(res?.data?.study[i]);
+              }
+            }
+          });
+          setSelectedStudies(selectedStudyData);
           setLoadingPage(false);
           setIsDetailsUpdated(false);
         }
@@ -95,9 +123,45 @@ const useProjectDashboard = () => {
       .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
   }
 
+  useEffect(() => {
+    if (searchParams?.get(EXPAND)) {
+      setOpenHistoryDialog(true);
+      setOpenProjectHistory(true);
+      LastSeenData();
+      auditDataTracing();
+    }
+  }, [searchParams?.get(EXPAND)])
+
+  const auditDataTracing = () => {
+    auditTracing({
+      variables: {
+        "p_project_id": urlProjectId
+      },
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      setAuditData(res?.data?.fn_get_project_audit)
+      setAuditResponse(false)
+    }).catch((error) => { });
+  }
+
+  const LastSeenData = () => {
+    GetLastAuditSeen({
+      variables: {
+        projectId: urlProjectId
+      },
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      setAuditInitialData(res?.data?.project_audit_seen?.length)
+      setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
+      setLastSeenResponse(false)
+    }).catch((error) => { });
+  }
+
   const openPanel = (item) => {
     if (item.id === PROJECT_HISTORY) {
       setOpenHistoryDialog(true);
+      setOpenProjectHistory(true);
+      setSearchParams({ expand: item?.id.toLowerCase() })
     }
     if (item.id === ARCHIVE) {
       setOpenConfirmationModal(true);
@@ -116,6 +180,7 @@ const useProjectDashboard = () => {
 
   const closeHistoryDialog = () => {
     setOpenHistoryDialog(false)
+    setSearchParams({});
   }
 
   const handleArchiveUpdate = () => {
@@ -153,7 +218,13 @@ const useProjectDashboard = () => {
     closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
-    setOpenStageWindow
+    setOpenStageWindow,
+    openProjectHistory,
+    auditData,
+    auditLastSeen,
+    auditInitialData,
+    auditResponse,
+    lastSeenResponse
   }
 }
 

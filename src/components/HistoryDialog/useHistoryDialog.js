@@ -1,8 +1,8 @@
-const useHistoryDialogView = (props) => {
 
 
+const useHistoryDialog = (props) => {
     const closeHistoryViewDialog = () => {
-        props.closeHistoryDialog();
+        props?.closeHistoryDialog();
     }
 
     return {
@@ -10,4 +10,4 @@ const useHistoryDialogView = (props) => {
     };
 }
 
-export default useHistoryDialogView;
+export default useHistoryDialog;

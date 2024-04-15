@@ -56,6 +56,12 @@ const ProjectDashboard = (props) => {
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
+    openProjectHistory,
+    auditData,
+    auditLastSeen,
+    auditInitialData,
+    auditResponse,
+    lastSeenResponse
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -351,7 +357,7 @@ const ProjectDashboard = (props) => {
             breakpoints={breakPointsArray}
             key={uid}
           >
-            {selectedStudies?.study?.map((item) => {
+            {selectedStudies?.map((item) => {
               return (
                 <HvCard
                   className={classes.cardStyle}
@@ -419,6 +425,12 @@ const ProjectDashboard = (props) => {
               openHistoryDialog={openHistoryDialog}
               closeHistoryDialog={closeHistoryDialog}
               title={t("ProjectHistoryLabel")}
+              openProjectHistory={openProjectHistory}
+              auditData={auditData}
+              auditLastSeen={auditLastSeen}
+              auditInitialData={auditInitialData}
+              auditResponse={auditResponse}
+              lastSeenResponse={lastSeenResponse}
             />
           )}
           {openStageWindow && (

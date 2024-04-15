@@ -54,6 +54,7 @@ const useStyles = makeStyles((theme) => ({
     marginTop: "-20px",
     "& .HvEmptyState-messageContainer": {
       color: theme.hv.palette.accent.acce3,
+      fontSize: "12px",
     }, "& .HvEmptyState-root ": {
       justifyContent: "flex-start",
       marginTop: "-20px"
@@ -97,7 +98,7 @@ const AddEditColumnModel = (props) => {
       id="add-edit-column-dialog-cross-btn"
     >
       <HvDialogTitle className={classes.title_Style}>
-        {isEdit ? t("EditColumn") : t("AddColumn")}
+        {isEdit ? t("EditColumn") : t("NewColumn")}
       </HvDialogTitle>
       <HvDialogContent className={classes.themeContainer}>
         <form onSubmit={handleSubmit(onCreateClickHandler)}>

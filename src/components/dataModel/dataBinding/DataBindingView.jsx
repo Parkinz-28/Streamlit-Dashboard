@@ -394,7 +394,7 @@ const DataBindingView = (props) => {
     guiUnit,
     paramId,
     targetNodeStation,
-    filteredNodes,
+    getCanvasDetails
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status !== undefined ? Status[id-1] : '';
@@ -406,12 +406,9 @@ const DataBindingView = (props) => {
     : status === integratorStatus.NotAvailable
     ? classes.NotAvailableStyle
     : classes.notExecutedNode}`;
-    const stationShortName = filteredNodes.filter((node) => {
-      if (id === node.id) {
-        return node;
-      }
-    });
-    return (
+     
+    const stationShortName = getCanvasDetails?.reactFlowInstance?.getNode(id)?.data?.station
+      return(
       <div>
         <div
           className={`${
@@ -434,8 +431,8 @@ const DataBindingView = (props) => {
             }
           </span>
           <span >
-            {stationShortName[0]?.data?.station !== undefined && stationShortName[0]?.data?.station !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
-              {stationShortName[0]?.data?.station}
+            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
+              {stationShortName}
             </HvTypography>}
           </span>
           <HvTooltip
@@ -495,41 +492,27 @@ const DataBindingView = (props) => {
   };
 
   const suggestionData = (suggestionList) => {
-    const noTagStation = [];
-    const targetStationTag = [];
-    const otherStations = []; 
-    suggestionList.forEach(arr => {
-      if (arr.station === targetNodeStation) {
-        targetStationTag.push(arr);
-    }
-        else if (arr.station === undefined) {
-            noTagStation.push(arr);
-        }  else {
-            otherStations.push(arr);
+    return suggestionList
+    .sort((stationA, stationB) => {
+      // Sorting logic based on station and label
+      if (stationA.station === targetNodeStation && stationB.station !== targetNodeStation) {
+        return -1;
+      } else if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
+        return 1;
+      } else if (stationA.station === null && stationB.station !== null) {
+        return 1;
+      } else if (stationB.station === null && stationA.station !== null) {
+        return -1;
+      } else {
+        const stationComparison = stationA.station.localeCompare(stationB.station);
+        if (stationComparison !== 0) {
+          return stationComparison;
+        } else {
+          return stationA.label.localeCompare(stationB.label);
         }
-    });
-    const sortedStationData = otherStations.slice().sort((a, b) => {
-      if (a.station < b.station) return -1;
-      if (a.station > b.station) return 1;
-      return a.label.localeCompare(b.label);     
-  });
-  const sortedTargetStation = targetStationTag.slice().sort((a, b) => {
-    if (a.station < b.station) return -1;
-    if (a.station > b.station) return 1;
-    return a.label.localeCompare(b.label);     
-});
-
-const sortedNoTagStation = noTagStation.slice().sort((a, b) => {
-  if (a.station < b.station) return -1;
-  if (a.station > b.station) return 1;
-  return a.label.localeCompare(b.label);     
-});
-
-  const sortedSuggestions = [
-    ...sortedTargetStation,
-    ...sortedNoTagStation,
-    ...sortedStationData]
-    return sortedSuggestions.map(arr => {
+    }}
+      )
+      .map((arr) => {
         let isDisabled =
           arr?.status === taskExecutionStatus.Uninitialized ||
           ((arr?.status === taskExecutionStatus.NotSaved ||
@@ -790,7 +773,7 @@ const sortedNoTagStation = noTagStation.slice().sort((a, b) => {
                               }
                               className={classes.allInputIcon}
                             />
-                            {targetNodeStation && <HvTypography  className={classes.bindedStationDispaly} >
+                            {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
                                 {targetNodeStation}
                               </HvTypography> }
                             </>

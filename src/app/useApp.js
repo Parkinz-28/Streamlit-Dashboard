@@ -66,7 +66,7 @@ const useApp = () => {
           .catch((error) => {
             if (
               (error?.message === JWT_TOKEN_MESSAGE ||
-                (error?.message?.includes(NO_ROLE_MESSAGE) !== -1 && error?.message?.includes(WAIT_FOR_INITLIZATION) === -1)) &&
+                (error?.message?.includes(NO_ROLE_MESSAGE) !== -1 || error?.message?.includes(WAIT_FOR_INITLIZATION) === -1)) &&
               userInfo?.my_roles?.data !== undefined
             ) {
               Navigate(`/${ROUTECONTANT.NOACCESS}`);

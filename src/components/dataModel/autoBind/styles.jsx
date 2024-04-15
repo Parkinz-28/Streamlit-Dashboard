@@ -11,18 +11,15 @@ const useStyles = makeStyles((theme) => ({
   },
   dialog_style: {
     "& .HvDialog-paper": {
-      minWidth: 800,
-      minHeight: 400,
-      marginTop: "15px",
-      borderRadius: 4,
+      width: "100%",
+      maxHeight: "70%",
+      minWidth: "70%",
     },
     "& .HvDialog-closeButton": {
-      minWidth: "auto ",
-      marginTop: -4,
-      marginRight: -4,
+      minWidth: "auto",
     },
     "& .HvTypography-normalText": {
-      fontSize: 14,
+      fontSize: 10,
       lineHeight: "21px",
     },
   },

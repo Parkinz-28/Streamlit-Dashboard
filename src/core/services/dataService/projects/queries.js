@@ -97,7 +97,7 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
 export const GET_PROJECT_DETAILS = gql`
 query GetProjectDetail($projectid : Int!)
 {
-  project(where:{project_id:{_eq:$projectid}})
+  project(where:{project_id:{_eq:$projectid}}, order_by: {})
   {
     project_id,
     project_name,
@@ -105,7 +105,7 @@ query GetProjectDetail($projectid : Int!)
     selected_studies,
     status,
     visibility
-    project_stations(order_by: {station_shortname: asc}){
+    project_stations(order_by: {station_id: asc}){
       station_name,
       country_name,
       station_shortname,
@@ -125,3 +125,9 @@ query getStudies {
   }
 }
 `
+export const GET_LAST_AUDIT_SEEN = gql`
+query GetLastAuditSeen($projectId:Int!) {
+  project_audit_seen(where: {project_id: {_eq: $projectId}}) {
+    last_audit_id_seen
+  }
+}`

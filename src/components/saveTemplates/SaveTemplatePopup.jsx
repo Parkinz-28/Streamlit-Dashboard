@@ -135,11 +135,7 @@ const SaveTemplatePopup = (props) => {
       }
     })
     .catch(error => {
-      if(error?.message?.includes(TEMPLATE_UNIQUENESS_CHECK) !== -1 || error?.message?.includes(TEMPLATE_PUBLIC_UNIQUENESS_CHECK) !== -1){
-        displayErrorSnackBar(t("TemplateNameUniquenessErrorMessage"));
-      }else{
-        displayErrorSnackBar(t("FailedToCreateTemplate"))
-      }
+      displayErrorSnackBar(error?.message);
     });
   }
 
@@ -198,6 +194,7 @@ const SaveTemplatePopup = (props) => {
                 status={errors?.name ? INVALID : VALID}
                 statusMessage={errors?.name ? errors?.name?.message : ""}
                 label={t("ResourceHeaderName")}
+                defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 onBlur={(e) =>{

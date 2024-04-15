@@ -227,7 +227,7 @@ function GatorTaskControlPanelView(props) {
     },
     formulaButtonStyle: {
       color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
-      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : "",
+      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.atmosphere.atom4}`,
       backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : "",
     },
     formulaIconStyle: {
@@ -312,7 +312,11 @@ function GatorTaskControlPanelView(props) {
       "&:hover": {
         backgroundColor: theme.hv.palette.semantic.sema9,
       }
-    }
+    },
+    controlPanelButtonStyle:{
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      marginRight: "5px"
+    },
   }));
 
   const classes = useStyles();
@@ -434,12 +438,13 @@ function GatorTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !props?.isProjectArchived && !isPublished && (
+              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !props?.isProjectArchived && !isPublished &&  !isViewerRole && (
                 <>
                 <HvButton
                     id="formula-btn"
                     onClick={()=>{addRowClickHandler()}}
                     variant="secondary"
+                    className={classes.controlPanelButtonStyle}
                     startIcon={
                       <img
                         alt=""
@@ -458,6 +463,7 @@ function GatorTaskControlPanelView(props) {
                     id="addColumn-btn"
                     onClick={()=>{addColumnClickHandler()}}
                     variant="secondary"
+                    className={classes.controlPanelButtonStyle}
                     startIcon={
                       <img
                         alt=""
@@ -474,6 +480,7 @@ function GatorTaskControlPanelView(props) {
                   <HvButton
                     id="formula-btn"
                     variant="secondary"
+                    className= {classes.controlPanelButtonStyle}
                     startIcon={
                       <img
                         alt=""

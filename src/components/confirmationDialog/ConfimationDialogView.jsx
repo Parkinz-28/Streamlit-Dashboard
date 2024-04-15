@@ -11,7 +11,7 @@ import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 
 import useConfirmationDialog from "./useConfirmationDialog";
-import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION, DELETE_DEP_NODE, DELETE_NODE  } from "@core/constants";
+import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
@@ -75,56 +75,16 @@ const ConfirmationDialogView = (props) => {
         className={classes.titleStyle}
         customIcon={<img alt="dialog-info" src={ICONS.INFO}></img>}
       >
-        {props.isArchive ? t("ArchiveConfirmationTitle") : t(props.titleId)}
+        {props.titleId && t(props.titleId)}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        {props.isArchive ? t("ArchiveConfirmationMsg") : t(props.messageId)}
+        {props.messageId && t(props.messageId)}
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
-        {props.defaultButton || props.isArchive ? (
-          <>
-            {props.titleId === DELETE_DEP_NODE || props.isArchive ? (
-              <HvButton
-                id="confirmation-dialog-cancel"
-                onClick={handleClose}
-                category="ghost"
-              >
-                {t("cancelPopup")}
-              </HvButton>
-            ) : (
-              <HvButton
-                id="confirmation-dialog-ok-btn"
-                onClick={handleClickOK}
-                autoFocus
-              >
-                {t("OK")}
-              </HvButton>
-            )}
-            {props?.showCancelButton ? (
-              ""
-            ) : props.titleId === DELETE_DEP_NODE || props.isArchive ? (
-              <HvButton
-                className={classes.deleteButton}
-                id="confirmation-dialog-ok-btn"
-                onClick={props.isArchive ? handleClickOK : handleClickContinue}
-                autoFocus
-              >
-                {props.isArchive ? t("Archive") : t("Unlink_dependencies")}
-              </HvButton>
-            ) : (
-              <HvButton
-                id="confirmation-dialog-cancel"
-                onClick={handleClose}
-                category="ghost"
-              >
-                {t("cancelPopup")}
-              </HvButton>
-            )}
-          </>
-        ) : props.titleId === DELETE_NODE ? (
+        {props.defaultButton ? (
           <>
             <HvButton
-              id="cancel-confirmation"
+              id="confirmation-dialog-cancel"
               onClick={handleClose}
               category="ghost"
             >
@@ -133,23 +93,31 @@ const ConfirmationDialogView = (props) => {
             <HvButton
               className={classes.deleteButton}
               id="confirmation-dialog-ok-btn"
-              onClick={handleClickOK}
+              onClick={props?.delete ? handleClickContinue : handleClickOK}
               autoFocus
             >
-              {t("Unlink_dependencies")}
+              {props.isArchive
+                ? t("Archive")
+                : props?.delete
+                ? t("Unlink_dependencies")
+                : t("OK")}
             </HvButton>
           </>
         ) : (
           <>
-            {" "}
             <HvButton
               id="ok-confirmation"
               onClick={handleClickOK}
-              category="ghost"
+              category={props?.reverseVarint ? "" : "ghost"}
             >
               {t("OK")}
             </HvButton>
-            <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus>
+            <HvButton
+              id="cancel-confirmation"
+              onClick={handleClose}
+              autoFocus
+              category={props?.reverseVarint ? "ghost" : ""}
+            >
               {t("cancelPopup")}
             </HvButton>
           </>
@@ -165,7 +133,7 @@ ConfirmationDialogView.propTypes = {
   defaultButton: PropTypes.bool,
   confirmationMsg: PropTypes.bool,
   isArchive: PropTypes.bool,
-  showCancelButton: PropTypes.bool
+  showCancelButton: PropTypes.bool,
 };
 
 ConfirmationDialogView.defaultProps = {

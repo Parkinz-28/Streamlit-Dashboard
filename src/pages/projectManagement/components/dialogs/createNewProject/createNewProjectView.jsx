@@ -47,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "98%",
-      minWidth: "53%",
+      minWidth: "56%",
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
@@ -59,6 +59,7 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: "120px",
   },
   stationSettings: {
+    marginTop: 10,
     padding: "8px 15px 0px 15px",
   },
   tagText: {
@@ -273,12 +274,7 @@ const useStyles = makeStyles((theme) => ({
   stationModifyMsg:{
     margin: '-7px 0px 7px 15px'
   },
-  stationModifyMsgStyle:{
-    font: 'Open Sans',
-    fontSize: "10px",
-    fontWeight: 400,
-    lineHeight: "18px",
-  },
+
   disabledDropDown: {
     "& .HvDropdown-arrow": {
       display: "none",
@@ -292,17 +288,18 @@ const useStyles = makeStyles((theme) => ({
       padding: 0
     }
   },
+  emptyDiv:{
+    height: 84,
+  },
   disabledCheckBox: {
     border: "1px solid rgba(65,65,65,0.12)",
     borderRadius: 4,
     margin: "0px 8px 8px 0px",
+    cursor: "not-allowed",
     "& .HvCheckBox-label": {
       fontWeight: 600,
       color: theme.hv.palette.accent.acce1,
     }
-  },
-  emptyDiv:{
-    height: 84,
   },
 }));
 
@@ -372,8 +369,6 @@ function CreateNewProject(props) {
             className={styling.checkBox}
             label={study.name}
             defaultChecked={study.checked}
-            readOnly="true"
-            style={{cursor:'not-allowed'}}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
@@ -393,17 +388,10 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId}
-            className={props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
+            className= {props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
+            disabled= {props?.selectedProjectData.selected_studies.includes(itemId)}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
-            disabled={
-              props?.selectedProjectData.selected_studies.includes(itemId)
-                ? true
-                : false
-            }
-            style={{cursor:
-              props?.selectedProjectData.selected_studies.includes(itemId) ? 'not-allowed':''
-            }}
             onChange={(e) => {
               studySelectionCheck(e, study?.name);
               setIsDirty(true);
@@ -591,7 +579,6 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                    readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   /> 
                 )}
               />
@@ -649,7 +636,6 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                    readOnly={(Object.keys(props?.selectedProjectData || {}).length)}
                   />
                 )}
               />
@@ -669,7 +655,7 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-          {(isEditPriviliges && !props.openProjectInfo) && !(Object.keys(props?.selectedProjectData || {}).length) &&(
+          {(isEditPriviliges && !props.openProjectInfo) &&(
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "21px" : null }}
@@ -900,11 +886,11 @@ function CreateNewProject(props) {
             <HvDialogTitle className={styling.dialogBorder}>
               {t("StationSettings")}
             </HvDialogTitle>
-            <div className={styling.stationModifyMsg}><HvTypography variant='label' className={styling.stationModifyMsgStyle}>{t("CanNotModifyErrorMsg")}</HvTypography></div>
+            <div className={styling.stationModifyMsg}></div>
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>
-            {(isEditPriviliges && !props.openProjectInfo) && !(Object.keys(props?.selectedProjectData || {}).length) && (
+            {(isEditPriviliges && !props.openProjectInfo) && (
               <HvButton
                 id="AddStation"
                 category="ghost"

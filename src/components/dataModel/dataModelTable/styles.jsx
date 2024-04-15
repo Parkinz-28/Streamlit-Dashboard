@@ -264,7 +264,7 @@ const useStyles = makeStyles((theme) => ({
     alignContent: "center",
     flexWrap: "wrap",
     paddingLeft: 23,
-    fontSize: "small",
+    fontSize: "large",
     flex: "auto",
     paddingRight: 23,
     background: theme.hv.palette.semantic.sema7,

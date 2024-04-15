@@ -104,7 +104,7 @@ export const trimSpecialchars = (value) => {
 
 //Below function checks the type of vector value
 export function getVectorType(input) {
-  let result;
+  let result = vectorType.ONLYCOLUMNS;
   if (input[input.length - 1] === ';') {
     input = input.substring(0, input.length - 1);
   }
@@ -113,12 +113,12 @@ export function getVectorType(input) {
     return vectorType.ROWSCOLUMNS;
   }
 
-  if (input.includes(',') &&
+  if (input?.toString().includes(',') &&
     ((/(^(-?\d+(\.\d+)?,)+-?\d+(\.\d+)?)$/.test(input)) //NOSONAR
       || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][,]*/.test(input)))) { //NOSONAR
     return vectorType.ONLYCOLUMNS;
   }
-  if (input.includes(';') && ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input)) //NOSONAR
+  if (input?.toString().includes(';') && ((/(^(-?\d+(\.\d+)?\s*;\s*)+-?\d+(\.\d+)?)$/.test(input)) //NOSONAR
     || (/(?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]*/.test(input)))) {  //NOSONAR
     return vectorType.ONLYROWS;
   }

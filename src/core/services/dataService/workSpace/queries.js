@@ -86,6 +86,7 @@ export const GET_WORKSPACE_DETAIL = gql`
       version_num,
       display_name,
       current_status
+      workspace_id
     }
 }`
 
@@ -108,6 +109,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
     }
   }`
 
@@ -159,7 +161,7 @@ query GetProjectIds {
 }`;
 
 export const GET_PROJECT_NAME = gql`
-query GetProjectNames($project_id:Int!) {
+query GetProjectNames($project_id: Int!) {
   project(where: {project_id: {_eq: $project_id}}) {
     project_name
     short_name
@@ -169,14 +171,19 @@ query GetProjectNames($project_id:Int!) {
       name
       fore_color
       background_color
+      __typename
     }
     stage
-  },
-  study{
-    name,
-    short_name,
-    study_id,
+    __typename
+    selected_studies
+  }
+  study {
+    name
+    short_name
+    study_id
     description
+    __typename
+
   }
 }`
 
@@ -343,13 +350,14 @@ query GetProjectStages {
 
 export const GET_PUBLISHED_STUDIES = gql`
 query PublishedStudies($projectId: Int!) {
-  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}}) {
+  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}}, order_by: {study_name: desc}) {
     study_name
     version_num
     output_status
     release_notes
   }
-}`
+}
+`
 
 export const GET_PARAMETER_DATA_TYPE = gql`
 query GetUnitParameterListWithUnit {

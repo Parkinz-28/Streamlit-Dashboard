@@ -8,6 +8,11 @@ const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
     const { workSpaceId, TargetInstance } = props;
     const [getMappingParameters] = useLazyQuery(GET_MAPPING_PARAMETERS, { fetchPolicy: 'no-cache' });
+    const getCanvasDetails = useSelector(
+        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+      );
+    const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
+    const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
     const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings } = useSelector(
         (state) => {
             const store = state.autoBindStore;
@@ -83,7 +88,9 @@ const useAutoBindSources = (props) => {
         onSourceChange,
         hasError,
         sourceSuggestions,
-        selectedSourceNodes
+        selectedSourceNodes,
+        getCanvasDetails,
+        targetStation
     };
 };
 
