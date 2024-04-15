@@ -1,5 +1,5 @@
 import { getFilteredParameters, checkMathemticalSymbols, returnOptionsList } from "@core/utilities/misc";
-import { STRING } from "@core/constants";
+import { STRING , EXPRESSIONFORMULA } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { formulaSplitRegex } from "@core/utilities/regex";
@@ -159,7 +159,7 @@ const handleLeavePage = (e) => {
   };
 
   const handlingSuggestionClick = (selectedValue) => {
-    updateValue(props.expressionDetails?.expressionFormula === null || props.expressionDetails?.expressionFormula ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, "expressionFormula");
+    updateValue(props.expressionDetails?.expressionFormula === null || props.expressionDetails?.expressionFormula ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, EXPRESSIONFORMULA);
     setShowAutoSuggestion(false);
   }
 
