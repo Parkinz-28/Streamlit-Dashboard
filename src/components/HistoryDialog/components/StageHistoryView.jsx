@@ -63,21 +63,25 @@ const StageHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
 
+    const stageNameConversion = (word) => {
+     return word?.toLowerCase().replace(/\b[a-z]/g, (match)=>match.toUpperCase())
+    }
+
     return (
         <>
             <HvDialogContent className={styling.projectNameStyle}>
                 <HvTypography className={styling.resourceNameStyle}>
-                    {t("StageChangeFromLabel")} {props?.auditTracingData?.updated_values?.stage?.old} {t("GroupTo")}
+                    {t("StageChangeFromLabel")} {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)} {t("GroupTo")}
                 </HvTypography>
                 <HvTypography className={styling.resourceNameStyle}>
-                    {props?.auditTracingData?.updated_values?.stage?.new}
+                    {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
                 </HvTypography>
                 <HvTypography className={styling.oldTitleStyle}>
-                    {props?.auditTracingData?.updated_values?.stage?.old}
+                    {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)}
                 </HvTypography>
                 {<img alt='' className={styling.nextStyle} src={ICONS.NEXT} />}
                 <HvTypography className={styling.newTitleStyle}>
-                    {props?.auditTracingData?.updated_values?.stage?.new}
+                    {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
                 </HvTypography>
             </HvDialogContent>
             {props?.auditTracingData?.note !== "" &&

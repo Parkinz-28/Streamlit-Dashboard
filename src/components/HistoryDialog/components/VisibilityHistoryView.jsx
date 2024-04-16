@@ -4,6 +4,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -14,10 +15,19 @@ const useStyles = makeStyles((theme) => ({
         marginRight: "5px",
         lineHeight: "21px"
     },
-    stateStyle: {
-        marginTop: "1px",
+    oldStateStyle: {
+        textDecoration: "line-through",
+        margin: "1px 5px 0px 0px",
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
+    },
+    stateStyle: {
+        margin: "1px 0px 0px 5px",
+        padding: "2px 4px 2px 4px",
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
+    },
+    nextStyle: {
+        width: "9px"
     }
 }));
 
@@ -31,6 +41,10 @@ const StatusHistoryView = (props) => {
                 <HvTypography className={styling.resourceNameStyle}>
                     {t("ChangedVisibilty")}
                 </HvTypography>
+                <HvTypography className={styling.oldStateStyle}>
+                {props?.auditTracingData?.updated_values?.visibility?.old}
+                </HvTypography>
+                {<img alt='' className={styling.nextStyle} src={ICONS.NEXT} />}
                 <HvTypography className={styling.stateStyle}>
                     {props?.auditTracingData?.updated_values?.visibility?.new}
                 </HvTypography>
