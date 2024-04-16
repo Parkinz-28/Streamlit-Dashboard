@@ -196,7 +196,7 @@ const SaveTemplatePopup = (props) => {
                 label={t("ResourceHeaderName")}
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
-                defaultValue={props.enable ? props?.name?.template_name : ""}
+                // defaultValue={props.enable ? props?.name?.template_name : ""}
                 onBlur={(e) =>{
                   setValue(NAME_SCHEMA, e.target.value, {
                     shouldValidate: true,

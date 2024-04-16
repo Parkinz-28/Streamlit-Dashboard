@@ -64,11 +64,23 @@ const useStyles = makeStyles((theme) => ({
   drop_Style: {
     width: "288px",
     marginTop: "30px",
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontSize: "12px",
+        lineHeight: 2,
+      },
+    },
   },
   unit_Style: {
     marginLeft:"10px",
     width: "288px",
-    marginTop: "30px"
+    marginTop: "30px",
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontSize: "12px",
+        lineHeight: 2,
+      },
+    },
   },
 
   dropRootList: {
