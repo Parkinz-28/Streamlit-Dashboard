@@ -46,8 +46,12 @@ function useFilterDisplay(props) {
 
     const onStateCancelHandler = () => {
         props.setApplyFilterData({
-            ...props.applyFilterData, states: props.applyFilterData.states.map((e) => ({ ...e, selected: false }))
-        });
+			users: [],
+			states: [],
+			date: {},
+			ProjectTags: {},
+			StudyTags: {}
+		});
         props.setFilterGroupOpen(false);
     }
 
