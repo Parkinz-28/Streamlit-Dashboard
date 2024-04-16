@@ -252,8 +252,8 @@ const NewParameterView = (props) => {
                 name={name}
                 values={dropdownValues?.map((item) => {
                   return {
-                    label: item.data_type,
-                    selected: item.data_type === dataType,
+                    label: item.data_type.charAt(0).toUpperCase() + item.data_type.slice(1),
+                    selected: item.data_type.charAt(0).toUpperCase() + item.data_type.slice(1) === dataType,
                   };
                 })}
                 status={parseStatus(name)}
