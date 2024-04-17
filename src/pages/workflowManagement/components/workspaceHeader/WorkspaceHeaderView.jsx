@@ -236,8 +236,6 @@ const WorkspaceHeaderView = (props) => {
     navigateToLandingPage,
     openHistoryDialog,
     closeHistoryDialog,
-    isTooltipOpen,
-    setIsTooltipOpen
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
