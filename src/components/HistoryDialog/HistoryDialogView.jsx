@@ -115,7 +115,7 @@ const HistoryDialogView = (props) => {
                                     auditTracingData={audit}
                                   />
                                 )}
-                                {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                                {!projectCreate && (
                                   <StageHistoryView
                                     auditTracingData={audit}
                                   />
@@ -191,7 +191,7 @@ const HistoryDialogView = (props) => {
                                   auditTracingData={audit}
                                 />
                               )}
-                              {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                              {!projectCreate && (
                                 <StageHistoryView
                                   auditTracingData={audit}
                                 />
@@ -265,7 +265,7 @@ const HistoryDialogView = (props) => {
                                     auditTracingData={audit}
                                   />
                                 )}
-                                {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                                {!projectCreate && (
                                   <StageHistoryView
                                     auditTracingData={audit}
                                   />
