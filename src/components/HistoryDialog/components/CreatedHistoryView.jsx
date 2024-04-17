@@ -13,7 +13,8 @@ const useStyles = makeStyles((theme) => ({
     },
     copiedProjectNameStyle: {
         margin: "-15px 0px -15px 25px",
-        display: "flex"
+        display: "flex",
+        flexWrap: "wrap"
     },
     resourceNameStyle: {
         margin: "-2px 0px 0px 5px",
