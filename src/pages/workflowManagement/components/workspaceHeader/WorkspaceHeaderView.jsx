@@ -199,13 +199,6 @@ const useStyles = makeStyles((theme) => ({
   newVersionButton:{
     minWidth: 130
   },
-  sizess:{
-    fontSize: 0,
-    marginLeft: "-18px"
-  },
-  nameStyle:{
-    marginTop:"14px"
-  },
   buttonStyle:{
     whiteSpace:'nowrap',
     textOverflow:'ellipsis',
