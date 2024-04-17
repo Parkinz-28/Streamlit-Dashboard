@@ -29,7 +29,6 @@ const useWorkspaceHeader = (props) => {
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
-  const [isTooltipOpen, setIsTooltipOpen]=useState(false)
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -269,8 +268,6 @@ const useWorkspaceHeader = (props) => {
     navigateToLandingPage,
     openHistoryDialog,
     closeHistoryDialog,
-    isTooltipOpen,
-    setIsTooltipOpen,
   };
 }
 export default useWorkspaceHeader;
