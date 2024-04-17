@@ -12,7 +12,9 @@ const useStyles = makeStyles((theme) => ({
     flexGrow: 3
   },
   rightMargin: {
-    marginRight: "10px"
+    marginRight: "10px",
+    position: 'relative',
+    top: '9px'
   },
   bindingCount: {
     display: "flex",
@@ -39,7 +41,7 @@ const useStyles = makeStyles((theme) => ({
   },
    bindedStationDispaly: {
     height: 12,
-    width: 13,
+    width: 17,
     marginLeft: "4px",
     marginTop: "11px",
     backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
@@ -48,6 +50,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     marginRight: "-6px",
+    fontSize: '8px'
   },
   flexDisplay: {
     display: "flex"
@@ -208,7 +211,7 @@ const useStyles = makeStyles((theme) => ({
   },
   paramName: {
     position: 'relative',
-    top: '6px',
+    top: '9px',
     left: '10px',
     fontSize: '12px',
     fontWeight: 400,
@@ -359,6 +362,15 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-root":{
       width: 194
     }
+  },
+  closeBtn: {
+    marginRight:'10px'
+  },
+  parameterText: {
+    fontSize: '16px',
+    fontWeight: 400,
+    lineHeight: '24px',
+    color: theme.hv.palette.accent.acce1
   }
 }));
 

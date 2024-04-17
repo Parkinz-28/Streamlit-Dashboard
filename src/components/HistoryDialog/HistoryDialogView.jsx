@@ -2,6 +2,7 @@ import React from "react";
 import {
   HvDialog, HvDialogTitle, HvLoading, HvDialogContent, HvTypography
 } from "@hitachivantara/uikit-react-core";
+import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Tool, Add } from "@hitachivantara/uikit-react-icons";
@@ -32,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
     borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
   },
   timeStyle: {
-    margin: "-33px 0px 0px 350px",
+    margin: "-37px 0px 4px 350px",
     display: "flex"
   },
   toolStyle: {
@@ -55,7 +56,11 @@ const useStyles = makeStyles((theme) => ({
   },
   toolIconStyle: {
     margin: "-32px 0px 20px 44px",
-  }
+  },
+  timeStamp: {
+    fontSize: "10px",
+    color: theme.hv.palette.atmosphere.atmo5
+ }
 }));
 
 const HistoryDialogView = (props) => {
@@ -102,7 +107,7 @@ const HistoryDialogView = (props) => {
                                     {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                   </HvTypography>
                                   <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                    {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
+                                    <HvTimeAgo className={styling.timeStamp} timestamp={audit.updated_at} />
                                   </HvTypography>
                                 </div>
                                 {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -115,7 +120,7 @@ const HistoryDialogView = (props) => {
                                     auditTracingData={audit}
                                   />
                                 )}
-                                {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                                {!projectCreate && (
                                   <StageHistoryView
                                     auditTracingData={audit}
                                   />
@@ -178,7 +183,7 @@ const HistoryDialogView = (props) => {
                                   {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                 </HvTypography>
                                 <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                  {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
+                                   <HvTimeAgo className={styling.timeStamp} timestamp={audit.updated_at} />
                                 </HvTypography>
                               </div>
                               {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -191,7 +196,7 @@ const HistoryDialogView = (props) => {
                                   auditTracingData={audit}
                                 />
                               )}
-                              {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                              {!projectCreate && (
                                 <StageHistoryView
                                   auditTracingData={audit}
                                 />
@@ -252,7 +257,7 @@ const HistoryDialogView = (props) => {
                                   {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                 </HvTypography>
                                 <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                  {`${audit.updated_at.split('T')[0]} ${audit.updated_at.split('T')[1].split('.')[0].slice(0, 5)}`}
+                                  <HvTimeAgo className={styling.timeStamp} timestamp={audit.updated_at} />
                                 </HvTypography>
                               </div>
                               {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -265,7 +270,7 @@ const HistoryDialogView = (props) => {
                                     auditTracingData={audit}
                                   />
                                 )}
-                                {!projectCreate && audit?.updated_values?.stage?.old !== null && audit?.updated_values?.stage?.old !== undefined && (
+                                {!projectCreate && (
                                   <StageHistoryView
                                     auditTracingData={audit}
                                   />

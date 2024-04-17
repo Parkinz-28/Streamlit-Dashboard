@@ -1722,13 +1722,13 @@ const useWorkSpaceCanvas = (props) => {
                     })
                 );
                 setDeleteNodeConfirmation(true);
-                //
             } else {
                 dispatch(
                     conformationPopUpState({
                         popupMessage: "DeleteNodeWarning",
                         popupTitle: "DeleteNodeTitle",
                         defaultButton: true,
+                        closePopup: true,
                         delete: true
                     })
                 );

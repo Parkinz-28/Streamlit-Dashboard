@@ -313,9 +313,15 @@ function GatorTaskControlPanelView(props) {
         backgroundColor: theme.hv.palette.semantic.sema9,
       }
     },
-    controlPanelButtonStyle:{
+    controlPanelButtonStyles:{
       border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
       marginRight: "5px"
+    },
+    controlPanelButtonStyle:{
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      "&:first-child": {
+        marginRight: "5px"
+      },
     },
   }));
 
@@ -478,9 +484,13 @@ function GatorTaskControlPanelView(props) {
                     
                   </HvButton>
                   <HvButton
+                    category="semantic"
+                    className={classes.splitter}
+                  ></HvButton>
+                  <HvButton
                     id="formula-btn"
                     variant="secondary"
-                    className= {classes.controlPanelButtonStyle}
+                    className= {classes.controlPanelButtonStyles}
                     startIcon={
                       <img
                         alt=""

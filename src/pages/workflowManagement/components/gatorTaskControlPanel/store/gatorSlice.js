@@ -255,6 +255,7 @@ export const gatorSlice = createSlice({
         const length = state.gatorRenderData.parameters.length;
         const val = state.gatorRenderData.parameters[length - 1]?.key;
         const lastIndex = val?.lastIndexOf("_");
+        let dataTypeFormat = rowDataType.charAt(0).toLowerCase() + rowDataType.slice(1);
         let data = val?.slice(lastIndex + 1);
         let newParameterRowName;
         if (!isNaN(data)) {
@@ -272,12 +273,12 @@ export const gatorSlice = createSlice({
           targetDisplayName: rowName,
           validation_rules: [
             {
-              condition: { type: rowDataType },
+              condition: { type: dataTypeFormat },
               messageKey: "InvalidInput",
               type: "InputCheck",
             },
           ],
-          value_type: rowDataType,
+          value_type: dataTypeFormat,
         });
         state.gatorRenderData.columns.forEach((column) => {
           const { key } = column;
