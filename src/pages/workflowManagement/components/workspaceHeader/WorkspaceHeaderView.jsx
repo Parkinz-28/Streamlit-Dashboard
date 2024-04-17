@@ -7,7 +7,7 @@ import {
   HvContainer,
   HvTypography,
   HvDropDownMenu,
-  HvOverflowTooltip
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { CompletedStep, Add, Delete, Save, DocExcel, Deploy, Backwards } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
@@ -205,6 +205,12 @@ const useStyles = makeStyles((theme) => ({
   },
   nameStyle:{
     marginTop:"14px"
+  },
+  buttonStyle:{
+    whiteSpace:'nowrap',
+    textOverflow:'ellipsis',
+    overflow:'hidden',
+    width:'150px'
   }
 }));
 
@@ -348,16 +354,11 @@ const WorkspaceHeaderView = (props) => {
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
         <div className={classes.workspaceDetailsLeft}>
-          <HvButton onClick={() => navigateToLandingPage()} variant="ghost" startIcon={<Backwards />}
-          onMouseEnter={() => setIsTooltipOpen(true)}
-          onMouseLeave={() => setIsTooltipOpen(false)}>
-         <HvTypography className={classes.nameStyle}>
-         {projectName?.substring(0,30)}
-         {projectName?.length>30 ? "..." : ""}  
-         <HvOverflowTooltip data={projectName} open={isTooltipOpen} className={classes.sizess}>
-         </HvOverflowTooltip>
-         </HvTypography>
-         </HvButton>
+        <HvButton onClick={() => navigateToLandingPage()} variant="ghost" startIcon={<Backwards />}>
+            <HvTooltip title={projectName?.length > 30 ? <HvTypography>{projectName}</HvTypography>: ''}>
+            <HvTypography variant='highlightText' className={classes.buttonStyle}>{projectName}</HvTypography>
+            </HvTooltip>
+            </HvButton>
 
           <HvMultiButton
             id="tabs-main"
