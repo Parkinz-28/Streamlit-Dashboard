@@ -25,6 +25,8 @@ import { useSelector } from "react-redux";
 
 
 const TaskNode = (props) => {
+  const Success = props?.data?.current_status === taskExecutionStatus.Success;
+  const Fail = props?.data?.current_status === taskExecutionStatus.Failed;
 
   const useStyles = makeStyles((theme) => ({
     executedStyle: {
@@ -172,8 +174,16 @@ const TaskNode = (props) => {
       textAlign:"center",
       fontSize:"10px",
       left:"2px",
-        color:`${props?.data?.current_status === taskExecutionStatus?.Success?theme.hv.palette.atmosphere.atom1:theme.hv.palette.accent.acce1}`,
-        backgroundColor:`${props?.data?.current_status === taskExecutionStatus?.Success?"rgba(252,252,252,0.2)":"rgba(62,62,62,0.1)"}`
+      color: `${
+        Success || Fail
+          ? theme.hv.palette.atmosphere.atom1
+          : theme.hv.palette.accent.acce1
+      }`,
+      backgroundColor: `${
+        Success || Fail
+          ? "rgba(252,252,252,0.2)"
+          : "rgba(62,62,62,0.1)"
+      }`,
     },
   
     normalTag:{
