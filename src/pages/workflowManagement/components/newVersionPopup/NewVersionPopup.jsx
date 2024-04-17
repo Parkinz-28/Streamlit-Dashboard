@@ -97,6 +97,13 @@ const useStyles = makeStyles((theme) => ({
     cursor: 'pointer',
     minWidth: '260px'
   },
+  optionButtonGroup: {
+    padding: '8px',
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'pointer',
+    width: 'fit-content'
+  },
   circle: {
     width: '16px',
     height: '16px',
@@ -198,11 +205,11 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div> 
-          <div className={classes.selectionButton} onClick={() => handleOptionSelection(TEMPLATE)}>
+          <div className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)}>
             <div className={`${classes.circle} ${selectedOption ===TEMPLATE ? classes.selected : ''}`} />
             {t("CREATEFROMTEMPLATE")}
           </div>
-          <div className={classes.selectionButton} onClick={() => handleOptionSelection(BLANK)}>
+          <div className={classes.optionButtonGroup} onClick={() => handleOptionSelection(BLANK)}>
             <div className={`${classes.circle} ${selectedOption === BLANK ? classes.selected : ''}`} />
             {t("CREATEFROMBLANK")}
           </div>
