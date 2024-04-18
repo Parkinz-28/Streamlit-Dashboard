@@ -59,11 +59,17 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: "3px"
   },
   gridItemStyle: {
-    paddingTop: 0
+    paddingTop: '0px !important'
   },
   tagConfig: {
     marginRight: '5px',
     width: '90px'
+  },
+  labelStyle: {
+    padding: '10px 0'
+  },
+  studiesStyle: {
+    paddingTop: '10px !important'
   }
 }));
 
@@ -111,7 +117,7 @@ const OutdatedContextUpdate = (props) => {
             ) : (
               <HvGrid container className={classes.gridContainer}>
                 <HvGrid item xs={6} className={classes.gridItemStyle}>
-                  <HvTypography variant="normalText">
+                  <HvTypography variant="normalText" className={classes.labelStyle}>
                     {t("ProjectText")}
                   </HvTypography>
                   {outdatedData?.project_context?.stations?.map((item) => {
@@ -151,7 +157,7 @@ const OutdatedContextUpdate = (props) => {
                   })}
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.gridItemStyle}>
-                  <HvTypography variant="normalText">
+                  <HvTypography variant="normalText" className={classes.labelStyle}>
                     {t("CanvasText")}
                   </HvTypography>
                   {outdatedData?.workspace_context?.stations?.map((item) => {
@@ -190,7 +196,7 @@ const OutdatedContextUpdate = (props) => {
                     );
                   })}
                 </HvGrid>
-                <HvGrid item xs={6}>
+                <HvGrid item xs={6} className={classes.studiesStyle}>
                   <HvTypography variant="normalText">
                     {t("ProjectStudiesText")}
                   </HvTypography>
@@ -209,7 +215,7 @@ const OutdatedContextUpdate = (props) => {
                     }
                   )}
                 </HvGrid>
-                <HvGrid item xs={6}>
+                <HvGrid item xs={6} className={classes.studiesStyle}>
                   <HvTypography variant="normalText">
                     {t("CanvasStudiesText")}
                   </HvTypography>

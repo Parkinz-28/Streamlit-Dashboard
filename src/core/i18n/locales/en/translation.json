@@ -552,8 +552,8 @@
   "v": "v",
   "CanvasObsolete": "Canvas is obsolete",
   "UpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Update the integrator and aggregator tables to enable canvas publish.",
-  "ProjectText": "Project",
-  "CanvasText": "Canvas",
+  "ProjectText": "Project Stations",
+  "CanvasText": "Canvas Stations",
   "ProjectStudiesText": "Project Studies",
   "CanvasStudiesText": "Canvas Studies",
   "Unarchived": "Unarchived"
