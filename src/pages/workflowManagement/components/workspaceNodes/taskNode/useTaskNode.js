@@ -124,6 +124,7 @@ const useTaskNode = (props) => {
     e.stopPropagation();
     if (props?.data?.setOpenContext) {
       props?.data?.setOpenContext(false);
+      props?.data?.setAnchorEl(false)
     }
   };
 
