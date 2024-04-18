@@ -23,7 +23,7 @@ export function isVectorSizeValid(value) {
       let currentColLength = getLength(',', value);
       if (totalColumns === 0) {
         totalColumns = currentColLength;
-      } else if (checkColSize(currentColLength)) {
+      } else if (value !== 0 && checkColSize(currentColLength)) {
         return true
       }
       break;

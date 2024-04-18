@@ -124,7 +124,7 @@ const useDataBinding = (props) => {
         taskId: arr.data.taskId,
         status: getNodeStatus(arr),
         groupID: arr?.data?.study_resource_group_id,
-        station : arr.data.station,
+        station : getCanvasDetails?.reactFlowInstance?.getNode( arr.id)?.data?.station,
         selected:
           props?.sourceNodeName?.toString()?.trim() ===
           arr.data.label.toString().trim(),

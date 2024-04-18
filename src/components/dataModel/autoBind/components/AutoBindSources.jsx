@@ -24,6 +24,7 @@ const AutoBindSources = (props) => {
         targetStation
     } = useAutoBindSources(props);
 
+    const hasUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || 0;
     const suggestionData = () => {
         const result = [...sourceSuggestions]
             .filter((node) => !selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label))
@@ -66,13 +67,13 @@ const AutoBindSources = (props) => {
                 if (stationA.stationShortName && stationB.stationShortName) {
                     // First, sort by matching targetStation
                     if (stationA.stationShortName === targetStation && stationB.stationShortName !== targetStation) {
-                        return -1; 
+                        return -1;
                     } else if (stationB.stationShortName === targetStation && stationA.stationShortName !== targetStation) {
-                        return 1; 
+                        return 1;
                     } else if (stationA.stationShortName !== targetStation && stationB.stationShortName !== targetStation) {
                         // If neither matches targetStation, sort by presence of station tag
                         if (stationA.stationShortName === null && stationB.stationShortName !== null) {
-                            return 1; 
+                            return 1;
                         } else if (stationB.stationShortName === null && stationA.stationShortName !== null) {
                             return -1;
                         } else {
@@ -88,7 +89,7 @@ const AutoBindSources = (props) => {
                 } else {
                     return 0;
                 }
-            });            
+            });
         return result;
     };
 
@@ -172,7 +173,7 @@ const AutoBindSources = (props) => {
                                                 {
                                                     label: t("MoveDownPrecedency"),
                                                     name: "MOVE_DOWN",
-                                                    disabled: index === selectedSourceNodes.length - 1,
+                                                    disabled: index === selectedSourceNodes.length - (hasUnSelectedSource ? 2 : 1),
                                                     icon: (
                                                         <img alt="" src={ICONS.DOWNARROW}></img>
                                                     ),

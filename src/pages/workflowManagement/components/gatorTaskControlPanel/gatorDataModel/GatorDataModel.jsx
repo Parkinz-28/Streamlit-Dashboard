@@ -346,13 +346,13 @@ function GatorDataModel(props) {
     },
     overflowTool: {
       marginTop: "7px",
-      width: 132,
+      width: 100,
       marginRight: 5,
       marginLeft: 5,
       fontSize: "12px",
-      fontWeight: "400",
       lineHeight: "16px",
       "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
+      fontWeight: "bolder",
     },
     headerStyles: {
       display: "flex",
