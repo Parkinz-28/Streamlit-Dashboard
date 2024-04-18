@@ -247,7 +247,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * pinning the Project
    */
   const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    //if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
+    const undefinedProjectsCount = pinnedProjectsData.pinned_project.filter(project => project !== null).length;
+    if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS + undefinedProjectsCount) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
         variables: {
@@ -267,9 +268,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
             displayErrorSnackBar(t("FailedToPinProject"))
           }
         })
-    // } else {
-    //   displayErrorSnackBar(t("MaxLimitReached"))
-    // }
+    } else {
+      displayErrorSnackBar(t("MaxLimitReached"))
+    }
   };
 
   /**

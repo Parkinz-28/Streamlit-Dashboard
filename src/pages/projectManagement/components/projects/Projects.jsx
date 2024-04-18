@@ -70,17 +70,27 @@ function Projects({
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
+  let sortedpinned=[];
+  sortedProjects?.map((e) => {
+   if (e.project) 
+   {
+     sortedpinned.push(e);
+   }
+ })
 
   return (
     <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-      {sortedProjects && sortedProjects.length !== 0 ? (
+      {sortedProjects && sortedpinned.length !== 0 ? (
         <>
           <HvTypography className={pageStyles.textStyles}>
             {t("Pinned")}
           </HvTypography>
           <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
             {sortedProjects.map((e, index) => {
-              return projectCardDisplay(e.project, index);
+              if (e.project) {
+                return projectCardDisplay(e.project, index);
+              }
+              return null; // Skip rendering if project is null
             })}
           </HvSimpleGrid>
           <hr className={pageStyles.rulerStyles} />
