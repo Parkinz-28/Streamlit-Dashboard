@@ -335,6 +335,7 @@ const WorkSpaceCanvas = (props) => {
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
                                         onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
+                                        onSelectionDrag={(data)=> setWorkSpaceState(false)}
                                     >
                                         <Background />
                                         {!propsisProjectArchived && !isPublished && !isViewerRole && (
@@ -396,7 +397,7 @@ const WorkSpaceCanvas = (props) => {
                             />
                         )}
                         {/* Node and Canvas context menu */}
-                        {!propsisProjectArchived && !isPublished && openContext && (
+                        {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu
                                 position={position}
                                 openContext={openContext}
