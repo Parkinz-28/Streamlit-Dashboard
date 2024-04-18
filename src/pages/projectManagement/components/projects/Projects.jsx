@@ -71,7 +71,7 @@ function Projects({
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
   let sortedpinned=[];
-  sortedProjects?.map((e) => {
+  sortedProjects?.forEach((e) => {
    if (e.project) 
    {
      sortedpinned.push(e);
