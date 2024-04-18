@@ -556,5 +556,6 @@
   "CanvasText": "Canvas Stations",
   "ProjectStudiesText": "Project Studies",
   "CanvasStudiesText": "Canvas Studies",
-  "Unarchived": "Unarchived"
+  "Unarchived": "Unarchived",
+  "ObsoleteMarker" : "OBSOLETE"
 }

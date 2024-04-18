@@ -61,7 +61,9 @@ const ProjectDashboard = (props) => {
     auditLastSeen,
     auditInitialData,
     auditResponse,
-    lastSeenResponse
+    lastSeenResponse,
+    viewPublish,
+    workSpace
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -75,7 +77,7 @@ const ProjectDashboard = (props) => {
     cardStyle: {
       background: theme.hv.palette.atmosphere.atmo1,
       "& .HvCardContent-content:last-child": {
-        padding: "24px 8px 8px 16px",
+        padding: "10px 8px 8px 16px",
         height: 90,
       },
       "& .HvCardHeader-root": {
@@ -233,6 +235,12 @@ const ProjectDashboard = (props) => {
     optionStyle: {
       width: "120px",
       lineHeight: "33px"
+    },
+    ObsoleteMarker:{
+      paddingLeft: "16px",
+      paddingTop:"20px",
+      color:"#DB6B22",
+      fontWeight:"600"
     }
   }));
   const classes = useStyles();
@@ -270,6 +278,8 @@ const ProjectDashboard = (props) => {
           icon: <Archives />,
         },
   ];
+
+  const showObsoleteMarker = viewPublish && workSpace === true;
 
   return (
     <>
@@ -382,6 +392,7 @@ const ProjectDashboard = (props) => {
                     }
                     id="card-header"
                   ></HvCardHeader>
+                  {showObsoleteMarker ? <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> : ""}
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
                     {
                       item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
