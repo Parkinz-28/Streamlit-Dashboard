@@ -789,7 +789,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {showOutputToggle &&
-                      props.taskId != CTL_HARMONICS_TASKID && (
+                      !(CTL_HARMONICS_TASKID.includes(props.taskId)) && (
                         <div className={classes.outputToggle}>
                           <HvSwitch
                             onChange={(e) => {
@@ -816,7 +816,7 @@ function ComputingTaskControlPanelView(props) {
                   isLoading ||
                   outputUpdate ? (
                     <HvLoading className={classes.loader} />
-                  ) :  props.taskId == CTL_HARMONICS_TASKID ?
+                  ) :  CTL_HARMONICS_TASKID.includes(props.taskId) ?
                        <HarmonicsOutputDataModel
                         executionStatus={executionStatus}
                         workspaceId={props.workspaceId}
