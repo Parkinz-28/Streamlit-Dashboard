@@ -267,7 +267,7 @@ const useWorkspaceHeader = (props) => {
     setLoader,
     navigateToLandingPage,
     openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
   };
 }
 export default useWorkspaceHeader;

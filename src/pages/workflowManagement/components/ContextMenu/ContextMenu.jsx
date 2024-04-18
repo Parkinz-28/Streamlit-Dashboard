@@ -91,7 +91,7 @@ const ContextMenu = (props) => {
       textAlign: "left",
     },
     contextSubmenuStyle:{
-      maxWidth: "500px",
+      maxWidth: "300px",
       left: "25px",
       bottom: "20px",
       boxShadow: "0px 2px 12px 0px rgba(65, 65, 65, 0.12)",

@@ -6,9 +6,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { GET_PROJECT_DETAILS } from "@core/services/dataService/projects/queries";
-import { UPDATE_PROJECT_STATUS } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND} from "@core/constants";
+import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/projects/queries";
+import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
+import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
@@ -37,6 +37,13 @@ const useProjectDashboard = () => {
   const [openStageWindow, setOpenStageWindow] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
+  const [auditTracing] = useMutation(AUDIT_TRACING);
+  const [auditLastSeen, setAuditLastSeen] = useState();
+  const [auditInitialData, setAuditInitialData] = useState();
+  const [auditResponse, setAuditResponse] = useState(true);
+  const [lastSeenResponse, setLastSeenResponse] = useState(true);
+  const [auditData, setAuditData] = useState();
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -118,16 +125,43 @@ const useProjectDashboard = () => {
 
   useEffect(() => {
     if (searchParams?.get(EXPAND)) {
-        setOpenHistoryDialog(true);
-        setOpenProjectHistory(true);
+      setOpenHistoryDialog(true);
+      setOpenProjectHistory(true);
+      LastSeenData();
+      auditDataTracing();
     }
-}, [searchParams?.get(EXPAND)])
+  }, [searchParams?.get(EXPAND)])
+
+  const auditDataTracing = () => {
+    auditTracing({
+      variables: {
+        "p_project_id": urlProjectId
+      },
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      setAuditData(res?.data?.fn_get_project_audit)
+      setAuditResponse(false)
+    }).catch((error) => { });
+  }
+
+  const LastSeenData = () => {
+    GetLastAuditSeen({
+      variables: {
+        projectId: urlProjectId
+      },
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      setAuditInitialData(res?.data?.project_audit_seen?.length)
+      setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
+      setLastSeenResponse(false)
+    }).catch((error) => { });
+  }
 
   const openPanel = (item) => {
     if (item.id === PROJECT_HISTORY) {
       setOpenHistoryDialog(true);
       setOpenProjectHistory(true);
-      setSearchParams({expand: item?.id.toLowerCase()})
+      setSearchParams({ expand: item?.id.toLowerCase() })
     }
     if (item.id === ARCHIVE) {
       setOpenConfirmationModal(true);
@@ -185,7 +219,12 @@ const useProjectDashboard = () => {
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory
+    openProjectHistory,
+    auditData,
+    auditLastSeen,
+    auditInitialData,
+    auditResponse,
+    lastSeenResponse
   }
 }
 

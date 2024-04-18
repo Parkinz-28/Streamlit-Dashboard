@@ -46,6 +46,8 @@ const useStyles = makeStyles((theme) => ({
       display: "flex",
       flexDirection: "row",
       flexGrow: 1,
+      userSelect: "none",
+      msUserSelect: "none",
   },
   flowStyle: {
       flexGrow: 1,

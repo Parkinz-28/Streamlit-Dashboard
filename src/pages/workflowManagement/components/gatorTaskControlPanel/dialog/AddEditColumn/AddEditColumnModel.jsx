@@ -34,6 +34,7 @@ const useStyles = makeStyles((theme) => ({
   },
   title_Style: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    marginLeft: '25px'
   },
   themeContainer: {
     marginLeft: "25px",
@@ -134,7 +135,7 @@ const AddEditColumnModel = (props) => {
             {...field}
             id={"column-description"}
             className= {classes.textArea}
-            placeholder={"Enter Parameter Description"}
+            placeholder={"Enter parameter description"}
             label={t("DescriptionAreaLabel")}
             rows={5}
           />

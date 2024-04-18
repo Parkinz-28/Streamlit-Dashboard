@@ -610,7 +610,7 @@ export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
 export const PROJECT_HISTORY = "Project History";
-export const CTL_HARMONICS_TASKID = 46;
+export const CTL_HARMONICS_TASKID = [46, 50];
 export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
@@ -633,4 +633,5 @@ export const ENVIRONMENT = "environment_name";
 export const PROJECT_CREATED ="PROJECT_CREATED";
 export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
 export const FALSE = "false";
+export const EXPRESSIONFORMULA = "expressionFormula"
 

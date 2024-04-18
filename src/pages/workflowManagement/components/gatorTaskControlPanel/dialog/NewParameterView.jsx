@@ -64,11 +64,23 @@ const useStyles = makeStyles((theme) => ({
   drop_Style: {
     width: "288px",
     marginTop: "30px",
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontSize: "12px",
+        lineHeight: 2,
+      },
+    },
   },
   unit_Style: {
     marginLeft:"10px",
     width: "288px",
-    marginTop: "30px"
+    marginTop: "30px",
+    "& .HvBaseDropdown-selection": {
+      "& .HvTypography-normalText": {
+        fontSize: "12px",
+        lineHeight: 2,
+      },
+    },
   },
 
   dropRootList: {
@@ -240,8 +252,8 @@ const NewParameterView = (props) => {
                 name={name}
                 values={dropdownValues?.map((item) => {
                   return {
-                    label: item.data_type,
-                    selected: item.data_type === dataType,
+                    label: item.data_type.charAt(0).toUpperCase() + item.data_type.slice(1),
+                    selected: item.data_type.charAt(0).toUpperCase() + item.data_type.slice(1) === dataType,
                   };
                 })}
                 status={parseStatus(name)}

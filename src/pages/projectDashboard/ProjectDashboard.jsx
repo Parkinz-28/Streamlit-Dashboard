@@ -56,7 +56,12 @@ const ProjectDashboard = (props) => {
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory
+    openProjectHistory,
+    auditData,
+    auditLastSeen,
+    auditInitialData,
+    auditResponse,
+    lastSeenResponse
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -224,6 +229,10 @@ const ProjectDashboard = (props) => {
     },
     statusTag: {
       margin: '3px 0 0 5px'
+    },
+    optionStyle: {
+      width: "120px",
+      lineHeight: "33px"
     }
   }));
   const classes = useStyles();
@@ -237,7 +246,7 @@ const ProjectDashboard = (props) => {
 
   const projectHistoryButton = {
     id: PROJECT_HISTORY,
-    label: <HvOverflowTooltip data={t("ProjectHistoryLabel")} />,
+    label: <HvTypography className={classes.optionStyle}>{t("ProjectHistoryLabel")}</HvTypography>,
     icon: <Reset />,
   }
 
@@ -252,12 +261,12 @@ const ProjectDashboard = (props) => {
     projectInfo?.projectStatus === projectStatus?.ARCHIVED
       ? {
           id: UNARCHIVE,
-          label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+          label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
         }
       : {
           id: ARCHIVE,
-          label: <HvOverflowTooltip data={t("Archive")} />,
+          label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
   ];
@@ -336,6 +345,7 @@ const ProjectDashboard = (props) => {
                   onClick={(e, item) => {
                     openPanel(item);
                   }}
+                  onContainerCreation={()=>{}}
                   disablePortal={true}
                   keepOpened={false}
                   dataList={dropDownMenus}
@@ -421,6 +431,11 @@ const ProjectDashboard = (props) => {
               closeHistoryDialog={closeHistoryDialog}
               title={t("ProjectHistoryLabel")}
               openProjectHistory={openProjectHistory}
+              auditData={auditData}
+              auditLastSeen={auditLastSeen}
+              auditInitialData={auditInitialData}
+              auditResponse={auditResponse}
+              lastSeenResponse={lastSeenResponse}
             />
           )}
           {openStageWindow && (
