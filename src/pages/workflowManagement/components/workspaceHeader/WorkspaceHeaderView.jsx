@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
@@ -27,6 +27,7 @@ import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/Publ
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
 import HistoryDialogView from '@components/HistoryDialog/HistoryDialogView';
+import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -163,7 +164,9 @@ const useStyles = makeStyles((theme) => ({
   },
   outdatedPopupIcon: {
     marginRight: 15,
-    marginLeft:5
+    marginLeft:5,
+    position: 'relative',
+    top: '3px'
   },
   outdatedPopupButton: {
     minWidth: 152,
@@ -198,6 +201,31 @@ const useStyles = makeStyles((theme) => ({
   },
   newVersionButton:{
     minWidth: 130
+  },
+  outdatedContextMsg: {
+    textAlign: 'start',
+    background: `${theme.hv.palette.semantic.sema9}`,
+    borderRadius:0,
+    padding:"0px 8px 0px 0px",
+    "&:hover":{
+      background: `${theme.hv.palette.semantic.sema9}`
+    }
+  },
+  tooltipStyle: {
+    maxHeight: 220,
+    overflow: "auto !important",
+    maxWidth: 450,
+    color: theme.hv.palette.accent.acce1,
+  },
+  outdatedButtonIcon: {
+    marginRight: 15,
+    marginLeft:5
+  },
+  outdatedButton: {
+    whiteSpace: 'nowrap', 
+    textOverflow: 'ellipsis', 
+    overflow: 'hidden', 
+    display: 'inline'
   },
   buttonStyle:{
     whiteSpace:'nowrap',
@@ -236,6 +264,8 @@ const WorkspaceHeaderView = (props) => {
     navigateToLandingPage,
     openHistoryDialog,
     closeHistoryDialog,
+    isCanvasLocked,
+    isContextOutdated
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -373,9 +403,10 @@ const WorkspaceHeaderView = (props) => {
               </HvButton>
             ))}
           </HvMultiButton>
+
         </div>
         <div className={classes.workspaceDetailsRight}>
-          {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv ? (
+          {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
             <div className={classes.workspaceSave}>
               <HvButton
                 id={"save-Button"}
@@ -389,7 +420,7 @@ const WorkspaceHeaderView = (props) => {
                 {t("Save")}
               </HvButton>
             </div>
-          ) : workspaceOutdated === ARCHIVED || outdatedPopup ? (
+          ) : !isContextOutdated && (workspaceOutdated === ARCHIVED || outdatedPopup) ? (
             <div className={classes.workspaceSave}>
               <HvButton
                 id={"outdatedCanvas-Button"}
@@ -407,9 +438,32 @@ const WorkspaceHeaderView = (props) => {
                 {t("Outdated_Canvas")}
               </HvButton>
             </div>
-          ) : (
+          ) : isContextOutdated && workspaceOutdated === ARCHIVED && !outdatedPopup ? (
+            <div  className={classes.workspaceSave}>
+            <HvButton
+              id={"outdated-context-Button"}
+              style={{ }}
+              classes={{
+                startIcon: classes.outdatedButtonIcon,
+                root: classes.outdatedContextMsg,
+              }}
+              startIcon={<img src={ICONS.INFORMATION} />}
+              onClick={() => {
+                dispatch(setOpenOutdatedContextPopup(true));
+              }}
+              variant="ghost"
+            >
+              <HvTooltip title={CANVAS_OBSOLETE_WARNING?.length > 10 ? <HvTypography>{CANVAS_OBSOLETE_WARNING}</HvTypography> : ''}>
+              <HvTypography className={classes.outdatedButton} variant='highlightText'>{CANVAS_OBSOLETE_WARNING}</HvTypography>
+              </HvTooltip>
+            </HvButton>
+           
+          </div>
+          ) :
+          (
             ""
-          )}
+          )
+          }
           <HvDropdown
             id="version"
             disabled={showTemplatePopup}
@@ -438,7 +492,7 @@ const WorkspaceHeaderView = (props) => {
             })}
             hasTooltips={true}
           ></HvDropdown>
-          {!props.isProjectArchived && isEditWorkSpacePriv && (
+          { isCanvasLocked || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
             <>
               <HvButton
                 id="new-version-btn"
@@ -471,7 +525,7 @@ const WorkspaceHeaderView = (props) => {
                   startIcon={<Deploy color={"atmo1"} />}
                   id={"publish-study-btn"}
                   className={classes.publishButton}
-                  disabled={showTemplatePopup}
+                  disabled={showTemplatePopup || isCanvasLocked}
                   category="primary"
                   aria-label="Play"
                   onClick={handlePublishDialog}
@@ -483,7 +537,7 @@ const WorkspaceHeaderView = (props) => {
                   startIcon={<img src={ICONS.PUBLISHED}/>}
                   id={"publish-study-btn"}
                   className={classes.publishedButton}
-                  disabled={showTemplatePopup}
+                  disabled={showTemplatePopup || isCanvasLocked}
                   category="ghost"
                   aria-label="Published"
                   onClick={handlePublishDialog}
@@ -492,7 +546,7 @@ const WorkspaceHeaderView = (props) => {
                 </HvButton>
               )}
             </>
-          )}
+          ) : <></>}
         </div>
       </HvContainer>
       {

@@ -368,3 +368,10 @@ query GetUnitParameterListWithUnit {
     data_type
   }
 }`
+
+export const COMPARE_WORKSPACE_PROJECT_CONTEXT = gql`
+query CompareWorkspaceProjectContext($workspaceid:Int!,$projectid:Int!) {
+  compare_workspace_project_context(args: {workspaceid: $workspaceid, projectid: $projectid}) {
+    compare_context
+  }
+}`
