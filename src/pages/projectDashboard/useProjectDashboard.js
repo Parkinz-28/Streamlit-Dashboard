@@ -169,8 +169,8 @@ const useProjectDashboard = () => {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
           variables: {
-            projectid: projectInfo?.projectId,
-            new_status: ACTIVE
+            projectId: projectInfo?.projectId,
+            newStatus: ACTIVE
           }
         });
         setIsDetailsUpdated(true);
@@ -186,8 +186,8 @@ const useProjectDashboard = () => {
   const handleArchiveUpdate = () => {
     updateProjectStatus({
       variables: {
-        projectid: urlProjectId,
-        new_status: ARCHIVED,
+        projectId: urlProjectId,
+        newStatus: ARCHIVED,
       }
     }).then((res) => {
       setOpenConfirmationModal(false);

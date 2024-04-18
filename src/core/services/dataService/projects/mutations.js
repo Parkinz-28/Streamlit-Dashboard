@@ -37,20 +37,9 @@ export const UNPIN_PROJECT = gql`
   }
 `;
 
-export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid: Int!, $new_status: project_status_enum!)
-{
-  update_project(where: {project_id: {_eq:$projectid}}
-    _set:{status:$new_status}
-  ) {
-    returning{
+export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectId:Int!, $newStatus:String!) {
+  update_project_status_and_workspace(args: {new_status: $newStatus, proj_id: $projectId}) {
     project_id
-    }
-  }
-  update_workspace(
-    where:{project_id:{_eq:$projectid}}
-    _set:{updated_at:"NOW()"}
-  ){
-    affected_rows
   }
 }`;
 

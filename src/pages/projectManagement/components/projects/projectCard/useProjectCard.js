@@ -129,8 +129,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
           variables: {
-            projectid: data.project_id,
-            new_status: ACTIVE
+            projectId: data.project_id,
+            newStatus: ACTIVE
           }
         }).then(() => {
           setIsPinnedClicked(!isPinnedClicked)
@@ -142,8 +142,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const handleArchiveUpdate = (data, isPinnedClicked, setIsPinnedClicked) => {
     updateProjectStatus({
       variables: {
-        projectid: data?.project_id,
-        new_status: ARCHIVED,
+        projectId: data?.project_id,
+        newStatus: ARCHIVED,
       }
     }).then(() => {
       setIsPinnedClicked(!isPinnedClicked);
