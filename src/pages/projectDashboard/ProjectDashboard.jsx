@@ -77,7 +77,7 @@ const ProjectDashboard = (props) => {
     cardStyle: {
       background: theme.hv.palette.atmosphere.atmo1,
       "& .HvCardContent-content:last-child": {
-        padding: "10px 8px 8px 16px",
+        padding: "24px 8px 8px 16px",
         height: 90,
       },
       "& .HvCardHeader-root": {
@@ -237,8 +237,6 @@ const ProjectDashboard = (props) => {
       lineHeight: "33px"
     },
     ObsoleteMarker:{
-      paddingLeft: "16px",
-      paddingTop:"20px",
       color:"#DB6B22",
       fontWeight:"600"
     }
@@ -392,8 +390,9 @@ const ProjectDashboard = (props) => {
                     }
                     id="card-header"
                   ></HvCardHeader>
-                  {showObsoleteMarker ? <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> : ""}
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
+                  {showObsoleteMarker ? <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> : ""}
+
                     {
                       item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
                       :
