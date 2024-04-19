@@ -118,9 +118,9 @@ function ProjectCard({
       textTransform: "uppercase",
     },
     textStyles: {
-      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
-      cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
+      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data?.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
+      cursor: `${data?.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
       fontSize: '14px',
       fontStyle: 'normal',
       fontWeight: 600,
@@ -205,9 +205,9 @@ function ProjectCard({
       textTransform: "uppercase",
       fontSize: 12,
       letterSpacing: '0.36px',
-      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
-      cursor: `${data.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
+      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data?.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
+      cursor: `${data?.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
     },
     actionCardStyles: {
       borderTop: 'none',
@@ -225,8 +225,8 @@ function ProjectCard({
       },
     },
     avatarIcon: {
-      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data.status === projectStatus?.ARCHIVED ? "none" : 1}`,
+      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      pointerEvents: `${data?.status === projectStatus?.ARCHIVED ? "none" : 1}`,
       minWidth: "21px !important",
       height: "22px !important",
       padding: 4,
@@ -246,7 +246,7 @@ function ProjectCard({
       alignItems: 'flex-start'
     },
     fadedTags: {
-      opacity: `${data.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
     },
     descriptionListStyle: {
       maxWidth: "355px",
@@ -280,7 +280,7 @@ function ProjectCard({
           icon: <Info />,
         },
       ]
-    : data.status === projectStatus?.ARCHIVED
+    : data?.status === projectStatus?.ARCHIVED
     ? [
         { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
         {
@@ -300,7 +300,7 @@ function ProjectCard({
               icon: <Archives />,
             },
       ]
-    : data.status === projectStatus?.COMPLETED
+    : data?.status === projectStatus?.COMPLETED
     ? [
         { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
         {
@@ -394,24 +394,24 @@ function ProjectCard({
                   <HvTooltip
                     placement="top-start"
                     title={overflowActive ?
-                      <HvTypography className={pageStyles.projectTileTooltipText}>{data.project_name}</HvTypography> : ""}
+                      <HvTypography className={pageStyles.projectTileTooltipText}>{data?.project_name}</HvTypography> : ""}
                   >
-                    <HvTypography variant="sTitle" className={pageStyles.textStyles}>{data.project_name}</HvTypography>
+                    <HvTypography variant="sTitle" className={pageStyles.textStyles}>{data?.project_name}</HvTypography>
                   </HvTooltip>
                 </div>
                 <HvTypography
                   onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
                   onKeyDown={() => { }}
-                  id={"avatarShortName_" + [data.short_name.toUpperCase()]}
+                  id={"avatarShortName_" + [data?.short_name.toUpperCase()]}
                   variant="highlightText"
                   className={pageStyles.avatarTextStyles}
-                >{`${data.short_name.toUpperCase()}`}</HvTypography>
+                >{`${data?.short_name.toUpperCase()}`}</HvTypography>
               </div>
             </HvGrid>
             <HvGrid className={pageStyles.rightContainer}>
-              <HvButton id={"pinnedIcon_" + [data.project_name]} icon>
-                {data.pinned_projects !== undefined &&
-                data.pinned_projects.length === 0 ? (
+              <HvButton id={"pinnedIcon_" + [data?.project_name]} icon>
+                {data?.pinned_projects !== undefined &&
+                data?.pinned_projects.length === 0 ? (
                   <Pin
                     onClick={() =>
                       pinningProject(
@@ -438,8 +438,8 @@ function ProjectCard({
               {
                 <HvDropDownMenu
                   className={pageStyles.moreActionsButton}
-                  key={data.project_name}
-                  id={data.project_name}
+                  key={data?.project_name}
+                  id={data?.project_name}
                   placement="left"
                   onClick={(e, item) => {
                     openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked);
@@ -470,7 +470,7 @@ function ProjectCard({
                 <CreateNewProject
                   handleCreateProjectDialog={handleCreateProjectDialog}
                   selectedProjectData={selectedProjectData}
-                  projectId={data.project_id}
+                  projectId={data?.project_id}
                   openEditProject={openEditProject}
                   openProjectInfo={openProjectInfo}
                   allProjectsRefetch={allProjectsRefetch}
@@ -496,7 +496,7 @@ function ProjectCard({
       </HvGrid>
       <HvCardContent
         className={pageStyles.middleContainer}
-        key={data.project_name}
+        key={data?.project_name}
       >
         {generateStatusButtons(data)}
       </HvCardContent>
@@ -522,12 +522,12 @@ function ProjectCard({
             }
           />
         </HvGrid>
-        {data.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
+        {data?.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
           <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
             onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
-            disabled={data.visibility === PRIVATE}
-            label={data.visibility}
+            disabled={data?.visibility === PRIVATE}
+            label={data?.visibility}
           /></div>
       </HvActionBar>
       {openConfirmationDialog && (
