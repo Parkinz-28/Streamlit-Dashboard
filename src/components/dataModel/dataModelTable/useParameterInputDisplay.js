@@ -82,6 +82,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
   const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const dispatch = useDispatch();
 
   // States for Input
@@ -444,7 +445,8 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     isPublished,
     workspaceOutdated,
     initParamObject,
-    initInputKeys
+    initInputKeys,
+    isCanvasLocked
   };
 
 };

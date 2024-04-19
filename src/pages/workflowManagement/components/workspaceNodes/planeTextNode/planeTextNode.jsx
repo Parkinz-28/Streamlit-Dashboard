@@ -12,7 +12,8 @@ const PlaneTextNode = (props) => {
     getRows,
     textareaRef,
     onBlurTextNode,
-    onDoubleClickText
+    onDoubleClickText,
+    isCanvasLocked
   } = usePlaneTextNode(props);
 
   const { t } = useTranslation();
@@ -45,6 +46,7 @@ const PlaneTextNode = (props) => {
           editText
           || isPublished
           || isProjectArchived
+          || isCanvasLocked
         }
         rows={getRows()}
         style={dynamicCSSToTextArea}
