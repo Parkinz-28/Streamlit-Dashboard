@@ -157,7 +157,7 @@ function ComputingTaskControlPanelView(props) {
       color: `${isVectorGenerated ? theme.hv.palette.accent.acce2 : ""}`,
       margin: "5px",
       backgroundColor: `${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""}`,
-      border: `${validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` : ''}`,
+      border: `${validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` :  `1px solid ${theme.hv.palette.accent.acce1}` }`,
       cursor: `${currentExecutingStatus || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
     },
     panelRoot: {
@@ -226,7 +226,7 @@ function ComputingTaskControlPanelView(props) {
       display: "flex",
       alignItems: "center",
       borderBottom: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
-      height: 34,
+      height: "46px",
       padding: "0 5px",
     },
     marginAlign: {
@@ -288,6 +288,10 @@ function ComputingTaskControlPanelView(props) {
     formulaButtonStyle: {
       margin: "0px 10px 0px 10px",
     },
+    formulaButtonTextStyles: {
+      margin: "5px 10px 0px -5px",
+    },
+    
     formulaIconStyle: {
       margin: "0px 5px",
     },
@@ -725,15 +729,13 @@ function ComputingTaskControlPanelView(props) {
                               taskExecutionStatus.Calculating ||
                             currentExecutingStatus
                           }
-                          className={`
-                            ${
-                              isFormulaGenerated &&
-                              classes.formulaGeneratedStyles
-                            }  ${
-                            hasFormulaErrors(inputMetaDataDetails) &&
-                            classes.formulaBtnErrorGeneratedStyles
-                          }
-                          `}
+                            className={`
+                              ${isFormulaGenerated && classes.formulaGeneratedStyles
+                              } 
+                                 ${hasFormulaErrors(inputMetaDataDetails) && classes.formulaBtnErrorGeneratedStyles
+                              }
+                                 ${!isFormulaGenerated && !hasFormulaErrors(inputMetaDataDetails) && classes.formulaButtonTextStyles
+                              }`}
                         >
                           {t("Formulas")}
                         </HvButton>
