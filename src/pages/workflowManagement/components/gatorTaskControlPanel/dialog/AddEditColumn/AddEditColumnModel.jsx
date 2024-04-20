@@ -33,12 +33,11 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   title_Style: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    marginLeft: '25px'
+    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
   },
   themeContainer: {
-    marginLeft: "25px",
-    marginRight: "25px"
+    marginRight: "25px",
+   
   },
   name_Style: {
     marginTop: "20px",
