@@ -577,7 +577,7 @@ const useCreateNewProject = (props) => {
     let stationsValue = isNewProject ? filteredStations() : filteredEditStations();
     let studiesId = getFilteredStudyId();
     let getNewProjectResponse;
-    if (stationsValue?.length >= 1 && studiesId?.length >= 1) {
+    if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty ) {
         getNewProjectResponse = createNewProject({
           variables: {
             projectid: !isNewProject ? props.projectId : null,
@@ -590,6 +590,9 @@ const useCreateNewProject = (props) => {
             }
           },
         });
+    }
+    else {
+      props.handleCreateProjectDialog(false, true);
     }
     getNewProjectResponse?.then(
       (res) => {
@@ -604,8 +607,8 @@ const useCreateNewProject = (props) => {
           ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
           : t("EditProjectFailedMessage");
         displayErrorSnackBar(displayErrorMessage)
-      });
-  };
+      })
+  }
 
   //Function to close the popup on cancel button.
   const handleCancelDialog = () => {
@@ -625,6 +628,7 @@ const useCreateNewProject = (props) => {
   //Function to handle public and private project switch
   const handlePublicSwitch = ()=>{
     setIsPublicProject(!isPublicProject);
+    setIsDirty(true);
   }
 
   return {

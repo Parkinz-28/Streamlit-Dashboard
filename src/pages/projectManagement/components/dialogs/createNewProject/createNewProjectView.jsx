@@ -749,6 +749,7 @@ function CreateNewProject(props) {
                           onChange={(event, value) => {
                             setValue(name, value.trim());
                             setKeyDownValue(event.target.value.trim());
+                            setIsDirty(true);
                           }}
                         />
                       )}
@@ -791,6 +792,7 @@ function CreateNewProject(props) {
                               }
                               onChange={(event, value) => {
                                 setValue(name, value);
+                                setIsDirty(true);
                               }}
                             />
                           )}
