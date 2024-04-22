@@ -186,7 +186,7 @@ const ContextMenu = (props) => {
         return (
           <HvListItem
             id={`textNodeFontSize${i}`}
-            onClick={() => {
+            onMouseEnter={() => {
               setFontSize(data.fontSize);
               setSaveButton(false);
             }}
