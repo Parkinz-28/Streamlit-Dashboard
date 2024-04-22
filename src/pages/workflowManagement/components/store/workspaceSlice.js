@@ -102,7 +102,9 @@ const initialState = {
   showVectorGenerator: false,
   saveDraftStatus: false,
   isProjectConfigClicked: false,
-  currentProjectStatus: ''
+  currentProjectStatus: '',
+  isCanvasLocked: false,
+  openOutdatedContextPopup: false
 };
 
 PropTypes.checkPropTypes(
@@ -578,6 +580,12 @@ export const workspaceSlice = createSlice({
     },
     setStationData: (state, action) => {
       state.stationData = action.payload
+    },
+    lockCanvasOutdated: (state, action) => {
+      state.isCanvasLocked = action.payload
+    },
+    setOpenOutdatedContextPopup: (state, action) => {
+      state.openOutdatedContextPopup = action.payload
     }
   },
 });
@@ -621,7 +629,9 @@ export const {
   callSaveDraft,
   projectConfigClickHandle,
   getCurrentProjectStatus,
-  setStationData
+  setStationData,
+  lockCanvasOutdated,
+  setOpenOutdatedContextPopup
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

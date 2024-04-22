@@ -4,6 +4,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import { ACTIVE, ARCHIVED } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -31,7 +32,8 @@ const StatusHistoryView = (props) => {
                     {t("ChangedState")}
                 </HvTypography>
                 <HvTypography className={styling.stateStyle}>
-                    {props?.auditTracingData?.updated_values?.status?.new}
+                    {props?.auditTracingData?.updated_values?.status?.new === ACTIVE ? t("Unarchived") : 
+                    props?.auditTracingData?.updated_values?.status?.new === ARCHIVED ? t("Archived") : "" }
                 </HvTypography>
             </HvDialogContent>
         </>

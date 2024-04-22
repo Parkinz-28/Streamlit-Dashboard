@@ -159,7 +159,7 @@ function GatorTaskControlPanelView(props) {
       display: "flex",
       alignItems: "center",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      height: 34,
+      height: "46px",
       padding: "0 5px",
     },
     marginAlign: {

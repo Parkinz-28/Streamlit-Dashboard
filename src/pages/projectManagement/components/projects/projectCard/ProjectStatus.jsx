@@ -22,8 +22,8 @@ function ProjectStatus(props) {
       borderRadius: "4px",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       padding: `${
-        props.data.status === projectStatus.ON_HOLD ||
-        props.data.status === projectStatus.ARCHIVED
+        props.data?.status === projectStatus.ON_HOLD ||
+        props.data?.status === projectStatus.ARCHIVED
           ? "0px 10px 0px 0px"
           : "7.5px 1px"
       }`,
@@ -51,14 +51,14 @@ function ProjectStatus(props) {
 
   return (
     <>
-      {props.data.status === projectStatus.DRAFT ? (
+      {props.data?.status === projectStatus.DRAFT ? (
         <HvGrid className={containerStyles.commonStyles}>
           <HvBadge
             icon={<StateIconView type={t("Draft")} />}
             className={containerStyles.badgeStyles}
           />
           <HvTypography
-            id={"draft_" + [props.data.project_name]}
+            id={"draft_" + [props.data?.project_name]}
             className={containerStyles.draftTextStyles}
           >
             {t("Draft")}

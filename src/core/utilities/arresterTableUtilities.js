@@ -3,7 +3,7 @@ import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerat
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
-import { setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setInitialGeneralData, setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -120,6 +120,9 @@ const useGenerateArresterData = (props) =>{
         getFilterdData(general_inputs, currentSharingFilterData, initArresterData);
         getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData, initArresterData);
         dispatch(setCurrentSharingParams(currentSharingFilterData));
+        dispatch(
+          setInitialGeneralData({general_inputs: general_inputs, sipl_and_lipl_inputs: sipl_and_lipl_inputs, currentSharingParam: currentSharingFilterData, selectedArresterTableRecord: initArresterData?.Arrester_Table, inputMetaData: inputMetaDataAliases, initInputData: JSON.parse(JSON.stringify(initArresterData))
+        }));
         dispatch(setGenerateArresterData(arresterTable));
         dispatch(setToggleTableArresterWindow(true));
       }

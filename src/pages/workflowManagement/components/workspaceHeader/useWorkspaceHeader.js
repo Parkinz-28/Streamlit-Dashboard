@@ -12,6 +12,7 @@ import { displayTemplates } from '@components/predefinedTemplates/store/predefin
 import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
 import { updateIsPublished } from "../store/workspaceSlice";
+import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -29,6 +30,7 @@ const useWorkspaceHeader = (props) => {
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -41,6 +43,17 @@ const useWorkspaceHeader = (props) => {
       },
     }
   );
+
+  const { data: contextOutdatedData} = useSubscription(
+    CONTEXT_UPDATE_STATUS,
+    {
+      variables: {
+        workspaceId: workSpaceSliceInfo?.workSpaceId,
+      },
+    }
+  );
+
+  const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
@@ -267,7 +280,9 @@ const useWorkspaceHeader = (props) => {
     setLoader,
     navigateToLandingPage,
     openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
+    isCanvasLocked,
+    isContextOutdated
   };
 }
 export default useWorkspaceHeader;

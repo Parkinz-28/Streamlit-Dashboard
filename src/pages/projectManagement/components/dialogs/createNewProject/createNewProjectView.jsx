@@ -159,6 +159,14 @@ const useStyles = makeStyles((theme) => ({
     gap: '8px',
     paddingTop: "8px !important",
   },
+  parentGridStyle1: {
+    maxHeight: "95%",
+    display: "flex",
+    gap: '8px',
+    paddingTop: "20px !important",
+    marginBottom: "8px",
+    
+  },
   stationGridStyle: {
     width: "158px",
   },
@@ -420,7 +428,9 @@ function CreateNewProject(props) {
   const displayStation = () => {
     return stations.map((element, index) => (
       <HvGrid container spacing={2} key={"stationName" + [index]}>
-        <HvGrid item md={11} className={styling.parentGridStyle}>
+        <HvGrid item md={11}  className={
+              index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
+            }>
           <HvGrid
             item
             className={
@@ -657,7 +667,7 @@ function CreateNewProject(props) {
           {(isEditPriviliges && !props.openProjectInfo) &&(
           <HvGrid item md={1}>
             <HvButton
-              style={{ marginTop: index === 0 ? "21px" : null }}
+              style={{ marginTop: index === 0 ? "21px" : "5px" }}
               category="ghost"
               icon
               onClick={() => {
@@ -739,6 +749,7 @@ function CreateNewProject(props) {
                           onChange={(event, value) => {
                             setValue(name, value.trim());
                             setKeyDownValue(event.target.value.trim());
+                            setIsDirty(true);
                           }}
                         />
                       )}
@@ -781,6 +792,7 @@ function CreateNewProject(props) {
                               }
                               onChange={(event, value) => {
                                 setValue(name, value);
+                                setIsDirty(true);
                               }}
                             />
                           )}

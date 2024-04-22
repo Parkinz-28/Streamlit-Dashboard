@@ -34,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
   },
   versionIcons: {
     float: "right",
-    marginLeft: "30px",
+    marginLeft: "40px",
   },
   versionApproved: {
     color: theme.hv.palette.semantic.sema1
@@ -59,7 +59,7 @@ const useStyles = makeStyles((theme) => ({
       marginRight: -4,
     },
     "& .HvTypography-normalText": {
-      fontSize: 14,
+      fontSize: 12,
     },
     "& .HvDialogActions-spacing": {
       "& :not(:first-child)": {
@@ -89,6 +89,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: 'column',
     alignItems: 'flex-start',
     marginTop: '16px',
+    fontSize: '12px'
   },
   selectionButton: {
     padding: '8px',
@@ -126,6 +127,11 @@ const useStyles = makeStyles((theme) => ({
     cursor: 'pointer',
 
   },
+  canva:{
+    fontSize: '12px',
+    marginTop: '7px',
+    fontWeight: 'bold'
+  }
 }));
 const NewVersionPopup = (props) => {
   const classes = useStyles();
@@ -169,6 +175,9 @@ const NewVersionPopup = (props) => {
           maxCharQuantity = {1500}
           hideCounter = {true}
         />
+        <div className={classes.canva}>
+          {t("CANVAS")}
+        </div>
         <div className={classes.buttonContainer}>
           <div className={classes.flexx}>
             <div className={classes.selectionButton} onClick={() => handleOptionSelection(COPY)}>

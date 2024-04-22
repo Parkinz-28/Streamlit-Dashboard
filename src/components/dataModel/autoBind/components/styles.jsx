@@ -1,7 +1,8 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
   addSourceButton: {
-    marginTop: "5px"
+    marginTop: "5px",
+    marginLeft: "-4px"
   },
   bindingContainer: {
     display: "flex",
@@ -256,7 +257,6 @@ const useStyles = makeStyles((theme) => ({
   },
   drodownBox: {
     width: "85%",
-    paddingLeft: "4.5%"
   },
   selectedValue: {
     display: 'flex',
@@ -306,7 +306,6 @@ const useStyles = makeStyles((theme) => ({
   },
   notExecutedNode: {
     borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    paddingLeft: 5,
     display: "flex",
     height: "31px",
   },
@@ -371,6 +370,11 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: 400,
     lineHeight: '24px',
     color: theme.hv.palette.accent.acce1
+  },
+  lshapeContainer:{
+    border: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    height: "15px",
+    margin: "9px 0px 0px 0px"
   }
 }));
 

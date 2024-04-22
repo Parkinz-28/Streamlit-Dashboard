@@ -538,7 +538,7 @@
   "Configuration": "Configuration",
   "DeletedStation": "Deleted station",
   "ChangedState": "Changed state",
-  "ChangedVisibilty": "Visibilty",
+  "ChangedVisibilty": "Changed Visibilty",
   "ChangedStation": "Changed station",
   "CreatedProject": "Created project",
   "ByDuplicating": "By duplicating",
@@ -549,5 +549,13 @@
   "Iso": "ISO",
   "Harmonics": "Harmonics",
   "Sinceyouwerelastactive": "SINCE YOU WERE LAST ACTIVE",
-  "v": "v"
+  "v": "v",
+  "CanvasObsolete": "Canvas is obsolete",
+  "UpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Update the integrator and aggregator tables to enable canvas publish.",
+  "ProjectText": "Project Stations",
+  "CanvasText": "Canvas Stations",
+  "ProjectStudiesText": "Project Studies",
+  "CanvasStudiesText": "Canvas Studies",
+  "Unarchived": "Unarchived",
+  "CANVAS": "Canvas"
 }

@@ -23,7 +23,7 @@ export function isVectorSizeValid(value) {
       let currentColLength = getLength(',', value);
       if (totalColumns === 0) {
         totalColumns = currentColLength;
-      } else if (value !== 0 && checkColSize(currentColLength)) {
+      } else if (checkColSize(currentColLength)) {
         return true
       }
       break;
@@ -73,11 +73,8 @@ export function resetRowsandColumns() {
 }
 
 const getLength = (splitter, comparewith) => {
-  if (comparewith) {
-    const result = splitByChar(comparewith, splitter)
-    return result.length;
-  }
-  return 0;
+  const result = splitByChar(comparewith, splitter)
+  return result?.length || 0;
 }
 const checkRowSize = (currentRowLength) => {
   if (currentRowLength !== totalRows) {

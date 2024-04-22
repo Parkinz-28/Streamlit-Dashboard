@@ -27,6 +27,7 @@ import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
+import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 
 const WorkSpaceCanvas = (props) => {
     const ableLock = false;
@@ -143,9 +144,12 @@ const WorkSpaceCanvas = (props) => {
         setDropDownOpenHeader,
         dropDownOpenHeader,
         tagStationToNodes,
+        openOutdatedContextPopup,
+        closeContextPopup,
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
+        isContextOutdated
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -335,6 +339,7 @@ const WorkSpaceCanvas = (props) => {
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
                                         onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
+                                        onSelectionDrag={(data)=> setWorkSpaceState(false)}
                                     >
                                         <Background />
                                         {!propsisProjectArchived && !isPublished && !isViewerRole && (
@@ -396,7 +401,7 @@ const WorkSpaceCanvas = (props) => {
                             />
                         )}
                         {/* Node and Canvas context menu */}
-                        {!propsisProjectArchived && !isPublished && openContext && (
+                        {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu
                                 position={position}
                                 openContext={openContext}
@@ -433,6 +438,14 @@ const WorkSpaceCanvas = (props) => {
                 />
             }
             <AutoBindView></AutoBindView>
+            {
+                openOutdatedContextPopup && isContextOutdated && (
+                    <OutdatedContextUpdate
+                    openOutdatedContextPopup={openOutdatedContextPopup}
+                    closeOutdatedContextPopup={closeContextPopup}
+                    />
+                )
+            }
         </>
     );
 };

@@ -63,12 +63,12 @@ const AutoBindParameterMappings = () => {
                 return <div className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
-                    <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
+                    <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key_displayname}</span>
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
                   <div className={borderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={ICONS.AGGNODE} />
-                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key}</span>
+                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key_displayname}</span>
                   </div>
                   <HvButton category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButton>
                 </div>

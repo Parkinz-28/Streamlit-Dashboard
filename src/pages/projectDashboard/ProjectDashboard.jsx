@@ -423,6 +423,9 @@ const ProjectDashboard = (props) => {
               }}
               confirmationMsg={openConfirmationModal}
               setConfirmationMsg={setOpenConfirmationModal}
+              defaultButton={true}
+              titleId={"ArchiveConfirmationTitle"}
+              messageId={"ArchiveConfirmationMsg"}
             />
           )}
           {openHistoryDialog && (

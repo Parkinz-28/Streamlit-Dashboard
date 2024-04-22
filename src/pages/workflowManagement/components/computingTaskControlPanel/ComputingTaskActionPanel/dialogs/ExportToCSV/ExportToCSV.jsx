@@ -370,7 +370,7 @@ const ExportToCSV = (props) => {
             </HvWarningText>
           ) : null}
           {getInputAccordion()}
-          {props.taskId != CTL_HARMONICS_TASKID ? (
+          {!(CTL_HARMONICS_TASKID.includes(props.taskId)) ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
             {t("OutputParameterLabel")}
           </HvTypography>) : null}
