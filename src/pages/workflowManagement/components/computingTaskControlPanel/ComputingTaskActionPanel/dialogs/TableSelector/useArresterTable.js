@@ -193,7 +193,7 @@ const useArresterTable = (props) => {
       dispatch(setIsLoading(false));
       const data = await getToken(instance, pythonUtilityApiRequest);
       const Arrester_Table = await getArresterData(data?.accessToken, payload);
-      dispatch(setGenerateArresterData(Arrester_Table?.data));
+      await dispatch(setGenerateArresterData(Arrester_Table?.data));
       dispatch(setToggleTableArresterWindow(true));
     } catch (error) {
       displayErrorSnackBar(response?.data?.error)

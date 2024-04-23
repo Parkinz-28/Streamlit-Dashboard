@@ -417,7 +417,7 @@ const SecondTableSelector = (props) => {
           return (
             <HvTooltip
               title={
-                cellData.cell.row.original.EnergyCol.toString().length > 6 ? (
+                cellData.cell?.row?.original?.EnergyCol?.toString().length > 6 ? (
                   <HvTypography>
                     {cellData.cell.row.original.EnergyCol}
                   </HvTypography>
@@ -449,7 +449,7 @@ const SecondTableSelector = (props) => {
           return (
             <HvTooltip
               title={
-                cellData.cell.row.original[e].toString().length > 6 ? (
+                cellData?.cell?.row?.original[e]?.toString().length > 6 ? (
                   <HvTypography>{cellData.cell.row.original[e]}</HvTypography>
                 ) : (
                   ""
