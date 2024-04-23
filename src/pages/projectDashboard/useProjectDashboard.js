@@ -23,6 +23,8 @@ const useProjectDashboard = () => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const { displaySuccessSnackBar } = useSnackBarService();
+  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
+  console.log(workSpaceId);
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
@@ -43,8 +45,7 @@ const useProjectDashboard = () => {
   const [auditResponse, setAuditResponse] = useState(true);
   const [lastSeenResponse, setLastSeenResponse] = useState(true);
   const [auditData, setAuditData] = useState();
-  const [viewPublish,setViewPublish] = useState();
-  const [workSpace,setWorkSpace] = useState();
+  const [viewPublish,setViewPublish] = useState('');
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -54,11 +55,11 @@ const useProjectDashboard = () => {
     ]
   });
   const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' })
-  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
+  const [GetWorkspaceStudyData] = useLazyQuery(GET_WORKSPACE_STUDY_DATA, { fetchPolicy: 'network-only' })
 
   useEffect(() => {
     setLoadingPage(true);
-    showObsoleteMarker(urlProjectId,workSpaceId);
+    showObsoleteMarker(urlProjectId);
      getAllProjectId().then((res) => {
       const data =   res?.data?.project.filter((data) => {
           return data?.project_id == urlProjectId && data?.project_id;
@@ -204,12 +205,11 @@ const useProjectDashboard = () => {
     setOpenStageWindow(true);
   }
 
-  const showObsoleteMarker = (projectId,workSpaceId)=>{
+  const showObsoleteMarker = (projectId)=>{
     GetCanvasPublishData(
       {
         variables: {
           projectId: projectId,
-          workspaceId: workSpaceId
         },
       },
       {
@@ -217,9 +217,11 @@ const useProjectDashboard = () => {
       }
     )
     .then((res) => {
-      setViewPublish(res?.data?.view_published_data[0]?.is_current_published);
-      setWorkSpace(res?.data?.workspace[0].is_context_outdated);
+      setViewPublish(res?.data);
+      let workspaceId = red.data;
+      console.log(workspaceId)
     })
+    
     .catch((err) => {});
   }
 
@@ -250,8 +252,7 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     lastSeenResponse,
-    viewPublish,
-    workSpace
+    viewPublish
   }
 }
 
