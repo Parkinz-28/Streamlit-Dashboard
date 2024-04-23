@@ -94,7 +94,8 @@ function ParameterInputDisplay(props) {
     workspaceOutdated,
     displayEdit,
     handleShowVectorGenerator,
-    initInputKeys
+    initInputKeys,
+    isCanvasLocked
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -243,7 +244,7 @@ function ParameterInputDisplay(props) {
                         )) || inputReadOnlyMode
                     }
                     onBlur={(e) => {   
-                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived) { 
+                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked) { 
                         let parsedValue = e?.target?.value;
                         if (parameterDetails?.value?.value_type === COMPLEX) {
                             parsedValue = parsedValue?.replaceAll(' ', '');

@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import { ENTER, ESCAPE, BIG, MID, SMALL } from "@core/constants";
 import adjustCanvasViewport from "../../../../../core/utilities/canvasViewPortAdjust";
 
@@ -8,6 +9,7 @@ const usePlaneTextNode = (props) => {
   const [editText, setEditText] = useState(true);
   const inputRef = useRef()
   const textareaRef = useRef(null);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const onKeyDownInput = (event) => {
 
@@ -65,7 +67,8 @@ const usePlaneTextNode = (props) => {
     getRows,
     textareaRef,
     onBlurTextNode,
-    onDoubleClickText
+    onDoubleClickText,
+    isCanvasLocked
   }
 
 }

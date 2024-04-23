@@ -438,7 +438,7 @@ const WorkspaceHeaderView = (props) => {
                 {t("Outdated_Canvas")}
               </HvButton>
             </div>
-          ) : isContextOutdated && workspaceOutdated === ARCHIVED && !outdatedPopup && !isPublished ? (
+          ) : isContextOutdated && (workspaceOutdated === ARCHIVED || !outdatedPopup) ? (
             <div  className={classes.workspaceSave}>
             <HvButton
               id={"outdated-context-Button"}
