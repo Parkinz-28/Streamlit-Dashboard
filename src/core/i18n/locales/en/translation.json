@@ -550,6 +550,7 @@
   "Harmonics": "Harmonics",
   "Sinceyouwerelastactive": "SINCE YOU WERE LAST ACTIVE",
   "v": "v",
+  "ProjectSettingWarningMsg": "These changes will affect existing study canvases' integrator and aggregator tables.",
   "CanvasObsolete": "Canvas is obsolete",
   "UpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Update the integrator and aggregator tables to enable canvas publish.",
   "ProjectText": "Project Stations",
@@ -557,8 +558,10 @@
   "ProjectStudiesText": "Project Studies",
   "CanvasStudiesText": "Canvas Studies",
   "Unarchived": "Unarchived",
+  "CANVAS": "Canvas",
+  "EnvName": "environment_name",
+  "ConfigName": "configuration_name",
   "No":"No",
   "ParametersBoundedMessage":"parameters bounded",
-  "SkippedMessage":"skipped",
-  "CANVAS": "Canvas"
+  "SkippedMessage":"skipped"
 }

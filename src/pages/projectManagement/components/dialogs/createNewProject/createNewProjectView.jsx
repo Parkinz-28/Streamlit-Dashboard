@@ -30,6 +30,7 @@ import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { ROLE_PRIVILEGES } from "@core/constants";
+import { ICONS } from "@assets/icons/icons";
 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -308,6 +309,12 @@ const useStyles = makeStyles((theme) => ({
       color: theme.hv.palette.accent.acce1,
     }
   },
+  settingWarningStyle:{
+    gap: 10,
+    display: "flex",
+    padding: "10px 16px",
+    backgroundColor: theme.hv.palette.semantic.sema20
+  }
 }));
 
 function CreateNewProject(props) {
@@ -347,10 +354,10 @@ function CreateNewProject(props) {
     studyCount,
     handleStationCheck,
     onKeyDownInput,
-    setKeyDownValue,
     handlePublicSwitch,
     isPublicProject,
-    checkProjectConfigClicked
+    checkProjectConfigClicked,
+    isConfigChange
   } = useCreateNewProject(props);
   const { t } = useTranslation();
   const styling = useStyles();
@@ -377,7 +384,7 @@ function CreateNewProject(props) {
             label={study.name}
             defaultChecked={study.checked}
             onChange={(e) => {
-              studySelectionCheck(e, study?.name);
+              studySelectionCheck(e, study?.name, study?.study_id);
               setIsDirty(true);
             }}
           />
@@ -400,7 +407,7 @@ function CreateNewProject(props) {
             disabled= {props?.selectedProjectData.selected_studies.includes(itemId)}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
             onChange={(e) => {
-              studySelectionCheck(e, study?.name);
+              studySelectionCheck(e, study?.name, study?.study_id);
               setIsDirty(true);
             }}
           />
@@ -931,6 +938,12 @@ function CreateNewProject(props) {
               ""
             )}
           </HvDialogContent>
+          {isConfigChange &&
+            <div className= {styling.settingWarningStyle}> 
+              <img alt="warning-icon" src={ICONS.WARNING} />
+              <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
+            </div>
+          }
           {(isEditPriviliges && !props.openProjectInfo) && (
             <HvDialogActions>
               <HvButton
