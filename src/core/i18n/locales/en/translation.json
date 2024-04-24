@@ -557,5 +557,8 @@
   "ProjectStudiesText": "Project Studies",
   "CanvasStudiesText": "Canvas Studies",
   "Unarchived": "Unarchived",
+  "No":"No",
+  "ParametersBoundedMessage":"parameters bounded",
+  "SkippedMessage":"skipped",
   "CANVAS": "Canvas"
 }

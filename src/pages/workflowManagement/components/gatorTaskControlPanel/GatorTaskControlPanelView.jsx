@@ -88,7 +88,6 @@ function GatorTaskControlPanelView(props) {
     addRowClickHandler,
     dataType,
     setDataType,
-    autoBindClickHandler
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -487,24 +486,6 @@ function GatorTaskControlPanelView(props) {
                     category="semantic"
                     className={classes.splitter}
                   ></HvButton>
-                  <HvButton
-                    id="formula-btn"
-                    variant="secondary"
-                    className= {classes.controlPanelButtonStyles}
-                    startIcon={
-                      <img
-                        alt=""
-                        onClick={() => { autoBindClickHandler(); }}
-                        src={
-                          ICONS.AUTOBIND                         
-                       }
-                        className={classes.formulaIconStyle}
-                      />
-                    }
-                  >
-                    {t("AutoBind")}
-                    
-                  </HvButton>
                   
                   <HvButton
                     id="formula-btn"

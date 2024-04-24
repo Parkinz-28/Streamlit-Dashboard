@@ -49,6 +49,7 @@ const initialState = {
     },
     selectedTextNode: null,
     selectedNode: {
+      triggerSaveControlPanel: false,
       nodeDetails: {},
       Input: {
         IsInputDirty: false,
@@ -118,6 +119,12 @@ export const workspaceSlice = createSlice({
   name: "workspaceStore",
   initialState,
   reducers: {
+    autoSaveDraft: (state) => {
+      state.canvas.selectedNode.triggerSaveControlPanel = true
+    },
+    resetAutoSaveDraft: (state) => {
+      state.canvas.selectedNode.triggerSaveControlPanel = false
+    },	
     loadProjectDetails: (state, action) => {
       const {
         projectId,
@@ -591,6 +598,8 @@ export const workspaceSlice = createSlice({
 });
 
 export const {
+  autoSaveDraft,
+  resetAutoSaveDraft,
   addGroup,
   deleteGroup,
   hideVectorGenerator,
