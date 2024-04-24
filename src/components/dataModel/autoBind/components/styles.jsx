@@ -7,8 +7,11 @@ const useStyles = makeStyles((theme) => ({
   bindingContainer: {
     display: "flex",
     width: '93px',
-    height: '32px'
-  },
+    height: '32px',
+    "&.HvDropdown-selection":{
+      maxWidth: "280 px",
+      marginLeft: "20px"}
+    },
   flexGrow3: {
     flexGrow: 3
   },
@@ -256,8 +259,13 @@ const useStyles = makeStyles((theme) => ({
     borderTop: 'none !important'
   },
   drodownBox: {
-    width: "85%",
-  },
+    width: "80%",
+    marginLeft: "16px",
+    "&.HvDropdown-selection":{
+      maxWidth: "280 px",
+      marginLeft: "20px"
+    }
+    },
   selectedValue: {
     display: 'flex',
     width: '30%',
