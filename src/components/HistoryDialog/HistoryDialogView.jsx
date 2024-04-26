@@ -95,6 +95,7 @@ const HistoryDialogView = (props) => {
                   <HvDialogContent>
                     {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id)?.map((audit) => {
                       const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                      const auditDate = audit.updated_at + "+00:00";
                       return (
                         <>
                             {audit?.updated_values &&
@@ -107,7 +108,7 @@ const HistoryDialogView = (props) => {
                                     {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                   </HvTypography>
                                   <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                    <HvTimeAgo className={styling.timeStamp} timestamp={audit.updated_at} />
+                                    <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
                                   </HvTypography>
                                 </div>
                                 {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -171,6 +172,7 @@ const HistoryDialogView = (props) => {
                     )}
                     {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
                       const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                      const auditDate = audit.updated_at + "+00:00";
                       return (
                         <>
                           {audit?.updated_values &&
@@ -183,7 +185,7 @@ const HistoryDialogView = (props) => {
                                   {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                 </HvTypography>
                                 <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                   <HvTimeAgo className={styling.timeStamp} timestamp={audit.updated_at} />
+                                   <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
                                 </HvTypography>
                               </div>
                               {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
@@ -245,6 +247,7 @@ const HistoryDialogView = (props) => {
                   <HvDialogContent>
                     {props?.auditData?.map((audit) => {
                       const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                      const auditDate = audit.updated_at + "+00:00";
                       return (
                         <>
                           {audit?.updated_values &&
@@ -257,7 +260,7 @@ const HistoryDialogView = (props) => {
                                   {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                                 </HvTypography>
                                 <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                  <HvTimeAgo className={styling.timeStamp} timestamp={audit.updated_at} />
+                                  <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
                                 </HvTypography>
                               </div>
                               {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (

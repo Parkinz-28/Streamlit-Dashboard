@@ -8,8 +8,8 @@ import { cleanInput } from "@core/utilities/clearInput";
 import { TSE_TASK_IDS } from "@core/constants";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { checkErrorOnSaveDraft, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
-
+import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
 const useSaveDraft = (props) => {
   const { saveButtonStatus, isDirty, setIsDirty, handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick, updatedAt } = props;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -19,9 +19,19 @@ const useSaveDraft = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
 
+
+  // useEffect to call saveDraft function on auto triggerSaveControl Panel 
+  useEffect(() => {
+    if (triggerSaveControlPanel) {
+      handleSaveDraftClick(false);
+      dispatch(resetAutoSaveDraft())
+      dispatch(closeAutoBind());
+    }
+  }, [triggerSaveControlPanel]);
 
   // useEffect to call saveDraft function on canvas save call 
   useEffect(() => {
@@ -32,7 +42,7 @@ const useSaveDraft = (props) => {
 
 
   // saveApi call
-  const saveApiHandler = () => {
+  const saveApiHandler = (shouldDisplayToastMessage = true) => {
     props.setIsDiscard(false);
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
     const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
@@ -46,7 +56,7 @@ const useSaveDraft = (props) => {
         client_updated_at: updatedAt
       }
     }).then(res => {
-      if (res?.data?.get_task_instance_data[0]?.is_outdated) {
+      if (res?.data?.get_task_instance_data[0]?.is_outdated && shouldDisplayToastMessage) {
         displayErrorSnackBar(t("failedSaveDraftMessage"))
       } else {
         props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
@@ -60,26 +70,30 @@ const useSaveDraft = (props) => {
         );
         setSaveDraftFlag(false);
         handleSaveDraftResponse(res);
-        displaySuccessSnackBar(t("SaveDraftMessage"));
+        if(shouldDisplayToastMessage) {
+          displaySuccessSnackBar(t("SaveDraftMessage"));
+        }
         dispatch(checkErrorOnSaveDraft(cleanedInputData));
         setIsDirty(false);
         dispatch(setControlPanelDirty(false));
       }
     }).catch(error => {
-      displayErrorSnackBar(t("failedSaveDraftMessage"))
+      if(shouldDisplayToastMessage){
+        displayErrorSnackBar(t("failedSaveDraftMessage"))
+      }
     });
   }
 
 
   // Save draft data
-  const handleSaveDraftClick = () => {
+  const handleSaveDraftClick = (shouldDisplayToastMessage = true) => {
     if (!saveButtonStatus) {
-      handleSaveClick(saveApiHandler);
+      handleSaveClick(saveApiHandler(shouldDisplayToastMessage));
       setSaveDraftFlag(true);
     }
     else {
       setSaveDraftFlag(false);
-      saveApiHandler();
+      saveApiHandler(shouldDisplayToastMessage);
       dispatch(setControlPanelStatus(false));
     }
     if (outputToggle) {
@@ -91,7 +105,7 @@ const useSaveDraft = (props) => {
   const handleSaveConfirmation = async () => {
     setSaveDraftFlag(true);
     await handleSaveClick();
-    setTimeout(saveApiHandler, 100);
+    setTimeout(saveApiHandler(shouldDisplayToastMessage), 100);
   }
 
   return {

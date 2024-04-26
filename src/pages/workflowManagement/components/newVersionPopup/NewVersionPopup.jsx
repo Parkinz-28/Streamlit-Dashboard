@@ -229,7 +229,7 @@ const NewVersionPopup = (props) => {
           {t("Cancel")}
         </HvButton>
         <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
-          {t("Create Version")}
+          {t("CreateVersion")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>

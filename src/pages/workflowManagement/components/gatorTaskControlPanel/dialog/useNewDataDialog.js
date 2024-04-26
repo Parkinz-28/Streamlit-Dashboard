@@ -30,7 +30,7 @@ const useNewDataDialog = (props) => {
 
     // Create version based on current
     const handleCreateVersion = () => {
-      dispatch(createBasedWorkspace(props.studyId))
+      dispatch(createBasedWorkspace())
       handleClose();
     };
 

@@ -102,7 +102,7 @@ const useGenerateArresterData = (props) =>{
 
  const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
   let payload = flattenJSON(general_inputs, inputMetaDataAliases, initArresterData);
-  if(payload?.Uc?.value.toString() === "NaN"){
+  if(payload?.Uc?.value?.toString() === "NaN"){
     payload.Uc.value = 0;
   }
   let currentSharingFilterData = [];

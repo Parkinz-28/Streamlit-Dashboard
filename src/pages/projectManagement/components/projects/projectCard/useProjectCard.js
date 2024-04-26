@@ -247,8 +247,17 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * pinning the Project
    */
   const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    const undefinedProjectsCount = pinnedProjectsData.pinned_project.filter(project => project !== null).length;
-    if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS + undefinedProjectsCount) {
+    let sortedProjects = pinnedProjectsData && [
+      ...pinnedProjectsData.pinned_project,
+    ];
+    let sortedpinned = [];
+    sortedProjects?.forEach((e) => {
+      if (e.project) {
+        sortedpinned.push(e);
+      }
+    });
+    let definedpinnedprojects=sortedpinned.length
+    if (definedpinnedprojects < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
         variables: {
