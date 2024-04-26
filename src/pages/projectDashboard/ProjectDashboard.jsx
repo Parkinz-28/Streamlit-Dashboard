@@ -234,7 +234,7 @@ const ProjectDashboard = (props) => {
       margin: '3px 0 0 5px'
     },
     optionStyle: {
-      width: "120px",
+      width: "150px",
       lineHeight: "33px"
     },
     ObsoleteMarker:{

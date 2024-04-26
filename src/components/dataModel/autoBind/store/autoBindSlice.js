@@ -177,6 +177,7 @@ export const {
     loadParameterMappings,
     deleteParameter,
     validateSources,
+    setErrorState,
     resetRefreshParameterMappings
 } = autoBindSlice.actions;
 

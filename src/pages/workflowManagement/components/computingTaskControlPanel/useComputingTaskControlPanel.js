@@ -51,6 +51,7 @@ const useComputingTaskControlPanel = (props) => {
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues)
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
   const initialData = { "input": {}, "output": {} };
   const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id);
@@ -597,6 +598,7 @@ const useComputingTaskControlPanel = (props) => {
   }
   
   return {
+    isPublished,
     isViewerRole,
     validateVectorGeneratorFlag,
     setModelData,

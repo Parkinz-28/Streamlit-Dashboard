@@ -74,8 +74,13 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
         },
         inputIcon: {
             paddingTop: '4px'
-        }
+        },
+        lContainer:{
+            border: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            height: "15px",
+            margin: "9px 0px 0px 0px"
 
+        }
     }));
     const classes = useStyles();
     const { t } = useTranslation();
@@ -97,6 +102,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}
             >
+            <span className={classes.lContainer}></span>
                 <span className={classes.inputIcon}>
                     {
                         <img

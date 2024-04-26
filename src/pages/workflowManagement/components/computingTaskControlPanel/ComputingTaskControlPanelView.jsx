@@ -55,6 +55,7 @@ import { checkPrivileges } from "@core/utilities/privileges";
 import { useParams } from "react-router-dom";
 function ComputingTaskControlPanelView(props) {
   const {
+    isPublished,
     handleCloseCreepageVoltageSLD,
     creepageVoltageSLD,
     handleCreepageVoltageSLD,
@@ -142,9 +143,10 @@ function ComputingTaskControlPanelView(props) {
     selectedNodeStatus === taskExecutionStatus.Initiated ||
     selectedNodeStatus === taskExecutionStatus.Queued ||
     executionStatus === taskExecutionStatus.Calculating;
-
+   
   const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
+  const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -653,13 +655,14 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                  {!loadingInOut && (<HvButton
+                  {!isPublished && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
                   onClick={() => {
                     autoBindClickHandler();
                   }}
+                  disabled={ currentExecutingStatus }
                   startIcon={
                     <img
                       alt=""
