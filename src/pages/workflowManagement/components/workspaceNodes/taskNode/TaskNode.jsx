@@ -331,13 +331,11 @@ const TaskNode = (props) => {
           selectedStudyId ={selectedStudyId}
         />
         <Handle
-          className={classes.leftHandleWrapper}
           type="target"
           position="left"
           onClick={(e) => e.stopPropagation()}
         />
         <Handle
-          className={classes.rightHandleWrapper}
           type="source"
           position="right"
           onClick={(e) => e.stopPropagation()}

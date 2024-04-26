@@ -1150,51 +1150,13 @@ const useWSCanvas = (props) => {
                 setOpenContext(false);
                 setAnchorEl(null);
                 handlePanelMovement();
-                checkOverlapping(node);
                 if (!outdatedPopup) {
                     setWorkSpaceState(false);
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, nodesBeforeDrag]
+        [workSpaceSliceInfo.isControlPanelChangesSaved]
     );
-
-    const onNodeDragStart = (evt, node) => {
-        setNodesBeforeDrag(reactFlowInstance?.getNodes())
-    };
-
-    //PREVENT OVERLAPPING OF NODES LOGIC
-    const checkOverlapping = (draggedNode, dragDrop) => {
-        const allNodes = reactFlowInstance?.getNodes();
-        // Check for overlap with other nodes
-        const overlappingNode = allNodes.find((n) => {
-            if (n.id === draggedNode.id) {
-                // Skip checking against itself
-                return false;
-            }
-            if (n.type === NODE_TEXT) {
-                return false
-            }
-            // Check for overlap on any side
-            const overlapsHorizontally =
-                draggedNode.position.x < n.position.x + n.width &&
-                draggedNode.position.x + draggedNode.width > n.position.x;
-            const overlapsVertically =
-                draggedNode.position.y < n.position.y + n.height &&
-                draggedNode.position.y + draggedNode.height > n.position.y;
-
-            return overlapsHorizontally && overlapsVertically;
-        });
-
-        if (dragDrop === DRAG_DROP && overlappingNode) {
-            return true;
-        }
-        if (overlappingNode && !dragDrop && draggedNode.type !== NODE_TEXT) {
-            // If overlap is detected, reset the position to the initial position
-            reactFlowInstance.setNodes(nodesBeforeDrag);
-        }
-    }
-
     const onDrop = (event) => {
         event.preventDefault();
         let counter = 0;
@@ -1305,14 +1267,11 @@ const useWSCanvas = (props) => {
             },
         };
 
-        const overlappingDetected = checkOverlapping(newNode, DRAG_DROP)
-        if (!overlappingDetected) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             if (!outdatedPopup) {
                 setWorkSpaceState(false);
             }
-        }
     };
 
 
@@ -1571,8 +1530,6 @@ const useWSCanvas = (props) => {
             },
         };
 
-        const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
-        if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
@@ -1611,7 +1568,6 @@ const useWSCanvas = (props) => {
             }
             dispatch(getInitialEdges(newEdgesArrayObj));
             dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
-        }
     };
 
     //Copy a text node from the context menu
@@ -2409,7 +2365,6 @@ const useWSCanvas = (props) => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
         displaySuccessSnackBar,
