@@ -33,6 +33,7 @@ import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONIC
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
+import { TroubleshootOutlined } from "@mui/icons-material";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -62,7 +63,8 @@ const ProjectDashboard = (props) => {
     auditInitialData,
     auditResponse,
     lastSeenResponse,
-    viewPublish
+    viewPublish,
+    workSpace
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -280,6 +282,7 @@ const ProjectDashboard = (props) => {
         },
   ];
 
+
   return (
     <>
       {loadingPage ? (
@@ -392,17 +395,21 @@ const ProjectDashboard = (props) => {
                     id="card-header"
                   ></HvCardHeader>
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
-
-                  {viewPublish?.view_published_data?.map((pitem,index) => {
-                      return viewPublish?.workspace?.map((wsItem,index2) => {
-                       return pitem?.is_current_published === true &&
-                        pitem?.study_name === item?.short_name &&
-                        wsItem?.is_context_outdated === true ?
-                        <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> 
-                        : ''
+                    {
+                      viewPublish?.view_published_data?.map((pitem, index) => {
+                        if (pitem?.is_current_published === false) { return "" }
+                        else {
+                          const workspaceitem = workSpace?.workspace?.
+                            find((wItem) => pitem.study_id === wItem.study_id);
+                          if (workspaceitem?.length === 0) {
+                            return ""
+                          }
+                          return workspaceitem?.study.short_name === item?.short_name &&
+                            workspaceitem?.is_context_outdated === true ?
+                            <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> : ""
+                        }
                       })
-                    })} 
-
+                    }
                     {
                       item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
                       :
