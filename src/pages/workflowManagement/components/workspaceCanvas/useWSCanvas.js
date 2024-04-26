@@ -138,14 +138,7 @@ const useWSCanvas = (props) => {
     const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
-    const {isInputsHasAnyValidationErrors } = useSelector(
-        (state) => {
-          const store = state.gatorStore;
-          return {
-            isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
-          }
-        }
-      );
+    const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
