@@ -4,6 +4,7 @@ export const defaultAppTheme = {
     palette: {
       accent: {
         acce1: "#414141",
+        acce2:"#2064B4",
         acce5: "#f4f7fb",
         acce6: "#2064B4",
         acce7: "#E8E8E8",

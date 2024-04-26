@@ -54,7 +54,6 @@ const WSCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        openIntregtorDrawer,
         setOpenIntregtorDrawer,
         onDragOver,
         onDrop,
@@ -102,11 +101,8 @@ const WSCanvas = (props) => {
         setShowPaneContext,
         setClicked,
         setContextEvent,
-        selectedInegratorBtnData,
         isAggregatorPanelOpen,
-        creteDynamicAggIntNodes,
         closAggregatorPanel,
-        onNodeDragStart,
         reactFlowInstance,
         propsisProjectArchived,
         isPublished,
@@ -313,7 +309,6 @@ const WSCanvas = (props) => {
                                                 }
                                             }
                                         }}
-                                        onNodeDragStart={onNodeDragStart}
                                         onNodeDrag={(e, node) => onNodeDrag(e, node)}
                                         onMove={onPanMovement}
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
