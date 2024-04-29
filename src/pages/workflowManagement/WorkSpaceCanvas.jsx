@@ -340,6 +340,8 @@ const WorkSpaceCanvas = (props) => {
                                         zoomOnDoubleClick={false}
                                         onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
                                         onSelectionDrag={(data)=> setWorkSpaceState(false)}
+                                        fitView
+                                        minZoom={0}
                                     >
                                         <Background />
                                         {!propsisProjectArchived && !isPublished && !isViewerRole && (
