@@ -62,9 +62,8 @@ const ProjectDashboard = (props) => {
     auditResponse,
     lastSeenResponse,
     viewPublish,
-    workSpace
   } = useProjectDashboard(props);
-
+console.log('viewPublish',viewPublish)
   const useStyles = makeStyles((theme) => ({
     studyLabel: {
       fontSize: "16px",
@@ -397,13 +396,8 @@ const ProjectDashboard = (props) => {
                       viewPublish?.view_published_data?.map((pitem, index) => {
                         if (pitem?.is_current_published === false) { return "" }
                         else {
-                          const workspaceitem = workSpace?.workspace?.
-                            find((wItem) => pitem.study_id === wItem.study_id);
-                          if (workspaceitem?.length === 0) {
-                            return ""
-                          }
-                          return workspaceitem?.study.short_name === item?.short_name &&
-                            workspaceitem?.is_context_outdated === true ?
+                          return pitem?.study_name === item?.short_name && item &&
+                          pitem?.workspace?.is_context_outdated === true ?
                             <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> : ""
                         }
                       })
