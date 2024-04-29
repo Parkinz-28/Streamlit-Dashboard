@@ -198,6 +198,7 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(resetSelectedNode());
     setSelectedNodeResponse({in_jsonb: {}});
     const nodeCopiedFromId = props?.node?.data?.copiedFrom;
+    if(isOtherEquipmentsOrPhVoltageTask){
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
@@ -206,6 +207,7 @@ const useComputingTaskControlPanel = (props) => {
       }
       postEvaluationWrapperRequest(token, payload)
     });
+  }
     getTaskDetails({
       variables: {
         "objects": {
