@@ -1,6 +1,7 @@
 import React from 'react';
-import { getSimpleBezierPath } from 'reactflow';
+import { getBezierPath } from 'reactflow';
 import { useTheme } from "@mui/styles";
+import 'reactflow/dist/style.css';
 
 
 export default function CustomEdge({
@@ -13,7 +14,7 @@ export default function CustomEdge({
   targetPosition,
   markerEnd,
 }) {
-  const [edgePath] = getSimpleBezierPath({
+  const [edgePath] = getBezierPath({
     sourceX,
     sourceY,
     sourcePosition,
