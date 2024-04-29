@@ -25,6 +25,7 @@ const usePublishDialog = (props) => {
     const releasedNotes = useSelector((store) => store.workSpaceSaveInfo.releaseNotes);
     const outputStatus = useSelector((store) => store.workSpaceSaveInfo.outputStatus);
     const workSpaceSliceInfo = useSelector((store) => store.workSpaceSaveInfo);
+    const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
     const dispatch = useDispatch();
     const { displaySuccessSnackBar } = useSnackBarService();
     const [publishStudy] = useMutation(PUBLISH_AGGREGATOR, {
@@ -143,7 +144,8 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus
+        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus,
+        isEyeCanvasPublished
     };
 }
 

@@ -232,6 +232,15 @@ const useStyles = makeStyles((theme) => ({
     textOverflow:'ellipsis',
     overflow:'hidden',
     width:'150px'
+  },
+  eyeCanvasOutdated: {
+    textAlign: 'start',
+    background: `${theme.hv.palette.semantic.sema7}`,
+    borderRadius:0,
+    padding:"0px 8px 0px 0px",
+    "&:hover":{
+      background: `${theme.hv.palette.semantic.sema7}`
+    }
   }
 }));
 
@@ -265,7 +274,8 @@ const WorkspaceHeaderView = (props) => {
     openHistoryDialog,
     closeHistoryDialog,
     isCanvasLocked,
-    isContextOutdated
+    isContextOutdated,
+    isEyeCanvasPublished
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -445,9 +455,9 @@ const WorkspaceHeaderView = (props) => {
               style={{ }}
               classes={{
                 startIcon: classes.outdatedButtonIcon,
-                root: classes.outdatedContextMsg,
+                root: isEyeCanvasPublished === true ? classes.eyeCanvasOutdated: classes.outdatedContextMsg,
               }}
-              startIcon={<img src={ICONS.INFORMATION} />}
+              startIcon={<img src={isEyeCanvasPublished !== true ? ICONS.INFORMATION : ICONS.WARNINGINFO} />}
               onClick={() => {
                 dispatch(setOpenOutdatedContextPopup(true));
               }}
@@ -520,7 +530,7 @@ const WorkspaceHeaderView = (props) => {
                 onContainerCreation={() => {}}
               />
               <img src={ICONS.FRAME} className={classes.dividerStyling} />
-              {!isPublished ? (
+              {!isPublished || (!isCanvasLocked && isEyeCanvasPublished === true) ? (
                 <HvButton
                   startIcon={<Deploy color={"atmo1"} />}
                   id={"publish-study-btn"}
