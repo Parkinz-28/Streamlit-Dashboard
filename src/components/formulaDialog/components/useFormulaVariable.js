@@ -41,6 +41,7 @@ const useFormulaVariable = (props) => {
     useState(false);
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
@@ -130,12 +131,11 @@ const useFormulaVariable = (props) => {
     });
     return result;
   };
-
-  const removeVariableCLickHandler = () => {
+  const removeVariableCLickHandler = async () => {
     if (props.variableDetails?.isBinding) {
-      let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId;
+      let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
+      deleteEdgesFunction(deleteNodeID);
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
@@ -145,6 +145,10 @@ const useFormulaVariable = (props) => {
     props.resetParameterValues();
   };
 
+  const getDeleteNodeID = async (value, aliasesList) => {
+    let aliasData = await getAliasesDataWithAlias(value, aliasesList);
+    return aliasData?.sourceNodeId;
+  };
   const updateVariableName = (event) => {
     updateValue(event.target.value, props.index, NAME_SCHEMA);
   };
