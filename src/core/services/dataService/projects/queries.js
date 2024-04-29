@@ -146,15 +146,4 @@ query CheckOutdatedCanvasPublished($projectId: Int!) {
   }
   }`
 
-// export const GET_WORKSPACE_STUDY_DATA = gql`
-// query GetPublishedStudyWorkspace($workspaceId: [Int]!, $projectId: Int!) {
-//   workspace(where: {workspace_id: {_in: $workspaceId}, project_id: {_eq: $projectId}, is_context_outdated: {_eq: true}}, distinct_on: study_id) {
-//     study_id
-//     is_context_outdated
-//     study {
-//       short_name
-//     }
-//   }
-// }`
-
 
