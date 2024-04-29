@@ -530,7 +530,7 @@ const WorkspaceHeaderView = (props) => {
                 onContainerCreation={() => {}}
               />
               <img src={ICONS.FRAME} className={classes.dividerStyling} />
-              {!isPublished || (!isCanvasLocked && isEyeCanvasPublished === true) ? (
+              {!isPublished || isEyeCanvasPublished === true ? (
                 <HvButton
                   startIcon={<Deploy color={"atmo1"} />}
                   id={"publish-study-btn"}

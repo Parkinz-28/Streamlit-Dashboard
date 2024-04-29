@@ -1310,7 +1310,7 @@ const useWorkSpaceCanvas = (props) => {
             }
           });
 
-        let defaultStationSiteName = stationData?.filter((data)=>data.station_shortname === DEFAULT_STATION)[0].station_name
+        let defaultStationSiteName = stationData?.filter((data)=>data?.station_shortname === DEFAULT_STATION)[0]?.station_name
 
         newNode = {
             id: nodeId,
