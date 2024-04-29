@@ -100,7 +100,8 @@ const PublishDialogView = (props) => {
     publishApproveToggle,
     isPublished,
     releasedNotes,
-    outputStatus
+    outputStatus,
+    isEyeCanvasPublished
   } = usePublishDialog(props);
   const styling = useStyles();
   const { t } = useTranslation();
@@ -128,7 +129,7 @@ const PublishDialogView = (props) => {
 
           <Divider className={styling.divider}></Divider>
           <HvDialogContent>
-            { !isPublished ?
+            { !isPublished || (isEyeCanvasPublished === true) ?
               <div className={styling.toggleStyle}>
               <HvSwitch
                 id= {"result-switchToggel"}
@@ -149,9 +150,9 @@ const PublishDialogView = (props) => {
                   hideCounter
                   blockMax
                   className={styling.textArea}
-                  defaultValue={releasedNotes}
+                  defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes}
                   onBlur={(e) => getReleaseNotes(e)}
-                  readOnly = {isPublished}
+                  readOnly = {isPublished && isEyeCanvasPublished !== true}
                   label={t("ReleaseNotes")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}
@@ -162,7 +163,7 @@ const PublishDialogView = (props) => {
             />
           </HvDialogContent>
           <Divider className={styling.divider}></Divider>
-          { !isPublished &&
+          { !isPublished || (isEyeCanvasPublished === true) ?
             <HvDialogActions className={styling.dialogActions}>
             <HvButton
               id="cancel"
@@ -183,6 +184,7 @@ const PublishDialogView = (props) => {
                 : t("publishApproved")}
             </HvButton>
           </HvDialogActions>
+          : ''
           }
         </form>
       </HvDialog>

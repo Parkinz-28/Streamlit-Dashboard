@@ -105,7 +105,8 @@ const initialState = {
   isProjectConfigClicked: false,
   currentProjectStatus: '',
   isCanvasLocked: false,
-  openOutdatedContextPopup: false
+  openOutdatedContextPopup: false,
+  isEyeCanvasPublished: false
 };
 
 PropTypes.checkPropTypes(
@@ -593,6 +594,9 @@ export const workspaceSlice = createSlice({
     },
     setOpenOutdatedContextPopup: (state, action) => {
       state.openOutdatedContextPopup = action.payload
+    },
+    getPublishedButtonStatus: (state, action) => {
+      state.isEyeCanvasPublished = action.payload
     }
   },
 });
@@ -640,7 +644,8 @@ export const {
   getCurrentProjectStatus,
   setStationData,
   lockCanvasOutdated,
-  setOpenOutdatedContextPopup
+  setOpenOutdatedContextPopup,
+  getPublishedButtonStatus
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
