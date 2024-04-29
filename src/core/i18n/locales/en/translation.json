@@ -558,6 +558,7 @@
   "ProjectStudiesText": "Project Studies",
   "CanvasStudiesText": "Canvas Studies",
   "Unarchived": "Unarchived",
+  "ObsoleteMarker" : "OBSOLETE",
   "CANVAS": "Canvas",
   "EnvName": "environment_name",
   "ConfigName": "configuration_name",
