@@ -11,7 +11,6 @@ import {
   HvTypography,
   HvContainer,
   HvTag,
-  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
@@ -33,7 +32,6 @@ import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONIC
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
-import { TroubleshootOutlined } from "@mui/icons-material";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
