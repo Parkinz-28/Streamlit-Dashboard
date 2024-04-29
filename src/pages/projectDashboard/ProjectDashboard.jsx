@@ -63,7 +63,7 @@ const ProjectDashboard = (props) => {
     lastSeenResponse,
     viewPublish,
   } = useProjectDashboard(props);
-console.log('viewPublish',viewPublish)
+
   const useStyles = makeStyles((theme) => ({
     studyLabel: {
       fontSize: "16px",

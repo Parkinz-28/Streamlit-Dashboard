@@ -217,10 +217,6 @@ const useProjectDashboard = () => {
     )
     .then((res) => {
       setViewPublish(res?.data);
-      // const workspaceId = res?.data?.view_published_data?.map((item,index) => {
-      //   return item.workspace_id
-      //  });
-       console.log('res',res?.data)
     })
     .catch((err) => {});
   }
