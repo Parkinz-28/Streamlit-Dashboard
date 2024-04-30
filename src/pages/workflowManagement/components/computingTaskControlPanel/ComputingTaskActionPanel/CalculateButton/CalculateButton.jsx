@@ -6,7 +6,7 @@ import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -44,11 +44,11 @@ function CalculateButton(props) {
     handleCancelRunningExecution,
     enableInputControlPanel,
     calculateClicked,
-    openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
+    openTaskHistoryView,
+    openHistoryDialogView
   } = useCalculateButton(props);
   const theme = useTheme();
-  const dispatch = useDispatch();
   let taskName = props.selectedTaskNodeDetails?.data?.taskName;
 
   const SpinnerAnimation = keyframes`
@@ -124,6 +124,36 @@ function CalculateButton(props) {
     return message;
   };
 
+  const dropDownMenus = (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) ? 
+  [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    },
+    {
+      label: t("DownloadAssets"),
+      name: DOWNLOAD_ASSETS,
+      icon: <Download />,
+    },
+    {
+      label: t("ExportToCSV"),
+      name: EXPORT_TO_CSV,
+      disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
+      icon: <DocCSV />,
+    }
+  ] : [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    }
+  ]
+
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (
     <>
@@ -162,30 +192,11 @@ function CalculateButton(props) {
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {!isViewerRole && (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
+          {!isViewerRole && (
             <HvDropDownMenu
               id="download_dropdown"
               keepOpened={false}
-              dataList={[
-                {
-                  label: t("TaskHistoryLabel"),
-                  name: TASK_HISTORY,
-                  icon: (
-                    <img alt="" src={ICONS.HISTORY}></img>
-                  )
-                },
-                {
-                  label: t("DownloadAssets"),
-                  name: DOWNLOAD_ASSETS,
-                  icon: <Download />,
-                },
-                {
-                  label: t("ExportToCSV"),
-                  name: EXPORT_TO_CSV,
-                  disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
-                  icon: <DocCSV />,
-                },
-              ]}
+              dataList={dropDownMenus}
               value={selectOption}
               onContainerCreation={()=>{}}
               onClick={(e, item) => {
@@ -247,11 +258,16 @@ function CalculateButton(props) {
           taskName={props.taskName}
         />
       )}
-      {openHistoryDialog && (
+      {(openHistoryDialogView) && (
         <HistoryDialogView
-          openHistoryDialog={openHistoryDialog}
+          openHistoryDialogView={openHistoryDialogView}
+          openTaskHistoryView={openTaskHistoryView}
           closeHistoryDialog={closeHistoryDialog}
           title={t("TaskHistoryLabel")}
+          taskData= {props?.taskData}
+          taskInitialData={props?.taskInitialData}
+          taskLastSeen={props?.taskLastSeen}
+          taskResponse={props?.taskResponse}
         />
       )}
     </>

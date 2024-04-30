@@ -60,7 +60,6 @@ const ProjectDashboard = (props) => {
     auditLastSeen,
     auditInitialData,
     auditResponse,
-    lastSeenResponse,
     viewPublish,
   } = useProjectDashboard(props);
 
@@ -457,7 +456,6 @@ const ProjectDashboard = (props) => {
               auditLastSeen={auditLastSeen}
               auditInitialData={auditInitialData}
               auditResponse={auditResponse}
-              lastSeenResponse={lastSeenResponse}
             />
           )}
           {openStageWindow && (

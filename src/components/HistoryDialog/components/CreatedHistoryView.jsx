@@ -71,4 +71,4 @@ const CreatedHistoryView = (props) => {
     )
 };
 
-export default React.memo(CreatedHistoryView);
+export default CreatedHistoryView;

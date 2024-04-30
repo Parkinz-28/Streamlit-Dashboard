@@ -565,5 +565,11 @@
   "No":"No",
   "ParametersBoundedMessage":"parameters bounded",
   "SkippedMessage":"skipped",
-  "CreateVersion" : "Create Version"
+  "CreateVersion" : "Create Version",
+  "TaskCreated": "Added task to canvas",
+  "SavedNewDraft": "Saved new draft",
+  "DiscardedDraft": "Discarded draft",
+  "Calculated": "Calculated",
+  "Calculation": "Calculation",
+  "CreatedNewCalculation": "Created new calculation"
 }

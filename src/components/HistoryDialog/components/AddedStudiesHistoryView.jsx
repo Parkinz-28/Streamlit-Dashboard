@@ -66,4 +66,4 @@ const AddedStudiesHistoryView = (props) => {
     )
 };
 
-export default React.memo(AddedStudiesHistoryView);
+export default AddedStudiesHistoryView;

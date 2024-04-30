@@ -113,6 +113,7 @@ import DottedRightArrow from "./DottedRightArrow.svg";
 import Next from "./Next.svg";
 import LastSeen from "./LastSeen.svg";
 import WarningInfo from "./WarningInfo.svg";
+import DeleteFile from "./DeleteFile.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -229,5 +230,6 @@ export const ICONS = {
   DOTTEDRIGHTARROW: DottedRightArrow,
   NEXT: Next,
   LASTSEEN: LastSeen,
-  WARNINGINFO: WarningInfo
+  WARNINGINFO: WarningInfo,
+  DELETEFILE: DeleteFile,
 };

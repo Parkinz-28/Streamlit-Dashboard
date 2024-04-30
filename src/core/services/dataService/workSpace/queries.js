@@ -375,3 +375,10 @@ query CompareWorkspaceProjectContext($workspaceid:Int!,$projectid:Int!) {
     compare_context
   }
 }`
+
+export const GET_LAST_AUDIT_SEEN = gql`
+query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
+  task_instance_audit_seen(where: {workspace_id: {_eq: $workspaceId}, task_instance_id: {_eq: $taskInstanceId}}) {
+    last_audit_id_seen
+  }
+}`

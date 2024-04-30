@@ -41,8 +41,7 @@ const useProjectDashboard = () => {
   const [auditTracing] = useMutation(AUDIT_TRACING);
   const [auditLastSeen, setAuditLastSeen] = useState();
   const [auditInitialData, setAuditInitialData] = useState();
-  const [auditResponse, setAuditResponse] = useState(true);
-  const [lastSeenResponse, setLastSeenResponse] = useState(true);
+  const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
   const [workSpace, setWorkSpace] = useState('');
@@ -129,37 +128,45 @@ const useProjectDashboard = () => {
   }
 
   useEffect(() => {
+    const auditResData = async () => {
     if (searchParams?.get(EXPAND)) {
+      try {
+      setAuditResponse(true);
       setOpenHistoryDialog(true);
       setOpenProjectHistory(true);
-      LastSeenData();
-      auditDataTracing();
+      await LastSeenData();
+      await auditDataTracing();
+    }finally{
+      setAuditResponse(false);
     }
-  }, [searchParams?.get(EXPAND)])
+   }
+  };
+  auditResData();
+}, [searchParams?.get(EXPAND)])
 
-  const auditDataTracing = () => {
-    auditTracing({
+  const auditDataTracing = async() => {
+    try { 
+      const res = await auditTracing({
       variables: {
         "p_project_id": urlProjectId
       },
       fetchPolicy: 'network-only'
-    }).then((res) => {
+    });
       setAuditData(res?.data?.fn_get_project_audit)
-      setAuditResponse(false)
-    }).catch((error) => { });
+    }catch(error){};
   }
 
-  const LastSeenData = () => {
-    GetLastAuditSeen({
+  const LastSeenData = async() => {
+    try { 
+      const res = await GetLastAuditSeen({
       variables: {
         projectId: urlProjectId
       },
       fetchPolicy: 'network-only'
-    }).then((res) => {
+    });
       setAuditInitialData(res?.data?.project_audit_seen?.length)
       setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
-      setLastSeenResponse(false)
-    }).catch((error) => { });
+    }catch(error){};
   }
 
   const openPanel = (item) => {
@@ -247,7 +254,6 @@ const useProjectDashboard = () => {
     auditLastSeen,
     auditInitialData,
     auditResponse,
-    lastSeenResponse,
     viewPublish,
     workSpace
   }

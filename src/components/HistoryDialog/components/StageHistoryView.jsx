@@ -58,9 +58,6 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const StageHistoryView = (props) => {
-    const {
-        closeHistoryViewDialog
-    } = useHistoryDialogView(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -114,4 +111,4 @@ const StageHistoryView = (props) => {
     );
 };
 
-export default React.memo(StageHistoryView);
+export default StageHistoryView;

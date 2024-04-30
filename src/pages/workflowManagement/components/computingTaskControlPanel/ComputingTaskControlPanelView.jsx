@@ -26,8 +26,6 @@ import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/Calculat
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
   MCPCREEPAGE_SYMMETRICAL_TASKID,
-  OUTPUT,
-  INPUT,
   EXPAND,
   MMT_TASKID,
   DEFAULTVECTORTABNAME,
@@ -123,7 +121,11 @@ function ComputingTaskControlPanelView(props) {
     inputMetaDataDetails,
     hasFormulaErrors,
     setIsDiscard,
-    autoBindClickHandler
+    autoBindClickHandler,
+    taskData,
+    taskInitialData, 
+    taskLastSeen, 
+    taskResponse
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -147,7 +149,6 @@ function ComputingTaskControlPanelView(props) {
   const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
-
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -536,6 +537,10 @@ function ComputingTaskControlPanelView(props) {
                     setUpdatedAt={props.setUpdatedAt}
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                     isAggregatorPanelDirty={props.isAggregatorPanelDirty}
+                    taskData={taskData}
+                    taskInitialData={taskInitialData}
+                    taskLastSeen={taskLastSeen}
+                    taskResponse={taskResponse}
                   />
                 )}
 
