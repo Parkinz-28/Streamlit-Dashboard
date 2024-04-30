@@ -729,7 +729,7 @@ function CreateNewProject(props) {
                     Object.keys(props?.selectedProjectData || {}).length ? 7 : 8
                   }
                 >
-                  {(Object.keys(props?.selectedProjectData || {}).length  && isEditPriviliges && !props.openProjectInfo) ? (
+                  {(isEditPriviliges && !props.openProjectInfo) ? (
                     <Controller
                       name="name"
                       control={control}
