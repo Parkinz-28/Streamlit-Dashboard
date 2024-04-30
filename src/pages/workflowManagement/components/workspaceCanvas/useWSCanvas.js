@@ -2026,7 +2026,7 @@ const useWSCanvas = (props) => {
                     markerEnd: {
                         type: MarkerType.Arrow,
                         width: "20px",
-                        color: theme.hv.palette.accent.acce1,
+                        color: theme.hv.palette.accent.acce2,
                         strokeWidth: "2px",
                         orient: "horizontal",
                     },
