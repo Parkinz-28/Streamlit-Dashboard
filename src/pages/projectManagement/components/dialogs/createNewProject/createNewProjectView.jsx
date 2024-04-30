@@ -729,7 +729,7 @@ function CreateNewProject(props) {
                     Object.keys(props?.selectedProjectData || {}).length ? 7 : 8
                   }
                 >
-                  {(isEditPriviliges && !props.openProjectInfo) ? (
+                  {(Object.keys(props?.selectedProjectData || {}).length  && isEditPriviliges && !props.openProjectInfo) ? (
                     <Controller
                       name="name"
                       control={control}
@@ -755,7 +755,6 @@ function CreateNewProject(props) {
                           }
                           onChange={(event, value) => {
                             setValue(name, value.trim());
-                            setKeyDownValue(event.target.value.trim());
                             setIsDirty(true);
                           }}
                         />
