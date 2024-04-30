@@ -61,7 +61,7 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
   Object.entries(obj).forEach((item) => {
     const [key, value] = item;
     let currentParam = getValueByPath(model, value.path);
-    Object.entries(currentParam).forEach(([objectKeys, objectValues]) => {
+    currentParam && currentParam !== undefined && Object.entries(currentParam).forEach(([objectKeys, objectValues]) => {
       if (
         typeof objectValues === OBJECT &&
         MODEL_KEYS.isEnabled in objectValues &&

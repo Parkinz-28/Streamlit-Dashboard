@@ -462,9 +462,20 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           break;
         case 'RangeCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
-            if (RangeCheckerrors.length > 0) {
-              errors = [...errors, ...RangeCheckerrors]
+            let valueType = getVectorType(item?.value);
+            if (vectorType.ONLYCOLUMNS === valueType && item?.InputParameterDimensionType === '1D') {
+              const inputStrings = item?.value?.toString().split(',');
+              for (let value of inputStrings) {
+                let error = getRangeCheckError(value, errorRule);
+                if (error?.length > 0) {
+                  errors = [...errors, ...error]
+                }
+              }
+            } else {
+              const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
+              if (RangeCheckerrors.length > 0) {
+                errors = [...errors, ...RangeCheckerrors]
+              }
             }
           }
           break;

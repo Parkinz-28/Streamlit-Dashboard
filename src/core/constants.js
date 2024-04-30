@@ -224,6 +224,7 @@ export const ERRORS_MESSAGES = {
     "The value should not be less than [MIN]",
     "The value should not be greater than [MAX]",
     "Value should not be equal to [VALUE]",
+    "Operating points should be within the range of -0.5 to 2"
   ],
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
