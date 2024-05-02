@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from "react-i18next";
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings } from '../store/autoBindSlice';
 import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
-
+import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+ 
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
     const { workSpaceId, TargetInstance } = props;
@@ -13,6 +16,8 @@ const useAutoBindSources = (props) => {
       );
     const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
+    const { displayErrorSnackBar } = useSnackBarService();
+    const { t } = useTranslation();
     const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings } = useSelector(
         (state) => {
             const store = state.autoBindStore;
@@ -54,9 +59,26 @@ const useAutoBindSources = (props) => {
     }, [shouldRefreshParameterMappings])
 
     const onSourceChange = (selectedNode, precedence) => {
-        dispatch(updateSource({ selectedNode, precedence }))
+        const sourceNodeId = selectedNode.id;
+        const reactFlowInstance = getCanvasDetails?.reactFlowInstance;
+        const allNodes = reactFlowInstance?.getNodes();
+        const targetNode = allNodes?.find((node) => node.selected);
+        if (!targetNode || !sourceNodeId) {
+            return;
+        };
+        const getAllEdges = reactFlowInstance?.getEdges();
+        const newEdgeObject = {
+            source: sourceNodeId.toString(),
+            target: targetNodeId,
+        };
+ 
+        let NoCircularConnection = checkCircularConnection(newEdgeObject, getAllEdges);
+        if(NoCircularConnection){
+            dispatch(updateSource({ selectedNode, precedence }));
+        } else {
+            displayErrorSnackBar(t("CircularReferenceDetected"));
+        };
     };
-
     const onDeleteSourceNode = (node) => {
         dispatch(deleteSource(node));
     }
