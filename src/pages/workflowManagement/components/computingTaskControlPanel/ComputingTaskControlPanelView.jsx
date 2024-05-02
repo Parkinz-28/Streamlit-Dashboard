@@ -122,6 +122,7 @@ function ComputingTaskControlPanelView(props) {
     hasFormulaErrors,
     setIsDiscard,
     autoBindClickHandler,
+    versionNum,
     taskData,
     taskInitialData, 
     taskLastSeen, 
@@ -207,10 +208,14 @@ function ComputingTaskControlPanelView(props) {
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
     },
     taskGroupTitle: {
-      paddingBottom: 10,
+      paddingBottom: "10px",
+      marginRight: "5px"
+    },
+    taskPopper: {
+      display: "flex"
     },
     versionGroup: {
-      paddingTop: "5px",
+      paddingTop: "10px",
     },
     inputOutputContainer: {
       width: "100%",
@@ -417,20 +422,28 @@ function ComputingTaskControlPanelView(props) {
                   },
                 ]}
               >
+                <HvTypography className={classes.taskPopper}>
                 <HvTypography
                   className={classes.taskGroupTitle}
                   variant="highlightText"
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName}
+                  {t("DerivedFrom")}: 
+                </HvTypography>
+                <HvTypography variant="normalText">
+                   {props?.node?.data?.taskName} {t("v")}{versionNum?.task?.ts_version}
+                </HvTypography>
                 </HvTypography>
                 <HvTypography variant="normalText">
                   {props?.node?.data?.description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
-                  variant="normalText"
                 >
-                  {t("version")} {props?.node?.data?.version}
+                 {(versionNum?.task?.gs_version > 1) ? 
+                 <HvTypography variant="placeholderText">
+                  {t("GridStarRevision")} {versionNum?.task?.gs_version}
+                 </HvTypography> : ""
+                 }
                 </HvTypography>
               </Popper>
             </div>

@@ -110,7 +110,12 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       default_value
       is_vector_validation
       additional_configuration
+    task{
+      task_id
+      ts_version:version
+      gs_version:gsversion
     }
+  }
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!) {

@@ -91,6 +91,8 @@ const useComputingTaskControlPanel = (props) => {
   const [taskResponse, setTaskResponse] = useState();
   const [taskInitialData, setTaskInitialData] = useState();
   const [taskLastSeen, setTaskLastSeen] = useState();
+  const [versionNum, setVersionNum] = useState(); 
+
   let currentSharingFilterData = [];  
   let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
   const initialInputMetaData =   
@@ -282,6 +284,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handlePanelResponseData = (res, input) => {
+    setVersionNum(res?.data?.get_task_instance_data[0])
     setModelData(initialData);
     setOutputUpdate(false);
     props.setIsDirty(false);
@@ -662,6 +665,7 @@ const useComputingTaskControlPanel = (props) => {
     showOutputToggle, handleApiResponse, setIsMMTSubmit, isMMTSubmit, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     workSpaceDetails, selectedTaskNodeDetails,loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
+    inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, taskData, taskInitialData, taskLastSeen,
     taskResponse
   };
