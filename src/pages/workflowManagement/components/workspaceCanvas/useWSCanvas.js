@@ -659,14 +659,14 @@ const useWSCanvas = (props) => {
         ) {
             if(searchParams?.get("expand")){
                 setPanel(true);
+                reactFlowInstance?.setViewport({
+                    x: -selectedNodeData.position.x + window.innerWidth / 2,
+                    y: -selectedNodeData.position.y + window.innerHeight / 5,
+                    zoom: 1,
+                });
             }
             reactFlowInstance?.setNodes(nodeHighlightArray);
             handleNodeSelection(selectedNodeData);
-            reactFlowInstance?.setViewport({
-                x: -selectedNodeData.position.x + window.innerWidth / 2,
-                y: -selectedNodeData.position.y + window.innerHeight / 5,
-                zoom: 1,
-            });
         }
     }, [
         currentWorkspace,
@@ -767,7 +767,6 @@ const useWSCanvas = (props) => {
 
             setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
-
 
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
