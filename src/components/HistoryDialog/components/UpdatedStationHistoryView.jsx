@@ -140,4 +140,4 @@ const UpdatedStationHistoryView = (props) => {
     )
 }
 
-export default React.memo(UpdatedStationHistoryView);
+export default UpdatedStationHistoryView;

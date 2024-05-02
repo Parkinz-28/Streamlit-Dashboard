@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/projects/queries";
+import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA} from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -23,6 +23,7 @@ const useProjectDashboard = () => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const { displaySuccessSnackBar } = useSnackBarService();
+  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
@@ -40,9 +41,10 @@ const useProjectDashboard = () => {
   const [auditTracing] = useMutation(AUDIT_TRACING);
   const [auditLastSeen, setAuditLastSeen] = useState();
   const [auditInitialData, setAuditInitialData] = useState();
-  const [auditResponse, setAuditResponse] = useState(true);
-  const [lastSeenResponse, setLastSeenResponse] = useState(true);
+  const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
+  const [viewPublish,setViewPublish] = useState('');
+  const [workSpace, setWorkSpace] = useState('');
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -51,9 +53,11 @@ const useProjectDashboard = () => {
       }
     ]
   });
+  const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' })
 
   useEffect(() => {
     setLoadingPage(true);
+    showObsoleteMarker(urlProjectId);
      getAllProjectId().then((res) => {
       const data =   res?.data?.project.filter((data) => {
           return data?.project_id == urlProjectId && data?.project_id;
@@ -102,7 +106,7 @@ const useProjectDashboard = () => {
         setLoadingPage(false);
         setIsDetailsUpdated(false);
       });
-  }, [urlProjectId, isDetailsUpdated])
+  }, [urlProjectId, isDetailsUpdated, workSpaceId])
 
   const handleStudyCardClick = (item) => {
     const baseURL = `/${ROUTECONTANT.WORKSPACE}/${projectInfo?.projectId}`;
@@ -124,37 +128,45 @@ const useProjectDashboard = () => {
   }
 
   useEffect(() => {
+    const auditResData = async () => {
     if (searchParams?.get(EXPAND)) {
+      try {
+      setAuditResponse(true);
       setOpenHistoryDialog(true);
       setOpenProjectHistory(true);
-      LastSeenData();
-      auditDataTracing();
+      await LastSeenData();
+      await auditDataTracing();
+    }finally{
+      setAuditResponse(false);
     }
-  }, [searchParams?.get(EXPAND)])
+   }
+  };
+  auditResData();
+}, [searchParams?.get(EXPAND)])
 
-  const auditDataTracing = () => {
-    auditTracing({
+  const auditDataTracing = async() => {
+    try { 
+      const res = await auditTracing({
       variables: {
         "p_project_id": urlProjectId
       },
       fetchPolicy: 'network-only'
-    }).then((res) => {
+    });
       setAuditData(res?.data?.fn_get_project_audit)
-      setAuditResponse(false)
-    }).catch((error) => { });
+    }catch(error){};
   }
 
-  const LastSeenData = () => {
-    GetLastAuditSeen({
+  const LastSeenData = async() => {
+    try { 
+      const res = await GetLastAuditSeen({
       variables: {
         projectId: urlProjectId
       },
       fetchPolicy: 'network-only'
-    }).then((res) => {
+    });
       setAuditInitialData(res?.data?.project_audit_seen?.length)
       setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
-      setLastSeenResponse(false)
-    }).catch((error) => { });
+    }catch(error){};
   }
 
   const openPanel = (item) => {
@@ -198,6 +210,24 @@ const useProjectDashboard = () => {
   const openStagePopUp = () => {
     setOpenStageWindow(true);
   }
+
+  const showObsoleteMarker = (projectId)=>{
+    GetCanvasPublishData(
+      {
+        variables: {
+          projectId: projectId,
+        },
+      },
+      {
+        fetchPolicy: "network-only",
+      }
+    )
+    .then((res) => {
+      setViewPublish(res?.data);
+    })
+    .catch((err) => {});
+  }
+
   return {
     loadingPage,
     selectedStudies,
@@ -224,7 +254,8 @@ const useProjectDashboard = () => {
     auditLastSeen,
     auditInitialData,
     auditResponse,
-    lastSeenResponse
+    viewPublish,
+    workSpace
   }
 }
 

@@ -110,7 +110,12 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       default_value
       is_vector_validation
       additional_configuration
+    task{
+      task_id
+      ts_version:version
+      gs_version:gsversion
     }
+  }
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!) {
@@ -373,5 +378,12 @@ export const COMPARE_WORKSPACE_PROJECT_CONTEXT = gql`
 query CompareWorkspaceProjectContext($workspaceid:Int!,$projectid:Int!) {
   compare_workspace_project_context(args: {workspaceid: $workspaceid, projectid: $projectid}) {
     compare_context
+  }
+}`
+
+export const GET_LAST_AUDIT_SEEN = gql`
+query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
+  task_instance_audit_seen(where: {workspace_id: {_eq: $workspaceId}, task_instance_id: {_eq: $taskInstanceId}}) {
+    last_audit_id_seen
   }
 }`

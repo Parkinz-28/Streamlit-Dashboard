@@ -40,4 +40,4 @@ const StatusHistoryView = (props) => {
     )
 };
 
-export default React.memo(StatusHistoryView);
+export default StatusHistoryView;

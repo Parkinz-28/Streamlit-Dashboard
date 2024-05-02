@@ -36,15 +36,11 @@ import {
     EXPAND,
     AC_DC_ARRESTOR_TASKIDS,
     MMT_TASKID,
-    ADDITIONAL_BINDING_ERROR,
-    ARROWDOWN,
-    ARROWUP,
-    ARROWRIGHT,
-    ARROWLEFT,
     STATION_SELECTION,
     COPY_NODE,
     DEFAULT_STATION,
-    MULTI_SELECTION
+    MULTI_SELECTION,
+    HISTORY,
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -437,8 +433,8 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
@@ -1310,7 +1306,7 @@ const useWorkSpaceCanvas = (props) => {
             }
           });
 
-        let defaultStationSiteName = stationData?.filter((data)=>data.station_shortname === DEFAULT_STATION)[0].station_name
+        let defaultStationSiteName = stationData?.filter((data)=>data?.station_shortname === DEFAULT_STATION)[0]?.station_name
 
         newNode = {
             id: nodeId,

@@ -106,7 +106,9 @@ const initialState = {
   currentProjectStatus: '',
   isCanvasLocked: false,
   openOutdatedContextPopup: false,
-  isEyeCanvasPublished: false
+  isEyeCanvasPublished: false,
+  openTaskHistoryView: false,
+  openHistoryDialogView: false,
 };
 
 PropTypes.checkPropTypes(
@@ -597,6 +599,12 @@ export const workspaceSlice = createSlice({
     },
     getPublishedButtonStatus: (state, action) => {
       state.isEyeCanvasPublished = action.payload
+    },
+    setOpenTaskHistoryView: (state, action) => {
+      state.openTaskHistoryView = action.payload
+    },
+    setOpenHistoryDialogView: (state, action) => {
+      state.openHistoryDialogView = action.payload
     }
   },
 });
@@ -645,7 +653,9 @@ export const {
   setStationData,
   lockCanvasOutdated,
   setOpenOutdatedContextPopup,
-  getPublishedButtonStatus
+  getPublishedButtonStatus,
+  setOpenTaskHistoryView,
+  setOpenHistoryDialogView,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

@@ -56,4 +56,4 @@ const TitleHistoryView = (props) => {
   )
 };
 
-export default React.memo(TitleHistoryView);
+export default TitleHistoryView;

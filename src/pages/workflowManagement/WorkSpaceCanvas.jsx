@@ -341,8 +341,7 @@ const WorkSpaceCanvas = (props) => {
                                         onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
                                         onSelectionDrag={(data)=> setWorkSpaceState(false)}
                                     >
-                                        <Background />
-                                        {!propsisProjectArchived && !isPublished && !isViewerRole && (
+                                        <Background />                                     
                                             <>
                                                 <Controls
                                                     showInteractive={ableLock}
@@ -368,7 +367,6 @@ const WorkSpaceCanvas = (props) => {
                                                     <img src={ICONS.TEXT} alt="textIcon" />
                                                 </Fab>
                                             </>
-                                        )}
                                     </ReactFlow>
                                 </div>
                                 {panel && displayControlPanel()}
