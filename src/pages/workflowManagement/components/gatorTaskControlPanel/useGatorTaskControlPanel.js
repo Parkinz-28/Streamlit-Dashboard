@@ -3,7 +3,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
 import { setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
 import {
-  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE
+  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
@@ -23,6 +23,7 @@ const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const [open, setOpen] = useState(false);
+  const [updatedDataModel, setUpdatedDataModel] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
   const [getAggregatorData] = useLazyQuery(
@@ -72,6 +73,27 @@ const useGatorTaskControlPanel = (props) => {
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
    );  
+   const [getModifiedStatus, { loading, error, data }] = useLazyQuery(
+    GET_MODIFIED_STATUS,
+    { fetchPolicy: 'no-cache' }
+  );
+
+  useEffect(() => {
+    if (!loading && data) {
+      const { aggregator_instance } = data;
+      if (aggregator_instance && aggregator_instance.length > 0) {
+        const { updated_data_model } = aggregator_instance[0];
+        setUpdatedDataModel(updated_data_model);
+        console.log('Updated Data Model:', updated_data_model);
+      }
+    }
+  }, [loading, data]);
+
+  useEffect(() => {
+    getModifiedStatus({
+      variables: { "aggregatorInstanceId": props.taskInstanceId }
+    });
+  }, [loading, data, props.taskInstanceId]);
 
   useEffect(() => {
     if (props.node) {
@@ -373,7 +395,8 @@ const useGatorTaskControlPanel = (props) => {
     addRowClickHandler,
     getDataTypes,
     dataType,
-    setDataType
+    setDataType,
+    updatedDataModel
   };
 };
 

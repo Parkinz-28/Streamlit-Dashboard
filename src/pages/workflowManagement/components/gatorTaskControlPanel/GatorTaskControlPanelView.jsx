@@ -87,6 +87,7 @@ function GatorTaskControlPanelView(props) {
     addColumnClickHandler,
     addRowClickHandler,
     dataType,
+    updatedDataModel,
     setDataType,
   } = useGatorTaskControlPanel(props);
 
@@ -420,7 +421,7 @@ function GatorTaskControlPanelView(props) {
                   className={classes.versionGroup}
                   variant="normalText"
                 >
-                  {t("version")} {node?.data?.version}
+                  {t("version")} {node?.data?.version} {updatedDataModel!== null && t("Modified")}
                 </HvTypography>
               </Popper>
             </div>
