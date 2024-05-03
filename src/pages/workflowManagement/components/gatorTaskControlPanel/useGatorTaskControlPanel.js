@@ -84,7 +84,6 @@ const useGatorTaskControlPanel = (props) => {
       if (aggregator_instance && aggregator_instance.length > 0) {
         const { updated_data_model } = aggregator_instance[0];
         setUpdatedDataModel(updated_data_model);
-        console.log('Updated Data Model:', updated_data_model);
       }
     }
 
