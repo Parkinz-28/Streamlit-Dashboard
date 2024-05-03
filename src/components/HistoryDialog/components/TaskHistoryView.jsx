@@ -98,9 +98,6 @@ const TaskHistoryView = (props) => {
                                             <HvTypography className={styling.taskCreated}>
                                                 {t("TaskCreated")}
                                             </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Calculation")} {task?.attempt_number}
-                                            </HvTypography>
                                         </HvDialogContent>
                                     </div>
                                 }
@@ -215,9 +212,6 @@ const TaskHistoryView = (props) => {
                                             <HvTypography className={styling.taskCreated}>
                                                 {t("TaskCreated")}
                                             </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Calculation")} {task?.attempt_number}
-                                            </HvTypography>
                                         </HvDialogContent>
                                     </div>
                                 }
@@ -329,9 +323,6 @@ const TaskHistoryView = (props) => {
                                         <HvDialogContent className={styling.taskName}>
                                             <HvTypography className={styling.taskCreated}>
                                                 {t("TaskCreated")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Calculation")} {task?.attempt_number}
                                             </HvTypography>
                                         </HvDialogContent>
                                     </div>
