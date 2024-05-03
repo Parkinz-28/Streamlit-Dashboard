@@ -113,7 +113,7 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
     task{
       task_id
       ts_version:version
-      gs_version:gsversion
+      gs_version:revision
     }
   }
   }`
