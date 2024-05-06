@@ -18,86 +18,319 @@ const initialState = {
     isInputsHasAnyValidationErrors: false,
     gatorPulledWorkspaceVersion: 0,
     releaseNotes: "",
-    releaseStatus: ""
+    releaseStatus: "",
+    addEditColumn:{
+        isEdit:false,
+        open:false,
+        columnName:"",
+        description: "",
+    },
+    isAddOrDeleteCol: false,
+    autoScrollBar: ""
 };
 
 
 export const gatorSlice = createSlice({
-    name: "gatorStore",
-    initialState,
-    reducers: {
-        setGatorRenderData: (state, action) => {
-            state.gatorRenderData = action.payload;
-        },
-        setGatorValuesData: (state, action) => {
-            state.gatorDataValues = action.payload;
-        },
-        setAggregatorMetaData: (state, action) => {
-            state.InputMetadata = action.payload;
-        },
-        updatevalues: (state, action) => {
-            const { value, param, column } = action.payload;
-            let groupKey = `${column.key}.${param.key}`;
-            state.gatorDataValues[groupKey].value = value;
-            if (value !== '') {
-                state.IsAggreInputDirty = true;
-            }
-            let errors = handleErrors(
-                false, value, param, false
-            );
-            if (errors) {
-                state.gatorDataValues[groupKey]["errors"] = errors;
-            }
-            if (!errors && state.gatorDataValues[groupKey]["errors"]) {
-                delete state.gatorDataValues[groupKey]["errors"];
-            }
-            const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
-            state.isInputsHasAnyValidationErrors = hasAnyError;
+  name: "gatorStore",
+  initialState,
+  reducers: {
+    setGatorRenderData: (state, action) => {
+      state.gatorRenderData = action.payload;
+    },
+    setGatorValuesData: (state, action) => {
+      state.gatorDataValues = action.payload;
+    },
+    setAggregatorMetaData: (state, action) => {
+      state.InputMetadata = action.payload;
+    },
+    updatevalues: (state, action) => {
+      const { value, param, column } = action.payload;
+      let groupKey = `${column.key}.${param.key}`;
+      state.gatorDataValues[groupKey].value = value;
+      if (value !== "") {
+        state.IsAggreInputDirty = true;
+      }
+      let errors = handleErrors(false, value, param, false);
+      if (errors) {
+        state.gatorDataValues[groupKey]["errors"] = errors;
+      }
+      if (!errors && state.gatorDataValues[groupKey]["errors"]) {
+        delete state.gatorDataValues[groupKey]["errors"];
+      }
+      const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
+      state.isInputsHasAnyValidationErrors = hasAnyError;
+    },
+    updatedBindingValuesinAggIntTable: (state, action) => {
+      const {
+        isVectorValidationRequired,
+        groupKey,
+        param,
+        value,
+        metaDataKey,
+        aliasesData,
+      } = action.payload;
 
-        },
-        updatedBindingValuesinAggIntTable: (state, action) => {
-            const { isVectorValidationRequired, groupKey, param, value, metaDataKey, aliasesData } = action.payload;
-            state.gatorDataValues[groupKey].value = value.value;
-            state.gatorDataValues[groupKey]["isBinding"] = true;
-            state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
-            state.InputMetadata.aliases[metaDataKey] = aliasesData;
-            state.IsAggreInputDirty = true;
-            let errors = handleErrors(
-                isVectorValidationRequired, value, param, true, aliasesData.sourceValue
-            );
-            if (errors) {
-                state.gatorDataValues[groupKey]["errors"] = errors;
-            }
-        },
-        removeBindingValueInControlPanel: (state, action) => {
-            const { groupKey, valueToBeDeleted } = action.payload;
-            state.gatorDataValues[groupKey].value = "";
-            state.gatorDataValues[groupKey]["isBinding"] = false;
-            state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
-            delete state.InputMetadata.aliases[valueToBeDeleted];
-            state.IsAggreInputDirty = true;
-        },
-        updateFormulaValuesInControlPanel: (state, action) => {
-            const { formulaUpdateControlPanel, aliasesList, variablesList, expressionList } = action.payload;
-            state.gatorDataValues = formulaUpdateControlPanel;
-            state.InputMetadata.aliases = aliasesList;
-            state.InputMetadata.formulas.variables = variablesList;
-            state.InputMetadata.formulas.parameters = expressionList;
-            state.IsAggreInputDirty = true;
-        },
-        setAggregatorPanelDirty: (state, action) => {
-            state.IsAggreInputDirty = action.payload
-        },
-        resetAggregatorErrors: (state, action) => {
-            state.isInputsHasAnyValidationErrors = false;
-        },
-        setReleaseNotesAndVersion: (state, action) => {
-            let { version, releaseNotes, releaseStatus } = action.payload;
-            state.gatorPulledWorkspaceVersion = version;
-            state.releaseNotes = releaseNotes;
-            state.releaseStatus = releaseStatus;
+      state.gatorDataValues[groupKey].value = value.value;
+      state.gatorDataValues[groupKey]["isBinding"] = true;
+      state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
+      state.InputMetadata.aliases[metaDataKey] = aliasesData;
+      state.IsAggreInputDirty = true;
+      let errors = handleErrors(
+        isVectorValidationRequired,
+        value,
+        param,
+        true,
+        aliasesData.sourceValue
+      );
+      if (errors) {
+        state.gatorDataValues[groupKey]["errors"] = errors;
+      }
+    },
+    removeBindingValueInControlPanel: (state, action) => {
+      const { groupKey, valueToBeDeleted } = action.payload;
+      state.gatorDataValues[groupKey].value = "";
+      state.gatorDataValues[groupKey]["isBinding"] = false;
+      state.gatorDataValues[groupKey]["isFormulaGenerated"] = false;
+      delete state.InputMetadata.aliases[valueToBeDeleted];
+      state.IsAggreInputDirty = true;
+    },
+    updateFormulaValuesInControlPanel: (state, action) => {
+      const {
+        formulaUpdateControlPanel,
+        aliasesList,
+        variablesList,
+        expressionList,
+      } = action.payload;
+      state.gatorDataValues = formulaUpdateControlPanel;
+      state.InputMetadata.aliases = aliasesList;
+      state.InputMetadata.formulas.variables = variablesList;
+      state.InputMetadata.formulas.parameters = expressionList;
+      state.IsAggreInputDirty = true;
+    },
+    setAggregatorPanelDirty: (state, action) => {
+      state.IsAggreInputDirty = action.payload;
+    },
+    resetAggregatorErrors: (state, action) => {
+      state.isInputsHasAnyValidationErrors = false;
+    },
+    setReleaseNotesAndVersion: (state, action) => {
+      let { version, releaseNotes, releaseStatus } = action.payload;
+      state.gatorPulledWorkspaceVersion = version;
+      state.releaseNotes = releaseNotes;
+      state.releaseStatus = releaseStatus;
+    },
+    openAddEditColumn: (state, action) => {
+      const { sourceName, description } = action.payload;
+      state.addEditColumn.open = true;
+      state.addEditColumn.columnName = sourceName;
+      state.addEditColumn.description = description;
+      state.addEditColumn.isEdit = action.payload !== "";
+    },
+
+    closeAddEditColumn: (state, action) => {
+      state.addEditColumn.open = false;
+      state.addEditColumn.columnName = "";
+      state.addEditColumn.description = "";
+    },
+    editColumn: (state, action) => {
+      const getColumn = (oldKey) =>
+        state.gatorRenderData?.columns?.find(
+          (col) => col.sourceDisplayName === oldKey
+        );
+      const { columnKey, columnName, description } = action.payload;
+      state.addEditColumn.open = false;
+      state.addEditColumn.columnName = "";
+      state.addEditColumn.description = "";
+      const newParameterColumnName = columnName
+        .toString()
+        ?.trim()
+        ?.replace(" ", "_");
+      const oldColumnData = getColumn(columnKey);
+      state.gatorRenderData.columns.push({
+        key: newParameterColumnName,
+        sourceDisplayName: columnName,
+        description: description,
+      });
+      state.gatorRenderData.parameters.forEach((parameter) => {
+        const { key } = parameter;
+        state.gatorDataValues = {
+          ...state.gatorDataValues,
+          [`${newParameterColumnName}.${key}`]: {
+            value: state.gatorDataValues[`${oldColumnData.key}.${key}`].value,
+            guiunit:
+              state.gatorDataValues[`${oldColumnData.key}.${key}`].guiunit,
+            param_id: key,
+            column_id: newParameterColumnName,
+          },
+        };
+        state.gatorRenderData.columns = state.gatorRenderData.columns.filter(
+          (col) => col.sourceDisplayName !== columnKey
+        );
+        delete state.gatorDataValues[`${oldColumnData.key}.${key}`];
+      });
+    },
+    createColumn: (state, action) => {
+      const { columnKey, columnName, description } = action.payload;
+      state.addEditColumn.open = false;
+      state.addEditColumn.columnName = "";
+      if (columnKey === null) {
+        const length = state.gatorRenderData.columns?.length;
+        const val = state.gatorRenderData.columns[length - 1]?.key;
+        const lastIndex = val?.lastIndexOf("_");
+        let data = val?.slice(lastIndex + 1);
+        let newParameterColumnName;
+        if (!isNaN(data)) {
+          data = +data + 1;
+          newParameterColumnName = `col_${data}`;
+        } else {
+          newParameterColumnName = `col_1`;
         }
-    }
+        state.gatorRenderData.columns.push({
+          description: description,
+          key: newParameterColumnName,
+          sourceDisplayName: columnName,
+        });
+        state.gatorRenderData.parameters.forEach((parameter) => {
+          const { key, guiunit } = parameter;
+          state.gatorDataValues = {
+            ...state.gatorDataValues,
+            [`${newParameterColumnName}.${key}`]: {
+              value: "",
+              guiunit: guiunit,
+              param_id: key,
+              column_id: newParameterColumnName,
+            },
+          };
+        });
+      }
+      state.IsAggreInputDirty = true;
+      state.isAddOrDeleteCol = true;
+      state.autoScrollBar = "horizontal";
+    },
+    deleteColumn: (state, action) => {
+      const { columnKey } = action.payload;
+      const checkIsBinding = [];
+      const index = state?.gatorRenderData?.columns?.findIndex(
+        (obj) => obj?.key === columnKey
+      );
+      if (index !== -1) {
+        state?.gatorRenderData?.columns?.splice(index, 1);
+      }
+      // delete column data from gatorDataValues json
+      for (let key in state?.gatorDataValues) {
+        if (
+          state?.gatorDataValues.hasOwnProperty(key) &&
+          state?.gatorDataValues[key].column_id === columnKey
+        ) {
+          if (
+            state?.gatorDataValues[key].hasOwnProperty("isBinding") &&
+            state?.gatorDataValues[key].isBinding === true
+          ) {
+            checkIsBinding.push(
+              state?.gatorDataValues[key]?.value?.slice(2, -2)
+            );
+          }
+          delete state?.gatorDataValues[key];
+        }
+      }
+      // remove binding data from inputmetadata json
+      checkIsBinding?.forEach((key) => {
+        if (state?.InputMetadata?.aliases.hasOwnProperty(key)) {
+          delete state?.InputMetadata?.aliases[key];
+        }
+      });
+      state.IsAggreInputDirty = true;
+      state.isAddOrDeleteCol = true;
+    },
+    setIsAddOrDeleteCol: (state, action) => {
+      state.isAddOrDeleteCol = action.payload;
+    },
+    setAutoScrollBar: (state, action) => {
+      state.autoScrollBar = action.payload;
+    },
+    ///////////////////Adding Row changes////////////////
+    createRow: (state, action) => {
+      const { rowKey, rowName, rowDescription, rowDataType, rowUnit } = action.payload;
+      if (rowKey === null) {
+        const length = state.gatorRenderData.parameters.length;
+        const val = state.gatorRenderData.parameters[length - 1]?.key;
+        const lastIndex = val?.lastIndexOf("_");
+        let dataTypeFormat = rowDataType.charAt(0).toLowerCase() + rowDataType.slice(1);
+        let data = val?.slice(lastIndex + 1);
+        let newParameterRowName;
+        if (!isNaN(data)) {
+          data = +data + 1;
+          newParameterRowName = `row_${data}`;
+        } else {
+          newParameterRowName = `row_1`;
+        }
+        state.gatorRenderData.parameters.push({
+          guiunit: rowUnit,
+          key: newParameterRowName,
+          sourceDescription: rowDescription,
+          sourceDisplayName: rowName,
+          targetDescription: rowDescription,
+          targetDisplayName: rowName,
+          validation_rules: [
+            {
+              condition: { type: dataTypeFormat },
+              messageKey: "InvalidInput",
+              type: "InputCheck",
+            },
+          ],
+          value_type: dataTypeFormat,
+        });
+        state.gatorRenderData.columns.forEach((column) => {
+          const { key } = column;
+          state.gatorDataValues = {
+            ...state.gatorDataValues,
+            [`${key}.${newParameterRowName}`]: {
+              value: "",
+              guiunit: rowUnit,
+              param_id: newParameterRowName,
+              column_id: key,
+            },
+          };
+        });
+      }
+      state.autoScrollBar = "vertical";
+      state.isAddOrDeleteCol = true;
+      state.IsAggreInputDirty = true;
+    },
+
+    deleteRow: (state, action) => {
+      const rowKey = action.payload;
+      const checkIsBinding = [];
+      const index = state?.gatorRenderData?.parameters?.findIndex((obj) => obj?.key === rowKey);
+      if (index !== -1) {
+        state?.gatorRenderData?.parameters?.splice(index, 1);
+      }
+      for (let key in state?.gatorDataValues) {
+        if (
+          state?.gatorDataValues.hasOwnProperty(key) &&
+          state?.gatorDataValues[key].param_id === rowKey
+        ) {
+          if (
+            state?.gatorDataValues[key].hasOwnProperty("isBinding") &&
+            state?.gatorDataValues[key].isBinding === true
+          ) {
+            checkIsBinding.push(
+              state?.gatorDataValues[key]?.value?.slice(2, -2)
+            );
+          }
+          delete state?.gatorDataValues[key];
+        }
+      }
+      // remove binding data from inputmetadata json
+      checkIsBinding?.forEach((key) => {
+        if (state?.InputMetadata?.aliases.hasOwnProperty(key)) {
+          delete state?.InputMetadata?.aliases[key];
+        }
+      });
+      state.IsAggreInputDirty = true;
+      state.isAddOrDeleteCol = true;
+    },
+  },
 });
 
 export const {
@@ -110,7 +343,16 @@ export const {
     setAggregatorMetaData,
     resetAggregatorErrors,
     setReleaseNotesAndVersion,
-    updateFormulaValuesInControlPanel
+    updateFormulaValuesInControlPanel,
+    openAddEditColumn,
+    closeAddEditColumn,
+    createColumn,
+    editColumn,
+    deleteColumn,
+    setIsAddOrDeleteCol,
+    setAutoScrollBar,
+    createRow,
+    deleteRow
 } = gatorSlice.actions;
 
 

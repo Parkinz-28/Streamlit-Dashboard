@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT } from "@core/constants.js";
+import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -36,7 +36,7 @@ import { getAliasesData } from "@pages/workflowManagement/components/vectorGener
 import { resolveAlias, 
   isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { updateArresterTableData } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
 
 const useArresterTable = (props) => {
@@ -94,6 +94,7 @@ const useArresterTable = (props) => {
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
+  const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
@@ -107,8 +108,8 @@ const useArresterTable = (props) => {
   let parameters = processObjectToArray(arrestInputJSON);
 
   //This function is to check validation of each parameter in the First Table Arrester
-  const checkValidationRules = (item, index) => {
-    let errors = getValidationRuleErrors(item);
+  const checkValidationRules = (selectedNode, item, index) => {
+    let errors = getValidationRuleErrors(selectedNode, item);
     if (errors && errors.length > 0) {
       dispatch(
         setArresterErrorMessage({ object: parameters[index], isError: errors })
@@ -121,17 +122,18 @@ const useArresterTable = (props) => {
     }
   };
 
-  const checkAllErrors = () => {
+  const checkAllErrors = (selectedNode) => {
     Object.entries(arrestInputJSON).forEach((paramObj) => {
       const [key, parameter] = paramObj;
       let errors = [];
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
+            if (key != DCOV){
             let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
-            errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
-          } else {
-            errors = getValidationRuleErrors({...parameter?.value,value : initArresterInputData[key]?.value});
+            errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
+         } } else {
+            errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
           }
         }
         if (errors.length > 0 && !errorParamKey.includes(key)) {
@@ -147,6 +149,7 @@ const useArresterTable = (props) => {
   const updateValuetoJSON = (key, inputvalue, itemKey, index) => {
     dispatch(updateArresterInputValue({ key, inputvalue, itemKey, index: -1 }));
     checkValidationRules(
+      selectedNode,
       {
         ...arrestInputJSON[key].value,
         value: inputvalue,
@@ -166,9 +169,9 @@ const useArresterTable = (props) => {
   };
 
   //This function is to check validation for current sharing params in Second Table Arrester
-  const validationCheckCurrentParams = (index, invalue) => {
+  const validationCheckCurrentParams = (selectedNode, index, invalue) => {
     let object = currentSharingParam[index];
-    let errors = invalue !== "" && getValidationRuleErrors({ ...object?.value, value: invalue });
+    let errors = invalue !== "" && getValidationRuleErrors(selectedNode, { ...object?.value, value: invalue });
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
 
@@ -190,7 +193,7 @@ const useArresterTable = (props) => {
       dispatch(setIsLoading(false));
       const data = await getToken(instance, pythonUtilityApiRequest);
       const Arrester_Table = await getArresterData(data?.accessToken, payload);
-      dispatch(setGenerateArresterData(Arrester_Table?.data));
+      await dispatch(setGenerateArresterData(Arrester_Table?.data));
       dispatch(setToggleTableArresterWindow(true));
     } catch (error) {
       displayErrorSnackBar(response?.data?.error)
@@ -213,7 +216,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !props.isProjectArchived) {
+    if (isDirtyArresterTable && !props.isProjectArchived && !isViewerRole) {
       setConfirmationDialog(true);
     } else {
       dispatch(setToggleTableArresterWindow(false));
@@ -400,6 +403,7 @@ const useArresterTable = (props) => {
   };
 
   return {
+    selectedNode,
     isViewerRole,
     displayEdit,
     setNavigateOpenConfirmationDialog,

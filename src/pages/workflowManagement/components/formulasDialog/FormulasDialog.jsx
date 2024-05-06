@@ -36,7 +36,8 @@ import {
   CUSTOM,
   PIPE,
   COMMA,
-  FLOAT
+  FLOAT,
+  NULL_BINDING
 } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
@@ -480,9 +481,11 @@ const FormulasDialog = (props) => {
                         e?.value?.toString().trim().length <
                         FORMULA_VALUE_TOOLTIP ? (
                         ""
-                      ) : (
+                      ) : e?.value !== null ? 
+                      (
                         <HvTypography>{e?.value}</HvTypography>
                       )
+                      : ''
                     }
                   >
                     <div>
@@ -576,6 +579,7 @@ const FormulasDialog = (props) => {
                   <HvTypography>{data[key]?.formula}</HvTypography>
                 ) : ""
               }
+              placement="right"
             >
               <div>
                 <HvInput
@@ -637,10 +641,10 @@ const FormulasDialog = (props) => {
             {showValues(key) ? (
               <HvTypography
                 variant="link"
-                className={`${classes.bindingTextStyles} ${tempExpressions[key]?.value === EMPTY_VAL ? classes.bindingFontStyle : ""
+                className={`${classes.bindingTextStyles} ${tempExpressions[key]?.value === EMPTY_VAL || tempExpressions[key]?.value === null ? classes.bindingFontStyle : ""
                   }`}
               >
-                <HvOverflowTooltip data={tempExpressions[key]?.value} />
+                <HvOverflowTooltip data={tempExpressions[key]?.value == null ? EMPTY_VAL : tempExpressions[key]?.value} />
               </HvTypography>
             ) : (
               <HvTypography
@@ -653,7 +657,7 @@ const FormulasDialog = (props) => {
             {
               (tempExpressions[key]?.value === null && tempExpressions[key]?.errors === null ? (
                 <></>
-              ) : tempExpressions[key]?.errors?.length > 0 ? (
+              ) : tempExpressions[key]?.errors?.length > 0 && tempExpressions[key]?.errors !== NULL_BINDING ? (
                 <img alt="" src={ICONS.ERRORICON} />
               ) : Object.keys(tempExpressions[key]).length > 0 && tempExpressions[key]?.value !== null && tempExpressions[key]?.value &&(
                 <img alt="" src={ICONS.CORRECTICON} />
@@ -661,7 +665,7 @@ const FormulasDialog = (props) => {
           </HvGrid>
         </HvGrid>
         <HvGrid>
-          {tempExpressions[key]?.errors !== null && tempExpressions[key]?.errors?.length > 0 && (
+          {tempExpressions[key]?.errors !== null && tempExpressions[key]?.errors?.length > 0 && tempExpressions[key]?.errors !== NULL_BINDING && (
             <HvEmptyState
               className={classes.hasExpressionErrorStyle}
               message={tempExpressions[key]?.errors}

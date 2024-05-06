@@ -1,5 +1,5 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropdown,
@@ -197,6 +197,7 @@ const FirstTableSelector = (props) => {
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const {displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
@@ -219,7 +220,7 @@ const FirstTableSelector = (props) => {
        }
        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
      >
-       <img alt="" src={ICONS.BIND} />
+       {!isViewerRole && <img alt="" src={ICONS.BIND} />}
      </HvButton>
    ) : null;
   }
@@ -252,7 +253,7 @@ const FirstTableSelector = (props) => {
                     className={styling.inputStyle}
                     value={initArresterInputData[item.groupKey].value}
                     disableClear={true}
-                    readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
+                    readOnly={(props.isProjectArchived && isViewerRole)|| item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
                 ): 
@@ -270,7 +271,7 @@ const FirstTableSelector = (props) => {
                         };
                       })
                     }
-                    readOnly={props.isProjectArchived}
+                    readOnly={props.isProjectArchived || isViewerRole}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -338,9 +339,7 @@ const FirstTableSelector = (props) => {
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                          value = {
-                             initArresterInputData[item.groupKey].value
-                          }
+                          value = {initArresterInputData[item.groupKey].value}
                           onChange={(event) => {
                             updateValuetoJSON(
                               item?.groupKey,
@@ -360,7 +359,7 @@ const FirstTableSelector = (props) => {
                             );
                             dispatch(setIsDirtyArresterTable(true));
                           }}
-                          readOnly={props.isProjectArchived || item.groupKey === NAME}
+                          readOnly={ props.isProjectArchived  || item.groupKey === NAME || isViewerRole}
                         ></HvInput>
                       </div>
                     )}
@@ -373,7 +372,7 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!props.isProjectArchived && item?.errors && item?.errors.length > 0 && (
+            {!props.isProjectArchived && !isViewerRole && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.errors[0].length}

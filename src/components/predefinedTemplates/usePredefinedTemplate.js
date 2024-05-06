@@ -8,12 +8,12 @@ import {
   loadPredefinedTemplates, 
   createBlankWorkspace, 
   createTemplateWorkspace, 
-  resetTemplates 
+  resetTemplates
 } from "./store/predefinedTemplatesSlice";
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
 import useSnackBarService from '@core/utilities/useSnackBarService';
-import { DELETE_EDIT_PUBLIC_TEMPLATE, TEMPLATE_UNIQUENESS_CHECK, TEMPLATE_PUBLIC_UNIQUENESS_CHECK } from '@core/constants';
+import {DELETE_EDIT_PUBLIC_TEMPLATE,TEMPLATE_UNIQUENESS_CHECK,TEMPLATE_PUBLIC_UNIQUENESS_CHECK} from '@core/constants';
 
 const usePredefinedTemplate = () => {
   const dispatch = useDispatch();
@@ -41,7 +41,7 @@ const usePredefinedTemplate = () => {
   const [inputChanged,setInputChanged] = useState(showData?.template_name);
   const [desChanged,setDesChanged] = useState(showData?.template_desc);
   const [isPublicChanged,setIsPublicChanged] = useState(showData?.is_public_template);
-  const [previousValueID,setPreviousValueID] = useState(-1)
+  const [previousValueID,setPreviousValueID] = useState(-1);
 
   const {displaySuccessSnackBar} = useSnackBarService();
   const disabled = getPrivilegesData.application[0].privileges.includes(DELETE_EDIT_PUBLIC_TEMPLATE)
@@ -110,35 +110,38 @@ const usePredefinedTemplate = () => {
     setEnable(false);
     setIsDelete(false);
     setSelectedTemplate(null); 
-    setPreviousValueID(-1); 
+    setPreviousValueID(null); 
   };
+
   const {displayErrorSnackBar} = useSnackBarService();
   const onSubmit = () => {
-    if (inputChanged === '' || desChanged === ''){
+     if (inputChanged === '' || desChanged === ''){
       setEditTemplatePopup(true);
     } else {
-    editTemplate({ 
-      variables: 
-      {
-        "templateId": showData?.template_id,
-         "templateName": inputChanged,
-         "templateDesc": desChanged,
-         "isPublic": isPublicChanged,
-         "studyId": showData?.study_id
-       }
-      }).then(res => {
-      if(res?.data){
-      displaySuccessSnackBar(t("TemplateUpdated"));
-      setEditTemplatePopup(false);
-      setIsEdit(true);
-      setPreviousValueID(-1);
+      editTemplate({ 
+        variables: 
+        {
+          "templateId": showData?.template_id,
+           "templateName": inputChanged,
+           "templateDesc": desChanged,
+           "isPublic": isPublicChanged,
+           "studyId": showData?.study_id
+         }
+        }).then(res => {
+        if(res?.data){
+        displaySuccessSnackBar(t("TemplateUpdated"));
+        setEditTemplatePopup(false);
+        setIsEdit(true);
+        setPreviousValueID(-1);
+        }
+      }).catch(error => {
+          displayErrorSnackBar(error?.message);
       }
-    }).catch(error => {
-      displayErrorSnackBar(error?.message);
-    });
-    setIsEdit(false);
+        )
+      setIsEdit(false);
     }
-};
+  };
+
   const handleClick = (event, item,value) => {
     event.preventDefault();
     if (item.id === 1) {
@@ -156,20 +159,20 @@ const usePredefinedTemplate = () => {
   const handleClose = () => {
     setEnable(false);
     setEditTemplatePopup(false);
+    setPreviousValueID(-1);
   };
 
-  const handleToggle = (e, index) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (previousValueID === -1) {
-      setPreviousValueID(index);
-    } else if (previousValueID === index) {
+  const handleToggle = (e,index)=>{
+     e.preventDefault();
+     e.stopPropagation();
+     if(previousValueID === -1){
+     setPreviousValueID(index);
+     } else if(previousValueID === index){
       setPreviousValueID(-1);
-    } else {
+      } else {
       setPreviousValueID(index);
-    }
+     }
   }
-
   return {
     selectedTemplate,
     setSelectedTemplate,

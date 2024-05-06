@@ -1,10 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import appReducer from "@app/appSlice";
-import workSpaceSaveInfoReducer from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import workSpaceSaveInfoReducer from "@pages/workflowManagement/workspaceManagementSlice";
 import formulasReducer from "@pages/workflowManagement/components/formulasDialog/store/formulasSlice";
-import workspaceReducer from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import workspaceReducer from "@pages/workflowManagement/components/store/workspaceSlice";
 import arresterTableReducer from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import snackBarReducer from "@components/snackBar/store/snackBarSlice";
+import autoBindReducer from "@components/dataModel/autoBind/store/autoBindSlice";
 import predefinedTemplatesReducer from "@components/predefinedTemplates/store/predefinedTemplatesSlice";
 import gatorReducer from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 
@@ -17,7 +18,8 @@ export const store = configureStore({
     workspaceStore: workspaceReducer,
     snackBarStore: snackBarReducer,
     predefinedTemplatesStore: predefinedTemplatesReducer,
-    gatorStore: gatorReducer
+    gatorStore: gatorReducer,
+    autoBindStore: autoBindReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: (getDefaultMiddleware) =>

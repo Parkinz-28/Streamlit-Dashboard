@@ -79,6 +79,7 @@ function FormulaVariable(props) {
       alignContent: "center",
       paddingLeft: 13,
       minWidth: 45,
+      fontSize: "large",
     },
     bindedTextStyle: {
       textDecoration: "none",

@@ -5,17 +5,18 @@ import {
   ALIAS_START,
   VALUE,
   EMPTY_VALUE,
-  NAME_SCHEMA
+  NAME_SCHEMA,
+  BEFORE_UNLOAD
 } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   addDetailsToMetaData,
   isSourceNodeAvailable,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useTranslation } from "react-i18next";
@@ -40,6 +41,7 @@ const useFormulaVariable = (props) => {
     useState(false);
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
@@ -56,6 +58,22 @@ const useFormulaVariable = (props) => {
     (state) => state.gatorStore?.IsAggreInputDirty
   );
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+
+  useEffect(() => {
+    if (props.isFormulaWindowDirty) {
+        window.addEventListener(BEFORE_UNLOAD, handleLeavePage);
+    }
+    return () => {
+        window.removeEventListener(BEFORE_UNLOAD, handleLeavePage);
+    };
+}, [props.isFormulaWindowDirty]);
+
+  // function to check for dirty and display popup when user tries to refresh page
+  const handleLeavePage = (e) => {
+  let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+  e.returnValue = confirmationMessage;
+  return confirmationMessage;
+  };
 
   const bindingPopupVisibility = (value) => {
     setOpenDataBindingDialog(value);
@@ -113,12 +131,11 @@ const useFormulaVariable = (props) => {
     });
     return result;
   };
-
-  const removeVariableCLickHandler = () => {
+  const removeVariableCLickHandler = async () => {
     if (props.variableDetails?.isBinding) {
-      let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId;
+      let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
+      deleteEdgesFunction(deleteNodeID);
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
@@ -128,12 +145,18 @@ const useFormulaVariable = (props) => {
     props.resetParameterValues();
   };
 
+  const getDeleteNodeID = async (value, aliasesList) => {
+    let aliasData = await getAliasesDataWithAlias(value, aliasesList);
+    return aliasData?.sourceNodeId;
+  };
   const updateVariableName = (event) => {
     updateValue(event.target.value, props.index, NAME_SCHEMA);
   };
 
   const updateVariableValue = (event) => {
-    updateValue(event.target.value, props.index, VALUE);
+    if (!isNaN(event.target.value)){
+      updateValue(event.target.value, props.index, VALUE);
+    }
   };
 
   const boundDataCallBack = (
@@ -152,7 +175,7 @@ const useFormulaVariable = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
-      if (!checkCircular) {
+      if (checkCircular === "false" || checkCircular === null) {
        
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,

@@ -32,3 +32,13 @@ subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatori
     }
   }
 }`
+
+export const CONTEXT_UPDATE_STATUS = gql`
+subscription GetWorkspaceOutdatedStatus($workspaceId: Int!) {
+  workspace(where: {workspace_id: {_eq: $workspaceId}}) {
+    is_context_outdated
+    publish_ts
+    workspace_context
+  }
+}
+`

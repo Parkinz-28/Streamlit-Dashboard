@@ -33,6 +33,8 @@ import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
+import NewParameterView from "./dialog/NewParameterView";
+import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -75,11 +77,17 @@ function GatorTaskControlPanelView(props) {
     handleUpdatePulledData,    
     openNewDataView,
     setOpenNewDataView,
+    setOpenNewParaView,
     studyId,
     setPanelToggle,
     setDisplayPanel,
     getUpdatedDataForIntegrator,
-    saveCanvasData
+    saveCanvasData,
+    openNewParaView,
+    addColumnClickHandler,
+    addRowClickHandler,
+    dataType,
+    setDataType,
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -150,7 +158,7 @@ function GatorTaskControlPanelView(props) {
       display: "flex",
       alignItems: "center",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      height: 34,
+      height: "46px",
       padding: "0 5px",
     },
     marginAlign: {
@@ -218,8 +226,8 @@ function GatorTaskControlPanelView(props) {
     },
     formulaButtonStyle: {
       color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
-      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : "",
-      backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : ""
+      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : "",
     },
     formulaIconStyle: {
       margin: "0px 10px",
@@ -303,7 +311,17 @@ function GatorTaskControlPanelView(props) {
       "&:hover": {
         backgroundColor: theme.hv.palette.semantic.sema9,
       }
-    }
+    },
+    controlPanelButtonStyles:{
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      marginRight: "5px"
+    },
+    controlPanelButtonStyle:{
+      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      "&:first-child": {
+        marginRight: "5px"
+      },
+    },
   }));
 
   const classes = useStyles();
@@ -425,8 +443,50 @@ function GatorTaskControlPanelView(props) {
               ) : (
                 ""
               )}
-              {!isLoading && isAggregator && (
+              {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !props?.isProjectArchived && !isPublished &&  !isViewerRole && (
                 <>
+                <HvButton
+                    id="formula-btn"
+                    onClick={()=>{addRowClickHandler()}}
+                    variant="secondary"
+                    className={classes.controlPanelButtonStyle}
+                    startIcon={
+                      <img
+                        alt=""
+                        src={
+                           ICONS.ROWADDGATOR
+                           
+                        }
+                        className={classes.formulaIconStyle}
+                      />
+                    }
+                  >
+                    {t("AddParameter")}
+                    
+                  </HvButton>
+                  <HvButton
+                    id="addColumn-btn"
+                    onClick={()=>{addColumnClickHandler()}}
+                    variant="secondary"
+                    className={classes.controlPanelButtonStyle}
+                    startIcon={
+                      <img
+                        alt=""
+                        src={
+                          ICONS.ADDCOLUMN
+                       }
+                        className={classes.formulaIconStyle}
+                      />
+                    }
+                  >
+                    {t("AddColumn")}
+                    
+                  </HvButton>
+                  <HvButton
+                    category="semantic"
+                    className={classes.splitter}
+                  ></HvButton>
+                  
                   <HvButton
                     id="formula-btn"
                     onClick={handleFormulasButtonClick}
@@ -518,8 +578,8 @@ function GatorTaskControlPanelView(props) {
                   </div>
                 )}
               {!isLoading && !isViewerRole &&
-                !isProjectArchived && !isPublished &&
-                node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable &&
+                !isProjectArchived &&
+                node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && releaseStatus !== null &&
                 <HvButton
                   category="semantic"
                   icon
@@ -640,6 +700,16 @@ function GatorTaskControlPanelView(props) {
           setPanel={props.setPanel}
           unSelectNode={props.unSelectNode}/>
       }
+      {openNewParaView && 
+        <NewParameterView
+        openNewParaView={openNewParaView} 
+        setOpenNewDataView={setOpenNewDataView} 
+          setOpenNewParaView={setOpenNewParaView}
+          dataType = {dataType} 
+          setDataType = {setDataType}
+          />
+      }
+      <AddEditColumnModel />
     </>
   );
 }

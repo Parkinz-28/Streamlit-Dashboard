@@ -30,6 +30,7 @@ const useStyles = makeStyles((theme) => ({
     height: "100vh",
     objectFit: "contain",
     objectPosition: "center",
+    paddingTop: '40px'
   },
   middlePadding: { padding: "17% 0% 5% 0%" },
   loginButton: { height: "5%", padding: "5px 20px 5px 20px" },

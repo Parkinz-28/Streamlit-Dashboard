@@ -1,7 +1,7 @@
 import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
@@ -225,7 +225,7 @@ const useFormulasWindow = (props) => {
     getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
-        postFormulaExecutionRequest(token, payload)
+        postFormulaEvaluationRequest(token, payload)
           .then((res) => {
             const updatedList = [];
             const keysToUpdate = [];

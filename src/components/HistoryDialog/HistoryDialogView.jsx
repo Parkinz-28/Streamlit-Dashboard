@@ -1,0 +1,71 @@
+import React from "react";
+import {
+  HvDialog, HvDialogTitle
+} from "@hitachivantara/uikit-react-core";
+import { makeStyles } from "@mui/styles";
+import { ICONS } from "@assets/icons/icons";
+import useHistoryDialogView from "./useHistoryDialog";
+import ProjectHistoryView from "./components/ProjectHistoryView";
+import TaskHistoryView from "./components/TaskHistoryView";
+
+const useStyles = makeStyles((theme) => ({
+  dialogPopUp: {
+    overflow: "hidden",
+    "& .HvDialog-paper": {
+      width: "500px",
+      height: "80%"
+    }
+  },
+  dialogTitle: {
+    paddingTop: "20px",
+    marginBottom: "20px",
+    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  }
+}));
+
+const HistoryDialogView = (props) => {
+  const {
+    closeHistoryViewDialog
+  } = useHistoryDialogView(props);
+  const styling = useStyles();
+  return (
+    <>
+      <HvDialog
+        id="HistoryDialog"
+        open={props?.openHistoryDialog || props?.openHistoryDialogView}
+        className={styling.dialogPopUp}
+        onClose={closeHistoryViewDialog}
+      >
+        {(props?.openHistoryDialog || props?.openHistoryDialogView) && (
+          <>
+            <HvDialogTitle
+              id="HistoryTitle"
+              customIcon={<img alt='' src={ICONS.HISTORY} />}
+              className={styling.dialogTitle}
+            >
+              {props?.title}
+            </HvDialogTitle>
+            {props?.openProjectHistory &&
+              <ProjectHistoryView
+                auditResponse={props?.auditResponse}
+                auditData={props?.auditData}
+                auditInitialData={props?.auditInitialData}
+                auditLastSeen={props?.auditLastSeen}
+              />
+            }
+            {props?.openTaskHistoryView &&
+              <TaskHistoryView
+                taskData={props?.taskData}
+                taskInitialData={props?.taskInitialData}
+                taskLastSeen={props?.taskLastSeen}
+                taskResponse={props?.taskResponse}
+              />
+            }
+          </>
+        )}
+      </HvDialog >
+    </>
+  );
+};
+
+export default HistoryDialogView;

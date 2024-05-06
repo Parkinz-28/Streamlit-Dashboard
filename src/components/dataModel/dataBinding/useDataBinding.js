@@ -39,6 +39,7 @@ import {
   integratorStatus,
 } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -69,7 +70,8 @@ const useDataBinding = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const isVectorValidationRequired = useSelector((state) =>state.workspaceStore.canvas.selectedNode.isVectorValidationRequired);
+  const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
+  const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
   const isGatorVectorValidationRequired = useSelector((state) =>state.gatorStore?.gatorRenderData?.is_vector_validation);
   const nodeType = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.type)
   const [targetUnit, setTargetUnit] = useState("");
@@ -109,8 +111,6 @@ const useDataBinding = (props) => {
       return nodesStatus?.data?.current_status;
     }    
   };
-
-  // Fill all node details in suggestion
   props.nodes?.forEach((arr) => {
     if (
       (arr.type === TASK.toLowerCase() ||
@@ -124,6 +124,7 @@ const useDataBinding = (props) => {
         taskId: arr.data.taskId,
         status: getNodeStatus(arr),
         groupID: arr?.data?.study_resource_group_id,
+        station : getCanvasDetails?.reactFlowInstance?.getNode( arr.id)?.data?.station,
         selected:
           props?.sourceNodeName?.toString()?.trim() ===
           arr.data.label.toString().trim(),
@@ -138,13 +139,6 @@ const useDataBinding = (props) => {
   // Form validation
   const schema = yup.object().shape({
     task: yup.string().required(t("TaskMsg")),
-    boundValue: yup
-      .mixed()
-      .test(
-        "is-not-infinity",
-        t("TargetValueErrorMessage"),
-        (value) => value !== INFINITY
-      ),
     parameter: yup.string().required(t("ParamMsg")),
     targetUnitOperatorValue: yup.string().required(t("OperatorMsg")),
   });
@@ -196,7 +190,7 @@ const useDataBinding = (props) => {
           value_type: data.value_type,
           type: data.origin,
           index: index,
-          path: data.path,
+          path: data?.param_key,
         }));
   };
 
@@ -284,7 +278,18 @@ const useDataBinding = (props) => {
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
+  const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
+  const targetNodeStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
 
+  const allNodeIds = suggestionList.map((node) => {
+    return node.id;
+  })
+  const allNodes = useSelector((store) => store.workspaceStore.canvas.workSpace.Nodes);
+  const filteredNodes = allNodes.filter((node) => {
+    if (allNodeIds.includes(node.id)) {
+      return node;
+    }
+  })
 
   const getIntegratorNodeData = (arr, taskValue) => {
     arr?.data &&
@@ -642,6 +647,9 @@ const useDataBinding = (props) => {
     paramId,
     setSourceTargetUnit,
     setSuggestionList,
+    targetNodeStation,
+    filteredNodes,
+    getCanvasDetails
   };
 };
 export default useDataBinding;

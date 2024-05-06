@@ -23,6 +23,11 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
       pinned_at
       user_id
     }
+    project_stage {
+      name
+      fore_color
+      background_color
+    }
   }
 }
 `;
@@ -49,6 +54,11 @@ query GetPinnedProjects($userid: uuid!) {
         country_name
         environment_name
         configuration_name
+      }
+      project_stage {
+        name
+        fore_color
+        background_color
       }
     }
   }
@@ -87,7 +97,7 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
 export const GET_PROJECT_DETAILS = gql`
 query GetProjectDetail($projectid : Int!)
 {
-  project(where:{project_id:{_eq:$projectid}})
+  project(where:{project_id:{_eq:$projectid}}, order_by: {})
   {
     project_id,
     project_name,
@@ -95,7 +105,7 @@ query GetProjectDetail($projectid : Int!)
     selected_studies,
     status,
     visibility
-    project_stations(order_by: {station_shortname: asc}){
+    project_stations(order_by: {station_id: asc}){
       station_name,
       country_name,
       station_shortname,
@@ -104,14 +114,6 @@ query GetProjectDetail($projectid : Int!)
     }
   }
 }`;
-export const GET_ALL_PROJECT_STAGES = gql`
-  query get_all_project_stages {
-    project_stage {
-      description,
-      name
-    }
-  }
-`;
 
 export const GET_ALL_STUDIES_IN_PROJECT = gql`
 query getStudies {
@@ -123,3 +125,25 @@ query getStudies {
   }
 }
 `
+export const GET_LAST_AUDIT_SEEN = gql`
+query GetLastAuditSeen($projectId:Int!) {
+  project_audit_seen(where: {project_id: {_eq: $projectId}}) {
+    last_audit_id_seen
+  }
+}`
+
+export const GET_CANVAS_PUBLISH_DATA = gql`
+query CheckOutdatedCanvasPublished($projectId: Int!) {
+  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}, workspace: {is_context_outdated: {_eq: true}}}) {
+  is_current_published
+  study_name
+  study_id
+  workspace_id
+  workspace {
+  workspace_id
+  is_context_outdated
+  }
+  }
+  }`
+
+

@@ -9,7 +9,7 @@ import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/querie
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
 import ROUTECONTANT from "@core/routeConstants.js";
-import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN } from "@core/constants";
+import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
 
@@ -66,7 +66,7 @@ const useApp = () => {
           .catch((error) => {
             if (
               (error?.message === JWT_TOKEN_MESSAGE ||
-                error?.message?.includes(NO_ROLE_MESSAGE) !== -1) &&
+                (error?.message?.includes(NO_ROLE_MESSAGE) !== -1 || error?.message?.includes(WAIT_FOR_INITLIZATION) === -1)) &&
               userInfo?.my_roles?.data !== undefined
             ) {
               Navigate(`/${ROUTECONTANT.NOACCESS}`);

@@ -8,11 +8,12 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
+import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useTSETaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -46,11 +47,14 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     if (props.node) {
+      if(!props.saveButton){
+        props.handleSaveClick();
+      }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
     }
-  }, [props]);
+  }, [props.node]);
 
   useEffect(() => {
     if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
@@ -233,8 +237,10 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
-    if (!props.saveButton || props.isDirty) {
+    if (!props.saveButton && props.isDirty) {
       props.handleSaveClick();
+    }else if(props.saveButton && props.isDirty){
+      dispatch(callSaveDraft());
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
     const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
@@ -268,6 +274,9 @@ const useTSETaskControlPanel = (props) => {
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
   }
+  const autoBindClickHandler = () => {
+    dispatch(displayAutoBind())
+  }
 
   return {
     isViewerRole,
@@ -293,7 +302,8 @@ const useTSETaskControlPanel = (props) => {
     openTseExportDialog,
     setOpenTseExportDialog,
     closeTseExportDialog,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors,
+    autoBindClickHandler
   };
 };
 

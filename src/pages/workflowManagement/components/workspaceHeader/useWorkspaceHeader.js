@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useSubscription } from "@apollo/client";
 
-import { GET_ALL_PROJECTS_STAGES } from "@core/services/dataService/workSpace/queries";
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS } from "@core/constants";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { updateIsPublished } from "../workspaceCanvas/store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceSlice";
+import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -20,8 +20,6 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const { data: stageData } = useQuery(GET_ALL_PROJECTS_STAGES);
-  const stages = [];
   const [openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup] = useState(false);
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
@@ -31,6 +29,9 @@ const useWorkspaceHeader = (props) => {
   const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
+  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -43,6 +44,18 @@ const useWorkspaceHeader = (props) => {
       },
     }
   );
+
+  const { data: contextOutdatedData} = useSubscription(
+    CONTEXT_UPDATE_STATUS,
+    {
+      variables: {
+        workspaceId: workSpaceSliceInfo?.workSpaceId,
+      },
+    }
+  );
+
+  const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
+  const publishBtnStatus = workSpaceSliceInfo?.allVersions?.find(item => item.workspace_id === workSpaceSliceInfo.workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
@@ -58,6 +71,14 @@ const useWorkspaceHeader = (props) => {
       })
     });
   }, [props.selectedStudies]);
+
+  useEffect(() => {
+    if(publishBtnStatus) {
+    dispatch(getPublishedButtonStatus(true));
+  } else {
+    dispatch(getPublishedButtonStatus(false));
+  }
+  }, [publishBtnStatus])
 
   const handleStudyTabsChange = (e, data, index) => {
     dispatch(updateIsPublished(false));
@@ -103,7 +124,7 @@ const useWorkspaceHeader = (props) => {
         } else {
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${projectStage}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
+          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
         }
       }
     }
@@ -142,64 +163,6 @@ const useWorkspaceHeader = (props) => {
   const handleConfirmationPopUp = () => {
     setOpenExportCanvasPopup(true);
   }
-  const handleStageChange = (selection) => {
-    dispatch(updateIsPublished(false));
-    props.setNewNodesFromResponse(true)
-    props.setShowPaneContext(false)
-    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length === undefined) {
-      dispatch(displayTemplates(false));
-    }
-    if (props.stage !== selection.data && workSpaceSliceInfo.majorVersion.length !== undefined) {
-      dispatch(displayTemplates(false));
-    }
-    workSpaceSliceInfo.setTaskNodeFunc();
-    if (props.isDirty === true) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isStageClicked: true
-      }));
-      if (props.stage !== selection.data) {
-        props.setTempStage(selection.data);
-        props.headerChangeHandler(STAGE);
-      }
-    }
-    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isStageClicked: true
-      }));
-      if (props.stage !== selection.data) {
-        props.setTempStage(selection.data);
-        props.headerChangeHandler(STAGE);
-      }
-    }
-    else {if(props.stage !== selection.data){
-      dispatch(setIsAggregatorPanelOpen(false));
-      props.setOpenDrawer(false);
-      props.setPanel(false);
-      if (!props.saveButton) {
-        if (props.stage !== selection.data) {
-          props.setTempStage(selection.data);
-          props.headerChangeHandler(STAGE);
-        }
-      } else {
-        props.setStage(selection.data);
-        props.setStudyFlag(!props.studyFlag);
-        navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${selection.data}/${studyShortName}/V${workSpaceSliceInfo?.majorVersion}`)
-      }
-    }
-  }
-  }
-
-  stageData?.project_stage.map((data) => {
-    stages.push({
-      label: data?.description,
-      data: data.name,
-      selected: data.name === props?.stage?.toUpperCase()
-    });
-  });
 
   const handleVersionCreation = () => {
     props.setOpenIntregtorDrawer(false)
@@ -236,6 +199,8 @@ const useWorkspaceHeader = (props) => {
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
+      case VERSION_HISTORY: setOpenHistoryDialog(true);
+        break;
       case SAVE_TEMPLATE:
         if (!props.saveButton) {
           props.handleSaveClick();
@@ -255,6 +220,10 @@ const useWorkspaceHeader = (props) => {
         break;
       default: break;
     }
+  }
+
+  const closeHistoryDialog = () => {
+    setOpenHistoryDialog(false)
   }
 
   const onNewTemplatePopupClose = () => {
@@ -280,10 +249,23 @@ const useWorkspaceHeader = (props) => {
     props?.setOpenDrawer(false);
   }
 
+  const navigateToLandingPage = () => {
+    if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
+      dispatch(displayTemplates(false));
+    }
+    if (props?.isDirty === true || workSpaceSliceInfo?.isWorkSpaceSavedOrNot === false) {
+      props.handleConfirmationModal();
+      props.setClicked(prevState => ({
+        ...props.initialClickedData,
+        isDashboardButtonClicked: true
+      }));
+    } else {
+        navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
+    }
+  }
+
   return {
-    stages,
     handleStudyTabsChange,
-    handleStageChange,
     selectedStudyData,
     studyShortName,
     handleVersionCreation,
@@ -305,7 +287,13 @@ const useWorkspaceHeader = (props) => {
     openPublishDialog,
     handlePublishDialog,
     loader,
-    setLoader
+    setLoader,
+    navigateToLandingPage,
+    openHistoryDialog,
+    closeHistoryDialog,
+    isCanvasLocked,
+    isContextOutdated,
+    isEyeCanvasPublished
   };
 }
 export default useWorkspaceHeader;

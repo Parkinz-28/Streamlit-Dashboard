@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
 import { ICONS } from '@assets/icons/icons';
 import { defaultAppStyles } from '@core/themes/defaultAppStyles';
-import { setData, setToggleTableArresterWindow } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
+import { setData, setToggleTableArresterWindow, setInitArresterInputData } from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice';
 import ArresterTable from '@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/ArresterTable';
 import { useSearchParams } from 'react-router-dom';
 import PropTypes from "prop-types";
@@ -18,22 +18,16 @@ const ArresterTextboxDisplay = (props) => {
   const styling = useStyles();
   const dispatch = useDispatch();
   const [openArrester,setOpenArrester] = useState();
-  const studyResourceGroupId = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode?.nodeDetails?.data
-        ?.study_resource_group_id
-  );
+  
+  const studyResourceGroupId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data ?.study_resource_group_id);
   const [searchParams, setSearchParams] = useSearchParams();
-  const inputParamDetails = useSelector(
-    (state) =>
-      state.workspaceStore.canvas.selectedNode.Input.Input_jsonb
-  );
-  const inputMetaDataDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
-  );
+  const inputParamDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
 
   const handleArresterBtnClick = (page) => {
     if (page === t("Arrester_Table_First_Step")) {
+      dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParameterData))));
       dispatch(setToggleTableArresterWindow(false));
     }
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
@@ -44,7 +38,7 @@ const ArresterTextboxDisplay = (props) => {
     setOpenArrester(false);
   };
 
-  const initParameterData = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.initInputValues);
+
   return (
     <div
       className={

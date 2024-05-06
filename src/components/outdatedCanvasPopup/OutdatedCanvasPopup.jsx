@@ -2,9 +2,9 @@ import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, Hv
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
-import { setControlPanelDirty } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { setControlPanelDirty } from '@pages/workflowManagement/components/store/workspaceSlice';
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { disableAllButtonsInWorkSpace, setOutdatedPopupStatus } from '@pages/workflowManagement/useWorkspaceManagementSlice';
+import { disableAllButtonsInWorkSpace, setOutdatedPopupStatus } from '@pages/workflowManagement/workspaceManagementSlice';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';

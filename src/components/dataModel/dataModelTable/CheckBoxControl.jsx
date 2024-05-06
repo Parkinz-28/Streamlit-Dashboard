@@ -1,7 +1,7 @@
 import { HvCheckBox } from "@hitachivantara/uikit-react-core";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 function CheckBoxControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
