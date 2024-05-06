@@ -10,7 +10,6 @@ const useAggIntNodes = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const studyID = useSelector((store) => store.workspaceStore.canvas.workSpace.study_id);
   const { data: statusData, loading: statusLoading } = useSubscription(
     GET_INTEGRATOR_SUBSCRIPTION_DATA,
     {
@@ -31,7 +30,6 @@ const useAggIntNodes = (props) => {
         )
       );
     }
-    props?.data?.setTaskNodeStatus(statusData);
   }, [statusData?.get_aggregator_table_instance_data[0]?.pulled_status]);
 
   return { statusData, statusLoading };

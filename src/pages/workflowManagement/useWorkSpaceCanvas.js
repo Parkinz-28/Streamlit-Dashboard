@@ -891,44 +891,6 @@ const useWorkSpaceCanvas = (props) => {
             ...initialClickedData,
         }));
     };
-    // TODO:  Commented below code revisit again
-    useEffect(() => {
-        if (taskNodeStatus) {
-
-            setNodes((nds) =>
-                nds.map((node) => {
-                    if (taskNodeStatus?.get_aggregator_table_instance_data !== undefined && taskNodeStatus?.get_aggregator_table_instance_data[0]?.aggregator_table_id === node?.data?.tableId && node?.type === INTEGRATOR[0]) {
-                        return {
-                            ...node,
-                            execution_status:
-                                taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status,
-                            data: {
-                                ...node.data,
-                                current_status:
-                                    taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status
-                            },
-                        }
-                    }
-                    if (taskNodeStatus?.task_instance_execution !== undefined && node?.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
-                        return {
-                            ...node,
-                            execution_status:
-                                taskNodeStatus?.task_instance_execution[0]?.execution_status,
-                            data: {
-                                ...node.data,
-                                current_status:
-                                    taskNodeStatus?.task_instance_execution[0]?.execution_status
-                            },
-                        };
-                    }
-                    else {
-                        return node;
-                    }
-                })
-            );
-        dispatch(integratorStatus(nodes))
-        }
-    }, [taskNodeStatus, panel]);
 
     const addTextNode = (event) => {
         removeAllSelection()

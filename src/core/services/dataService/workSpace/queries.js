@@ -293,6 +293,19 @@ export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid:
   }
 }`
 
+export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources($workspaceid: Int!) {
+  fn_get_workspace_binding_sources(args: {p_workspace_id: $workspaceid}) {
+    node_id
+    node_label
+    node_status
+    node_type
+    station_name
+    workspace_id
+    task_id
+    table_id
+  }
+}`
+
 export const GET_MAPPING_PARAMETERS = gql`query GetListMappingParameter($workspaceid:Int!,$taskinstanceid:Int!,$sourcetaskinstances:jsonb!)
 {
   fn_get_list_mapping_parameter(args: {workspaceid: $workspaceid, taskinstanceid:$taskinstanceid, source_task_instances:$sourcetaskinstances }) {

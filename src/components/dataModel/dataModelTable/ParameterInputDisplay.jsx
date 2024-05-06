@@ -464,14 +464,10 @@ function ParameterInputDisplay(props) {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={availableNodesForBinding}
-          workspaceId={workSpaceId}
-          dataBindingNodes={availableNodesForBinding}
           title={parameterDetails?.displayName}
           isAggrigator={isAggregatorPanel}
           isMMT={isMMTNode}
           taskLabel={selectedTaskNodeDetails?.data?.label}
-          targetTaskId={selectedTaskNodeDetails?.data?.taskId}
           boundDataCallBack={boundDataCallBack}
           valueType={parameterDetails?.value?.value_type}
         ></DataBindingView>
