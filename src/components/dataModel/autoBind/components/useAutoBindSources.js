@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect,useState } from 'react';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
@@ -6,9 +6,13 @@ import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loa
 import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { SKIPPED_PARAMS_REASON } from '@core/constants';
  
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
+    const [open, setOpen] = useState(false);
+    const [anchorEl, setAnchorEl] = useState(null)
+    const [hoveredRow, setHoveredRow] = useState([])
     const { workSpaceId, TargetInstance } = props;
     const [getMappingParameters] = useLazyQuery(GET_MAPPING_PARAMETERS, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
@@ -103,6 +107,35 @@ const useAutoBindSources = (props) => {
                 onMoveDownPrecedency(item.source); break;
         }
     }
+    /**
+   *
+   * @param {*} event
+   * Event to display the node information on mouse over
+   */
+    const handleClickInfoEnter = (event, item) => {
+        // Split the string into an array
+        let arr = item.invaliddatabindingreason.split(',')
+        // Setting error reason based on type
+        if((arr.includes(SKIPPED_PARAMS_REASON['InvalidSourceParam']) || arr.includes(SKIPPED_PARAMS_REASON['InvalidTargetParam'])) && arr.includes(SKIPPED_PARAMS_REASON['Incompatible'])){
+            setHoveredRow([SKIPPED_PARAMS_REASON['MissingParamReason'],SKIPPED_PARAMS_REASON['IncompatibleTypeReason']])
+        }else if((arr.includes(SKIPPED_PARAMS_REASON['InvalidSourceParam']) || arr.includes(SKIPPED_PARAMS_REASON['InvalidTargetParam'])) && !arr.includes(SKIPPED_PARAMS_REASON['Incompatible']) ){
+            setHoveredRow([SKIPPED_PARAMS_REASON['MissingParamReason']])
+        }else{
+            setHoveredRow([SKIPPED_PARAMS_REASON['IncompatibleTypeReason']])
+        }
+        setAnchorEl(event.currentTarget);
+        setOpen(true);
+    };
+ 
+  /**
+   *
+   * @param {*} event
+   * Event to hide the node information on mouse exit
+   */
+    const handleClickInfoLeave = (event) => {
+        setAnchorEl(event.currentTarget);
+        setOpen(false);
+    };
     return {
         openPanel,
         getBindingsCount,
@@ -112,7 +145,12 @@ const useAutoBindSources = (props) => {
         sourceSuggestions,
         selectedSourceNodes,
         getCanvasDetails,
-        targetStation
+        targetStation,
+        handleClickInfoEnter,
+        handleClickInfoLeave,
+        anchorEl,
+        open,
+        hoveredRow
     };
 };
 
