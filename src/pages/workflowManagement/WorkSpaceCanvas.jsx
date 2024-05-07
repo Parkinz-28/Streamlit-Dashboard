@@ -56,7 +56,6 @@ const WorkSpaceCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        openIntregtorDrawer,
         setOpenIntregtorDrawer,
         onDragOver,
         onDrop,
@@ -104,11 +103,8 @@ const WorkSpaceCanvas = (props) => {
         setShowPaneContext,
         setClicked,
         setContextEvent,
-        selectedInegratorBtnData,
         isAggregatorPanelOpen,
-        creteDynamicAggIntNodes,
         closAggregatorPanel,
-        onNodeDragStart,
         reactFlowInstance,
         propsisProjectArchived,
         isPublished,
@@ -324,7 +320,6 @@ const WorkSpaceCanvas = (props) => {
                                                 }
                                             }
                                         }}
-                                        onNodeDragStart={onNodeDragStart}
                                         onNodeDrag={(e, node) => onNodeDrag(e, node)}
                                         onMove={onPanMovement}
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
@@ -343,13 +338,16 @@ const WorkSpaceCanvas = (props) => {
                                         fitView
                                         minZoom={0}
                                     >
-                                        <Background />                                     
-                                            <>
+                                        <Background />
+                                                                             
+                                            <>   
                                                 <Controls
                                                     showInteractive={ableLock}
                                                     className={panel ? classes.controlPosition : ""}
                                                     position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
                                                 />
+                                                {!propsisProjectArchived && !isPublished && !isViewerRole && (
+                                                    <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
@@ -368,7 +366,11 @@ const WorkSpaceCanvas = (props) => {
                                                 >
                                                     <img src={ICONS.TEXT} alt="textIcon" />
                                                 </Fab>
+                                                </>
+                                                )}
+                                            
                                             </>
+                                        
                                     </ReactFlow>
                                 </div>
                                 {panel && displayControlPanel()}

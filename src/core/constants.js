@@ -641,13 +641,11 @@ export const SAVE_DRAFT = "SAVE_DRAFT";
 export const DISCARD_DRAFT = "DISCARD_DRAFT";
 export const CALCULATED = "CALCULATED";
 export const NEW_CALCULATION = "NEW_CALCULATION";
+export const VALIDATION_ERROR = "Validation error";
 export const SKIPPED_PARAMS_REASON = {
-  InvalidSourceParam : "invaliadSourceParam",
-  InvalidTargetParam : "invaliadTargetParam",
-  Incompatible : "incompatible",
-  ValidationError  : "Validation error",
-  MissingParamReason : "Source or target parameter is missing",
-  IncompatibleTypeReason : "Source and target parameter types are incompatible"
-}
+  invalidSourceParam : "Source or target parameter is missing",
+  invalidTargetParam : "Source or target parameter is missing",
+  incompatible : "Source and target parameter types are incompatible",
+};
 
 

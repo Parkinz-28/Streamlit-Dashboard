@@ -275,7 +275,8 @@ const WorkspaceHeaderView = (props) => {
     closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
-    isEyeCanvasPublished
+    isEyeCanvasPublished,
+    isProjectArchived
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -502,7 +503,7 @@ const WorkspaceHeaderView = (props) => {
             })}
             hasTooltips={true}
           ></HvDropdown>
-          { isCanvasLocked || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
+          { (isCanvasLocked && !isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
             <>
               <HvButton
                 id="new-version-btn"

@@ -8,7 +8,7 @@ import useStyles from "./styles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { INPUT, SKIPPED_PARAMS_REASON } from '@core/constants';
+import { INPUT, VALIDATION_ERROR } from '@core/constants';
 import Popper from "@mui/material/Popper";
 import useAutoBindSources from './useAutoBindSources';
 
@@ -62,10 +62,11 @@ const AutoBindParameterMappings = (props) => {
           {mappings?.appliedMappings &&
             [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === true)
               .map((mapping, index) => {
-                const lastMapping = mappings?.appliedMappings.length - 1;
+                const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === true);
+                const lastMapping = filteredMapping.length - 1;
                 let sourceborderStyle = classes.sourceInputDefaultStyle;
                 let borderStyle = classes.targetInputDefaultStyle;
-                if (mappings?.appliedMappings.length > 1) {
+                if (filteredMapping.length > 1) {
                   borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
                   sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
                 }
@@ -96,10 +97,11 @@ const AutoBindParameterMappings = (props) => {
           {mappings?.appliedMappings &&
             [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === false)
               .map((mapping, index) => {
-                const lastMapping = mappings?.appliedMappings.length - 1;
+                const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === false);
+                const lastMapping = filteredMapping.length - 1;
                 let sourceborderStyle = classes.sourceInputDefaultStyle;
                 let borderStyle = classes.targetInputDefaultStyle;
-                if (mappings?.appliedMappings.length > 1) {
+                if (filteredMapping.length > 1) {
                   borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
                   sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
                 }
@@ -128,7 +130,7 @@ const AutoBindParameterMappings = (props) => {
               className={classes.missingType}
               variant="highlightText"
             >
-              {SKIPPED_PARAMS_REASON['ValidationError']}
+              {VALIDATION_ERROR}
             </HvTypography>
 
             {hoveredRow?.length !== 0 &&

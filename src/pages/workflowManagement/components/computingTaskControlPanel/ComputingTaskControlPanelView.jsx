@@ -421,17 +421,12 @@ function ComputingTaskControlPanelView(props) {
                     },
                   },
                 ]}
-              >
-                <HvTypography className={classes.taskPopper}>
+              >  
                 <HvTypography
-                  className={classes.taskGroupTitle}
                   variant="highlightText"
+                  className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: 
-                </HvTypography>
-                <HvTypography variant="normalText">
-                   {props?.node?.data?.taskName} {t("v")}{versionNum?.task?.ts_version}
-                </HvTypography>
+                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}{versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
                   {props?.node?.data?.description}

@@ -101,7 +101,10 @@ export const trimSpecialchars = (value) => {
 
 //Below function checks the type of vector value
 export function getVectorType(input) {
-  let result = vectorType.ONLYCOLUMNS;
+  let result;
+  if(input === undefined || input === ''){
+    result = vectorType.ONLYCOLUMNS;
+  }
   if (input[input.length - 1] === ';') {
     input = input.substring(0, input.length - 1);
   }

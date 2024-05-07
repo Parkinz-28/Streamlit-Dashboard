@@ -112,17 +112,14 @@ const useAutoBindSources = (props) => {
    * @param {*} event
    * Event to display the node information on mouse over
    */
-    const handleClickInfoEnter = (event, item) => {
-        // Split the string into an array
-        let arr = item.invaliddatabindingreason.split(',')
-        // Setting error reason based on type
-        if((arr.includes(SKIPPED_PARAMS_REASON.InvalidSourceParam) || arr.includes(SKIPPED_PARAMS_REASON.InvalidTargetParam)) && arr.includes(SKIPPED_PARAMS_REASON.Incompatible)){
-            setHoveredRow([SKIPPED_PARAMS_REASON.MissingParamReason,SKIPPED_PARAMS_REASON.IncompatibleTypeReason])
-        }else if((arr.includes(SKIPPED_PARAMS_REASON.InvalidSourceParam) || arr.includes(SKIPPED_PARAMS_REASON.InvalidTargetParam)) && !arr.includes(SKIPPED_PARAMS_REASON.Incompatible) ){
-            setHoveredRow([SKIPPED_PARAMS_REASON.MissingParamReason])
-        }else{
-            setHoveredRow([SKIPPED_PARAMS_REASON.IncompatibleTypeReason])
-        }
+    const handleClickInfoEnter = (event, items) => {
+        let arr = items.invaliddatabindingreason.split(',')
+        let reasonArray = [];
+        arr?.map((item) => {
+            if(!reasonArray.includes(SKIPPED_PARAMS_REASON[item]))
+                reasonArray.push(SKIPPED_PARAMS_REASON[item])
+        });
+        setHoveredRow(reasonArray)
         setAnchorEl(event.currentTarget);
         setOpen(true);
     };
