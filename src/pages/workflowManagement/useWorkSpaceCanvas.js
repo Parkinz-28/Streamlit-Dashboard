@@ -243,7 +243,8 @@ const useWorkSpaceCanvas = (props) => {
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+    
+    useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
           variables: {
