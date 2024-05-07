@@ -86,11 +86,13 @@ const useGatorTaskControlPanel = (props) => {
         setUpdatedDataModel(updated_data_model);
       }
     }
+  }, [loading, data ]);
 
-    getModifiedStatus({
-      variables: { aggregatorInstanceId : props.taskInstanceId }
-    });
-  }, [loading, data, props.taskInstanceId, getModifiedStatus, setUpdatedDataModel]);
+  useEffect(() => {
+      getModifiedStatus({
+        variables: { aggregatorInstanceId: props.taskInstanceId }
+      });
+  }, [props.taskInstanceId, tabelStatus]);
 
   useEffect(() => {
     if (props.node) {

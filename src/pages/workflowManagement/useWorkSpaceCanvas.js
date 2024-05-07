@@ -2223,7 +2223,7 @@ const useWorkSpaceCanvas = (props) => {
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
-                taskinstanceid: contextNode?.id
+                nodeid: contextNode?.id
             }
         }).then((res) => {
             if (res?.data) {
