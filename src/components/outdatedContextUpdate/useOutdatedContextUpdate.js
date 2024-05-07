@@ -45,6 +45,7 @@ const useOutdatedContextUpdate = (props) => {
   };
 
   const contextUpdate = () => {
+    console.log('kkkkk')
     updateContextApi({
       variables:{
         "workspaceid": workSpaceId,
@@ -63,7 +64,8 @@ const useOutdatedContextUpdate = (props) => {
     outdatedData,
     openOutdatedContextPopup,
     OutdatedPopupLoading,
-    isPublished
+    isPublished,
+    contextUpdate
   };
 };
 
