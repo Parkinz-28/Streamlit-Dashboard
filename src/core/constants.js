@@ -595,6 +595,7 @@ export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
 export const isenabled = "isenabled";
 export const isrequired = "isrequired";
+export const options = "options"
 export const FORMULA = "formula";
 export const VARIABLES = "variables";
 export const ARRESTERTABLE = "Arrester_Table";
