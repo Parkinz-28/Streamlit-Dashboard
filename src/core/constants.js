@@ -225,7 +225,6 @@ export const ERRORS_MESSAGES = {
     "The value should not be greater than [MAX]",
     "Value should not be equal to [VALUE]",
   ],
-  VectorRangeMismatch:[ "Operating points should be within the range of [MIN] to [MAX]"],
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
   UniqueAliasName: "Alias name should be unique",
@@ -642,6 +641,3 @@ export const SAVE_DRAFT = "SAVE_DRAFT";
 export const DISCARD_DRAFT = "DISCARD_DRAFT";
 export const CALCULATED = "CALCULATED";
 export const NEW_CALCULATION = "NEW_CALCULATION";
-export const VECTORRANGEMISMATCH = "VectorRangeMismatch";
-
-
