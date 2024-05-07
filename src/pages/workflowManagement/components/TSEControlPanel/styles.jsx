@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme) => ({
       paddingBottom: 10,
     },
     versionGroup: {
-      paddingTop: "5px",
+      paddingTop: "10px",
     },
     inputOutputContainer: {
       width: "100%",
