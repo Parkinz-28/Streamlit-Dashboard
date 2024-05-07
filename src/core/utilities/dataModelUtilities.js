@@ -471,31 +471,15 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         case 'RangeCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             let valueType = getVectorType(item?.value);
-            if (vectorType.ONLYCOLUMNS === valueType && item?.InputParameterDimensionType === "1D") {
-              const inputStrings = item?.value?.toString().split(',');
-              let rangeCheck = [];
+            if ((vectorType.ONLYCOLUMNS === valueType || vectorType.ROWSCOLUMNS === valueType ||
+              vectorType.ONLYROWS) && (item?.InputParameterDimensionType === "1D" || item?.InputParameterDimensionType === "2D")) {
+              const inputStrings = item?.value?.toString().replace(';', ',').split(',');
               for (let value of inputStrings) {
-                let error = getRangeCheckError(value, errorRule);
-                if (error?.length > 0) {
-                  rangeCheck.push(error);
+                let rangeError = getRangeCheckError(value, errorRule);
+                if (rangeError?.length > 0) {
+                  errors = [...errors, ...rangeError]
                   break;
                 }
-              }
-              if (rangeCheck.length > 0) {
-                errors = [...errors, ...rangeCheck]
-              }
-            } else if ((vectorType.ROWSCOLUMNS === valueType || vectorType.ONLYROWS === valueType) && item?.InputParameterDimensionType === "2D") {
-              let rangeCheck = [];
-              item?.value.split(';').map(item => {
-                item.split(',').map(value => {
-                  let error = getRangeCheckError(value, errorRule);
-                  if (error?.length > 0) {
-                    rangeCheck.push(error);
-                  }
-                })
-              })
-              if (rangeCheck.length > 0) {
-                errors = [...errors, ...rangeCheck[0]]
               }
             }
              else {
