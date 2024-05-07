@@ -394,6 +394,14 @@ query CompareWorkspaceProjectContext($workspaceid:Int!,$projectid:Int!) {
   }
 }`
 
+export const GET_MODIFIED_STATUS = gql`
+  query GetModifiedStatus($aggregatorInstanceId: Int!) {
+    aggregator_instance(where: {aggregator_instance_id: {_eq: $aggregatorInstanceId}}) {
+      aggregator_instance_id
+      updated_data_model
+    }
+  }
+`;
 export const GET_LAST_AUDIT_SEEN = gql`
 query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
   task_instance_audit_seen(where: {workspace_id: {_eq: $workspaceId}, task_instance_id: {_eq: $taskInstanceId}}) {
