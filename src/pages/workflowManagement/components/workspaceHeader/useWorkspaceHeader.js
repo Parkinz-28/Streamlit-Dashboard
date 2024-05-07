@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useSubscription } from "@apollo/client";
 
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED } from "@core/constants";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
@@ -32,6 +32,8 @@ const useWorkspaceHeader = (props) => {
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -293,7 +295,8 @@ const useWorkspaceHeader = (props) => {
     closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
-    isEyeCanvasPublished
+    isEyeCanvasPublished,
+    isProjectArchived
   };
 }
 export default useWorkspaceHeader;

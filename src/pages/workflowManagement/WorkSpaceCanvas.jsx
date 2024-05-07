@@ -338,13 +338,16 @@ const WorkSpaceCanvas = (props) => {
                                         fitView
                                         minZoom={0}
                                     >
-                                        <Background />                                     
-                                            <>
+                                        <Background />
+                                                                             
+                                            <>   
                                                 <Controls
                                                     showInteractive={ableLock}
                                                     className={panel ? classes.controlPosition : ""}
                                                     position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
                                                 />
+                                                {!propsisProjectArchived && !isPublished && !isViewerRole && (
+                                                    <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
@@ -363,7 +366,11 @@ const WorkSpaceCanvas = (props) => {
                                                 >
                                                     <img src={ICONS.TEXT} alt="textIcon" />
                                                 </Fab>
+                                                </>
+                                                )}
+                                            
                                             </>
+                                        
                                     </ReactFlow>
                                 </div>
                                 {panel && displayControlPanel()}
