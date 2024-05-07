@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
+import { VECTORRANGEMISMATCH, SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -346,10 +346,18 @@ export const getRangeCheckError = (value, errorRule) => {
     parsedValue = value;
   }
   if (parsedValue < errorRule?.condition?.minValue || (value === "" && errorRule?.condition?.minValue !== undefined)) {
-    return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue)];
+    if (errorRule.messageKey === VECTORRANGEMISMATCH) {
+      return [ERRORS_MESSAGES[errorRule.messageKey][0].replaceAll('[MIN]', errorRule?.condition?.minValue).replaceAll('[MAX]', errorRule?.condition?.maxValue)];
+    } else {
+      return [ERRORS_MESSAGES[errorRule.messageKey][0].replace('[MIN]', errorRule?.condition?.minValue)];
+    }
   }
   if (parsedValue > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
-    return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
+    if (errorRule.messageKey === VECTORRANGEMISMATCH) {
+      return [ERRORS_MESSAGES[errorRule.messageKey][0].replaceAll('[MIN]', errorRule?.condition?.minValue).replaceAll('[MAX]', errorRule?.condition?.maxValue)];
+    } else {
+      return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
+    }
   }
   if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parsedValue)) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
@@ -463,15 +471,34 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
         case 'RangeCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
             let valueType = getVectorType(item?.value);
-            if (vectorType.ONLYCOLUMNS === valueType && item?.InputParameterDimensionType === '1D') {
+            if (vectorType.ONLYCOLUMNS === valueType && item?.InputParameterDimensionType === "1D") {
               const inputStrings = item?.value?.toString().split(',');
+              let rangeCheck = [];
               for (let value of inputStrings) {
                 let error = getRangeCheckError(value, errorRule);
                 if (error?.length > 0) {
-                  errors = [...errors, ...error]
+                  rangeCheck.push(error);
+                  break;
                 }
               }
-            } else {
+              if (rangeCheck.length > 0) {
+                errors = [...errors, ...rangeCheck]
+              }
+            } else if ((vectorType.ROWSCOLUMNS === valueType || vectorType.ONLYROWS === valueType) && item?.InputParameterDimensionType === "2D") {
+              let rangeCheck = [];
+              item?.value.split(';').map(item => {
+                item.split(',').map(value => {
+                  let error = getRangeCheckError(value, errorRule);
+                  if (error?.length > 0) {
+                    rangeCheck.push(error);
+                  }
+                })
+              })
+              if (rangeCheck.length > 0) {
+                errors = [...errors, ...rangeCheck[0]]
+              }
+            }
+             else {
               const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
               if (RangeCheckerrors.length > 0) {
                 errors = [...errors, ...RangeCheckerrors]

@@ -224,8 +224,8 @@ export const ERRORS_MESSAGES = {
     "The value should not be less than [MIN]",
     "The value should not be greater than [MAX]",
     "Value should not be equal to [VALUE]",
-    "Operating points should be within the range of -0.5 to 2"
   ],
+  VectorRangeMismatch:[ "Operating points should be within the range of [MIN] to [MAX]"],
   DimensionMismatch: "Dimensions mismatch",
   InvalidVector: "Invalid vector",
   UniqueAliasName: "Alias name should be unique",
@@ -635,5 +635,6 @@ export const PROJECT_CREATED ="PROJECT_CREATED";
 export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
 export const FALSE = "false";
 export const CANVAS_OBSOLETE_WARNING = 'Canvas is obsolete';
-export const EXPRESSIONFORMULA = "expressionFormula"
+export const EXPRESSIONFORMULA = "expressionFormula";
+export const VECTORRANGEMISMATCH = "VectorRangeMismatch";
 
