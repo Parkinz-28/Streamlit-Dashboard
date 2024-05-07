@@ -65,7 +65,9 @@ const useOutdatedContextUpdate = (props) => {
     openOutdatedContextPopup,
     OutdatedPopupLoading,
     isPublished,
-    contextUpdate
+    contextUpdate,
+    isCanvasLocked,
+    isProjectArchived
   };
 };
 
