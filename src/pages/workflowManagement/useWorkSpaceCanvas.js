@@ -137,14 +137,7 @@ const useWorkSpaceCanvas = (props) => {
     const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
-    const {isInputsHasAnyValidationErrors } = useSelector(
-        (state) => {
-          const store = state.gatorStore;
-          return {
-            isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
-          }
-        }
-      );
+    const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -250,7 +243,8 @@ const useWorkSpaceCanvas = (props) => {
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+    
+    useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
           variables: {
@@ -1140,51 +1134,13 @@ const useWorkSpaceCanvas = (props) => {
                 setOpenContext(false);
                 setAnchorEl(null);
                 handlePanelMovement();
-                checkOverlapping(node);
                 if (!outdatedPopup) {
                     setWorkSpaceState(false);
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, nodesBeforeDrag]
+        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance]
     );
-
-    const onNodeDragStart = (evt, node) => {
-        setNodesBeforeDrag(reactFlowInstance?.getNodes())
-    };
-
-    //PREVENT OVERLAPPING OF NODES LOGIC
-    const checkOverlapping = (draggedNode, dragDrop) => {
-        const allNodes = reactFlowInstance?.getNodes();
-        // Check for overlap with other nodes
-        const overlappingNode = allNodes.find((n) => {
-            if (n.id === draggedNode.id) {
-                // Skip checking against itself
-                return false;
-            }
-            if (n.type === NODE_TEXT) {
-                return false
-            }
-            // Check for overlap on any side
-            const overlapsHorizontally =
-                draggedNode.position.x < n.position.x + n.width &&
-                draggedNode.position.x + draggedNode.width > n.position.x;
-            const overlapsVertically =
-                draggedNode.position.y < n.position.y + n.height &&
-                draggedNode.position.y + draggedNode.height > n.position.y;
-
-            return overlapsHorizontally && overlapsVertically;
-        });
-
-        if (dragDrop === DRAG_DROP && overlappingNode) {
-            return true;
-        }
-        if (overlappingNode && !dragDrop && draggedNode.type !== NODE_TEXT) {
-            // If overlap is detected, reset the position to the initial position
-            reactFlowInstance.setNodes(nodesBeforeDrag);
-        }
-    }
-
     const onDrop = (event) => {
         event.preventDefault();
         let counter = 0;
@@ -1299,14 +1255,11 @@ const useWorkSpaceCanvas = (props) => {
             },
         };
 
-        const overlappingDetected = checkOverlapping(newNode, DRAG_DROP)
-        if (!overlappingDetected) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             if (!outdatedPopup) {
                 setWorkSpaceState(false);
             }
-        }
     };
 
 
@@ -1571,8 +1524,6 @@ const useWorkSpaceCanvas = (props) => {
                     station:copiedNodeDetails.data.station            },
         };
 
-        const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
-        if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
@@ -1611,7 +1562,6 @@ const useWorkSpaceCanvas = (props) => {
             }
             dispatch(getInitialEdges(newEdgesArrayObj));
             dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
-        }
     };
 
     //Copy a text node from the context menu
@@ -2464,7 +2414,6 @@ const useWorkSpaceCanvas = (props) => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
         displaySuccessSnackBar,
