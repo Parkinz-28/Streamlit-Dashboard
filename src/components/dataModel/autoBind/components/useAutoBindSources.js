@@ -116,12 +116,12 @@ const useAutoBindSources = (props) => {
         // Split the string into an array
         let arr = item.invaliddatabindingreason.split(',')
         // Setting error reason based on type
-        if((arr.includes(SKIPPED_PARAMS_REASON['InvalidSourceParam']) || arr.includes(SKIPPED_PARAMS_REASON['InvalidTargetParam'])) && arr.includes(SKIPPED_PARAMS_REASON['Incompatible'])){
-            setHoveredRow([SKIPPED_PARAMS_REASON['MissingParamReason'],SKIPPED_PARAMS_REASON['IncompatibleTypeReason']])
-        }else if((arr.includes(SKIPPED_PARAMS_REASON['InvalidSourceParam']) || arr.includes(SKIPPED_PARAMS_REASON['InvalidTargetParam'])) && !arr.includes(SKIPPED_PARAMS_REASON['Incompatible']) ){
-            setHoveredRow([SKIPPED_PARAMS_REASON['MissingParamReason']])
+        if((arr.includes(SKIPPED_PARAMS_REASON.InvalidSourceParam) || arr.includes(SKIPPED_PARAMS_REASON.InvalidTargetParam)) && arr.includes(SKIPPED_PARAMS_REASON.Incompatible)){
+            setHoveredRow([SKIPPED_PARAMS_REASON.MissingParamReason,SKIPPED_PARAMS_REASON.IncompatibleTypeReason])
+        }else if((arr.includes(SKIPPED_PARAMS_REASON.InvalidSourceParam) || arr.includes(SKIPPED_PARAMS_REASON.InvalidTargetParam)) && !arr.includes(SKIPPED_PARAMS_REASON.Incompatible) ){
+            setHoveredRow([SKIPPED_PARAMS_REASON.MissingParamReason])
         }else{
-            setHoveredRow([SKIPPED_PARAMS_REASON['IncompatibleTypeReason']])
+            setHoveredRow([SKIPPED_PARAMS_REASON.IncompatibleTypeReason])
         }
         setAnchorEl(event.currentTarget);
         setOpen(true);
