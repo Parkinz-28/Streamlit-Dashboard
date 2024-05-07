@@ -308,6 +308,7 @@ export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources
     workspace_id
     task_id
     table_id
+    aggregator_instance_id
   }
 }`
 

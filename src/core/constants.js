@@ -642,3 +642,6 @@ export const SAVE_DRAFT = "SAVE_DRAFT";
 export const DISCARD_DRAFT = "DISCARD_DRAFT";
 export const CALCULATED = "CALCULATED";
 export const NEW_CALCULATION = "NEW_CALCULATION";
+export const NUMBER = "number";
+
+
