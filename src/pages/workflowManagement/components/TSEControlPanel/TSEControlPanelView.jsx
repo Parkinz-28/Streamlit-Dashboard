@@ -57,6 +57,7 @@ function TSETaskControlPanelView(props) {
     setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
+    versionNum
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -122,10 +123,10 @@ function TSETaskControlPanelView(props) {
                 ]}
               >
                 <HvTypography
-                  className={classes.taskGroupTitle}
                   variant="highlightText"
+                  className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName}
+                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}{versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
                   {props?.node?.data?.description}
@@ -134,7 +135,11 @@ function TSETaskControlPanelView(props) {
                   className={classes.versionGroup}
                   variant="normalText"
                 >
-                  {t("version")} {props?.node?.data?.version}
+                  {(versionNum?.task?.gs_version > 1) ? 
+                 <HvTypography variant="placeholderText">
+                  {t("GridStarRevision")} {versionNum?.task?.gs_version}
+                 </HvTypography> : ""
+                 }
                 </HvTypography>
               </Popper>
             </div>

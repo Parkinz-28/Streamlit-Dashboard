@@ -1157,14 +1157,10 @@ function GatorDataModel(props) {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={availableNodesForBinding}
-          workspaceId={workSpaceId}
-          dataBindingNodes={availableNodesForBinding}
           title={currentParam?.sourceDisplayName}
           isAggrigator={false}
           isMMT={false}
           taskLabel={selectedTaskNodeDetails?.data?.label}
-          targetTaskId={selectedTaskNodeDetails?.data?.aggregator_instance_id}
           boundDataCallBack={boundDataCallBack}
           valueType={currentParam?.value_type}
           aliasesData={inputMetaDataDetails}

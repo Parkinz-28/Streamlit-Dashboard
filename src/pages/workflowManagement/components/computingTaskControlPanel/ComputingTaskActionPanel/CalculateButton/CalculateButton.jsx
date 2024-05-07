@@ -25,7 +25,43 @@ import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
+  const SpinnerAnimation = keyframes`
+  to {
+      transform: rotate(360deg);
+  }
+  `;
 
+  const Spinner = styled.div`
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo4};
+  animation: ${SpinnerAnimation} 0.8s linear infinite;
+  &::after {
+  content: "";
+  box-sizing: box-border;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: ${props => props.theme.hv.palette.accent.acce1};
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  }
+  &::before {
+  content: "";
+  position: absolute;
+  background: ${props => props.theme.hv.palette.accent.acce1};
+  width: 8px;
+  height: 8px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  }
+  `;
 function CalculateButton(props) {
   const { t } = useTranslation();
   const {
@@ -51,43 +87,7 @@ function CalculateButton(props) {
   const theme = useTheme();
   let taskName = props.selectedTaskNodeDetails?.data?.taskName;
 
-  const SpinnerAnimation = keyframes`
-            to {
-                transform: rotate(360deg);
-            }
-        `;
-  
-  const Spinner = styled.div`
-    position: relative;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 2px solid ${theme.hv.palette.atmosphere.atmo4};
-    animation: ${SpinnerAnimation} 0.8s linear infinite;
-    &::after {
-      content: "";
-      box-sizing: box-border;
-      position: absolute;
-      left: 0;
-      top: 0;
-      background: ${theme.hv.palette.accent.acce1};
-      width: 10px;
-      height: 10px;
-      transform: translate(-50%, 50%);
-      border-radius: 50%;
-    }
-    &::before {
-      content: "";
-      position: absolute;
-      background: ${theme.hv.palette.accent.acce1};
-      width: 8px;
-      height: 8px;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-    }
-  `;
+ 
 
   const useStyles = makeStyles((theme) => ({
     splitter: {
@@ -209,7 +209,7 @@ function CalculateButton(props) {
       )}
       {calculating && (
         <>
-          {executionStatus === taskExecutionStatus.Calculating && <Spinner />}
+          {executionStatus === taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
           <HvButton
             id={getExecutionMessage(executionStatus)}
             category="semantic"

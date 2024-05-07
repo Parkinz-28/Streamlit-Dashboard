@@ -8,6 +8,7 @@ import { disableAllButtonsInWorkSpace } from "@pages/workflowManagement/workspac
 import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
+import { ARCHIVED } from "@core/constants";
 
 const useOutdatedContextUpdate = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService();
@@ -21,6 +22,8 @@ const useOutdatedContextUpdate = (props) => {
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
 
   const [getWorkspaceProjectContext, {loading: OutdatedPopupLoading}] = useLazyQuery(COMPARE_WORKSPACE_PROJECT_CONTEXT, { fetchPolicy: 'no-cache' });
 
@@ -60,8 +63,7 @@ const useOutdatedContextUpdate = (props) => {
     outdatedData,
     openOutdatedContextPopup,
     OutdatedPopupLoading,
-    isPublished,
-    contextUpdate
+    isPublished
   };
 };
 

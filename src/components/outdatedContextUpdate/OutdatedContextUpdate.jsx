@@ -80,7 +80,9 @@ const OutdatedContextUpdate = (props) => {
     openOutdatedContextPopup,
     OutdatedPopupLoading,
     isPublished,
-    contextUpdate
+    contextUpdate,
+    isCanvasLocked,
+    isProjectArchived
   } = useOutdatedContextUpdate(props);
   const classes = useStyles();
   const { t } = useTranslation();
@@ -239,7 +241,7 @@ const OutdatedContextUpdate = (props) => {
             )}
           </div>
         </HvDialogContent>
-        {!isPublished && (
+        {!isPublished && (isCanvasLocked && !isProjectArchived) ? (
           <HvDialogActions className={classes.dialogActionsBorder}>
             <>
               <HvButton
@@ -257,7 +259,7 @@ const OutdatedContextUpdate = (props) => {
               </HvButton>
             </>
           </HvDialogActions>
-        )}
+        ) : <></>}
       </HvDialog>
     </>
   );
