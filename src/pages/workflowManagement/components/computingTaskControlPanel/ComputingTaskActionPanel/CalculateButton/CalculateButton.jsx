@@ -23,6 +23,8 @@ import {
 import { ICONS } from "@assets/icons/icons.js";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
+
   const SpinnerAnimation = keyframes`
   to {
       transform: rotate(360deg);

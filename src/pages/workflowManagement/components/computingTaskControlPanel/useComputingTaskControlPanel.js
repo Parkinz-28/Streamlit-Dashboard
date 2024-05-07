@@ -188,7 +188,7 @@ const useComputingTaskControlPanel = (props) => {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
         "taskInstanceId": parseInt(props.taskInstanceId)
       }
-      postEvaluationWrapperRequest(token, payload)
+      formulaEvaluationWrapperRequest(token, payload)
     });
   }
     getTaskDetails({
