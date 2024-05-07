@@ -131,3 +131,19 @@ query GetLastAuditSeen($projectId:Int!) {
     last_audit_id_seen
   }
 }`
+
+export const GET_CANVAS_PUBLISH_DATA = gql`
+query CheckOutdatedCanvasPublished($projectId: Int!) {
+  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}, workspace: {is_context_outdated: {_eq: true}}}) {
+  is_current_published
+  study_name
+  study_id
+  workspace_id
+  workspace {
+  workspace_id
+  is_context_outdated
+  }
+  }
+  }`
+
+

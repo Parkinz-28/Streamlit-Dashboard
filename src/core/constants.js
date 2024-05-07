@@ -636,5 +636,12 @@ export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
 export const FALSE = "false";
 export const CANVAS_OBSOLETE_WARNING = 'Canvas is obsolete';
 export const EXPRESSIONFORMULA = "expressionFormula";
+export const HISTORY = "history";
+export const TASK_CREATED = "TASK_CREATED";
+export const SAVE_DRAFT = "SAVE_DRAFT";
+export const DISCARD_DRAFT = "DISCARD_DRAFT";
+export const CALCULATED = "CALCULATED";
+export const NEW_CALCULATION = "NEW_CALCULATION";
 export const VECTORRANGEMISMATCH = "VectorRangeMismatch";
+
 

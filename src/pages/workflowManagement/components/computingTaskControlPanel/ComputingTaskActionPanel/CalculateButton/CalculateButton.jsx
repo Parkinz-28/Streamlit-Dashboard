@@ -6,7 +6,7 @@ import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -25,7 +25,43 @@ import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
+  const SpinnerAnimation = keyframes`
+  to {
+      transform: rotate(360deg);
+  }
+  `;
 
+  const Spinner = styled.div`
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo4};
+  animation: ${SpinnerAnimation} 0.8s linear infinite;
+  &::after {
+  content: "";
+  box-sizing: box-border;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: ${props => props.theme.hv.palette.accent.acce1};
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  }
+  &::before {
+  content: "";
+  position: absolute;
+  background: ${props => props.theme.hv.palette.accent.acce1};
+  width: 8px;
+  height: 8px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  }
+  `;
 function CalculateButton(props) {
   const { t } = useTranslation();
   const {
@@ -44,50 +80,14 @@ function CalculateButton(props) {
     handleCancelRunningExecution,
     enableInputControlPanel,
     calculateClicked,
-    openHistoryDialog,
-    closeHistoryDialog
+    closeHistoryDialog,
+    openTaskHistoryView,
+    openHistoryDialogView
   } = useCalculateButton(props);
   const theme = useTheme();
-  const dispatch = useDispatch();
   let taskName = props.selectedTaskNodeDetails?.data?.taskName;
 
-  const SpinnerAnimation = keyframes`
-            to {
-                transform: rotate(360deg);
-            }
-        `;
-  
-  const Spinner = styled.div`
-    position: relative;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 2px solid ${theme.hv.palette.atmosphere.atmo4};
-    animation: ${SpinnerAnimation} 0.8s linear infinite;
-    &::after {
-      content: "";
-      box-sizing: box-border;
-      position: absolute;
-      left: 0;
-      top: 0;
-      background: ${theme.hv.palette.accent.acce1};
-      width: 10px;
-      height: 10px;
-      transform: translate(-50%, 50%);
-      border-radius: 50%;
-    }
-    &::before {
-      content: "";
-      position: absolute;
-      background: ${theme.hv.palette.accent.acce1};
-      width: 8px;
-      height: 8px;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-    }
-  `;
+ 
 
   const useStyles = makeStyles((theme) => ({
     splitter: {
@@ -123,6 +123,36 @@ function CalculateButton(props) {
     }
     return message;
   };
+
+  const dropDownMenus = (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) ? 
+  [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    },
+    {
+      label: t("DownloadAssets"),
+      name: DOWNLOAD_ASSETS,
+      icon: <Download />,
+    },
+    {
+      label: t("ExportToCSV"),
+      name: EXPORT_TO_CSV,
+      disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
+      icon: <DocCSV />,
+    }
+  ] : [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    }
+  ]
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (
@@ -162,30 +192,11 @@ function CalculateButton(props) {
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {!isViewerRole && (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
+          {!isViewerRole && (
             <HvDropDownMenu
               id="download_dropdown"
               keepOpened={false}
-              dataList={[
-                {
-                  label: t("TaskHistoryLabel"),
-                  name: TASK_HISTORY,
-                  icon: (
-                    <img alt="" src={ICONS.HISTORY}></img>
-                  )
-                },
-                {
-                  label: t("DownloadAssets"),
-                  name: DOWNLOAD_ASSETS,
-                  icon: <Download />,
-                },
-                {
-                  label: t("ExportToCSV"),
-                  name: EXPORT_TO_CSV,
-                  disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
-                  icon: <DocCSV />,
-                },
-              ]}
+              dataList={dropDownMenus}
               value={selectOption}
               onContainerCreation={()=>{}}
               onClick={(e, item) => {
@@ -198,7 +209,7 @@ function CalculateButton(props) {
       )}
       {calculating && (
         <>
-          {executionStatus === taskExecutionStatus.Calculating && <Spinner />}
+          {executionStatus === taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
           <HvButton
             id={getExecutionMessage(executionStatus)}
             category="semantic"
@@ -247,11 +258,16 @@ function CalculateButton(props) {
           taskName={props.taskName}
         />
       )}
-      {openHistoryDialog && (
+      {(openHistoryDialogView) && (
         <HistoryDialogView
-          openHistoryDialog={openHistoryDialog}
+          openHistoryDialogView={openHistoryDialogView}
+          openTaskHistoryView={openTaskHistoryView}
           closeHistoryDialog={closeHistoryDialog}
           title={t("TaskHistoryLabel")}
+          taskData= {props?.taskData}
+          taskInitialData={props?.taskInitialData}
+          taskLastSeen={props?.taskLastSeen}
+          taskResponse={props?.taskResponse}
         />
       )}
     </>

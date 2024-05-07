@@ -56,4 +56,4 @@ const ShortNameHistoryView = (props) => {
   )
 };
 
-export default React.memo(ShortNameHistoryView);
+export default ShortNameHistoryView;

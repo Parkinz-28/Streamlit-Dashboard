@@ -6,12 +6,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useSubscription } from "@apollo/client";
 
 import ROUTECONTANT from "@core/routeConstants";
-import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY } from "@core/constants";
+import { STAGE, STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { updateIsPublished } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceSlice";
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 
 const useWorkspaceHeader = (props) => {
@@ -31,6 +31,7 @@ const useWorkspaceHeader = (props) => {
   const [loader,setLoader] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -54,6 +55,7 @@ const useWorkspaceHeader = (props) => {
   );
 
   const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
+  const publishBtnStatus = workSpaceSliceInfo?.allVersions?.find(item => item.workspace_id === workSpaceSliceInfo.workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
@@ -69,6 +71,14 @@ const useWorkspaceHeader = (props) => {
       })
     });
   }, [props.selectedStudies]);
+
+  useEffect(() => {
+    if(publishBtnStatus) {
+    dispatch(getPublishedButtonStatus(true));
+  } else {
+    dispatch(getPublishedButtonStatus(false));
+  }
+  }, [publishBtnStatus])
 
   const handleStudyTabsChange = (e, data, index) => {
     dispatch(updateIsPublished(false));
@@ -282,7 +292,8 @@ const useWorkspaceHeader = (props) => {
     openHistoryDialog,
     closeHistoryDialog,
     isCanvasLocked,
-    isContextOutdated
+    isContextOutdated,
+    isEyeCanvasPublished
   };
 }
 export default useWorkspaceHeader;

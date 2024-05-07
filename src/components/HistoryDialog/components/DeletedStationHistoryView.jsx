@@ -41,4 +41,4 @@ const DeletedStationHistoryView = (props) => {
     )
 };
 
-export default React.memo(DeletedStationHistoryView);
+export default DeletedStationHistoryView;

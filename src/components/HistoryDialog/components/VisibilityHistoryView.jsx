@@ -31,7 +31,7 @@ const useStyles = makeStyles((theme) => ({
     }
 }));
 
-const StatusHistoryView = (props) => {
+const VisibilityHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -53,4 +53,4 @@ const StatusHistoryView = (props) => {
     )
 };
 
-export default React.memo(StatusHistoryView);
+export default VisibilityHistoryView;

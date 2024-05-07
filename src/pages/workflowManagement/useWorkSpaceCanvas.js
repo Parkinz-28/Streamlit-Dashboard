@@ -36,15 +36,11 @@ import {
     EXPAND,
     AC_DC_ARRESTOR_TASKIDS,
     MMT_TASKID,
-    ADDITIONAL_BINDING_ERROR,
-    ARROWDOWN,
-    ARROWUP,
-    ARROWRIGHT,
-    ARROWLEFT,
     STATION_SELECTION,
     COPY_NODE,
     DEFAULT_STATION,
-    MULTI_SELECTION
+    MULTI_SELECTION,
+    HISTORY,
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -129,6 +125,7 @@ const useWorkSpaceCanvas = (props) => {
     const sourceId = useSelector((appStore) => appStore.predefinedTemplatesStore.sourceStudyId);
     const optionCode = useSelector((appStore) => appStore.predefinedTemplatesStore.optionCode);
     const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+    const workSpaceId = useSelector(  (state) => state.workspaceStore.canvas.workSpace.workspaceId);
     const selectedWorkspaceID = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.selectedDropdownVersionWorkspace );
     const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
     const [isPublished, setIsPublished] = useState(false);
@@ -140,14 +137,7 @@ const useWorkSpaceCanvas = (props) => {
     const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
-    const {isInputsHasAnyValidationErrors } = useSelector(
-        (state) => {
-          const store = state.gatorStore;
-          return {
-            isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
-          }
-        }
-      );
+    const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -253,7 +243,8 @@ const useWorkSpaceCanvas = (props) => {
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+    
+    useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
           variables: {
@@ -437,8 +428,8 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
@@ -500,7 +491,7 @@ const useWorkSpaceCanvas = (props) => {
                         projectid: urlProjectId,
                         studyid: studyId,
                         option_code: optionCode,
-                        workspaceid: optionCode === OPTIONCODES.empty ? null : selectedWorkspaceID,
+                        workspaceid: optionCode === OPTIONCODES.empty ? null : selectedWorkspaceID ? selectedWorkspaceID : workSpaceId,
                         templateid: selectedTemplateId,
                         sourcestudyid: sourceId
                     }
@@ -894,44 +885,6 @@ const useWorkSpaceCanvas = (props) => {
             ...initialClickedData,
         }));
     };
-    // TODO:  Commented below code revisit again
-    useEffect(() => {
-        if (taskNodeStatus) {
-
-            setNodes((nds) =>
-                nds.map((node) => {
-                    if (taskNodeStatus?.get_aggregator_table_instance_data !== undefined && taskNodeStatus?.get_aggregator_table_instance_data[0]?.aggregator_table_id === node?.data?.tableId && node?.type === INTEGRATOR[0]) {
-                        return {
-                            ...node,
-                            execution_status:
-                                taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status,
-                            data: {
-                                ...node.data,
-                                current_status:
-                                    taskNodeStatus?.get_aggregator_table_instance_data[0]?.pulled_status
-                            },
-                        }
-                    }
-                    if (taskNodeStatus?.task_instance_execution !== undefined && node?.id == taskNodeStatus?.task_instance_execution[0]?.task_instance_id) {
-                        return {
-                            ...node,
-                            execution_status:
-                                taskNodeStatus?.task_instance_execution[0]?.execution_status,
-                            data: {
-                                ...node.data,
-                                current_status:
-                                    taskNodeStatus?.task_instance_execution[0]?.execution_status
-                            },
-                        };
-                    }
-                    else {
-                        return node;
-                    }
-                })
-            );
-        dispatch(integratorStatus(nodes))
-        }
-    }, [taskNodeStatus, panel]);
 
     const addTextNode = (event) => {
         removeAllSelection()
@@ -1181,51 +1134,13 @@ const useWorkSpaceCanvas = (props) => {
                 setOpenContext(false);
                 setAnchorEl(null);
                 handlePanelMovement();
-                checkOverlapping(node);
                 if (!outdatedPopup) {
                     setWorkSpaceState(false);
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, nodesBeforeDrag]
+        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance]
     );
-
-    const onNodeDragStart = (evt, node) => {
-        setNodesBeforeDrag(reactFlowInstance?.getNodes())
-    };
-
-    //PREVENT OVERLAPPING OF NODES LOGIC
-    const checkOverlapping = (draggedNode, dragDrop) => {
-        const allNodes = reactFlowInstance?.getNodes();
-        // Check for overlap with other nodes
-        const overlappingNode = allNodes.find((n) => {
-            if (n.id === draggedNode.id) {
-                // Skip checking against itself
-                return false;
-            }
-            if (n.type === NODE_TEXT) {
-                return false
-            }
-            // Check for overlap on any side
-            const overlapsHorizontally =
-                draggedNode.position.x < n.position.x + n.width &&
-                draggedNode.position.x + draggedNode.width > n.position.x;
-            const overlapsVertically =
-                draggedNode.position.y < n.position.y + n.height &&
-                draggedNode.position.y + draggedNode.height > n.position.y;
-
-            return overlapsHorizontally && overlapsVertically;
-        });
-
-        if (dragDrop === DRAG_DROP && overlappingNode) {
-            return true;
-        }
-        if (overlappingNode && !dragDrop && draggedNode.type !== NODE_TEXT) {
-            // If overlap is detected, reset the position to the initial position
-            reactFlowInstance.setNodes(nodesBeforeDrag);
-        }
-    }
-
     const onDrop = (event) => {
         event.preventDefault();
         let counter = 0;
@@ -1310,7 +1225,7 @@ const useWorkSpaceCanvas = (props) => {
             }
           });
 
-        let defaultStationSiteName = stationData?.filter((data)=>data.station_shortname === DEFAULT_STATION)[0].station_name
+        let defaultStationSiteName = stationData?.filter((data)=>data?.station_shortname === DEFAULT_STATION)[0]?.station_name
 
         newNode = {
             id: nodeId,
@@ -1340,14 +1255,11 @@ const useWorkSpaceCanvas = (props) => {
             },
         };
 
-        const overlappingDetected = checkOverlapping(newNode, DRAG_DROP)
-        if (!overlappingDetected) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             if (!outdatedPopup) {
                 setWorkSpaceState(false);
             }
-        }
     };
 
 
@@ -1612,8 +1524,6 @@ const useWorkSpaceCanvas = (props) => {
                     station:copiedNodeDetails.data.station            },
         };
 
-        const checkOverLapping = checkOverlapping(newNode, DRAG_DROP)
-        if (!checkOverLapping) {
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
@@ -1652,7 +1562,6 @@ const useWorkSpaceCanvas = (props) => {
             }
             dispatch(getInitialEdges(newEdgesArrayObj));
             dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
-        }
     };
 
     //Copy a text node from the context menu
@@ -2505,7 +2414,6 @@ const useWorkSpaceCanvas = (props) => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        onNodeDragStart,
         setNewNodesFromResponse,
         setTaskNodeStatus,
         displaySuccessSnackBar,

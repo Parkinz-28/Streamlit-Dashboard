@@ -397,7 +397,7 @@ const DataBindingView = (props) => {
     getCanvasDetails
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
-   const status = Status !== undefined ? Status[id-1] : '';
+   const status = Status 
    const nodeExcutionStyle = `${(status === integratorStatus.Outdated || 
     status === integratorStatus.Available)
     ? classes.outdatedStyle
@@ -407,7 +407,7 @@ const DataBindingView = (props) => {
     ? classes.NotAvailableStyle
     : classes.notExecutedNode}`;
      
-    const stationShortName = getCanvasDetails?.reactFlowInstance?.getNode(id)?.data?.station
+    const stationShortName = getCanvasDetails?.reactFlowInstance?.getNode(id)?.data?.station;
       return(
       <div>
         <div

@@ -58,9 +58,6 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const StageHistoryView = (props) => {
-    const {
-        closeHistoryViewDialog
-    } = useHistoryDialogView(props);
     const styling = useStyles();
     const { t } = useTranslation();
 
@@ -73,10 +70,7 @@ const StageHistoryView = (props) => {
            {props?.auditTracingData?.updated_values?.stage?.old !== null && props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
             <HvDialogContent className={styling.projectNameStyle}>
                 <HvTypography className={styling.resourceNameStyle}>
-                    {t("StageChangeFromLabel")} {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)} {t("GroupTo")}
-                </HvTypography>
-                <HvTypography className={styling.resourceNameStyle}>
-                    {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
+                    {t("StageChangeFromLabel")} 
                 </HvTypography>
                 <HvTypography className={styling.oldTitleStyle}>
                     {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)}
@@ -114,4 +108,4 @@ const StageHistoryView = (props) => {
     );
 };
 
-export default React.memo(StageHistoryView);
+export default StageHistoryView;
