@@ -79,7 +79,8 @@ const OutdatedContextUpdate = (props) => {
     outdatedData,
     openOutdatedContextPopup,
     OutdatedPopupLoading,
-    isPublished
+    isPublished,
+    contextUpdate
   } = useOutdatedContextUpdate(props);
   const classes = useStyles();
   const { t } = useTranslation();
@@ -248,7 +249,10 @@ const OutdatedContextUpdate = (props) => {
               >
                 {t("Cancel")}
               </HvButton>
-              <HvButton type="submit" id={"submit-btn-update"}>
+              <HvButton type="submit" 
+              id={"submit-btn-update"} 
+              onClick={contextUpdate}
+              >
                 {t("updateBtnTitle")}
               </HvButton>
             </>

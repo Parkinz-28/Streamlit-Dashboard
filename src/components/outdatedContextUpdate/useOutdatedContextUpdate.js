@@ -1,14 +1,22 @@
 import { useDispatch, useSelector } from "react-redux";
 import { COMPARE_WORKSPACE_PROJECT_CONTEXT } from "@core/services/dataService/workSpace/queries";
-import { useLazyQuery } from "@apollo/client";
+import { useMutation,useLazyQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { setOpenOutdatedContextPopup } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { disableAllButtonsInWorkSpace } from "@pages/workflowManagement/workspaceManagementSlice";
+import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { useTranslation } from "react-i18next";
 
 const useOutdatedContextUpdate = (props) => {
+  const { displaySuccessSnackBar } = useSnackBarService();
+  const { t } = useTranslation();
   const { urlProjectId } = useParams();
   const dispatch = useDispatch();
+  const [updateContextApi] = useMutation(UPDATE_CONTEXT,{
+    fetchPolicy: 'no-cache'
+  });
   const [outdatedData, setOutdatedData] = useState('');
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
@@ -33,12 +41,27 @@ const useOutdatedContextUpdate = (props) => {
     dispatch(disableAllButtonsInWorkSpace());
   };
 
+  const contextUpdate = () => {
+    updateContextApi({
+      variables:{
+        "workspaceid": workSpaceId,
+      }
+    }).then(res => {
+      if (res) {
+        displaySuccessSnackBar(t("ContextUpdate"))
+      }
+    })
+    .catch(error => {
+    });
+  }
+
   return {
     closeContextPopup,
     outdatedData,
     openOutdatedContextPopup,
     OutdatedPopupLoading,
-    isPublished
+    isPublished,
+    contextUpdate
   };
 };
 
