@@ -75,10 +75,10 @@ const ConfirmationDialogView = (props) => {
         className={classes.titleStyle}
         customIcon={<img alt="dialog-info" src={ICONS.INFO}></img>}
       >
-        {props.isArchive ? t("ArchiveConfirmationTitle") : props.titleId && t(props.titleId)}
+        {props.titleId && t(props.titleId)}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        {props.isArchive ? t("ArchiveConfirmationMsg") : props.messageId && t(props.messageId)}
+        {props.messageId && t(props.messageId)}
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
         {props.defaultButton ? (
