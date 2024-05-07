@@ -395,9 +395,6 @@ const FirstTableSelector = (props) => {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={availableNodesForBinding}
-          workspaceId={workSpaceId}
-          dataBindingNodes={availableNodesForBinding}
           title={bindingItemData?.groupKey}
           isAggrigator={false}
           isMMT={isMMTNode}

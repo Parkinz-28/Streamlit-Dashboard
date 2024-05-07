@@ -834,15 +834,12 @@ const FormulasDialog = (props) => {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={nodesAvailableForBinding}
-          workspaceId={workSpaceId}
           title={selectedParameterName}
           parameterFilter={selectedParameterFilter}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}
           formulaBinding={true}
-          targetTaskId={selectedTaskNodeDetails?.data.taskId}
           aliasesData={aliasesData}
           setIsFormulaBinding={setIsFormulaBinding}
           valueType={FLOAT}

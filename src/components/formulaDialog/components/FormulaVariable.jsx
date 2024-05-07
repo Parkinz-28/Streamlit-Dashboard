@@ -256,12 +256,8 @@ function FormulaVariable(props) {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={availableNodesForBinding}
-          workspaceId={workSpaceId}
-          dataBindingNodes={availableNodesForBinding}
           isMMT={false}
           taskLabel={selectedTaskNodeDetails?.data?.label}
-          targetTaskId={selectedTaskNodeDetails?.data?.tableId}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.name ?? ""}
           valueType={FLOAT}
