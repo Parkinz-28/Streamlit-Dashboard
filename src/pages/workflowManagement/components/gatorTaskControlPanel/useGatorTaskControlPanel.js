@@ -16,7 +16,7 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT, AGGREGATORINSTANCEID} from "@core/constants";
+import { DRAFT} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 
 const useGatorTaskControlPanel = (props) => {
