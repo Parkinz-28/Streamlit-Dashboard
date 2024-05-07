@@ -284,7 +284,6 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handlePanelResponseData = (res, input) => {
-    setVersionNum(res?.data?.get_task_instance_data[0])
     setModelData(initialData);
     setOutputUpdate(false);
     props.setIsDirty(false);
@@ -304,6 +303,7 @@ const useComputingTaskControlPanel = (props) => {
       enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     }
+    setVersionNum(responseData)
     if(input != null){
       responseData.in_data_model = input
     }
