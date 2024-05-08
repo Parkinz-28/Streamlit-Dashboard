@@ -1,5 +1,5 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE } from '@core/constants';
+import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../vectorGenerator/vectorGeneratorUtil";
@@ -540,7 +540,8 @@ export const updateObjectValue = (object, newValue, path, inputMetaData, valueOb
  * Perform Conditional rendering
  */
 export const conditionalRenderingFunction = (item, updateObj, result, inputMetaData, valueObject) => {
-  if(item?.toLowerCase()?.endsWith("isenabled") || item?.toLowerCase()?.endsWith("isrequired")){
+  let isConditionalRenderingRequiredOnDataModel = item?.toLowerCase()?.endsWith(isenabled) || item?.toLowerCase()?.endsWith(isrequired) || item?.toLowerCase()?.endsWith(options);
+  if(isConditionalRenderingRequiredOnDataModel){
     updateObjectValue(updateObj, result, item, inputMetaData, valueObject, updateObj);
   } else {
     updateObjectValue(valueObject, result, item, inputMetaData, valueObject, updateObj);

@@ -1,5 +1,5 @@
 import { convertVectorToArray } from "./misc";
-import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL, ALIAS_END, DEFAULTVECTORTABNAME, DROPDOWN, INF, EMPTY_VALUE, CHECKBOX } from "../constants";
+import { ALIAS_START, FLOAT, COMPLEX, OBJECT, STRING, VALUE, MODEL_KEYS, EMPTY_VAL, ALIAS_END, DEFAULTVECTORTABNAME, DROPDOWN, INF, EMPTY_VALUE, CHECKBOX, NUMBER } from "../constants";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 // clean the Input json data before save draft
@@ -61,7 +61,7 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
   Object.entries(obj).forEach((item) => {
     const [key, value] = item;
     let currentParam = getValueByPath(model, value.path);
-    Object.entries(currentParam).forEach(([objectKeys, objectValues]) => {
+    currentParam && currentParam !== undefined && Object.entries(currentParam).forEach(([objectKeys, objectValues]) => {
       if (
         typeof objectValues === OBJECT &&
         MODEL_KEYS.isEnabled in objectValues &&
@@ -105,6 +105,8 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
             const convertedNumber = parseFloat(value?.value);
             value.value = isNaN(convertedNumber) ? value?.value : convertedNumber;
           }
+        }else if (currentParam?.value?.[MODEL_KEYS.ValueType] === STRING && typeof value?.value === NUMBER) {
+          value.value = value?.value?.toString();
         }
       } else if (objectKeys === MODEL_KEYS.TolPctMax) {
         value.tolPctMax = parseFloat(value.tolPctMax);
