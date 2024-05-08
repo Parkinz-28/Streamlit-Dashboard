@@ -317,7 +317,6 @@ const WSCanvas = (props) => {
                                         nodesDraggable={!propsisProjectArchived && !isPublished && !isViewerRole}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
-                                        fitView
                                     >
                                         <Background />
                                         {!propsisProjectArchived && !isPublished && !isViewerRole && (
