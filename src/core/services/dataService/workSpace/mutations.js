@@ -50,6 +50,11 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_in
       default_value
       is_vector_validation
       additional_configuration
+      task{
+        task_id
+        ts_version:version
+        gs_version:revision
+        }
     }
   }`
 
@@ -75,6 +80,11 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     additional_configuration
     is_outdated
     updated_at
+    task{
+      task_id
+      ts_version:version
+      gs_version:revision
+      }
   }
 }`
 
@@ -98,6 +108,11 @@ get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskins
       default_value
       is_vector_validation
       additional_configuration
+      task{
+        task_id
+        ts_version:version
+        gs_version:revision
+        }
 }
 }`
 

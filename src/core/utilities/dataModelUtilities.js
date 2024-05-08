@@ -350,6 +350,7 @@ export const getRangeCheckError = (value, errorRule) => {
   }
   if (parsedValue > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
+
   }
   if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parsedValue)) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
@@ -462,9 +463,13 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
           break;
         case 'RangeCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
-            if (RangeCheckerrors.length > 0) {
-              errors = [...errors, ...RangeCheckerrors]
+            const inputStrings = item?.value?.toString().replace(';', ',').split(',');
+            for (let value of inputStrings) {
+              let rangeError = getRangeCheckError(value, errorRule);
+              if (rangeError?.length > 0) {
+                errors = [...errors, ...rangeError]
+                break;
+              }
             }
           }
           break;
