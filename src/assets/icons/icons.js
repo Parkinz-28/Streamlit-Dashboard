@@ -114,6 +114,7 @@ import Next from "./Next.svg";
 import LastSeen from "./LastSeen.svg";
 import WarningInfo from "./WarningInfo.svg";
 import DeleteFile from "./DeleteFile.svg";
+import GreyRightArrow from "./GreyRightArrow.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -232,4 +233,5 @@ export const ICONS = {
   LASTSEEN: LastSeen,
   WARNINGINFO: WarningInfo,
   DELETEFILE: DeleteFile,
+  GREYRIGHTARROW: GreyRightArrow,
 };
