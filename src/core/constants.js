@@ -329,7 +329,7 @@ export const PH_VOLTAGE_TASKIDS = [
   CONVERTER_AC_BUS_TASKID,
   AC_BUS_TASKID,
 ];
-export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
+export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
