@@ -83,6 +83,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
   const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+
   const dispatch = useDispatch();
 
   // States for Input

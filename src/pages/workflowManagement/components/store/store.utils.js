@@ -1,5 +1,5 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options } from '@core/constants';
+import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable } from "../vectorGenerator/vectorGeneratorUtil";
@@ -712,3 +712,70 @@ export const getNavigationDetails = (inputJson) => {
   processObj('', inputJson);
   return result;
 }
+
+export const isCTLModulationParameter = (parameterKey, initValues) => {
+  const getParsedValueForFileEstimate = (value) => {
+    if (value?.includes(",")) {
+      const parts = value?.split(",");
+      const parsedValues = parts?.map((part) => {
+        const parsedNumValue = parseFloat(part);
+        return isNaN(parsedNumValue) ? "" : parsedNumValue;
+      });
+      value = parsedValues;
+    } else {
+      const parsedValue = parseFloat(value);
+      value = parsedValue;
+    }
+
+    return value;
+  };
+
+  const displayFileEstimation = (max, min, step) => {
+    const maxVal = max[0];
+    const minVal = min[0];
+
+    let noFiles = 0;
+    if(Array.isArray(maxVal) && Array.isArray(minVal) && maxVal?.length === minVal?.length){
+      let n = maxVal?.length;
+
+      for (let i = 0; i < n; i++) { 
+        let mMax = Math.ceil(Math.round(maxVal[i] / step * 1000) / 1000) * step;
+        let mMin = Math.floor(Math.round(minVal[i] / step * 1000) / 1000) * step;
+        if (mMin <= mMax) { 
+            noFiles += (mMax - mMin) / step + 1; 
+        } 
+    }
+    } else {
+        let mMax = Math.ceil(Math.round(maxVal / step * 1000) / 1000) * step;
+        let mMin = Math.floor(Math.round(minVal / step * 1000) / 1000) * step;
+        if (mMin <= mMax) {
+          noFiles += (mMax - mMin) / step + 1;
+        }
+    }
+
+    return Math.round(noFiles);
+  };
+
+  if (
+    parameterKey === PARAMETER_KEY_MAX ||
+    parameterKey === PARAMETER_KEY_MIN ||
+    parameterKey === PARAMETER_KEY_STEP ||
+    parameterKey === PARAMETER_KEY_Q ||
+    parameterKey === PARAMETER_KEY_P
+  ) {
+    const maxValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MAX]?.value)];
+    const minValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MIN]?.value)];
+    const stepValue = initValues[PARAMETER_KEY_STEP]?.value;
+    const pValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_Q]?.value)];
+    const qValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_P]?.value)];
+
+    const noOfFiles = displayFileEstimation(
+      maxValue,
+      minValue,
+      stepValue,
+      pValue,
+      qValue
+    );
+    return noOfFiles;
+  }
+};

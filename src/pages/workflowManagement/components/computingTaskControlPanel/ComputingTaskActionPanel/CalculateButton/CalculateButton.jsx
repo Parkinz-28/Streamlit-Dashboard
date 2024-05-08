@@ -80,6 +80,7 @@ function CalculateButton(props) {
     handleCancelRunningExecution,
     enableInputControlPanel,
     calculateClicked,
+    numberOfFiles,
     closeHistoryDialog,
     openTaskHistoryView,
     openHistoryDialogView
@@ -155,6 +156,12 @@ function CalculateButton(props) {
   ]
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  // condition to check calculate button is clicked, number of files is 0 and Arrester node
+  const isConditionValid = calculateClicked || numberOfFiles?.length === 0 || AC_DC_ARRESTOR_GROUP_IDS.includes(props?.studyResourceGroupId);
+  // condition to check the execution status of the node
+  const isStatusValid = (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.NotSaved ;
+
+  const isDisabled = isConditionValid || isStatusValid || props.hasFormulaErrors ;
   return (
     <>
       {!calculating && (
@@ -176,17 +183,7 @@ function CalculateButton(props) {
               startIcon={<Play />}
               aria-label={t("Play")}
               onClick={handleCalculate}
-              disabled={
-                (((props.taskId === MMT_TASKID) || calculateClicked ||
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(
-                    props?.studyResourceGroupId
-                  ))) &&
-                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
-                  executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved) ||
-                  props.hasFormulaErrors ||
-                  (taskName === MCA_OFF || taskName === MCA_ON) ? true : false
-              }
+              disabled={isDisabled}
             >
               {t("Calculate")}
             </HvButton>

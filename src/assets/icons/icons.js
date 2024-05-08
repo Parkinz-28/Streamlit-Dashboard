@@ -112,6 +112,7 @@ import DottedLine from "./DottedLine.svg";
 import DottedRightArrow from "./DottedRightArrow.svg";
 import Next from "./Next.svg";
 import LastSeen from "./LastSeen.svg";
+import DownloadBlue from "./Download_Blue.svg";
 import WarningInfo from "./WarningInfo.svg";
 import DeleteFile from "./DeleteFile.svg";
 import GreyRightArrow from "./GreyRightArrow.svg";
@@ -231,6 +232,7 @@ export const ICONS = {
   DOTTEDRIGHTARROW: DottedRightArrow,
   NEXT: Next,
   LASTSEEN: LastSeen,
+  DOWNLOADBLUE: DownloadBlue,
   WARNINGINFO: WarningInfo,
   DELETEFILE: DeleteFile,
   GREYRIGHTARROW: GreyRightArrow,
