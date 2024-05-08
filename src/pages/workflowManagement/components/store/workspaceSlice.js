@@ -12,13 +12,15 @@ import {
   loopingOverRules,
   getValueByPath,
   generateLookUpJson,
-  getNavigationDetails 
+  getNavigationDetails, 
+  isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED } from "@core/constants";
 import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { CTL_HARMONICS_TASKID } from "@core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
@@ -57,6 +59,7 @@ const initialState = {
         isInputsHasAnyValidationErrors: false,
         Input_jsonb: {},
         default_Value: {},
+        numberOfFiles: 0
       },
       Output: {},
       InputMetadata: {
@@ -107,6 +110,7 @@ const initialState = {
   isCanvasLocked: false,
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
+  assetList: [],
   openTaskHistoryView: false,
   openHistoryDialogView: false,
 };
@@ -271,6 +275,10 @@ export const workspaceSlice = createSlice({
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
+      }
+      if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
+        const getFileNumbers = isCTLModulationParameter(parameterKey, state.canvas.selectedNode?.Input?.initInputValues);
+        state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }
       if(TSE_TASK_IDS.includes(state.canvas.selectedNode?.nodeDetails?.data?.taskId)){
         const {model,initValues} = handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode?.Input?.initInputValues,parameterKey, valueKey,state.canvas.selectedNode?.Input?.default_Value);
@@ -605,6 +613,9 @@ export const workspaceSlice = createSlice({
     },
     setOpenHistoryDialogView: (state, action) => {
       state.openHistoryDialogView = action.payload
+    },
+    setAssetList: (state, action) => {
+      state.assetList = action.payload
     }
   },
 });
@@ -654,6 +665,7 @@ export const {
   lockCanvasOutdated,
   setOpenOutdatedContextPopup,
   getPublishedButtonStatus,
+  setAssetList,
   setOpenTaskHistoryView,
   setOpenHistoryDialogView,
 } = workspaceSlice.actions;

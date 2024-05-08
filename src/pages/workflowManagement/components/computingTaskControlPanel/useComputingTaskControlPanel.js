@@ -84,6 +84,8 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
+  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const [searchParams, setSearchParams] = useSearchParams();
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
@@ -652,6 +654,14 @@ const useComputingTaskControlPanel = (props) => {
     };
     taskResData();
   }, [searchParams?.get(HISTORY)])
+
+  const closeAsset = () => {
+    setIsAssetDialogOpened(false);
+  }
+
+  const handleOpenDownloadAsset = () => {
+    setIsAssetDialogOpened(true);
+  }
   
   return {
     isPublished,
@@ -668,7 +678,11 @@ const useComputingTaskControlPanel = (props) => {
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, taskData, taskInitialData, taskLastSeen,
-    taskResponse
+    taskResponse,
+    closeAsset,
+    isAssetDialogOpened,
+    handleOpenDownloadAsset,
+    fileCount
   };
 };
 
