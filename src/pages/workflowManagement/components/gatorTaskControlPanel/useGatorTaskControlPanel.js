@@ -245,13 +245,14 @@ const useGatorTaskControlPanel = (props) => {
     if (isAggregatorPanelDirty === true && !outdatedPopup) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
+      dispatch(setIsAddOrDeleteCol(false));
     }
     else {
       setDisplayPanel(false);
       setPanelToggle(false);
       props.setPanel(false);
       props.unSelectNode();
-    }
+    }   
   }
 
   const saveCanvasData = () => {
