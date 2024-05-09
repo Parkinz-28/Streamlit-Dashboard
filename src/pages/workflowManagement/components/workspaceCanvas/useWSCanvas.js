@@ -1154,7 +1154,7 @@ const useWSCanvas = (props) => {
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance]
+        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance,isDirty]
     );
     const onDrop = (event) => {
         event.preventDefault();
@@ -1986,7 +1986,6 @@ const useWSCanvas = (props) => {
      */
     const handleConfirmationModal = () => {
         setConfirmationDialog(true);
-        dispatch(setWorkSpaceStatus(false))
     };
 
     /**
