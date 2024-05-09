@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setPrivileges } from "@app/appSlice";
 
 import {
@@ -28,6 +28,7 @@ import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/servi
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
@@ -55,11 +56,15 @@ const useCreateNewProject = (props) => {
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
   const [defaultValues, setDefaultValue] = useState({});
-  const [keyDownValue, setKeyDownValue] = useState("");
+  const [isConfigChange, setIsConfigChange] = useState(false);
+  const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
   const [isPublicProject, setIsPublicProject] = useState(props?.selectedProjectData?.visibility &&  props?.selectedProjectData?.visibility === t("Public") ? true : false);
   const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
+  const checkProjectConfigClicked = useSelector(
+      (state) => state.workspaceStore.isProjectConfigClicked
+    );
 
   const [createNewProject, { loading, error }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
@@ -102,7 +107,7 @@ const useCreateNewProject = (props) => {
   });
   
   const { data } = useQuery(GET_ALL_STUDY);
-
+  
   const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
@@ -200,31 +205,31 @@ const useCreateNewProject = (props) => {
       setDefaultValue({
         name: props?.selectedProjectData?.project_name,
         shortName: props?.selectedProjectData?.short_name,
-        stationName: props?.selectedProjectData?.project_stations.map(
+        stationName: props?.selectedProjectData?.project_stations?.map(
           (i) => i.station_name
         ),
-        stationCountry: props?.selectedProjectData?.project_stations.map(
+        stationCountry: props?.selectedProjectData?.project_stations?.map(
           (i) => i.country_name
         ),
-        stationEnvironment: props?.selectedProjectData?.project_stations.map(
+        stationEnvironment: props?.selectedProjectData?.project_stations?.map(
           (i) => i.environment_name
         ),
-        stationConfiguration: props?.selectedProjectData?.project_stations.map(
+        stationConfiguration: props?.selectedProjectData?.project_stations?.map(
           (i) => i.configuration_name
         ),
       });
       setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
       setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationName" + index, i.station_name)
       );
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationCountry" + index, i.country_name)
       );
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationEnvironment" + index, i.environment_name)
       );
-      props?.selectedProjectData?.project_stations.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.map((i, index) =>
         setValue("stationConfiguration" + index, i.configuration_name)
       );
 
@@ -272,6 +277,51 @@ const useCreateNewProject = (props) => {
     }
   }, [countryList,environmentList,configurationList]);
 
+  
+  const compareProjectData = ()=>{
+    const prevSetting = JSON.stringify(props?.selectedProjectData || []);
+    const currSetting  = JSON.stringify(changedContextData);
+    setIsConfigChange(prevSetting !== currSetting);
+  }
+
+  const changeStationData = (jsonData, index, key, newValue)=>{
+    if(index >=0 && index < jsonData?.project_stations?.length){
+      if(jsonData?.project_stations?.[index].hasOwnProperty(key)){
+        const value = JSON.parse(JSON.stringify(jsonData));
+        value.project_stations[index][key] = newValue;
+        setChangedContextData(value);
+      }
+    }
+  }
+
+  useEffect(()=>{
+    compareProjectData();
+  },[changedContextData])
+
+  const addStationData = (jsonData, newStation)=>{
+    const updatedJsonData = JSON.parse(JSON.stringify(jsonData));
+    updatedJsonData.project_stations.push(newStation);
+    setChangedContextData(updatedJsonData);
+  }
+
+  const removeStationData = (jsonData, index)=>{
+    if(index >= 0 && index < jsonData.project_stations.length){
+      const updatedJsonData = JSON.parse(JSON.stringify(jsonData))
+      updatedJsonData.project_stations.splice(index, 1);
+      setChangedContextData(updatedJsonData);
+    }
+  }
+
+  const checkStudiesData = (jsonData, value)=>{
+    const updatedJsonData = JSON.parse(JSON.stringify(jsonData))
+    if(updatedJsonData?.selected_studies?.includes(value)){
+      updatedJsonData.selected_studies.splice(updatedJsonData?.selected_studies?.indexOf(value), 1);
+    }else{
+      updatedJsonData.selected_studies.push(value);
+    }
+    setChangedContextData(updatedJsonData);
+  }
+ 
   //Function to add default environment
   const addDefaultEnvironment = () => {
     const uniqueEnvironmentListObject = environmentList?.map(JSON.stringify);
@@ -340,9 +390,13 @@ const useCreateNewProject = (props) => {
 
   //Function to add stations dynamically
   const addStation = () => { 
+    if(props?.openEditProject){
+      addStationData(changedContextData,  { stationName: "", stationCountry: "", stationEnvironment: ONSHORE , stationConfiguration: "" });
+    }
     const defaultEnvironment = addDefaultEnvironment();
     setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
   };
+
   const addStationName = (event, index) => {
     const newStaion = stations.map((item, itemIndex) => {
       if (parseInt(index) === parseInt(itemIndex)) {
@@ -350,6 +404,7 @@ const useCreateNewProject = (props) => {
       }
       return item;
     });
+    setIsDirty(true);
 
     setListOfStation(newStaion);
   };
@@ -360,19 +415,22 @@ const useCreateNewProject = (props) => {
         return { ...item, label: value, selected: true };
       }
       return item;
-    });    
+    });
 
     const newStaion = stations.map((item, itemIndex) => {
       if (parseInt(index) === parseInt(itemIndex)) {
         return { ...item, stationCountry: newCountry };
       }
+
       return item;
     });
-
     setListOfStation(newStaion);
   };
 
   const addStationEnvironment = (value, index) => {
+    if(props?.openEditProject){
+      changeStationData(changedContextData, index, t("EnvName"), value);
+    }
     const newEnvironment = environmentList.map((item) => {
       if (item.label === value) {
         return { ...item, label: value, selected: true };
@@ -393,6 +451,9 @@ const useCreateNewProject = (props) => {
   };
 
   const addStationConfiguration = (value, index) => {
+    if(props?.openEditProject){
+      changeStationData(changedContextData, index, t("ConfigName"), value);
+    }
     const newConfiguration = configurationList.map((item) => {
       if (item.label === value) {
         return { ...item, label: value, selected: true };
@@ -411,21 +472,29 @@ const useCreateNewProject = (props) => {
   };
 
   const removeStation = (index) => {
+    if(props?.openEditProject){
+      removeStationData(changedContextData,  index);
+    }
     setListOfStation(
       stations.filter((item, itemIndex) => {
         return index !== itemIndex;
       })
     );
   };
-  const studySelectionCheck = (event, name) => {
+
+  const studySelectionCheck = (event, name, studyId) => {
     const newStudyData = studyData?.map((item) => {
       if (name === item.name) {
         return { ...item, checked: event.target.checked };
       }
       return item;
     });
+    if(props?.openEditProject){
+      checkStudiesData(changedContextData, studyId);
+    }
     setStudyData(newStudyData);
   };
+
   const studyCountCheck = () => {
     let count = 0;
     studyData?.map((obj) => {
@@ -435,6 +504,7 @@ const useCreateNewProject = (props) => {
     });
     return count;
   };
+
   const getFilteredStudyId = () => {
     const study = [];
     studyData?.filter((item) => {
@@ -444,6 +514,7 @@ const useCreateNewProject = (props) => {
     });
     return study;
   };
+
   const filteredStations = () => {
     const filteredStation = stations.filter((item, itemIndex) => {      
       return item.stationName !== "" && item.stationCountry !== "" && item.stationEnvironment !== "" && item.stationConfiguration !== "";
@@ -492,6 +563,7 @@ const useCreateNewProject = (props) => {
     });
     return newStations;
   };
+
   const getStationCountry = (stationCountry) => {
     let label;
     stationCountry.map((item) => {
@@ -501,6 +573,7 @@ const useCreateNewProject = (props) => {
     });
     return label;
   };
+
   const getStationEnvironment = (stationEnvironment) => {
     let label;
     stationEnvironment.map((item) => {
@@ -510,6 +583,7 @@ const useCreateNewProject = (props) => {
     });
     return label;
   };
+
   const getStationConfiguration = (stationConfiguration) => {
     let label;
     stationConfiguration.map((item) => {
@@ -568,55 +642,42 @@ const useCreateNewProject = (props) => {
     if (errors.length) {
       return;
     }
-    let stationsValue = filteredStations();
+
+    let stationsValue = isNewProject ? filteredStations() : filteredEditStations();
     let studiesId = getFilteredStudyId();
     let getNewProjectResponse;
-    if (stationsValue?.length >= 1 && studiesId?.length >= 1) {
-      if (isNewProject) {
+    if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty ) {
         getNewProjectResponse = createNewProject({
           variables: {
-            objects: {
+            projectid: !isNewProject ? props.projectId : null,
+            projectDetails: {
               project_name: data.name.replace(RemoveDOMElement, ""),
-              status: ACTIVE,
-              selected_studies: "{" + studiesId.join() + "}",
+              short_name: !isNewProject ? data?.shortName : '',
+              selected_studies:  studiesId,
               visibility: isPublicProject ? t("Public") : t("Private"),
-              project_stations: {
-                data: stationsValue,
-              }
-            },
+              stations: stationsValue,
+            }
           },
         });
-      } else {
-        let stationsValue = filteredEditStations();
-        let studiesID = getFilteredStudyId();
-        getNewProjectResponse = updateProject({
-          variables: {
-            projectid: props.projectId,
-            projectname:
-              keyDownValue.length > 0
-                ? keyDownValue.replace(RemoveDOMElement, "")
-                : data.name,
-            shortname: data.shortName,
-            visibility: isPublicProject ? t("Public") : t("Private"),
-            selectstudies: "{" + studiesID.join() + "}",
-            objects: stationsValue,
-          },
-        });
-        setKeyDownValue("");
-      }
+    }
+    else {
+      props.handleCreateProjectDialog(false, true);
     }
     getNewProjectResponse?.then(
       (res) => {
         props.handleCreateProjectDialog(false, true);
-        props.allProjectsRefetch();
+        if(!checkProjectConfigClicked){ 
+          props.allProjectsRefetch();
+        }
         getLazyPrivilege();
+        dispatch(projectConfigClickHandle(false));
       }).catch(error => {
         const displayErrorMessage = isNewProject
           ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
           : t("EditProjectFailedMessage");
         displayErrorSnackBar(displayErrorMessage)
-      });
-  };
+      })
+  }
 
   //Function to close the popup on cancel button.
   const handleCancelDialog = () => {
@@ -629,12 +690,14 @@ const useCreateNewProject = (props) => {
     } else {
       props.handleCreateProjectDialog(false);
       reset();
+      dispatch(projectConfigClickHandle(false));
     }
   };
 
   //Function to handle public and private project switch
   const handlePublicSwitch = ()=>{
     setIsPublicProject(!isPublicProject);
+    setIsDirty(true);
   }
 
   return {
@@ -684,10 +747,11 @@ const useCreateNewProject = (props) => {
     handleStationCheck,
     studyCount,
     onKeyDownInput,
-    setKeyDownValue,
     handleKeyUp,
     handlePublicSwitch,
-    isPublicProject
+    isPublicProject,
+    checkProjectConfigClicked,
+    isConfigChange
   };
 };
 

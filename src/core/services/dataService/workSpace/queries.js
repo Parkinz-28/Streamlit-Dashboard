@@ -13,10 +13,12 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
   project(where: {project_id: {_eq: $project_id}}) {
     project_id
     selected_studies
+    visibility
   }
   study(order_by: {short_name: desc}) {
     short_name
     study_id
+    name
   }
 }
 `;
@@ -62,24 +64,29 @@ query GetAllTaskNodeIcon($study_id: Int!) {
 }`;
 
 export const GET_WORKSPACE_DETAIL = gql`
-  mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!,$stageName:String!, $version:String!) {
-    get_specific_or_latest_workspace_version: get_specific_or_latest_workspace_version_details(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid, version: $version}) {
+  mutation GetWorkSpaceDetail($projectid:Int!,$studyid:Int!, $version:String!) {
+    get_specific_or_latest_workspace_version: get_specific_or_latest_workspace_version_details(args: {projectid: $projectid, studyid: $studyid, version: $version}) {
       workspace_id,
       workspace_jsonb,
       is_published
       project {
         project_name
         short_name
+        project_stations{
+          station_name
+          station_shortname        
+        }
       }
       version_num,
       updated_at,
       output_status,
       release_notes
     }
-    allversions: get_workspace_versions(args: {projectid: $projectid, stagename: $stageName, studyid: $studyid}) {
+    allversions: get_workspace_versions(args: {projectid: $projectid, studyid: $studyid}) {
       version_num,
       display_name,
       current_status
+      workspace_id
     }
 }`
 
@@ -102,7 +109,13 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
+    task{
+      task_id
+      ts_version:version
+      gs_version:revision
     }
+  }
   }`
 
 export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!) {
@@ -142,6 +155,11 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
     out_data_model
      in_metadata
      is_vector_validation
+     task{
+      task_id
+      ts_version:version
+      gs_version:revision
+      }
      }
   }`
 
@@ -153,18 +171,29 @@ query GetProjectIds {
 }`;
 
 export const GET_PROJECT_NAME = gql`
-query GetProjectNames($project_id:Int!) {
+query GetProjectNames($project_id: Int!) {
   project(where: {project_id: {_eq: $project_id}}) {
     project_name
     short_name
     status
     visibility
-  },
-  study{
-    name,
-    short_name,
-    study_id,
+    project_stage {
+      name
+      fore_color
+      background_color
+      __typename
+    }
+    stage
+    __typename
+    selected_studies
+  }
+  study {
+    name
+    short_name
+    study_id
     description
+    __typename
+
   }
 }`
 
@@ -269,6 +298,42 @@ export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid:
   }
 }`
 
+export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources($workspaceid: Int!) {
+  fn_get_workspace_binding_sources(args: {p_workspace_id: $workspaceid}) {
+    node_id
+    node_label
+    node_status
+    node_type
+    station_name
+    workspace_id
+    task_id
+    table_id
+    aggregator_instance_id
+  }
+}`
+
+export const GET_MAPPING_PARAMETERS = gql`query GetListMappingParameter($workspaceid:Int!,$taskinstanceid:Int!,$sourcetaskinstances:jsonb!)
+{
+  fn_get_list_mapping_parameter(args: {workspaceid: $workspaceid, taskinstanceid:$taskinstanceid, source_task_instances:$sourcetaskinstances }) {
+    mappings
+    non_applied_mappings
+    target_task_instance_id
+    workspace_id
+  }
+}`
+
+export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid: Int!, $taskinstanceid: Int!) {
+  fn_get_auto_bind_sources(args: {taskinstanceid: $taskinstanceid, workspaceid: $workspaceid}) {
+    source_current_status
+    source_node_name
+    source_task_id
+    source_task_instance_id
+    source_task_name
+    target_task_id
+    target_task_instance_id
+    workspace_id
+  }
+}`
 
 export const GET_AGGREGATOR_DATA = gql`
 query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
@@ -295,5 +360,58 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     
     pulled_workspace_version
     pulled_status
+    additional_configuration
+  }
+}`
+
+export const GET_ALL_STAGES = gql`
+query GetProjectStages {
+  project_stages(order_by: {stage_id: asc}) {
+    name
+    background_color
+    fore_color
+  }
+}`
+
+export const GET_PUBLISHED_STUDIES = gql`
+query PublishedStudies($projectId: Int!) {
+  view_published_data(distinct_on: study_name, where: {is_current_published: {_eq: true}, project_id: {_eq: $projectId}}, order_by: {study_name: desc}) {
+    study_name
+    version_num
+    output_status
+    release_notes
+  }
+}
+`
+
+export const GET_PARAMETER_DATA_TYPE = gql`
+query GetUnitParameterListWithUnit {
+  UnitParameterList:fn_get_unit_parameter_list {  
+    unit
+  }
+  DataType:parameter_data_type{
+    data_type
+  }
+}`
+
+export const COMPARE_WORKSPACE_PROJECT_CONTEXT = gql`
+query CompareWorkspaceProjectContext($workspaceid:Int!,$projectid:Int!) {
+  compare_workspace_project_context(args: {workspaceid: $workspaceid, projectid: $projectid}) {
+    compare_context
+  }
+}`
+
+export const GET_MODIFIED_STATUS = gql`
+  query GetModifiedStatus($aggregatorInstanceId: Int!) {
+    aggregator_instance(where: {aggregator_instance_id: {_eq: $aggregatorInstanceId}}) {
+      aggregator_instance_id
+      updated_data_model
+    }
+  }
+`;
+export const GET_LAST_AUDIT_SEEN = gql`
+query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
+  task_instance_audit_seen(where: {workspace_id: {_eq: $workspaceId}, task_instance_id: {_eq: $taskInstanceId}}) {
+    last_audit_id_seen
   }
 }`

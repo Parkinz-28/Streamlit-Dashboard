@@ -35,7 +35,7 @@ import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerat
 import {
   setControlPanelDirty,
   updateControlPanelValues,
-} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+} from "@pages/workflowManagement/components/store/workspaceSlice";
 import DataBindingView from "../dataBinding/DataBindingView";
 import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
@@ -94,7 +94,8 @@ function ParameterInputDisplay(props) {
     workspaceOutdated,
     displayEdit,
     handleShowVectorGenerator,
-    initInputKeys
+    initInputKeys,
+    isCanvasLocked
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -213,8 +214,8 @@ function ParameterInputDisplay(props) {
                   <HvInput
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
-                    disabled={ ((parameterDetails?.isArresterTable || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) ? false : !parameterDetails?.value?.isEnabled}
-                    value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys?.value,
+                    disabled={ ((props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) ? false : !parameterDetails?.value?.isEnabled}
+                    value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
@@ -243,7 +244,7 @@ function ParameterInputDisplay(props) {
                         )) || inputReadOnlyMode
                     }
                     onBlur={(e) => {   
-                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived) { 
+                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked) { 
                         let parsedValue = e?.target?.value;
                         if (parameterDetails?.value?.value_type === COMPLEX) {
                             parsedValue = parsedValue?.replaceAll(' ', '');
@@ -271,7 +272,7 @@ function ParameterInputDisplay(props) {
                     }
                     onKeyDown={(event) => {
                       if (event.key === ARROWDOWN || event.key === ARROWUP)
-                        keyDownHandler(event, props?.groupKey);
+                        keyDownHandler(event, props.parameterKey);
                     }}
                   />
                 </div>
@@ -463,14 +464,10 @@ function ParameterInputDisplay(props) {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={availableNodesForBinding}
-          workspaceId={workSpaceId}
-          dataBindingNodes={availableNodesForBinding}
           title={parameterDetails?.displayName}
           isAggrigator={isAggregatorPanel}
           isMMT={isMMTNode}
           taskLabel={selectedTaskNodeDetails?.data?.label}
-          targetTaskId={selectedTaskNodeDetails?.data?.taskId}
           boundDataCallBack={boundDataCallBack}
           valueType={parameterDetails?.value?.value_type}
         ></DataBindingView>
@@ -496,6 +493,7 @@ function ParameterInputDisplay(props) {
           isPublished={isPublished}
           parameterDetails={parameterDetails}
           inputMetaDataDetails={inputMetaDataDetails}
+          initInputKeys = {initInputKeys}
         />
       )}
       <EditDataBindingPopup

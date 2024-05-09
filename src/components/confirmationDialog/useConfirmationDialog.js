@@ -1,4 +1,4 @@
-import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setHomeButtonClicked, setWorkSpaceStatus, setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useSelector, useDispatch } from "react-redux";
 import { ON_CANCEL_CONFIMATION_MESSAGE } from '@core/constants';
 
@@ -40,10 +40,10 @@ const useConfirmationDialog = (props) => {
         getCanvasDetails.reactFlowInstance.setEdges(getCanvasDetails.getInitialEdges)
       }
     }
-  if (props.editTemplate) {
-    props.setConfirmationMsg(false);
-    props.setEditTemplate(false)
-  }
+    if (props.editTemplate) {
+      props.setConfirmationMsg(false);
+      props.setEditTemplate(false)
+    }
   };
 
   return {

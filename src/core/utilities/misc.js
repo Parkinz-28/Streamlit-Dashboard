@@ -1,5 +1,4 @@
-import { workspaceStageType } from "../enums";
-import { PROJECT_ADMIN, ENGINEER, EXPORT_GROUP, TENDER_GROUP, EXECUTION_GROUP, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
+import { PROJECT_ADMIN, ENGINEER, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 
 export function createEnum(values) {
@@ -26,19 +25,6 @@ export const getRolesByTitleCase = (string) => {
     splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);
   }
   return splitStr.join(' ');
-}
-
-export const getSelectedGroup = (label) => {
-  switch (label) {
-    case EXPORT_GROUP:
-      return workspaceStageType.EXPERT_GROUP
-    case TENDER_GROUP:
-      return workspaceStageType.TENDER
-    case EXECUTION_GROUP:
-      return workspaceStageType.EXECUTION
-    default:
-      return ""
-  }
 }
 
 export const convertVectorToArray = (value) => {

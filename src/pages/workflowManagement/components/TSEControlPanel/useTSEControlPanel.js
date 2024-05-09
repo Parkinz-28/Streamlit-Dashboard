@@ -8,11 +8,12 @@ import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
+import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useTSETaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -26,6 +27,7 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
+  const [versionNum, setVersionNum] = useState(); 
   const dispatch = useDispatch();
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceSliceInfo = useSelector(
@@ -46,11 +48,14 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     if (props.node) {
+      if(!props.saveButton){
+        props.handleSaveClick();
+      }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
     }
-  }, [props]);
+  }, [props.node]);
 
   useEffect(() => {
     if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
@@ -104,6 +109,7 @@ const useTSETaskControlPanel = (props) => {
     props.setIsDirty(false);
     let responseData = null;
     let isInstanceData = false;
+    setVersionNum(res?.data?.get_task_instance_data[0])
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       responseData = res?.data?.get_task_instance_data[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_task_instance_data[0]))));
@@ -233,8 +239,10 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
-    if (!props.saveButton || props.isDirty) {
+    if (!props.saveButton && props.isDirty) {
       props.handleSaveClick();
+    }else if(props.saveButton && props.isDirty){
+      dispatch(callSaveDraft());
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
     const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
@@ -293,7 +301,8 @@ const useTSETaskControlPanel = (props) => {
     openTseExportDialog,
     setOpenTseExportDialog,
     closeTseExportDialog,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors,
+    versionNum
   };
 };
 

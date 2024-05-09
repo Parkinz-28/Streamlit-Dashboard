@@ -367,7 +367,7 @@ const PredefinedTemplatesPopup = (props) => {
                       <div className={classes.infoIcon}>
                         <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
                           <img alt="" src={ICONS.INFO}></img>
-                        </HvTooltip>
+                        </HvTooltip>              
                       </div>
                       {<HvDropDownMenu
                         id={"item-dropDown" + [index]}

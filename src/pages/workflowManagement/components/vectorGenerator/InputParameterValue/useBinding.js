@@ -53,7 +53,7 @@ const useBinding = (props) => {
         }
         setTimeout(() => {
             const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
-            if (!checkCircular) {
+            if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
                 let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
                 resolvedparamValues[selectedIndex] = sourceParamValue;

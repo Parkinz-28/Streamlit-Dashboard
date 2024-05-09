@@ -42,7 +42,7 @@ const useStyles = makeStyles((theme) => ({
       paddingBottom: 10,
     },
     versionGroup: {
-      paddingTop: "5px",
+      paddingTop: "10px",
     },
     inputOutputContainer: {
       width: "100%",
@@ -86,7 +86,7 @@ const useStyles = makeStyles((theme) => ({
       height: 3,
     },
     validationErrorImg: {
-      color: theme.hv.palette.accent.acce3,
+      backgroundColor: theme.hv.palette.semantic.sema9,
     },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,

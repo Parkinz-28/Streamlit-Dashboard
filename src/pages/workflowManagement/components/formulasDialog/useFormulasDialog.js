@@ -62,12 +62,12 @@ import {
 } from "@core/utilities/formulaDialogUtilitis";
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setControlPanelDirty } from "../workspaceCanvas/store/workspaceSlice";
+import { setControlPanelDirty } from "../store/workspaceSlice";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -157,7 +157,23 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   }
+  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
 
+  useEffect(() => {
+    if (isFormulaExpressionDirty) {
+        window.addEventListener("beforeunload", handleLeavePage);
+    }
+    return () => {
+        window.removeEventListener("beforeunload", handleLeavePage);
+    };
+}, [isFormulaExpressionDirty]);
+
+    // function to check for dirty and display popup when user tries to refresh page
+    const handleLeavePage = (e) => {
+      let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+      e.returnValue = confirmationMessage;
+      return confirmationMessage;
+    };
   useEffect(() => {
     let requiredDetails = [];
     workSpaceDetails?.Nodes?.forEach((node) => {
@@ -171,7 +187,7 @@ const useFormulasDialog = (props) => {
     });
     getPredefinedVariables({
       variables: {
-        "workspaceid": workSpaceSliceId || props.workspaceId,
+        "workspaceid": workSpaceSliceId || workSpaceId,
         "taskinstanceid": selectedTaskNodeDetails?.id
       }
     }, {
@@ -237,7 +253,7 @@ const useFormulasDialog = (props) => {
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
-          postFormulaExecutionRequest(token, payload)
+          postFormulaEvaluationRequest(token, payload)
             .then((res) => {
               setTempExpressions((prevValue) => ({
                 ...prevValue,
@@ -281,7 +297,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -314,7 +330,7 @@ const useFormulasDialog = (props) => {
           getTaskDetails({
             variables: {
               "objects": {
-                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "workspace_id": workSpaceSliceId || workSpaceId,
                 "task_instance_id": value[0]?.data?.id,
                 "task_id": value[0]?.data?.taskId,
               }
@@ -341,7 +357,7 @@ const useFormulasDialog = (props) => {
           getTaskDetails({
             variables: {
               "objects": {
-                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "workspace_id": workSpaceSliceId || workSpaceId,
                 "task_instance_id": value[0]?.data?.id,
                 "task_id": value[0]?.data?.taskId,
               }
@@ -370,7 +386,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -398,7 +414,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -487,7 +503,7 @@ const useFormulasDialog = (props) => {
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
-          postFormulaExecutionRequest(token, payload)
+          postFormulaEvaluationRequest(token, payload)
             .then((res) => {
               res.data?.success?.map(
                 (e) =>
@@ -586,7 +602,7 @@ const useFormulasDialog = (props) => {
   };
 
   const updateVariableVal = (Value, index) => {
-    // if (isNaN(Value)) return;
+    if (isNaN(Value)) return;
     if (AlphaSpecialChar.test(Value)) return;
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
     props.setIsDirty(true);
@@ -634,7 +650,7 @@ const useFormulasDialog = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
-      if (!checkCircular) {
+      if (checkCircular === "false") {
  
         const newAliasesData = addDetailsToMetaData(
           aliasesData,
@@ -812,6 +828,7 @@ const useFormulasDialog = (props) => {
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
+    dispatch(makeFormDirty(true));
     let missedKey = key !== LIPL ? LIPL : SIPL
     let previousValue = tempData;
     const predefinedListFromDB =

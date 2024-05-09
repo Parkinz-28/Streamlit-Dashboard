@@ -79,7 +79,7 @@ const Binding = (props) => {
     displayEdit,
     isViewerRole 
   } = useBinding(props);
-  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !props.isViewerRole;
+  const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
   return (
     <>
       {hasBinding ? (

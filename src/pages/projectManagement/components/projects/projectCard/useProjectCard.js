@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { useNavigate } from 'react-router-dom';
@@ -19,9 +19,8 @@ import {
   SEARCH_PROJECTS
 } from "@core/services/dataService/projects/queries";
 import ROUTECONTANT from "@core/routeConstants";
-import { getSelectedGroup } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { loadProjectDetails } from '@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice';
+import { loadProjectDetails } from '@pages/workflowManagement/components/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
@@ -45,7 +44,20 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const dispatch = useDispatch();
+  const [overflowActive, setOverflowActive] = useState(false);
+  const projectTitleRef = useRef(null);
 
+  const isOverflowActive = (event) => {
+    return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
+  }
+  useEffect(() => {
+    if (isOverflowActive(projectTitleRef.current)) {
+      setOverflowActive(true);
+      return;
+    }
+    setOverflowActive(false);
+  }, [isOverflowActive]);
+  
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -89,7 +101,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
   }, [roles]);
 
-  const openPanel = (item, data, isPinnedClicked, setIsPinnedClicked) => {
+  const openPanel = (event, item, data, isPinnedClicked, setIsPinnedClicked) => {
+     event.stopPropagation();
     /**
      *  to get the context menu unique id for popper placement
      */
@@ -116,8 +129,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
           variables: {
-            projectid: data.project_id,
-            new_status: ACTIVE
+            projectId: data.project_id,
+            newStatus: ACTIVE
           }
         }).then(() => {
           setIsPinnedClicked(!isPinnedClicked)
@@ -129,8 +142,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const handleArchiveUpdate = (data, isPinnedClicked, setIsPinnedClicked) => {
     updateProjectStatus({
       variables: {
-        projectid: data?.project_id,
-        new_status: ARCHIVED,
+        projectId: data?.project_id,
+        newStatus: ARCHIVED,
       }
     }).then(() => {
       setIsPinnedClicked(!isPinnedClicked);
@@ -217,11 +230,12 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * unpinning the Project
    */
-  const unPinnningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
+  const unPinnningProject = (event, projectData, isPinnedClicked, setIsPinnedClicked) => {
+    event.stopPropagation();
     const getUnPinProjectResponse = unPinProjects({
       variables: {
         userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        projectid: projectData.project_id,
+        projectid: projectData?.project_id,
       },
     });
     getUnPinProjectResponse.then((res) => {
@@ -233,13 +247,23 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * pinning the Project
    */
   const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    if (pinnedProjectsData.pinned_project.length < MAX_PINNED_PROJECTS) {
+    let sortedProjects = pinnedProjectsData && [
+      ...pinnedProjectsData.pinned_project,
+    ];
+    let sortedpinned = [];
+    sortedProjects?.forEach((e) => {
+      if (e.project) {
+        sortedpinned.push(e);
+      }
+    });
+    let definedpinnedprojects=sortedpinned.length
+    if (definedpinnedprojects < MAX_PINNED_PROJECTS) {
       setIsIconDisabled(true);
       const getPinProjectResponse = pinProjects({
         variables: {
           object: [
             {
-              project_id: projectData.project_id
+              project_id: projectData?.project_id
             },
           ],
         },
@@ -268,21 +292,24 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * Displaying expert group popup
    */
-  const handleGroups = (label, data) => {
-    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]))
-    const baseURL = `/${ROUTECONTANT.WORKSPACE}/${data?.project_id}`;
-    const selectedGroup = getSelectedGroup(label);
+  const handleGroups = (event, label, data) => {
+    event.preventDefault();
+    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]));
+    const selectedGroup = label;
     dispatch(
       loadProjectDetails({
         projectId: data?.project_id,
         groupName: selectedGroup,
         studyName: selectedFirstStudy?.short_name,
-        projectName: data.project_name,
+        projectName: data?.project_name,
         studies: studiesData?.study,
-        projectStatus: data?.status
+        projectStatus: data?.status,
+        visibility: data?.visibility,
+        shortName: data?.short_name,
+        projectStage: data?.project_stage
       })
     );
-    Navigate({ pathname: `${baseURL}/${selectedGroup}/${selectedFirstStudy?.short_name}` })
+    Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}`);
   };
 
 
@@ -294,9 +321,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     setOpenEditProject(false);
     setOpenProjectInfo(false);
   }
-
   return {
-
+    overflowActive,
+    projectTitleRef,
     unPinnningProject,
     pinningProject,
     open,

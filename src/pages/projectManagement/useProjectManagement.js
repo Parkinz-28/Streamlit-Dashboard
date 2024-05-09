@@ -9,7 +9,7 @@ import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
 import { dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
-import { setProjectIconClick } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 // Every function must have comments

@@ -49,6 +49,12 @@ mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_in
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
+      task{
+        task_id
+        ts_version:version
+        gs_version:revision
+        }
     }
   }`
 
@@ -71,8 +77,14 @@ export const SAVE_DRAFT_NEW_CALCULATION = gql`
     in_metadata
     default_value
     is_vector_validation
+    additional_configuration
     is_outdated
     updated_at
+    task{
+      task_id
+      ts_version:version
+      gs_version:revision
+      }
   }
 }`
 
@@ -95,6 +107,12 @@ get_task_instance_data: fn_discard_draft(args:{workspaceid:$workspace_id,taskins
       in_metadata
       default_value
       is_vector_validation
+      additional_configuration
+      task{
+        task_id
+        ts_version:version
+        gs_version:revision
+        }
 }
 }`
 
@@ -107,13 +125,12 @@ mutation CreateNewVersion ($option_code:String!, $workspace_id : Int!){
 }`
 
 export const CREATE_NEW_STUDY_VERSION = gql`
-mutation Create_New_Study_Version ($projectid: Int!, $stagename: String!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int) 
+mutation Create_New_Study_Version ($projectid: Int!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int) 
 {
-  fn_create_new_study_version(args: {projectid: $projectid, stagename: $stagename, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid}) 
+  fn_create_new_study_version(args: {projectid: $projectid, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid}) 
   {
     workspace_id
-    project_id
-    stage_name
+    project_id   
     study_id
     template_id
     version_num
@@ -178,8 +195,8 @@ mutation Save_Canvas_As_Template ($workspaceid: Int!, $templatename: String!, $t
   }
 }
 `
-export const DELETE_NODE=gql`mutation DeleteNodeWithBinding($workspaceid: Int!,$taskinstanceid: Int!) {
-  fn_delete_node_with_binding(args:{workspaceid:$workspaceid,taskinstanceid:$taskinstanceid}) {
+export const DELETE_NODE=gql`mutation DeleteNodeWithBinding($workspaceid: Int!,$nodeid: Int!) {
+  fn_delete_node_with_binding(args:{workspaceid:$workspaceid,nodeid:$nodeid}) {
    workspace_id,
     workspace_jsonb
     __typename
@@ -193,11 +210,27 @@ export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspace
   }
 }`
 
-export const SAVE_AGGREGATOR_DATA= gql`mutation SaveAggregatorData($workspaceid:Int!, $aggregatorinstancemetadata: jsonb!, $aggregatorinstanceid: Int!, $aggregatorinstancedata: jsonb!) {
-  fn_update_aggregator_instance_data(args: {aggregatorinstancedata: $aggregatorinstancedata, aggregatorinstanceid: $aggregatorinstanceid, aggregatorinstancemetadata: $aggregatorinstancemetadata, workspaceid: $workspaceid}) {
-    aggregator_instance_status
+export const SAVE_AGGREGATOR_DATA = gql`
+  mutation SaveAggregatorData(
+    $workspaceid: Int!
+    $aggregatorinstancemetadata: jsonb!
+    $aggregatorinstanceid: Int!
+    $aggregatorinstancedata: jsonb!
+    $aggregatorupdatedatamodel: jsonb!
+  ) {
+    fn_update_aggregator_instance_data(
+      args: {
+        aggregatorinstancedata: $aggregatorinstancedata
+        aggregatorinstanceid: $aggregatorinstanceid
+        aggregatorinstancemetadata: $aggregatorinstancemetadata
+        workspaceid: $workspaceid
+        aggregatorupdatedatamodel:$aggregatorupdatedatamodel
+      }
+    ) {
+      aggregator_instance_status
+    }
   }
-}`
+`;
 
 export const MARK_AS_COMPLETED = gql`mutation fn_mark_as_completed($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb!, $inputjsonbui: jsonb!, $input_metadata: jsonb!, $mark_complete: Boolean!) {
   get_task_instance_data: fn_mark_as_completed(
@@ -229,5 +262,21 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   }
   update_predefined_template(where: {template_id: {_eq: $templateId}}, _set: {template_name: $templateName, template_desc: $templateDesc, is_public_template: $isPublic}) {
     affected_rows
+  }
+}`
+
+export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_instance_id:Int!, $workspace_id:Int!) {
+  fn_get_task_instance_audit(args: {w_task_instance_id: $task_instance_id, w_workspace_id: $workspace_id}) {
+    action
+    audit_id
+    attempt_number
+    task_instance_id
+    workspace_id
+    updated_at
+    changed_by {
+      email_id
+      family_name
+      given_name
+    }
   }
 }`

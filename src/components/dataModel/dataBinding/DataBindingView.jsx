@@ -28,7 +28,8 @@ import {
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
   INPUT,
-  STRING
+  STRING,
+  NO_TAG
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
@@ -272,7 +273,7 @@ const useStyles = makeStyles((theme) => ({
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
     paddingLeft: 5,
     display: "flex",
-    height: "20px",
+    height: "21px",
   },
   loader: {
     width: 760,
@@ -326,6 +327,42 @@ const useStyles = makeStyles((theme) => ({
   errorDisplay: {
     width: 277,
     marginTop: 8
+  },
+  stationDisplay: {
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+    height: "14px",
+    width: "14px",
+    lineHeight: "12px",
+    fontSize: "8px",
+    textAlign:"center",
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRadius: 1,
+    marginTop: "5px",
+    marginLeft: "2px"
+  },
+  highlightDisplay:{
+    border: "10px",
+    lineHeight: "12px",
+    width: "3px",
+    height: "16px",
+    marginTop: "-1px",
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo5}`
+  },
+  bindedStationDispaly: {
+    height: 14,
+    width: 14,
+    marginLeft: "2px",
+    textAlign: "center",
+    marginTop: "-1px",
+    fontSize: "10px",
+    lineHeight: "14px",
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    borderRadius: 1,
+    "& .HvTypography-normalText": {
+      fontSize: "10px",
+      fontWeight: 400,
+      lineHeight: "14px"
+    }
   }
 }));
 
@@ -356,10 +393,11 @@ const DataBindingView = (props) => {
     resourceIntLoading,
     guiUnit,
     paramId,
+    targetNodeStation,
+    getCanvasDetails
   } = useDataBinding(props);
-
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
-   const status = Status !== undefined ? Status[id-1] : '';
+   const status = Status 
    const nodeExcutionStyle = `${(status === integratorStatus.Outdated || 
     status === integratorStatus.Available)
     ? classes.outdatedStyle
@@ -368,8 +406,9 @@ const DataBindingView = (props) => {
     : status === integratorStatus.NotAvailable
     ? classes.NotAvailableStyle
     : classes.notExecutedNode}`;
-    
-    return (
+     
+    const stationShortName = getCanvasDetails?.reactFlowInstance?.getNode(id)?.data?.station;
+      return(
       <div>
         <div
           className={`${
@@ -390,6 +429,11 @@ const DataBindingView = (props) => {
                 className={classes.allInputIcon}
               />
             }
+          </span>
+          <span >
+            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
+              {stationShortName}
+            </HvTypography>}
           </span>
           <HvTooltip
             title={
@@ -449,10 +493,32 @@ const DataBindingView = (props) => {
 
   const suggestionData = (suggestionList) => {
     return suggestionList
-      .sort((a, b) =>
-        a.label.localeCompare(b.label, "en", {
-          numeric: true,
-        })
+    .sort((stationA, stationB) => {
+      // Sorting logic based on station and label
+      if (stationA.station === targetNodeStation && stationB.station !== targetNodeStation) {
+        return -1;
+      } else if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
+        return 1;
+      } else if (stationA.station === null && stationB.station !== null) {
+        return 1;
+      } else if (stationB.station === null && stationA.station !== null) {
+        return -1;
+      } else {
+        const numA = parseInt(stationA.station.match(/\d+/)?.[0]) || 0;
+        const numB = parseInt(stationB.station.match(/\d+/)?.[0]) || 0;
+
+        if (numA !== numB) {
+          return numA - numB;
+        } else {
+          // Compare the whole label alphabetically if numeric(Station number) parts are equal
+        const stationComparison = stationA.station.localeCompare(stationB.station);
+        if (stationComparison !== 0) {
+          return stationComparison;
+        } else {
+          return stationA.label.localeCompare(stationB.label);
+        }
+        }
+    }}
       )
       .map((arr) => {
         let isDisabled =
@@ -704,6 +770,8 @@ const DataBindingView = (props) => {
                       <div>
                         <HvInput
                           startAdornment={
+                            <>
+                            <div className= {classes.highlightDisplay}></div>
                             <img
                               alt=""
                               src={
@@ -713,6 +781,10 @@ const DataBindingView = (props) => {
                               }
                               className={classes.allInputIcon}
                             />
+                            {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
+                                {targetNodeStation}
+                              </HvTypography> }
+                            </>
                           }
                           value={taskData}
                           readOnly={true}

@@ -7,7 +7,8 @@ const ROUTECONTANT = {
   ROLE: "roles",
   LOGIN: "login",
   NOTFOUND: "404",
-  NOACCESS: "401"
+  NOACCESS: "401",
+  ProjectLanding: 'projectLanding'
 }
 
 export default ROUTECONTANT;

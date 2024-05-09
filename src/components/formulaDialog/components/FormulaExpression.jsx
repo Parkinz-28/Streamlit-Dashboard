@@ -27,6 +27,7 @@ function FormulaExpression(props) {
     handleAutoSuggestion,
     handlingSuggestionClick,
     suggestionList,
+    hideSuggestions
     } = useFormulaExpression(props);
 
   const isLastParameter = props.index + 1 === props.expressionList.length;
@@ -269,6 +270,7 @@ function FormulaExpression(props) {
           className={`${classes.suggestInput} ${classes.suggestionListStyles}`}
           suggestionValues={suggestionList}
           onSuggestionSelected={(evt, value) => handlingSuggestionClick(value)}
+          onClose={() => hideSuggestions()}
         ></HvSuggestions>
         </div>
         <HvGrid

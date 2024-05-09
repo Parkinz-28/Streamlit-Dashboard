@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -36,8 +36,9 @@ import { getAliasesData } from "@pages/workflowManagement/components/vectorGener
 import { resolveAlias, 
   isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { updateArresterTableData } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
+import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -94,6 +95,7 @@ const useArresterTable = (props) => {
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
+  const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
@@ -107,8 +109,8 @@ const useArresterTable = (props) => {
   let parameters = processObjectToArray(arrestInputJSON);
 
   //This function is to check validation of each parameter in the First Table Arrester
-  const checkValidationRules = (item, index) => {
-    let errors = getValidationRuleErrors(item);
+  const checkValidationRules = (selectedNode, item, index) => {
+    let errors = getValidationRuleErrors(selectedNode, item);
     if (errors && errors.length > 0) {
       dispatch(
         setArresterErrorMessage({ object: parameters[index], isError: errors })
@@ -121,17 +123,18 @@ const useArresterTable = (props) => {
     }
   };
 
-  const checkAllErrors = () => {
+  const checkAllErrors = (selectedNode) => {
     Object.entries(arrestInputJSON).forEach((paramObj) => {
       const [key, parameter] = paramObj;
       let errors = [];
       if (typeof parameter === OBJECT) {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
+            if (key != DCOV){
             let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
-            errors = getValidationRuleErrors({...parameter.value,value:resolvedValue});
-          } else {
-            errors = getValidationRuleErrors({...parameter?.value,value : initArresterInputData[key]?.value});
+            errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
+         } } else {
+            errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
           }
         }
         if (errors.length > 0 && !errorParamKey.includes(key)) {
@@ -147,6 +150,7 @@ const useArresterTable = (props) => {
   const updateValuetoJSON = (key, inputvalue, itemKey, index) => {
     dispatch(updateArresterInputValue({ key, inputvalue, itemKey, index: -1 }));
     checkValidationRules(
+      selectedNode,
       {
         ...arrestInputJSON[key].value,
         value: inputvalue,
@@ -166,9 +170,9 @@ const useArresterTable = (props) => {
   };
 
   //This function is to check validation for current sharing params in Second Table Arrester
-  const validationCheckCurrentParams = (index, invalue) => {
+  const validationCheckCurrentParams = (selectedNode, index, invalue) => {
     let object = currentSharingParam[index];
-    let errors = invalue !== "" && getValidationRuleErrors({ ...object?.value, value: invalue });
+    let errors = invalue !== "" && getValidationRuleErrors(selectedNode, { ...object?.value, value: invalue });
     dispatch(setCurrentParamErrors({ index, isError: errors }));
   };
 
@@ -190,7 +194,7 @@ const useArresterTable = (props) => {
       dispatch(setIsLoading(false));
       const data = await getToken(instance, pythonUtilityApiRequest);
       const Arrester_Table = await getArresterData(data?.accessToken, payload);
-      dispatch(setGenerateArresterData(Arrester_Table?.data));
+      await dispatch(setGenerateArresterData(Arrester_Table?.data));
       dispatch(setToggleTableArresterWindow(true));
     } catch (error) {
       displayErrorSnackBar(response?.data?.error)
@@ -213,7 +217,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !props.isProjectArchived) {
+    if (isDirtyArresterTable && !props.isProjectArchived && !isViewerRole) {
       setConfirmationDialog(true);
     } else {
       dispatch(setToggleTableArresterWindow(false));
@@ -397,8 +401,71 @@ const useArresterTable = (props) => {
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
+  
+  const handleAutoBindResponse = (appliedMappings) => {
+
+    if (appliedMappings?.length > 0) {
+
+      let sourceNodes = [];
+      appliedMappings.forEach((map) => {
+        const aliasesData = {
+          sourceNodeId: parseInt(map.sourcenodeid),
+          path: map.target_group,
+          sourceValue: map?.source_value || null,
+          origin: map.source_type,
+          sourceUnit: map.source_guiunit || null,
+          valueType: map?.value_type || null,
+          name: map.source_param_key
+        };
+
+        let tempBindingKeys = parseInt(
+          Object.keys(tempInputMetaData?.aliases)
+            ?.pop()
+            ?.replace(ALIAS_PREFIX, "")
+        ) || 0;
+
+        let defaultAliasKey = DEFAULT_ALIAS;
+        const newAliasNumber = tempBindingKeys + 1;
+        let metaDataKey =
+          tempBindingKeys?.length === 0
+            ? defaultAliasKey
+            : `V${newAliasNumber}`;
+
+        const newValue = {
+          "value": `[[${metaDataKey}]]`,
+          "isBinding": true,
+          "path": map.target_group
+        }
+        sourceNodes = [...sourceNodes, map.sourcenodeid];
+        dispatch(
+          updateTempDataBinding({
+            groupKey: 'general_inputs',
+            parameterKey: map.target_param_key,
+            valueKey: VALUE,
+            updateKey: VALUE,
+            value: newValue,
+            metaDataKey: metaDataKey,
+            aliasesData: aliasesData,
+          })
+        );
+        dispatch(setIsDirtyArresterTable(true));
+
+      });
+      
+    if (sourceNodes.length > 0) {
+        sourceNodes.forEach((nodeId) => {
+            getCanvasDetails.createEdgesFunction(nodeId.toString());
+        })
+    }	
+    }
+  }
+
+  const autoBindClickHandler = () =>{
+    dispatch(displayAutoBind({ includeAutoSaveDraft: false , callBackFunc: handleAutoBindResponse }))
+  }
 
   return {
+    selectedNode,
     isViewerRole,
     displayEdit,
     setNavigateOpenConfirmationDialog,
@@ -450,7 +517,8 @@ const useArresterTable = (props) => {
     tempInputMetaData,
     validationCheckCurrentParams,
     availableNodesForBinding,
-    initArresterInputData
+    initArresterInputData,
+    autoBindClickHandler
   };
 };
 export default useArresterTable;

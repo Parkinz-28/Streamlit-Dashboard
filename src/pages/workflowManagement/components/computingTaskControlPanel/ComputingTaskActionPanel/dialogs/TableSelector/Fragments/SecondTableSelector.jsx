@@ -342,7 +342,7 @@ const SecondTableSelector = (props) => {
     onGenerateClick,
     isLoading,
     validationCheckCurrentParams,
-    initArresterInputData
+    selectedNode
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefMin] = useState();
@@ -417,7 +417,7 @@ const SecondTableSelector = (props) => {
           return (
             <HvTooltip
               title={
-                cellData.cell.row.original.EnergyCol.toString().length > 6 ? (
+                cellData.cell?.row?.original?.EnergyCol?.toString().length > 6 ? (
                   <HvTypography>
                     {cellData.cell.row.original.EnergyCol}
                   </HvTypography>
@@ -449,7 +449,7 @@ const SecondTableSelector = (props) => {
           return (
             <HvTooltip
               title={
-                cellData.cell.row.original[e].toString().length > 6 ? (
+                cellData?.cell?.row?.original[e]?.toString().length > 6 ? (
                   <HvTypography>{cellData.cell.row.original[e]}</HvTypography>
                 ) : (
                   ""
@@ -563,14 +563,14 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!props.isProjectArchived &&  !props.isViewerRole) {
+                      if (!props.isProjectArchived && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
                           parsedValue,
                           "value"
                         );
-                        validationCheckCurrentParams(index, event.target.value);
+                        validationCheckCurrentParams(selectedNode, index, event.target.value);
                         dispatch(setIsDirtyArresterTable(true));
                       }
                     }}

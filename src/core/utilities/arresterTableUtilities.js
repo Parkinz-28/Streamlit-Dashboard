@@ -3,7 +3,7 @@ import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerat
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
-import {setInitialGeneralData, setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import { setInitialGeneralData, setCurrentSharingParams, setToggleTableArresterWindow, setSelectedRecord, setGenerateArresterData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -102,7 +102,7 @@ const useGenerateArresterData = (props) =>{
 
  const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
   let payload = flattenJSON(general_inputs, inputMetaDataAliases, initArresterData);
-  if(payload?.Uc?.value.toString() === "NaN"){
+  if(payload?.Uc?.value?.toString() === "NaN"){
     payload.Uc.value = 0;
   }
   let currentSharingFilterData = [];

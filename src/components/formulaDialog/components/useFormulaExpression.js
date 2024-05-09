@@ -1,8 +1,10 @@
 import { getFilteredParameters, checkMathemticalSymbols, returnOptionsList } from "@core/utilities/misc";
-import { STRING } from "@core/constants";
+import { STRING , EXPRESSIONFORMULA } from "@core/constants";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { formulaSplitRegex } from "@core/utilities/regex";
+import { makeFormDirty } from "@pages/workflowManagement/components/formulasDialog/store/formulasSlice";
+import { useTranslation } from "react-i18next";
 
 const useFormulaExpression = (props) => {
   const [filteredDropDownOptions, setFilteredDropDownOptions] = useState(
@@ -14,6 +16,9 @@ const useFormulaExpression = (props) => {
     (state) => state.gatorStore?.InputMetadata
   );
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
+  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const requiredSuggestionList = returnOptionsList(props.variablesList ?? [])
@@ -45,6 +50,21 @@ const useFormulaExpression = (props) => {
     }
   }, [props.expressionList]);
 
+  useEffect(() => {
+        if (isFormulaExpressionDirty) {
+            window.addEventListener("beforeunload", handleLeavePage);
+        }
+        return () => {
+            window.removeEventListener("beforeunload", handleLeavePage);
+        };
+}, [isFormulaExpressionDirty]);
+
+// function to check for dirty and display popup when user tries to refresh page
+const handleLeavePage = (e) => {
+    let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    e.returnValue = confirmationMessage;
+    return confirmationMessage;
+};
   const updateValue = (value, ind, key) => {
     const updatedList = props.expressionList.map((expression, index) => {
       if (index === ind) {
@@ -83,6 +103,7 @@ const useFormulaExpression = (props) => {
   };
 
   const updateParameterFormula = (event) => {
+    dispatch(makeFormDirty(true));
     const previousValue = props.expressionDetails?.expressionFormula;
     const enteredCurrentValue = event.target.value;
     const suggestionSelectedCurrentValue = event.target.textContent;
@@ -138,7 +159,7 @@ const useFormulaExpression = (props) => {
   };
 
   const handlingSuggestionClick = (selectedValue) => {
-    updateValue(props.expressionDetails?.expressionFormula === null ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, "expressionFormula");
+    updateValue(props.expressionDetails?.expressionFormula === null || props.expressionDetails?.expressionFormula ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, EXPRESSIONFORMULA);
     setShowAutoSuggestion(false);
   }
 

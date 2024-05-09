@@ -1,7 +1,13 @@
-import { SOURCE_NODE_UNDEFINED_MSG, TEXTBOX, ASCENDING, DESCENDING, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
-import { trimSpecialchars } from './vectorValidation';
+import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
+import { vectorType, messageKeys } from "../enums";
+
+
+export const isDimensionsAllowed = (additional_configuration) => {
+  return additional_configuration?.InputParameterDimensionType === '1D' || additional_configuration?.InputParameterDimensionType === '2D';
+}
 
 export function createParameters(dataModel, output, taskName) {
 
@@ -148,7 +154,7 @@ export const isFloatNumber = (input, isMctNode = false, isTSENode = false) => {
   }
 
   const value = typeof input === 'string' ? input.replace(/['"]+/g, '') : input;
-  
+
   /**
  * if condition for checking TSE to should be removed in future and handled in datamodel
  * Bug ids #39455
@@ -164,7 +170,7 @@ export const isFloatNumber = (input, isMctNode = false, isTSENode = false) => {
   if ([INF, NEGATIVE_INF].includes(value) && isMctNode) {
     return true;
   }
-  if(value.toString()?.match(ExponentialRegex)){
+  if (value.toString()?.match(ExponentialRegex)) {
     return true;
   }
   return floatRegex.test(value);
@@ -344,6 +350,7 @@ export const getRangeCheckError = (value, errorRule) => {
   }
   if (parsedValue > errorRule?.condition?.maxValue || (value === "" && errorRule?.condition?.maxValue !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][1].replace('[MAX]', errorRule?.condition?.maxValue)];
+
   }
   if ((errorRule?.condition?.excluded !== undefined && errorRule?.condition?.excluded?.includes(parsedValue)) || (value === "" && errorRule?.condition?.excluded !== undefined)) {
     return [ERRORS_MESSAGES[errorRule.messageKey][2].replace('[VALUE]', errorRule?.condition?.excluded)];
@@ -358,13 +365,78 @@ const getNumberCheckError = (value, errorRule) => {
   return [];
 }
 
-export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
+export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRequired, isAggregator, isSourceNodeUndefined, isTSENode = false) => {
   let errors = [];
-  if (isSourceNodeUndefined){
+  if (isSourceNodeUndefined) {
     errors = [SOURCE_NODE_UNDEFINED_MSG];
   }
+  //implicit validation of user entry based on additional_configuration
+  if(!isVectorValidationRequired){
+    isVectorValidationRequired = item?.InputParameterDimensionType === '1D' || item?.InputParameterDimensionType === '2D'
+  }
+  if (hasAnEntry(item.value)) {
+    let valueType = getVectorType(item.value);
+    const isScalar = (item, isTSENode) => {
+      const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, false, isTSENode);
+      if (InputTypeCheckError.length > 0) {
+        return false;
+      }
+      return true;
+    }
+    const is1D = (value) => {
+      const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, isVectorValidationRequired, isTSENode);
+      if (hasAnEntry(value) && value !== EMPTY_VAL && InputTypeCheckError?.length === 0) {
+        if (vectorType.ONLYCOLUMNS === valueType) {
+          return true;
+        }
+      }
+      return false;
+    }
+    const is2D = (value) => {
+      const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, isVectorValidationRequired, isTSENode);
+      if (hasAnEntry(value) && value !== EMPTY_VAL && InputTypeCheckError?.length === 0 ) {
+        if (vectorType.ROWSCOLUMNS === valueType || vectorType.ONLYROWS === valueType) {
+          return true;
+        }
+      }
+      return false;
+    }
+    let dimensionType = selectedNode?.additional_configuration?.InputParameterDimensionType;
+    if (item?.InputParameterDimensionType !== undefined) {
+      dimensionType = item?.InputParameterDimensionType;
+    }
+    switch (dimensionType) {
+      case 'Scalar':
+        const isScalarValue = isScalar(item, isTSENode);
+        if (!isScalarValue) {
+          errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
+        }
+        break;
+      case '1D':
+        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+          const isScalarValue = isScalar(item, isTSENode)
+          let is1Dimension = is1D(item.value);
+          if (!(isScalarValue || is1Dimension)) {
+            errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
+          }
+        }
+        break;
+      case '2D':
+        if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
+          const isScalarValue = isScalar(item, isTSENode)
+          let is1Dimension = is1D(item.value);
+          let is2Dimension = is2D(item.value);
+          if (!(isScalarValue || is1Dimension || is2Dimension)) {
+            errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
+          }
+        }
+        break;
+      default: break;
+    }
+  }
+
   if (hasAnEntry(item.value) && !item.hasOwnProperty('validation_rules')) {
-    const InputTypeCheckError = getInputCheckError(item, { messageKey: 'InvalidInput' }, isVectorValidationRequired, isTSENode);
+    const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, isVectorValidationRequired, isTSENode);
     if (InputTypeCheckError.length > 0) {
       errors = [...errors, InputTypeCheckError]
     }
@@ -382,12 +454,7 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
           }
           break;
         case 'InputCheck':
-          if (hasAnEntry(item.value) && (item.value !== EMPTY_VAL || (item.value === EMPTY_VAL && !item.isBinding))) {
-            const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
-            if (InputCheckerrors.length > 0) {
-              errors = [...errors, ...InputCheckerrors]
-            }
-          } else if (isAggregator) {
+          if (isAggregator) { // TODO: try remove this InputCheck case since its been implicit validation implemented in above code.
             const InputCheckerrors = getInputCheckError(item, errorRule, isVectorValidationRequired, isTSENode);
             if (InputCheckerrors.length > 0) {
               errors = [...errors, ...InputCheckerrors]
@@ -396,9 +463,13 @@ export const getValidationRuleErrors = (item, isVectorValidationRequired, isAggr
           break;
         case 'RangeCheck':
           if (hasAnEntry(item.value) && item.value !== EMPTY_VAL) {
-            const RangeCheckerrors = getRangeCheckError(item.value, errorRule);
-            if (RangeCheckerrors.length > 0) {
-              errors = [...errors, ...RangeCheckerrors]
+            const inputStrings = item?.value?.toString().replace(';', ',').split(',');
+            for (let value of inputStrings) {
+              let rangeError = getRangeCheckError(value, errorRule);
+              if (rangeError?.length > 0) {
+                errors = [...errors, ...rangeError]
+                break;
+              }
             }
           }
           break;
@@ -537,9 +608,9 @@ export const isDimensionErrorExist = (displayJson, path) => {
     splitPath.splice(splitPath.length - 1, 1);
     ModelProperty = extractPropertyFromObject(group, splitPath.join('.'));
     if (ModelProperty.hasOwnProperty('isErrorMessages')) {
-      const foundItem = ModelProperty.isErrorMessages.includes(ERRORS_MESSAGES['DimensionMismatch'])
+      const foundItem = ModelProperty.isErrorMessages.includes(ERRORS_MESSAGES[messageKeys.DimensionMismatch])
       if (foundItem) {
-        return [ERRORS_MESSAGES['DimensionMismatch']];
+        return [ERRORS_MESSAGES[messageKeys.DimensionMismatch]];
       }
     }
   }
@@ -592,81 +663,7 @@ export const replaceNulltoItalic = (label) => {
   }
 }
 
-// parameter Soritng DESCENDING and ASCENDING order
-export const sortingParams = (groupParams, order) => {
-  const sortedParam = Object.entries(groupParams)
-    .filter(([itemKey, item]) => item.type === PARAMETER)
-    .sort(([a, aitem], [b, bitem]) => ASCENDING === order ? aitem.order - bitem.order : DESCENDING === order ? bitem.order - aitem.order : aitem.order - bitem.order);
-  return sortedParam;
-}
 
-// this function will return the perticular group from parameters based on path
-export const getGroupParameters = (path, parameter) => {
-  const groupParams = parameter[path];
-  return groupParams;
-}
-
-// this function will return the perticular group from parameters based on order
-export const getParameterBasedOnOrder = (order, parameter) => {
-  const result = Object.entries(parameter)
-    .find(([itemKey, item]) => {
-      if (item?.order === order) {
-        return item;
-      }
-    });
-  return result;
-};
-
-// this function will filter the  parameters.
-export const filterSortedParams = (sortedParam, order, sortingOrder, initParamObject) => {
-  let filterParam = {};
-  for (const key in sortedParam) {
-    let paramKey = sortedParam[key][0];
-    if (!initParamObject[paramKey]?.isFormulaGenerated && !initParamObject[paramKey]?.isVectorGenerated && !initParamObject[paramKey]?.isBinding && sortedParam[key][1]?.value?.isEnabled && sortedParam[key][1]?.value?.ui_type === TEXTBOX) {
-      if (sortingOrder === ASCENDING && sortedParam[key][1]?.order > order) {
-        filterParam = sortedParam[key][0];
-        break;
-      }
-      if (sortingOrder === DESCENDING && sortedParam[key][1]?.order < order) {
-        filterParam = sortedParam[key][0];
-        break;
-      }
-      if (sortingOrder === undefined) {
-        filterParam = sortedParam[key][0];
-        break;
-      }
-    }
-  }
-  return filterParam;
-}
-
-// this fuction  will retturn up and down parameter details.
-export const downAndUpParameterDetails = (groupParams, sortingOrder, initParamObject) => {
-  let sortedParam = sortingParams(groupParams[1], sortingOrder);
-  let filterParam = filterSortedParams(sortedParam, undefined, undefined, initParamObject);
-  return filterParam;
-};
-
-// this fuction traverse the curser with in the selected group parameter up and down order.
-export const currentParameterDownAndUpOrder = (path, order, sortingOrder, parameter, initParamObject) => {
-  const groupParams = getGroupParameters(path, parameter);
-  let sortedParam = sortingParams(groupParams, sortingOrder);
-  let filterParam = filterSortedParams(sortedParam, order, sortingOrder, initParamObject);
-  return filterParam;
-};
-
-
-// this fuction  will retturn the next grop Paramtters based on up and down order.
-export const getNextUpAndDownGroupParam = (path, sortingOrder, parameter, initParamObject) => {
-  const groupParams = getGroupParameters(path, parameter);
-  let groupOrder = sortingOrder === ASCENDING ? groupParams?.order + 1 : sortingOrder === DESCENDING ? groupParams?.order - 1 : null;
-  const groupParameters = getParameterBasedOnOrder(groupOrder, parameter);
-  let resultParam = groupParameters && downAndUpParameterDetails(groupParameters, sortingOrder, initParamObject);
-  if (groupParameters && Object.keys(resultParam).length === 0) {
-    resultParam = getNextUpAndDownGroupParam(groupParameters[0], sortingOrder, parameter, initParamObject);
-  }
-  return resultParam;
-};
 
 
 export const getParsedValues = (value) => {

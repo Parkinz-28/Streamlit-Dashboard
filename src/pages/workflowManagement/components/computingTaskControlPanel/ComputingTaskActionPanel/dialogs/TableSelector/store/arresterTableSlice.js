@@ -1,8 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ERRORS, MODEL_KEYS, STRING } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
-import { loopingOverRules } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
-import { floatRegex } from "@core/utilities/regex";
+import { loopingOverRules } from "@pages/workflowManagement/components/store/store.utils";
 
 const initialState = {
   controlPanelData: null,

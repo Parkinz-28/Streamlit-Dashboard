@@ -17,7 +17,8 @@ import {
   Info,
   CompletedStep,
   Edit,
-  DocExcel
+  DocExcel,
+  Fail
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
@@ -55,7 +56,8 @@ function TSETaskControlPanelView(props) {
     openTseExportDialog,
     setOpenTseExportDialog,
     closeTseExportDialog,
-    isInputsHasAnyValidationErrors
+    isInputsHasAnyValidationErrors,
+    versionNum
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -121,10 +123,10 @@ function TSETaskControlPanelView(props) {
                 ]}
               >
                 <HvTypography
-                  className={classes.taskGroupTitle}
                   variant="highlightText"
+                  className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName}
+                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}{versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
                   {props?.node?.data?.description}
@@ -133,7 +135,11 @@ function TSETaskControlPanelView(props) {
                   className={classes.versionGroup}
                   variant="normalText"
                 >
-                  {t("version")} {props?.node?.data?.version}
+                  {(versionNum?.task?.gs_version > 1) ? 
+                 <HvTypography variant="placeholderText">
+                  {t("GridStarRevision")} {versionNum?.task?.gs_version}
+                 </HvTypography> : ""
+                 }
                 </HvTypography>
               </Popper>
             </div>
@@ -147,13 +153,9 @@ function TSETaskControlPanelView(props) {
                 />
               )}
                {isInputsHasAnyValidationErrors ? (
-                <HvButton category="semantic">
-                  <img
-                    alt=""
-                    className={classes.linkImg}
-                    src={ICONS.WARNINGTRIANGLE}
-                  />
-                  <HvTypography className={classes.validationErrorImg}>
+                <HvButton category="semantic"  className={classes.validationErrorImg}>
+                  <Fail/>
+                  <HvTypography>
                     {t("ValidationError")}
                   </HvTypography>
                 </HvButton>

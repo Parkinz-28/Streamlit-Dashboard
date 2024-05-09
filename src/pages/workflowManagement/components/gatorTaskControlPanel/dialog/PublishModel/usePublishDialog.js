@@ -8,8 +8,8 @@ import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
-import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
 
@@ -25,6 +25,7 @@ const usePublishDialog = (props) => {
     const releasedNotes = useSelector((store) => store.workSpaceSaveInfo.releaseNotes);
     const outputStatus = useSelector((store) => store.workSpaceSaveInfo.outputStatus);
     const workSpaceSliceInfo = useSelector((store) => store.workSpaceSaveInfo);
+    const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
     const dispatch = useDispatch();
     const { displaySuccessSnackBar } = useSnackBarService();
     const [publishStudy] = useMutation(PUBLISH_AGGREGATOR, {
@@ -143,7 +144,8 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus
+        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus,
+        isEyeCanvasPublished
     };
 }
 
