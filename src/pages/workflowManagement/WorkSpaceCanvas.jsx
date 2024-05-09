@@ -26,7 +26,6 @@ import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
-import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 
 const WorkSpaceCanvas = (props) => {
@@ -425,6 +424,7 @@ const WorkSpaceCanvas = (props) => {
                                 displaySuccessSnackBar={displaySuccessSnackBar}
                                 unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
+                                setDropDownOpen={setDropDownOpen}
                                 tagStationToNodes={tagStationToNodes}
                                 allSelectedNodes={allSelectedNodes}
                                 singleNodeSelectionRubberband={singleNodeSelectionRubberband}
@@ -439,7 +439,7 @@ const WorkSpaceCanvas = (props) => {
                     onDiscardClick = {onDiscardChangesAndRefreshClick}
                 />
             }
-            <AutoBindView></AutoBindView>
+            
             {
                 openOutdatedContextPopup && isContextOutdated && (
                     <OutdatedContextUpdate

@@ -679,14 +679,14 @@ const useWorkSpaceCanvas = (props) => {
         ) {
             if(searchParams?.get("expand")){
                 setPanel(true);
+                reactFlowInstance?.setViewport({
+                    x: -selectedNodeData.position.x + window.innerWidth / 2,
+                    y: -selectedNodeData.position.y + window.innerHeight / 5,
+                    zoom: 1,
+                });
             }
             reactFlowInstance?.setNodes(nodeHighlightArray);
             handleNodeSelection(selectedNodeData);
-            reactFlowInstance?.setViewport({
-                x: -selectedNodeData.position.x + window.innerWidth / 2,
-                y: -selectedNodeData.position.y + window.innerHeight / 5,
-                zoom: 1,
-            });
         }
     }, [
         currentWorkspace,
@@ -789,7 +789,6 @@ const useWorkSpaceCanvas = (props) => {
 
             setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
-
 
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
@@ -1139,7 +1138,7 @@ const useWorkSpaceCanvas = (props) => {
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance]
+        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance,isDirty,isAggregatorPanelDirty]
     );
     const onDrop = (event) => {
         event.preventDefault();
@@ -1293,7 +1292,7 @@ const useWorkSpaceCanvas = (props) => {
         [reactFlowInstance]
     );
 
-    const handleSaveClick = (onSuccess) => {
+    const handleSaveClick = (onSuccess, shouldDisplayToastMessage = true) => {
         if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
             setSaveApiStatus(true);
             onSave((nodes, edges, viewport) => {
@@ -1302,7 +1301,8 @@ const useWorkSpaceCanvas = (props) => {
                     nodes,
                     edges,
                     viewport,
-                    onSuccess
+                    onSuccess,
+                    shouldDisplayToastMessage
                 );
                 dispatch(setControlPanelStatus(false));
                 setWorkSpaceState(true);
@@ -1315,7 +1315,8 @@ const useWorkSpaceCanvas = (props) => {
         nodes,
         edges,
         viewport,
-        onSuccess
+        onSuccess,
+        shouldDisplayToastMessage = true
     ) => {
         updateWorkSpace({
             variables: {
@@ -1339,7 +1340,9 @@ const useWorkSpaceCanvas = (props) => {
                     setUpdatedAt((prevState) => prevState = res?.data?.fun_insert_task_instance[0]?.updated_at);
                     dispatch(
                         setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
-                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                    if (shouldDisplayToastMessage) {
+                        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                    }
                   setWorkSpaceState(true);
                   if (newNodesFromResponse === false) {
                     let newNodeData =
@@ -2008,7 +2011,7 @@ const useWorkSpaceCanvas = (props) => {
                     markerEnd: {
                         type: MarkerType.Arrow,
                         width: "20px",
-                        color: theme.hv.palette.accent.acce1,
+                        color: theme.hv.palette.accent.acce2,
                         strokeWidth: "2px",
                         orient: "horizontal",
                     },
@@ -2047,7 +2050,7 @@ const useWorkSpaceCanvas = (props) => {
                     markerEnd: {
                         type: MarkerType.Arrow,
                         width: "20px",
-                        color: theme.hv.palette.accent.acce1,
+                        color: theme.hv.palette.accent.acce2,
                         strokeWidth: "3px",
                         orient: "horizontal",
                     },

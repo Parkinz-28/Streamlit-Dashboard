@@ -22,6 +22,7 @@ import {
 import Popper from "@mui/material/Popper";
 import { useDispatch, useSelector } from "react-redux";
 
+import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
@@ -34,7 +35,8 @@ import {
   AGGREGATOR,
   ROLE_PRIVILEGES,
   CTL_HARMONICS_TASKID,
-  CTL_PRE_PROCESSING_TASKID
+  CTL_PRE_PROCESSING_TASKID,
+  MAT_FILES
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -51,6 +53,7 @@ import { updateToggleView } from "../store/workspaceSlice";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { useParams } from "react-router-dom";
+import DownloadAssetDialog from "./ComputingTaskActionPanel/dialogs/DownloadAsset/DownloadAssetDialog";
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -122,6 +125,10 @@ function ComputingTaskControlPanelView(props) {
     hasFormulaErrors,
     setIsDiscard,
     autoBindClickHandler,
+    isAssetDialogOpened,
+    closeAsset,
+    handleOpenDownloadAsset,
+    fileCount,
     versionNum,
     taskData,
     taskInitialData, 
@@ -150,6 +157,8 @@ function ComputingTaskControlPanelView(props) {
   const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
+  const matFiles = fileCount?.filter(item => item.endsWith(MAT_FILES));
+
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -308,6 +317,7 @@ function ComputingTaskControlPanelView(props) {
         backgroundColor: theme.hv.palette.semantic.sema7,
       },
       color: theme.hv.palette.accent.acce2,
+      margin: "5px 10px 0px -5px"
     },
     formulaBtnErrorGeneratedStyles:{
       border: `1px solid ${theme.hv.palette.accent.acce3}`
@@ -347,6 +357,19 @@ function ComputingTaskControlPanelView(props) {
     autoBindButton: {
       margin: "5px 10px 0px 10px",
       border: `1px solid ${theme.hv.palette.accent.acce1}`
+    },
+    showCTLDownload: {
+      display: 'flex',
+      color: theme.hv.palette.accent.acce2,
+      marginRight: '10px',
+      cursor: 'pointer'
+    },
+    downloadImg: {
+      marginRight: '10px'
+    },
+    fileNumber: {
+      color: theme.hv.palette.accent.acce1,
+      paddingRight: '10px'
     }
   }));
   const classes = useStyles();
@@ -668,7 +691,9 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                  {!isPublished && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
+                  {!isPublished && !arresterTaskIdExists(
+                        props?.node?.data?.study_resource_group_id
+                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
@@ -806,6 +831,18 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.OUTPUT} alt="tasknode" />
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
+                    {
+                      CTL_HARMONICS_TASKID.includes(props.taskId) && nodeStatus === taskExecutionStatus.Success && (
+                        <>
+                        <span className={classes.fileNumber}>{matFiles?.length} files</span>
+                        
+                        <div className={classes.showCTLDownload} onClick={() => handleOpenDownloadAsset()}>
+                          <img className={classes.downloadImg} src={ICONS.DOWNLOADBLUE}/>
+                           {t("DownloadAssets")} 
+                        </div>
+                        </>
+                      )
+                    }
                     {showOutputToggle &&
                       !(CTL_HARMONICS_TASKID.includes(props.taskId)) && (
                         <div className={classes.outputToggle}>
@@ -929,7 +966,17 @@ function ComputingTaskControlPanelView(props) {
           groupId={props?.node?.data?.study_resource_group_id}
           isLoading={loading}
         />
-      )}      
+      )}
+      {isAssetDialogOpened && (
+        <DownloadAssetDialog
+          openDialog={isAssetDialogOpened}
+          closeDialog={closeAsset}
+          workspaceId={props.workspaceId}
+          taskInstanceId={props.taskInstanceId}
+          taskName={props?.node?.data?.label}
+        />
+      )}
+      <AutoBindView />       
     </>
   );
 }

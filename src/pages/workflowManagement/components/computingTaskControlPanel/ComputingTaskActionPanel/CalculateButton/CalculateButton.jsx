@@ -80,6 +80,7 @@ function CalculateButton(props) {
     handleCancelRunningExecution,
     enableInputControlPanel,
     calculateClicked,
+    numberOfFiles,
     closeHistoryDialog,
     openTaskHistoryView,
     openHistoryDialogView
@@ -155,6 +156,7 @@ function CalculateButton(props) {
   ]
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
   return (
     <>
       {!calculating && (
@@ -177,7 +179,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (((props.taskId === MMT_TASKID) || calculateClicked ||
+                (((props.taskId === MMT_TASKID) || calculateClicked || numberOfFiles?.length === 0 ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
                   ))) &&

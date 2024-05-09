@@ -212,6 +212,7 @@ const TaskNode = (props) => {
           ? "rgba(252,252,252,0.2)"
           : "rgba(62,62,62,0.1)"
       }`,
+      alignContent:'center'
     },
   
     normalTag:{
@@ -219,6 +220,9 @@ const TaskNode = (props) => {
     },
     hiddenTag: {
       visibility:"hidden"
+    },
+    invalidNode:{
+      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
     }
   }));
 
@@ -317,7 +321,9 @@ const TaskNode = (props) => {
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
-      <div className={`${classes.commonTagStyle} ${props?.data?.station === NO_TAG ? classes.hiddenTag : "" }`}>
+      <div className={`${classes.commonTagStyle} ${props?.data?.station === NO_TAG ? classes.hiddenTag : "" } ${statusData &&
+          statusData?.task_instance_execution?.length > 0 &&
+          statusData?.task_instance_execution[0]?.invalid !== null ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
         {!statusLoading &&

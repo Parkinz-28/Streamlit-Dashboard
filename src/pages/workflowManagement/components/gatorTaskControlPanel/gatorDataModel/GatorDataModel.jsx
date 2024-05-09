@@ -212,6 +212,7 @@ function GatorDataModel(props) {
     tableRow: {
       border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
       padding: 0,
+      width: '243px'
     },
     tableRowError: {
       border: `1px solid ${theme.hv.palette.semantic.sema4}`,
@@ -1099,7 +1100,7 @@ function GatorDataModel(props) {
                                       updatevalues({
                                         value: parsedValue,
                                         param: param,
-                                        column,
+                                        column
                                       })
                                     );
                                   }

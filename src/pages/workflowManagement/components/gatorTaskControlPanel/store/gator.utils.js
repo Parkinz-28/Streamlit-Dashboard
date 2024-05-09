@@ -2,7 +2,7 @@ import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { NULL_BINDING, EMPTY_VAL, EMPTY_VALUE, OBJECT, FLOAT, ALIAS_START } from "@core/constants";
 
-export const handleErrors = (isVectorValidationRequired, value, param, hasBinding, bindingValue) => {
+export const handleErrors = (isVectorValidationRequired, value, param, hasBinding, bindingValue, additionalConfData) => {
   let validatableObj;
   if (hasBinding) {
     let value = convertBindingValueToString(bindingValue);
@@ -21,7 +21,7 @@ export const handleErrors = (isVectorValidationRequired, value, param, hasBindin
       ui_type: "Textbox",
     };
   }
-  let selectedNode = {};
+  let selectedNode = {additional_configuration: additionalConfData}
   let errors = getValidationRuleErrors(selectedNode, validatableObj, isVectorValidationRequired, false);
   if (errors?.length) {
     return errors;

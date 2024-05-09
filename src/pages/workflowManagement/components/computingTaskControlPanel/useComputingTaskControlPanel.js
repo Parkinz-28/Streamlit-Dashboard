@@ -44,6 +44,8 @@ const useComputingTaskControlPanel = (props) => {
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+
   const formulaExpressions = useSelector((state) => state.formulasStore.expressions);
   const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
@@ -84,6 +86,8 @@ const useComputingTaskControlPanel = (props) => {
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
+  const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
+  const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const [searchParams, setSearchParams] = useSearchParams();
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
@@ -548,6 +552,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
+    getCanvasDetails.saveEdgesInStorage();
     const resolvedVal = resolveAliases(
       NodeInput?.initInputValues?.Uc?.value,
       inputMetaDataDetails,
@@ -606,7 +611,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const autoBindClickHandler = () =>{
-    dispatch(displayAutoBind())
+    dispatch(displayAutoBind({ includeAutoSaveDraft: true }))
   }
 
   const taskInstanceHistory = async() => {
@@ -652,6 +657,14 @@ const useComputingTaskControlPanel = (props) => {
     };
     taskResData();
   }, [searchParams?.get(HISTORY)])
+
+  const closeAsset = () => {
+    setIsAssetDialogOpened(false);
+  }
+
+  const handleOpenDownloadAsset = () => {
+    setIsAssetDialogOpened(true);
+  }
   
   return {
     isPublished,
@@ -668,7 +681,11 @@ const useComputingTaskControlPanel = (props) => {
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, taskData, taskInitialData, taskLastSeen,
-    taskResponse
+    taskResponse,
+    closeAsset,
+    isAssetDialogOpened,
+    handleOpenDownloadAsset,
+    fileCount
   };
 };
 

@@ -69,6 +69,7 @@ const ConfirmationDialogView = (props) => {
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       id="confirmation-dialog-cross-btn"
+      disableBackdropClick
     >
       <HvDialogTitle
         id="alert-dialog-title"
