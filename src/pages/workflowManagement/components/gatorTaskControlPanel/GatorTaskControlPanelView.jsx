@@ -238,6 +238,7 @@ function GatorTaskControlPanelView(props) {
         backgroundColor: theme.hv.palette.semantic.sema7,
       },
       color: theme.hv.palette.accent.acce2,
+      margin: "5px 10px 0px -5px"
     },
     generateTable: {
       border: `1px solid ${theme.hv.palette.accent.acce2}`,

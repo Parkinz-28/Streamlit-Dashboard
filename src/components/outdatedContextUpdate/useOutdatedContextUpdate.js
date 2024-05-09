@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { setOpenOutdatedContextPopup } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { disableAllButtonsInWorkSpace } from "@pages/workflowManagement/workspaceManagementSlice";
+import { ARCHIVED } from "@core/constants";
 
 const useOutdatedContextUpdate = (props) => {
   const { urlProjectId } = useParams();
@@ -13,6 +14,8 @@ const useOutdatedContextUpdate = (props) => {
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
 
   const [getWorkspaceProjectContext, {loading: OutdatedPopupLoading}] = useLazyQuery(COMPARE_WORKSPACE_PROJECT_CONTEXT, { fetchPolicy: 'no-cache' });
 
@@ -38,7 +41,9 @@ const useOutdatedContextUpdate = (props) => {
     outdatedData,
     openOutdatedContextPopup,
     OutdatedPopupLoading,
-    isPublished
+    isPublished,
+    isCanvasLocked,
+    isProjectArchived
   };
 };
 

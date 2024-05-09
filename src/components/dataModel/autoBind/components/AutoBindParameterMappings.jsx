@@ -8,31 +8,43 @@ import useStyles from "./styles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { INPUT } from '@core/constants';
+import { INPUT, VALIDATION_ERROR } from '@core/constants';
+import Popper from "@mui/material/Popper";
+import useAutoBindSources from './useAutoBindSources';
 
-const AutoBindParameterMappings = () => {
+const AutoBindParameterMappings = (props) => {
   const dispatch = useDispatch();
   const classes = useStyles();
   const { t } = useTranslation();
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const { mappings, shouldRefreshParameterMappings } = useSelector(
+  const { mappings, shouldRefreshParameterMappings, selectedSourceNodes } = useSelector(
     (state) => {
       const store = state.autoBindStore;
       return {
         mappings: store.mappings,
-        shouldRefreshParameterMappings: store.shouldRefreshParameterMappings
+        shouldRefreshParameterMappings: store.shouldRefreshParameterMappings,
+        selectedSourceNodes: store.selectedSourceNodes || [],
       }
     }
   );
+  const {
+    handleClickInfoEnter,
+    handleClickInfoLeave,
+    anchorEl,
+    open,
+    hoveredRow,
+  } = useAutoBindSources(props);
 
   const onDeleteParameterMapping = (mapping) => {
     dispatch(deleteParameter(mapping));
   }
 
+  const hasSources = selectedSourceNodes.filter((s) => s.sourceInstance !== null).length > 0
+
   return (<>
     {shouldRefreshParameterMappings && <HvLoading></HvLoading>}
     {!shouldRefreshParameterMappings &&
-      mappings?.appliedMappings?.length !== 0 &&
+      hasSources &&
       <Accordion
         className={classes.accordionHeader}
         classes={{ root: classes.accordionRoot }}
@@ -50,13 +62,14 @@ const AutoBindParameterMappings = () => {
           </HvGrid>
         </AccordionSummary>
         <AccordionDetails className={classes.dataAccordionTable}>
-          {mappings?.appliedMappings &&
-            [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number)
+          {mappings?.appliedMappings?.length > 0 &&
+            [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === true)
               .map((mapping, index) => {
-                const lastMapping = mappings?.appliedMappings.length - 1;
+                const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === true);
+                const lastMapping = filteredMapping.length - 1;
                 let sourceborderStyle = classes.sourceInputDefaultStyle;
                 let borderStyle = classes.targetInputDefaultStyle;
-                if (mappings?.appliedMappings.length > 1) {
+                if (filteredMapping.length > 1) {
                   borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
                   sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
                 }
@@ -74,6 +87,75 @@ const AutoBindParameterMappings = () => {
                 </div>
               })
           }
+
+          {/* To show skipped parameters */}
+          {mappings?.appliedMappings?.length > 0 &&
+            mappings?.appliedMappings?.some((a) => a?.validdatabinding === false) &&
+            <HvGrid container spacing={1}>
+              <HvGrid item md={12} lg={12} xl={12}>
+                <HvTypography className={classes.incompatibleText}>{t('Incompatible')}</HvTypography>
+              </HvGrid>
+            </HvGrid>
+          }
+          {mappings?.appliedMappings?.length > 0 &&
+            [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === false)
+              .map((mapping, index) => {
+                const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === false);
+                const lastMapping = filteredMapping.length - 1;
+                let sourceborderStyle = classes.sourceInputDefaultStyle;
+                let borderStyle = classes.targetInputDefaultStyle;
+                if (filteredMapping.length > 1) {
+                  borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
+                  sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
+                }
+                return <div className={classes.flexDisplay}>
+                  <div className={sourceborderStyle}>
+                    <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
+                    <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
+                  </div>
+                  <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.GREYRIGHTARROW} /></span>
+                  <div className={[borderStyle, classes.incompatibleDefaultStyle].join(" ")}>
+                    <img className={classes.paraInputIcon} alt="" src={ICONS.AGGNODE} />
+                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key}</span>
+                  </div>
+                  <HvButton id={index} category="ghost" icon className={classes.closeButton}
+                    onMouseOver={(e) => handleClickInfoEnter(e, mapping)} onMouseLeave={handleClickInfoLeave} ><img id={index} className={classes.infoIcon} alt='' src={ICONS.DANGER} /></HvButton>
+                </div>
+              })
+          }
+          {mappings?.appliedMappings?.length === 0 &&
+            <div className={classes.NoBindingsContainer}>
+              <span className={classes.NoBindidng}>@</span>
+              <span className={classes.NoBindingMessage1}>{t("NoBindings")}</span>
+              <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
+            </div>
+          }
+          <Popper
+            open={open}
+            anchorEl={anchorEl}
+            placement="right-end"
+            className={classes.popperStyle}
+          >
+            <HvTypography
+              className={classes.missingType}
+              variant="highlightText"
+            >
+              {VALIDATION_ERROR}
+            </HvTypography>
+
+            {hoveredRow?.length !== 0 &&
+              [...hoveredRow]?.map((item) => {
+                return (
+                  <HvTypography
+                    className={classes.missingDescription}
+                    variant="normalText"
+                  >
+                    {item}
+                  </HvTypography>
+                )
+              }
+              )}
+          </Popper>
         </AccordionDetails>
       </Accordion>
     }

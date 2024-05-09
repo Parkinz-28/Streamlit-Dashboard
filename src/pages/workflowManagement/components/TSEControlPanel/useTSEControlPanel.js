@@ -27,6 +27,7 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
+  const [versionNum, setVersionNum] = useState(); 
   const dispatch = useDispatch();
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceSliceInfo = useSelector(
@@ -119,6 +120,7 @@ const useTSETaskControlPanel = (props) => {
     props.setIsDirty(false);
     let responseData = null;
     let isInstanceData = false;
+    setVersionNum(res?.data?.get_task_instance_data[0])
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       responseData = res?.data?.get_task_instance_data[0];
       dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res?.data?.get_task_instance_data[0]))));
@@ -285,9 +287,6 @@ const useTSETaskControlPanel = (props) => {
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
   }
-  const autoBindClickHandler = () => {
-    dispatch(displayAutoBind())
-  }
 
   return {
     isViewerRole,
@@ -314,7 +313,7 @@ const useTSETaskControlPanel = (props) => {
     setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
-    autoBindClickHandler
+    versionNum
   };
 };
 

@@ -12,7 +12,7 @@ const useStyles = makeStyles((theme) => ({
   dialog_style: {
     "& .HvDialog-paper": {
       width: "100%",
-      maxHeight: "70%",
+      maxHeight: "90%",
       minWidth: "70%",
     },
     "& .HvDialog-closeButton": {

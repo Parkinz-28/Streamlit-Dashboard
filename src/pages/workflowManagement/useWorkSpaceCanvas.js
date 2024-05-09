@@ -1292,7 +1292,7 @@ const useWorkSpaceCanvas = (props) => {
         [reactFlowInstance]
     );
 
-    const handleSaveClick = (onSuccess) => {
+    const handleSaveClick = (onSuccess, shouldDisplayToastMessage = true) => {
         if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
             setSaveApiStatus(true);
             onSave((nodes, edges, viewport) => {
@@ -1301,7 +1301,8 @@ const useWorkSpaceCanvas = (props) => {
                     nodes,
                     edges,
                     viewport,
-                    onSuccess
+                    onSuccess,
+                    shouldDisplayToastMessage
                 );
                 dispatch(setControlPanelStatus(false));
                 setWorkSpaceState(true);
@@ -1314,7 +1315,8 @@ const useWorkSpaceCanvas = (props) => {
         nodes,
         edges,
         viewport,
-        onSuccess
+        onSuccess,
+        shouldDisplayToastMessage = true
     ) => {
         updateWorkSpace({
             variables: {
@@ -1338,7 +1340,9 @@ const useWorkSpaceCanvas = (props) => {
                     setUpdatedAt((prevState) => prevState = res?.data?.fun_insert_task_instance[0]?.updated_at);
                     dispatch(
                         setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
-                  displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                    if (shouldDisplayToastMessage) {
+                        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                    }
                   setWorkSpaceState(true);
                   if (newNodesFromResponse === false) {
                     let newNodeData =
@@ -2222,7 +2226,7 @@ const useWorkSpaceCanvas = (props) => {
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
-                taskinstanceid: contextNode?.id
+                nodeid: contextNode?.id
             }
         }).then((res) => {
             if (res?.data) {

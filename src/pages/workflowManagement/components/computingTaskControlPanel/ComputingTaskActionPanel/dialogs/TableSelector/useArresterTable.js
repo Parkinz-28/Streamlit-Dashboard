@@ -26,7 +26,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import {  SOURCENODEID,GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -38,6 +38,7 @@ import { resolveAlias,
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
+import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -401,6 +402,68 @@ const useArresterTable = (props) => {
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
+  
+  const handleAutoBindResponse = (appliedMappings) => {
+
+    if (appliedMappings?.length > 0) {
+
+      let sourceNodes = [];
+      appliedMappings.forEach((map) => {
+        const aliasesData = {
+          sourceNodeId: parseInt(map.sourcenodeid),
+          path: map.target_group,
+          sourceValue: map?.source_value || null,
+          origin: map.source_type,
+          sourceUnit: map.source_guiunit || null,
+          valueType: map?.value_type || null,
+          name: map.source_param_key
+        };
+
+        let tempBindingKeys = parseInt(
+          Object.keys(tempInputMetaData?.aliases)
+            ?.pop()
+            ?.replace(ALIAS_PREFIX, "")
+        ) || 0;
+
+        let defaultAliasKey = DEFAULT_ALIAS;
+        const newAliasNumber = tempBindingKeys + 1;
+        let metaDataKey =
+          tempBindingKeys?.length === 0
+            ? defaultAliasKey
+            : `V${newAliasNumber}`;
+
+        const newValue = {
+          "value": `[[${metaDataKey}]]`,
+          "isBinding": true,
+          "path": map.target_group
+        }
+        sourceNodes = [...sourceNodes, map.sourcenodeid];
+        dispatch(
+          updateTempDataBinding({
+            groupKey: 'general_inputs',
+            parameterKey: map.target_param_key,
+            valueKey: VALUE,
+            updateKey: VALUE,
+            value: newValue,
+            metaDataKey: metaDataKey,
+            aliasesData: aliasesData,
+          })
+        );
+        dispatch(setIsDirtyArresterTable(true));
+
+      });
+      
+    if (sourceNodes.length > 0) {
+        sourceNodes.forEach((nodeId) => {
+            getCanvasDetails.createEdgesFunction(nodeId.toString());
+        })
+    }	
+    }
+  }
+
+  const autoBindClickHandler = () =>{
+    dispatch(displayAutoBind({ includeAutoSaveDraft: false , callBackFunc: handleAutoBindResponse }))
+  }
 
   return {
     selectedNode,
@@ -455,7 +518,8 @@ const useArresterTable = (props) => {
     tempInputMetaData,
     validationCheckCurrentParams,
     availableNodesForBinding,
-    initArresterInputData
+    initArresterInputData,
+    autoBindClickHandler
   };
 };
 export default useArresterTable;

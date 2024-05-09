@@ -188,10 +188,10 @@ const AutoBindSources = (props) => {
                                     </div>
                                 </div>
                                 <div className={classes.bindingContainer}>
-                                    <img alt="" src={ICONS.LINE}></img>
-                                    <div id="count" className={classes.bindingCount}>
+                                    <img alt="" src={getBindingsCount(sourceNode) === 0 ? ICONS.LINE_DISABLED : ICONS.LINE}></img>
+                                    <div id="count" className={getBindingsCount(sourceNode) ? classes.bindingCount : classes.bindingWithOutCount}>
                                         <span>{getBindingsCount(sourceNode)}</span><span>@</span></div>
-                                    <img alt="" src={ICONS.RIGHTARROW}></img>
+                                    <img alt="" src={getBindingsCount(sourceNode) === 0 ? ICONS.RIGHTARROW_DISABLED : ICONS.RIGHTARROW}></img>
                                 </div>
                             </div>
                         }

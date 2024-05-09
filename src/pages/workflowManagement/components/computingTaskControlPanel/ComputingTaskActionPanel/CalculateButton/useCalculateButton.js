@@ -41,6 +41,8 @@ const useCalculateButton = (props) => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
+  const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
+
   const openTaskHistoryView = useSelector((state) => state.workspaceStore.openTaskHistoryView);
   const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
   
@@ -214,7 +216,8 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, closeHistoryDialog, openTaskHistoryView, openHistoryDialogView
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, closeHistoryDialog, openTaskHistoryView, openHistoryDialogView,
+    numberOfFiles
   };
 };
 

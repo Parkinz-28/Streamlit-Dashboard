@@ -26,7 +26,6 @@ import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
-import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 
 const WorkSpaceCanvas = (props) => {
@@ -338,13 +337,16 @@ const WorkSpaceCanvas = (props) => {
                                         fitView
                                         minZoom={0}
                                     >
-                                        <Background />                                     
-                                            <>
+                                        <Background />
+                                                                             
+                                            <>   
                                                 <Controls
                                                     showInteractive={ableLock}
                                                     className={panel ? classes.controlPosition : ""}
                                                     position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
                                                 />
+                                                {!propsisProjectArchived && !isPublished && !isViewerRole && (
+                                                    <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
@@ -363,7 +365,11 @@ const WorkSpaceCanvas = (props) => {
                                                 >
                                                     <img src={ICONS.TEXT} alt="textIcon" />
                                                 </Fab>
+                                                </>
+                                                )}
+                                            
                                             </>
+                                        
                                     </ReactFlow>
                                 </div>
                                 {panel && displayControlPanel()}
@@ -432,7 +438,7 @@ const WorkSpaceCanvas = (props) => {
                     onDiscardClick = {onDiscardChangesAndRefreshClick}
                 />
             }
-            <AutoBindView></AutoBindView>
+            
             {
                 openOutdatedContextPopup && isContextOutdated && (
                     <OutdatedContextUpdate

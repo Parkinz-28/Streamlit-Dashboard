@@ -267,6 +267,8 @@ export const SOURCEVALUE = "sourceValue";
 export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";
+export const DEFAULT_ALIAS = "V1";
+export const ALIAS_PREFIX= "V";
 export const UNDEFINED = "undefined";
 export const COPIEDNOTSAVED = "CopiedNotSaved";
 export const EMPTY_VECTOR_VALUES =
@@ -329,7 +331,7 @@ export const PH_VOLTAGE_TASKIDS = [
   CONVERTER_AC_BUS_TASKID,
   AC_BUS_TASKID,
 ];
-export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
+export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
@@ -595,6 +597,7 @@ export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
 export const isenabled = "isenabled";
 export const isrequired = "isrequired";
+export const options = "options"
 export const FORMULA = "formula";
 export const VARIABLES = "variables";
 export const ARRESTERTABLE = "Arrester_Table";
@@ -641,5 +644,19 @@ export const SAVE_DRAFT = "SAVE_DRAFT";
 export const DISCARD_DRAFT = "DISCARD_DRAFT";
 export const CALCULATED = "CALCULATED";
 export const NEW_CALCULATION = "NEW_CALCULATION";
+export const MAT_FILES = ".mat";
+export const PARAMETER_KEY_MAX = "m-max";
+export const PARAMETER_KEY_MIN = "m-min";
+export const PARAMETER_KEY_STEP = "mstep";
+export const PARAMETER_KEY_Q = "Q";
+export const PARAMETER_KEY_P = "P";
+export const VALIDATION_ERROR = "Validation error";
+export const SKIPPED_PARAMS_REASON = {
+  invalidSourceParam : "Source or target parameter is missing",
+  invalidTargetParam : "Source or target parameter is missing",
+  incompatible : "Source and target parameter types are incompatible",
+};
+export const NUMBER = "number";
+
 
 

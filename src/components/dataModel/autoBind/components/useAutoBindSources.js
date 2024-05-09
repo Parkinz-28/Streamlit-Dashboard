@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect,useState } from 'react';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
@@ -6,9 +6,13 @@ import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loa
 import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { SKIPPED_PARAMS_REASON } from '@core/constants';
  
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
+    const [open, setOpen] = useState(false);
+    const [anchorEl, setAnchorEl] = useState(null)
+    const [hoveredRow, setHoveredRow] = useState([])
     const { workSpaceId, TargetInstance } = props;
     const [getMappingParameters] = useLazyQuery(GET_MAPPING_PARAMETERS, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
@@ -103,6 +107,32 @@ const useAutoBindSources = (props) => {
                 onMoveDownPrecedency(item.source); break;
         }
     }
+    /**
+   *
+   * @param {*} event
+   * Event to display the node information on mouse over
+   */
+    const handleClickInfoEnter = (event, items) => {
+        let arr = items.invaliddatabindingreason.split(',')
+        let reasonArray = [];
+        arr?.map((item) => {
+            if(!reasonArray.includes(SKIPPED_PARAMS_REASON[item]))
+                reasonArray.push(SKIPPED_PARAMS_REASON[item])
+        });
+        setHoveredRow(reasonArray)
+        setAnchorEl(event.currentTarget);
+        setOpen(true);
+    };
+ 
+  /**
+   *
+   * @param {*} event
+   * Event to hide the node information on mouse exit
+   */
+    const handleClickInfoLeave = (event) => {
+        setAnchorEl(event.currentTarget);
+        setOpen(false);
+    };
     return {
         openPanel,
         getBindingsCount,
@@ -112,7 +142,12 @@ const useAutoBindSources = (props) => {
         sourceSuggestions,
         selectedSourceNodes,
         getCanvasDetails,
-        targetStation
+        targetStation,
+        handleClickInfoEnter,
+        handleClickInfoLeave,
+        anchorEl,
+        open,
+        hoveredRow
     };
 };
 

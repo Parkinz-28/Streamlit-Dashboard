@@ -85,31 +85,53 @@ const useDataBinding = (props) => {
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-
   const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
+
+  const { suggestedVariables, suggestedVariablesSource } = useSelector(
+      (state) => {
+        const store = state.formulasStore;
+        return {
+          suggestedVariables: store.suggestedVariables?.map((v) => v?.variable) || [],
+          suggestedVariablesSource: store.suggestedVariables || [],
+        }
+      }
+    );
   
   const getNodeData = (nodes) => {
-    nodes?.forEach((arr) => {
+    const nodesDetails = props?.formulaBinding && suggestedVariables?.includes(props?.title) ? getFormulaData(nodes) : nodes
+    nodesDetails?.forEach((arr) => {
       if (
-        (arr.node_type === TASK.toLowerCase() ||
+        (arr.type === TASK.toLowerCase() || arr.node_type === TASK.toLowerCase() ||
           arr.node_type === taskNodeTypes.integrator) && !(props.taskLabel === arr.node_label)
       ) {
         suggestions.push({
-          type: arr.node_type,
-          id: arr.node_id.toString(),
-          label: arr.node_label,
-          taskId: arr.task_id,
-          status: arr.node_status,
-          station: arr.station_name,
-          tableId: arr.table_id,
+          type: arr?.node_type || arr?.type,
+          id: arr?.node_id?.toString() || arr?.id,
+          label: arr?.node_label || arr?.data?.label,
+          taskId: arr?.task_id || arr?.data?.taskId,
+          status: arr?.node_status,
+          station: arr?.station_name || arr?.data?.station,
+          tableId: arr?.table_id,
           selected: props?.sourceNodeName?.toString()?.trim() === arr.node_label,
+          aggregatorInstanceId: arr?.aggregator_instance_id,
          });
+         
          setSuggestionList(suggestions);
+         
        }
     });
-  }
-
- 
+  };
+  /* 
+  fillter node for formula Dialog
+  */
+  const getFormulaData = (nodes)=>{
+      const variabledata = suggestedVariablesSource.find((sv) => sv.variable === props?.title);
+      if (variabledata) {
+        const taskIds = variabledata?.Predefined_variable_record.map((task) => task.task_id);
+        let outputArray = nodes.filter((e) => (taskIds?.includes(e?.task_id)));
+        return outputArray
+      }
+    };
   // Form validation
   const schema = yup.object().shape({
     task: yup.string().required(t("TaskMsg")),
@@ -259,7 +281,7 @@ const useDataBinding = (props) => {
       getIntegratorDetails(
         {
           variables: {
-            aggregatorTaskInstanceId:arr.id,
+            aggregatorTaskInstanceId:arr.aggregatorInstanceId,
             workspaceId:workSpaceSliceInfo.workSpaceId || workspaceId,
             aggregatorTableId: arr.tableId,
             value_type: props.valueType
@@ -411,7 +433,7 @@ const useDataBinding = (props) => {
       setTargetValue(EMPTY_VAL);
       setSuggestionParamList([]);
     }
-  }, [taskValue, suggestionList.length != 0]);
+  }, [taskValue,!suggestionList.length]);
 
   const setIntegratorParamData = () => {
     setName( (output[paramId].param_target_display_name) 

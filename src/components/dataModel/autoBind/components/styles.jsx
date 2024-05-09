@@ -1,5 +1,27 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  NoBindingsContainer:{
+    display: "flex",
+    flexDirection: "column",
+    height: "190px",
+    justifyContent: "center",
+    alignItems:"center"
+  },
+  NoBindidng:{
+    fontSize: "50px",
+    color: theme.hv.palette.atmosphere.atmo8,
+    height: "60px",
+    lineHeight: "13.62px"
+    
+  },
+  NoBindingMessage1:{
+    marginBottom: "10px",
+    color: theme.hv.palette.atmosphere.atmo8,
+    fontWeight: 700
+  },
+  NoBindingMessage2:{
+    color: theme.hv.palette.atmosphere.atmo8,
+  },
   addSourceButton: {
     marginTop: "5px",
     marginLeft: "-4px"
@@ -42,6 +64,17 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: '15px',
     alignItems: "center",
     justifyContent: "space-evenly"
+  },
+  bindingWithOutCount:{
+    display: "flex",
+    width: '55px',
+    height: '28px',
+    marginTop: '2px',
+    backgroundColor : theme.hv.palette.atmosphere.atmo8,
+    borderRadius: '15px',
+    alignItems: "center",
+    justifyContent: "space-evenly",
+    color: theme.hv.palette.atmosphere.atmo1,
   },
    bindedStationDispaly: {
     height: 12,
@@ -383,6 +416,46 @@ const useStyles = makeStyles((theme) => ({
     border: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
     height: "15px",
     margin: "9px 0px 0px 0px"
+  },
+  incompatibleDefaultStyle: {
+    background: theme.hv.palette.accent.acce7,
+    borderColor: theme.hv.palette.atmosphere.atmo8,
+  },
+  incompatibleText: {
+    fontSize: '14px',
+    fontWeight: 600,
+    lineHeight: '21px',
+    color: theme.hv.palette.accent.acce1,
+    margin: '10px 0'
+  },
+  infoIcon:{
+    margin: '0'
+  },
+  popperStyle: {
+    boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
+    borderRadius: 4,
+    width: "300px",
+    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    zIndex: 9999,
+  },
+  missingType: {
+    padding: '16px 16px 5px 16px',
+    color: theme.hv.palette.semantic.sema4,
+    fontSize: '12px',
+    lineHeight: '21px',
+    fontWeight:400,
+    letterSpacing: '0.36px'
+  },
+  missingDescription: {
+    color: theme.hv.palette.accent.acce1,
+    padding: '0 18px 5px 18px',
+    fontWeight:400,
+    fontSize:'10px',
+    lineHeight: '14px',
+    letterSpacing: "0.36px",
+    "&:last-child" : {
+      padding: '0 18px 16px 18px',
+    }
   }
 }));
 
