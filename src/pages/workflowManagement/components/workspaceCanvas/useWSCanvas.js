@@ -1154,7 +1154,7 @@ const useWSCanvas = (props) => {
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance,isDirty]
+        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance,isDirty,isAggregatorPanelDirty]
     );
     const onDrop = (event) => {
         event.preventDefault();
