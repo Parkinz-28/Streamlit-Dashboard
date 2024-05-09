@@ -1,5 +1,27 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  NoBindingsContainer:{
+    display: "flex",
+    flexDirection: "column",
+    height: "190px",
+    justifyContent: "center",
+    alignItems:"center"
+  },
+  NoBindidng:{
+    fontSize: "50px",
+    color: theme.hv.palette.atmosphere.atmo8,
+    height: "60px",
+    lineHeight: "13.62px"
+    
+  },
+  NoBindingMessage1:{
+    marginBottom: "10px",
+    color: theme.hv.palette.atmosphere.atmo8,
+    fontWeight: 700
+  },
+  NoBindingMessage2:{
+    color: theme.hv.palette.atmosphere.atmo8,
+  },
   addSourceButton: {
     marginTop: "5px",
     marginLeft: "-4px"
@@ -42,6 +64,17 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: '15px',
     alignItems: "center",
     justifyContent: "space-evenly"
+  },
+  bindingWithOutCount:{
+    display: "flex",
+    width: '55px',
+    height: '28px',
+    marginTop: '2px',
+    backgroundColor : theme.hv.palette.atmosphere.atmo8,
+    borderRadius: '15px',
+    alignItems: "center",
+    justifyContent: "space-evenly",
+    color: theme.hv.palette.atmosphere.atmo1,
   },
    bindedStationDispaly: {
     height: 12,

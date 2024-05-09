@@ -17,12 +17,13 @@ const AutoBindParameterMappings = (props) => {
   const classes = useStyles();
   const { t } = useTranslation();
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const { mappings, shouldRefreshParameterMappings } = useSelector(
+  const { mappings, shouldRefreshParameterMappings, selectedSourceNodes } = useSelector(
     (state) => {
       const store = state.autoBindStore;
       return {
         mappings: store.mappings,
-        shouldRefreshParameterMappings: store.shouldRefreshParameterMappings
+        shouldRefreshParameterMappings: store.shouldRefreshParameterMappings,
+        selectedSourceNodes: store.selectedSourceNodes || [],
       }
     }
   );
@@ -32,16 +33,18 @@ const AutoBindParameterMappings = (props) => {
     anchorEl,
     open,
     hoveredRow,
-} = useAutoBindSources(props);
+  } = useAutoBindSources(props);
 
   const onDeleteParameterMapping = (mapping) => {
     dispatch(deleteParameter(mapping));
   }
 
+  const hasSources = selectedSourceNodes.filter((s) => s.sourceInstance !== null).length > 0
+
   return (<>
     {shouldRefreshParameterMappings && <HvLoading></HvLoading>}
     {!shouldRefreshParameterMappings &&
-      mappings?.appliedMappings?.length !== 0 &&
+      hasSources &&
       <Accordion
         className={classes.accordionHeader}
         classes={{ root: classes.accordionRoot }}
@@ -59,7 +62,7 @@ const AutoBindParameterMappings = (props) => {
           </HvGrid>
         </AccordionSummary>
         <AccordionDetails className={classes.dataAccordionTable}>
-          {mappings?.appliedMappings &&
+          {mappings?.appliedMappings?.length > 0 &&
             [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === true)
               .map((mapping, index) => {
                 const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === true);
@@ -84,9 +87,9 @@ const AutoBindParameterMappings = (props) => {
                 </div>
               })
           }
-          
+
           {/* To show skipped parameters */}
-          {mappings?.appliedMappings &&
+          {mappings?.appliedMappings?.length > 0 &&
             mappings?.appliedMappings?.some((a) => a?.validdatabinding === false) &&
             <HvGrid container spacing={1}>
               <HvGrid item md={12} lg={12} xl={12}>
@@ -94,7 +97,7 @@ const AutoBindParameterMappings = (props) => {
               </HvGrid>
             </HvGrid>
           }
-          {mappings?.appliedMappings &&
+          {mappings?.appliedMappings?.length > 0 &&
             [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === false)
               .map((mapping, index) => {
                 const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === false);
@@ -119,6 +122,13 @@ const AutoBindParameterMappings = (props) => {
                     onMouseOver={(e) => handleClickInfoEnter(e, mapping)} onMouseLeave={handleClickInfoLeave} ><img id={index} className={classes.infoIcon} alt='' src={ICONS.DANGER} /></HvButton>
                 </div>
               })
+          }
+          {mappings?.appliedMappings?.length === 0 &&
+            <div className={classes.NoBindingsContainer}>
+              <span className={classes.NoBindidng}>@</span>
+              <span className={classes.NoBindingMessage1}>{t("NoBindings")}</span>
+              <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
+            </div>
           }
           <Popper
             open={open}

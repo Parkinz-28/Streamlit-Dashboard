@@ -608,7 +608,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const autoBindClickHandler = () =>{
-    dispatch(displayAutoBind())
+    dispatch(displayAutoBind({ includeAutoSaveDraft: true }))
   }
 
   const taskInstanceHistory = async() => {

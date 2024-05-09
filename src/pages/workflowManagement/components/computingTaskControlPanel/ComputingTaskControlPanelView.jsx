@@ -22,6 +22,7 @@ import {
 import Popper from "@mui/material/Popper";
 import { useDispatch, useSelector } from "react-redux";
 
+import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
@@ -690,7 +691,9 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                  {!isPublished && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
+                  {!isPublished && !arresterTaskIdExists(
+                        props?.node?.data?.study_resource_group_id
+                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
@@ -970,7 +973,8 @@ function ComputingTaskControlPanelView(props) {
           taskInstanceId={props.taskInstanceId}
           taskName={props?.node?.data?.label}
         />
-      )}      
+      )}
+      <AutoBindView />       
     </>
   );
 }

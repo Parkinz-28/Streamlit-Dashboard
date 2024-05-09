@@ -276,9 +276,6 @@ const useTSETaskControlPanel = (props) => {
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
   }
-  const autoBindClickHandler = () => {
-    dispatch(displayAutoBind())
-  }
 
   return {
     isViewerRole,
@@ -305,7 +302,6 @@ const useTSETaskControlPanel = (props) => {
     setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
-    autoBindClickHandler,
     versionNum
   };
 };

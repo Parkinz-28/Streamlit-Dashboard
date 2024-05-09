@@ -107,7 +107,9 @@ import AutoBind from "./AutoBind.svg";
 import UpArrow from "./UpArrow.svg";
 import DownArrow from "./DownArrow.svg";
 import RightArrow from "./RightArrow.svg";
+import RightArrowDisabled from "./RightArrowDisabled.svg";
 import Line from "./Line.svg";
+import LineDisabled from "./LineDisabled.svg";
 import DottedLine from "./DottedLine.svg";
 import DottedRightArrow from "./DottedRightArrow.svg";
 import Next from "./Next.svg";
@@ -227,7 +229,9 @@ export const ICONS = {
   UPARROW: UpArrow,
   DOWNARROW: DownArrow,
   RIGHTARROW: RightArrow,
+  RIGHTARROW_DISABLED: RightArrowDisabled,
   LINE: Line,
+  LINE_DISABLED: LineDisabled,
   DOTTEDLINE: DottedLine,
   DOTTEDRIGHTARROW: DottedRightArrow,
   NEXT: Next,
