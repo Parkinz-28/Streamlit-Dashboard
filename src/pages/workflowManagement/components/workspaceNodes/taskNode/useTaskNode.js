@@ -38,14 +38,6 @@ const useTaskNode = (props) => {
     }
   );
 
-  // useEffect(() => {
-  //   if (!statusLoading && statusData) {
-  //     if (statusData?.task_instance_execution?.length > 0) {
-  //       // props?.data?.setTaskNodeStatus(statusData);
-  //     }
-  //   }
-  // }, [statusData, statusLoading]);
-
   useEffect(() => {
     setInitialText(text);
   }, []);
