@@ -33,18 +33,18 @@ const useTaskNode = (props) => {
       variables: {
         workspace_id:
           workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-        task_instance_id: parseInt(props.id),
+          task_instance_id: parseInt(props.id),
       },
     }
   );
 
-  useEffect(() => {
-    if (!statusLoading && statusData) {
-      if (statusData?.task_instance_execution?.length > 0) {
-        props?.data?.setTaskNodeStatus(statusData);
-      }
-    }
-  }, [statusData, statusLoading]);
+  // useEffect(() => {
+  //   if (!statusLoading && statusData) {
+  //     if (statusData?.task_instance_execution?.length > 0) {
+  //       // props?.data?.setTaskNodeStatus(statusData);
+  //     }
+  //   }
+  // }, [statusData, statusLoading]);
 
   useEffect(() => {
     setInitialText(text);

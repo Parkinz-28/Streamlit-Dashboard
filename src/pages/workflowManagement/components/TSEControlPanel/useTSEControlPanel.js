@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useLazyQuery, useMutation } from "@apollo/client";
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
+import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
+import { useSelector, useDispatch } from "react-redux";
 
 import { DISCARD_DRAFT_CHANGES, MARK_AS_COMPLETED } from "@core/services/dataService/workSpace/mutations";
 import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
+import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
@@ -56,11 +56,22 @@ const useTSETaskControlPanel = (props) => {
     }
   }, [props.node]);
 
+
+  const { data: statusData, loading: statusLoading } = useSubscription(
+    GET_NODE_STATUS_ID,
+    {
+      variables: {
+        workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
+        task_instance_id: parseInt(props.taskInstanceId)
+      },
+    }
+  );
+
   useEffect(() => {
-    if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
     }
-  }, [props.getTaskNodeStatus]);
+  }, [statusData, statusLoading]);
 
   useEffect(() => {
     if (shouldTriggerCalculation) {

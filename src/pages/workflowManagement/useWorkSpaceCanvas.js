@@ -74,8 +74,7 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    setPublishDialog,
-    integratorStatus
+    setPublishDialog
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONTANT from "@core/routeConstants";
@@ -230,7 +229,6 @@ const useWorkSpaceCanvas = (props) => {
     const [clicked, setClicked] = useState(initialClickedData);
     const [openIntregtorDrawer, setOpenIntregtorDrawer] = useState(false);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
-    const [nodesBeforeDrag, setNodesBeforeDrag] = useState()
     const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
@@ -454,6 +452,7 @@ const useWorkSpaceCanvas = (props) => {
             getWorkspaceDetailsApi();
         }
     }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked]);
+    
     useEffect(() => {
         getProjectStatus({
             variables: {
@@ -746,7 +745,7 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setCanvasInstance(reactFlowInstance));
                 dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
                 dispatch(saveButton(setWorkSpaceState));
-                dispatch(setTaskNodeFunc(setTaskNodeStatus));
+                // dispatch(setTaskNodeFunc(setTaskNodeStatus));
                 dispatch(createEdgesFunction(createNodeConnectionForDatabinding));
                 dispatch(deleteEdgesFunction(deleteNodeConnections));
                 dispatch(discardDraftFunction(discardAllEdges));
@@ -769,7 +768,7 @@ const useWorkSpaceCanvas = (props) => {
                     reactFlowInstance,
                     setTaskNodeText,
                     setTaskNodeId,
-                    setTaskNodeStatus,
+                    // setTaskNodeStatus,
                     isProjectArchived: propsisProjectArchived,
                     isPublished: isPublished,
                     setOpenContext,
@@ -853,8 +852,8 @@ const useWorkSpaceCanvas = (props) => {
                             setTaskNodeText,
                             taskNodeText,
                             setSaveButton: setWorkSpaceState,
-                            setTaskNodeStatus,
-                            taskNodeStatus,
+                            // setTaskNodeStatus,
+                            // taskNodeStatus,
                             copiedFrom: node?.data?.copiedFrom,
                             setOpenContext,
                         },
@@ -1139,7 +1138,7 @@ const useWorkSpaceCanvas = (props) => {
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance]
+        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance, isDirty, isAggregatorPanelDirty]
     );
     const onDrop = (event) => {
         event.preventDefault();
@@ -1249,7 +1248,7 @@ const useWorkSpaceCanvas = (props) => {
                 taskType: data?.task_type,
                 version: data?.version,
                 workspaceId: currentWorkspace.workspaceId,
-                setTaskNodeStatus,
+                // setTaskNodeStatus,
                 station:DEFAULT_STATION,
                 station_name:defaultStationSiteName
             },
@@ -1353,7 +1352,7 @@ const useWorkSpaceCanvas = (props) => {
                         reactFlowInstance,
                         setTaskNodeText,
                         setTaskNodeId,
-                        setTaskNodeStatus,
+                        // setTaskNodeStatus,
                         setSaveButton: setWorkSpaceState,
                         setOpenContext,
                         setAnchorEl
@@ -1512,7 +1511,7 @@ const useWorkSpaceCanvas = (props) => {
                 description: copiedNodeDetails.data.description,
                 workspaceId: copiedNodeDetails.data.workspaceId,
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
-                setTaskNodeStatus,
+                // setTaskNodeStatus,
                 version: copiedNodeDetails.data.version,
                 current_status: 
                     (copiedNodeDetails.data.taskId === MMT_TASKID ||
@@ -2237,7 +2236,7 @@ const useWorkSpaceCanvas = (props) => {
                         reactFlowInstance,
                         setTaskNodeText,
                         setTaskNodeId,
-                        setTaskNodeStatus,
+                        // setTaskNodeStatus,
                         setSaveButton: setWorkSpaceState,
                     },
                 }));
@@ -2415,7 +2414,6 @@ const useWorkSpaceCanvas = (props) => {
         studyShortName,
         closAggregatorPanel,
         setNewNodesFromResponse,
-        setTaskNodeStatus,
         displaySuccessSnackBar,
         unlinkDependency,
         propsisProjectArchived,
