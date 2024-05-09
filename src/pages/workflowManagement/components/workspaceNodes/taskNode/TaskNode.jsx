@@ -212,6 +212,7 @@ const TaskNode = (props) => {
           ? "rgba(252,252,252,0.2)"
           : "rgba(62,62,62,0.1)"
       }`,
+      alignContent:'center'
     },
   
     normalTag:{

@@ -833,12 +833,14 @@ function ComputingTaskControlPanelView(props) {
                   <div className={classes.calculateAlign}>
                     {
                       CTL_HARMONICS_TASKID.includes(props.taskId) && nodeStatus === taskExecutionStatus.Success && (
+                        <>
+                        <span className={classes.fileNumber}>{matFiles?.length} files</span>
                         
                         <div className={classes.showCTLDownload} onClick={() => handleOpenDownloadAsset()}>
-                          <span className={classes.fileNumber}>{matFiles?.length} files</span>
                           <img className={classes.downloadImg} src={ICONS.DOWNLOADBLUE}/>
                            {t("DownloadAssets")} 
                         </div>
+                        </>
                       )
                     }
                     {showOutputToggle &&
