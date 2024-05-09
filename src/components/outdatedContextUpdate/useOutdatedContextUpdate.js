@@ -4,14 +4,15 @@ import { useMutation,useLazyQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { setOpenOutdatedContextPopup } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { disableAllButtonsInWorkSpace } from "@pages/workflowManagement/workspaceManagementSlice";
+import { disableAllButtonsInWorkSpace,setIsPublished } from "@pages/workflowManagement/workspaceManagementSlice";
 import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { ARCHIVED } from "@core/constants";
 
 const useOutdatedContextUpdate = (props) => {
-  const { displaySuccessSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar } = useSnackBarService(); 
+  
   const { t } = useTranslation();
   const { urlProjectId } = useParams();
   const dispatch = useDispatch();
@@ -24,7 +25,9 @@ const useOutdatedContextUpdate = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+);
   const [getWorkspaceProjectContext, {loading: OutdatedPopupLoading}] = useLazyQuery(COMPARE_WORKSPACE_PROJECT_CONTEXT, { fetchPolicy: 'no-cache' });
 
   useEffect(() => {
@@ -45,14 +48,14 @@ const useOutdatedContextUpdate = (props) => {
   };
 
   const contextUpdate = () => {
-    console.log('kkkkk')
     updateContextApi({
       variables:{
         "workspaceid": workSpaceId,
       }
     }).then(res => {
       if (res) {
-        displaySuccessSnackBar(t("ContextUpdate"))
+        displaySuccessSnackBar(t("ContextUpdate"));
+        dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
       }
     })
     .catch(error => {
@@ -67,7 +70,7 @@ const useOutdatedContextUpdate = (props) => {
     isPublished,
     contextUpdate,
     isCanvasLocked,
-    isProjectArchived
+    isProjectArchived,
   };
 };
 
