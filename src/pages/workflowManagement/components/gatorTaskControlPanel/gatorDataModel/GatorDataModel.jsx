@@ -1100,7 +1100,7 @@ function GatorDataModel(props) {
                                       updatevalues({
                                         value: parsedValue,
                                         param: param,
-                                        column,
+                                        column
                                       })
                                     );
                                   }

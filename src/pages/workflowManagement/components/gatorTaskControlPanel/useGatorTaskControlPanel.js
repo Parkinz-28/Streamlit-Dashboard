@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
+import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
 import {
   GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS
 } from "@core/services/dataService/workSpace/queries";
@@ -127,6 +127,8 @@ const useGatorTaskControlPanel = (props) => {
     const aggregatorDataModel = resultObject?.aggregator_data_model;
     const aggregatorInstanceData = resultObject?.aggregator_instance_data;
     const aggregatorInstanceMetadata = resultObject?.aggregator_instance_metadata;
+    const additionalConfData = resultObject?.additional_configuration;
+    dispatch(setAdditionalConfData(additionalConfData));
     setTableStatus(aggregatorInstanceStatus);
     setStudyId(resultObject?.study_id);
     setPulledStatus(resultObject.pulled_status);

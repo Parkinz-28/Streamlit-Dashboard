@@ -360,6 +360,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     
     pulled_workspace_version
     pulled_status
+    additional_configuration
   }
 }`
 
