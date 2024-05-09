@@ -219,8 +219,8 @@ function ParameterInputDisplay(props) {
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
-                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
-                     ${ initInputKeys.value === EMPTY_VAL && 
+                    ${resolveAlias( initInputKeys?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys?.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
+                     ${ initInputKeys?.value === EMPTY_VAL && 
                         ( isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === GENERAL_INPUTS) &&
@@ -403,7 +403,7 @@ function ParameterInputDisplay(props) {
                       isexcutionSuccessorFailed
                     }
                     value={resolveAlias(
-                      initInputKeys.value,
+                      initInputKeys?.value,
                       props.inputMetaData?.aliases,
                       true
                     )}
