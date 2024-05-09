@@ -19,6 +19,36 @@ import {
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
+const SpinnerAnimation = keyframes`
+  to {
+      transform: rotate(360deg);
+  }
+`;
+
+  const Spinner = styled.div`
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    left: 8px;
+    top: 8px;
+    border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo3};
+    animation: ${SpinnerAnimation} 0.8s linear infinite;
+    &::after {
+      content: "";
+      box-sizing: box-border;
+      position: absolute;
+      left: 0;
+      top: 0;
+      background: ${props => props.theme.hv.palette.accent.acce1};
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, 50%);
+      border-radius: 50%;
+    }
+  `;
+
+
 const useStyles = makeStyles((theme) => ({
   executedStyle: {
     width: "60px",
@@ -182,35 +212,6 @@ const TaskNode = (props) => {
   const { t } = useTranslation();
   const theme = useTheme();
 
-  const SpinnerAnimation = keyframes`
-  to {
-      transform: rotate(360deg);
-  }
-`;
-
-  const Spinner = styled.div`
-    position: absolute;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    left: 8px;
-    top: 8px;
-    border: 2px solid ${theme.hv.palette.atmosphere.atmo3};
-    animation: ${SpinnerAnimation} 0.8s linear infinite;
-    &::after {
-      content: "";
-      box-sizing: box-border;
-      position: absolute;
-      left: 0;
-      top: 0;
-      background: ${theme.hv.palette.accent.acce1};
-      width: 10px;
-      height: 10px;
-      transform: translate(-50%, 50%);
-      border-radius: 50%;
-    }
-  `;
-
   const classes = useStyles();
   let className = "";
   switch (true) {
@@ -316,7 +317,7 @@ const TaskNode = (props) => {
           </HvTypography>
         </Popper>
         {statusData?.task_instance_execution[0]?.execution_status ===
-          taskExecutionStatus.Calculating && <Spinner />}
+          taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
           taskState={(statusData?.task_instance_execution[0]?.execution_status)? statusData?.task_instance_execution[0]?.execution_status : props.data.current_status }
@@ -330,13 +331,11 @@ const TaskNode = (props) => {
           selectedStudyId ={selectedStudyId}
         />
         <Handle
-          className={classes.leftHandleWrapper}
           type="target"
           position="left"
           onClick={(e) => e.stopPropagation()}
         />
         <Handle
-          className={classes.rightHandleWrapper}
           type="source"
           position="right"
           onClick={(e) => e.stopPropagation()}

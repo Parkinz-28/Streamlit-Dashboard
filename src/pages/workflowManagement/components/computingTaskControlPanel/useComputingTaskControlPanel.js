@@ -75,6 +75,7 @@ const useComputingTaskControlPanel = (props) => {
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const isOtherEquipmentsOrPhVoltageTask =
   OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(
     props?.node?.data?.study_resource_group_id
@@ -198,6 +199,7 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(resetSelectedNode());
     setSelectedNodeResponse({in_jsonb: {}});
     const nodeCopiedFromId = props?.node?.data?.copiedFrom;
+    if(isOtherEquipmentsOrPhVoltageTask){
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
@@ -206,6 +208,7 @@ const useComputingTaskControlPanel = (props) => {
       }
       postEvaluationWrapperRequest(token, payload)
     });
+  }
     getTaskDetails({
       variables: {
         "objects": {
@@ -586,6 +589,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
+    getCanvasDetails.saveEdgesInStorage();
     const resolvedVal = resolveAliases(
       NodeInput?.initInputValues?.Uc.value,
       inputMetaDataDetails,

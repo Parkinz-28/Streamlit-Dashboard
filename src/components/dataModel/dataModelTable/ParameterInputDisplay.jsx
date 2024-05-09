@@ -214,12 +214,12 @@ function ParameterInputDisplay(props) {
                     id={props.parameterKey + "-input1"}
                     inputProps={{autoComplete: "off"}}
                     disabled={ ((parameterDetails?.isArresterTable || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(selectedTaskNodeDetails?.data?.study_resource_group_id)) ? false : !parameterDetails?.value?.isEnabled}
-                    value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
+                    value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys?.value,
                       inputMetaDataDetails?.aliases,
                       true) : tempText}
                     className={`${styling.modelInputStyle} 
-                    ${resolveAlias( initInputKeys.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
-                     ${ initInputKeys.value === EMPTY_VAL && 
+                    ${resolveAlias( initInputKeys?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys?.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
+                     ${ initInputKeys?.value === EMPTY_VAL && 
                         ( isexcutionSuccessorFailed ||
                         ((parameterDetails?.isArresterTable ||
                           parameterDetails?.groupKey === GENERAL_INPUTS) &&
@@ -402,7 +402,7 @@ function ParameterInputDisplay(props) {
                       isexcutionSuccessorFailed
                     }
                     value={resolveAlias(
-                      initInputKeys.value,
+                      initInputKeys?.value,
                       props.inputMetaData?.aliases,
                       true
                     )}
