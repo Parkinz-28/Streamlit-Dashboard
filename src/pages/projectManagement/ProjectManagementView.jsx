@@ -200,7 +200,7 @@ function ProjectManagementView(props) {
             />
           </HvGrid>
         </HvGrid>
-        {display ? (
+        {display && (
           <TagFilters
             users={usersData?.search_users_for_assigned_roles}
             states={stateData}
@@ -210,8 +210,6 @@ function ProjectManagementView(props) {
             displayClearAll={displayClearAll}
             studyTags={props.studyTags}
           />
-        ) : (
-          ""
         )}
       </HvContainer>
       <HvGrid

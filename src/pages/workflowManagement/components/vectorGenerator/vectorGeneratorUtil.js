@@ -1,4 +1,4 @@
-import { FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "@core/constants";
+import { FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {
@@ -349,16 +349,12 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
 
 export const resolveAlias = (input, aliases, displayNull = false) => {
     if (Array.isArray(input)) {
-    return input.map((value) => {
-      return resolveAlias(value, aliases, displayNull)
-    })
+    return input.map((value) => resolveAlias(value, aliases, displayNull))
   }
-  if (typeof (input) === 'string') {
+  if (typeof (input) === STRING) {
     if (input?.includes(',')) {
       if (input?.includes(ALIAS_START)) {
-        return input.split(',').map((value) => {
-          return resolveAlias(value, aliases, displayNull)
-        }).join(',');
+        return input.split(',').map((value) => resolveAlias(value, aliases, displayNull)).join(',');
       }
     }
     if (input?.includes(ALIAS_START)) {
@@ -368,7 +364,7 @@ export const resolveAlias = (input, aliases, displayNull = false) => {
       return inputValue === '' ? EMPTY_VAL : inputValue
     }
   }
-  if (typeof input === "object") {
+  if (typeof input === OBJECT) {
     return EMPTY_VAL
   }
 
