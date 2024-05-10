@@ -13,7 +13,6 @@ import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowMana
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
-import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 
 const useTSETaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
