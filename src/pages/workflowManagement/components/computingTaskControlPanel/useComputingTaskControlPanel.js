@@ -44,6 +44,8 @@ const useComputingTaskControlPanel = (props) => {
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle)
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+
   const formulaExpressions = useSelector((state) => state.formulasStore.expressions);
   const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const currentStatus = useSelector((store) => store.arresterTableStore.currentStatus);
@@ -560,6 +562,7 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
+    getCanvasDetails.saveEdgesInStorage();
     const resolvedVal = resolveAliases(
       NodeInput?.initInputValues?.Uc?.value,
       inputMetaDataDetails,

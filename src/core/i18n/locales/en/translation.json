@@ -574,5 +574,7 @@
   "Calculated": "Calculated",
   "Calculation": "Calculation",
   "CreatedNewCalculation": "Created new calculation",
-  "Modified": "modified"
+  "ContextUpdate":"Context Update successful",
+  "Modified": "modified",
+  "Div": "DIV"
 }

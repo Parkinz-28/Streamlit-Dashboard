@@ -715,41 +715,39 @@ export const getNavigationDetails = (inputJson) => {
 
 export const isCTLModulationParameter = (parameterKey, initValues) => {
   const getParsedValueForFileEstimate = (value) => {
-    if (value?.includes(",")) {
+    if (isNaN(value) && value?.includes(",")) {
       const parts = value?.split(",");
       const parsedValues = parts?.map((part) => {
         const parsedNumValue = parseFloat(part);
         return isNaN(parsedNumValue) ? "" : parsedNumValue;
       });
-      value = parsedValues;
+      return value = parsedValues;
     } else {
       const parsedValue = parseFloat(value);
-      value = parsedValue;
+      return value = parsedValue;
     }
-
-    return value;
   };
 
-  const displayFileEstimation = (max, min, step) => {
-    const maxVal = max[0];
-    const minVal = min[0];
-
+  const displayFileEstimation = (max, min, step, pVal, qVal) => {
     let noFiles = 0;
-    if(Array.isArray(maxVal) && Array.isArray(minVal) && maxVal?.length === minVal?.length){
-      let n = maxVal?.length;
+    if(Array.isArray(max) && Array.isArray(min) && Array.isArray(pVal) && Array.isArray(qVal) && max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length){
+      let n = max?.length;
 
       for (let i = 0; i < n; i++) { 
-        let mMax = Math.ceil(Math.round(maxVal[i] / step * 1000) / 1000) * step;
-        let mMin = Math.floor(Math.round(minVal[i] / step * 1000) / 1000) * step;
+        let mMax = Math.ceil(Math.round(max[i] / step * 1000) / 1000) * step;
+        let mMin = Math.floor(Math.round(min[i] / step * 1000) / 1000) * step;
         if (mMin <= mMax) { 
             noFiles += (mMax - mMin) / step + 1; 
         } 
     }
     } else {
-        let mMax = Math.ceil(Math.round(maxVal / step * 1000) / 1000) * step;
-        let mMin = Math.floor(Math.round(minVal / step * 1000) / 1000) * step;
-        if (mMin <= mMax) {
-          noFiles += (mMax - mMin) / step + 1;
+      if(max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length) 
+        {
+          let mMax = Math.ceil(Math.round(max / step * 1000) / 1000) * step;
+          let mMin = Math.floor(Math.round(min / step * 1000) / 1000) * step;
+          if (mMin <= mMax) {
+            noFiles += (mMax - mMin) / step + 1;
+          }
         }
     }
 
@@ -763,11 +761,11 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
     parameterKey === PARAMETER_KEY_Q ||
     parameterKey === PARAMETER_KEY_P
   ) {
-    const maxValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MAX]?.value)];
-    const minValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MIN]?.value)];
+    const maxValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MAX]?.value);
+    const minValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MIN]?.value);
     const stepValue = initValues[PARAMETER_KEY_STEP]?.value;
-    const pValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_Q]?.value)];
-    const qValue = [getParsedValueForFileEstimate(initValues[PARAMETER_KEY_P]?.value)];
+    const pValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_Q]?.value);
+    const qValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_P]?.value);
 
     const noOfFiles = displayFileEstimation(
       maxValue,

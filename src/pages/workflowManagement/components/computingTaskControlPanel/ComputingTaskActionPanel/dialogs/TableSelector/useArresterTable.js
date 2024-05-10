@@ -230,7 +230,6 @@ const useArresterTable = (props) => {
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
-    getCanvasDetails.getEdgesFromStorage()
   };
   const handleCurrentSharing = () => {
     setShowCurrentSharing(true);

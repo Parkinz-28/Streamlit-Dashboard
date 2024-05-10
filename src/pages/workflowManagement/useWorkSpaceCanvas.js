@@ -677,14 +677,14 @@ const useWorkSpaceCanvas = (props) => {
         ) {
             if(searchParams?.get("expand")){
                 setPanel(true);
+                reactFlowInstance?.setViewport({
+                    x: -selectedNodeData.position.x + window.innerWidth / 2,
+                    y: -selectedNodeData.position.y + window.innerHeight / 5,
+                    zoom: 1,
+                });
             }
             reactFlowInstance?.setNodes(nodeHighlightArray);
             handleNodeSelection(selectedNodeData);
-            reactFlowInstance?.setViewport({
-                x: -selectedNodeData.position.x + window.innerWidth / 2,
-                y: -selectedNodeData.position.y + window.innerHeight / 5,
-                zoom: 1,
-            });
         }
     }, [
         currentWorkspace,
@@ -785,7 +785,6 @@ const useWorkSpaceCanvas = (props) => {
 
             setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
-
 
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
@@ -1133,7 +1132,7 @@ const useWorkSpaceCanvas = (props) => {
                 }
             }
         },
-        [workSpaceSliceInfo.isControlPanelChangesSaved,reactFlowInstance, isDirty, isAggregatorPanelDirty]
+        [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, isDirty, isAggregatorPanelDirty]
     );
     const onDrop = (event) => {
         event.preventDefault();
@@ -2003,7 +2002,7 @@ const useWorkSpaceCanvas = (props) => {
                     markerEnd: {
                         type: MarkerType.Arrow,
                         width: "20px",
-                        color: theme.hv.palette.accent.acce1,
+                        color: theme.hv.palette.accent.acce2,
                         strokeWidth: "2px",
                         orient: "horizontal",
                     },
@@ -2042,7 +2041,7 @@ const useWorkSpaceCanvas = (props) => {
                     markerEnd: {
                         type: MarkerType.Arrow,
                         width: "20px",
-                        color: theme.hv.palette.accent.acce1,
+                        color: theme.hv.palette.accent.acce2,
                         strokeWidth: "3px",
                         orient: "horizontal",
                     },

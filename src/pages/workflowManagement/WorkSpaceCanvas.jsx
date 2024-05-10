@@ -419,6 +419,7 @@ const WorkSpaceCanvas = (props) => {
                                 displaySuccessSnackBar={displaySuccessSnackBar}
                                 unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
+                                setDropDownOpen={setDropDownOpen}
                                 tagStationToNodes={tagStationToNodes}
                                 allSelectedNodes={allSelectedNodes}
                                 singleNodeSelectionRubberband={singleNodeSelectionRubberband}
