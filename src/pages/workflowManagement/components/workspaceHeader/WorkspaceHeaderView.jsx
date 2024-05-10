@@ -548,7 +548,7 @@ const WorkspaceHeaderView = (props) => {
                   startIcon={<img src={ICONS.PUBLISHED}/>}
                   id={"publish-study-btn"}
                   className={classes.publishedButton}
-                  disabled={showTemplatePopup || isCanvasLocked}
+                  disabled={showTemplatePopup}
                   category="ghost"
                   aria-label="Published"
                   onClick={handlePublishDialog}

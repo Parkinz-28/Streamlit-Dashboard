@@ -53,7 +53,29 @@ const SpinnerAnimation = keyframes`
   `;
 
 const TaskNode = (props) => {
-  const Success = props?.data?.current_status === taskExecutionStatus.Success;
+  const {
+    statusData,
+    statusLoading,
+    open,
+    anchorEl,
+    handleClickInfoLeave,
+    handleClickInfoEnter,
+    disabled,
+    border,
+    onDoubleClick,
+    onClickEvnt,
+    onBlurhandler,
+    setText,
+    text,
+    handleKeyDown,
+    setCheckRightClick,
+    checkRightClick,
+    showBorder,
+    textareaRef,
+    selectedStudyId
+  } = useTaskNode(props);
+  
+  const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = props?.data?.current_status === taskExecutionStatus.Failed;
 
   const useStyles = makeStyles((theme) => ({
@@ -225,31 +247,7 @@ const TaskNode = (props) => {
       border: `2px solid ${theme.hv.palette.semantic.sema4}`,
     }
   }));
-
-
-
-  const {
-    statusData,
-    statusLoading,
-    open,
-    anchorEl,
-    handleClickInfoLeave,
-    handleClickInfoEnter,
-    disabled,
-    border,
-    onDoubleClick,
-    onClickEvnt,
-    onBlurhandler,
-    setText,
-    text,
-    handleKeyDown,
-    setCheckRightClick,
-    checkRightClick,
-    showBorder,
-    textareaRef,
-    selectedStudyId
-  } = useTaskNode(props);
-
+ 
   const { t } = useTranslation();
   const theme = useTheme();
   const workSpaceSliceInfo = useSelector(

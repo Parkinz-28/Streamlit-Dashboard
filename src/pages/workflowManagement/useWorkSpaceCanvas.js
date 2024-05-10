@@ -570,25 +570,24 @@ const useWorkSpaceCanvas = (props) => {
     ]);
 
     const keydownHandler = (event) => {
-        if (
-            !propsisProjectArchived &&
-            !(isPublished && studyShortName === STUDY_MCP)
-        ) {
-            if (event?.ctrlKey && event?.key?.toLowerCase() === "s") {
+        const shouldArchiveCheck = !propsisProjectArchived && !(isPublished && studyShortName === STUDY_MCP);
+        const isCtrlS = event?.ctrlKey && event?.key?.toLowerCase() === "s";
+        const shouldSave = propssaveButton && isDirty;
+        if (shouldArchiveCheck) {
+            if (isCtrlS) {
                 event.preventDefault();
                 reactFlowWrapper.current.focus();
                 if (openConfirmationDialog) {
                     handleSaveConfirmation();
                     setConfirmationDialog(false);
                 }
-                if (propssaveButton === true && isDirty === true) {
+                if (shouldSave) {
                     setTimeout(() => {
                         workSpaceSliceInfo.saveDraftFunction();
                     }, 10);
-                } else {
-                    if (!propssaveButton) {
-                        handleSaveClick();
-                    }
+                } 
+                if (!propssaveButton) {
+                    handleSaveClick();
                 }
             }
         }
@@ -1417,7 +1416,8 @@ const useWorkSpaceCanvas = (props) => {
             } else {
                 setPositionAndOpenContextMenu(e, node);
             }
-        }if(node.type === taskNodeTypes.aggregator){
+        }
+        if(node.type === taskNodeTypes.aggregator){
             setOpenContext(false)
         }
     };

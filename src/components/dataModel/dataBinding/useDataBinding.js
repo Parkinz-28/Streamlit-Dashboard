@@ -486,7 +486,9 @@ const useDataBinding = (props) => {
             arr?.type === TASK.toLowerCase()
           ) {
             setTaskNodeParameter();
+            return true;
           }
+          return false;
         });
       }
     } else {
@@ -534,22 +536,29 @@ const useDataBinding = (props) => {
     props.setSourceNodeName("");
   };
 
+  const checkVectorValidationRequired = (sourceParamValue) => {
+    return isVectorValidationRequired
+    || (!isVectorValidationRequired
+    && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL)));
+  };
+
+  const checkGatorVectorValidationRequired = (sourceParamValue) => {
+    return isGatorVectorValidationRequired
+    || (!isGatorVectorValidationRequired
+    && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL)));
+  };
+
   const checkForEdgeCreation = (sourceParamValue) => {
     if (props.valueType === STRING || props.valueType === BOOLEAN) {
       return true
-    } else if (nodeType !== taskNodeTypes.aggregator) {
-      if (isVectorValidationRequired){
-        return true
-      } else if (!isVectorValidationRequired && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL))){
-        return true
-      }
-    } else if (nodeType === taskNodeTypes.aggregator) {
-      if (isGatorVectorValidationRequired){
-        return true
-      } else if (!isGatorVectorValidationRequired && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL))){
-        return true
-      }
-    } else return false
+    } 
+    if (nodeType !== taskNodeTypes.aggregator) {
+      return checkVectorValidationRequired(sourceParamValue);
+    }
+    if (nodeType === taskNodeTypes.aggregator) {
+      return checkGatorVectorValidationRequired(sourceParamValue);
+    }
+    return false;
   }
 
   const onSubmit = (data) => {

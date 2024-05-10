@@ -497,29 +497,25 @@ const DataBindingView = (props) => {
       // Sorting logic based on station and label
       if (stationA.station === targetNodeStation && stationB.station !== targetNodeStation) {
         return -1;
-      } else if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
+      }
+      if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
         return 1;
-      } else if (stationA.station === null && stationB.station !== null) {
+      }
+      if (stationA.station === null && stationB.station !== null) {
         return 1;
-      } else if (stationB.station === null && stationA.station !== null) {
+      } 
+      if (stationB.station === null && stationA.station !== null) {
         return -1;
-      } else {
-        const numA = parseInt(stationA.station.match(/\d+/)?.[0]) || 0;
-        const numB = parseInt(stationB.station.match(/\d+/)?.[0]) || 0;
-
-        if (numA !== numB) {
-          return numA - numB;
-        } else {
-          // Compare the whole label alphabetically if numeric(Station number) parts are equal
-        const stationComparison = stationA.station.localeCompare(stationB.station);
-        if (stationComparison !== 0) {
-          return stationComparison;
-        } else {
-          return stationA.label.localeCompare(stationB.label);
-        }
-        }
-    }}
-      )
+      } 
+      const numA = parseInt(stationA.station.match(/\d+/)?.[0]) || 0;
+      const numB = parseInt(stationB.station.match(/\d+/)?.[0]) || 0;
+      if (numA !== numB) {
+        return numA - numB;
+      }
+      // Compare the whole label alphabetically if numeric(Station number) parts are equal
+      const stationComparison = stationA.station.localeCompare(stationB.station);
+      return stationComparison || stationA.label.localeCompare(stationB.label);
+    })
       .map((arr) => {
         let isDisabled =
           arr?.status === taskExecutionStatus.Uninitialized ||
@@ -584,6 +580,8 @@ const DataBindingView = (props) => {
   };
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue);
+  const isLoading = loading || isTaskLoading || resourceIntLoading;
+  const targetValueNullCheck = !(targetValue === null || targetValue === "null" || props?.valueType === STRING)
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -600,7 +598,7 @@ const DataBindingView = (props) => {
       >
         {`${t("BindingTitle")}${props.title}`}
       </HvDialogTitle>
-      {loading || isTaskLoading || resourceIntLoading ? (
+      {isLoading ? (
         <HvLoading className={classes.loader} />
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
@@ -710,11 +708,7 @@ const DataBindingView = (props) => {
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
-                          {!(
-                            targetValue === null ||
-                            targetValue === "null" ||
-                            props?.valueType === STRING
-                          ) && (
+                          {targetValueNullCheck && (
                             <HvTypography className={classes.valueUnit}>
                               <HvOverflowTooltip
                                 data={

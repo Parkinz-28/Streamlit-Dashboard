@@ -68,27 +68,23 @@ const AutoBindSources = (props) => {
                     // First, sort by matching targetStation
                     if (stationA.stationShortName === targetStation && stationB.stationShortName !== targetStation) {
                         return -1;
-                    } else if (stationB.stationShortName === targetStation && stationA.stationShortName !== targetStation) {
+                    } 
+                    if (stationB.stationShortName === targetStation && stationA.stationShortName !== targetStation) {
                         return 1;
-                    } else if (stationA.stationShortName !== targetStation && stationB.stationShortName !== targetStation) {
+                    } 
+                    if (stationA.stationShortName !== targetStation && stationB.stationShortName !== targetStation) {
                         // If neither matches targetStation, sort by presence of station tag
                         if (stationA.stationShortName === null && stationB.stationShortName !== null) {
                             return 1;
-                        } else if (stationB.stationShortName === null && stationA.stationShortName !== null) {
+                        } 
+                        if (stationB.stationShortName === null && stationA.stationShortName !== null) {
                             return -1;
-                        } else {
-                            const stationComparison = stationA.stationShortName.localeCompare(stationB.stationShortName);
-                            if (stationComparison !== 0) {
-                                return stationComparison;
-                            } else {
-                                // If stationShortName is the same, sort by label
-                                return stationA.label.props.label.localeCompare(stationB.label.props.label);
-                            }
-                        }
+                        } 
+                        const stationComparison = stationA.stationShortName.localeCompare(stationB.stationShortName);
+                        return stationComparison || stationA.label.props.label.localeCompare(stationB.label.props.label);
                     }
-                } else {
-                    return 0;
                 }
+                return 0;
             });
         return result;
     };
