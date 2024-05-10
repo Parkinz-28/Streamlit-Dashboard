@@ -179,7 +179,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (((props.taskId === MMT_TASKID) || calculateClicked || numberOfFiles?.length === 0 ||
+                (((props.taskId === MMT_TASKID) || calculateClicked ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
                   ))) &&
@@ -187,7 +187,7 @@ function CalculateButton(props) {
                   executionStatus === taskExecutionStatus.Uninitialized ||
                   executionStatus === taskExecutionStatus.NotSaved) ||
                   props.hasFormulaErrors ||
-                  (taskName === MCA_OFF || taskName === MCA_ON) ? true : false
+                  (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
               }
             >
               {t("Calculate")}
