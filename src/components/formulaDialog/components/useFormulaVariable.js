@@ -135,8 +135,7 @@ const useFormulaVariable = (props) => {
     if (props.variableDetails?.isBinding) {
       let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      if(!(Object.values(props.aliasesList).some((val)=> val.sourceNodeId === deleteNodeID)))
-        getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
+      deleteEdgesFunction(deleteNodeID);
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
