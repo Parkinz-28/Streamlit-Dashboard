@@ -86,7 +86,6 @@ const WorkSpaceCanvas = (props) => {
         selection,
         setSelection,
         setIndex,
-        taskNodeStatus,
         useCloseIfOutsideWindow,
         contextNode,
         paneContextHandler,
@@ -167,9 +166,7 @@ const WorkSpaceCanvas = (props) => {
                     saveButton={propssaveButton}
                     isDirty={isDirty && !outdatedPopup}
                     setIsDirty={() => { }}
-                    getTaskNodeStatus={taskNodeStatus}
                     reactFlowInstance={reactFlowInstance}
-                    
                     handleConfirmationModal={handleConfirmationModal}
                     node={selectedNode}
                     setPanel={setPanel}
@@ -193,7 +190,6 @@ const WorkSpaceCanvas = (props) => {
                         taskInstanceId={selectedNode?.data?.aggregator_instance_id}
                         handleSaveClick={handleSaveClick}
                         saveButton={propssaveButton}
-                        getTaskNodeStatus={taskNodeStatus}
                         nodes={reactFlowInstance?.getNodes()}
                         isProjectArchived={propsisProjectArchived}
                         openControlPanelClick={openControlPanelClick} 
@@ -213,7 +209,6 @@ const WorkSpaceCanvas = (props) => {
                         taskId={selectedNode?.data?.taskId}
                         handleSaveClick={handleSaveClick}
                         saveButton={propssaveButton}
-                        getTaskNodeStatus={taskNodeStatus}
                         searchParams={searchParams}
                         setSearchParams={setSearchParams}
                         nodes={reactFlowInstance?.getNodes()}

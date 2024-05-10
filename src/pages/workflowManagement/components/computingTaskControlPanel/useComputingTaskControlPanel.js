@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useTranslation } from 'react-i18next';
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
+import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -166,16 +166,26 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [props.node]);
 
+  const { data: statusData, loading: statusLoading } = useSubscription(
+    GET_NODE_STATUS_ID,
+    {
+      variables: {
+        workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
+        task_instance_id: parseInt(props.taskInstanceId)
+      },
+    }
+  );
+
   useEffect(() => {
-    if (props?.getTaskNodeStatus?.task_instance_execution !== undefined && props?.getTaskNodeStatus && props?.getTaskNodeStatus?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
-      setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
-      if (props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
+    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+      setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
+      if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
         if (Object.keys(modelData.input).length !== 0) {
           getTaskDetailsOutput(modelData.input);
         }
       }
     }
-  }, [props?.getTaskNodeStatus]);
+  }, [statusData, statusLoading]);
 
   /**
    * Get Task Details for initial and well when status is success
