@@ -297,7 +297,6 @@ const useCreateNewProject = (props) => {
     compareProjectData();
   },[changedContextData])
 
-  
   const addStationData = (jsonData, newStation)=>{
     const updatedJsonData = JSON.parse(JSON.stringify(jsonData));
     updatedJsonData.project_stations.push(newStation);
