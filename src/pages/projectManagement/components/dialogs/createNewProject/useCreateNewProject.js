@@ -9,9 +9,6 @@ import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/querie
 import { useDispatch, useSelector } from "react-redux";
 import { setPrivileges } from "@app/appSlice";
 import {
-  GET_PINNED_PROJECTS
-} from "@core/services/dataService/projects/queries";
-import {
   CREATE_PROJECT,
   EDIT_PROJECT,
 } from "@core/services/dataService/projects/mutations";
@@ -300,12 +297,6 @@ const useCreateNewProject = (props) => {
     compareProjectData();
   },[changedContextData])
 
-  useEffect(() => pinnedProjectRefetch());
-  const { refetch: pinnedProjectRefetch } = useQuery(GET_PINNED_PROJECTS, {
-    variables: {
-      userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-    },
-  });
   
   const addStationData = (jsonData, newStation)=>{
     const updatedJsonData = JSON.parse(JSON.stringify(jsonData));
