@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState } from './store/autoBindSlice';
+import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useMutation } from "@apollo/client";
-import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel, refreshCanvas } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
@@ -22,9 +22,10 @@ const useAutoBind = () => {
     );
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
-    const { open, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc } = useSelector(
+    const { isDataLoading, open, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc } = useSelector(
         (state) => {
             return {
+                isDataLoading: state.autoBindStore.isDataLoading,
                 open: state.autoBindStore.open,
                 sourceSuggestions: state.autoBindStore.sourceSuggestions,
                 canAddSource: state.autoBindStore.canAddSource,
@@ -39,6 +40,7 @@ const useAutoBind = () => {
     useEffect(() => {
         if (open) {
             setIsSourcesloading(true);
+            dispatch(updateLoadingDataStatus(true));
             getAutoBindSourcesData({
                 variables: {
                     workspaceid: workSpaceId,
@@ -48,10 +50,13 @@ const useAutoBind = () => {
                 {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
+                    dispatch(updateLoadingDataStatus(false));
                     setIsSourcesloading(false);
                     if (res?.data) {
                         dispatch(loadSourceDetails(res?.data?.fn_get_auto_bind_sources))
                     }
+                }).catch(()=>{
+                    dispatch(updateLoadingDataStatus(false));
                 })
         }
     }, [open]);
@@ -164,6 +169,7 @@ const useAutoBind = () => {
             submitCallBackFunc(appliedMappings);
         }
         displaySuccessSnackBar(message);
+        dispatch(refreshCanvas());
     }
 
     const getDisplayMessage = (applied, skipped) => {
@@ -184,6 +190,7 @@ const useAutoBind = () => {
         onCloseClickHandler,
         onSubmitClickHandler,
         onAddSource,
+        isDataLoading,
         workSpaceId,
         TargetInstance,
         open,

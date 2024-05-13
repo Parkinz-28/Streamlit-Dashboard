@@ -24,6 +24,7 @@ import { CTL_HARMONICS_TASKID } from "@core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
+  shouldRefreshCanvas: false,
   reactFlowInstance: null,
   selectedProject: null,
   selectedStudy: null,
@@ -127,10 +128,17 @@ export const workspaceSlice = createSlice({
   name: "workspaceStore",
   initialState,
   reducers: {
+    refreshCanvas : (state) =>{
+      state.shouldRefreshCanvas = true;
+    },
+    resetRefreshCanvas : (state) =>{
+      state.shouldRefreshCanvas = false;
+    },
     autoSaveDraft: (state) => {
       state.canvas.selectedNode.triggerSaveControlPanel = true
     },
     resetAutoSaveDraft: (state) => {
+      state.shouldRefreshCanvas = true;
       state.canvas.selectedNode.triggerSaveControlPanel = false
     },	
     loadProjectDetails: (state, action) => {
@@ -625,6 +633,8 @@ export const workspaceSlice = createSlice({
 });
 
 export const {
+  refreshCanvas,
+  resetRefreshCanvas,
   autoSaveDraft,
   resetAutoSaveDraft,
   addGroup,

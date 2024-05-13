@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
@@ -16,6 +16,7 @@ const AutoBindParameterMappings = (props) => {
   const dispatch = useDispatch();
   const classes = useStyles();
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const { mappings, shouldRefreshParameterMappings, selectedSourceNodes } = useSelector(
     (state) => {
@@ -35,6 +36,9 @@ const AutoBindParameterMappings = (props) => {
     hoveredRow,
   } = useAutoBindSources(props);
 
+  const handleExpandChange = () => {
+    setExpanded(!expanded);
+  }
   const onDeleteParameterMapping = (mapping) => {
     dispatch(deleteParameter(mapping));
   }
@@ -45,7 +49,7 @@ const AutoBindParameterMappings = (props) => {
     {shouldRefreshParameterMappings && <HvLoading></HvLoading>}
     {!shouldRefreshParameterMappings &&
       hasSources &&
-      <Accordion
+      <Accordion expanded={expanded} onChange={handleExpandChange}
         className={classes.accordionHeader}
         classes={{ root: classes.accordionRoot }}
       >

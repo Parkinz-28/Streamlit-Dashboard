@@ -1,6 +1,7 @@
 
 import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
+    isDataLoading: false,
     open: false,
     canAddSource: true,
     includeAutoSaveDraft: false,
@@ -27,6 +28,9 @@ export const autoBindSlice = createSlice({
     name: "autoBindStore",
     initialState,
     reducers: {
+        updateLoadingDataStatus: (state,action) => {
+            state.isDataLoading = action.payload;
+        },
         displayAutoBind: (state, action) => { 
             const { includeAutoSaveDraft, callBackFunc } = action.payload;
             state.includeAutoSaveDraft = includeAutoSaveDraft; 
@@ -173,6 +177,7 @@ export const autoBindSlice = createSlice({
 });
 
 export const {
+    updateLoadingDataStatus,
     displayAutoBind,
     closeAutoBind,
     loadSourceSuggestions,
