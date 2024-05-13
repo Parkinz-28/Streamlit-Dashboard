@@ -8,7 +8,6 @@ import { useForm } from "react-hook-form";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { useDispatch, useSelector } from "react-redux";
 import { setPrivileges } from "@app/appSlice";
-
 import {
   CREATE_PROJECT,
   EDIT_PROJECT,

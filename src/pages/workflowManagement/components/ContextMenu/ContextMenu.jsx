@@ -187,7 +187,8 @@ const ContextMenu = (props) => {
         return (
           <HvListItem
             id={`textNodeFontSize${i}`}
-            onPointerDown={() => {
+            onPointerDown={(e) => {
+              e.preventDefault();
               setFontSize(data.fontSize);
               setSaveButton(false);
             }}
