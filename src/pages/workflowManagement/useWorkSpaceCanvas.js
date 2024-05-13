@@ -86,7 +86,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, resetRefreshCanvas, refreshCanvas } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
@@ -240,7 +240,6 @@ const useWorkSpaceCanvas = (props) => {
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    const shouldRefreshCanvas = useSelector((store) => store.workspaceStore.shouldRefreshCanvas);
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -269,12 +268,6 @@ const useWorkSpaceCanvas = (props) => {
       );
 
     const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
-
-    useEffect(()=>{
-        if(shouldRefreshCanvas){
-            dispatch(resetRefreshCanvas());
-        }
-    },[shouldRefreshCanvas])
 
       useEffect(() => {
         if(isContextOutdated) {
@@ -1987,9 +1980,13 @@ const useWorkSpaceCanvas = (props) => {
         }
     };
 
-    const createNodeConnectionForDatabinding = (sourceNodeId, count) => {
+    const createNodeConnectionForDatabinding = (sourceNodeId, deleteEdges = null) => {
+        let allNodes = reactFlowInstance?.getNodes();
+        let multipleNodesSelectedEdges = reactFlowInstance?.getEdges();
+        if(deleteEdges){
+            multipleNodesSelectedEdges = deleteNodeConnections(deleteEdges);
+        }
         //Creating node connections if user try to databind a node, edges will be created
-        const allNodes = reactFlowInstance?.getNodes();
         const targetNode = allNodes?.find((node) => node.selected);
 
         if (!targetNode || !sourceNodeId) {
@@ -1997,28 +1994,33 @@ const useWorkSpaceCanvas = (props) => {
         }
 
         const targetNodeId = targetNode.id;
-        const multipleNodesSelectedEdges = [];
         //if multiple node selected create multiple edges
         if (Array.isArray(sourceNodeId)) {
             for (const node of sourceNodeId) {
-                const newEdgeObject = {
-                    id: `t${targetNodeId}-s${node.id}`,
-                    type: CUSTOM_EDGE,
-                    count: count || 1,
-                    source: node.id,
-                    target: targetNodeId,
-                    markerEnd: {
-                        type: MarkerType.Arrow,
-                        width: "20px",
-                        color: theme.hv.palette.accent.acce2,
-                        strokeWidth: "2px",
-                        orient: "horizontal",
-                    },
-                };
-                multipleNodesSelectedEdges.push(newEdgeObject);
+                const newEdgeId = `t${targetNodeId}-s${node.id}`;
+                const existingEdge = multipleNodesSelectedEdges?.find((edge) => edge.id === newEdgeId);
+                if (existingEdge) {
+                    existingEdge.count = existingEdge.count + 1;
+                } else {
+                    const newEdgeObject = {
+                        id: `t${targetNodeId}-s${node.id}`,
+                        type: CUSTOM_EDGE,
+                        count: 1,
+                        source: node.id,
+                        target: targetNodeId,
+                        markerEnd: {
+                            type: MarkerType.Arrow,
+                            width: "20px",
+                            color: theme.hv.palette.accent.acce2,
+                            strokeWidth: "2px",
+                            orient: "horizontal",
+                        },
+                    };
+                    multipleNodesSelectedEdges.push(newEdgeObject);
+                }
             }
 
-            reactFlowInstance?.addEdges(multipleNodesSelectedEdges);
+            reactFlowInstance?.setEdges(multipleNodesSelectedEdges);
             //If only single node create single edge
         } else {
             const newEdgeId = `t${targetNodeId}-s${sourceNodeId}`;
@@ -2043,7 +2045,7 @@ const useWorkSpaceCanvas = (props) => {
                 const newEdgeObject = {
                     id: newEdgeId,
                     type: CUSTOM_EDGE,
-                    count: count || 1,
+                    count: 1,
                     source: sourceNodeId,
                     target: targetNodeId,
                     markerEnd: {
@@ -2113,6 +2115,7 @@ const useWorkSpaceCanvas = (props) => {
 
         reactFlowInstance?.setEdges(allEdges);
         setWorkSpaceState(false);
+        return allEdges;
     };
 
     const discardAllEdges = () => {

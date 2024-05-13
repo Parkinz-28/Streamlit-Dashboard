@@ -39,6 +39,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
+import { TEXTBOX } from "@core/constants";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -80,7 +81,7 @@ const useArresterTable = (props) => {
   const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs;
   const siplandliplMargins = controlPanelData?.input?.sipl_lipl_margins;
   const siplandliplAirClearance = controlPanelData?.input?.air_clearance;
-  
+
   const currentSharingParam = useSelector(
     (store) => store.arresterTableStore.currentSharingParam
   );
@@ -99,7 +100,9 @@ const useArresterTable = (props) => {
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
-  const taskId = useSelector((store)=> store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
+  const taskId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
+  const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
+  const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
@@ -131,7 +134,7 @@ const useArresterTable = (props) => {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
             if (key != DCOV){
-            let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
+              let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
             errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
          } } else {
             errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
@@ -316,7 +319,7 @@ const useArresterTable = (props) => {
     let sourceNodeId = resolveAliases(obj[item?.groupKey]?.value,tempInputMetaData, SOURCENODEID);
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     if (isSourceNodeUndefined) {
-        setDisplayEdit(false);
+      setDisplayEdit(false);
     }
     let path = GENERAL_INPUTS + item?.groupKey;
     setBoundedPath(path);
@@ -401,16 +404,41 @@ const useArresterTable = (props) => {
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
-  
-  const handleAutoBindResponse = (appliedMappings) => {
 
+  const handleAutoBindResponse = (appliedMappings) => {
+    const getValueByPath = (model, path) => {
+      return path?.split('.')
+        .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
+    }
     if (appliedMappings?.length > 0) {
 
       let sourceNodes = [];
+      let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
+        const targetGroupKey = map.target_group;
+        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+        if (property.ui_type === TEXTBOX) {
+          const paramValue = initParamObject[map.target_param_key]?.value;
+          const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+          if (isBinding) {
+            const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+            const binding = tempInputMetaData?.aliases[bindingKey]
+            dispatch(
+              removeBindingValueInTempData({
+                groupKey: 'general_inputs',
+                parameterKey: map.target_param_key,
+                valueKey: VALUE,
+                updateKey: VALUE,
+                valueToBeDeleted: bindingKey,
+              })
+            );
+            deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+          }
+        }
+
         const aliasesData = {
           sourceNodeId: parseInt(map.sourcenodeid),
-          path: map.target_group,
+          path: map?.source_param_key,
           sourceValue: map?.source_value || null,
           origin: map.source_type,
           sourceUnit: map.source_guiunit || null,
@@ -437,6 +465,7 @@ const useArresterTable = (props) => {
           "path": map.target_group
         }
         sourceNodes = [...sourceNodes, map.sourcenodeid];
+        dispatch(setBoundedValues(newValue?.value));
         dispatch(
           updateTempDataBinding({
             groupKey: 'general_inputs',
@@ -451,12 +480,14 @@ const useArresterTable = (props) => {
         dispatch(setIsDirtyArresterTable(true));
 
       });
-      
-    if (sourceNodes.length > 0) {
-        sourceNodes.forEach((nodeId) => {
-            getCanvasDetails.createEdgesFunction(nodeId.toString());
-        })
-    }	
+      let deleteNodes = null;
+      if (deleteEdgeSourceNodeIds.length > 0) {
+        deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
+      }
+      if (sourceNodes.length > 0) {
+        const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
+        getCanvasDetails.createEdgesFunction(nodeIds, deleteNodes);
+      }
     }
   }
 
