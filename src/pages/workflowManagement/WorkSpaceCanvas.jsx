@@ -143,7 +143,8 @@ const WorkSpaceCanvas = (props) => {
         onSelectionContextMenu,
         allSelectedNodes,
         singleNodeSelectionRubberband,
-        isContextOutdated
+        isContextOutdated,
+        isWorkspaceOutdated
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -340,7 +341,7 @@ const WorkSpaceCanvas = (props) => {
                                                     className={panel ? classes.controlPosition : ""}
                                                     position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
                                                 />
-                                                {!propsisProjectArchived && !isPublished && !isViewerRole && (
+                                                {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}

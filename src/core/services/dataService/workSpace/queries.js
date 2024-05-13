@@ -80,7 +80,8 @@ export const GET_WORKSPACE_DETAIL = gql`
       version_num,
       updated_at,
       output_status,
-      release_notes
+      release_notes,
+      is_context_outdated
     }
     allversions: get_workspace_versions(args: {projectid: $projectid, studyid: $studyid}) {
       version_num,

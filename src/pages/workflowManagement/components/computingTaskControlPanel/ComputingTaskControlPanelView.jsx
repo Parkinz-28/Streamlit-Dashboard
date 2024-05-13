@@ -157,7 +157,7 @@ function ComputingTaskControlPanelView(props) {
   const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
-  const matFiles = fileCount?.filter(item => item.endsWith(MAT_FILES));
+  const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {

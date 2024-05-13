@@ -714,6 +714,7 @@ export const getNavigationDetails = (inputJson) => {
 }
 
 export const isCTLModulationParameter = (parameterKey, initValues) => {
+  initValues = JSON.parse(JSON.stringify(initValues));
   const getParsedValueForFileEstimate = (value) => {
     if (isNaN(value) && value?.includes(",")) {
       const parts = value?.split(",");
@@ -722,7 +723,10 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
         return isNaN(parsedNumValue) ? "" : parsedNumValue;
       });
       return value = parsedValues;
-    } else {
+    } else if(Array.isArray(value)) {
+      return value
+    }
+     else {
       const parsedValue = parseFloat(value);
       return value = parsedValue;
     }

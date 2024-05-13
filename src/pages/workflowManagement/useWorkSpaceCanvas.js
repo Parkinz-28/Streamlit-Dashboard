@@ -86,7 +86,7 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
@@ -240,7 +240,7 @@ const useWorkSpaceCanvas = (props) => {
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
-    
+    const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
@@ -431,6 +431,7 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
                 dispatch(resetButtons());
+                dispatch(getStatusOfPublishBtnOnCanvasLoad(res?.data?.get_specific_or_latest_workspace_version[0]?.is_context_outdated))
                 if (isUpdatePullClicked) {
                     dispatch(setUpdatePullClicked(false));
                 }
@@ -2444,7 +2445,8 @@ const useWorkSpaceCanvas = (props) => {
         allSelectedNodes,
         singleNodeSelectionRubberband,
         addText,
-        isContextOutdated
+        isContextOutdated,
+        isWorkspaceOutdated
     };
 };
 

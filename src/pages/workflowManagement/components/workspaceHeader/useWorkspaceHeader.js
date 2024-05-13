@@ -33,6 +33,7 @@ const useWorkspaceHeader = (props) => {
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
 
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -296,7 +297,8 @@ const useWorkspaceHeader = (props) => {
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
-    isProjectArchived
+    isProjectArchived,
+    isWorkspaceOutdated
   };
 }
 export default useWorkspaceHeader;
