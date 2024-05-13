@@ -437,14 +437,14 @@ const useArresterTable = (props) => {
         }
 
         const aliasesData = {
-          sourceNodeId: parseInt(map.sourcenodeid),
+          sourceNodeId: parseInt(map?.sourcenodeid),
           path: map?.source_param_key,
-          sourceValue: map?.source_value || null,
-          origin: map.source_type,
-          sourceUnit: map.source_guiunit || null,
+          sourceValue: map?.source_value,
+          origin: map?.source_type,
+          sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
           valueType: map?.value_type || null,
-          name: map.source_param_key
-        };
+          name: map?.source_param_key
+        };  
 
         let tempBindingKeys = parseInt(
           Object.keys(tempInputMetaData?.aliases)
