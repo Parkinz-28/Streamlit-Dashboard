@@ -463,7 +463,7 @@ const useArresterTable = (props) => {
         dispatch(setBoundedValues(newValue?.value));
         dispatch(
           updateTempDataBinding({
-            groupKey: 'general_inputs',
+            groupKey: GENERAL_INPUTS,
             parameterKey: map.target_param_key,
             valueKey: VALUE,
             updateKey: VALUE,
@@ -481,7 +481,7 @@ const useArresterTable = (props) => {
       }
       if (sourceNodes.length > 0) {
         const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
-        getCanvasDetails.createEdgesFunction(nodeIds, deleteNodes);
+        getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
       }
     }
   }
