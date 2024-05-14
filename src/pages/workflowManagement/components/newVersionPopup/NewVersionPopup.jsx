@@ -13,7 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
-import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK } from "@core/constants.js";
+import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
 
 const useStyles = makeStyles((theme) => ({
   dropdownListContainer: {
@@ -180,7 +180,7 @@ const NewVersionPopup = (props) => {
         </div>
         <div className={classes.buttonContainer}>
           <div className={classes.flexx}>
-            <div className={classes.selectionButton} onClick={() => handleOptionSelection(COPY)}>
+            <div id={COPYPREVIOUSVERSIONID} className={classes.selectionButton} onClick={() => handleOptionSelection(COPY)}>
               <div className={`${classes.circle} ${selectedOption === COPY  ? classes.selected : ''}`} />
               {t("COPYPREVIOUSVERSION")}
             </div>
@@ -214,11 +214,11 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div> 
-          <div className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)}>
+          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)}>
             <div className={`${classes.circle} ${selectedOption ===TEMPLATE ? classes.selected : ''}`} />
             {t("CREATEFROMTEMPLATE")}
           </div>
-          <div className={classes.optionButtonGroup} onClick={() => handleOptionSelection(BLANK)}>
+          <div id={CREATEFROMBLANKID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(BLANK)}>
             <div className={`${classes.circle} ${selectedOption === BLANK ? classes.selected : ''}`} />
             {t("CREATEFROMBLANK")}
           </div>
