@@ -21,7 +21,6 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
   const { instance } = useMsal();
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
 
-  useEffect(() => pinnedProjectRefetch())
   /**
    * Get pinned projects from database
    */
