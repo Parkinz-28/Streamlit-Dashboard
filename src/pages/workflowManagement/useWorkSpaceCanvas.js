@@ -1980,7 +1980,7 @@ const useWorkSpaceCanvas = (props) => {
         }
     };
 
-    const createNodeConnectionForDatabinding = (sourceNodeId, deleteEdges = null) => {
+    const createNodeConnectionForDatabinding = (sourceNodeId, count, deleteEdges = null) => {
         let allNodes = reactFlowInstance?.getNodes();
         let multipleNodesSelectedEdges = reactFlowInstance?.getEdges();
         if(deleteEdges){
@@ -2005,7 +2005,7 @@ const useWorkSpaceCanvas = (props) => {
                     const newEdgeObject = {
                         id: `t${targetNodeId}-s${node.id}`,
                         type: CUSTOM_EDGE,
-                        count: 1,
+                        count: count || 1,
                         source: node.id,
                         target: targetNodeId,
                         markerEnd: {
@@ -2045,7 +2045,7 @@ const useWorkSpaceCanvas = (props) => {
                 const newEdgeObject = {
                     id: newEdgeId,
                     type: CUSTOM_EDGE,
-                    count: 1,
+                    count: count || 1,
                     source: sourceNodeId,
                     target: targetNodeId,
                     markerEnd: {

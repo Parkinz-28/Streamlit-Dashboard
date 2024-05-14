@@ -154,7 +154,7 @@ const useAutoBind = () => {
             }
             if (sourceNodes.length > 0) {
                 const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
-                getCanvasDetails.createEdgesFunction(nodeIds, deleteNodes);
+                getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
             }	
         }
         const message = getDisplayMessage(applied, skipped);
