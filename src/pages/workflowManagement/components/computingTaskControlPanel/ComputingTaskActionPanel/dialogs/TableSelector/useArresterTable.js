@@ -17,7 +17,6 @@ import {
   setRemoveErrorMessage,
   setInitialGeneralData,
   setIsLoading,
-  setBindingValue,
   setBoundedValues,
   updateTempDataBinding,
   removeBindingValueInTempData,
@@ -26,7 +25,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -39,7 +38,6 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { TEXTBOX } from "@core/constants";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -87,9 +85,6 @@ const useArresterTable = (props) => {
   );
   const isLoading = useSelector((store) => store.arresterTableStore.isLoading);
 
-  const currentStatus = useSelector(
-    (store) => store.arresterTableStore.currentStatus
-  );
   const tempInputMetaData = useSelector(
     (store) => store.arresterTableStore.tempInputMetaData
   );
