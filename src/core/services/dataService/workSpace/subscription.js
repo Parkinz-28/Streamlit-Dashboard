@@ -1,12 +1,30 @@
 import gql from "graphql-tag";
 
 export const GET_NODE_STATUS_ID = gql`
-     subscription GetTaskInstanceExecutionStatus($workspace_id: Int!, $task_instance_id: Int!) {
-          task_instance_execution(where: {_and: {task_instance_id: {_eq: $task_instance_id}, workspace_id: {_eq: $workspace_id}}}, limit: 1, order_by: {attempt_num: desc}) {
-          execution_status,
-          task_instance_id
-     }
-}`;
+  subscription GetTaskInstanceExecutionStatus(
+    $workspace_id: Int!
+    $task_instance_id: Int!
+  ) {
+    task_instance_execution(
+      where: {
+        _and: {
+          task_instance_id: { _eq: $task_instance_id }
+          workspace_id: { _eq: $workspace_id }
+        }
+      }
+      limit: 1
+      order_by: { attempt_num: desc }
+    ) {
+      execution_status
+      task_instance_id
+      invalid {
+        task_instance_id
+
+        workspace_id
+      }
+    }
+  }
+`;
 
 export const GET_INTEGRATOR_SUBSCRIPTION_DATA = gql`
 subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {

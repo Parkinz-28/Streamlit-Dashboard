@@ -276,7 +276,8 @@ const WorkspaceHeaderView = (props) => {
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
-    isProjectArchived
+    isProjectArchived,
+    isWorkspaceOutdated
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -536,7 +537,7 @@ const WorkspaceHeaderView = (props) => {
                   startIcon={<Deploy color={"atmo1"} />}
                   id={"publish-study-btn"}
                   className={classes.publishButton}
-                  disabled={showTemplatePopup || isCanvasLocked}
+                  disabled={showTemplatePopup || isCanvasLocked || isWorkspaceOutdated}
                   category="primary"
                   aria-label="Play"
                   onClick={handlePublishDialog}
@@ -548,7 +549,7 @@ const WorkspaceHeaderView = (props) => {
                   startIcon={<img src={ICONS.PUBLISHED}/>}
                   id={"publish-study-btn"}
                   className={classes.publishedButton}
-                  disabled={showTemplatePopup || isCanvasLocked}
+                  disabled={showTemplatePopup}
                   category="ghost"
                   aria-label="Published"
                   onClick={handlePublishDialog}

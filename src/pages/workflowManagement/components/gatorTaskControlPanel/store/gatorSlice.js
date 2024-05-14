@@ -26,7 +26,8 @@ const initialState = {
         description: "",
     },
     isAddOrDeleteCol: false,
-    autoScrollBar: ""
+    autoScrollBar: "",
+    additionalConfData: null
 };
 
 
@@ -34,6 +35,9 @@ export const gatorSlice = createSlice({
   name: "gatorStore",
   initialState,
   reducers: {
+    setAdditionalConfData:(state, action) => {
+      state.additionalConfData = action.payload;
+    },
     setGatorRenderData: (state, action) => {
       state.gatorRenderData = action.payload;
     },
@@ -50,7 +54,7 @@ export const gatorSlice = createSlice({
       if (value !== "") {
         state.IsAggreInputDirty = true;
       }
-      let errors = handleErrors(false, value, param, false);
+      let errors = handleErrors(false, value, param, false, null, state.additionalConfData);
       if (errors) {
         state.gatorDataValues[groupKey]["errors"] = errors;
       }
@@ -334,6 +338,7 @@ export const gatorSlice = createSlice({
 });
 
 export const {
+    setAdditionalConfData,
     setGatorRenderData,
     setGatorValuesData,
     updatevalues,

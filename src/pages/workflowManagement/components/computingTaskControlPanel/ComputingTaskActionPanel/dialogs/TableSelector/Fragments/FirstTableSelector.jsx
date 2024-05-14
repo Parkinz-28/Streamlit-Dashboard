@@ -36,12 +36,23 @@ import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelU
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
+  autoBindContainer: {
+    display: "flex",
+    justifyContent: "end",
+  },
+  autoBindButton: {
+    margin: "5px 8px 0px 10px",
+    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    width: "117px"
+  },
+  IconStyle: {
+    margin: "0px 5px",
+  },
   displayFirstTable: {
     display: "flex",
     flexDirection: "column",
     width: "100%",
     height: 440,
-    marginTop: 10,
     marginBottom: 10,
   },
   displayItems: {
@@ -49,6 +60,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     padding: "4px 8px",
+    justifyContent: "space-between",
     gap: 4,
     "&:hover": {
       "& $displayOnHover": {
@@ -144,7 +156,7 @@ const useStyles = makeStyles((theme) => ({
     height: 32,
   },
   warningStyle: {
-    marginLeft: 210,
+    marginLeft: 245,
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
@@ -202,7 +214,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,initArresterInputData } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,initArresterInputData, autoBindClickHandler } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   }
@@ -226,6 +238,28 @@ const FirstTableSelector = (props) => {
   }
     return (
     <div className={styling.displayFirstTable}>
+      <div className={styling.autoBindContainer}>
+        <HvButton
+          id="autobind-btn"
+          variant="secondary"
+          className={styling.autoBindButton}
+          onClick={() => {
+            autoBindClickHandler();
+          }}
+          disabled={props.isProjectArchived || isViewerRole}
+          startIcon={
+            <img
+              alt=""
+              src={
+                ICONS.AUTOBIND
+              }
+              className={styling.IconStyle}
+            />
+          }
+        >
+          {t("AutoBind")}
+        </HvButton>
+      </div>
       {parameters && parameters?.map((item, index) => (
         <>
           <div className={styling.displayItems}>

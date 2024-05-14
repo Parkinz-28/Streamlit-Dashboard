@@ -1,8 +1,10 @@
 
 import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
+    isDataLoading: false,
     open: false,
     canAddSource: true,
+    includeAutoSaveDraft: false,
     shouldRefreshParameterMappings: false,
     sourceSuggestions: [],
     selectedSourceNodes: [],
@@ -10,7 +12,8 @@ const initialState = {
         appliedMappings: [],
         deletedMappings: []
     },
-    hasError: false
+    hasError: false,
+    submitCallBackFunc: null
 };
 const hasAnySources = (state) => {
     const suggestions = [...state.sourceSuggestions]
@@ -25,9 +28,18 @@ export const autoBindSlice = createSlice({
     name: "autoBindStore",
     initialState,
     reducers: {
-        displayAutoBind: (state) => { state.open = true; },
+        updateLoadingDataStatus: (state,action) => {
+            state.isDataLoading = action.payload;
+        },
+        displayAutoBind: (state, action) => { 
+            const { includeAutoSaveDraft, callBackFunc } = action.payload;
+            state.includeAutoSaveDraft = includeAutoSaveDraft; 
+            state.submitCallBackFunc = callBackFunc;
+            state.open = true; 
+        },
         closeAutoBind: (state) => {
             state.open = false;
+            state.includeAutoSaveDraft = false;
             state.selectedSourceNodes = [];
             state.sourceSuggestions = [];
             state.canAddSource = true;
@@ -165,6 +177,7 @@ export const autoBindSlice = createSlice({
 });
 
 export const {
+    updateLoadingDataStatus,
     displayAutoBind,
     closeAutoBind,
     loadSourceSuggestions,

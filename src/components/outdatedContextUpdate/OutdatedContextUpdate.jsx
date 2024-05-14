@@ -80,6 +80,7 @@ const OutdatedContextUpdate = (props) => {
     openOutdatedContextPopup,
     OutdatedPopupLoading,
     isPublished,
+    contextUpdate,
     isCanvasLocked,
     isProjectArchived
   } = useOutdatedContextUpdate(props);
@@ -250,7 +251,10 @@ const OutdatedContextUpdate = (props) => {
               >
                 {t("Cancel")}
               </HvButton>
-              <HvButton type="submit" id={"submit-btn-update"}>
+              <HvButton type="submit" 
+              id={"submit-btn-update"} 
+              onClick={contextUpdate}
+              >
                 {t("updateBtnTitle")}
               </HvButton>
             </>

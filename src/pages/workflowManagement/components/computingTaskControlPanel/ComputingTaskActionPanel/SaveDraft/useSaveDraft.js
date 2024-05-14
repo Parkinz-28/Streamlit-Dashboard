@@ -88,7 +88,7 @@ const useSaveDraft = (props) => {
   // Save draft data
   const handleSaveDraftClick = (shouldDisplayToastMessage = true) => {
     if (!saveButtonStatus) {
-      handleSaveClick(saveApiHandler(shouldDisplayToastMessage));
+      handleSaveClick(saveApiHandler(shouldDisplayToastMessage), !triggerSaveControlPanel);
       setSaveDraftFlag(true);
     }
     else {

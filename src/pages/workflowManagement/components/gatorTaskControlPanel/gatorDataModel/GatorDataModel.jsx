@@ -382,7 +382,6 @@ function GatorDataModel(props) {
         letterSpacing: "0.36px",
         textOverflow: "ellipsis",
         paddingLeft: "7px",
-        paddingTop:"7px"
       },
     },
     columnDisplayName: {
@@ -1100,7 +1099,7 @@ function GatorDataModel(props) {
                                       updatevalues({
                                         value: parsedValue,
                                         param: param,
-                                        column,
+                                        column
                                       })
                                     );
                                   }

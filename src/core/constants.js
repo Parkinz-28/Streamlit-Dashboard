@@ -267,6 +267,8 @@ export const SOURCEVALUE = "sourceValue";
 export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";
+export const DEFAULT_ALIAS = "V1";
+export const ALIAS_PREFIX= "V";
 export const UNDEFINED = "undefined";
 export const COPIEDNOTSAVED = "CopiedNotSaved";
 export const EMPTY_VECTOR_VALUES =
@@ -285,7 +287,7 @@ export const AC_DC_ARRESTOR_TASKIDS = [
   7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
   27, 28,
 ];
-export let currentSharingParamkeys = [
+export const currentSharingParamkeys = [
   "ArresterType",
   "columnsSIPL",
   "CordCurrentSIPL",
@@ -655,5 +657,6 @@ export const SKIPPED_PARAMS_REASON = {
   incompatible : "Source and target parameter types are incompatible",
 };
 export const NUMBER = "number";
+
 
 

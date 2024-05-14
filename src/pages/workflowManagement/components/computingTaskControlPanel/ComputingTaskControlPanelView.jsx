@@ -22,6 +22,7 @@ import {
 import Popper from "@mui/material/Popper";
 import { useDispatch, useSelector } from "react-redux";
 
+import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
@@ -156,7 +157,7 @@ function ComputingTaskControlPanelView(props) {
   const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
-  const matFiles = fileCount?.filter(item => item.endsWith(MAT_FILES));
+  const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -690,7 +691,9 @@ function ComputingTaskControlPanelView(props) {
                   <img src={ICONS.INPUT} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
-                  {!isPublished && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
+                  {!isPublished && !arresterTaskIdExists(
+                        props?.node?.data?.study_resource_group_id
+                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
@@ -830,12 +833,14 @@ function ComputingTaskControlPanelView(props) {
                   <div className={classes.calculateAlign}>
                     {
                       CTL_HARMONICS_TASKID.includes(props.taskId) && nodeStatus === taskExecutionStatus.Success && (
+                        <>
+                        <span className={classes.fileNumber}>{matFiles?.length} files</span>
                         
                         <div className={classes.showCTLDownload} onClick={() => handleOpenDownloadAsset()}>
-                          <span className={classes.fileNumber}>{matFiles?.length} files</span>
                           <img className={classes.downloadImg} src={ICONS.DOWNLOADBLUE}/>
                            {t("DownloadAssets")} 
                         </div>
+                        </>
                       )
                     }
                     {showOutputToggle &&
@@ -970,7 +975,8 @@ function ComputingTaskControlPanelView(props) {
           taskInstanceId={props.taskInstanceId}
           taskName={props?.node?.data?.label}
         />
-      )}      
+      )}
+      <AutoBindView />       
     </>
   );
 }

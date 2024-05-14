@@ -48,7 +48,14 @@ const useStyles = makeStyles((theme) => ({
     loader: {
       width: 500,
       height: 130,
-  },
+    },
+    fileName: {
+      paddingRight: '10px',
+      borderRight: `1px solid ${theme.hv.palette.accent.acce1}`
+    },
+    fileSize: {
+      paddingLeft:'10px'
+    }
   }));
 
 function HarmonicsOutputDataModel(props) {
@@ -66,7 +73,7 @@ function HarmonicsOutputDataModel(props) {
   props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.FailedToInitiate || 
   props.executionStatus === taskExecutionStatus.Calculating || props.executionStatus === taskExecutionStatus.Cancelled
 
-  const fileNames = assetList?.filter(item => item.endsWith(MAT_FILES));
+  const fileNames = assetList?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   return (
     <>
     {isCalculated ? ( 
@@ -75,10 +82,11 @@ function HarmonicsOutputDataModel(props) {
          <HvTypography variant="disabledText" className={classes.contentStyle}>{`${t("CalculateToGenerateAssets")} ${numberOfFiles !== 0 && numberOfFiles !== undefined ? numberOfFiles : '' }`}</HvTypography>
       </div>) : 
       <div >           
-         {!isLoading ? fileNames?.map((fName, index) => (
+         {!isLoading ? fileNames?.map((fileDetails, index) => (
           <div className={classes.fileNameDisplay} key={index}>
             <Doc />
-            {fName}
+            <div className={classes.fileName}>{fileDetails?.fileName}</div>
+            <div className={classes.fileSize}>{fileDetails?.fileSize}</div>
             </div>
          )) : <HvLoading className={classes.loader} />}
       </div> }

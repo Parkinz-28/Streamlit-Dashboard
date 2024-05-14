@@ -51,7 +51,8 @@ const ContextMenu = (props) => {
     useCloseIfOutsideWindow,
     dropDownOpen,
     tagStationToNodes,
-    singleNodeSelectionRubberband
+    singleNodeSelectionRubberband,
+    setDropDownOpen
   } = props;
 
 
@@ -186,7 +187,8 @@ const ContextMenu = (props) => {
         return (
           <HvListItem
             id={`textNodeFontSize${i}`}
-            onPointerDown={() => {
+            onPointerDown={(e) => {
+              e.preventDefault();
               setFontSize(data.fontSize);
               setSaveButton(false);
             }}
@@ -204,7 +206,7 @@ const ContextMenu = (props) => {
       <HvListItem
         id={`taskNodeFontSize${i}`}
         className={classes.stationTagFont}
-        onClick={() => tagStationToNodes(data)}
+        onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
         selected={data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
         {`${data?.station_shortname} ${data?.station_name !== data?.station_shortname ? "(" + data?.station_name + ")" : ""}`}
@@ -258,8 +260,9 @@ const ContextMenu = (props) => {
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
-            e.preventDefault();
-            setOpenContext(s);
+            if (e?.target.id === "" && e?.target.tagName === t("Div")) {
+              setDropDownOpen(false);
+            }
             setAnchorEl(false);
           }}
         />}
@@ -270,7 +273,10 @@ const ContextMenu = (props) => {
           setConfirmationMsg={setDeleteNodeConfirmation}
           displaySuccessSnackBar={props.displaySuccessSnackBar}
           messageId={workSpaceSliceInfo?.conformationPopUpState?.popupMessage}
-          onConfirmation={deletNodeConfirmation}
+          onConfirmation={() => {
+            deletNodeConfirmation();
+            setOpenContext(false);
+          }}
           confirmationDialogClose={deleteNodeConfirmationClose}
           titleId={workSpaceSliceInfo?.conformationPopUpState?.popupTitle}
           delete={workSpaceSliceInfo?.conformationPopUpState?.delete}

@@ -481,6 +481,8 @@
   "Sources":"Sources",
   "InOrderOfPrecedency": " in order of predecency",
   "CreateBindings":"Create Bindings",
+  "NoBindings": "NO BINDINGS",
+  "TryAdjustSourcesAndTargetMessage": "Try adjusting the sources and target.",
   "NoSourcesParameterMessage": "No value on the Source Parameter",
   "DescriptionRequired" :"Description is required",
   "DataTypeRequired" : "Select Data type",
@@ -572,5 +574,7 @@
   "Calculated": "Calculated",
   "Calculation": "Calculation",
   "CreatedNewCalculation": "Created new calculation",
-  "Modified": "modified"
+  "ContextUpdate":"Context Update successful",
+  "Modified": "modified",
+  "Div": "DIV"
 }

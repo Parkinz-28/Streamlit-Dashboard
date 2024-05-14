@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState } from './store/autoBindSlice';
+import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useMutation } from "@apollo/client";
-import { updatedBindingValueInControlPanel, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { VALUE } from "@core/constants";
+import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel, refreshCanvas } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useAutoBind = () => {
@@ -20,14 +20,19 @@ const useAutoBind = () => {
     const inputMetaDataDetails = useSelector(
         (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
     );
-    const { open, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes } = useSelector(
+    const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
+    const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
+    const { isDataLoading, open, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc } = useSelector(
         (state) => {
             return {
+                isDataLoading: state.autoBindStore.isDataLoading,
                 open: state.autoBindStore.open,
                 sourceSuggestions: state.autoBindStore.sourceSuggestions,
                 canAddSource: state.autoBindStore.canAddSource,
                 selectedSourceNodes: state.autoBindStore.selectedSourceNodes,
-                appliedMappings: state.autoBindStore.mappings.appliedMappings || []
+                appliedMappings: state.autoBindStore.mappings.appliedMappings || [],
+                includeAutoSaveDraft: state.autoBindStore.includeAutoSaveDraft,
+                submitCallBackFunc: state.autoBindStore.submitCallBackFunc
             }
         }
     );
@@ -35,6 +40,7 @@ const useAutoBind = () => {
     useEffect(() => {
         if (open) {
             setIsSourcesloading(true);
+            dispatch(updateLoadingDataStatus(true));
             getAutoBindSourcesData({
                 variables: {
                     workspaceid: workSpaceId,
@@ -44,10 +50,13 @@ const useAutoBind = () => {
                 {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
+                    dispatch(updateLoadingDataStatus(false));
                     setIsSourcesloading(false);
                     if (res?.data) {
                         dispatch(loadSourceDetails(res?.data?.fn_get_auto_bind_sources))
                     }
+                }).catch(()=>{
+                    dispatch(updateLoadingDataStatus(false));
                 })
         }
     }, [open]);
@@ -56,6 +65,10 @@ const useAutoBind = () => {
         dispatch(closeAutoBind());
     }
     const onSubmitClickHandler = () => {
+        const getValueByPath = (model, path) => {
+            return path?.split('.')
+                .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
+        }
         if (sourceSuggestions.length === 0) {
             dispatch(setErrorState(true));
             return;
@@ -65,28 +78,49 @@ const useAutoBind = () => {
             dispatch(setErrorState(true));
             return;
         }
-        let [applied, skipped] = [0, 0];
-        if (appliedMappings.length > 0) {
-            let defaultAliasKey = "V1";
+        let [applied, skipped] = [appliedMappings.length, 0];
+        if (appliedMappings.length > 0 && submitCallBackFunc == null) {
+            applied = 0;
+            let defaultAliasKey = DEFAULT_ALIAS;
             let tempBindingKeys = parseInt(
                 Object.keys(inputMetaDataDetails?.aliases)
                     ?.pop()
-                    ?.replace("V", "")
+                    ?.replace(ALIAS_PREFIX, "")
             ) || 0;
 
             let sourceNodes = [];
+            let deleteEdgeSourceNodeIds = [];
             appliedMappings.forEach((map) => {
                 const targetGroupKey = map.target_group;
                 if (map.validdatabinding) {
+                    const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+                    if (property.ui_type === TEXTBOX) {
+                        const paramValue = initParamObject[map.target_param_key]?.value;
+                        const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+                        if (isBinding) {
+                            const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+                            const binding = inputMetaDataDetails?.aliases[bindingKey]
+                            dispatch(
+                                removeBindingValueInControlPanel({
+                                    groupKey: targetGroupKey,
+                                    parameterKey: map.target_param_key,
+                                    valueKey: VALUE,
+                                    updateKey: VALUE,
+                                    valueToBeDeleted: bindingKey,
+                                })
+                            );
+                            deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+                        }
+                    }
                     applied = applied + 1;
                     const newAliasNumber = tempBindingKeys + 1;
                     let metaDataKey =
                         tempBindingKeys?.length === 0
                             ? defaultAliasKey
-                            : `V${newAliasNumber}`;
+                            : `${ALIAS_PREFIX}${newAliasNumber}`;
 
                     const newValue = {
-                        value: `[[${metaDataKey}]]`
+                        value: `${ALIAS_START}${metaDataKey}${ALIAS_END}`
                     };
                     tempBindingKeys = tempBindingKeys + 1;
                     sourceNodes = [...sourceNodes, map.sourcenodeid];
@@ -99,13 +133,13 @@ const useAutoBind = () => {
                             value: newValue,
                             metaDataKey: metaDataKey,
                             aliasesData: {
-                                sourceNodeId: map.sourcenodeid,
-                                path: map.source_param_key,
-                                sourceValue: null,
-                                origin: map.source_type,
-                                sourceUnit: null,
-                                valueType: null,
-                                name: null,
+                                sourceNodeId: map?.sourcenodeid,
+                                path: map?.source_param_key,
+                                sourceValue: map?.source_value || null,
+                                origin: map?.source_type,
+                                sourceUnit: map?.source_guiunit || null,
+                                valueType: map?.value_type || null,
+                                name: map?.source_param_key,
                             },
                         })
                     );
@@ -114,25 +148,33 @@ const useAutoBind = () => {
                     skipped = skipped + 1;
                 }
             })
+            if (deleteEdgeSourceNodeIds.length > 0) {
+                const nodeIds = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
+                getCanvasDetails.deleteEdgesFunction(nodeIds);
+            }
             if (sourceNodes.length > 0) {
-                sourceNodes.forEach((nodeId)=>{
+                sourceNodes.forEach((nodeId) => {
                     getCanvasDetails.createEdgesFunction(nodeId.toString());
                 })
-            }
+            }	
         }
         const message = getDisplayMessage(applied, skipped);
-        if (applied > 0) {
+        if (applied > 0 && includeAutoSaveDraft) {
             dispatch(autoSaveDraft());
         }
         else {
             dispatch(closeAutoBind());
         }
+        if(submitCallBackFunc){
+            submitCallBackFunc(appliedMappings);
+        }
         displaySuccessSnackBar(message);
+        dispatch(refreshCanvas());
     }
 
     const getDisplayMessage = (applied, skipped) => {
         if (applied === 0) {
-            return `${t("No")}" ${t("ParametersBoundedMessage")}`;
+            return `${t("No")} ${t("ParametersBoundedMessage")}`;
         }
         if (skipped === 0) {
             return `${applied} ${t("ParametersBoundedMessage")}`;
@@ -148,11 +190,13 @@ const useAutoBind = () => {
         onCloseClickHandler,
         onSubmitClickHandler,
         onAddSource,
+        isDataLoading,
         workSpaceId,
         TargetInstance,
         open,
         canAddSource,
-        isSourcesLoading
+        isSourcesLoading,
+        appliedMappings
     };
 };
 

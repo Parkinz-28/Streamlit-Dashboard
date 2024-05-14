@@ -280,3 +280,28 @@ export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_inst
     }
   }
 }`
+export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspaceid: Int!) {
+  fn_update_workspace_context(args: {workspaceid: $workspaceid}) {
+   workspace_id
+   project_id
+   study_id
+   major_version
+   minor_version
+   source_major_version
+   source_minor_version
+   version_description
+   workspace_jsonb
+   created_at
+   created_by
+   updated_at
+   updated_by
+   template_id
+   is_deleted
+   publish_ts
+   release_notes
+   output_status
+   version_num
+   workspace_context
+   is_context_outdated   
+  }
+}`

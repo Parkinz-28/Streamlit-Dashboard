@@ -2,7 +2,7 @@ import { useEffect,useState } from 'react';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings } from '../store/autoBindSlice';
+import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus } from '../store/autoBindSlice';
 import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -38,24 +38,28 @@ const useAutoBindSources = (props) => {
     const loadParameters = () => {
         if (shouldRefreshParameterMappings) {
             dispatch(resetRefreshParameterMappings());
+            dispatch(updateLoadingDataStatus(true));
             const sourceInstances = selectedSourceNodes.map((node) => {
                 return {
                     "instance_id": node?.sourceInstance?.nodeId,
                     "precedence": node?.precedence  
                 }
             }) || [];
-            getMappingParameters({
-                variables: {
-                    "workspaceid": workSpaceId,
-                    "taskinstanceid": TargetInstance.id,
-                    "sourcetaskinstances": sourceInstances
-                }
-            }, {
-                fetchPolicy: 'network-only'
-            }).then((res) => {
-                const { mappings, non_applied_mappings } = res?.data?.fn_get_list_mapping_parameter?.[0];
-                dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
-            });
+                getMappingParameters({
+                    variables: {
+                        "workspaceid": workSpaceId,
+                        "taskinstanceid": TargetInstance.id,
+                        "sourcetaskinstances": sourceInstances
+                    }
+                }, {
+                    fetchPolicy: 'network-only'
+                }).then((res) => {
+                    dispatch(updateLoadingDataStatus(false));
+                    const { mappings, non_applied_mappings } = res?.data?.fn_get_list_mapping_parameter?.[0];
+                    dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
+                }).catch(()=>{
+                    dispatch(updateLoadingDataStatus(false));
+                });
         }
     }
     useEffect(() => {

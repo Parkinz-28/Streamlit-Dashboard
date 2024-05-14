@@ -9,6 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
@@ -36,7 +37,8 @@ const useGatorDataModel = (props) => {
     const [currentParam, setCurrentParam] = useState();
     const [tempText, setTempText] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
-    const isVectorValidationRequired = useSelector((state) =>state.gatorStore.gatorRenderData.is_vector_validation);
+    const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
+    const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
     const { displayErrorSnackBar } = useSnackBarService();
     const [openLargeView, setOpenLargeView] = useState(false);
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
@@ -44,6 +46,7 @@ const useGatorDataModel = (props) => {
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
+    
 
     useEffect(() => {
         setTempText(gatorDataValues)

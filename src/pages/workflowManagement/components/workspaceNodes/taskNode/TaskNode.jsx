@@ -35,7 +35,7 @@ const SpinnerAnimation = keyframes`
     height: 45px;
     border-radius: 50%;
     left: 8px;
-    top: 8px;
+    top: 5px;
     border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {
@@ -53,7 +53,29 @@ const SpinnerAnimation = keyframes`
   `;
 
 const TaskNode = (props) => {
-  const Success = props?.data?.current_status === taskExecutionStatus.Success;
+  const {
+    statusData,
+    statusLoading,
+    open,
+    anchorEl,
+    handleClickInfoLeave,
+    handleClickInfoEnter,
+    disabled,
+    border,
+    onDoubleClick,
+    onClickEvnt,
+    onBlurhandler,
+    setText,
+    text,
+    handleKeyDown,
+    setCheckRightClick,
+    checkRightClick,
+    showBorder,
+    textareaRef,
+    selectedStudyId
+  } = useTaskNode(props);
+  
+  const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = props?.data?.current_status === taskExecutionStatus.Failed;
 
   const useStyles = makeStyles((theme) => ({
@@ -212,6 +234,7 @@ const TaskNode = (props) => {
           ? "rgba(252,252,252,0.2)"
           : "rgba(62,62,62,0.1)"
       }`,
+      alignContent:'center'
     },
   
     normalTag:{
@@ -219,33 +242,12 @@ const TaskNode = (props) => {
     },
     hiddenTag: {
       visibility:"hidden"
+    },
+    invalidNode:{
+      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
     }
   }));
-
-
-
-  const {
-    statusData,
-    statusLoading,
-    open,
-    anchorEl,
-    handleClickInfoLeave,
-    handleClickInfoEnter,
-    disabled,
-    border,
-    onDoubleClick,
-    onClickEvnt,
-    onBlurhandler,
-    setText,
-    text,
-    handleKeyDown,
-    setCheckRightClick,
-    checkRightClick,
-    showBorder,
-    textareaRef,
-    selectedStudyId
-  } = useTaskNode(props);
-
+ 
   const { t } = useTranslation();
   const theme = useTheme();
   const workSpaceSliceInfo = useSelector(
@@ -317,7 +319,9 @@ const TaskNode = (props) => {
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
-      <div className={`${classes.commonTagStyle} ${props?.data?.station === NO_TAG ? classes.hiddenTag : "" }`}>
+      <div className={`${classes.commonTagStyle} ${props?.data?.station === NO_TAG ? classes.hiddenTag : "" } ${statusData &&
+          statusData?.task_instance_execution?.length > 0 &&
+          statusData?.task_instance_execution[0]?.invalid !== null ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
         {!statusLoading &&

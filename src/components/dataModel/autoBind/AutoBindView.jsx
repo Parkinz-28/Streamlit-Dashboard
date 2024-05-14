@@ -21,13 +21,14 @@ const AutoBindView = (props) => {
     onCloseClickHandler,
     onSubmitClickHandler,
     onAddSource,
+    isDataLoading,
     workSpaceId,
     TargetInstance,
     open,
     canAddSource,
-    isSourcesLoading
+    isSourcesLoading,
+    appliedMappings
   } = useAutoBind(props);
-
   return (
     <HvDialog
       className={classes.dialog_style}
@@ -71,7 +72,7 @@ const AutoBindView = (props) => {
         <HvButton
           id="Create-new-version-btn"
           onClick={() => {
-            onSubmitClickHandler()
+           if(!isDataLoading){ onSubmitClickHandler() }
           }}
         >
           {t("CreateBindings")}
