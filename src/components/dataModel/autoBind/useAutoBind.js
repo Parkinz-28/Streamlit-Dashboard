@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useMutation } from "@apollo/client";
-import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel, refreshCanvas } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
@@ -148,14 +148,13 @@ const useAutoBind = () => {
                     skipped = skipped + 1;
                 }
             })
+            let deleteNodes = null;
             if (deleteEdgeSourceNodeIds.length > 0) {
-                const nodeIds = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
-                getCanvasDetails.deleteEdgesFunction(nodeIds);
+                deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
             }
             if (sourceNodes.length > 0) {
-                sourceNodes.forEach((nodeId) => {
-                    getCanvasDetails.createEdgesFunction(nodeId.toString());
-                })
+                const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
+                getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
             }	
         }
         const message = getDisplayMessage(applied, skipped);
@@ -169,7 +168,6 @@ const useAutoBind = () => {
             submitCallBackFunc(appliedMappings);
         }
         displaySuccessSnackBar(message);
-        dispatch(refreshCanvas());
     }
 
     const getDisplayMessage = (applied, skipped) => {
