@@ -90,7 +90,7 @@ const DownloadAssetDialog = (props) => {
                 onChange={(e) => fileExport(e, asset)}
                 disabled={isLoading}
               />
-              <span>{asset}</span>
+              <span>{asset?.fileName}</span>
             </div>
           ))}
         </HvDialogContent>
