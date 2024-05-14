@@ -276,8 +276,10 @@ export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$pr
     study_id
     is_public_template
     is_deleted
+    is_compatible
   }
 }`
+
 export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $projectId: Int!) {
   fn_get_saved_nodes_details(args: {workspaceid: $workspaceId}) {
     task_instance_id
