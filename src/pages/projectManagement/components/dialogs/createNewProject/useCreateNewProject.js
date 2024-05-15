@@ -8,10 +8,7 @@ import { useForm } from "react-hook-form";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { useDispatch, useSelector } from "react-redux";
 import { setPrivileges } from "@app/appSlice";
-import {
-  CREATE_PROJECT,
-  EDIT_PROJECT,
-} from "@core/services/dataService/projects/mutations";
+import { CREATE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { GET_ALL_STUDY } from "@core/services/dataService/studyManagement/queries";
 import {
   INVALID,
@@ -91,25 +88,6 @@ const useCreateNewProject = (props) => {
     ],
   });
 
-  const [updateProject] = useMutation(EDIT_PROJECT, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
-        },
-      },
-    ],
-  });
   
   const { data } = useQuery(GET_ALL_STUDY);
   
