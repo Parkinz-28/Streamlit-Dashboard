@@ -481,7 +481,7 @@
   "Sources":"Sources",
   "InOrderOfPrecedency": " in order of predecency",
   "CreateBindings":"Create Bindings",
-  "NoBindings": "NO BINDINGS",
+  "NoBindings": "No bindings",
   "TryAdjustSourcesAndTargetMessage": "Try adjusting the sources and target.",
   "NoSourcesParameterMessage": "No value on the Source Parameter",
   "DescriptionRequired" :"Description is required",

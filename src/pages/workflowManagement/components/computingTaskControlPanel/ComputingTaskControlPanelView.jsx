@@ -693,7 +693,7 @@ function ComputingTaskControlPanelView(props) {
                   <div className={classes.calculateAlign}>
                   {!isPublished && !arresterTaskIdExists(
                         props?.node?.data?.study_resource_group_id
-                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && (<HvButton
+                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && !currentExecutingStatus &&(<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
