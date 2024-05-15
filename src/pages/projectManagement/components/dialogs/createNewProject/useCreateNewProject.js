@@ -643,7 +643,14 @@ const useCreateNewProject = (props) => {
     }
 
     let stationsValue = isNewProject ? filteredStations() : filteredEditStations();
+
+    if (!stationsValue?.length ) {
+      displayErrorSnackBar(t("MinStationRequiredMsg"));
+      return; 
+    }
+    
     let studiesId = getFilteredStudyId();
+
     let getNewProjectResponse;
     if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty ) {
         getNewProjectResponse = createNewProject({

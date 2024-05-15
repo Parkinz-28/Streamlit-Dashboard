@@ -576,5 +576,9 @@
   "CreatedNewCalculation": "Created new calculation",
   "ContextUpdate":"Context Update successful",
   "Modified": "modified",
-  "Div": "DIV"
+  "Div": "DIV",
+  "PartialyCompatible":"PARTILY COMPATIBLE",
+  "CompatibleText":"Description of what MCP Base Design Monopole v1 means and some more description of what MCp Design Sym Monopole v1 means.",
+  "CompatibleWarningText":"This template is partly compatible with the selected project configuration. Modifications in canvas and task are needed."
+
 }

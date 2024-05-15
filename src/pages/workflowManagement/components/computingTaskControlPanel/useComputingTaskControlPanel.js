@@ -307,18 +307,20 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       isInstanceData = true;
       responseData = res?.data?.get_task_instance_data[0];
+      setVersionNum(responseData)
       enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
+      setVersionNum(responseData)
       enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
       responseData = res?.data?.fn_discard_draft[0];
+      setVersionNum(responseData)
       enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     }
-    setVersionNum(responseData)
     if(input != null){
       responseData.in_data_model = input
     }
