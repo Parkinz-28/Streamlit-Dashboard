@@ -328,8 +328,7 @@ const TaskNode = (props) => {
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
           statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED &&
-          props.data.current_status === TASK_STATUS_FAILED && (
+            TASK_STATUS_FAILED && (
             <CurrentStep
               className={classes.statusIcon}
               onMouseLeave={handleClickInfoLeave}

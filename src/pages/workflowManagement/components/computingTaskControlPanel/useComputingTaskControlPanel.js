@@ -260,7 +260,7 @@ const useComputingTaskControlPanel = (props) => {
   const updateControlPanelValues = (resultObject, isInstanceData) => {
    
     const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id);
-    processResponseData(resultObject, isArresterTaskNode, isInstanceData)
+    processResponseData(resultObject, isArresterTaskNode, isInstanceData);
     dispatch(updateTaskDetails(resultObject));
   }
 
@@ -486,7 +486,7 @@ const useComputingTaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       props.setPanel(false);
-      props.setSearchParams({})
+      setSearchParams({});
       props.unSelectNode();
     }
     removeAllSelection()
