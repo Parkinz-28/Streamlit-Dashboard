@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
+import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus, makeVectorsDirty } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useMutation } from "@apollo/client";
 import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -94,11 +94,12 @@ const useAutoBind = () => {
                 const targetGroupKey = map.target_group;
                 if (map.validdatabinding) {
                     const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+                    const param = initParamObject[map.target_param_key];
                     if (property.ui_type === TEXTBOX) {
-                        const paramValue = initParamObject[map.target_param_key]?.value;
-                        const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+                        const value = param?.value;
+                        const isBinding = value?.toString()?.includes(ALIAS_START);
                         if (isBinding) {
-                            const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+                            const bindingKey = value.replace(ALIAS_START, "").replace(ALIAS_END, "");
                             const binding = inputMetaDataDetails?.aliases[bindingKey]
                             dispatch(
                                 removeBindingValueInControlPanel({
@@ -124,6 +125,9 @@ const useAutoBind = () => {
                     };
                     tempBindingKeys = tempBindingKeys + 1;
                     sourceNodes = [...sourceNodes, map.sourcenodeid];
+                    if(param?.isVectorGenerated){
+                        dispatch(makeVectorsDirty());
+                    }
                     dispatch(
                         updatedBindingValueInControlPanel({
                             groupKey: targetGroupKey,

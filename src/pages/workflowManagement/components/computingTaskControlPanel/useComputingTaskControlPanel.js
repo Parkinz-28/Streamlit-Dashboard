@@ -56,6 +56,7 @@ const useComputingTaskControlPanel = (props) => {
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isVectorsRemovedByAutoBind = useSelector((state) => state.autoBindStore.isVectorsRemovedByAutoBind);
 
   const initialData = { "input": {}, "output": {} };
   const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id);
@@ -98,7 +99,7 @@ const useComputingTaskControlPanel = (props) => {
   const [versionNum, setVersionNum] = useState(); 
 
   let currentSharingFilterData = [];  
-  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
+  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails) || isVectorsRemovedByAutoBind;
   const initialInputMetaData =   
       {
         aliases: {},
