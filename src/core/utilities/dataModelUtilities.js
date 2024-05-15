@@ -488,10 +488,10 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
 }
 
 export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
-  let tolPCTMax_validationRules = tolPCTMax[MODEL_KEYS.ValidationRules];
+  let value_validationRules = value[MODEL_KEYS.ValidationRules];
   let errors = [];
-  if (tolPCTMax_validationRules) {
-    for (let errorRule of tolPCTMax_validationRules) {
+  if (value_validationRules) {
+    for (let errorRule of value_validationRules) {
       switch (errorRule.type) {
         case "Required":
           if (Object.keys(value).length) {
@@ -502,20 +502,6 @@ export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
             if (value_Requirederror.length > 0) {
               errors = [...errors, ...value_Requirederror];
             }
-          }
-          const tolPCTMax_Requirederror = getRequiredError(
-            tolPCTMax,
-            errorRule
-          );
-          if (tolPCTMax_Requirederror.length > 0) {
-            errors = [...errors, ...tolPCTMax_Requirederror];
-          }
-          const tolPctMin_Requirederror = getRequiredError(
-            tolPctMin,
-            errorRule
-          );
-          if (tolPctMin_Requirederror.length > 0) {
-            errors = [...errors, ...tolPctMin_Requirederror];
           }
           break;
         case "InputCheck":
