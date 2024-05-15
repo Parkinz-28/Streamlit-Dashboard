@@ -61,7 +61,6 @@ const ProjectDashboard = (props) => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    emptyHistory,
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -457,7 +456,6 @@ const ProjectDashboard = (props) => {
               auditLastSeen={auditLastSeen}
               auditInitialData={auditInitialData}
               auditResponse={auditResponse}
-              emptyHistory={emptyHistory}
             />
           )}
           {openStageWindow && (

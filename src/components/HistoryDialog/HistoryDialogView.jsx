@@ -51,7 +51,6 @@ const HistoryDialogView = (props) => {
                 auditData={props?.auditData}
                 auditInitialData={props?.auditInitialData}
                 auditLastSeen={props?.auditLastSeen}
-                emptyHistory ={props?.emptyHistory}
               /> 
             }
             {props?.openTaskHistoryView &&

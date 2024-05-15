@@ -74,12 +74,13 @@ const useStyles = makeStyles((theme) => ({
 const ProjectHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+    console.log(props?.auditData?.length);
     return (
         <> 
             {props?.auditResponse &&
                 <HvLoading className={styling.loader} />
             }
-            {props?.emptyHistory  && !props?.auditResponse &&
+            {props?.auditData?.length == 0  && !props?.auditResponse &&
                     <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!props?.auditResponse && props?.auditInitialData > 0 && 
