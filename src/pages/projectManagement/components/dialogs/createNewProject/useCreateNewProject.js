@@ -27,7 +27,7 @@ import {
   ONSHORE
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
-import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
+import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -83,6 +83,12 @@ const useCreateNewProject = (props) => {
           filter_limit: null,
           filter_offset: null,
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
+        },
+      },
+      {
+        query: GET_PINNED_PROJECTS,
+        variables: {
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
     ],
