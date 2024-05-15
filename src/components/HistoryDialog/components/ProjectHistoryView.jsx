@@ -74,7 +74,6 @@ const useStyles = makeStyles((theme) => ({
 const ProjectHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-    console.log(props?.auditData?.length);
     return (
         <> 
             {props?.auditResponse &&
