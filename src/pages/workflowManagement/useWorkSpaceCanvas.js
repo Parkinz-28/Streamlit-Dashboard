@@ -898,9 +898,9 @@ const useWorkSpaceCanvas = (props) => {
             const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
             // check if the dropped element is valid
-            const position = reactFlowInstance.project({
-                x: event.clientX - reactFlowBounds.left,
-                y: event.clientY - 85 - reactFlowBounds.top,
+            const position = reactFlowInstance.screenToFlowPosition({
+                x: event.clientX,
+                y: event.clientY,
             });
 
             if (addText) {
@@ -1159,9 +1159,9 @@ const useWorkSpaceCanvas = (props) => {
             event.dataTransfer.getData("application/reactflow")
         );
 
-        const position = reactFlowInstance.project({
-            x: event.clientX - 30 - reactFlowBounds.left,
-            y: event.clientY - 80 - reactFlowBounds.top,
+        const position = reactFlowInstance.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
         });
 
         nodes.forEach((nodeData) => {
@@ -1438,9 +1438,9 @@ const useWorkSpaceCanvas = (props) => {
         let nodeId = nextNodeId?.toString();
         const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
-        const nodePosition = reactFlowInstance.project({
-            x: position.x - reactFlowBounds.left,
-            y: position.y - 85 - reactFlowBounds.top,
+        const nodePosition = reactFlowInstance.screenToFlowPosition({
+            x: position.x,
+            y: position.y,
         });
 
         let allTaskArray = [];
@@ -1563,9 +1563,9 @@ const useWorkSpaceCanvas = (props) => {
     const copyTextNode = (event) => {
         let nodeId = nextNodeId?.toString();
         const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-        const position = reactFlowInstance.project({
-            x: event.clientX - 60 - reactFlowBounds.left,
-            y: event.clientY - 130 - reactFlowBounds.top,
+        const position = reactFlowInstance.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
         });
         setFontSize(copiedNodeDetails.data.fontSize);
         const newNode = {
