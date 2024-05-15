@@ -657,6 +657,9 @@ export const SKIPPED_PARAMS_REASON = {
   incompatible : "Source and target parameter types are incompatible",
 };
 export const NUMBER = "number";
+export const COPYPREVIOUSVERSIONID = "copy-previous-version";
+export const CREATEFROMTEMPLATEID = "create-from-template";
+export const CREATEFROMBLANKID = "create-from-blank";
 
 
 
