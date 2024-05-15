@@ -43,6 +43,7 @@ const useProjectDashboard = () => {
   const [auditInitialData, setAuditInitialData] = useState();
   const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
+  const [emptyHistory,setEmptyHistory] = useState();
   const [viewPublish,setViewPublish] = useState('');
   const [workSpace, setWorkSpace] = useState('');
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
@@ -152,7 +153,8 @@ const useProjectDashboard = () => {
       },
       fetchPolicy: 'network-only'
     });
-      setAuditData(res?.data?.fn_get_project_audit)
+      setAuditData(res?.data?.fn_get_project_audit);
+      setEmptyHistory(res?.data?.fn_get_project_audit == 0);
     }catch(error){};
   }
 
@@ -255,7 +257,8 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    workSpace
+    workSpace,
+    emptyHistory
   }
 }
 

@@ -18,6 +18,7 @@ import ShortNameHistoryView from "./ShortNameHistoryView";
 import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
+import { useTranslation } from "react-i18next";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -63,16 +64,23 @@ const useStyles = makeStyles((theme) => ({
     },
     deleteIcon: {
         margin: "0px 0px 0px 0px"
+    },
+    emptyHistory:{
+        padding: "4px 20px 0px 20px",
+        lineHeight: "21px"
     }
 }));
 
 const ProjectHistoryView = (props) => {
     const styling = useStyles();
-
+    const { t } = useTranslation();
     return (
         <> 
             {props?.auditResponse &&
                 <HvLoading className={styling.loader} />
+            }
+            {props?.emptyHistory  && !props?.auditResponse &&
+                    <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!props?.auditResponse && props?.auditInitialData > 0 && 
                 <HvDialogContent>

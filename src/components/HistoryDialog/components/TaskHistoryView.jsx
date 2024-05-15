@@ -65,17 +65,24 @@ const useStyles = makeStyles((theme) => ({
     taskAttempt: {
         padding: "1px 4px 1px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+    },
+    emptyHistory:{
+        padding: "4px 20px 0px 20px",
+        lineHeight: "21px"
     }
 }));
 
 const TaskHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-
+    
     return (
         <>
             {props?.taskResponse  &&
                 <HvLoading className={styling.loader} />
+            }
+            {props?.taskData?.length == 0 && !props?.taskResponse  && 
+             <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!props?.taskResponse  &&  props?.taskInitialData > 0 &&
                 <HvDialogContent>
