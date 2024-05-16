@@ -152,7 +152,7 @@ const useProjectDashboard = () => {
       },
       fetchPolicy: 'network-only'
     });
-      setAuditData(res?.data?.fn_get_project_audit)
+      setAuditData(res?.data?.fn_get_project_audit);
     }catch(error){};
   }
 
@@ -255,7 +255,7 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    workSpace
+    workSpace,
   }
 }
 
