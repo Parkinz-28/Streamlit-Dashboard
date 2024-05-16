@@ -154,7 +154,7 @@ const useStyles = makeStyles((theme) => ({
   drodownBox: {
     width: "277px",
     "& .HvBaseDropdown-headerReadOnly":{
-     border:"1px solid #CCCED0"
+     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     }
   },
   valueBox: {
