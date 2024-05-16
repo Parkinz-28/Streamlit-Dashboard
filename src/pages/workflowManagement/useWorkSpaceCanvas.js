@@ -1510,7 +1510,7 @@ const useWorkSpaceCanvas = (props) => {
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
                 version: copiedNodeDetails.data.version,
                 current_status: 
-                    (copiedNodeDetails.data.taskId === MMT_TASKID ||
+                    (MMT_TASKID?.includes(copiedNodeDetails.data.taskId) ||
                         arresterTaskIdExists(copiedNodeDetails?.data?.study_resource_group_id)) && 
                     (copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized ||
                         copiedNodeDetails.data.current_status === undefined)
