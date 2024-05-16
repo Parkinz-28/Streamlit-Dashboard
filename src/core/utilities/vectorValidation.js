@@ -105,7 +105,7 @@ export function getVectorType(input) {
   if (input[input.length - 1] === ';') {
     input = input.substring(0, input.length - 1);
   }
-  if ((/,-?[0-9]*;/.test(input)) //NOSONAR
+  if ((/,-?[0-9]*;/.test(input)) || (/-?([0-9]\.[0-9])*;/.test(input)) //NOSONAR
     || (/[,](?:(?<real>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?(?:[+\-]))?(?<imaginary>\d+(?:(?:\.\d+)?(?:e[+\-]\d+)?)?)?[i][;]/.test(input))) { //NOSONAR
     return vectorType.ROWSCOLUMNS;
   }
