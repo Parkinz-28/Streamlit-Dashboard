@@ -8,10 +8,7 @@ import { useForm } from "react-hook-form";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { useDispatch, useSelector } from "react-redux";
 import { setPrivileges } from "@app/appSlice";
-import {
-  CREATE_PROJECT,
-  EDIT_PROJECT,
-} from "@core/services/dataService/projects/mutations";
+import { CREATE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { GET_ALL_STUDY } from "@core/services/dataService/studyManagement/queries";
 import {
   INVALID,
@@ -24,7 +21,7 @@ import {
   ONSHORE
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
-import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
+import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -82,28 +79,15 @@ const useCreateNewProject = (props) => {
           user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
-    ],
-  });
-
-  const [updateProject] = useMutation(EDIT_PROJECT, {
-    refetchQueries: [
       {
-        query: GET_ALL_PROJECTS,
+        query: GET_PINNED_PROJECTS,
         variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
         },
       },
     ],
   });
+
   
   const { data } = useQuery(GET_ALL_STUDY);
   
