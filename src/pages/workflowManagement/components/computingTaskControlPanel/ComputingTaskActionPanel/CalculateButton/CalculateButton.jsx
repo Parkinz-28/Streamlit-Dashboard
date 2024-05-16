@@ -179,7 +179,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (((props.taskId === MMT_TASKID) || calculateClicked ||
+                ((( MMT_TASKID?.includes(props.taskId)) || calculateClicked ||
                   AC_DC_ARRESTOR_GROUP_IDS.includes(
                     props?.studyResourceGroupId
                   ))) &&
