@@ -79,7 +79,7 @@ const ProjectHistoryView = (props) => {
             {props?.auditResponse &&
                 <HvLoading className={styling.loader} />
             }
-            {props?.auditData?.length == 0  && !props?.auditResponse &&
+            {props?.auditData?.length === 0  && !props?.auditResponse &&
                     <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!props?.auditResponse && props?.auditInitialData > 0 && 

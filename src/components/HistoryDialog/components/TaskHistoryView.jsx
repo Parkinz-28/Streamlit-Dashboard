@@ -81,7 +81,7 @@ const TaskHistoryView = (props) => {
             {props?.taskResponse  &&
                 <HvLoading className={styling.loader} />
             }
-            {props?.taskData?.length == 0 && !props?.taskResponse  && 
+            {props?.taskData?.length === 0 && !props?.taskResponse  && 
              <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!props?.taskResponse  &&  props?.taskInitialData > 0 &&
