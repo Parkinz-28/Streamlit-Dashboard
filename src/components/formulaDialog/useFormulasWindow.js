@@ -215,7 +215,6 @@ const useFormulasWindow = (props) => {
           matchingEdges?.push(obj)
         }
     });
-    console.log(matchingEdges , "arr")
     if (matches.length > 0 && matchingEdges?.length <= 1) {
       getCanvasDetails?.deleteEdgesFunction(matches)
     }
