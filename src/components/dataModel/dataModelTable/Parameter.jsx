@@ -283,7 +283,7 @@ function Parameter(props) {
             </div>
           )}
         </div>
-      ) : taskId !== MMT_TASKID ? (
+      ) : !MMT_TASKID?.includes(taskId) ? (
         <div
           className={styling.emptyDropdown}
         ></div>

@@ -264,15 +264,15 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedExecutedNode : ""
       }`;
       break;
-    case props?.data?.taskId === MMT_TASKID &&
+    case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.New:
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
       break;
-    case (props?.data?.taskId === MMT_TASKID ||
-      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+    case MMT_TASKID?.includes(props?.data?.taskId) ||
+      arresterTaskIdExists(props?.data?.study_resource_group_id) &&
       (statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.Uninitialized ||
         props?.data?.current_status === taskExecutionStatus.Uninitialized):
@@ -280,8 +280,8 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
-    case (props?.data?.taskId === MMT_TASKID ||
-      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+    case MMT_TASKID?.includes(props?.data?.taskId) ||
+      arresterTaskIdExists(props?.data?.study_resource_group_id) &&
       statusData?.task_instance_execution[0]?.execution_status === undefined &&
       props?.data?.current_status === undefined:
       className = `${classes.uninitializedStyle} ${

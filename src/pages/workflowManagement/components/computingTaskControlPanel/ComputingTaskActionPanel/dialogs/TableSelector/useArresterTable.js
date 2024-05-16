@@ -103,7 +103,7 @@ const useArresterTable = (props) => {
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   let errorParamKey = [];
-  const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
+  const isMMTNode = MMT_TASKID?.includes(selectedTaskNodeDetails?.data?.taskId);
   let parameters = processObjectToArray(arrestInputJSON);
 
   //This function is to check validation of each parameter in the First Table Arrester

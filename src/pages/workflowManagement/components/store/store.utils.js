@@ -19,7 +19,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         if (paramObj?.type === MODEL_KEYS.Group) {
           validateNodeObj(paramObj)
         }
-          if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
+          if (paramObj?.type === MODEL_KEYS.Parameter && !MMT_TASKID?.includes(selectedNode?.nodeDetails?.data?.taskId)) {
           for (const paramkey in paramObj) {
             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
               if (
@@ -77,7 +77,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         }
         if (
           paramObj?.type === MODEL_KEYS.Parameter &&
-          selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
+          selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)
         ) {
           let valueObject = { ...paramObj[VALUE] };
           if(valueObject.hasOwnProperty(VALUE) ){
@@ -437,7 +437,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
 
-    if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID){
+    if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)){
       let valueObject = {...paramObject[VALUE]};
         if(valueObject?.isBinding){
             valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);

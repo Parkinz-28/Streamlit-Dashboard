@@ -101,7 +101,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const [showTextModel, setShowTextModel] = useState(false);
   const isAggregatorPanel =
     selectedTaskNodeDetails?.data?.taskType === AGGREGATOR[0];
-  const isMMTNode = selectedTaskNodeDetails?.data?.taskId === MMT_TASKID;
+  const isMMTNode =  MMT_TASKID?.includes(selectedTaskNodeDetails?.data?.taskId);
   const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
   const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
   const panelNavigationData = useSelector((store) => store.workspaceStore.canvas.selectedNode.panelNavigationData)
