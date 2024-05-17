@@ -521,7 +521,7 @@ const DataBindingView = (props) => {
           arr?.status === taskExecutionStatus.Uninitialized ||
           ((arr?.status === taskExecutionStatus.NotSaved ||
             arr?.status === undefined) &&
-            (arresterTaskIdExists(arr?.groupID) || arr?.taskId == MMT_TASKID))
+            (arresterTaskIdExists(arr?.groupID) || MMT_TASKID?.includes(arr?.taskId)))
             ? true
             : false;
         return {

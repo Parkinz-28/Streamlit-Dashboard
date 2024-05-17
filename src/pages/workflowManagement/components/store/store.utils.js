@@ -12,6 +12,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
     let isVectorSizeErrorFound = false;
     const isAggregator = selectedNode?.nodeDetails?.data?.taskType?.toString() === AGGREGATOR[1];
     const isTSENode = TSE_TASK_IDS.includes(selectedNode?.nodeDetails?.data?.taskId);
+    const isMMntNode = MMT_TASKID?.includes(selectedNode?.nodeDetails?.data?.taskId);
     resetRowsandColumns();
     const validateGroupObj = (groupObj, key) => {
       for (const pkey in groupObj) {
@@ -19,7 +20,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         if (paramObj?.type === MODEL_KEYS.Group) {
           validateNodeObj(paramObj)
         }
-          if (paramObj?.type === MODEL_KEYS.Parameter && selectedNode?.nodeDetails?.data?.taskId !== MMT_TASKID) {
+          if (paramObj?.type === MODEL_KEYS.Parameter && !isMMntNode) {
           for (const paramkey in paramObj) {
             if (typeof paramObj[paramkey] === OBJECT && !Array.isArray(paramObj[paramkey])) {
               if (
@@ -77,7 +78,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
         }
         if (
           paramObj?.type === MODEL_KEYS.Parameter &&
-          selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID
+          MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)
         ) {
           let valueObject = { ...paramObj[VALUE] };
           if(valueObject.hasOwnProperty(VALUE) ){
@@ -437,7 +438,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
 
-    if(selectedNode?.nodeDetails?.data?.taskId === MMT_TASKID){
+    if(MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)){
       let valueObject = {...paramObject[VALUE]};
         if(valueObject?.isBinding){
             valueObject.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE);

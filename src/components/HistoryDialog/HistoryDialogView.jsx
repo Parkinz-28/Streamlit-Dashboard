@@ -18,7 +18,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogTitle: {
     paddingTop: "20px",
-    marginBottom: "20px",
+    marginBottom: "16px",
     borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
   }
 }));
@@ -51,7 +51,7 @@ const HistoryDialogView = (props) => {
                 auditData={props?.auditData}
                 auditInitialData={props?.auditInitialData}
                 auditLastSeen={props?.auditLastSeen}
-              />
+              /> 
             }
             {props?.openTaskHistoryView &&
               <TaskHistoryView
@@ -59,7 +59,7 @@ const HistoryDialogView = (props) => {
                 taskInitialData={props?.taskInitialData}
                 taskLastSeen={props?.taskLastSeen}
                 taskResponse={props?.taskResponse}
-              />
+              /> 
             }
           </>
         )}

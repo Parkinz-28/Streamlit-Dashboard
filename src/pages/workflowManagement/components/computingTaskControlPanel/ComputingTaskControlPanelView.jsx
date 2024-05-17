@@ -606,7 +606,7 @@ function ComputingTaskControlPanelView(props) {
               </>
             </div>
           </HvContainer>
-          {(props.taskId === MMT_TASKID ||
+          {(MMT_TASKID?.includes(props.taskId) ||
             arresterTaskIdExists(props?.node?.data?.study_resource_group_id)) &&
           !isLoading &&
           ((nodeStatus === taskExecutionStatus.CopiedNotSaved &&
@@ -619,7 +619,7 @@ function ComputingTaskControlPanelView(props) {
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
               }`}
             >
-              {(props.taskId === MMT_TASKID || modelData?.input === null) && (
+              {(MMT_TASKID?.includes(props.taskId) || modelData?.input === null) && (
                 <>
                   <img
                     alt=""
@@ -679,7 +679,7 @@ function ComputingTaskControlPanelView(props) {
                 </HvTypography>
               )}
             </div>
-          ) : props.taskId === MMT_TASKID &&
+          ) :  MMT_TASKID?.includes(props.taskId) &&
             isLoading &&
             executionStatus !== taskExecutionStatus.New &&
             executionStatus === taskExecutionStatus.Uninitialized ? (
@@ -693,7 +693,7 @@ function ComputingTaskControlPanelView(props) {
                   <div className={classes.calculateAlign}>
                   {!isPublished && !arresterTaskIdExists(
                         props?.node?.data?.study_resource_group_id
-                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && props.taskId !== MMT_TASKID && !currentExecutingStatus &&(<HvButton
+                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && !MMT_TASKID?.includes(props.taskId) && !currentExecutingStatus && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
@@ -715,7 +715,7 @@ function ComputingTaskControlPanelView(props) {
                 </HvButton>)}
                    
                     {isVectorValidationRequired &&
-                    props.taskId !== MMT_TASKID && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
+                      !MMT_TASKID?.includes(MMT_TASKID) && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
                       <HvButton
                         onClick={() => {
                           if (
