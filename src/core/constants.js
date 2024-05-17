@@ -337,7 +337,7 @@ export const GETEXPORTTOCSV_URL_ENDPOINT =
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 14;
 export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
-export const CURRENTSHARE_URL = "/CurrentShare";
+export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
 export const DUPLICATES_NOT_ALLOWED =
   "Duplicate variable names are not allowed";
