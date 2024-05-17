@@ -10,7 +10,7 @@ import {
   HvPanel,
   HvTooltip,
   HvLoading,
-  HvDropDownMenu
+  HvDropDownMenu,
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
@@ -18,18 +18,19 @@ import {
   CompletedStep,
   Edit,
   DocExcel,
-  Fail
+  Fail,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import { EXPAND, EXPORT_TABLE_TO_EXCEL } from "@core/constants";
+import { EXPAND, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
 import ExportTseToExcel from "./dialog/ExportTseToExcel";
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
 function TSETaskControlPanelView(props) {
   const {
@@ -57,11 +58,39 @@ function TSETaskControlPanelView(props) {
     setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
-    versionNum
+    versionNum,
+    openTaskHistoryDialog,
+    taskInitialData,
+    taskLastSeen,
+    taskData,
+    closeHistoryDialog
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
   const { t } = useTranslation();
+  const dropDownMenus = (isEdit === true) ? 
+  [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    },
+    {
+      label: t("ExportToExcel"),
+      name: EXPORT_TABLE_TO_EXCEL,
+      icon: <DocExcel />,
+    },
+  ] : [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    }
+  ]
 
   return (
     <>
@@ -126,7 +155,8 @@ function TSETaskControlPanelView(props) {
                   variant="highlightText"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}{versionNum?.task?.ts_version}
+                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}
+                  {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
                   {props?.node?.data?.description}
@@ -135,11 +165,13 @@ function TSETaskControlPanelView(props) {
                   className={classes.versionGroup}
                   variant="normalText"
                 >
-                  {(versionNum?.task?.gs_version > 1) ? 
-                 <HvTypography variant="placeholderText">
-                  {t("GridStarRevision")} {versionNum?.task?.gs_version}
-                 </HvTypography> : ""
-                 }
+                  {versionNum?.task?.gs_version > 1 ? (
+                    <HvTypography variant="placeholderText">
+                      {t("GridStarRevision")} {versionNum?.task?.gs_version}
+                    </HvTypography>
+                  ) : (
+                    ""
+                  )}
                 </HvTypography>
               </Popper>
             </div>
@@ -152,29 +184,35 @@ function TSETaskControlPanelView(props) {
                   messageId={t("DiscardDraftWarningMsg")}
                 />
               )}
-               {isInputsHasAnyValidationErrors ? (
-                <HvButton category="semantic"  className={classes.validationErrorImg}>
-                  <Fail/>
-                  <HvTypography>
-                    {t("ValidationError")}
-                  </HvTypography>
+              {isInputsHasAnyValidationErrors ? (
+                <HvButton
+                  category="semantic"
+                  className={classes.validationErrorImg}
+                >
+                  <Fail />
+                  <HvTypography>{t("ValidationError")}</HvTypography>
                 </HvButton>
-              ) : ''}
-              {!isViewerRole && !props?.isProjectArchived && !loadingInOut && isEdit !== true &&(
-                <SaveDraftView
-                  handleSaveClick={props?.handleSaveClick}
-                  saveButtonStatus={props?.saveButton}
-                  isDirty={props?.isDirty}
-                  setIsDirty={props?.setIsDirty}
-                  handleSaveDraftResponse={handleApiResponse}
-                  updatedAt={props?.updatedAt}
-                  setUpdatedAt={props?.setUpdatedAt}
-                  setIsDiscard = {()=>{}}
-                ></SaveDraftView>
+              ) : (
+                ""
               )}
+              {!isViewerRole &&
+                !props?.isProjectArchived &&
+                !loadingInOut &&
+                isEdit !== true && (
+                  <SaveDraftView
+                    handleSaveClick={props?.handleSaveClick}
+                    saveButtonStatus={props?.saveButton}
+                    isDirty={props?.isDirty}
+                    setIsDirty={props?.setIsDirty}
+                    handleSaveDraftResponse={handleApiResponse}
+                    updatedAt={props?.updatedAt}
+                    setUpdatedAt={props?.setUpdatedAt}
+                    setIsDiscard={() => {}}
+                  ></SaveDraftView>
+                )}
               {!loadingInOut && !props?.isProjectArchived && !isViewerRole && (
                 <>
-                  {isEdit !== true  ? (
+                  {isEdit !== true ? (
                     <HvButton
                       id={"Mark-Button"}
                       startIcon={<CompletedStep color={"atmo1"} />}
@@ -189,32 +227,29 @@ function TSETaskControlPanelView(props) {
                       category="ghost"
                       startIcon={<Edit />}
                       onClick={handleEditClick}
-                      className= {classes.editBtnStyle}
+                      className={classes.editBtnStyle}
                     >
                       {t("Edit")}
                     </HvButton>
                   )}
                 </>
               )}
-              <HvButton category="semantic" className={classes.splitter}></HvButton>
+              <HvButton
+                category="semantic"
+                className={classes.splitter}
+              ></HvButton>
               {
-                executionStatus === taskExecutionStatus.Success && !isViewerRole &&
-                <HvDropDownMenu
-                  id="download_dropdown"
-                  keepOpened={false}
-                  dataList={[
-                    {
-                      label: t("ExportToExcel"),
-                      name: EXPORT_TABLE_TO_EXCEL,
-                      icon: <DocExcel />,
-                    },
-                  ]}
-                  onContainerCreation={() => { }}
-                  onClick={(e, item) => {
-                    onDownloadClick(item);
-                  }}
-                />
-              }
+                !isViewerRole && (
+                  <HvDropDownMenu
+                    id="download_dropdown"
+                    keepOpened={false}
+                    dataList={dropDownMenus}
+                    onContainerCreation={() => {}}
+                    onClick={(e, item) => {
+                      onDownloadClick(item);
+                    }}
+                  />
+                )}
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}
                 id="toggle"
@@ -261,19 +296,29 @@ function TSETaskControlPanelView(props) {
               </div>
             </div>
           </div>
-          {
-            openTseExportDialog && 
-            <ExportTseToExcel 
-            openTseExportDialog={openTseExportDialog}
-            setOpenTseExportDialog={setOpenTseExportDialog}
-            closeTseExportDialog={closeTseExportDialog}
-            taskId={props.taskId}
-            taskInstanceId={props.taskInstanceId}
-            nodeName={props.node}
-
+          {openTseExportDialog && (
+            <ExportTseToExcel
+              openTseExportDialog={openTseExportDialog}
+              setOpenTseExportDialog={setOpenTseExportDialog}
+              closeTseExportDialog={closeTseExportDialog}
+              taskId={props.taskId}
+              taskInstanceId={props.taskInstanceId}
+              nodeName={props.node}
             />
-          }
+          )}
         </HvPanel>
+      )}
+      {(openTaskHistoryDialog) && (
+        <HistoryDialogView
+          openHistoryDialogView={openTaskHistoryDialog}
+          openTaskHistoryView={true}
+          closeHistoryDialog={closeHistoryDialog}
+          title={t("TaskHistoryLabel")}
+          taskData= {taskData}
+          taskInitialData={taskInitialData}
+          taskLastSeen={taskLastSeen}
+          taskComponentName = {t("Mca")}
+        />
       )}
     </>
   );

@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch } from "react-redux";
-
-import { DISCARD_DRAFT_CHANGES, MARK_AS_COMPLETED } from "@core/services/dataService/workSpace/mutations";
-import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
+import { DISCARD_DRAFT_CHANGES, MARK_AS_COMPLETED, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { GET_TASK_DETAILS, GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus } from "@core/enums";
-import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS } from "@core/constants";
+import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from 'react-router-dom';
 
 const useTSETaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -26,12 +26,14 @@ const useTSETaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
+  const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
   const dispatch = useDispatch();
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
@@ -40,7 +42,12 @@ const useTSETaskControlPanel = (props) => {
   const [isEdit, setIsEdit] = useState(props?.node?.execution_status === t("Success"));
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
-  
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
+  const [taskInitialData, setTaskInitialData] = useState();
+  const [taskLastSeen, setTaskLastSeen] = useState();
+  const [taskData, setTaskData] = useState();
+
   useEffect(() => {
     getTaskDetailsInOut();
   }, [props.workspaceId, props.taskInstanceId, props.taskId]);
@@ -56,6 +63,46 @@ const useTSETaskControlPanel = (props) => {
     }
   }, [props.node]);
 
+  const LastSeenData = async () => {
+    try {
+      const res = await GetLastAuditSeen({
+      variables: {
+        workspaceId: workSpaceSliceInfo?.workSpaceId,
+        taskInstanceId: props.taskInstanceId
+      },
+      fetchPolicy: 'network-only'
+    })
+      setTaskInitialData(res?.data?.task_instance_audit_seen?.length)
+      setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen)
+   }catch(error){}
+    };
+
+  const taskInstanceHistory = async() => {
+    try { 
+      const res = await taskHistory({
+      variables: {
+        task_instance_id: props.taskInstanceId,
+        workspace_id : workSpaceSliceInfo?.workSpaceId
+      },
+      fetchPolicy: 'network-only'
+    });
+      setTaskData(res?.data?.fn_get_task_instance_audit)
+    }catch(error){} 
+  };
+
+  useEffect(() => {
+
+    const taskResData = async () => {
+      if(searchParams?.get(HISTORY)){
+        try {
+          await LastSeenData();
+          await taskInstanceHistory();
+        }catch(error){
+        }
+       } 
+    };
+    taskResData();
+  }, [searchParams?.get(HISTORY)])
 
   const { data: statusData, loading: statusLoading } = useSubscription(
     GET_NODE_STATUS_ID,
@@ -280,11 +327,21 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const onDownloadClick = (item) => {
-    setOpenTseExportDialog(true);
+    if(item?.name === EXPORT_TABLE_TO_EXCEL){
+      setOpenTseExportDialog(true);
+    }else{
+      setOpenTaskHistoryDialog(true);
+      setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
+    }
   }
   
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
+  }
+
+  const  closeHistoryDialog = ()=>{
+    setOpenTaskHistoryDialog(false);
+    setSearchParams({expand : searchParams.get(EXPAND)})
   }
 
   return {
@@ -312,7 +369,12 @@ const useTSETaskControlPanel = (props) => {
     setOpenTseExportDialog,
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
-    versionNum
+    versionNum,
+    openTaskHistoryDialog,
+    taskInitialData,
+    taskLastSeen,
+    taskData,
+    closeHistoryDialog
   };
 };
 

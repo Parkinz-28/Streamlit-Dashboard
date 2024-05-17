@@ -59,6 +59,7 @@ const HistoryDialogView = (props) => {
                 taskInitialData={props?.taskInitialData}
                 taskLastSeen={props?.taskLastSeen}
                 taskResponse={props?.taskResponse}
+                taskComponentName = {props?.taskComponentName ? props?.taskComponentName : ""}
               /> 
             }
           </>
