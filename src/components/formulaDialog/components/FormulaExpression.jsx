@@ -269,7 +269,7 @@ function FormulaExpression(props) {
           expanded={isNew && showAutoSuggestion && suggestionList?.length > 0 && props.selectedIndex === props.index}
           className={`${classes.suggestInput} ${classes.suggestionListStyles}`}
           suggestionValues={suggestionList}
-          onSuggestionSelected={(evt, value) => handlingSuggestionClick(value)}
+          onSuggestionSelected={(evt, value) => handlingSuggestionClick(evt,value)}
           onClose={() => hideSuggestions()}
         ></HvSuggestions>
         </div>
