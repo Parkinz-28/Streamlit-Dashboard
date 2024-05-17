@@ -2294,6 +2294,7 @@ const useWorkSpaceCanvas = (props) => {
             }
         });
         setSingleNodeSelectionRubberband([])
+        setAnchorEl(null)
         reactFlowInstance.setNodes(allNodes)
         setTimeout(() => {
             handleSaveClick()
