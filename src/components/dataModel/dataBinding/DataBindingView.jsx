@@ -399,7 +399,6 @@ const DataBindingView = (props) => {
     getCanvasDetails,
     handleTaskDropdownToggle,
     handleParameterDropdownToggle,
-    isTaskDropdownOpen,
     isParameterDropdownOpen,
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
