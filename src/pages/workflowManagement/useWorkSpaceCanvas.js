@@ -576,23 +576,21 @@ const useWorkSpaceCanvas = (props) => {
         const shouldArchiveCheck = !propsisProjectArchived && !(isPublished && studyShortName === STUDY_MCP);
         const isCtrlS = event?.ctrlKey && event?.key?.toLowerCase() === "s";
         const shouldSave = propssaveButton && isDirty;
-        if (shouldArchiveCheck) {
-            if (isCtrlS) {
-                event.preventDefault();
-                reactFlowWrapper.current.focus();
-                if (openConfirmationDialog) {
-                    handleSaveConfirmation();
-                    setConfirmationDialog(false);
-                }
-                if (shouldSave) {
-                    setTimeout(() => {
-                        workSpaceSliceInfo.saveDraftFunction();
-                    }, 10);
-                } 
-                if (!propssaveButton) {
-                    handleSaveClick();
-                }
-            }
+        if (!shouldArchiveCheck || !isCtrlS) {
+            return;
+        }
+        event.preventDefault();
+        reactFlowWrapper.current.focus();
+    
+        if (openConfirmationDialog) {
+            handleSaveConfirmation();
+            setConfirmationDialog(false);
+        }else  if (shouldSave) {
+            setTimeout(() => {
+                workSpaceSliceInfo.saveDraftFunction();
+            }, 10);
+        } else if (!propssaveButton) {
+            handleSaveClick();
         }
     };
 
@@ -2340,7 +2338,8 @@ const useWorkSpaceCanvas = (props) => {
         }
         if(nodes.length === 1){
             setSingleNodeSelectionRubberband(nodes[0])
-        }if(!isGatorOrTextNode){
+        }
+        if(!isGatorOrTextNode){
             setDropDownOpen(true)
             setcontextNode({ type: MULTI_SELECTION });
             setPosition({ x: e.clientX, y: e.clientY });

@@ -330,11 +330,14 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
 
 export const getRangeCheckError = (value, errorRule) => {
   let parsedValue = parseFloat(value);
-  if (value === INF || value === NEGATIVE_INF) {
+  const isValueINF = value === INF || value === NEGATIVE_INF;
+  const isValidvalue =
+    errorRule?.condition?.minValue !== undefined ||
+    errorRule?.condition?.minValue >= 0;
+  if (isValueINF) {
     if (
       value === NEGATIVE_INF &&
-      (errorRule?.condition?.minValue !== undefined ||
-        errorRule?.condition?.minValue >= 0)
+      isValidvalue
     ) {
       return [
         ERRORS_MESSAGES[errorRule.messageKey][0].replace(
