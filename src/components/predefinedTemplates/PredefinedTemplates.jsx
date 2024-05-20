@@ -412,12 +412,14 @@ const PredefinedTemplatesPopup = (props) => {
                         }
                       ></HvCardHeader>
                       <HvCardContent className={classes.cardContents}>
-                        {!value?.is_compatible && <HvTypography
-                          variant="highlightText"
-                          className={classes.partlyCompatible}
-                        >
-                          {t("PartialyCompatible")}
-                        </HvTypography>}
+                        {!value?.is_compatible && (
+                          <HvTypography
+                            variant="highlightText"
+                            className={classes.partlyCompatible}
+                          >
+                            {t("PartialyCompatible")}
+                          </HvTypography>
+                        )}
                         <div className={classes.cardContentStyle}>
                           <HvTypography
                             variant="highlightText"
@@ -426,31 +428,41 @@ const PredefinedTemplatesPopup = (props) => {
                             {value.template_name}
                           </HvTypography>
                           <div className={classes.infoIcon}>
-                          {!value?.is_compatible ?<HvTooltip
-                              placement="right"
-                              title={
-                                <div className={classes.tooltipValue}>
-                                  <HvTypography>
-                                    {t("CompatibleText")}
-                                  </HvTypography>
-                                  <div className={classes.warningtextStyle}>
-                                    <img
-                                      alt="warning-icon"
-                                      className={classes.warningIcon}
-                                      src={ICONS.WARNING}
-                                    />
+                            {!value?.is_compatible ? (
+                              <HvTooltip
+                                placement="right"
+                                title={
+                                  <div className={classes.tooltipValue}>
                                     <HvTypography>
-                                      {t("CompatibleWarningText")}
+                                      {value.template_desc}
                                     </HvTypography>
+                                    <div className={classes.warningtextStyle}>
+                                      <img
+                                        alt="warning-icon"
+                                        className={classes.warningIcon}
+                                        src={ICONS.WARNING}
+                                      />
+                                      <HvTypography>
+                                        {t("CompatibleWarningText")}
+                                      </HvTypography>
+                                    </div>
                                   </div>
-                                </div>
-                              }
-                            >
-                              <img alt="" src={ICONS.INFO}></img>
-                            </HvTooltip> :
-                            <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
-                              <img alt="" src={ICONS.INFO}></img>
-                            </HvTooltip> }
+                                }
+                              >
+                                <img alt="" src={ICONS.INFO}></img>
+                              </HvTooltip>
+                            ) : (
+                              <HvTooltip
+                                placement="right"
+                                title={
+                                  <HvTypography>
+                                    {value.template_desc}
+                                  </HvTypography>
+                                }
+                              >
+                                <img alt="" src={ICONS.INFO}></img>
+                              </HvTooltip>
+                            )}
                           </div>
                           {
                             <HvDropDownMenu

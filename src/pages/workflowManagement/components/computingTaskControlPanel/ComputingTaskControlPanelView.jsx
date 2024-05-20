@@ -232,7 +232,7 @@ function ComputingTaskControlPanelView(props) {
     inputOutputContainer: {
       width: "100%",
       margin: 0,
-      overflow: "auto",
+      overflow: "hidden",
       height: "calc(100% - 50px)",
       display: "flex",
     },
