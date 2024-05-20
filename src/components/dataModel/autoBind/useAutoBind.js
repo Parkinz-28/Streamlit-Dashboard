@@ -162,11 +162,11 @@ const useAutoBind = () => {
             }	
         }
         const message = getDisplayMessage(applied, skipped);
+        dispatch(closeAutoBind());
         if (applied > 0 && includeAutoSaveDraft) {
-            dispatch(autoSaveDraft());
-        }
-        else {
-            dispatch(closeAutoBind());
+            setTimeout(()=>{
+                dispatch(autoSaveDraft());
+            },3000)
         }
         if(submitCallBackFunc){
             submitCallBackFunc(appliedMappings);
