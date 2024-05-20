@@ -581,7 +581,7 @@ const useComputingTaskControlPanel = (props) => {
     } else {
       generateArresterData(
         general_inputs,
-        inputMetaDataDetails?.aliases,
+        inputMetaDataDetails,
         sipl_and_lipl_inputs
       );
       dispatch(setToggleTableArresterWindow(true));
