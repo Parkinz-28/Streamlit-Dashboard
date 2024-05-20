@@ -133,7 +133,9 @@ function ComputingTaskControlPanelView(props) {
     taskData,
     taskInitialData, 
     taskLastSeen, 
-    taskResponse
+    taskResponse,
+    setSearchParams,
+    searchParams
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -158,6 +160,7 @@ function ComputingTaskControlPanelView(props) {
   const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
+  const outPutControlPanelLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || isLoading || outputUpdate;
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -382,13 +385,12 @@ function ComputingTaskControlPanelView(props) {
       setHidePopper(true);
     }
   };
-
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
   return (
     <>
-      {props.searchParams.get(EXPAND) && displayPanel && (
+      {searchParams?.get(EXPAND) && displayPanel && (
         <HvPanel
           width="100%"
           classes={{
@@ -467,7 +469,7 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               <>
-                {!loadingInOut &&
+                {!loadingInOut && !isLoading &&
                 (isInputsHasAnyValidationErrors ||
                   validateVectorGeneratorFlag ||
                   hasFormulaErrors(inputMetaDataDetails)) ? (
@@ -482,7 +484,7 @@ function ComputingTaskControlPanelView(props) {
                 )}
                 {checkEditWorkSpacePriv &&
                   !props.isProjectArchived &&
-                  !loadingInOut &&
+                  !loadingInOut && !isLoading &&
                   executionStatus === t("Draft") && (
                     <HvButton
                       id={"discard-draft-btn"}
@@ -526,7 +528,7 @@ function ComputingTaskControlPanelView(props) {
                   ""
                 )}
                 {!props.isProjectArchived &&
-                  !loadingInOut &&
+                  !loadingInOut && !isLoading &&
                   checkEditWorkSpacePriv && (
                     <SaveDraftView
                       isDirty={props.isDirty}
@@ -541,7 +543,7 @@ function ComputingTaskControlPanelView(props) {
                       setIsDiscard = {setIsDiscard}
                     ></SaveDraftView>
                   )}
-                {!loadingInOut && (
+                {!loadingInOut && !isLoading && (
                   <CalculateButton
                     selectedTaskNodeDetails={selectedTaskNodeDetails}
                     setOutputToggle={setOutputToggle}
@@ -864,12 +866,7 @@ function ComputingTaskControlPanelView(props) {
                   </div>
                 </div>
                 <div className={classes.inputOutputContent}>
-                  {executionStatus === taskExecutionStatus.Queued ||
-                  executionStatus === taskExecutionStatus.Calculating ||
-                  loadingInOut ||
-                  loadingOut ||
-                  isLoading ||
-                  outputUpdate ? (
+                  {outPutControlPanelLoader ? (
                     <HvLoading className={classes.loader} />
                   ) :  CTL_HARMONICS_TASKID.includes(props.taskId) ?
                        <HarmonicsOutputDataModel
@@ -922,7 +919,7 @@ function ComputingTaskControlPanelView(props) {
           inputMetaData={inputMetaData}
           nodes={props.nodes}
           workspaceId={props.workspaceId}
-          setSearchParams={props.setSearchParams}
+          setSearchParams={setSearchParams}
           executionStatus={executionStatus}
           taskLabel={props?.node?.data?.label}
           isProjectArchived={props.isProjectArchived}
@@ -936,7 +933,7 @@ function ComputingTaskControlPanelView(props) {
           inputMetaData={inputMetaData}
           modelData={modelData}
           isProjectArchived={props.isProjectArchived}
-          setSearchParams={props.setSearchParams}
+          setSearchParams={setSearchParams}
           setFormulaDialogResults={handleFormulaDialogResults}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}
@@ -952,7 +949,7 @@ function ComputingTaskControlPanelView(props) {
       )}
       {showArresterTable && (
         <ArresterTable
-          setSearchParams={props.setSearchParams}
+          setSearchParams={setSearchParams}
           workspaceId={props.workspaceId}
           nodes={props.nodes}
           showArresterTable={showArresterTable}
