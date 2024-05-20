@@ -1452,10 +1452,11 @@ const useWorkSpaceCanvas = (props) => {
         //for getting the last number from the end of the string of task node label
         const getNumberFromLabel = (label, array) => {
             if (label !== null) {
+                const lastUniqNumberOfLabel = label.split(" ").pop();
                 lastTwoChars = label
                     ?.toString()
                     ?.trim()
-                    ?.substring(label.length - 2, label.length);
+                    ?.substring(label.length - lastUniqNumberOfLabel.length, label.length);
             }
             lastNumber = lastTwoChars.match(NumberRegex);
             if (lastNumber !== null) {
@@ -1472,13 +1473,14 @@ const useWorkSpaceCanvas = (props) => {
                 getNumberFromLabel(nodeData.data.label, allTaskArray);
             }
         });
-
+        
         let maxValOFNode = Math.max.apply(Math, allTaskArray);
         let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
         let copiedNodeLable = copiedNodeDetails?.data?.label?.toString().trim();
-        let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length - 2, copiedNodeLable.length);
-
-        let labelWithNoNumber = copiedNodeLable.substring(0, copiedNodeLable.length - 2) +
+        const lastUniqNumber = copiedNodeLable.split(" ").pop();
+        let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length - lastUniqNumber.length, copiedNodeLable.length);
+        
+        let labelWithNoNumber = copiedNodeLable.substring(0, copiedNodeLable.length - lastUniqNumber.length) +
             lastNumCopiedNode.replace(NumberRegex, "");
 
         let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
