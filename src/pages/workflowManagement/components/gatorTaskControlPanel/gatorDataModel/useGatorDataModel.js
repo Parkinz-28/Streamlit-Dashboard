@@ -171,7 +171,8 @@ const useGatorDataModel = (props) => {
         origin,
         name
     ) => {
-        if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT) {
+        const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
+        if (isInvalidValue) {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
         }
         else{
