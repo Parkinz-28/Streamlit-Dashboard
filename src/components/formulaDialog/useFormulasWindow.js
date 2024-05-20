@@ -203,19 +203,14 @@ const useFormulasWindow = (props) => {
 
   const deleteEdgesWhenFormulaAdded = (allaisisDataArray, keyNameArray) => {
     let matches = [];
-    let matchingEdges = [];
 
     allaisisDataArray?.forEach(obj => {
       if (keyNameArray?.includes(obj.sourceDisplayName)) {
         matches?.push(obj?.sourceNodeId);
       }
     });
-    allaisisDataArray.forEach(obj => {
-        if(matches.includes(obj.sourceNodeId)){
-          matchingEdges?.push(obj)
-        }
-    });
-    if (matches.length > 0 && matchingEdges?.length <= 1) {
+   
+    if (matches.length > 0) {
       getCanvasDetails?.deleteEdgesFunction(matches)
     }
   }
