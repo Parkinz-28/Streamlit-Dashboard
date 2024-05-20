@@ -161,10 +161,12 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     gap: '8px',
     paddingTop: "20px !important",
-    marginBottom: "8px",
-    
+  },
+  stationGridStyle: {
+    width: "120px",
   },
   configurationStyle:{
+    width: 120,
     marginLeft: "1px",
     marginRight: "1px",
     "& .HvListItem-root.HvListItem-condensed":{
@@ -172,11 +174,13 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   dropDownEnvEditStyle: {
+    minWidth: 120,
     "& .HvBaseDropdown-anchor":{
     cursor: 'not-allowed',
   },
 },
   configurationEditStyle:{
+    width: 120,
     marginLeft: "1px",
     marginRight: "1px",
     "& .HvBaseDropdown-anchor":{
@@ -199,7 +203,6 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-input": {
       height: "18px",
-      width: "inherit",
     },
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
@@ -454,6 +457,7 @@ function CreateNewProject(props) {
                   ) : null}>
                     <HvDropdown
                       maxHeight={200}
+                      className={styling.stationGridStyle}
                       name={name}
                       label={
                         "stationCountry" + [index] === "stationCountry0"
@@ -501,7 +505,7 @@ function CreateNewProject(props) {
             )}
           </HvGrid>
 
-          <HvGrid item md={3}>
+          <HvGrid item md={3} className={styling.stationGridStyle}>
             {(isEditPriviliges && !props.openProjectInfo) ? (
               <Controller
                 name={"stationName" + [index]}

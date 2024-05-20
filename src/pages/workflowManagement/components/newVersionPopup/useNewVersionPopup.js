@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client";
 import { COPY , TEMPLATE , BLANK } from "@core/constants.js";
 import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
-import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace  } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -56,10 +56,12 @@ const useNewVersionPopup = (props) => {
     if (isEmptyVersion) {
       dispatch(displayTemplates(true));
       dispatch(cancelTemplate(true));
+      dispatch(setVersionNote(versionNotes)) 
     }
     else {
       dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));
       dispatch(createBasedWorkspace())
+      dispatch(setVersionNote(versionNotes)) 
     }
     if (props.isAggregatorPanelOpen) {
       closeAggregatorPanel(isEmptyVersion)
@@ -69,6 +71,7 @@ const useNewVersionPopup = (props) => {
   };
   const onCreateBlankClick = () => {
     dispatch(createBlankWorkspace());
+    dispatch(setVersionNote(versionNotes)) 
   };
   const handleVersionChange = (selectedVersion) => {
     dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));

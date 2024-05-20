@@ -125,9 +125,9 @@ mutation CreateNewVersion ($option_code:String!, $workspace_id : Int!){
 }`
 
 export const CREATE_NEW_STUDY_VERSION = gql`
-mutation Create_New_Study_Version ($projectid: Int!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int) 
+mutation Create_New_Study_Version ($projectid: Int!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int , $version_notes: String! ) 
 {
-  fn_create_new_study_version(args: {projectid: $projectid, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid}) 
+  fn_create_new_study_version(args: {projectid: $projectid, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid , version_notes: $version_notes}) 
   {
     workspace_id
     project_id   

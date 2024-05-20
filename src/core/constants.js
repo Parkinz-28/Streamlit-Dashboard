@@ -151,7 +151,8 @@ export const ROLE_PRIVILEGES = {
   NEW_CALCULATION: "NEW_CALCULATION",
   SAVE_AGGREGATOR: "SAVE_AGGREGATOR",
   PUBLISH_STUDY: "PUBLISH_STUDY",
-  DELETE_NODE: "DELETE_NODE"
+  DELETE_NODE: "DELETE_NODE",
+
 };
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
@@ -660,6 +661,7 @@ export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
 export const CREATEFROMTEMPLATEID = "create-from-template";
 export const CREATEFROMBLANKID = "create-from-blank";
+export const MARK_COMPLETED = "MARK AS COMPLETE";
 
 
 
