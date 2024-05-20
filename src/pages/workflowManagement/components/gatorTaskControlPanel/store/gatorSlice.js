@@ -237,6 +237,8 @@ export const gatorSlice = createSlice({
           delete state?.gatorDataValues[key];
         }
       }
+      const updatedExpressionList = state?.InputMetadata?.formulas?.parameters?.filter((parameter) => parameter.expressionPath.split(".")[0] !== columnKey);
+      state.InputMetadata.formulas.parameters = [...updatedExpressionList];
       // remove binding data from inputmetadata json
       checkIsBinding?.forEach((key) => {
         if (state?.InputMetadata?.aliases.hasOwnProperty(key)) {
