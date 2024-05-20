@@ -339,7 +339,7 @@ export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
     gator_type
     gator_type
