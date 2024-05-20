@@ -57,4 +57,4 @@ OutputGroup.propTypes = {
   groupDetails: PropTypes.object,
   initOutputValue: PropTypes.object,
 };
-export default React.memo(OutputGroup);
+export default OutputGroup;

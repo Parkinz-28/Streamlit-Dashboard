@@ -1285,10 +1285,10 @@ const useWorkSpaceCanvas = (props) => {
         [reactFlowInstance]
     );
 
-    const handleSaveClick = (onSuccess, shouldDisplayToastMessage = true) => {
+    const handleSaveClick = async (onSuccess, shouldDisplayToastMessage = true) => {
         if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
             setSaveApiStatus(true);
-            onSave((nodes, edges, viewport) => {
+            await onSave((nodes, edges, viewport) => {
                 updateWorkspaceData(
                     currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
                     nodes,
@@ -1303,7 +1303,7 @@ const useWorkSpaceCanvas = (props) => {
         }
     };
 
-    const updateWorkspaceData = (
+    const updateWorkspaceData = async (
         workSpaceId,
         nodes,
         edges,
@@ -1311,7 +1311,7 @@ const useWorkSpaceCanvas = (props) => {
         onSuccess,
         shouldDisplayToastMessage = true
     ) => {
-        updateWorkSpace({
+      await updateWorkSpace({
             variables: {
                 workspaceid: workSpaceId,
                 workspacejson: {

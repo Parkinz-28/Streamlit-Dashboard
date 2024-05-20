@@ -420,4 +420,4 @@ Parameter.propTypes = {
     })
   })
 };
-export default React.memo(Parameter);
+export default Parameter;

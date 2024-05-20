@@ -156,4 +156,4 @@ ParameterOutputDisplay.propTypes = {
   initOutputValue: PropTypes.object
 };
 
-export default React.memo(ParameterOutputDisplay);
+export default ParameterOutputDisplay;
