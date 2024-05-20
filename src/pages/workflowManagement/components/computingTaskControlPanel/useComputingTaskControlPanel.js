@@ -111,13 +111,7 @@ const useComputingTaskControlPanel = (props) => {
           LIPL: {},
         },
       }
-  /*
-    To set ModelData to initialstate & API call for getting Workspace Control panel details
-  */
-  // const initiateModelData = () => {
-  //   getTaskDetailsInOut();
-  // }
-  
+
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
   },[]);
