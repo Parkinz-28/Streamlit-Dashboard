@@ -40,7 +40,7 @@ import {
     COPY_NODE,
     DEFAULT_STATION,
     MULTI_SELECTION,
-    HISTORY,
+    HISTORY
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -426,8 +426,8 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${(searchParams?.get(EXPAND))(searchParams?.get(HISTORY)) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : searchParams?.get(HISTORY) ? `?history=${searchParams?.get(HISTORY)}` : ''}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${(searchParams?.get(EXPAND))(searchParams?.get(HISTORY)) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : searchParams?.get(HISTORY) ? `?history=${searchParams?.get(HISTORY)}` : ''}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
@@ -669,7 +669,8 @@ const useWorkSpaceCanvas = (props) => {
             );
         if (
             selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes.length > 0
+            currentWorkspace?.workspace_jsonb?.nodes.length > 0 &&
+            searchParams?.get(EXPAND)
         ) {
             setSearchParams({});
         }
