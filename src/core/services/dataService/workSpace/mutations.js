@@ -216,7 +216,7 @@ export const SAVE_AGGREGATOR_DATA = gql`
     $aggregatorinstancemetadata: jsonb!
     $aggregatorinstanceid: Int!
     $aggregatorinstancedata: jsonb!
-    $aggregatorupdatedatamodel: jsonb!
+    $aggregatorupdatedatamodel: jsonb
   ) {
     fn_update_aggregator_instance_data(
       args: {
