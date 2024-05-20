@@ -111,13 +111,7 @@ const useComputingTaskControlPanel = (props) => {
           LIPL: {},
         },
       }
-  /*
-    To set ModelData to initialstate & API call for getting Workspace Control panel details
-  */
-  const initiateModelData = () => {
-    getTaskDetailsInOut();
-  }
-  
+
   useEffect(()=>{
     dispatch(displayFormulaIcon(false));
   },[]);
@@ -152,8 +146,12 @@ const useComputingTaskControlPanel = (props) => {
   }, [currentStatus, controlPanelData]);
   
   useEffect(() => {
-    initiateModelData()
-  }, [props.workspaceId, props.taskInstanceId, props.taskId]);
+    if(props.taskInstanceId == parseInt(selectedTaskNodeDetails?.id)){
+      getTaskDetailsInOut();
+    }
+    return () => {
+    }
+  }, [props.workspaceId, props.taskInstanceId, selectedTaskNodeDetails?.id]);
 
   useEffect(() => {
     if (props.node) {
@@ -191,12 +189,12 @@ const useComputingTaskControlPanel = (props) => {
    * Get Task Details for initial and well when status is success
    * 
    */
-  const getTaskDetailsInOut = () => {
+  const getTaskDetailsInOut = async () => {
     setModelData(initialData);
     dispatch(resetSelectedNode());
     const nodeCopiedFromId = props?.node?.data?.copiedFrom;
     if(isOtherEquipmentsOrPhVoltageTask){
-    getToken(instance, sasApiRequest).then((data) => {
+      await getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
@@ -205,7 +203,7 @@ const useComputingTaskControlPanel = (props) => {
       formulaEvaluationWrapperRequest(token, payload)
     });
   }
-    getTaskDetails({
+  await getTaskDetails({
       variables: {
         "objects": {
           "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
@@ -216,8 +214,8 @@ const useComputingTaskControlPanel = (props) => {
       }
     }, {
       fetchPolicy: 'network-only'
-    }).then((res) => {
-      handlePanelResponseData(res, null);
+    }).then(async (res) => {
+      await handlePanelResponseData(res, null);
     }).catch((err) => {
       setModelData(initialData);
     });
@@ -254,11 +252,11 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleApiResponse = (res) => {
     handlePanelResponseData(res, null);
-    setIsLoading(false);
+   
   }
 
   const updateControlPanelValues = (resultObject, isInstanceData) => {
-   
+    setIsLoading(false);
     const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id);
     processResponseData(resultObject, isArresterTaskNode, isInstanceData);
     dispatch(updateTaskDetails(resultObject));
@@ -298,7 +296,7 @@ const useComputingTaskControlPanel = (props) => {
     updateControlPanelValues(updateObject, isInstanceData);
   };
 
-  const handlePanelResponseData = (res, input) => {
+  const handlePanelResponseData = async (res, input) => {
     setModelData(initialData);
     setOutputUpdate(false);
     props.setIsDirty(false);
@@ -308,17 +306,17 @@ const useComputingTaskControlPanel = (props) => {
       isInstanceData = true;
       responseData = res?.data?.get_task_instance_data[0];
       setVersionNum(responseData)
-      enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
+      await enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
       setVersionNum(responseData)
-      enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
+      await enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
       responseData = res?.data?.fn_discard_draft[0];
       setVersionNum(responseData)
-      enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
+      await enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     }
     if(input != null){
@@ -697,7 +695,9 @@ const useComputingTaskControlPanel = (props) => {
     closeAsset,
     isAssetDialogOpened,
     handleOpenDownloadAsset,
-    fileCount
+    fileCount,
+    setSearchParams,
+    searchParams
   };
 };
 

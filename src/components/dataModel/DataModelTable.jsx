@@ -9,7 +9,6 @@ function DataModelTable(props) {
   const {
     InputGroups,
   } = useDataModel(props);
-
   const getAccordion = () => {
     if (InputGroups) {
       return Object.entries(JSON.parse(JSON.stringify(InputGroups)))
@@ -46,4 +45,4 @@ DataModelTable.defaultProps = {
   aggregatorPanel: false,
 };
 
-export default React.memo(DataModelTable);
+export default DataModelTable;

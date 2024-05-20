@@ -29,4 +29,4 @@ function OutputDataModelTable(props) {
   );
 }
 
-export default React.memo(OutputDataModelTable);
+export default OutputDataModelTable;

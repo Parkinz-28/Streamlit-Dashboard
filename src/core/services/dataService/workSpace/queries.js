@@ -212,7 +212,7 @@ query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
 }`
 
 export const GET_INTEGRATOR_DATA = gql`
-query GetIntegratorColumnList($aggregatorTaskInstanceId: Int!, $workspaceId: Int!, $aggregatorTableId: Int!, $value_type: String!) {
+query GetIntegratorColumnList($aggregatorTaskInstanceId: Int, $workspaceId: Int!, $aggregatorTableId: Int!, $value_type: String!) {
           fn_get_param_list_for_aggregator(args: {source_aggregatorinstanceid: $aggregatorTaskInstanceId, source_aggregatortableid: $aggregatorTableId, source_workspaceid: $workspaceId}, where: {value_type: {_eq: $value_type}}) {
             column_id
             guiunit
@@ -339,7 +339,7 @@ export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
     gator_type
     gator_type
