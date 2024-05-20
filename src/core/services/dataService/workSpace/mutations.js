@@ -31,7 +31,7 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 }`
 
 export const SAVE_DRAFT_DATA = gql`
-mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
+mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
   get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
     inputjsonbui: $inputjsonbui,updated_input_data_model: $updated_input_data_model,inputmetadata:$input_metadata, client_updated_at: $client_updated_at}) {
       workspace_id
