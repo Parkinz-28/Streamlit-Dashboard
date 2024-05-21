@@ -151,7 +151,8 @@ export const ROLE_PRIVILEGES = {
   NEW_CALCULATION: "NEW_CALCULATION",
   SAVE_AGGREGATOR: "SAVE_AGGREGATOR",
   PUBLISH_STUDY: "PUBLISH_STUDY",
-  DELETE_NODE: "DELETE_NODE"
+  DELETE_NODE: "DELETE_NODE",
+
 };
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
@@ -337,7 +338,7 @@ export const GETEXPORTTOCSV_URL_ENDPOINT =
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 14;
 export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
-export const CURRENTSHARE_URL = "/CurrentShare";
+export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
 export const DUPLICATES_NOT_ALLOWED =
   "Duplicate variable names are not allowed";
@@ -660,6 +661,12 @@ export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
 export const CREATEFROMTEMPLATEID = "create-from-template";
 export const CREATEFROMBLANKID = "create-from-blank";
-
+export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
+export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
+export const WORKSPACE_EDITED = "WORKSPACE_EDITED"
+export const MARK_COMPLETED = "MARK AS COMPLETE";
+export const BLANKCANVAS = "BLANK";
+export const COPYVERSION = "COPY_VERSION";
+export const DUPLICATEPROJECT = "DUPLICATE_PROJECT";
 
 

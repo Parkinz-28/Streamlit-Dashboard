@@ -31,7 +31,7 @@ mutation Request_Cancellation($workspaceid: Int!, $taskinstanceid: Int!) {
 }`
 
 export const SAVE_DRAFT_DATA = gql`
-mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb!, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
+mutation fn_save_draft($workspace_id: Int!, $task_instance_id: Int!, $updated_input_data_model: jsonb, $inputjsonbui: jsonb!,$input_metadata:jsonb!, $client_updated_at: String!) {
   get_task_instance_data: fn_save_draft(args: {workspaceid: $workspace_id, taskinstanceid: $task_instance_id,
     inputjsonbui: $inputjsonbui,updated_input_data_model: $updated_input_data_model,inputmetadata:$input_metadata, client_updated_at: $client_updated_at}) {
       workspace_id
@@ -125,9 +125,9 @@ mutation CreateNewVersion ($option_code:String!, $workspace_id : Int!){
 }`
 
 export const CREATE_NEW_STUDY_VERSION = gql`
-mutation Create_New_Study_Version ($projectid: Int!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int) 
+mutation Create_New_Study_Version ($projectid: Int!, $studyid: Int!, $option_code: String!, $workspaceid: Int, $templateid: Int, $sourcestudyid: Int , $version_notes: String ) 
 {
-  fn_create_new_study_version(args: {projectid: $projectid, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid}) 
+  fn_create_new_study_version(args: {projectid: $projectid, studyid: $studyid, option_code: $option_code, workspaceid: $workspaceid, templateid: $templateid, sourcestudyid: $sourcestudyid , version_notes: $version_notes}) 
   {
     workspace_id
     project_id   
@@ -216,7 +216,7 @@ export const SAVE_AGGREGATOR_DATA = gql`
     $aggregatorinstancemetadata: jsonb!
     $aggregatorinstanceid: Int!
     $aggregatorinstancedata: jsonb!
-    $aggregatorupdatedatamodel: jsonb!
+    $aggregatorupdatedatamodel: jsonb
   ) {
     fn_update_aggregator_instance_data(
       args: {
@@ -303,5 +303,48 @@ export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspacei
    version_num
    workspace_context
    is_context_outdated   
+  }
+}`
+
+export const AGG_INSTANCE_HISTORY = gql`
+  mutation TaskAggregatorHistory(
+    $aggregator_instance_id: Int!
+    $workspace_id: Int!
+  ) {
+    fn_get_aggregator_instance_audit(
+      args: {
+        w_aggregator_instance_id: $aggregator_instance_id
+        w_workspace_id: $workspace_id
+      }
+    ) {
+      action
+      audit_id
+      aggregator_instance_id
+      workspace_id
+      updated_at
+      changed_by {
+        email_id
+        family_name
+        given_name
+      }
+    }
+  }
+`;
+export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!) {
+  fn_get_workspace_audit(args: {w_workspace_id: $workspaceid}, order_by: { audit_id: desc }) {
+    action
+    audit_id
+    metadata
+    new_values
+    note
+    old_values
+    updated_at
+    updated_values
+    workspace_id
+    changed_by {
+      email_id
+      family_name
+      given_name
+    }
   }
 }`

@@ -402,10 +402,10 @@ function ProjectCard({
                 <HvTypography
                   onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
                   onKeyDown={() => { }}
-                  id={"avatarShortName_" + [data?.short_name.toUpperCase()]}
+                  id={"avatarShortName_" + [data?.short_name?.toUpperCase()]}
                   variant="highlightText"
                   className={pageStyles.avatarTextStyles}
-                >{`${data?.short_name.toUpperCase()}`}</HvTypography>
+                >{`${data?.short_name?.toUpperCase()}`}</HvTypography>
               </div>
             </HvGrid>
             <HvGrid className={pageStyles.rightContainer}>

@@ -210,8 +210,6 @@ const WorkSpaceCanvas = (props) => {
                         taskId={selectedNode?.data?.taskId}
                         handleSaveClick={handleSaveClick}
                         saveButton={propssaveButton}
-                        searchParams={searchParams}
-                        setSearchParams={setSearchParams}
                         nodes={reactFlowInstance?.getNodes()}
                         reactFlowInstance={reactFlowInstance}
                         dataBindingNodes={dataBindingNodes}

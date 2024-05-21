@@ -277,7 +277,12 @@ const WorkspaceHeaderView = (props) => {
     isContextOutdated,
     isEyeCanvasPublished,
     isProjectArchived,
-    isWorkspaceOutdated
+    isWorkspaceOutdated,
+    canvasData,
+    canvasInitialData,
+    canvasLastSeen,
+    canvasResponse,
+    openCanvasHistoryView
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -608,6 +613,11 @@ const WorkspaceHeaderView = (props) => {
           openHistoryDialog={openHistoryDialog}
           closeHistoryDialog={closeHistoryDialog}
           title={t("VersionHistoryLabel")}
+          canvasData={canvasData}
+          canvasInitialData={canvasInitialData}
+          canvasLastSeen={canvasLastSeen}
+          canvasResponse={canvasResponse}
+          openCanvasHistoryView={openCanvasHistoryView}
         />
       )}
     </>

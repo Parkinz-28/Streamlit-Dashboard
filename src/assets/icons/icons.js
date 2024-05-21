@@ -118,6 +118,8 @@ import DownloadBlue from "./Download_Blue.svg";
 import WarningInfo from "./WarningInfo.svg";
 import DeleteFile from "./DeleteFile.svg";
 import GreyRightArrow from "./GreyRightArrow.svg";
+import VersionFile from "./VersionFile.svg";
+import EditCanvas from "./EditCanvas.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -240,4 +242,6 @@ export const ICONS = {
   WARNINGINFO: WarningInfo,
   DELETEFILE: DeleteFile,
   GREYRIGHTARROW: GreyRightArrow,
+  VERSIONFILE: VersionFile,
+  EDITCANVAS: EditCanvas
 };

@@ -28,13 +28,14 @@ import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
-import {  EXPORT_TABLE_TO_EXCEL } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, AGGREGATOR } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -89,6 +90,11 @@ function GatorTaskControlPanelView(props) {
     dataType,
     updatedDataModel,
     setDataType,
+    openTaskHistoryDialog,
+    closeHistoryDialog,
+    taskData,
+    taskInitialData,
+    taskLastSeen
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -348,6 +354,27 @@ function GatorTaskControlPanelView(props) {
   let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
   let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
   let isAggregator = node?.type === taskNodeTypes.aggregator;
+  const dropDownMenus =
+    isAggregator === true
+      ? [
+          {
+            label: t("TaskHistoryLabel"),
+            name: TASK_HISTORY,
+            icon: <img alt="" src={ICONS.HISTORY}></img>,
+          },
+          {
+            label: t("ExportToExcel"),
+            name: EXPORT_TABLE_TO_EXCEL,
+            icon: <DocExcel />,
+          },
+        ]
+      : [
+          {
+            label: t("ExportToExcel"),
+            name: EXPORT_TABLE_TO_EXCEL,
+            icon: <DocExcel />,
+          },
+        ];
   return (
     <>
       {displayPanel && (
@@ -599,13 +626,7 @@ function GatorTaskControlPanelView(props) {
                 <HvDropDownMenu
                   id="download_dropdown"
                   keepOpened={false}
-                  dataList={[
-                    {
-                      label: t("ExportTableToExcel"),
-                      name: EXPORT_TABLE_TO_EXCEL,
-                      icon: <DocExcel />,
-                    },
-                  ]}
+                  dataList= {dropDownMenus}
                   onContainerCreation={() => { }}
                   onClick={(e, item) => {
                     onDownloadClick(item);
@@ -712,6 +733,18 @@ function GatorTaskControlPanelView(props) {
           />
       }
       <AddEditColumnModel />
+      {(openTaskHistoryDialog) && (
+        <HistoryDialogView
+            openHistoryDialogView={openTaskHistoryDialog}
+            openTaskHistoryView={true}
+            closeHistoryDialog={closeHistoryDialog}
+            title={t("AggHistory")}
+            taskData= {taskData}
+            taskInitialData={taskInitialData}
+            taskLastSeen={taskLastSeen}
+            taskComponentName = {AGGREGATOR[1]}
+          />
+      )}
     </>
   );
 }

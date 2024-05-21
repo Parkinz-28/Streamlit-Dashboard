@@ -40,7 +40,7 @@ import {
     COPY_NODE,
     DEFAULT_STATION,
     MULTI_SELECTION,
-    HISTORY,
+    HISTORY
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -126,6 +126,7 @@ const useWorkSpaceCanvas = (props) => {
     const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
     const workSpaceId = useSelector(  (state) => state.workspaceStore.canvas.workSpace.workspaceId);
     const selectedWorkspaceID = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.selectedDropdownVersionWorkspace );
+    const versionNotes =useSelector((appStore) => appStore.predefinedTemplatesStore.newVersionNotes);
     const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
     const [isPublished, setIsPublished] = useState(false);
     const isPublishClicked = workSpaceSliceInfo.isPublished;
@@ -425,8 +426,8 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${(searchParams?.get(EXPAND))(searchParams?.get(HISTORY)) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : searchParams?.get(HISTORY) ? `?history=${searchParams?.get(HISTORY)}` : ''}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${(searchParams?.get(EXPAND))(searchParams?.get(HISTORY)) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : searchParams?.get(HISTORY) ? `?history=${searchParams?.get(HISTORY)}` : ''}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
@@ -492,7 +493,8 @@ const useWorkSpaceCanvas = (props) => {
                         option_code: optionCode,
                         workspaceid: optionCode === OPTIONCODES.empty ? null : selectedWorkspaceID ? selectedWorkspaceID : workSpaceId,
                         templateid: selectedTemplateId,
-                        sourcestudyid: sourceId
+                        sourcestudyid: sourceId,
+                        version_notes : versionNotes
                     }
                 }).then(res => {
                     let workspace = {};
@@ -574,23 +576,21 @@ const useWorkSpaceCanvas = (props) => {
         const shouldArchiveCheck = !propsisProjectArchived && !(isPublished && studyShortName === STUDY_MCP);
         const isCtrlS = event?.ctrlKey && event?.key?.toLowerCase() === "s";
         const shouldSave = propssaveButton && isDirty;
-        if (shouldArchiveCheck) {
-            if (isCtrlS) {
-                event.preventDefault();
-                reactFlowWrapper.current.focus();
-                if (openConfirmationDialog) {
-                    handleSaveConfirmation();
-                    setConfirmationDialog(false);
-                }
-                if (shouldSave) {
-                    setTimeout(() => {
-                        workSpaceSliceInfo.saveDraftFunction();
-                    }, 10);
-                } 
-                if (!propssaveButton) {
-                    handleSaveClick();
-                }
-            }
+        if (!shouldArchiveCheck || !isCtrlS) {
+            return;
+        }
+        event.preventDefault();
+        reactFlowWrapper.current.focus();
+    
+        if (openConfirmationDialog) {
+            handleSaveConfirmation();
+            setConfirmationDialog(false);
+        }else  if (shouldSave) {
+            setTimeout(() => {
+                workSpaceSliceInfo.saveDraftFunction();
+            }, 10);
+        } else if (!propssaveButton) {
+            handleSaveClick();
         }
     };
 
@@ -667,7 +667,8 @@ const useWorkSpaceCanvas = (props) => {
             );
         if (
             selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes.length > 0
+            currentWorkspace?.workspace_jsonb?.nodes.length > 0 &&
+            searchParams?.get(EXPAND)
         ) {
             setSearchParams({});
         }
@@ -1285,10 +1286,10 @@ const useWorkSpaceCanvas = (props) => {
         [reactFlowInstance]
     );
 
-    const handleSaveClick = (onSuccess, shouldDisplayToastMessage = true) => {
+    const handleSaveClick = async (onSuccess, shouldDisplayToastMessage = true) => {
         if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
             setSaveApiStatus(true);
-            onSave((nodes, edges, viewport) => {
+            await onSave((nodes, edges, viewport) => {
                 updateWorkspaceData(
                     currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
                     nodes,
@@ -1303,7 +1304,7 @@ const useWorkSpaceCanvas = (props) => {
         }
     };
 
-    const updateWorkspaceData = (
+    const updateWorkspaceData = async (
         workSpaceId,
         nodes,
         edges,
@@ -1311,7 +1312,7 @@ const useWorkSpaceCanvas = (props) => {
         onSuccess,
         shouldDisplayToastMessage = true
     ) => {
-        updateWorkSpace({
+      await updateWorkSpace({
             variables: {
                 workspaceid: workSpaceId,
                 workspacejson: {
@@ -1450,10 +1451,11 @@ const useWorkSpaceCanvas = (props) => {
         //for getting the last number from the end of the string of task node label
         const getNumberFromLabel = (label, array) => {
             if (label !== null) {
+                const lastUniqNumberOfLabel = label.split(" ").pop();
                 lastTwoChars = label
                     ?.toString()
                     ?.trim()
-                    ?.substring(label.length - 2, label.length);
+                    ?.substring(label.length - lastUniqNumberOfLabel.length, label.length);
             }
             lastNumber = lastTwoChars.match(NumberRegex);
             if (lastNumber !== null) {
@@ -1470,13 +1472,14 @@ const useWorkSpaceCanvas = (props) => {
                 getNumberFromLabel(nodeData.data.label, allTaskArray);
             }
         });
-
+        
         let maxValOFNode = Math.max.apply(Math, allTaskArray);
         let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
         let copiedNodeLable = copiedNodeDetails?.data?.label?.toString().trim();
-        let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length - 2, copiedNodeLable.length);
-
-        let labelWithNoNumber = copiedNodeLable.substring(0, copiedNodeLable.length - 2) +
+        const lastUniqNumber = copiedNodeLable.split(" ").pop();
+        let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length - lastUniqNumber.length, copiedNodeLable.length);
+        
+        let labelWithNoNumber = copiedNodeLable.substring(0, copiedNodeLable.length - lastUniqNumber.length) +
             lastNumCopiedNode.replace(NumberRegex, "");
 
         let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
@@ -2294,6 +2297,7 @@ const useWorkSpaceCanvas = (props) => {
             }
         });
         setSingleNodeSelectionRubberband([])
+        setAnchorEl(null)
         reactFlowInstance.setNodes(allNodes)
         setTimeout(() => {
             handleSaveClick()
@@ -2335,7 +2339,8 @@ const useWorkSpaceCanvas = (props) => {
         }
         if(nodes.length === 1){
             setSingleNodeSelectionRubberband(nodes[0])
-        }if(!isGatorOrTextNode){
+        }
+        if(!isGatorOrTextNode){
             setDropDownOpen(true)
             setcontextNode({ type: MULTI_SELECTION });
             setPosition({ x: e.clientX, y: e.clientY });

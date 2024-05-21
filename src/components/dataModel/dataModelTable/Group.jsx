@@ -55,4 +55,4 @@ function Group(props) {
   );
 }
 
-export default React.memo(Group);
+export default Group;

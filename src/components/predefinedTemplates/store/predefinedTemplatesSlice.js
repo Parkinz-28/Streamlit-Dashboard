@@ -11,6 +11,7 @@ const initialState = {
   optionCode: null,
   canCancel: false,
   sourceStudyId: null,
+  newVersionNotes : null
 };
 
 export const predefinedTemplatesSlice = createSlice({
@@ -46,7 +47,10 @@ export const predefinedTemplatesSlice = createSlice({
     },
     cancelTemplate: (state, action) => {
       state.canCancel = action.payload;
-    }
+    },
+    setVersionNote: (state, action) => {
+      state.newVersionNotes = action.payload;
+    },
   },
 });
 
@@ -59,7 +63,8 @@ export const {
   createBlankWorkspace,
   createBasedWorkspace,
   resetTemplates,
-  cancelTemplate
+  cancelTemplate,
+  setVersionNote
 } = predefinedTemplatesSlice.actions;
 
 export default predefinedTemplatesSlice.reducer;

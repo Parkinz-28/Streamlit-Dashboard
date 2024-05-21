@@ -65,6 +65,8 @@ const useDataBinding = (props) => {
   const [operatorList, setOperatorList] = useState(INITIAL_OPERATOR_VALUE);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
+  const [isTaskDropdownOpen, setTaskDropdownOpen] = useState(false);
+  const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
 
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
@@ -506,6 +508,19 @@ const useDataBinding = (props) => {
     return errors?.[name]?.message || "";
   };
 
+  const handleTaskDropdownToggle = (isOpen) => {
+    setTaskDropdownOpen(isOpen);
+    if (isOpen) {
+      setParameterDropdownOpen(false);
+    }
+  };
+
+  const handleParameterDropdownToggle = (isOpen) => {
+    setParameterDropdownOpen(isOpen);
+    if (isOpen) {
+      setTaskDropdownOpen(false);
+    }
+  };
   // Handle Task change
   const handleTaskChange = (val) => {
     setValue(BIND_TASK, val?.label?.props?.label, { shouldValidate: true });
@@ -598,9 +613,6 @@ const useDataBinding = (props) => {
     setGuiUnit("");
   };
 
-  const toggleCheck = (e, open) => {
-    setIsParamDropDownOpen(open);
-  };
   return {
     handleTaskChange,
     suggestionList,
@@ -620,7 +632,6 @@ const useDataBinding = (props) => {
     isTaskLoading,
     clearAllClickHandler,
     paramValue,
-    toggleCheck,
     isParamDropDownOpen,
     loading,
     resourceIntLoading,
@@ -631,6 +642,10 @@ const useDataBinding = (props) => {
     targetNodeStation,
     filteredNodes,
     getCanvasDetails,
+    handleTaskDropdownToggle,
+    handleParameterDropdownToggle,
+    isTaskDropdownOpen,
+    isParameterDropdownOpen,
   };
 };
 export default useDataBinding;

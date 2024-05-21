@@ -55,6 +55,7 @@ const AutoBindSources = (props) => {
                         />
                     ),
                     taskId: arr?.taskId,
+                    taskName: arr?.label,
                     status: arr?.status,
                     groupID: arr?.groupID,
                     searchValue: arr?.label.trim(),
@@ -63,28 +64,35 @@ const AutoBindSources = (props) => {
                 };
             })
             .sort((stationA, stationB) => {
-                // Sort based on stationShortName
-                if (stationA.stationShortName && stationB.stationShortName) {
-                    // First, sort by matching targetStation
-                    if (stationA.stationShortName === targetStation && stationB.stationShortName !== targetStation) {
-                        return -1;
-                    } 
-                    if (stationB.stationShortName === targetStation && stationA.stationShortName !== targetStation) {
-                        return 1;
-                    } 
-                    if (stationA.stationShortName !== targetStation && stationB.stationShortName !== targetStation) {
-                        // If neither matches targetStation, sort by presence of station tag
-                        if (stationA.stationShortName === null && stationB.stationShortName !== null) {
-                            return 1;
-                        } 
-                        if (stationB.stationShortName === null && stationA.stationShortName !== null) {
-                            return -1;
-                        } 
-                        const stationComparison = stationA.stationShortName.localeCompare(stationB.stationShortName);
-                        return stationComparison || stationA.label.props.label.localeCompare(stationB.label.props.label);
+                const compareByTargetStation = (a, b, targetStation) => {
+                    if (a === targetStation && b !== targetStation) return -1;
+                    if (b === targetStation && a !== targetStation) return 1;
+                    return 0;
+                };
+
+                const compareByPresence = (a, b) => {
+                    if (a === null && b !== null) return 1;
+                    if (b === null && a !== null) return -1;
+                    return 0;
+                };
+
+                const compareByShortName = (a, b) => {
+                    if (a && b) {
+                        const targetComparison = compareByTargetStation(a, b, targetStation);
+                        if (targetComparison !== 0) return targetComparison;
+
+                        const presenceComparison = compareByPresence(a, b);
+                        if (presenceComparison !== 0) return presenceComparison;
+
+                        return a.localeCompare(b);
                     }
-                }
-                return 0;
+                    return 0;
+                };
+
+                const stationShortNameComparison = compareByShortName(stationA.stationShortName, stationB.stationShortName);
+                if (stationShortNameComparison !== 0) return stationShortNameComparison;
+            
+                return stationA.taskName.localeCompare(stationB.taskName);
             });
         return result;
     };

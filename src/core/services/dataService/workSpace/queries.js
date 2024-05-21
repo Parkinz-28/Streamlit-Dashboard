@@ -212,7 +212,7 @@ query GetIntegrators($workspaceid: Int!, $sourcestudyid: Int!) {
 }`
 
 export const GET_INTEGRATOR_DATA = gql`
-query GetIntegratorColumnList($aggregatorTaskInstanceId: Int!, $workspaceId: Int!, $aggregatorTableId: Int!, $value_type: String!) {
+query GetIntegratorColumnList($aggregatorTaskInstanceId: Int, $workspaceId: Int!, $aggregatorTableId: Int!, $value_type: String!) {
           fn_get_param_list_for_aggregator(args: {source_aggregatorinstanceid: $aggregatorTaskInstanceId, source_aggregatortableid: $aggregatorTableId, source_workspaceid: $workspaceId}, where: {value_type: {_eq: $value_type}}) {
             column_id
             guiunit
@@ -339,7 +339,7 @@ export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int!, $aggregatortableid: Int!) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!) {
   get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
     gator_type
     gator_type
@@ -415,6 +415,28 @@ export const GET_MODIFIED_STATUS = gql`
 export const GET_LAST_AUDIT_SEEN = gql`
 query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
   task_instance_audit_seen(where: {workspace_id: {_eq: $workspaceId}, task_instance_id: {_eq: $taskInstanceId}}) {
+    last_audit_id_seen
+  }
+}`
+
+export const GET_LAST_AGG_AUDIT_SEEN = gql`
+  query GetLastAuditSeenAggregator(
+    $workspaceId: Int!
+    $aggregator_instance_id: Int!
+  ) {
+    aggregator_instance_audit_seen(
+      where: {
+        workspace_id: { _eq: $workspaceId }
+        aggregator_instance_id: { _eq: $aggregator_instance_id }
+      }
+    ) {
+      last_audit_id_seen
+    }
+  }
+`;
+export const GET_LAST_CANVAS_SEEN = gql`
+query GetLastAuditSeenCanvas($workspaceId: Int!) {
+  workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {
     last_audit_id_seen
   }
 }`
