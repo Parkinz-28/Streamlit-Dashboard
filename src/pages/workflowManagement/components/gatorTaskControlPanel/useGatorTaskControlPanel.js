@@ -49,6 +49,8 @@ const useGatorTaskControlPanel = (props) => {
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
   const [dataType, setDataType] = useState([]);
+  const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
+  const [showVersion, setShowVersion] = useState(false);
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
@@ -65,6 +67,7 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
@@ -198,9 +201,11 @@ const useGatorTaskControlPanel = (props) => {
       setReadyOnly(false);
     }
     dispatch(setReleaseNotesAndVersion({ version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type }))
+    setIsPublishedOutdated(resultObject?.is_published_outdated);
+    setShowVersion(resultObject?.published_workspace);
     setIsLoading(false);
   }
-
+console.log('props', props?.nodes?.filter(item => item.type === 'integrator'))
   async function getEvaluatedValues(payload, outputObject) {
     try {
       const data = await getToken(instance, sasApiRequest);
@@ -213,14 +218,17 @@ const useGatorTaskControlPanel = (props) => {
       return error
     }
   }
+
   const getParameterData = () => {
+    const stationData = selectedTaskNodeDetails?.data?.station
     setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
       {
         variables: {
           workspaceid: props.workspaceId,
           aggregatorinstanceid: props.taskInstanceId,
-          aggregatortableid: props.tableId
+          aggregatortableid: props.tableId,
+          p_station_name: stationData
         },
       },
       {
@@ -458,6 +466,8 @@ const useGatorTaskControlPanel = (props) => {
     dataType,
     setDataType,
     updatedDataModel,
+    isPublishedOutdated,
+    showVersion,
     openTaskHistoryDialog,
     closeHistoryDialog,
     taskData,

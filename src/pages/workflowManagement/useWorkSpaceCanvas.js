@@ -242,6 +242,7 @@ const useWorkSpaceCanvas = (props) => {
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {

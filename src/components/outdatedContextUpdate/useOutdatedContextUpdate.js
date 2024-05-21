@@ -9,6 +9,7 @@ import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { ARCHIVED } from "@core/constants";
+import { setShowVersionPopup } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useOutdatedContextUpdate = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService(); 
@@ -62,6 +63,11 @@ const useOutdatedContextUpdate = (props) => {
     });
   }
 
+  const handleCreateVersion = () => {
+    dispatch(setShowVersionPopup(true));
+    dispatch(setOpenOutdatedContextPopup(false));
+  };
+
   return {
     closeContextPopup,
     outdatedData,
@@ -71,6 +77,7 @@ const useOutdatedContextUpdate = (props) => {
     contextUpdate,
     isCanvasLocked,
     isProjectArchived,
+    handleCreateVersion
   };
 };
 

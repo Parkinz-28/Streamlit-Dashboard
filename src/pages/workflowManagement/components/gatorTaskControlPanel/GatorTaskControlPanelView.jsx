@@ -90,13 +90,15 @@ function GatorTaskControlPanelView(props) {
     dataType,
     updatedDataModel,
     setDataType,
+    isPublishedOutdated,
+    showVersion,
     openTaskHistoryDialog,
     closeHistoryDialog,
     taskData,
     taskInitialData,
     taskLastSeen
   } = useGatorTaskControlPanel(props);
-
+console.log('showVersion',showVersion)
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
       position: "fixed",
@@ -286,7 +288,7 @@ function GatorTaskControlPanelView(props) {
     },
     versionDisplay:{
       display: 'flex', 
-      width: 320, 
+      width: 'auto', 
       height: 32, 
       alignItems: "center"
     },
@@ -301,11 +303,12 @@ function GatorTaskControlPanelView(props) {
     },
     updatePull:{
       display: 'flex', 
-      width: 240, 
+      width: 'auto', 
       height: 32, 
       alignItems: "center", 
       justifyContent: "space-around", 
-      background: `${theme.hv.palette.semantic.sema20}`
+      background: `${theme.hv.palette.semantic.sema20}`,
+      padding: '0 5px'
     },
     versionLatest:{
       color: theme.hv.palette.semantic.sema1
@@ -570,6 +573,20 @@ function GatorTaskControlPanelView(props) {
                     {pulledStatus !== integratorStatus.Latest && (
                       <div className={classes.updatePull}>
                         <Fail />
+                        {
+                          isPublishedOutdated ? 
+                          <>
+                          <HvTypography>{`${t('MCPVersion')} ${showVersion?.major_version} ${t('OutdatedWarningMsg')}`}</HvTypography>
+                          <HvButton
+                          category="ghost"
+                          classes={{ ghost: classes.updateButton }}
+                          onClick={handleUpdatePulledData}
+                        >
+                          {t("UpdateAnywayButton")}
+                        </HvButton>
+                        </>
+                        :
+                        <>
                         <HvTypography>{t("NewDataAvailable")}</HvTypography>
                         <HvButton
                           category="ghost"
@@ -578,6 +595,9 @@ function GatorTaskControlPanelView(props) {
                         >
                           {t("updateBtnTitle")}
                         </HvButton>
+                        </>
+                        }
+                        
                       </div>
                     )}
                  </div>
@@ -586,6 +606,11 @@ function GatorTaskControlPanelView(props) {
                 !isProjectArchived && pulledVersion !== null &&
                 node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available && (
                   <div className={classes.versionDisplay}>
+                    {/* {
+                      isPublishedOutdated ? 
+                      <HvTypography className={classes.updatePull}>{t('MCPOutdatedWarningMsg')}</HvTypography>
+                      : ''
+                    } */}
                     <HvTypography
                       className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
                           ? classes.versionLatest
