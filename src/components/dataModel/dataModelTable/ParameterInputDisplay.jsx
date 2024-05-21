@@ -244,7 +244,7 @@ function ParameterInputDisplay(props) {
                         )) || inputReadOnlyMode
                     }
                     onBlur={(e) => {   
-                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked) { 
+                      if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked && !isPublished) { 
                         let parsedValue = e?.target?.value;
                         if (parameterDetails?.value?.value_type === COMPLEX) {
                             parsedValue = parsedValue?.replaceAll(' ', '');
