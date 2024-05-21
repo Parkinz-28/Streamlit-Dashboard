@@ -569,7 +569,9 @@
   "CreateVersion" : "Create Version",
   "GridStarRevision": "GridStar Revision",
   "TaskCreated": "Added task to canvas",
+  "GatorTaskCreated" : "Aggregator added to canvas",
   "SavedNewDraft": "Saved draft",
+  "AGGSaveDraft" : "Edited aggregator",
   "DiscardedDraft": "Discarded draft",
   "Calculated": "Calculated",
   "Calculation": "Calculation",
@@ -590,5 +592,6 @@
   "PublishedVersionAsApproved": "Published version as Approved",
   "CreatedVersionBasedOn": "Created version based on",
   "CanvasByProjectDuplication": "Canvas created by project duplication",
-  "CreatedVersionFromBlankCanvas": "Created version from blank canvas"
+  "CreatedVersionFromBlankCanvas": "Created version from blank canvas",
+  "AggHistory" : "Aggregator History"
 }

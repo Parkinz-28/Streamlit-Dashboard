@@ -419,6 +419,21 @@ query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
   }
 }`
 
+export const GET_LAST_AGG_AUDIT_SEEN = gql`
+  query GetLastAuditSeenAggregator(
+    $workspaceId: Int!
+    $aggregator_instance_id: Int!
+  ) {
+    aggregator_instance_audit_seen(
+      where: {
+        workspace_id: { _eq: $workspaceId }
+        aggregator_instance_id: { _eq: $aggregator_instance_id }
+      }
+    ) {
+      last_audit_id_seen
+    }
+  }
+`;
 export const GET_LAST_CANVAS_SEEN = gql`
 query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {
