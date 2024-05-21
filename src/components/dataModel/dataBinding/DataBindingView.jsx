@@ -153,6 +153,9 @@ const useStyles = makeStyles((theme) => ({
   },
   drodownBox: {
     width: "277px",
+    "& .HvBaseDropdown-headerReadOnly":{
+     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    }
   },
   valueBox: {
     textAlign: "right",
@@ -387,14 +390,16 @@ const DataBindingView = (props) => {
     isTaskLoading,
     clearAllClickHandler,
     paramValue,
-    toggleCheck,
     isParamDropDownOpen,
     loading,
     resourceIntLoading,
     guiUnit,
     paramId,
     targetNodeStation,
-    getCanvasDetails
+    getCanvasDetails,
+    handleTaskDropdownToggle,
+    handleParameterDropdownToggle,
+    isParameterDropdownOpen,
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
@@ -640,6 +645,8 @@ const DataBindingView = (props) => {
                           status={parseStatus(name)}
                           showSearch
                           statusMessage={parseStatusMessage(name)}
+                          onToggle={(e, isOpen) => handleTaskDropdownToggle(isOpen)} // Toggle task dropdown state
+                          readOnly={isParameterDropdownOpen}
                         />
                       )}
                     />
@@ -662,7 +669,7 @@ const DataBindingView = (props) => {
                             values={suggestionParamListData(
                               suggestionParamList
                             )}
-                            onToggle={(e, open) => toggleCheck(e, open)}
+                            onToggle={(e, isOpen) => handleParameterDropdownToggle(isOpen)} 
                             onChange={handleParamChange}
                             status={parseStatus(name)}
                             showSearch
