@@ -101,7 +101,7 @@ const useGenerateArresterData = (props) =>{
  const [loading, setLoading] = useState(false);
 
  const generateArresterData = (general_inputs, inputMetaDataAliases, sipl_and_lipl_inputs) => {
-  let payload = flattenJSON(general_inputs, inputMetaDataAliases, initArresterData);
+  let payload = flattenJSON(general_inputs, inputMetaDataAliases?.aliases, initArresterData);
   if(payload?.Uc?.value?.toString() === "NaN"){
     payload.Uc.value = 0;
   }
@@ -120,6 +120,7 @@ const useGenerateArresterData = (props) =>{
         getFilterdData(general_inputs, currentSharingFilterData, initArresterData);
         getFilterdData(sipl_and_lipl_inputs, currentSharingFilterData, initArresterData);
         dispatch(setCurrentSharingParams(currentSharingFilterData));
+
         dispatch(
           setInitialGeneralData({general_inputs: general_inputs, sipl_and_lipl_inputs: sipl_and_lipl_inputs, currentSharingParam: currentSharingFilterData, selectedArresterTableRecord: initArresterData?.Arrester_Table, inputMetaData: inputMetaDataAliases, initInputData: JSON.parse(JSON.stringify(initArresterData))
         }));

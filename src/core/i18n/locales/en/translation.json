@@ -583,5 +583,12 @@
   "MarkedCompleted": "Marked as completed",
   "Attempt": "attempt",
   "EmptyHistoryMsg": "Created before history was captured",
-  "Mca": "MCA"
+  "Mca": "MCA",
+  "PublishedVersion": "Published version",
+  "EditedTheCanvas": "Edited the canvas",
+  "CreatedVersion": "Created Version",
+  "PublishedVersionAsApproved": "Published version as Approved",
+  "CreatedVersionBasedOn": "Created version based on",
+  "CanvasByProjectDuplication": "Canvas created by project duplication",
+  "CreatedVersionFromBlankCanvas": "Created version from blank canvas"
 }
