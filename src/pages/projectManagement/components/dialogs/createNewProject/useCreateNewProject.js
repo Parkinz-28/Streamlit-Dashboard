@@ -629,7 +629,6 @@ const useCreateNewProject = (props) => {
     let stationsValue = isNewProject ? filteredStations() : filteredEditStations();
 
     if (!stationsValue?.length ) {
-      displayErrorSnackBar(t("MinStationRequiredMsg"));
       return; 
     }
     

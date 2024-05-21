@@ -42,13 +42,11 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             height: "20px",
         },
         notExecutedNode: {
-            borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
             paddingLeft: 5,
             display: "flex",
             height: "31px",
         },
         excutedNode: {
-            borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
             paddingLeft: 5,
             display: "flex",
             height: "31px",
@@ -80,6 +78,12 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             height: "15px",
             margin: "9px 0px 0px 0px"
 
+        },
+        lContainer1:{
+            border: `2px solid ${theme.hv.palette.accent.acce2}`,
+            height: "15px",
+            margin: "9px 0px 0px 0px"
+ 
         }
     }));
     const classes = useStyles();
@@ -102,7 +106,9 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}
             >
-            <span className={classes.lContainer}></span>
+            <span className={`${Status === t("Success") 
+                        ? classes.lContainer1 
+                        : classes.lContainer}`}></span>
                 <span className={classes.inputIcon}>
                     {
                         <img
