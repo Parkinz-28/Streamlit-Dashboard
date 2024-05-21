@@ -426,9 +426,22 @@ const useWorkSpaceCanvas = (props) => {
                 }
                 dispatch(setSelectedDropdownVersion(""));
                 {
+                    let searchParamExpand;
+                    if(searchParams?.get(EXPAND) !== null && searchParams?.get(HISTORY) !==null){
+                        searchParamExpand = `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}`
+                    }
+                    else if(searchParams?.get(EXPAND)){
+                        searchParamExpand = `?expand=${searchParams?.get(EXPAND)}`
+                    }
+                    else if(searchParams?.get(HISTORY)){
+                        searchParamExpand = `?history=${searchParams?.get(HISTORY)}`
+                    }
+                    else {
+                        searchParamExpand = ''
+                    }
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${(searchParams?.get(EXPAND))(searchParams?.get(HISTORY)) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : searchParams?.get(HISTORY) ? `?history=${searchParams?.get(HISTORY)}` : ''}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${(searchParams?.get(EXPAND))(searchParams?.get(HISTORY)) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : searchParams?.get(HISTORY) ? `?history=${searchParams?.get(HISTORY)}` : ''}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParamExpand}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));

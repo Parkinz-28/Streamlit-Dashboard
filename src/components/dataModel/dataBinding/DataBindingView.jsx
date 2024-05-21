@@ -586,7 +586,25 @@ const DataBindingView = (props) => {
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue);
   const isLoading = loading || isTaskLoading || resourceIntLoading;
-  const targetValueNullCheck = !(targetValue === null || targetValue === "null" || props?.valueType === STRING)
+  const isTargetValueNull = targetValue === null || targetValue === "null" 
+  const typeValue = props?.valueType === STRING
+  const targetValueNullCheck = !(isTargetValueNull || typeValue)
+  const taskParamValue = taskValue !== "" && paramValue !== ""
+  const arrayTypeCheck = Array.isArray(suggestionParamList) 
+  const paramListLength = suggestionParamList.length === 0
+  const unitValueLength = props.unitValue.length !== 0
+  const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
+  let dataValue;
+  if (unitValueLength){
+   dataValue= unitTargetValue?.label
+  }
+  else if(bindingItemDataguiunit){ 
+    dataValue = props.bindingItemData?.guiunit?.value
+    } 
+  else { 
+    dataValue = "" 
+  }
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -718,12 +736,7 @@ const DataBindingView = (props) => {
                           {targetValueNullCheck && (
                             <HvTypography className={classes.valueUnit}>
                               <HvOverflowTooltip
-                                data={
-                                  Array.isArray(suggestionParamList) &&
-                                  suggestionParamList.length === 0
-                                    ? ""
-                                    : guiUnit
-                                }
+                                data={arrayTypeCheck && paramListLength ? "" : guiUnit}
                               />
                             </HvTypography>
                           )}
@@ -737,22 +750,14 @@ const DataBindingView = (props) => {
                 <img
                   alt=""
                   style={{ paddingLeft: "20px" }}
-                  src={
-                    taskValue !== "" && paramValue !== ""
-                      ? ICONS.ATSIGNBLUECOLOR
-                      : ICONS.ATSIGN
-                  }
+                  src={taskParamValue ? ICONS.ATSIGNBLUECOLOR : ICONS.ATSIGN}
                 />
               </HvGrid>
               <HvGrid
                 container
                 xs={5}
                 spacing={0}
-                className={
-                  taskValue !== "" && paramValue !== ""
-                    ? classes.targetContenerGrid
-                    : classes.backgrounColorGrid
-                }
+                className={taskParamValue ? classes.targetContenerGrid : classes.backgrounColorGrid}
                 readOnly={true}
               >
                 <HvGrid item spacing={1} xs={6}>
@@ -789,11 +794,7 @@ const DataBindingView = (props) => {
                           }
                           value={taskData}
                           readOnly={true}
-                          className={
-                            taskValue !== "" && paramValue !== ""
-                              ? classes.inputBoxAfterBind
-                              : classes.inputBox
-                          }
+                          className={taskParamValue ? classes.inputBoxAfterBind : classes.inputBox}
                         />
                       </div>
                     </HvTooltip>
@@ -820,11 +821,7 @@ const DataBindingView = (props) => {
                       }
                       value={props.title}
                       readOnly={true}
-                      className={
-                        taskValue !== "" && paramValue !== ""
-                          ? classes.inputBoxAfterBind
-                          : classes.inputBox
-                      }
+                      className={taskParamValue ? classes.inputBoxAfterBind : classes.inputBox}
                     />
                     </div>
                     </HvTooltip>
@@ -848,32 +845,17 @@ const DataBindingView = (props) => {
                         }
                       >
                         <div
-                          className={`${
-                            taskValue !== "" && paramValue !== ""
-                              ? classes.valueInputAfterBind
-                              : classes.valueInput
-                          }`}
+                          className={`${taskParamValue ? classes.valueInputAfterBind : classes.valueInput}`}
                         >
                           <div
                             dangerouslySetInnerHTML={{
                               __html: `${formattedTargetValue}`,
                             }}
-                            className={` ${
-                              taskValue !== "" && paramValue !== ""
-                                ? classes.newTargetValueAfterBind
-                                : classes.newTargetValueBeforeBind
-                            }`}
+                            className={` ${taskParamValue ? classes.newTargetValueAfterBind : classes.newTargetValueBeforeBind}`}
                           ></div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={`${
-                                props.unitValue.length !== 0
-                                  ? unitTargetValue?.label
-                                  : props.bindingItemData?.guiunit?.value !==
-                                    undefined
-                                  ? props.bindingItemData?.guiunit?.value
-                                  : ""
-                              }`}
+                              data={`${dataValue}`}
                             />
                           </HvTypography>
                         </div>
@@ -958,7 +940,7 @@ DataBindingView.propTypes = {
   valueType: PropTypes.string,
   isAggrigator: PropTypes.bool,
   bindingItemData: PropTypes.object,
-  id: PropTypes.number
+  unitValue : PropTypes.object
 };
 
 export default React.memo(DataBindingView);
