@@ -305,3 +305,22 @@ export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspacei
    is_context_outdated   
   }
 }`
+
+export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!) {
+  fn_get_workspace_audit(args: {w_workspace_id: $workspaceid}, order_by: { audit_id: desc }) {
+    action
+    audit_id
+    metadata
+    new_values
+    note
+    old_values
+    updated_at
+    updated_values
+    workspace_id
+    changed_by {
+      email_id
+      family_name
+      given_name
+    }
+  }
+}`

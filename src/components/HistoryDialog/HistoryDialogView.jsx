@@ -7,6 +7,7 @@ import { ICONS } from "@assets/icons/icons";
 import useHistoryDialogView from "./useHistoryDialog";
 import ProjectHistoryView from "./components/ProjectHistoryView";
 import TaskHistoryView from "./components/TaskHistoryView";
+import CanvasHistoryView from "./components/CanvasHistoryView";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -61,6 +62,14 @@ const HistoryDialogView = (props) => {
                 taskResponse={props?.taskResponse}
                 taskComponentName = {props?.taskComponentName ? props?.taskComponentName : ""}
               /> 
+            }
+            {props?.openCanvasHistoryView &&
+              <CanvasHistoryView
+                canvasData={props?.canvasData}
+                canvasInitialData={props?.canvasInitialData}
+                canvasLastSeen={props?.canvasLastSeen}
+                canvasResponse={props?.canvasResponse}
+              />
             }
           </>
         )}

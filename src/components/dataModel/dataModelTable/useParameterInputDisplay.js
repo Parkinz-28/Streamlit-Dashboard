@@ -377,14 +377,14 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
       ) {
         generateArresterData(
           general_inputs,
-          inputMetaDataDetails?.aliases,
+          inputMetaDataDetails,
           sipl_and_lipl_inputs
         );
         dispatch(setToggleTableArresterWindow(true));
       }else if(initParamObject?.Uc?.value !== EMPTY_VALUE && !initParamObject?.Uc?.isBinding){
         generateArresterData(
           general_inputs,
-          inputMetaDataDetails?.aliases,
+          inputMetaDataDetails,
           sipl_and_lipl_inputs
         );
         dispatch(setToggleTableArresterWindow(true));

@@ -418,3 +418,10 @@ query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
     last_audit_id_seen
   }
 }`
+
+export const GET_LAST_CANVAS_SEEN = gql`
+query GetLastAuditSeenCanvas($workspaceId: Int!) {
+  workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {
+    last_audit_id_seen
+  }
+}`
