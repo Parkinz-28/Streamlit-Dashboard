@@ -114,16 +114,6 @@ const useWorkspaceHeader = (props) => {
         props.setStudy(data);
       }
     }
-    else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isStudyClicked: true
-      }));
-      if (data?.study_id !== props.studyId) {
-        props.setStudy(data);
-      }
-    }
     else {
       if (props.studyId !== data.study_id) {
         props.setOpenDrawer(false);
@@ -183,7 +173,7 @@ const useWorkspaceHeader = (props) => {
     props.setOpenDrawer(false)
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
-    if (props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
+    if (props.isDirty) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
     } else if (!props.saveButton) {
       props.handleSaveClick();
@@ -200,7 +190,7 @@ const useWorkspaceHeader = (props) => {
       return;
     } else {
       props.setShowPaneContext(false);
-      if (!props.saveButton || props.isDirty || workSpaceSliceInfo?.saveDraftAggregator === true) {
+      if (!props.saveButton || props.isDirty) {
         props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
       } else {
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
@@ -341,7 +331,6 @@ const useWorkspaceHeader = (props) => {
     openExportCanvasPopup,
     setOpenExportCanvasPopup,
     closeExporCanvasWindow,
-    saveDraftAggregator,
     showTemplatePopup,
     workSpaceNodes,
     openPublishDialog,
@@ -361,6 +350,7 @@ const useWorkspaceHeader = (props) => {
     canvasLastSeen,
     canvasResponse,
     openCanvasHistoryView,
+    saveDraftAggregator,
     isViewerRole
   };
 }

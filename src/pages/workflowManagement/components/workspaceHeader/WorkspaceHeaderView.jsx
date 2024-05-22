@@ -281,7 +281,6 @@ const WorkspaceHeaderView = (props) => {
     handleVersionCreation,
     workSpaceSliceInfo,
     handleVersionChange,
-    setOpenSaveTemplatePopup,
     openDeleteVersionConfirmationPopup,
     setOpenDeleteVersionConfirmationPopup,
     handleDeleteVersion,
@@ -289,9 +288,7 @@ const WorkspaceHeaderView = (props) => {
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
     openExportCanvasPopup,
-    setOpenExportCanvasPopup,
     closeExporCanvasWindow,
-    saveDraftAggregator,
     showTemplatePopup,
     workSpaceNodes,
     openPublishDialog,
@@ -311,6 +308,7 @@ const WorkspaceHeaderView = (props) => {
     canvasLastSeen,
     canvasResponse,
     openCanvasHistoryView,
+    saveDraftAggregator,
     isViewerRole
   } = useWorkspaceHeader(props);
 
