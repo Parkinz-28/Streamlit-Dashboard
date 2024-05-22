@@ -269,6 +269,9 @@ const useStyles = makeStyles((theme) => ({
   },
   hidePublishBtn: {
     display:'none'
+  },
+  hideVersionBtn: {
+    display: 'none'
   }
 }));
 
@@ -552,7 +555,7 @@ const WorkspaceHeaderView = (props) => {
                 disabled={showTemplatePopup}
                 variant="secondaryGhost"
                 onClick={handleVersionCreation}
-                classes={classes.newVersionButton}
+                className={isViewerRole ? classes.hideVersionBtn : classes.newVersionButton}
                 style={{ minWidth: 130 }}
               >
                 {t("newVersion")}
