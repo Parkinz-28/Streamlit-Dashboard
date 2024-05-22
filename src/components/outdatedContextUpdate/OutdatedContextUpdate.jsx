@@ -82,7 +82,8 @@ const OutdatedContextUpdate = (props) => {
     isPublished,
     contextUpdate,
     isCanvasLocked,
-    isProjectArchived
+    isProjectArchived,
+    handleCreateVersion
   } = useOutdatedContextUpdate(props);
   const classes = useStyles();
   const { t } = useTranslation();
@@ -241,6 +242,26 @@ const OutdatedContextUpdate = (props) => {
             )}
           </div>
         </HvDialogContent>
+        {
+          isPublished && isCanvasLocked &&
+          <HvDialogActions className={classes.dialogActionsBorder}>
+            <>
+              <HvButton
+                category="ghost"
+                id={"cancel-update-btn"}
+                onClick={closeContextPopup}
+              >
+                {t("Cancel")}
+              </HvButton>
+              <HvButton type="submit" 
+              id={"new-version"} 
+              onClick={handleCreateVersion}
+              >
+                {t("CreateNewVersion")}
+              </HvButton>
+            </>
+          </HvDialogActions>
+        }
         {!isPublished && (isCanvasLocked && !isProjectArchived) ? (
           <HvDialogActions className={classes.dialogActionsBorder}>
             <>

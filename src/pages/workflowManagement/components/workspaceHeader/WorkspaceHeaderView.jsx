@@ -241,6 +241,31 @@ const useStyles = makeStyles((theme) => ({
     "&:hover":{
       background: `${theme.hv.palette.semantic.sema7}`
     }
+  },
+  obsoleteDropdown: {
+    maxWidth: 260,
+    minWidth:250,
+    "& .HvDropdown-dropdown": {
+      marginTop: 5
+    },
+    "& .HvBaseDropdown-selection": {
+      display:"block"
+    },
+    "& .HvBaseDropdown-rootDisabled": {
+      marginBottom: 5
+    },
+    "& .HvBaseDropdown-header": {
+      border: `1px solid ${theme.hv.palette.semantic.sema5}`
+    }
+  },
+  obsoleteIcon: {
+    float:'right',
+    marginRight:'1px',
+    position:'relative',
+    top:'7px'
+  },
+  obsoleteVersionText: {
+    color: theme.hv.palette.semantic.sema5
   }
 }));
 
@@ -307,11 +332,12 @@ const WorkspaceHeaderView = (props) => {
               ? classes.disableVersion
               : classes.versionDropDownLabel
           } ${
-            Status === CURRENT
+            Status === CURRENT && !isWorkspaceOutdated
               ? classes.versionApproved
               : Status === OUTDATED
               ? classes.versionOutdated
-              : ""
+              : Status === CURRENT && isWorkspaceOutdated ? classes.obsoleteVersionText
+              : ''
           }`}
         >
           {Label}
@@ -323,16 +349,23 @@ const WorkspaceHeaderView = (props) => {
               ? classes.disableVersion
               : classes.versionDropDownLabel
           } ${
-            Status === CURRENT
+            Status === CURRENT && !isWorkspaceOutdated
               ? classes.versionApproved
               : Status === OUTDATED
               ? classes.versionOutdated
-              : ""
+              : Status === CURRENT && isWorkspaceOutdated
+              ? classes.obsoleteVersionText
+              : ''
           }`}
         >
           {OutputStatus.toString().toUpperCase()}
         </HvTypography>
+        {
+          isWorkspaceOutdated && Status === CURRENT ? 
+        <img alt="" src={ ICONS.OBSOLETEROCKET} className={classes.obsoleteIcon} />
+        :
         <img alt="" src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""} className={classes.versionIcons} />
+        }
       </div>
     );
   };
@@ -485,7 +518,7 @@ const WorkspaceHeaderView = (props) => {
             id="version"
             disabled={showTemplatePopup}
             className={
-              props.isProjectArchived && !outdatedPopup
+              isWorkspaceOutdated ? classes.obsoleteDropdown : props.isProjectArchived && !outdatedPopup
                 ? `${classes.workspaceSave} ${classes.versionDropRootList}`
                 : classes.versionDropRootList
             }
