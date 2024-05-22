@@ -5,7 +5,7 @@ import {
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
-import useHistoryDialogView from "../useHistoryDialog";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -106,6 +106,10 @@ const StageHistoryView = (props) => {
                 </HvDialogContent>}
         </>
     );
+};
+
+StageHistoryView.propTypes = {
+    auditTracingData: PropTypes.object
 };
 
 export default StageHistoryView;

@@ -8,6 +8,7 @@ import useHistoryDialogView from "./useHistoryDialog";
 import ProjectHistoryView from "./components/ProjectHistoryView";
 import TaskHistoryView from "./components/TaskHistoryView";
 import CanvasHistoryView from "./components/CanvasHistoryView";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -30,7 +31,6 @@ const HistoryDialogView = (props) => {
   } = useHistoryDialogView(props);
   const styling = useStyles();
   return (
-    <>
       <HvDialog
         id="HistoryDialog"
         open={props?.openHistoryDialog || props?.openHistoryDialogView}
@@ -74,8 +74,26 @@ const HistoryDialogView = (props) => {
           </>
         )}
       </HvDialog >
-    </>
   );
+};
+
+HistoryDialogView.propTypes = {
+  openHistoryDialog: PropTypes.bool,
+  openHistoryDialogView: PropTypes.bool,
+  title: PropTypes.string,
+  auditResponse: PropTypes.bool,
+  auditData: PropTypes.object,
+  auditInitialData: PropTypes.number,
+  auditLastSeen: PropTypes.number,
+  taskResponse: PropTypes.bool,
+  taskData: PropTypes.object,
+  taskLastSeen: PropTypes.number,
+  taskInitialData: PropTypes.number,
+  canvasData: PropTypes.object,
+  canvasInitialData: PropTypes.number,
+  canvasLastSeen: PropTypes.number,
+  canvasResponse: PropTypes.bool,
+  taskComponentName: PropTypes.string,
 };
 
 export default HistoryDialogView;
