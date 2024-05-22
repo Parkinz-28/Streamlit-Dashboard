@@ -278,7 +278,6 @@ const WorkspaceHeaderView = (props) => {
     handleVersionCreation,
     workSpaceSliceInfo,
     handleVersionChange,
-    setOpenSaveTemplatePopup,
     openDeleteVersionConfirmationPopup,
     setOpenDeleteVersionConfirmationPopup,
     handleDeleteVersion,
@@ -286,9 +285,7 @@ const WorkspaceHeaderView = (props) => {
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
     openExportCanvasPopup,
-    setOpenExportCanvasPopup,
     closeExporCanvasWindow,
-    saveDraftAggregator,
     showTemplatePopup,
     workSpaceNodes,
     openPublishDialog,
@@ -461,7 +458,7 @@ const WorkspaceHeaderView = (props) => {
               <HvButton
                 id={"save-Button"}
                 startIcon={<CompletedStep color={"atmo1"} />}
-                disabled={props.saveButton && !saveDraftAggregator}
+                disabled={props.saveButton}
                 onClick={() => {
                   dispatch(setSavedWorkspace(true));
                   props.handleSaveClick();

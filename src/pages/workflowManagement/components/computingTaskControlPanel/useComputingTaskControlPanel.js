@@ -335,8 +335,6 @@ const useComputingTaskControlPanel = (props) => {
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;
     setIsVectorValidationRequired(isVector);
-    
-
     if (isInstanceData && isUnintialized) {
       if (responseData.default_value?.[currentTaskId]) {
         defaultValues = responseData?.default_value[currentTaskId];

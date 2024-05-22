@@ -575,15 +575,13 @@ const useWorkSpaceCanvas = (props) => {
     useEffect(() => {
         if (
             workSpaceSliceInfo.isControlPanelChangesSaved &&
-            workSpaceSliceInfo.projectIconClick &&
-            workSpaceSliceInfo.saveDraftAggregator
+            workSpaceSliceInfo.projectIconClick
         ) {
             setConfirmationDialog(true);
         }
     }, [
         workSpaceSliceInfo.projectIconClick,
-        workSpaceSliceInfo.isControlPanelChangesSaved,
-        workSpaceSliceInfo.saveDraftAggregator,
+        workSpaceSliceInfo.isControlPanelChangesSaved
     ]);
 
     const keydownHandler = (event) => {
@@ -899,9 +897,6 @@ const useWorkSpaceCanvas = (props) => {
         event.preventDefault();
         if (isDirty === true || isAggregatorPanelDirty === true) {
             setConfirmationModalTrue();
-        } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-            setConfirmationModalTrue();
-            setPanel(false);
         } else {
             setPanel(false);
             setOpenIntregtorDrawer(false);
@@ -967,12 +962,6 @@ const useWorkSpaceCanvas = (props) => {
                 ...initialClickedData,
                 isDrawerClicked: true,
             }));
-        } else if (workSpaceSliceInfo.saveDraftAggregator === true) {
-            setConfirmationModalTrue();
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isDrawerClicked: true,
-            }));
         } else {
             dispatch(setIsAggregatorPanelOpen(false));
             setOpenDrawer(true);
@@ -1026,25 +1015,6 @@ const useWorkSpaceCanvas = (props) => {
             if (node) {
                 const selectedNode = nodes.find((i) => node.id === i.id);
                 dispatch(updateNavigationNodeDetails(selectedNode));
-            }
-        } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-            let nodeHighlightArray = reactFlowInstance
-                ?.getNodes()
-                ?.map((e) =>
-                    e?.data?.label?.toLowerCase() === searchParams?.get("expand")
-                        ? { ...e, selected: true }
-                        : { ...e, selected: false }
-                );
-            reactFlowInstance.setNodes(nodeHighlightArray);
-            setConfirmationModalTrue();
-            setPanel(false);
-            setClicked((prevState) => ({
-                ...initialClickedData,
-                isNodeClicked: true,
-            }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(updateNavigationNodeDetails(selectedNode))
             }
         } else {
             if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
@@ -1109,17 +1079,6 @@ const useWorkSpaceCanvas = (props) => {
                 );
             reactFlowInstance.setNodes(nodeHighlightArray);
             setConfirmationDialog(true);
-        }
-        if (workSpaceSliceInfo.saveDraftAggregator === true) {
-            let nodeHighlightArray = reactFlowInstance
-                ?.getNodes()
-                ?.map((e) =>
-                    e?.data?.label?.toLowerCase() === searchParams?.get("expand")
-                        ? { ...e, selected: true }
-                        : { ...e, selected: false }
-                );
-            reactFlowInstance.setNodes(nodeHighlightArray);
-            setConfirmationModalTrue();
         }
         if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
             setSearchParams({});
@@ -1341,7 +1300,7 @@ const useWorkSpaceCanvas = (props) => {
                 client_updated_at: updatedAt
             },
         })
-            .then((res) => {
+        .then((res) => {
                 if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
                     displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 } else {
@@ -1853,62 +1812,6 @@ const useWorkSpaceCanvas = (props) => {
                 handleSaveClick();
                 resetDefaults();
             }
-        } else if (workSpaceSliceInfo?.saveDraftAggregator === true) {
-            dispatch(setIsAggregatorPanelOpen(false));
-            unSelectAllNodes();
-            dispatch(setAggregatorPanelDirty(false));
-            if (openDrawer === false && clicked.isDrawerClicked) {
-                setOpenDrawer(true);
-                resetDefaults();
-                setPanel(false);
-                unSelectAllNodes();
-            } else if (openContext === false && clicked.isNodeRightClicked) {
-                const selectedNode = nodes.find((e) => e.selected === true);
-                setPositionAndOpenContextMenu(contextEvent, selectedNode);
-                dispatch(setAggregatorPanelDirty(false));
-                resetDefaults();
-            } else if (clicked.isTextLabelClicked) {
-                dispatch(setAggregatorPanelDirty(false));
-                setAddText(true);
-                resetDefaults();
-            } else if (clicked.isNodeClicked) {
-                if (navigationNode?.type === "text") {
-                    setSearchParams({});
-                } else {
-                    if (navigationNode && navigationNode?.id) {
-                        setIsSelectedNode(navigationNode.id);
-                    }
-                    setSearchParams({
-                        expand: navigationNode?.data?.label?.toLowerCase(),
-                    });
-                    setTimeout(() => {
-                        handleOpenPanel();
-                    }, 100);
-                    dispatch(updateNavigationNodeDetails({}));
-                    dispatch(setAggregatorPanelDirty(false));
-
-                }
-                resetDefaults();
-            } else if (clicked.isStudyClicked) {
-                dispatch(setAggregatorPanelDirty(false));
-                setSelection(index);
-                handleStudyChange(study?.study_id);
-                Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-                );
-                resetDefaults();
-            } else if (DROPDOWN_VERSION === studyOrStageLabel) {
-                dispatch(setAggregatorPanelDirty(false));
-                dispatch(setShowVersionPopup(versionValue));
-                setPanel(false);
-                setVersionValue();
-            } else if (studyOrStageLabel === t("newVersion")) {
-                dispatch(setAggregatorPanelDirty(false));
-                dispatch(setSelectedDropdownVersion(versionValue));
-                dispatch(setMajorVersion(versionValue));
-                setPanel(false);
-                setVersionValue();
-            }
         } else {
             handleSaveClick();
             setSearchParams({});
@@ -2222,7 +2125,7 @@ const useWorkSpaceCanvas = (props) => {
     };
 
     const closAggregatorPanel = (value = false) => {
-        if (isDirty || isAggregatorPanelDirty || (workSpaceSliceInfo?.saveDraftAggregator === true && !value)) {
+        if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
             dispatch(setIsAggregatorPanelOpen(false));
