@@ -128,11 +128,19 @@ const AutoBindParameterMappings = (props) => {
               })
           }
           {mappings?.appliedMappings?.length === 0 &&
-            <div className={classes.NoBindingsContainer}>
-              <span className={classes.NoBindidng}>@</span>
-              <span className={classes.NoBindingMessage1}>{t("NoBindings")}</span>
-              <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
-            </div>
+            <>
+              <div className={classes.NoBindingsContainer}>
+                <span className={classes.NoBindidng}>@</span>
+                <span className={classes.NoBindingMessage1}>{t("NoBindings").toLocaleUpperCase()}</span>
+                <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
+              </div>
+              <div className={classes.NoBindingsErrorContainer}>
+                <img alt="" src={ICONS.INFORMATION}></img>
+                <HvTypography id={"no-value-text"}>
+                  {t("NoBindings")}. {t("TryAdjustSourcesAndTargetMessage")}
+                </HvTypography>
+              </div>
+            </>
           }
           <Popper
             open={open}

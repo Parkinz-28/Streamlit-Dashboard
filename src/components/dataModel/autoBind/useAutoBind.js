@@ -94,11 +94,12 @@ const useAutoBind = () => {
                 const targetGroupKey = map.target_group;
                 if (map.validdatabinding) {
                     const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+                    const param = initParamObject[map.target_param_key];
                     if (property.ui_type === TEXTBOX) {
-                        const paramValue = initParamObject[map.target_param_key]?.value;
-                        const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+                        const value = param?.value;
+                        const isBinding = value?.toString()?.includes(ALIAS_START);
                         if (isBinding) {
-                            const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+                            const bindingKey = value.replace(ALIAS_START, "").replace(ALIAS_END, "");
                             const binding = inputMetaDataDetails?.aliases[bindingKey]
                             dispatch(
                                 removeBindingValueInControlPanel({
@@ -158,11 +159,9 @@ const useAutoBind = () => {
             }	
         }
         const message = getDisplayMessage(applied, skipped);
+        dispatch(closeAutoBind());
         if (applied > 0 && includeAutoSaveDraft) {
             dispatch(autoSaveDraft());
-        }
-        else {
-            dispatch(closeAutoBind());
         }
         if(submitCallBackFunc){
             submitCallBackFunc(appliedMappings);
