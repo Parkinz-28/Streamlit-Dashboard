@@ -579,7 +579,7 @@
   "ContextUpdate":"Context Update successful",
   "Modified": "modified",
   "Div": "DIV",
-  "NewVersionWarning": "This canvas is partly compatible with the selected project configuration. Modifications in canvas and tasks are needed.",
+  "NewVersionWarning": "This canvas is partly compatible with the selected project configuration, Modifications in canvas and tasks are needed.",
   "MCPVersion": "MCP Version",
   "OutdatedWarningMsg": "is outdated. Wait for MCP to publish again.",
   "UpdateAnywayButton": "Update Anyway",
