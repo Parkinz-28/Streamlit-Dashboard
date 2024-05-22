@@ -51,6 +51,7 @@ const useGatorTaskControlPanel = (props) => {
   const [dataType, setDataType] = useState([]);
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
   const [showVersion, setShowVersion] = useState(false);
+  const [studyName, setStudyName] = useState('');
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
@@ -203,9 +204,10 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(setReleaseNotesAndVersion({ version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type }))
     setIsPublishedOutdated(resultObject?.is_published_outdated);
     setShowVersion(resultObject?.published_workspace);
+    setStudyName(resultObject?.study_name);
     setIsLoading(false);
   }
-console.log('props', props?.nodes?.filter(item => item.type === 'integrator'))
+
   async function getEvaluatedValues(payload, outputObject) {
     try {
       const data = await getToken(instance, sasApiRequest);
@@ -472,7 +474,8 @@ console.log('props', props?.nodes?.filter(item => item.type === 'integrator'))
     closeHistoryDialog,
     taskData,
     taskInitialData,
-    taskLastSeen
+    taskLastSeen,
+    studyName
   };
 };
 
