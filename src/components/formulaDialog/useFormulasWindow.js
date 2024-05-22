@@ -209,7 +209,7 @@ const useFormulasWindow = (props) => {
         matches?.push(obj?.sourceNodeId);
       }
     });
-
+   
     if (matches.length > 0) {
       getCanvasDetails?.deleteEdgesFunction(matches)
     }

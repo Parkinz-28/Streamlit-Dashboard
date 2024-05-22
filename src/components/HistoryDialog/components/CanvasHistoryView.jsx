@@ -93,17 +93,23 @@ const useStyles = makeStyles((theme) => ({
         margin: "-15px 0px 0px 16px",
         display: "flex"
     },
+    emptyHistory:{
+        padding: "4px 20px 0px 20px",
+        lineHeight: "21px"
+    }
 }));
 
 
 const CanvasHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-
     return (
         <>
             {props?.canvasResponse &&
                 <HvLoading className={styling.loader} />
+            }
+            {props?.canvasData?.length === 0 && !props?.canvasResponse  && 
+             <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!props?.canvasResponse && props?.canvasInitialData > 0 &&
                 <HvDialogContent>

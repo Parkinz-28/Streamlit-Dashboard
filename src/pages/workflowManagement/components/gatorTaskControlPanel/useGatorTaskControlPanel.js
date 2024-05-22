@@ -3,9 +3,9 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
 import {
-  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS
+  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS, GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
-import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
+import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -16,8 +16,9 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT} from "@core/constants";
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND} from "@core/constants";
 import { integratorStatus } from "@core/enums";
+import { useSearchParams } from 'react-router-dom';
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -48,6 +49,9 @@ const useGatorTaskControlPanel = (props) => {
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
   const [dataType, setDataType] = useState([]);
+  const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
+  const [showVersion, setShowVersion] = useState(false);
+  const [studyName, setStudyName] = useState('');
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
@@ -64,11 +68,21 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   );
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+  
+  const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [taskInitialData, setTaskInitialData] = useState();
+  const [taskLastSeen, setTaskLastSeen] = useState();
+  const [taskData, setTaskData] = useState();
+  const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
+
   const [getParameterDataType] = useLazyQuery(
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
@@ -122,6 +136,47 @@ const useGatorTaskControlPanel = (props) => {
     dispatch(resetAggregatorErrors());
   }, [props.node]);
 
+  const lastSeenData = async () => {
+    try {
+      const res = await GetLastAuditSeen({
+      variables: {
+        aggregator_instance_id: props.taskInstanceId,
+        workspaceId: workSpaceSliceInfo?.workSpaceId
+      },
+      fetchPolicy: 'network-only'
+    })
+      setTaskInitialData(res?.data?.aggregator_instance_audit_seen?.length)
+      setTaskLastSeen(res?.data?.aggregator_instance_audit_seen[0].last_audit_id_seen)
+   }catch(error){}
+    };
+
+  const taskInstanceHistory = async() => {
+    try { 
+      const res = await taskHistory({
+      variables: {
+        aggregator_instance_id: props.taskInstanceId,
+        workspace_id : workSpaceSliceInfo?.workSpaceId
+      },
+      fetchPolicy: 'network-only'
+    });
+      setTaskData(res?.data?.fn_get_aggregator_instance_audit)
+    }catch(error){} 
+  };
+
+  useEffect(() => {
+
+    const taskResData = async () => {
+      if(searchParams?.get(HISTORY)){
+        try {
+          await lastSeenData();
+          await taskInstanceHistory();
+        }catch(error){
+        }
+       } 
+    };
+    taskResData();
+  }, [searchParams?.get(HISTORY)])
+
   const updateInitialValues = (resultObject) => {
     const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
     const aggregatorDataModel = resultObject?.aggregator_data_model;
@@ -147,6 +202,9 @@ const useGatorTaskControlPanel = (props) => {
       setReadyOnly(false);
     }
     dispatch(setReleaseNotesAndVersion({ version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type }))
+    setIsPublishedOutdated(resultObject?.is_published_outdated);
+    setShowVersion(resultObject?.published_workspace);
+    setStudyName(resultObject?.study_name);
     setIsLoading(false);
   }
 
@@ -162,14 +220,17 @@ const useGatorTaskControlPanel = (props) => {
       return error
     }
   }
+
   const getParameterData = () => {
+    const stationData = selectedTaskNodeDetails?.data?.station
     setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
       {
         variables: {
           workspaceid: props.workspaceId,
           aggregatorinstanceid: props.taskInstanceId,
-          aggregatortableid: props.tableId
+          aggregatortableid: props.tableId,
+          p_station_name: stationData
         },
       },
       {
@@ -253,6 +314,7 @@ const useGatorTaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       props.setPanel(false);
+      props.setSearchParams({})
       props.unSelectNode();
     }   
   }
@@ -311,8 +373,11 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const onDownloadClick = (item) => {
-    if (item.name) {
-      setOpenExportDialog(true);
+    if(item?.name === EXPORT_TABLE_TO_EXCEL){
+      setOpenTseExportDialog(true);
+    }else{
+      setOpenTaskHistoryDialog(true);
+      setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
     }
   }
 
@@ -349,6 +414,10 @@ const useGatorTaskControlPanel = (props) => {
     .catch((err) => {});
   }
 
+  const  closeHistoryDialog = ()=>{
+    setOpenTaskHistoryDialog(false);
+    setSearchParams({expand : searchParams.get(EXPAND)})
+  }
   
   return {
     isViewerRole,
@@ -398,7 +467,15 @@ const useGatorTaskControlPanel = (props) => {
     getDataTypes,
     dataType,
     setDataType,
-    updatedDataModel
+    updatedDataModel,
+    isPublishedOutdated,
+    showVersion,
+    openTaskHistoryDialog,
+    closeHistoryDialog,
+    taskData,
+    taskInitialData,
+    taskLastSeen,
+    studyName
   };
 };
 

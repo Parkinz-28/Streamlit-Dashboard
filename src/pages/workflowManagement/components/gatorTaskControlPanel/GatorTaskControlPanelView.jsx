@@ -28,13 +28,14 @@ import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
-import {  EXPORT_TABLE_TO_EXCEL } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, AGGREGATOR } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -89,6 +90,14 @@ function GatorTaskControlPanelView(props) {
     dataType,
     updatedDataModel,
     setDataType,
+    isPublishedOutdated,
+    showVersion,
+    openTaskHistoryDialog,
+    closeHistoryDialog,
+    taskData,
+    taskInitialData,
+    taskLastSeen,
+    studyName
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -280,7 +289,7 @@ function GatorTaskControlPanelView(props) {
     },
     versionDisplay:{
       display: 'flex', 
-      width: 320, 
+      width: 'auto', 
       height: 32, 
       alignItems: "center"
     },
@@ -295,11 +304,12 @@ function GatorTaskControlPanelView(props) {
     },
     updatePull:{
       display: 'flex', 
-      width: 240, 
+      width: 'auto', 
       height: 32, 
       alignItems: "center", 
       justifyContent: "space-around", 
-      background: `${theme.hv.palette.semantic.sema20}`
+      background: `${theme.hv.palette.semantic.sema20}`,
+      padding: '0 5px'
     },
     versionLatest:{
       color: theme.hv.palette.semantic.sema1
@@ -324,6 +334,15 @@ function GatorTaskControlPanelView(props) {
         marginRight: "5px"
       },
     },
+    greenNodeWarningMsg: {
+      display: 'flex', 
+      width: 'auto', 
+      height: 32, 
+      alignItems: "center", 
+      justifyContent: "space-around", 
+      background: `${theme.hv.palette.semantic.sema20}`,
+      padding: '0 5px'
+    }
   }));
 
   const classes = useStyles();
@@ -348,6 +367,27 @@ function GatorTaskControlPanelView(props) {
   let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
   let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
   let isAggregator = node?.type === taskNodeTypes.aggregator;
+  const dropDownMenus =
+    isAggregator === true
+      ? [
+          {
+            label: t("TaskHistoryLabel"),
+            name: TASK_HISTORY,
+            icon: <img alt="" src={ICONS.HISTORY}></img>,
+          },
+          {
+            label: t("ExportToExcel"),
+            name: EXPORT_TABLE_TO_EXCEL,
+            icon: <DocExcel />,
+          },
+        ]
+      : [
+          {
+            label: t("ExportToExcel"),
+            name: EXPORT_TABLE_TO_EXCEL,
+            icon: <DocExcel />,
+          },
+        ];
   return (
     <>
       {displayPanel && (
@@ -543,6 +583,20 @@ function GatorTaskControlPanelView(props) {
                     {pulledStatus !== integratorStatus.Latest && (
                       <div className={classes.updatePull}>
                         <Fail />
+                        {
+                          isPublishedOutdated && pulledStatus === integratorStatus.Outdated ? 
+                          <>
+                          <HvTypography>{`${studyName} ${t('version')} ${showVersion?.major_version} ${t('OutdatedWarningMsg', {studyName})}`}</HvTypography>
+                          <HvButton
+                          category="ghost"
+                          classes={{ ghost: classes.updateButton }}
+                          onClick={handleUpdatePulledData}
+                        >
+                          {t("UpdateAnywayButton")}
+                        </HvButton>
+                        </>
+                        :
+                        <>
                         <HvTypography>{t("NewDataAvailable")}</HvTypography>
                         <HvButton
                           category="ghost"
@@ -551,6 +605,9 @@ function GatorTaskControlPanelView(props) {
                         >
                           {t("updateBtnTitle")}
                         </HvButton>
+                        </>
+                        }
+                        
                       </div>
                     )}
                  </div>
@@ -559,6 +616,11 @@ function GatorTaskControlPanelView(props) {
                 !isProjectArchived && pulledVersion !== null &&
                 node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available && (
                   <div className={classes.versionDisplay}>
+                    {
+                      isPublishedOutdated && pulledStatus === integratorStatus.Latest ? 
+                      <HvTypography className={classes.greenNodeWarningMsg}>{`${studyName} ${t('version')} ${showVersion?.major_version} ${t('OutdatedWarningMsg',{studyName})}`}</HvTypography>
+                      : ''
+                    }
                     <HvTypography
                       className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
                           ? classes.versionLatest
@@ -599,13 +661,7 @@ function GatorTaskControlPanelView(props) {
                 <HvDropDownMenu
                   id="download_dropdown"
                   keepOpened={false}
-                  dataList={[
-                    {
-                      label: t("ExportTableToExcel"),
-                      name: EXPORT_TABLE_TO_EXCEL,
-                      icon: <DocExcel />,
-                    },
-                  ]}
+                  dataList= {dropDownMenus}
                   onContainerCreation={() => { }}
                   onClick={(e, item) => {
                     onDownloadClick(item);
@@ -712,6 +768,18 @@ function GatorTaskControlPanelView(props) {
           />
       }
       <AddEditColumnModel />
+      {(openTaskHistoryDialog) && (
+        <HistoryDialogView
+            openHistoryDialogView={openTaskHistoryDialog}
+            openTaskHistoryView={true}
+            closeHistoryDialog={closeHistoryDialog}
+            title={t("AggHistory")}
+            taskData= {taskData}
+            taskInitialData={taskInitialData}
+            taskLastSeen={taskLastSeen}
+            taskComponentName = {AGGREGATOR[1]}
+          />
+      )}
     </>
   );
 }

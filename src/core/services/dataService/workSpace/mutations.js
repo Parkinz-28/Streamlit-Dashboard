@@ -306,6 +306,30 @@ export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspacei
   }
 }`
 
+export const AGG_INSTANCE_HISTORY = gql`
+  mutation TaskAggregatorHistory(
+    $aggregator_instance_id: Int!
+    $workspace_id: Int!
+  ) {
+    fn_get_aggregator_instance_audit(
+      args: {
+        w_aggregator_instance_id: $aggregator_instance_id
+        w_workspace_id: $workspace_id
+      }
+    ) {
+      action
+      audit_id
+      aggregator_instance_id
+      workspace_id
+      updated_at
+      changed_by {
+        email_id
+        family_name
+        given_name
+      }
+    }
+  }
+`;
 export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!) {
   fn_get_workspace_audit(args: {w_workspace_id: $workspaceid}, order_by: { audit_id: desc }) {
     action

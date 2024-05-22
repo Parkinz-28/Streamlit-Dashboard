@@ -339,8 +339,8 @@ export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid
 }`
 
 export const GET_AGGREGATOR_DATA = gql`
-query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!) {
-  get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid}) {
+query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstanceid: Int, $aggregatortableid: Int!, $p_station_name: String!) {
+  get_aggregator_table_instance_data(args: {aggregatorinstanceid: $aggregatorinstanceid, workspaceid: $workspaceid, aggregatortableid: $aggregatortableid, p_station_name: $p_station_name}) {
     gator_type
     gator_type
     aggregator_table_id
@@ -364,6 +364,11 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     pulled_workspace_version
     pulled_status
     additional_configuration
+    is_published_outdated
+    published_workspace {
+      is_context_outdated
+      major_version
+    }
   }
 }`
 
@@ -405,7 +410,7 @@ query CompareWorkspaceProjectContext($workspaceid:Int!,$projectid:Int!) {
 }`
 
 export const GET_MODIFIED_STATUS = gql`
-  query GetModifiedStatus($aggregatorInstanceId: Int!) {
+  query GetModifiedStatus($aggregatorInstanceId: Int) {
     aggregator_instance(where: {aggregator_instance_id: {_eq: $aggregatorInstanceId}}) {
       aggregator_instance_id
       updated_data_model
@@ -419,6 +424,21 @@ query GetLastAuditSeenTaskInstance($workspaceId: Int!, $taskInstanceId: Int!) {
   }
 }`
 
+export const GET_LAST_AGG_AUDIT_SEEN = gql`
+  query GetLastAuditSeenAggregator(
+    $workspaceId: Int!
+    $aggregator_instance_id: Int!
+  ) {
+    aggregator_instance_audit_seen(
+      where: {
+        workspace_id: { _eq: $workspaceId }
+        aggregator_instance_id: { _eq: $aggregator_instance_id }
+      }
+    ) {
+      last_audit_id_seen
+    }
+  }
+`;
 export const GET_LAST_CANVAS_SEEN = gql`
 query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {

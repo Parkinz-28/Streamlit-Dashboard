@@ -8,7 +8,8 @@ import {
   HvButton,
   HvTextArea,
   HvDropdown,
-  HvTypography
+  HvTypography,
+  HvBanner
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
@@ -40,7 +41,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.semantic.sema1
   },
   versionOutdated:{
-    color: theme.hv.palette.atmosphere.atmo5
+    color: theme.hv.palette.accent.acce1
   },
   disableVersion: {
     float: "left",
@@ -131,6 +132,18 @@ const useStyles = makeStyles((theme) => ({
     fontSize: '12px',
     marginTop: '7px',
     fontWeight: 'bold'
+  },
+  bannerUI: {
+    position:'relative',
+    top: '15px !important'
+  },
+  outdatedBanner: {
+    '& .HvBannerContent-action': {
+      display:'none'
+    }
+  },
+  obsoleteVersion: {
+    color: theme.hv.palette.accent.acce3
   }
 }));
 const NewVersionPopup = (props) => {
@@ -145,7 +158,8 @@ const NewVersionPopup = (props) => {
     handleOptionSelection,
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
-    selectedOption
+    selectedOption,
+    isWorkspaceOutdated
   } = useNewVersionPopup(props);
 
   return (
@@ -195,13 +209,19 @@ const NewVersionPopup = (props) => {
                 label: (
                   <div className={classes.versionDropDownRoot}>
                     <HvTypography
-                      className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} ${data?.current_status === CURRENT ? classes.versionApproved : data?.current_status === OUTDATED ? classes.versionOutdated : ''}`}
+                      className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} 
+                      ${data?.current_status === CURRENT && !isWorkspaceOutdated ? classes.versionApproved : data?.current_status === OUTDATED ? 
+                        classes.versionOutdated : data?.current_status === CURRENT && isWorkspaceOutdated ?
+                      classes.obsoleteVersion : ''}`}
                     >
                       {`Version ${data.version_num}`}
                     </HvTypography>
                     <HvTypography
                       variant="highlightText"
-                      className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} ${data?.current_status === CURRENT ? classes.versionApproved : data?.current_status === OUTDATED ? classes.versionOutdated : ''}`}
+                      className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} 
+                      ${data?.current_status === CURRENT && !isWorkspaceOutdated ? classes.versionApproved : data?.current_status === OUTDATED ? 
+                        classes.versionOutdated : data?.current_status === CURRENT && isWorkspaceOutdated ?
+                      classes.obsoleteVersion : ''}`}
                     >
                       {`${data.display_name}`.toUpperCase()}
                     </HvTypography>
@@ -223,6 +243,12 @@ const NewVersionPopup = (props) => {
             {t("CREATEFROMBLANK")}
           </div>
         </div>
+        {
+          isWorkspaceOutdated ? 
+        <HvBanner classes={{root: classes.bannerUI}} className={classes.outdatedBanner} open variant='warning' showIcon label={t('NewVersionWarning')}/> 
+        : ''
+        }
+
       </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>

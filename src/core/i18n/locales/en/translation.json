@@ -404,7 +404,7 @@
   "OutputParameterLabel": "Output Parameters",
   "Select_Parameter": "Select parameter",
   "Select_Task": "Select task",
-  "Version": "version",
+  "Version": "Version",
   "DeleteVersion_Successful": "Study version successfully deleted",
   "DeleteVersion_Failed": "Study version deletion failed",
   "DeleteVersion": "Delete Version",
@@ -569,7 +569,9 @@
   "CreateVersion" : "Create Version",
   "GridStarRevision": "GridStar Revision",
   "TaskCreated": "Added task to canvas",
+  "GatorTaskCreated" : "Aggregator added to canvas",
   "SavedNewDraft": "Saved draft",
+  "AGGSaveDraft" : "Edited aggregator",
   "DiscardedDraft": "Discarded draft",
   "Calculated": "Calculated",
   "Calculation": "Calculation",
@@ -577,6 +579,9 @@
   "ContextUpdate":"Context Update successful",
   "Modified": "modified",
   "Div": "DIV",
+  "NewVersionWarning": "This canvas is partly compatible with the selected project configuration, Modifications in canvas and tasks are needed.",
+  "OutdatedWarningMsg": "is outdated. Wait for {{studyName}} to publish again.",
+  "UpdateAnywayButton": "Update Anyway",
   "PartialyCompatible":"PARTLY COMPATIBLE",
   "CompatibleText":"Description of what MCP Base Design Monopole v1 means and some more description of what MCp Design Sym Monopole v1 means.",
   "CompatibleWarningText":"This template is partly compatible with the selected project configuration. Modifications in canvas and task are needed.",
@@ -590,5 +595,6 @@
   "PublishedVersionAsApproved": "Published version as Approved",
   "CreatedVersionBasedOn": "Created version based on",
   "CanvasByProjectDuplication": "Canvas created by project duplication",
-  "CreatedVersionFromBlankCanvas": "Created version from blank canvas"
+  "CreatedVersionFromBlankCanvas": "Created version from blank canvas",
+  "AggHistory" : "Aggregator History"
 }
