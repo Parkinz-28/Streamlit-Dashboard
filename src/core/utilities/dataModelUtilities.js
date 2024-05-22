@@ -378,7 +378,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     let valueType = getVectorType(item.value);
     const isScalar = (item, isTSENode) => {
       const InputTypeCheckError = getInputCheckError(item, { messageKey: messageKeys.InvalidInput }, false, isTSENode);
-      if (InputTypeCheckError.length > 0) {
+      if (InputTypeCheckError.length > 0 && !(item?.isBinding && item?.value === EMPTY_VAL)) {
         return false;
       }
       return true;
@@ -408,7 +408,7 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
     switch (dimensionType) {
       case 'Scalar':
         const isScalarValue = isScalar(item, isTSENode);
-        if (!isScalarValue && !(item?.isBinding && item?.value === EMPTY_VAL)) {
+        if (!isScalarValue) {
           errors = [...errors, ERRORS_MESSAGES[messageKeys.InvalidInput]]
         }
         break;
