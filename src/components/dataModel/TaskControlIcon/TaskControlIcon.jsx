@@ -4,7 +4,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME , NO_TAG  } from "@core/constants";
+import { MAX_TASK_NAME , NO_TAG , MARK_SUCCESS } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const useStyles = makeStyles((theme) => ({
@@ -74,16 +74,20 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             paddingTop: '4px'
         },
         lContainer:{
-            border: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
-            height: "15px",
-            margin: "9px 0px 0px 0px"
-
+            borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            height: "20px",
+            margin: "6px 0px 0px 0px",
+            paddingLeft: "5px",
+            display: "flex",
+            marginBottom: "5px"
         },
         lContainer1:{
-            border: `2px solid ${theme.hv.palette.accent.acce2}`,
-            height: "15px",
-            margin: "9px 0px 0px 0px"
- 
+                borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+                height: "20px",
+                margin: "6px 0px 0px 0px",
+                paddingLeft: "5px",
+                display: "flex",
+                marginBottom: "5px"
         }
     }));
     const classes = useStyles();
@@ -106,7 +110,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}
             >
-            <span className={`${Status === t("Success") 
+            <span className={`${Status === MARK_SUCCESS
                         ? classes.lContainer1 
                         : classes.lContainer}`}></span>
                 <span className={classes.inputIcon}>
