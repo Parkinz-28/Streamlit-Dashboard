@@ -63,7 +63,8 @@ function TSETaskControlPanelView(props) {
     taskInitialData,
     taskLastSeen,
     taskData,
-    closeHistoryDialog
+    closeHistoryDialog,
+    taskResponse
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -318,6 +319,7 @@ function TSETaskControlPanelView(props) {
           taskInitialData={taskInitialData}
           taskLastSeen={taskLastSeen}
           taskComponentName = {t("Mca")}
+          taskResponse = {taskResponse}
         />
       )}
     </>

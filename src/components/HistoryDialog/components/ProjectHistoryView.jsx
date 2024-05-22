@@ -6,7 +6,6 @@ import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Tool, Add } from "@hitachivantara/uikit-react-icons";
-import useHistoryDialogView from "@components/HistoryDialog/useHistoryDialog";
 import StageHistoryView from "./StageHistoryView";
 import TitleHistoryView from "./TitleHistoryView";
 import AddedStationHistoryView from "./AddedStationHistoryView";
@@ -19,6 +18,7 @@ import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -157,9 +157,7 @@ const ProjectHistoryView = (props) => {
                         )
                     })}
                     {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id).length > 0 && (
-                        <>
                             <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
-                        </>
                     )}
                     {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
@@ -313,5 +311,12 @@ const ProjectHistoryView = (props) => {
         </>
     );
 };
+
+ProjectHistoryView.propTypes = {
+    auditResponse: PropTypes.bool,
+    auditData: PropTypes.object,
+    auditInitialData: PropTypes.number,
+    auditLastSeen: PropTypes.number
+  };
 
 export default ProjectHistoryView;

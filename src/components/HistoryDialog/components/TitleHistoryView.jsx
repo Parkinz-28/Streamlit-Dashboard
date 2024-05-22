@@ -5,6 +5,7 @@ import {
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   projectNameStyle: {
@@ -39,7 +40,6 @@ const TitleHistoryView = (props) => {
   const { t } = useTranslation();
 
   return (
-    <>
       <HvDialogContent className={styling.projectNameStyle}>
         <HvTypography className={styling.titleNameStyle}>
           {t("ResourceHeaderName")}
@@ -52,8 +52,11 @@ const TitleHistoryView = (props) => {
           {props?.auditTracingData?.updated_values?.project_name?.new}
         </HvTypography>
       </HvDialogContent>
-    </>
   )
+};
+
+TitleHistoryView.propTypes = {
+  auditTracingData: PropTypes.object
 };
 
 export default TitleHistoryView;

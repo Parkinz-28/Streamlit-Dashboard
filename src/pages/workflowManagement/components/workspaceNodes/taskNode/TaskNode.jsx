@@ -271,8 +271,7 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
       break;
-    case (MMT_TASKID?.includes(props?.data?.taskId) ||
-      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+    case MMT_TASKID?.includes(props?.data?.taskId) &&
       (statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.Uninitialized ||
         props?.data?.current_status === taskExecutionStatus.Uninitialized):
@@ -280,8 +279,7 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
-    case (MMT_TASKID?.includes(props?.data?.taskId) ||
-      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+    case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status === undefined &&
       props?.data?.current_status === undefined:
       className = `${classes.uninitializedStyle} ${
