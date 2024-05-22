@@ -164,9 +164,7 @@ const useAutoBind = () => {
         const message = getDisplayMessage(applied, skipped);
         dispatch(closeAutoBind());
         if (applied > 0 && includeAutoSaveDraft) {
-            setTimeout(()=>{
-                dispatch(autoSaveDraft());
-            },3000)
+            dispatch(autoSaveDraft());
         }
         if(submitCallBackFunc){
             submitCallBackFunc(appliedMappings);
