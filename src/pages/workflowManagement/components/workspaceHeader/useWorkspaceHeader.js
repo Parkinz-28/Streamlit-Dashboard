@@ -26,6 +26,7 @@ const useWorkspaceHeader = (props) => {
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
   const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
@@ -347,7 +348,8 @@ const useWorkspaceHeader = (props) => {
     canvasInitialData,
     canvasLastSeen,
     canvasResponse,
-    openCanvasHistoryView
+    openCanvasHistoryView,
+    saveDraftAggregator
   };
 }
 export default useWorkspaceHeader;

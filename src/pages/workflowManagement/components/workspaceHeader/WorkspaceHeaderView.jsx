@@ -304,7 +304,8 @@ const WorkspaceHeaderView = (props) => {
     canvasInitialData,
     canvasLastSeen,
     canvasResponse,
-    openCanvasHistoryView
+    openCanvasHistoryView,
+    saveDraftAggregator
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -458,7 +459,7 @@ const WorkspaceHeaderView = (props) => {
               <HvButton
                 id={"save-Button"}
                 startIcon={<CompletedStep color={"atmo1"} />}
-                disabled={props.saveButton}
+                disabled={props.saveButton && !saveDraftAggregator}
                 onClick={() => {
                   dispatch(setSavedWorkspace(true));
                   props.handleSaveClick();
