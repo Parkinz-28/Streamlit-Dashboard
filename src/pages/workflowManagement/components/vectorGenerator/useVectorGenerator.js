@@ -7,7 +7,6 @@ import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_U
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "@core/enums";
-import { resetIsVectorsRemovedByAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
 
 const useVectorGenerator = (props) => {
     const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -33,7 +32,6 @@ const useVectorGenerator = (props) => {
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
     const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
-    const isVectorsRemovedByAutoBind = useSelector((state) => state.autoBindStore.isVectorsRemovedByAutoBind);
     const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     useEffect(() => {
@@ -113,9 +111,6 @@ const useVectorGenerator = (props) => {
             props.setInputMetaData(updatedInputMetaData);
             props.setVectorResults(generatedVectorValues, updatedInputMetaData);
             props.handleShowHideVectorGenerator(false);
-            if(isVectorsRemovedByAutoBind){
-                dispatch(resetIsVectorsRemovedByAutoBind())
-            }
             if (isFormDirty && (generatedVectorValues.length || props.executionStatus === taskExecutionStatus.Draft)) {
                 handleIsDirty();
             }

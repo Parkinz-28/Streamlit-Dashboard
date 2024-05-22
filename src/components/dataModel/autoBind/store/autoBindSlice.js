@@ -2,7 +2,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
     isDataLoading: false,
-    isVectorsRemovedByAutoBind: false,
     open: false,
     canAddSource: true,
     includeAutoSaveDraft: false,
@@ -29,12 +28,6 @@ export const autoBindSlice = createSlice({
     name: "autoBindStore",
     initialState,
     reducers: {
-        makeVectorsDirty:(state)=>{
-            state.isVectorsRemovedByAutoBind = true;
-        },
-        resetIsVectorsRemovedByAutoBind: (state) => {
-            state.isVectorsRemovedByAutoBind = false;
-        },
         updateLoadingDataStatus: (state,action) => {
             state.isDataLoading = action.payload;
         },
@@ -184,8 +177,6 @@ export const autoBindSlice = createSlice({
 });
 
 export const {
-    makeVectorsDirty,
-    resetIsVectorsRemovedByAutoBind,
     updateLoadingDataStatus,
     displayAutoBind,
     closeAutoBind,

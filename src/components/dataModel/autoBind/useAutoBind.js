@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus, makeVectorsDirty } from './store/autoBindSlice';
+import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useMutation } from "@apollo/client";
 import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -125,9 +125,6 @@ const useAutoBind = () => {
                     };
                     tempBindingKeys = tempBindingKeys + 1;
                     sourceNodes = [...sourceNodes, map.sourcenodeid];
-                    if(param?.isVectorGenerated){
-                        dispatch(makeVectorsDirty());
-                    }
                     dispatch(
                         updatedBindingValueInControlPanel({
                             groupKey: targetGroupKey,
