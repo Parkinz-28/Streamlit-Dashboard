@@ -589,11 +589,39 @@ const DataBindingView = (props) => {
   const isTargetValueNull = targetValue === null || targetValue === "null" 
   const typeValue = props?.valueType === STRING
   const targetValueNullCheck = !(isTargetValueNull || typeValue)
-  const taskParamValue = taskValue !== "" && paramValue !== ""
   const arrayTypeCheck = Array.isArray(suggestionParamList) 
   const paramListLength = suggestionParamList.length === 0
   const unitValueLength = props.unitValue.length !== 0
   const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
+  
+  let isAggrigator;
+  if(props?.isAggrigator){
+    isAggrigator=ICONS.INTEGRATOR
+  }                             
+  else{ 
+    isAggrigator=ICONS.COMPUTINGTASK
+  }
+
+  let taskParamValueIcon;
+  let taskParamValueTargetClass;
+  let taskParamValueInputClass;
+  let taskParamValueAfterInputClass;
+  let taskParamValueNewTargetClass;
+  if(taskValue !== "" && paramValue !== ""){
+    taskParamValueIcon = ICONS.ATSIGNBLUECOLOR
+    taskParamValueTargetClass = classes.targetContenerGrid
+    taskParamValueInputClass = classes.inputBoxAfterBind 
+    taskParamValueAfterInputClass = classes.valueInputAfterBind 
+    taskParamValueNewTargetClass = classes.newTargetValueAfterBind 
+  }
+  else{
+    taskParamValueIcon = ICONS.ATSIGN
+    taskParamValueTargetClass = classes.backgrounColorGrid
+    taskParamValueInputClass = classes.inputBox
+    taskParamValueAfterInputClass = classes.valueInput
+    taskParamValueNewTargetClass = classes.newTargetValueBeforeBind
+  }
+ 
   let dataValue;
   if (unitValueLength){
    dataValue= unitTargetValue?.label
@@ -750,14 +778,14 @@ const DataBindingView = (props) => {
                 <img
                   alt=""
                   style={{ paddingLeft: "20px" }}
-                  src={taskParamValue ? ICONS.ATSIGNBLUECOLOR : ICONS.ATSIGN}
+                  src={taskParamValueIcon}
                 />
               </HvGrid>
               <HvGrid
                 container
                 xs={5}
                 spacing={0}
-                className={taskParamValue ? classes.targetContenerGrid : classes.backgrounColorGrid}
+                className={taskParamValueTargetClass}
                 readOnly={true}
               >
                 <HvGrid item spacing={1} xs={6}>
@@ -780,11 +808,7 @@ const DataBindingView = (props) => {
                             <div className= {classes.highlightDisplay}></div>
                             <img
                               alt=""
-                              src={
-                                props?.isAggrigator
-                                  ? ICONS.INTEGRATOR
-                                  : ICONS.COMPUTINGTASK
-                              }
+                              src={isAggrigator}
                               className={classes.allInputIcon}
                             />
                             {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
@@ -794,7 +818,7 @@ const DataBindingView = (props) => {
                           }
                           value={taskData}
                           readOnly={true}
-                          className={taskParamValue ? classes.inputBoxAfterBind : classes.inputBox}
+                          className={taskParamValueInputClass}
                         />
                       </div>
                     </HvTooltip>
@@ -821,7 +845,7 @@ const DataBindingView = (props) => {
                       }
                       value={props.title}
                       readOnly={true}
-                      className={taskParamValue ? classes.inputBoxAfterBind : classes.inputBox}
+                      className={taskParamValueInputClass}
                     />
                     </div>
                     </HvTooltip>
@@ -845,13 +869,13 @@ const DataBindingView = (props) => {
                         }
                       >
                         <div
-                          className={`${taskParamValue ? classes.valueInputAfterBind : classes.valueInput}`}
+                          className={`${taskParamValueAfterInputClass}`}
                         >
                           <div
                             dangerouslySetInnerHTML={{
                               __html: `${formattedTargetValue}`,
                             }}
-                            className={` ${taskParamValue ? classes.newTargetValueAfterBind : classes.newTargetValueBeforeBind}`}
+                            className={` ${taskParamValueNewTargetClass}`}
                           ></div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
