@@ -1258,7 +1258,8 @@ const useWorkSpaceCanvas = (props) => {
                 version: data?.version,
                 workspaceId: currentWorkspace.workspaceId,
                 station:DEFAULT_STATION,
-                station_name:defaultStationSiteName
+                station_name:defaultStationSiteName,
+                default_status: data?.default_status
             },
         };
 
