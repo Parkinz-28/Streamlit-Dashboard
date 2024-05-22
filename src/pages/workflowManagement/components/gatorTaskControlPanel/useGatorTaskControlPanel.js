@@ -80,6 +80,7 @@ const useGatorTaskControlPanel = (props) => {
   const [taskInitialData, setTaskInitialData] = useState();
   const [taskLastSeen, setTaskLastSeen] = useState();
   const [taskData, setTaskData] = useState();
+  const [taskResponse, setTaskResponse] = useState();
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
 
@@ -168,9 +169,13 @@ const useGatorTaskControlPanel = (props) => {
     const taskResData = async () => {
       if(searchParams?.get(HISTORY)){
         try {
+          setTaskResponse(true)
+          setOpenTaskHistoryDialog(true);
           await lastSeenData();
           await taskInstanceHistory();
         }catch(error){
+        }finally{
+          setTaskResponse(false);
         }
        } 
     };
@@ -475,7 +480,8 @@ const useGatorTaskControlPanel = (props) => {
     taskData,
     taskInitialData,
     taskLastSeen,
-    studyName
+    studyName,
+    taskResponse
   };
 };
 

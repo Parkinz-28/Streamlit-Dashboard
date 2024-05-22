@@ -507,9 +507,20 @@ const SecondTableSelector = (props) => {
       <HvTableCell colSpan={100}></HvTableCell>
     </HvTableRow>
   );
-  const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
-    AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
-    
+
+  const isAcDcFirstGroup = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId;
+  const isAcDcSecondGroup = AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId;
+  let customParams = [];
+  if (isAcDcFirstGroup) {
+    customParams = AC_ARRESTER_PARAMS
+  }
+  else if (isAcDcSecondGroup) {
+    customParams = DC_ARRESTER_PARAMS
+  }
+  else {
+    customParams = []
+  }
+
   const formatData = (cellRecord) => {
     let record =JSON.parse(JSON.stringify(cellRecord?.row?.values));
     if (record[ENERGYCOL]) {
@@ -711,6 +722,7 @@ const SecondTableSelector = (props) => {
 SecondTableSelector.propTypes = {
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  groupId: PropTypes.number
 };
 
 SecondTableSelector.defaultProps = {
