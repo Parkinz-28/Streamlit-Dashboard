@@ -728,19 +728,6 @@ const useWorkSpaceCanvas = (props) => {
         setPanel(true);
     };
 
-    const escFunction = (event) => {
-        if (event.key === ESCAPE) {
-            if (isDirty === true || isAggregatorPanelDirty === true) {
-                setConfirmationModalTrue();
-            } else {
-                setOpenIntregtorDrawer(false);
-                setOpenDrawer(false);
-                setPanel(false);
-                unSelectAllNodes();
-            }
-        }
-    };
-
     useEffect(() => {
         if (!isDirty) {
             dispatch(setControlPanelDirty(false));
@@ -837,12 +824,6 @@ const useWorkSpaceCanvas = (props) => {
         }
     }, [nodeText, textNodeId, fontSize, setNodes]);
 
-    useEffect(() => {
-        document.addEventListener("keydown", escFunction, false);
-        return () => {
-            document.removeEventListener("keydown", escFunction, false);
-        };
-    }, [escFunction]);
 
     //useEffect for TASK nodes when task nodes text or id changes
     useEffect(() => {
