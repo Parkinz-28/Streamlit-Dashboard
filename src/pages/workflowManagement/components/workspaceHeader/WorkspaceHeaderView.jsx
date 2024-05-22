@@ -266,6 +266,9 @@ const useStyles = makeStyles((theme) => ({
   },
   obsoleteVersionText: {
     color: theme.hv.palette.semantic.sema5
+  },
+  hidePublishBtn: {
+    display:'none'
   }
 }));
 
@@ -307,7 +310,8 @@ const WorkspaceHeaderView = (props) => {
     canvasInitialData,
     canvasLastSeen,
     canvasResponse,
-    openCanvasHistoryView
+    openCanvasHistoryView,
+    isViewerRole
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -574,7 +578,7 @@ const WorkspaceHeaderView = (props) => {
                 <HvButton
                   startIcon={<Deploy color={"atmo1"} />}
                   id={"publish-study-btn"}
-                  className={classes.publishButton}
+                  className={isViewerRole ? classes.hidePublishBtn : classes.publishButton}
                   disabled={showTemplatePopup || isCanvasLocked || isWorkspaceOutdated}
                   category="primary"
                   aria-label="Play"

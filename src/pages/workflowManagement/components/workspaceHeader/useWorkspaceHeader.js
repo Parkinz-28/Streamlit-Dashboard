@@ -44,6 +44,7 @@ const useWorkspaceHeader = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -359,7 +360,8 @@ const useWorkspaceHeader = (props) => {
     canvasInitialData,
     canvasLastSeen,
     canvasResponse,
-    openCanvasHistoryView
+    openCanvasHistoryView,
+    isViewerRole
   };
 }
 export default useWorkspaceHeader;
