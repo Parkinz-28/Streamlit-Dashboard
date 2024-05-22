@@ -40,7 +40,7 @@ import {
     COPY_NODE,
     DEFAULT_STATION,
     MULTI_SELECTION,
-    HISTORY,
+    HISTORY
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -242,6 +242,7 @@ const useWorkSpaceCanvas = (props) => {
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {
@@ -425,9 +426,22 @@ const useWorkSpaceCanvas = (props) => {
                 }
                 dispatch(setSelectedDropdownVersion(""));
                 {
+                    let searchParamExpand;
+                    if(searchParams?.get(EXPAND) !== null && searchParams?.get(HISTORY) !==null){
+                        searchParamExpand = `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}`
+                    }
+                    else if(searchParams?.get(EXPAND)){
+                        searchParamExpand = `?expand=${searchParams?.get(EXPAND)}`
+                    }
+                    else if(searchParams?.get(HISTORY)){
+                        searchParamExpand = `?history=${searchParams?.get(HISTORY)}`
+                    }
+                    else {
+                        searchParamExpand = ''
+                    }
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParams?.get(HISTORY) ? `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}` : searchParams?.get(EXPAND) ? `?expand=${searchParams?.get(EXPAND)}` : ''}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParamExpand}`)
+                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
@@ -576,23 +590,21 @@ const useWorkSpaceCanvas = (props) => {
         const shouldArchiveCheck = !propsisProjectArchived && !(isPublished && studyShortName === STUDY_MCP);
         const isCtrlS = event?.ctrlKey && event?.key?.toLowerCase() === "s";
         const shouldSave = propssaveButton && isDirty;
-        if (shouldArchiveCheck) {
-            if (isCtrlS) {
-                event.preventDefault();
-                reactFlowWrapper.current.focus();
-                if (openConfirmationDialog) {
-                    handleSaveConfirmation();
-                    setConfirmationDialog(false);
-                }
-                if (shouldSave) {
-                    setTimeout(() => {
-                        workSpaceSliceInfo.saveDraftFunction();
-                    }, 10);
-                } 
-                if (!propssaveButton) {
-                    handleSaveClick();
-                }
-            }
+        if (!shouldArchiveCheck || !isCtrlS) {
+            return;
+        }
+        event.preventDefault();
+        reactFlowWrapper.current.focus();
+    
+        if (openConfirmationDialog) {
+            handleSaveConfirmation();
+            setConfirmationDialog(false);
+        }else  if (shouldSave) {
+            setTimeout(() => {
+                workSpaceSliceInfo.saveDraftFunction();
+            }, 10);
+        } else if (!propssaveButton) {
+            handleSaveClick();
         }
     };
 
@@ -669,7 +681,8 @@ const useWorkSpaceCanvas = (props) => {
             );
         if (
             selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes.length > 0
+            currentWorkspace?.workspace_jsonb?.nodes.length > 0 &&
+            searchParams?.get(EXPAND)
         ) {
             setSearchParams({});
         }
@@ -2340,7 +2353,8 @@ const useWorkSpaceCanvas = (props) => {
         }
         if(nodes.length === 1){
             setSingleNodeSelectionRubberband(nodes[0])
-        }if(!isGatorOrTextNode){
+        }
+        if(!isGatorOrTextNode){
             setDropDownOpen(true)
             setcontextNode({ type: MULTI_SELECTION });
             setPosition({ x: e.clientX, y: e.clientY });

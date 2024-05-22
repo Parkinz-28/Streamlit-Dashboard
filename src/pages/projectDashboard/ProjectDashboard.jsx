@@ -11,6 +11,7 @@ import {
   HvTypography,
   HvContainer,
   HvTag,
+  HvTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
@@ -233,13 +234,45 @@ const ProjectDashboard = (props) => {
       width: "150px",
       lineHeight: "33px"
     },
-    ObsoleteMarker:{
-      color:"#F8AC39;",
-      fontfamily: "Open Sans",
-      fontSize: "10px",
-      lineHeight: "13.62px",
-      fontWeight:"600",
-      paddingBottom:"3px"
+    publishDetails: {
+      display:'flex',
+      justifyContent:'center',
+      height:'20px'
+    },
+    publishedVersion: {
+      paddingTop: '10px',
+      fontSize: '12px',
+      fontWeight: 400,
+      color: theme.hv.palette.semantic.sema1
+    },
+    publishedOutput: {
+      padding: '10px 0 0 5px',
+      fontSize: '10px',
+      fontWeight: 700,
+      color: theme.hv.palette.semantic.sema1
+    },
+    obsoleteVersion: {
+      paddingTop: '10px',
+      fontSize: '12px',
+      fontWeight: 400,
+      color: theme.hv.palette.semantic.sema4
+    },
+    obsoleteOutput: {
+      padding: '10px 0 0 5px',
+      fontSize: '10px',
+      fontWeight: 700,
+      color: theme.hv.palette.semantic.sema4
+    },
+    obsoleteText: {
+      fontSize:'12px',
+      fontWeight: 400,
+      color: `${theme.hv.palette.semantic.sema4} !important`
+    },
+    obsoleteIcon: {
+      padding: '10px 0 0 5px'
+    },
+    versionDetails: {
+      height:'20px'
     }
   }));
   const classes = useStyles();
@@ -377,6 +410,29 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleStudyCardClick(item)}
                   id="study-card"
                 >
+                  <div className={classes.versionDetails}>
+                  {
+                      viewPublish?.view_published_data?.map((pitem, index) => {
+                        const isContextOutdated = pitem?.workspace?.is_context_outdated
+                        if (pitem?.is_current_published === false) { return "" }
+                        else {
+                          return pitem?.study_name === item?.short_name ?
+                          <>
+                          <HvTooltip title={isContextOutdated ? 
+                            <HvTypography className={classes.obsoleteText}>
+                              {t('CanvasObsolete')}
+                            </HvTypography> : ''
+                          }>
+                              <div className={classes.publishDetails}>
+                              <div className={isContextOutdated ? classes.obsoleteVersion : classes.publishedVersion}>{`${t('Version')} ${pitem?.version_num}`}</div>
+                              <div className={isContextOutdated ? classes.obsoleteOutput : classes.publishedOutput}>{pitem?.output_status}</div>
+                              <div className={isContextOutdated ? classes.obsoleteIcon : '' }><img src={isContextOutdated ? ICONS.OBSOLETEROCKET : ICONS.PUBLISHED}/></div>
+                              </div>
+                              </HvTooltip> </>: ""
+                        }
+                      })
+                    }
+                  </div>
                   <HvCardHeader
                     classes={{ title: classes.cardHeaderStyle }}
                     title={
@@ -391,16 +447,7 @@ const ProjectDashboard = (props) => {
                     id="card-header"
                   ></HvCardHeader>
                   <HvCardContent id="card-content" className={classes.cardContentStyle}>
-                    {
-                      viewPublish?.view_published_data?.map((pitem, index) => {
-                        if (pitem?.is_current_published === false) { return "" }
-                        else {
-                          return pitem?.study_name === item?.short_name && item &&
-                          pitem?.workspace?.is_context_outdated === true ?
-                            <HvTypography id="card-Marker" className={classes.ObsoleteMarker}>{t("ObsoleteMarker")}</HvTypography> : ""
-                        }
-                      })
-                    }
+                    
                     {
                       item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
                       :
