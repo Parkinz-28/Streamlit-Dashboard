@@ -661,6 +661,7 @@ export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
 export const CREATEFROMTEMPLATEID = "create-from-template";
 export const CREATEFROMBLANKID = "create-from-blank";
+export const WORKSPACE = "WORKSPACE";
 export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
 export const WORKSPACE_EDITED = "WORKSPACE_EDITED"
@@ -668,5 +669,6 @@ export const MARK_COMPLETED = "MARK AS COMPLETE";
 export const BLANKCANVAS = "BLANK";
 export const COPYVERSION = "COPY_VERSION";
 export const DUPLICATEPROJECT = "DUPLICATE_PROJECT";
+export const COPY_PASTE_NODE = "copy paste node";
 
 
