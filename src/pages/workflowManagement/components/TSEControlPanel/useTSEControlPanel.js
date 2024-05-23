@@ -47,6 +47,7 @@ const useTSETaskControlPanel = (props) => {
   const [taskInitialData, setTaskInitialData] = useState();
   const [taskLastSeen, setTaskLastSeen] = useState();
   const [taskData, setTaskData] = useState();
+  const [taskResponse, setTaskResponse] = useState();
 
   useEffect(() => {
     getTaskDetailsInOut();
@@ -95,9 +96,13 @@ const useTSETaskControlPanel = (props) => {
     const taskResData = async () => {
       if(searchParams?.get(HISTORY)){
         try {
+          setTaskResponse(true);
+          setOpenTaskHistoryDialog(true);
           await LastSeenData();
           await taskInstanceHistory();
         }catch(error){
+        }finally{
+          setTaskResponse(false);
         }
        } 
     };
@@ -374,7 +379,8 @@ const useTSETaskControlPanel = (props) => {
     taskInitialData,
     taskLastSeen,
     taskData,
-    closeHistoryDialog
+    closeHistoryDialog,
+    taskResponse
   };
 };
 

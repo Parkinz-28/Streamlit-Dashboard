@@ -4,6 +4,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -25,8 +26,7 @@ const DeletedStationHistoryView = (props) => {
         <>
             {props?.auditTracingData?.updated_values?.DeletedStation?.map((station, index) => {
                 return (
-                    <>
-                        <HvDialogContent className={styling.projectNameStyle}>
+                        <HvDialogContent key={station?.id} className={styling.projectNameStyle}>
                             <HvTypography>
                                 {t("DeletedStation")}
                             </HvTypography>
@@ -34,11 +34,14 @@ const DeletedStationHistoryView = (props) => {
                                 {station?.station_shortname}
                             </HvTypography>
                         </HvDialogContent>
-                    </>
                 )
             })}
         </>
     )
+};
+
+DeletedStationHistoryView.propTypes = {
+    auditTracingData: PropTypes.object
 };
 
 export default DeletedStationHistoryView;

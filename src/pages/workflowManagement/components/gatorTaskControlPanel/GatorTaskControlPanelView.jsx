@@ -96,9 +96,11 @@ function GatorTaskControlPanelView(props) {
     closeHistoryDialog,
     taskData,
     taskInitialData,
-    taskLastSeen
+    taskLastSeen,
+    studyName,
+    taskResponse
   } = useGatorTaskControlPanel(props);
-console.log('showVersion',showVersion)
+
   const useStyles = makeStyles((theme) => ({
     panelRoot: {
       position: "fixed",
@@ -333,6 +335,15 @@ console.log('showVersion',showVersion)
         marginRight: "5px"
       },
     },
+    greenNodeWarningMsg: {
+      display: 'flex', 
+      width: 'auto', 
+      height: 32, 
+      alignItems: "center", 
+      justifyContent: "space-around", 
+      background: `${theme.hv.palette.semantic.sema20}`,
+      padding: '0 5px'
+    }
   }));
 
   const classes = useStyles();
@@ -574,9 +585,9 @@ console.log('showVersion',showVersion)
                       <div className={classes.updatePull}>
                         <Fail />
                         {
-                          isPublishedOutdated ? 
+                          isPublishedOutdated && pulledStatus === integratorStatus.Outdated ? 
                           <>
-                          <HvTypography>{`${t('MCPVersion')} ${showVersion?.major_version} ${t('OutdatedWarningMsg')}`}</HvTypography>
+                          <HvTypography>{`${studyName} ${t('version')} ${showVersion?.major_version} ${t('OutdatedWarningMsg', {studyName})}`}</HvTypography>
                           <HvButton
                           category="ghost"
                           classes={{ ghost: classes.updateButton }}
@@ -606,11 +617,11 @@ console.log('showVersion',showVersion)
                 !isProjectArchived && pulledVersion !== null &&
                 node?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.Available && (
                   <div className={classes.versionDisplay}>
-                    {/* {
-                      isPublishedOutdated ? 
-                      <HvTypography className={classes.updatePull}>{t('MCPOutdatedWarningMsg')}</HvTypography>
+                    {
+                      isPublishedOutdated && pulledStatus === integratorStatus.Latest ? 
+                      <HvTypography className={classes.greenNodeWarningMsg}>{`${studyName} ${t('version')} ${showVersion?.major_version} ${t('OutdatedWarningMsg',{studyName})}`}</HvTypography>
                       : ''
-                    } */}
+                    }
                     <HvTypography
                       className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
                           ? classes.versionLatest
@@ -768,6 +779,7 @@ console.log('showVersion',showVersion)
             taskInitialData={taskInitialData}
             taskLastSeen={taskLastSeen}
             taskComponentName = {AGGREGATOR[1]}
+            taskResponse = {taskResponse}
           />
       )}
     </>

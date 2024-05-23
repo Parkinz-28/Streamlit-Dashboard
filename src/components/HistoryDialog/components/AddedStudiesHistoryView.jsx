@@ -4,6 +4,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -36,8 +37,7 @@ const AddedStudiesHistoryView = (props) => {
             </HvDialogContent>
             {props?.auditTracingData?.updated_values?.AddedStudies?.map((study) => {
                 return (
-                    <>
-                        <HvDialogContent className={styling.studyNameStyle}>
+                        <HvDialogContent key={study_id} className={styling.studyNameStyle}>
                             <HvTypography>
                                 {t("Added")}
                             </HvTypography>
@@ -45,13 +45,11 @@ const AddedStudiesHistoryView = (props) => {
                                 {study}
                             </HvTypography>
                         </HvDialogContent>
-                    </>
                 )
             })}
             {props?.auditTracingData?.updated_values?.DeletedStudies?.map((study) => {
                 return (
-                    <>
-                        <HvDialogContent className={styling.studyNameStyle}>
+                        <HvDialogContent key={study_id} className={styling.studyNameStyle}>
                             <HvTypography>
                                 {t("Removed")}
                             </HvTypography>
@@ -59,11 +57,14 @@ const AddedStudiesHistoryView = (props) => {
                                 {study}
                             </HvTypography>
                         </HvDialogContent>
-                    </>
                 )
             })}
         </>
     )
+};
+
+AddedStudiesHistoryView.propTypes = {
+    auditTracingData: PropTypes.object
 };
 
 export default AddedStudiesHistoryView;

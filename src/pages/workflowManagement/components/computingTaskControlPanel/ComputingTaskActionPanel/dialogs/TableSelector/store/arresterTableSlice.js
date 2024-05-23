@@ -104,7 +104,7 @@ export const arresterTableSlice = createSlice({
     },
     addArresterTableRecord: (state) => {
       const selectedRecord = { ...state.selectedArresterTableRecord };
-      if(state.currentStatus === taskExecutionStatus.Uninitialized || state.currentStatus === taskExecutionStatus.CopiedNotSaved || state.currentStatus === taskExecutionStatus.NotSaved){
+      if(Object.values(taskExecutionStatus).includes(state.currentStatus)){
         state.currentStatus =  taskExecutionStatus.New;
       }
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.general_inputs', state.controlPanelData.input.general_inputs)

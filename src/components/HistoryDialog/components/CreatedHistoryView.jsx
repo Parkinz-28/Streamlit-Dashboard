@@ -5,6 +5,7 @@ import {
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { FALSE } from "@core/constants";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -69,6 +70,10 @@ const CreatedHistoryView = (props) => {
             }
         </>
     )
+};
+
+CreatedHistoryView.propTypes = {
+    auditTracingData: PropTypes.object
 };
 
 export default CreatedHistoryView;

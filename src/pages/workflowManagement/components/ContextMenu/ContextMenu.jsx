@@ -188,8 +188,8 @@ const ContextMenu = (props) => {
           <HvListItem
             id={`textNodeFontSize${i}`}
             onPointerDown={(e) => {
-              e.preventDefault();
               setFontSize(data.fontSize);
+              setDropDownOpen(false)
               setSaveButton(false);
             }}
             className={data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL}
@@ -209,7 +209,7 @@ const ContextMenu = (props) => {
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
         selected={data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
-        {`${data?.station_shortname} ${data?.station_name !== data?.station_shortname ? "(" + data?.station_name + ")" : ""}`}
+        {`${data?.station_shortname} ${"(" + data?.station_name + ")"}`}
       </HvListItem> 
     )
   })

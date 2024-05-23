@@ -24,7 +24,6 @@ const initialState = {
   deleteEdgesFunction: null,
   discardDraftFunction: null,
   handleEdgesOnEdit: null,
-  saveDraftAggregator: false,
   isPublished: false,
   integratorResourceData: {},
   showFormulaIcon: false,
@@ -129,9 +128,6 @@ export const workspaceManagementSlice = createSlice({
     },
     handleEdgesOnEdit: (state, action) => {
       state.handleEdgesOnEdit = action.payload;
-    },
-    setSaveDraftAggregator: (state, action) => {
-      state.saveDraftAggregator = action.payload;
     },
     setIsPublished: (state, action) => {
       state.isPublished = action.payload;
@@ -239,7 +235,6 @@ export const {
   deleteEdgesFunction,
   createEdgesFunction,
   handleEdgesOnEdit,
-  setSaveDraftAggregator,
   setIsPublished,
   setIntegratorResourceData,
   displayFormulaIcon,
