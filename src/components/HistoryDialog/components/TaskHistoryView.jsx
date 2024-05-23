@@ -273,7 +273,7 @@ const TaskHistoryView = (props) => {
                 </HvDialogContent>}
             {!props?.taskResponse && props?.taskInitialData === 0 && 
                 <HvDialogContent>
-                    {props?.taskData?.map((task) => enderRespectiveTasks(props, task))}
+                    {props?.taskData?.map((task) => renderRespectiveTasks(props, task))}
                 </HvDialogContent>
             }
         </>
