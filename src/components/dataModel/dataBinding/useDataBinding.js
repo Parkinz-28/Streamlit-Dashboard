@@ -139,6 +139,8 @@ const useDataBinding = (props) => {
     task: yup.string().required(t("TaskMsg")),
     parameter: yup.string().required(t("ParamMsg")),
   });
+  const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
+  const targetNodeStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
 
   const {
     handleSubmit,
@@ -151,7 +153,7 @@ const useDataBinding = (props) => {
   useEffect(() => {
     setIsTaskLoading(true);
     workspaceBindingSources({
-        variables: { "workspaceid": workspaceId }
+        variables: { "workspaceid": workspaceId , "p_target_task_instance_id" : targetNodeId}
     },
     {
       fetchPolicy: 'network-only'
@@ -266,8 +268,7 @@ const useDataBinding = (props) => {
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
-  const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
-  const targetNodeStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
+
 
   const allNodeIds = suggestionList.map((node) => {
     return node.id;
@@ -515,12 +516,7 @@ const useDataBinding = (props) => {
     }
   };
 
-  const handleParameterDropdownToggle = (isOpen) => {
-    setParameterDropdownOpen(isOpen);
-    if (isOpen) {
-      setTaskDropdownOpen(false);
-    }
-  };
+
   // Handle Task change
   const handleTaskChange = (val) => {
     setValue(BIND_TASK, val?.label?.props?.label, { shouldValidate: true });
@@ -612,6 +608,9 @@ const useDataBinding = (props) => {
     setValue(BIND_TASK, "");
     setGuiUnit("");
   };
+  const toggleCheck = (e, open) => {
+    setIsParamDropDownOpen(open);
+  };
 
   return {
     handleTaskChange,
@@ -643,9 +642,9 @@ const useDataBinding = (props) => {
     filteredNodes,
     getCanvasDetails,
     handleTaskDropdownToggle,
-    handleParameterDropdownToggle,
     isTaskDropdownOpen,
     isParameterDropdownOpen,
+    toggleCheck
   };
 };
 export default useDataBinding;

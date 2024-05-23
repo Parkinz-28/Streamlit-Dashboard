@@ -301,8 +301,8 @@ export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid:
   }
 }`
 
-export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources($workspaceid: Int!) {
-  fn_get_workspace_binding_sources(args: {p_workspace_id: $workspaceid}) {
+export const WORKSPACE_BINDING_SOURCES = gql`query get_workspace_binding_sources($workspaceid: Int!  , $p_target_task_instance_id: Int! ) {
+  fn_get_workspace_binding_sources(args: {p_workspace_id: $workspaceid p_target_task_instance_id: $p_target_task_instance_id}) {
     node_id
     node_label
     node_status
