@@ -254,21 +254,18 @@ const TaskHistoryView = (props) => {
                 { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
                 { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
                 { task?.action === CALCULATED && renderCalculated(task) }
-                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
-                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
+                
             </>
         );
     };
 
     return (
         <>
-            {props?.taskResponse  &&
-                <HvLoading className={styling.loader} />
+            { props?.taskResponse && <HvLoading className={styling.loader} /> }
+            { props?.taskData?.length === 0 && !props?.taskResponse  && 
+              <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
-            {props?.taskData?.length === 0 && !props?.taskResponse  && 
-             <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
-            }
-            {!props?.taskResponse  &&  props?.taskInitialData > 0 &&
+            {!props?.taskResponse && props?.taskInitialData > 0 &&
                 <HvDialogContent>
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id).length > 0 && (
@@ -278,7 +275,7 @@ const TaskHistoryView = (props) => {
                     )}
                     {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
                 </HvDialogContent>}
-            {!props?.taskResponse  && props?.taskInitialData === 0 && 
+            {!props?.taskResponse && props?.taskInitialData === 0 && 
                 <HvDialogContent>
                     {props?.taskData?.map((task) => enderRespectiveTasks(props, task))}
                 </HvDialogContent>
