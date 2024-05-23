@@ -67,7 +67,6 @@ const useStyles = makeStyles((theme) => ({
         flexWrap: "wrap",
         margin: "-6px 0px -15px 0px"
     },
-
     taskNameNoUser: {
         display: "flex",
         flexWrap: "wrap",
@@ -254,7 +253,8 @@ const TaskHistoryView = (props) => {
                 { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
                 { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
                 { task?.action === CALCULATED && renderCalculated(task) }
-                
+                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
+                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
             </>
         );
     };
