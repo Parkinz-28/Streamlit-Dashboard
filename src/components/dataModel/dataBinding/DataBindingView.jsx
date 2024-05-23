@@ -590,12 +590,12 @@ const DataBindingView = (props) => {
   const unitValueLength = props.unitValue.length !== 0
   const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
   
-  let isAggrigator;
+  let isAggregator;
   if(props?.isAggrigator){
-    isAggrigator=ICONS.INTEGRATOR
+    isAggregator=ICONS.INTEGRATOR
   }                             
   else{ 
-    isAggrigator=ICONS.COMPUTINGTASK
+    isAggregator=ICONS.COMPUTINGTASK
   }
 
   let taskParamValueIcon;
@@ -804,7 +804,7 @@ const DataBindingView = (props) => {
                             <div className= {classes.highlightDisplay}></div>
                             <img
                               alt=""
-                              src={isAggrigator}
+                              src={isAggregator}
                               className={classes.allInputIcon}
                             />
                             {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
