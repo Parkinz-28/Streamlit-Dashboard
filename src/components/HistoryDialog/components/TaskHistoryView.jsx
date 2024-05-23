@@ -270,23 +270,17 @@ const TaskHistoryView = (props) => {
             }
             {!props?.taskResponse  &&  props?.taskInitialData > 0 &&
                 <HvDialogContent>
-                    {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => {
-                        renderRespectiveTasks(props, task)
-                    })}
+                    {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id).length > 0 && (
                         <>
                             <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                         </>
                     )}
-                    {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => {
-                        renderRespectiveTasks(props, task)
-                    })}
+                    {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
                 </HvDialogContent>}
             {!props?.taskResponse  && props?.taskInitialData === 0 && 
                 <HvDialogContent>
-                    {props?.taskData?.map((task) => {
-                        renderRespectiveTasks(props, task)
-                    })}
+                    {props?.taskData?.map((task) => enderRespectiveTasks(props, task))}
                 </HvDialogContent>
             }
         </>
