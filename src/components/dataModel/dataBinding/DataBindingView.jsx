@@ -522,11 +522,7 @@ const DataBindingView = (props) => {
       return stationComparison || stationA.label.localeCompare(stationB.label);
     })
       .map((arr) => {
-        let isDisabled =
-          arr?.status === taskExecutionStatus.Uninitialized ||
-          ((arr?.status === taskExecutionStatus.NotSaved ||
-            arr?.status === undefined) &&
-            (arresterTaskIdExists(arr?.groupID) || MMT_TASKID?.includes(arr?.taskId)))
+          let isDisabled = arr?.status === taskExecutionStatus.Uninitialized
             ? true
             : false;
         return {

@@ -30,6 +30,7 @@ const useOutdatedContextUpdate = (props) => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
 );
   const [getWorkspaceProjectContext, {loading: OutdatedPopupLoading}] = useLazyQuery(COMPARE_WORKSPACE_PROJECT_CONTEXT, { fetchPolicy: 'no-cache' });
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
   useEffect(() => {
     getWorkspaceProjectContext({
@@ -77,7 +78,8 @@ const useOutdatedContextUpdate = (props) => {
     contextUpdate,
     isCanvasLocked,
     isProjectArchived,
-    handleCreateVersion
+    handleCreateVersion,
+    isViewerRole
   };
 };
 

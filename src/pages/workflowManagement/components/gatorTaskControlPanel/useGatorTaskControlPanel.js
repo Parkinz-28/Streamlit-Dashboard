@@ -379,7 +379,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const onDownloadClick = (item) => {
     if(item?.name === EXPORT_TABLE_TO_EXCEL){
-      setOpenTseExportDialog(true);
+      setOpenExportDialog(true);
     }else{
       setOpenTaskHistoryDialog(true);
       setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
