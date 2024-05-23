@@ -75,6 +75,29 @@ const useStyles = makeStyles((theme) => ({
 const TaskHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+
+    const renderTaskCreated = (props, task) => {
+        return (
+            <HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {
+                        props?.taskComponentName !== AGGREGATOR[1] ? 
+                        task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? 
+                        t("TaskInclude") : 
+                        task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : 
+                        t("TaskCreated") : 
+                        t("GatorTaskCreated")
+                    }
+                </HvTypography>
+                { task?.metadata?.from === COPY_PASTE_NODE && 
+                    <HvTypography className={styling.taskAttempt}>
+                        {task?.metadata?.copied_from_node}
+                    </HvTypography> 
+                }
+            </HvDialogContent>
+        )
+    };
+
     return (
         <>
             {props?.taskResponse  &&
@@ -100,23 +123,7 @@ const TaskHistoryView = (props) => {
                                         <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
                                             <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
                                         </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {
-                                                    props?.taskComponentName !== AGGREGATOR[1] ? 
-                                                    task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? 
-                                                    t("TaskInclude") : 
-                                                    task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : 
-                                                    t("TaskCreated") : 
-                                                    t("GatorTaskCreated")
-                                                }
-                                            </HvTypography>
-                                            { task?.metadata?.from === COPY_PASTE_NODE && 
-                                                <HvTypography className={styling.taskAttempt}>
-                                                    {task?.metadata?.copied_from_node}
-                                                </HvTypography> 
-                                            }
-                                        </HvDialogContent>
+                                        { renderTaskCreated(props, task) }
                                     </div>
                                 }
                                 {task?.action === SAVE_DRAFT &&
@@ -244,23 +251,7 @@ const TaskHistoryView = (props) => {
                                         <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
                                             <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
                                         </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {
-                                                    props?.taskComponentName !== AGGREGATOR[1] ? 
-                                                    task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? 
-                                                    t("TaskInclude") : 
-                                                    task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : 
-                                                    t("TaskCreated") : 
-                                                    t("GatorTaskCreated")
-                                                }
-                                            </HvTypography>
-                                            { task?.metadata?.from === COPY_PASTE_NODE && 
-                                                <HvTypography className={styling.taskAttempt}>
-                                                    {task?.metadata?.copied_from_node}
-                                                </HvTypography> 
-                                            }
-                                        </HvDialogContent>
+                                        { renderTaskCreated(props, task) }
                                     </div>
                                 }
                                 {task?.action === SAVE_DRAFT &&
@@ -386,23 +377,7 @@ const TaskHistoryView = (props) => {
                                         <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
                                             <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
                                         </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {
-                                                    props?.taskComponentName !== AGGREGATOR[1] ? 
-                                                    task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? 
-                                                    t("TaskInclude") : 
-                                                    task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : 
-                                                    t("TaskCreated") : 
-                                                    t("GatorTaskCreated")
-                                                }
-                                            </HvTypography>
-                                            { task?.metadata?.from === COPY_PASTE_NODE && 
-                                                <HvTypography className={styling.taskAttempt}>
-                                                    {task?.metadata?.copied_from_node}
-                                                </HvTypography> 
-                                            }
-                                        </HvDialogContent>
+                                        { renderTaskCreated(props, task) }
                                     </div>
                                 }
                                 {task?.action === SAVE_DRAFT &&
