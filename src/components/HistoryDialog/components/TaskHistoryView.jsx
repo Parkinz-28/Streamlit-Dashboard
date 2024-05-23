@@ -78,17 +78,12 @@ const TaskHistoryView = (props) => {
     const { t } = useTranslation();
 
     const renderTaskCreated = (props, task) => {
+        const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
+        const isTaskInclude = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? t("TaskInclude") : isTaskCopied;
         return (
             <HvDialogContent className={styling.taskName}>
                 <HvTypography className={styling.taskCreated}>
-                    {
-                        props?.taskComponentName !== AGGREGATOR[1] ? 
-                        task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? 
-                        t("TaskInclude") : 
-                        task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : 
-                        t("TaskCreated") : 
-                        t("GatorTaskCreated")
-                    }
+                    { props?.taskComponentName !== AGGREGATOR[1] ? isTaskInclude : t("GatorTaskCreated") }
                 </HvTypography>
                 { task?.metadata?.from === COPY_PASTE_NODE && 
                     <HvTypography className={styling.taskAttempt}>
