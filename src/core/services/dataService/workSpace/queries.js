@@ -368,6 +368,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     published_workspace {
       is_context_outdated
       major_version
+      version_num
     }
   }
 }`

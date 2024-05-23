@@ -255,7 +255,7 @@ const useStyles = makeStyles((theme) => ({
       marginBottom: 5
     },
     "& .HvBaseDropdown-header": {
-      border: `1px solid ${theme.hv.palette.semantic.sema5}`
+      border: `1px solid ${theme.hv.palette.semantic.sema4}`
     }
   },
   obsoleteIcon: {
@@ -265,7 +265,7 @@ const useStyles = makeStyles((theme) => ({
     top:'7px'
   },
   obsoleteVersionText: {
-    color: theme.hv.palette.semantic.sema5
+    color: theme.hv.palette.semantic.sema4
   },
   hidePublishBtn: {
     display:'none'
@@ -523,7 +523,7 @@ const WorkspaceHeaderView = (props) => {
             id="version"
             disabled={showTemplatePopup}
             className={
-              isWorkspaceOutdated ? classes.obsoleteDropdown : props.isProjectArchived && !outdatedPopup
+              isPublished && isWorkspaceOutdated ? classes.obsoleteDropdown : props.isProjectArchived && !outdatedPopup
                 ? `${classes.workspaceSave} ${classes.versionDropRootList}`
                 : classes.versionDropRootList
             }
