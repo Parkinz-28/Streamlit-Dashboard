@@ -842,6 +842,15 @@ const useFormulasDialog = (props) => {
     );
     const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
     const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].find((e) => e?.name === Name);
+
+    const isPreviousValueNull = previousValue[key] === null;
+    const isPreviousValueSplitLessThan2 = previousValue[key] && previousValue[key].split(stringSplitRegex).length < 2;
+    const isNameSplitLessThanOrEqual2 = Name.split(stringSplitRegex).length <= 2;
+    const isPreviousValueKey = (isPreviousValueNull || isPreviousValueSplitLessThan2) && isNameSplitLessThanOrEqual2;
+
+    const previousValueSplitFilteredGreaterThan2 = previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length > 2;
+    const isPreviousValueSplitFiltered = foundValues && previousValueSplitFilteredGreaterThan2;
+
     if (!foundValues) {
       const tempExpressionData = previousValue[key] && previousValue[key].split(stringSplitRegex);
       const expressionInput = Name.split(stringSplitRegex);
@@ -854,7 +863,7 @@ const useFormulasDialog = (props) => {
         }
       })
     }
-    if ((previousValue[key] === null || (previousValue[key] && previousValue[key].split(stringSplitRegex).length < 2)) && Name.split(stringSplitRegex).length <= 2) {
+    if (isPreviousValueKey) {
       let enteredName = Name?.toString().length > 0 ? Name : null;
       setTempExpressions((prevValue) => ({
         ...prevValue,
@@ -862,7 +871,7 @@ const useFormulasDialog = (props) => {
         [missedKey]: { ...prevValue[missedKey], value: null }
       }));
       setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
-    } else if (foundValues && (previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length > 2)) {
+    } else if (isPreviousValueSplitFiltered) {
       let previousValueArray = previousValue[key].split(stringSplitRegex);
       previousValueArray[selectedIndex] = Name;
       let enteredName = previousValueArray.join("")

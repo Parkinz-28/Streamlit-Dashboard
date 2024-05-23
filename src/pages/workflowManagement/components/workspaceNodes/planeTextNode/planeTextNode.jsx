@@ -21,6 +21,10 @@ const PlaneTextNode = (props) => {
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
 
+  const bigFontWidth=textFontSize === BIG ? "170px" : "70px";
+  const bigFontSize=textFontSize === BIG ? "32px" : "12px";
+  const bigFontLineheight=textFontSize === BIG ? "42px" : "18px"
+
   let dynamicCSSToTextArea = {
     resize: 'none',
     whiteSpace: "normal",
@@ -30,9 +34,9 @@ const PlaneTextNode = (props) => {
     backgroundColor: "transparent",
     fontFamily: "unset",
     minHeight: textFontSize === SMALL || !textFontSize ? "40px" : textFontSize === MID ? "60px" : "90px",
-    minWidth: textFontSize === SMALL ? "70px" : textFontSize === MID ? "100px" : textFontSize === BIG ? "170px" : "70px",
-    fontSize: textFontSize === SMALL ? "12px" : textFontSize === MID ? "18px" : textFontSize === BIG ? "32px" : "12px",
-    lineHeight: textFontSize === SMALL ? "18px" : textFontSize === MID ? "26px" : textFontSize === BIG ? "42px" : "18px",
+    minWidth: textFontSize === MID ? "100px" : bigFontWidth,
+    fontSize:  textFontSize === MID ? "18px" : bigFontSize,
+    lineHeight: textFontSize === MID ? "26px" : bigFontLineheight,
   }
 
   const { data: { isProjectArchived, isPublished } } = props
