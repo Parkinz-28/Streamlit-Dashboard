@@ -266,6 +266,12 @@ const useStyles = makeStyles((theme) => ({
   },
   obsoleteVersionText: {
     color: theme.hv.palette.semantic.sema5
+  },
+  hidePublishBtn: {
+    display:'none'
+  },
+  hideVersionBtn: {
+    display: 'none'
   }
 }));
 
@@ -278,7 +284,6 @@ const WorkspaceHeaderView = (props) => {
     handleVersionCreation,
     workSpaceSliceInfo,
     handleVersionChange,
-    setOpenSaveTemplatePopup,
     openDeleteVersionConfirmationPopup,
     setOpenDeleteVersionConfirmationPopup,
     handleDeleteVersion,
@@ -286,9 +291,7 @@ const WorkspaceHeaderView = (props) => {
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
     openExportCanvasPopup,
-    setOpenExportCanvasPopup,
     closeExporCanvasWindow,
-    saveDraftAggregator,
     showTemplatePopup,
     workSpaceNodes,
     openPublishDialog,
@@ -307,7 +310,9 @@ const WorkspaceHeaderView = (props) => {
     canvasInitialData,
     canvasLastSeen,
     canvasResponse,
-    openCanvasHistoryView
+    openCanvasHistoryView,
+    saveDraftAggregator,
+    isViewerRole
   } = useWorkspaceHeader(props);
 
   const { t } = useTranslation();
@@ -550,7 +555,7 @@ const WorkspaceHeaderView = (props) => {
                 disabled={showTemplatePopup}
                 variant="secondaryGhost"
                 onClick={handleVersionCreation}
-                classes={classes.newVersionButton}
+                className={isViewerRole ? classes.hideVersionBtn : classes.newVersionButton}
                 style={{ minWidth: 130 }}
               >
                 {t("newVersion")}
@@ -574,7 +579,7 @@ const WorkspaceHeaderView = (props) => {
                 <HvButton
                   startIcon={<Deploy color={"atmo1"} />}
                   id={"publish-study-btn"}
-                  className={classes.publishButton}
+                  className={isViewerRole ? classes.hidePublishBtn : classes.publishButton}
                   disabled={showTemplatePopup || isCanvasLocked || isWorkspaceOutdated}
                   category="primary"
                   aria-label="Play"

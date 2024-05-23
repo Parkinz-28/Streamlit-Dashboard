@@ -7,6 +7,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { WORKSPACE_CREATED, WORKSPACE_EDITED, WORKSPACE_PUBLISHED, COPYVERSION, DUPLICATEPROJECT, TEMPLATE, APPROVED } from "@core/constants";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -435,5 +436,12 @@ const CanvasHistoryView = (props) => {
         </>
     );
 };
+
+CanvasHistoryView.propTypes = {
+    canvasData: PropTypes.object,
+    canvasInitialData: PropTypes.number,
+    canvasLastSeen: PropTypes.number,
+    canvasResponse: PropTypes.bool
+  };
 
 export default CanvasHistoryView;

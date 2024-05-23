@@ -6,6 +6,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { COUNTRY, SITE, CONFIGURATIONNAME, ENVIRONMENT } from "@core/constants";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     resourceNameStyle: {
@@ -76,7 +77,7 @@ const UpdatedStationHistoryView = (props) => {
                         </HvTypography>
                     </HvDialogContent>
                     {stations.map((station, index) => (
-                        <HvDialogContent className={styling.stationNameStyle} key={index}>
+                        <HvDialogContent className={styling.stationNameStyle}>
                             {station?.attribute === COUNTRY ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
@@ -139,5 +140,9 @@ const UpdatedStationHistoryView = (props) => {
         </>
     )
 }
+
+UpdatedStationHistoryView.propTypes = {
+    auditTracingData: PropTypes.object
+};
 
 export default UpdatedStationHistoryView;

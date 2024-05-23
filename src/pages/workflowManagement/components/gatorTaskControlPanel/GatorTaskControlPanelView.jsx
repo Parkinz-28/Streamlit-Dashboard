@@ -97,7 +97,8 @@ function GatorTaskControlPanelView(props) {
     taskData,
     taskInitialData,
     taskLastSeen,
-    studyName
+    studyName,
+    taskResponse
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -778,6 +779,7 @@ function GatorTaskControlPanelView(props) {
             taskInitialData={taskInitialData}
             taskLastSeen={taskLastSeen}
             taskComponentName = {AGGREGATOR[1]}
+            taskResponse = {taskResponse}
           />
       )}
     </>

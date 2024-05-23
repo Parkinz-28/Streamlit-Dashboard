@@ -427,7 +427,7 @@ export const sortVectorObject = (source) => {
   } else return source
 }
 
-export const validateVectorGenerator = (inputMetaData) => {
+export const validateVectorGenerator = (initValues, inputMetaData) => {
   const vectorgeneratorSource = JSON.parse(JSON.stringify({ ...inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] }) || {})
   let vectorGeneratorButtonFlag = false;
   Object.keys(vectorgeneratorSource).forEach((key, index) => {
@@ -441,5 +441,12 @@ export const validateVectorGenerator = (inputMetaData) => {
       }
     }
   })
-  return vectorGeneratorButtonFlag;
+  let hasAnyInvalidVectorParameter = false;
+  Object.keys(vectorgeneratorSource).forEach((parameterKey)=>{
+    if(initValues[parameterKey]?.isVectorGenerated === false && !hasAnyInvalidVectorParameter){
+      hasAnyInvalidVectorParameter = true;
+    }
+  })
+
+  return vectorGeneratorButtonFlag || hasAnyInvalidVectorParameter;
 }

@@ -98,7 +98,7 @@ const useComputingTaskControlPanel = (props) => {
   const [versionNum, setVersionNum] = useState(); 
 
   let currentSharingFilterData = [];  
-  let validateVectorGeneratorFlag = validateVectorGenerator(inputMetaDataDetails);
+  let validateVectorGeneratorFlag = validateVectorGenerator(initValues, inputMetaDataDetails);
   const initialInputMetaData =   
       {
         aliases: {},
@@ -335,8 +335,6 @@ const useComputingTaskControlPanel = (props) => {
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;
     setIsVectorValidationRequired(isVector);
-    
-
     if (isInstanceData && isUnintialized) {
       if (responseData.default_value?.[currentTaskId]) {
         defaultValues = responseData?.default_value[currentTaskId];
@@ -363,7 +361,7 @@ const useComputingTaskControlPanel = (props) => {
     }
 
     if (
-      !validateVectorGenerator({...responseData?.in_metadata}) &&
+      !validateVectorGenerator(responseData.in_jsonb, {...responseData?.in_metadata}) &&
       responseData?.is_vector_validation === true &&
       Object.keys(responseData?.in_metadata?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] || {})?.length > 0 &&
       responseData?.current_status !== taskExecutionStatus.Success &&
