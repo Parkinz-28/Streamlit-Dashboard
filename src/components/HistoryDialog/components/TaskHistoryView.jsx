@@ -86,8 +86,7 @@ const TaskHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
 
-    const renderTaskCreated = (props, task) => {
-        const taskDate = task?.updated_at + "+00:00";
+    const renderTaskCreated = (props, task, taskDate) => {
         const isWorkSpaceOrDuplicate = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT;
         const isUserDisplay = isWorkSpaceOrDuplicate || props?.taskComponentName === AGGREGATOR[1];
         const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
@@ -120,8 +119,7 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderSaveDraft = (props, task) => {
-        const taskDate = task?.updated_at + "+00:00";
+    const renderSaveDraft = (props, task, taskDate) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -149,8 +147,7 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderDiscardDraft = (task) => {
-        const taskDate = task?.updated_at + "+00:00";
+    const renderDiscardDraft = (task, taskDate) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -174,8 +171,7 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderCalculated = (task) => {
-        const taskDate = task?.updated_at + "+00:00";
+    const renderCalculated = (task, taskDate) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -199,8 +195,7 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderNewCalculation = (task) => {
-        const taskDate = task?.updated_at + "+00:00";
+    const renderNewCalculation = (task, taskDate) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -224,8 +219,7 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderMarkCompleted = (task) => {
-        
+    const renderMarkCompleted = (task, taskDate) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -248,14 +242,15 @@ const TaskHistoryView = (props) => {
 
     const renderRespectiveTasks = (props, task) => {
         const action = task?.action;
+        const taskDate = task?.updated_at + "+00:00";
         return (
             <>
-                { action === TASK_CREATED && renderTaskCreated(props, task) }
-                { action === SAVE_DRAFT && renderSaveDraft(props, task) }
-                { action === DISCARD_DRAFT && renderDiscardDraft(task) }
-                { action === CALCULATED && renderCalculated(task) }
-                { action === NEW_CALCULATION && renderNewCalculation(task) }
-                { action === MARK_COMPLETED && renderMarkCompleted(task) }
+                { action === TASK_CREATED && renderTaskCreated(props, task, taskDate) }
+                { action === SAVE_DRAFT && renderSaveDraft(props, task, taskDate) }
+                { action === DISCARD_DRAFT && renderDiscardDraft(task, taskDate) }
+                { action === CALCULATED && renderCalculated(task, taskDate) }
+                { action === NEW_CALCULATION && renderNewCalculation(task, taskDate) }
+                { action === MARK_COMPLETED && renderMarkCompleted(task, taskDate) }
             </>
         );
     };
