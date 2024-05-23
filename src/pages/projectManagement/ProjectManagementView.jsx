@@ -114,10 +114,17 @@ function ProjectManagementView(props) {
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
   ];
-  const getAllProjectNum = filterStatusDetails===`{${ARCHIVED}}` ? allProjectsData?.search_projects?.filter(val => val.status === ARCHIVED).length 
-                           : filterStatusDetails === `{${ACTIVE},${ARCHIVED}}` ? allProjectsData?.search_projects?.length 
-                           : allProjectsData?.search_projects?.filter(val => val.status !== ARCHIVED).length ;
-
+  const getAllProjectNum =()=>{
+    let result;
+    if (filterStatusDetails === `{${ARCHIVED}}`) {
+        result = allProjectsData?.search_projects?.filter(val => val.status === ARCHIVED).length;
+    } else if (filterStatusDetails === `{${ACTIVE},${ARCHIVED}}`) {
+        result = allProjectsData?.search_projects?.length;
+    } else {
+        result = allProjectsData?.search_projects?.filter(val => val.status !== ARCHIVED).length;
+    }
+    return result;
+    }
   return (
     <>
       <HvContainer className={styling.container}>
@@ -133,7 +140,7 @@ function ProjectManagementView(props) {
                   ""
                 ) : (
                   <HvTypography id="projectLength" variant="sTitle">
-                    ({getAllProjectNum})
+                    ({getAllProjectNum()})
                   </HvTypography>
                 )
               ) : allProjectsLoading ? (
