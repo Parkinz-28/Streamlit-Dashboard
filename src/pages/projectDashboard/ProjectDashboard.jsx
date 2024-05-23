@@ -311,7 +311,6 @@ const ProjectDashboard = (props) => {
         },
   ];
 
-
   return (
     <>
       {loadingPage ? (
@@ -413,7 +412,10 @@ const ProjectDashboard = (props) => {
                   <div className={classes.versionDetails}>
                   {
                       viewPublish?.view_published_data?.map((pitem, index) => {
-                        const isContextOutdated = pitem?.workspace?.is_context_outdated
+                        const isContextOutdated = pitem?.workspace?.is_context_outdated;
+                        const versionNum = isContextOutdated ? classes.obsoleteVersion : classes.publishedVersion;
+                        const outputStatus = isContextOutdated ? classes.obsoleteOutput : classes.publishedOutput;
+                        const iconImage = isContextOutdated ? classes.obsoleteIcon : '';
                         if (pitem?.is_current_published === false) { return "" }
                         else {
                           return pitem?.study_name === item?.short_name ?
@@ -424,9 +426,9 @@ const ProjectDashboard = (props) => {
                             </HvTypography> : ''
                           }>
                               <div className={classes.publishDetails}>
-                              <div className={isContextOutdated ? classes.obsoleteVersion : classes.publishedVersion}>{`${t('Version')} ${pitem?.version_num}`}</div>
-                              <div className={isContextOutdated ? classes.obsoleteOutput : classes.publishedOutput}>{pitem?.output_status}</div>
-                              <div className={isContextOutdated ? classes.obsoleteIcon : '' }><img src={isContextOutdated ? ICONS.OBSOLETEROCKET : ICONS.PUBLISHED}/></div>
+                              <div className={versionNum}>{`${t('Version')} ${pitem?.version_num}`}</div>
+                              <div className={outputStatus}>{pitem?.output_status}</div>
+                              <div className={iconImage}><img src={isContextOutdated ? ICONS.OBSOLETEROCKET : ICONS.PUBLISHED}/></div>
                               </div>
                               </HvTooltip> </>: ""
                         }

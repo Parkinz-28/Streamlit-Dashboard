@@ -19,38 +19,38 @@ const compareAndMeregeObjects = (obj1, obj2, isUpdateDropdown, keyObj) => {
   return obj1;
 }
 
-// Update Binding data in json
-export const updateModelDataJson = (path, key, value, modelData,isUpdateDropdown) => {
-  let targetObj = modelData;
-  for (let i = 0; i < path.length; i++) {
-    const key = path[i];
-    const key2 = IS_ERROR_MESSAGE;
-    if (!targetObj.hasOwnProperty(key)) {
-      targetObj[key] = {};
-    }
-    if (targetObj.hasOwnProperty(key2)) {
-      delete targetObj[key2];
-    }
-    if (i === path.length - 1 && targetObj.hasOwnProperty(key)) {
-      if (value?.isBinding) {
-        delete targetObj[key]?.[key2]
-      }
-    }
-    targetObj = targetObj[key];
-  }
-  if (targetObj.hasOwnProperty(key) && !isUpdateDropdown) {
-    targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, key);
-  } else if(!isUpdateDropdown){
-    targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, key);
-  }else if(isUpdateDropdown){
-    targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, TARGETUNITVALUE);
-  }
-  if (key === 'value' && targetObj[key].isBinding === true) {
-    if (targetObj.hasOwnProperty(IS_ERROR_MESSAGE)) {
-      delete targetObj[IS_ERROR_MESSAGE];
-    }
-  }
-};
+// // Update Binding data in json
+// export const updateModelDataJson = (path, key, value, modelData,isUpdateDropdown) => {
+//   let targetObj = modelData;
+//   for (let i = 0; i < path.length; i++) {
+//     const key = path[i];
+//     const key2 = IS_ERROR_MESSAGE;
+//     if (!targetObj.hasOwnProperty(key)) {
+//       targetObj[key] = {};
+//     }
+//     if (targetObj.hasOwnProperty(key2)) {
+//       delete targetObj[key2];
+//     }
+//     if (i === path.length - 1 && targetObj.hasOwnProperty(key) && value?.isBinding) {
+//       // if (value?.isBinding) {
+//         delete targetObj[key]?.[key2]
+//       // }
+//     }
+//     targetObj = targetObj[key];
+//   }
+//   if (targetObj.hasOwnProperty(key) && !isUpdateDropdown) {
+//     targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, key);
+//   } else if(!isUpdateDropdown){
+//     targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, key);
+//   }else if(isUpdateDropdown){
+//     targetObj[key] = compareAndMeregeObjects(targetObj[key], value, isUpdateDropdown, TARGETUNITVALUE);
+//   }
+//   if (key === 'value' && targetObj[key].isBinding === true) {
+//     if (targetObj.hasOwnProperty(IS_ERROR_MESSAGE)) {
+//       delete targetObj[IS_ERROR_MESSAGE];
+//     }
+//   }
+// };
 
 export const getEvaluatedValue = (item) => {
   if (item?.unit_conversion?.sourceValue === EMPTY_VAL) {
