@@ -571,8 +571,7 @@ function GatorDataModel(props) {
           pulledStatus === integratorStatus.Outdated
         ) {
           return `${classes.modelInputStyleOutdatedDataInt}`;
-        } 
-        if (pulledStatus === integratorStatus.Latest) {
+        } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.modelInputStylePublished}`;
         } else {
           return `${gatorDataValueErros(gatorDataValues, cellData)}`;
