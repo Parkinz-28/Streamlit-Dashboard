@@ -428,7 +428,7 @@ const ProjectDashboard = (props) => {
                               <div className={classes.publishDetails}>
                               <div className={versionNum}>{`${t('Version')} ${pitem?.version_num}`}</div>
                               <div className={outputStatus}>{pitem?.output_status}</div>
-                              <div className={iconImage}><img src={isContextOutdated ? ICONS.OBSOLETEROCKET : ICONS.PUBLISHED}/></div>
+                              <div className={iconImage}><img src={isContextOutdated ? ICONS.OBSOLETEROCKET : ICONS.PUBLISHED} alt=""/></div>
                               </div>
                               </HvTooltip> </>: ""
                         }
