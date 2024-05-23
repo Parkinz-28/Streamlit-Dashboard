@@ -166,7 +166,7 @@ function TSETaskControlPanelView(props) {
                   className={classes.versionGroup}
                   variant="normalText"
                 >
-                  {versionNum?.task?.gs_version > 1 ? (
+                  {versionNum?.task?.gs_version > "1" ? (
                     <HvTypography variant="placeholderText">
                       {t("GridStarRevision")} {versionNum?.task?.gs_version}
                     </HvTypography>

@@ -78,15 +78,11 @@ function ProjectCard({
     roles,
     openProjectInfo,
     projectTitleRef,
-    overflowActive
+    overflowActive,
+    dataPinnedProject,
+    stateViewer
   } = useProjectCard({ allProjectsRefetch, studiesData });
-  let stateViewer =
-    (applicationRoles &&
-      applicationRoles[0]?.privileges.includes(
-        ROLE_PRIVILEGES.EDIT_PROJECT
-      )) || 
-    (projectRoles &&
-      projectRoles.map((e) => e.scope_id).includes(data.project_id));
+  
   const useStyles = makeStyles((theme) => ({
     tagLabel: {
       margin: "0px 2px 0px 2px",
@@ -220,7 +216,7 @@ function ProjectCard({
       zIndex: "99",
       "& li:nth-child(2)": {
         borderBottom: `${
-          stateViewer ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""
+          stateViewer() ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""
         }`,
       },
     },
@@ -272,6 +268,35 @@ function ProjectCard({
   }));
 
   const pageStyles = useStyles();
+  
+  const contextOptions = [
+    { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
+    {
+      id: DUPLICATE_PROJECT,
+      label: t("DuplicateProjectLabel"),
+      icon: <img alt="" src={ICONS.DUPLICATE} />,
+    },
+    {
+      id: ARCHIVE,
+      label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+      icon: <Archives />,
+    }
+  ]
+
+  const statusData = (status) => {
+    return status === projectStatus?.ARCHIVED
+    ? {
+        id: UNARCHIVE,
+        label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+        icon: <ArchiveDropUp />,
+      }
+    : {
+        id: ARCHIVE,
+        label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+        icon: <Archives />,
+      }
+  }
+
   const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
     ? [
         {
@@ -282,56 +307,20 @@ function ProjectCard({
       ]
     : data?.status === projectStatus?.ARCHIVED
     ? [
-        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-        {
-          id: DUPLICATE_PROJECT,
-          label: t("DuplicateProjectLabel"),
-          icon: <img alt="" src={ICONS.DUPLICATE} />,
-        },
-        data.status === projectStatus?.ARCHIVED
-          ? {
-              id: UNARCHIVE,
-              label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
-              icon: <ArchiveDropUp />,
-            }
-          : {
-              id: ARCHIVE,
-              label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
-              icon: <Archives />,
-            },
+      contextOptions[0],
+      contextOptions[1],
+      statusData(data.status) 
       ]
     : data?.status === projectStatus?.COMPLETED
     ? [
-        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-        {
-          id: DUPLICATE_PROJECT,
-          label: t("DuplicateProjectLabel"),
-          icon: <img alt="" src={ICONS.DUPLICATE} />,
-        },
-        {
-          id: ARCHIVE,
-          label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
-          icon: <Archives />,
-        },
+      contextOptions[0],
+      contextOptions[1],
+      contextOptions[2],
       ]
     : [
-        { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-        {
-          id: DUPLICATE_PROJECT,
-          label: t("DuplicateProjectLabel"),
-          icon: <img alt="" src={ICONS.DUPLICATE} />,
-        },
-        data.status === projectStatus?.ARCHIVED
-          ? {
-              id: UNARCHIVE,
-              label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
-              icon: <ArchiveDropUp />,
-            }
-          : {
-              id: ARCHIVE,
-              label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
-              icon: <Archives />,
-            },
+      contextOptions[0],
+      contextOptions[1],
+      statusData(data.status) 
       ];
 
   const displayTags = (tagData, maxTagNum) => {
@@ -376,6 +365,7 @@ function ProjectCard({
   const handleGroupsCallBack = (event) => {
     handleGroups(event, data?.project_stage?.name, data)
   };
+ 
   return (
     <HvCard className={pageStyles.cardStyle}
       onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
@@ -410,8 +400,7 @@ function ProjectCard({
             </HvGrid>
             <HvGrid className={pageStyles.rightContainer}>
               <HvButton id={"pinnedIcon_" + [data?.project_name]} icon>
-                {data?.pinned_projects !== undefined &&
-                data?.pinned_projects.length === 0 ? (
+                {dataPinnedProject(data) ? (
                   <Pin
                     onClick={() =>
                       pinningProject(
@@ -447,7 +436,7 @@ function ProjectCard({
                   disablePortal={true}
                   keepOpened={false}
                   dataList={
-                    stateViewer ? dropDownMenus : dropDownMenus.slice(0, 2)
+                    stateViewer() ? dropDownMenus : dropDownMenus.slice(0, 2)
                   }
                   onClickOutside={(e) => {
                     setAnchorEl(null);
@@ -510,7 +499,7 @@ function ProjectCard({
             onKeyDown={() =>{}}
           />
           <HvTypography
-            id={"timeAgoText_" + [data?.project_name ? data?.project_name : ""]}
+            id={"timeAgoText_" + [data?.project_name]}
           />
           <HvTimeAgo
             onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}

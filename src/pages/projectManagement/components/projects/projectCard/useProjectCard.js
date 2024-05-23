@@ -10,7 +10,7 @@ import {
   UNPIN_PROJECT,
   UPDATE_PROJECT_STATUS,
 } from "@core/services/dataService/projects/mutations";
-import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE } from "@core/constants";
+import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
 import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
   GET_ALL_PROJECTS,
@@ -321,6 +321,21 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     setOpenEditProject(false);
     setOpenProjectInfo(false);
   }
+
+  const dataPinnedProject = (data) => {
+    return data?.pinned_projects !== undefined &&
+                data?.pinned_projects.length === 0
+  }
+
+  const stateViewer = () => {
+  return (applicationRoles &&
+    applicationRoles[0]?.privileges.includes(
+      ROLE_PRIVILEGES.EDIT_PROJECT
+    )) || 
+  (projectRoles &&
+    projectRoles.map((e) => e.scope_id).includes(data.project_id));
+  }
+
   return {
     overflowActive,
     projectTitleRef,
@@ -350,6 +365,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     setOpenDuplicateConfirmationDialog,
     roles,
     openProjectInfo,
+    dataPinnedProject,
+    stateViewer
   };
 };
 
