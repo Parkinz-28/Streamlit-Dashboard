@@ -27,6 +27,10 @@ const useStyles = makeStyles((theme) => ({
         margin: "-32px 0px 4px 350px",
         display: "flex"
     },
+    timeStyleNoUser: {
+        margin: "-24px 0px 4px 350px",
+        display: "flex"
+    },
     toolStyle: {
         display: "flex"
     },
@@ -63,6 +67,12 @@ const useStyles = makeStyles((theme) => ({
         flexWrap: "wrap",
         margin: "-6px 0px -15px 0px"
     },
+
+    taskNameNoUser: {
+        display: "flex",
+        flexWrap: "wrap",
+        margin: "-20px 0px -15px 0px"
+    },
     taskAttempt: {
         padding: "1px 4px 1px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
@@ -78,20 +88,163 @@ const TaskHistoryView = (props) => {
     const { t } = useTranslation();
 
     const renderTaskCreated = (props, task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        const isWorkSpaceOrDuplicate = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT;
+        const isUserDisplay = isWorkSpaceOrDuplicate || props?.taskComponentName === AGGREGATOR[1];
         const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
-        const isTaskInclude = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT ? t("TaskInclude") : isTaskCopied;
-        return (
-            <HvDialogContent className={styling.taskName}>
-                <HvTypography className={styling.taskCreated}>
-                    { props?.taskComponentName !== AGGREGATOR[1] ? isTaskInclude : t("GatorTaskCreated") }
+        const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskInclude") : isTaskCopied;
+        return (   
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGNODE} />
                 </HvTypography>
-                { task?.metadata?.from === COPY_PASTE_NODE && 
-                    <HvTypography className={styling.taskAttempt}>
-                        {task?.metadata?.copied_from_node}
-                    </HvTypography> 
+                {
+                    !isUserDisplay &&
+                    <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                        {task.changed_by?.given_name}  {task.changed_by?.family_name}
+                    </HvTypography>
                 }
-            </HvDialogContent>
-        )
+                <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
+                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                </HvTypography>
+                <HvDialogContent className={isUserDisplay ? styling.taskNameNoUser : styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        { props?.taskComponentName !== AGGREGATOR[1] || props?.taskComponentName === AGGREGATOR[1] ? isTaskInclude : t("GatorTaskCreated") }
+                    </HvTypography>
+                    { task?.metadata?.from === COPY_PASTE_NODE && 
+                        <HvTypography className={styling.taskAttempt}>
+                            {task?.metadata?.copied_from_node}
+                        </HvTypography> 
+                    }
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderSaveDraft = (props, task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    {props?.taskComponentName !== AGGREGATOR[1] ? <Save /> : <Edit/>}
+                </HvTypography>
+                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
+                </HvTypography>
+                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
+                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                </HvTypography>
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        { props?.taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
+                    </HvTypography>
+                    {
+                        props?.taskComponentName !== t("Mca") && 
+                        props?.taskComponentName !== AGGREGATOR[1] && 
+                        <HvTypography className={styling.taskAttempt}>
+                            {t("Attempt")} {task?.attempt_number}
+                        </HvTypography>
+                    }
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderDiscardDraft = (task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
+                </HvTypography>
+                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
+                </HvTypography>
+                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
+                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                </HvTypography>
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("DiscardedDraft")}
+                    </HvTypography>
+                    <HvTypography className={styling.taskAttempt}>
+                        {t("Attempt")} {task?.attempt_number}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderCalculated = (task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <Play />
+                </HvTypography>
+                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
+                </HvTypography>
+                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
+                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                </HvTypography>
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("Calculated")}
+                    </HvTypography>
+                    <HvTypography className={styling.taskAttempt}>
+                        {t("Attempt")} {task?.attempt_number}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderNewCalculation = (task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <Add />
+                </HvTypography>
+                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
+                </HvTypography>
+                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
+                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                </HvTypography>
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("CreatedNewCalculation")}
+                    </HvTypography>
+                    <HvTypography className={styling.taskAttempt}>
+                        {t("Attempt")} {task?.attempt_number}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderMarkCompleted = (task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <CompletedStep />
+                </HvTypography>
+                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
+                </HvTypography>
+                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
+                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                </HvTypography>
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("MarkedCompleted")}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
     };
 
     return (
@@ -105,125 +258,14 @@ const TaskHistoryView = (props) => {
             {!props?.taskResponse  &&  props?.taskInitialData > 0 &&
                 <HvDialogContent>
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => {
-                        const taskDate = task?.updated_at + "+00:00";
                         return (
                             <>
-                                {task?.action === TASK_CREATED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGNODE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        { renderTaskCreated(props, task) }
-                                    </div>
-                                }
-                                {task?.action === SAVE_DRAFT &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            {props?.taskComponentName !== AGGREGATOR[1] ? <Save /> : <Edit/>}
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {props?.taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
-                                            </HvTypography>
-                                                {props?.taskComponentName !== t("Mca") && props?.taskComponentName !== AGGREGATOR[1] && <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>}
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === DISCARD_DRAFT &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("DiscardedDraft")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === CALCULATED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <Play />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("Calculated")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === NEW_CALCULATION &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <Add />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("CreatedNewCalculation")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === MARK_COMPLETED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <CompletedStep />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("MarkedCompleted")}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
+                                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
+                                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
+                                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
+                                { task?.action === CALCULATED && renderCalculated(task) }
+                                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
+                                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
                             </>
                         )
                     })}
@@ -233,125 +275,14 @@ const TaskHistoryView = (props) => {
                         </>
                     )}
                     {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => {
-                        const taskDate = task?.updated_at + "+00:00";
                         return (
                             <>
-                                {task?.action === TASK_CREATED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGNODE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        { renderTaskCreated(props, task) }
-                                    </div>
-                                }
-                                {task?.action === SAVE_DRAFT &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            {props?.taskComponentName !== AGGREGATOR[1] ? <Save /> : <Edit/>}
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                { props?.taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
-                                            </HvTypography>
-                                            {props?.taskComponentName !== t("Mca") && props?.taskComponentName !== AGGREGATOR[1] && <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>}
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === DISCARD_DRAFT &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("DiscardedDraft")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === CALCULATED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <Play />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("Calculated")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === NEW_CALCULATION &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <Add />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("CreatedNewCalculation")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === MARK_COMPLETED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <CompletedStep />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("MarkedCompleted")}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
+                                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
+                                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
+                                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
+                                { task?.action === CALCULATED && renderCalculated(task) }
+                                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
+                                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
                             </>
                         )
                     })}
@@ -359,125 +290,14 @@ const TaskHistoryView = (props) => {
             {!props?.taskResponse  && props?.taskInitialData === 0 && 
                 <HvDialogContent>
                     {props?.taskData?.map((task) => {
-                        const taskDate = task?.updated_at + "+00:00";
                         return (
                             <>
-                                {task?.action === TASK_CREATED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGNODE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        { renderTaskCreated(props, task) }
-                                    </div>
-                                }
-                                {task?.action === SAVE_DRAFT &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            {props?.taskComponentName !== AGGREGATOR[1] ? <Save /> : <Edit/>}
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                { props?.taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
-                                            </HvTypography>
-                                            {props?.taskComponentName !== t("Mca") && props?.taskComponentName !== AGGREGATOR[1] && <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>}
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === DISCARD_DRAFT &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("DiscardedDraft")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === CALCULATED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <Play />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("Calculated")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === NEW_CALCULATION &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <Add />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("CreatedNewCalculation")}
-                                            </HvTypography>
-                                            <HvTypography className={styling.taskAttempt}>
-                                                {t("Attempt")} {task?.attempt_number}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {task?.action === MARK_COMPLETED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <CompletedStep />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("MarkedCompleted")}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
+                                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
+                                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
+                                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
+                                { task?.action === CALCULATED && renderCalculated(task) }
+                                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
+                                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
                             </>
                         )
                     })}
