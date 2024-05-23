@@ -247,6 +247,19 @@ const TaskHistoryView = (props) => {
         );
     };
 
+    const renderRespectiveTasks = (props, task) => {
+        return (
+            <>
+                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
+                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
+                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
+                { task?.action === CALCULATED && renderCalculated(task) }
+                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
+                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
+            </>
+        );
+    };
+
     return (
         <>
             {props?.taskResponse  &&
@@ -258,16 +271,7 @@ const TaskHistoryView = (props) => {
             {!props?.taskResponse  &&  props?.taskInitialData > 0 &&
                 <HvDialogContent>
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => {
-                        return (
-                            <>
-                                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
-                                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
-                                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
-                                { task?.action === CALCULATED && renderCalculated(task) }
-                                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
-                                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
-                            </>
-                        )
+                        renderRespectiveTasks(props, task)
                     })}
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id).length > 0 && (
                         <>
@@ -275,31 +279,13 @@ const TaskHistoryView = (props) => {
                         </>
                     )}
                     {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => {
-                        return (
-                            <>
-                                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
-                                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
-                                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
-                                { task?.action === CALCULATED && renderCalculated(task) }
-                                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
-                                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
-                            </>
-                        )
+                        renderRespectiveTasks(props, task)
                     })}
                 </HvDialogContent>}
             {!props?.taskResponse  && props?.taskInitialData === 0 && 
                 <HvDialogContent>
                     {props?.taskData?.map((task) => {
-                        return (
-                            <>
-                                { task?.action === TASK_CREATED && renderTaskCreated(props, task) }
-                                { task?.action === SAVE_DRAFT && renderSaveDraft(props, task) }
-                                { task?.action === DISCARD_DRAFT && renderDiscardDraft(task) }
-                                { task?.action === CALCULATED && renderCalculated(task) }
-                                { task?.action === NEW_CALCULATION && renderNewCalculation(task) }
-                                { task?.action === MARK_COMPLETED && renderMarkCompleted(task) }
-                            </>
-                        )
+                        renderRespectiveTasks(props, task)
                     })}
                 </HvDialogContent>
             }
