@@ -459,7 +459,7 @@ function ComputingTaskControlPanelView(props) {
                 <HvTypography
                   className={classes.versionGroup}
                 >
-                 {(versionNum?.task?.gs_version > 1) ? 
+                 {(versionNum?.task?.gs_version != "1.0.0") ? 
                  <HvTypography variant="placeholderText">
                   {t("GridStarRevision")} {versionNum?.task?.gs_version}
                  </HvTypography> : ""

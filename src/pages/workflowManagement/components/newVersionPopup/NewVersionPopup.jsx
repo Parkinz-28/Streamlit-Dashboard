@@ -165,6 +165,22 @@ const NewVersionPopup = (props) => {
     isWorkspaceOutdated
   } = useNewVersionPopup(props);
 
+  const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
+  const obsoleteVersionClass = (data) => {
+    if(data?.current_status === CURRENT && !isWorkspaceOutdated){
+    return classes.versionApproved
+    }
+    if(data?.current_status === OUTDATED){
+    return classes.versionOutdated
+    }
+    if(data?.current_status === CURRENT && isWorkspaceOutdated && selectedOption === COPY){
+    return classes.obsoleteVersion
+    }
+    else{
+      return ''
+    }
+  }
+
   return (
     <HvDialog
       className={classes.dialogStyle}
@@ -212,19 +228,15 @@ const NewVersionPopup = (props) => {
                 label: (
                   <div className={classes.versionDropDownRoot}>
                     <HvTypography
-                      className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} 
-                      ${data?.current_status === CURRENT && !isWorkspaceOutdated ? classes.versionApproved : data?.current_status === OUTDATED ? 
-                        classes.versionOutdated : data?.current_status === CURRENT && isWorkspaceOutdated && selectedOption === COPY ?
-                      classes.obsoleteVersion : ''}`}
+                      className={`${showTemplateClass} 
+                      ${obsoleteVersionClass(data)}`}
                     >
                       {`Version ${data.version_num}`}
                     </HvTypography>
                     <HvTypography
                       variant="highlightText"
-                      className={`${showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel} 
-                      ${data?.current_status === CURRENT && !isWorkspaceOutdated ? classes.versionApproved : data?.current_status === OUTDATED ? 
-                        classes.versionOutdated : data?.current_status === CURRENT && isWorkspaceOutdated && selectedOption === COPY ?
-                      classes.obsoleteVersion : ''}`}
+                      className={`${showTemplateClass} 
+                      ${obsoleteVersionClass(data)}`}
                     >
                       {`${data.display_name}`.toUpperCase()}
                     </HvTypography>
