@@ -7,6 +7,7 @@ import {
   HvDialogActions,
   HvButton,
   HvDialogContent,
+  HvTypography 
 } from "@hitachivantara/uikit-react-core";
 import AutoBindSources from "./components/AutoBindSources";
 import useAutoBind from './useAutoBind';
@@ -26,8 +27,11 @@ const AutoBindView = (props) => {
     TargetInstance,
     open,
     canAddSource,
-    isSourcesLoading
+    isSourcesLoading,
+    appliedMappings,
+    selectedSourceNodes
   } = useAutoBind(props);
+  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null)
   return (
     <HvDialog
       className={classes.dialog_style}
@@ -64,6 +68,14 @@ const AutoBindView = (props) => {
           TargetInstance={TargetInstance}>
         </AutoBindParameterMappings>
       </HvDialogContent>
+        {!isDataLoading && selectedSources.length > 0 && appliedMappings?.length === 0 &&
+          <div className={classes.NoBindingsErrorContainer}>
+            <img alt="" src={ICONS.INFORMATION}></img>
+            <HvTypography id={"no-value-text"}>
+              {t("NoBindings")}. {t("TryAdjustSourcesAndTargetMessage")}
+            </HvTypography>
+          </div>
+        }
       <HvDialogActions className={classes.action_Style}>
         <HvButton category="ghost" onClick={() => { onCloseClickHandler() }}>
           {t("Cancel")}
