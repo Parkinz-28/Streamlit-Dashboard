@@ -5,9 +5,9 @@ import {
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
-import { Save, Edit } from "@hitachivantara/uikit-react-icons";
+import { Add, Play, Save, CompletedStep, Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, SAVE_DRAFT, DISCARD_DRAFT, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE } from "@core/constants";
+import { TASK_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE } from "@core/constants";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -82,11 +82,30 @@ const useStyles = makeStyles((theme) => ({
     }
 }));
 
+
 const TaskHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
 
-    const renderTaskCreated = (props, task, taskDate) => {
+    const renderUserName = (task) => {
+        return (
+            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                {task.changed_by?.given_name}  {task.changed_by?.family_name}
+            </HvTypography>
+        );
+    };
+
+    const renderTaskDate = (task) => {
+        const taskDate = task?.updated_at + "+00:00";
+        return (
+            <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
+                <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+            </HvTypography>
+        );
+    };
+
+    const renderTaskCreated = (props, task) => {
+        const taskDate = task?.updated_at + "+00:00";
         const isWorkSpaceOrDuplicate = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT;
         const isUserDisplay = isWorkSpaceOrDuplicate || props?.taskComponentName === AGGREGATOR[1];
         const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
@@ -97,10 +116,7 @@ const TaskHistoryView = (props) => {
                     <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGNODE} />
                 </HvTypography>
                 {
-                    !isUserDisplay &&
-                    <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                        {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                    </HvTypography>
+                    !isUserDisplay && renderUserName(task)
                 }
                 <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
                     <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
@@ -119,18 +135,14 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderSaveDraft = (props, task, taskDate) => {
+    const renderSaveDraft = (props, task) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
                     {props?.taskComponentName !== AGGREGATOR[1] ? <Save /> : <Edit/>}
                 </HvTypography>
-                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                </HvTypography>
-                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                </HvTypography>
+                { renderUserName(task) }
+                { renderTaskDate(task) }
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
                         { props?.taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
@@ -147,18 +159,14 @@ const TaskHistoryView = (props) => {
         );
     };
 
-    const renderDiscardDraft = (task, taskDate) => {
+    const renderDiscardDraft = (task) => {
         return (
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
                     <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
                 </HvTypography>
-                <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                    {task.changed_by?.given_name}  {task.changed_by?.family_name}
-                </HvTypography>
-                <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
-                </HvTypography>
+                { renderUserName(task) }
+                { renderTaskDate(task) }
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
                         {t("DiscardedDraft")}
@@ -171,14 +179,73 @@ const TaskHistoryView = (props) => {
         );
     };
 
+    const renderCalculated = (task) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <Play />
+                </HvTypography>
+                { renderUserName(task) }
+                { renderTaskDate(task) }
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("Calculated")}
+                    </HvTypography>
+                    <HvTypography className={styling.taskAttempt}>
+                        {t("Attempt")} {task?.attempt_number}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderNewCalculation = (task) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <Add />
+                </HvTypography>
+                { renderUserName(task) }
+                { renderTaskDate(task) }
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("CreatedNewCalculation")}
+                    </HvTypography>
+                    <HvTypography className={styling.taskAttempt}>
+                        {t("Attempt")} {task?.attempt_number}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderMarkCompleted = (task) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                    <CompletedStep />
+                </HvTypography>
+                { renderUserName(task) }
+                { renderTaskDate(task) }
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("MarkedCompleted")}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
     const renderRespectiveTasks = (props, task) => {
         const action = task?.action;
-        const taskDate = task?.updated_at + "+00:00";
         return (
             <>
-                { action === TASK_CREATED && renderTaskCreated(props, task, taskDate) }
-                { action === SAVE_DRAFT && renderSaveDraft(props, task, taskDate) }
-                { action === DISCARD_DRAFT && renderDiscardDraft(task, taskDate) }
+                { action === TASK_CREATED && renderTaskCreated(props, task) }
+                { action === SAVE_DRAFT && renderSaveDraft(props, task) }
+                { action === DISCARD_DRAFT && renderDiscardDraft(task) }
+                { action === CALCULATED && renderCalculated(task) }
+                { action === NEW_CALCULATION && renderNewCalculation(task) }
+                { action === MARK_COMPLETED && renderMarkCompleted(task) }
             </>
         );
     };
