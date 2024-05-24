@@ -398,7 +398,7 @@ const DataBindingView = (props) => {
     targetNodeStation,
     getCanvasDetails,
     handleTaskDropdownToggle,
-    handleParameterDropdownToggle,
+    toggleCheck,
     isParameterDropdownOpen,
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
@@ -497,32 +497,13 @@ const DataBindingView = (props) => {
   };
 
   const suggestionData = (suggestionList) => {
-    return suggestionList
-    .sort((stationA, stationB) => {
-      // Sorting logic based on station and label
-      if (stationA.station === targetNodeStation && stationB.station !== targetNodeStation) {
-        return -1;
-      }
-      if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
-        return 1;
-      }
-      if (stationA.station === null && stationB.station !== null) {
-        return 1;
-      } 
-      if (stationB.station === null && stationA.station !== null) {
-        return -1;
-      } 
-      const numA = parseInt(stationA.station.match(/\d+/)?.[0]) || 0;
-      const numB = parseInt(stationB.station.match(/\d+/)?.[0]) || 0;
-      if (numA !== numB) {
-        return numA - numB;
-      }
-      // Compare the whole label alphabetically if numeric(Station number) parts are equal
-      const stationComparison = stationA.station.localeCompare(stationB.station);
-      return stationComparison || stationA.label.localeCompare(stationB.label);
-    })
-      .map((arr) => {
-          let isDisabled = arr?.status === taskExecutionStatus.Uninitialized
+  
+    return suggestionList.map((arr) => {
+        let isDisabled =
+          arr?.status === taskExecutionStatus.Uninitialized ||
+          ((arr?.status === taskExecutionStatus.NotSaved ||
+            arr?.status === undefined) &&
+            (arresterTaskIdExists(arr?.groupID) || MMT_TASKID?.includes(arr?.taskId)))
             ? true
             : false;
         return {
@@ -711,7 +692,7 @@ const DataBindingView = (props) => {
                             values={suggestionParamListData(
                               suggestionParamList
                             )}
-                            onToggle={(e, isOpen) => handleParameterDropdownToggle(isOpen)} 
+                            onToggle={(e, open) => toggleCheck(e, open)}
                             onChange={handleParamChange}
                             status={parseStatus(name)}
                             showSearch

@@ -596,5 +596,6 @@
   "CreatedVersionBasedOn": "Created version based on",
   "CanvasByProjectDuplication": "Canvas created by project duplication",
   "CreatedVersionFromBlankCanvas": "Created version from blank canvas",
-  "AggHistory" : "Aggregator History"
+  "AggHistory" : "Aggregator History",
+  "ContextOutdatedWarningMsg": "context is outdated. Wait for {{studyName}} to publish again."
 }

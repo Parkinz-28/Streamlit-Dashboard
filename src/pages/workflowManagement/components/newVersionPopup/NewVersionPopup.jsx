@@ -144,6 +144,9 @@ const useStyles = makeStyles((theme) => ({
   },
   obsoleteVersion: {
     color: theme.hv.palette.accent.acce3
+  },
+  obsoleteRocketIcon: {
+    margin: '7px 0 0 40px'
   }
 }));
 const NewVersionPopup = (props) => {
@@ -170,7 +173,7 @@ const NewVersionPopup = (props) => {
     if(data?.current_status === OUTDATED){
     return classes.versionOutdated
     }
-    if(data?.current_status === CURRENT && isWorkspaceOutdated){
+    if(data?.current_status === CURRENT && isWorkspaceOutdated && selectedOption === COPY){
     return classes.obsoleteVersion
     }
     else{
@@ -237,7 +240,12 @@ const NewVersionPopup = (props) => {
                     >
                       {`${data.display_name}`.toUpperCase()}
                     </HvTypography>
-                    <img alt="" src={data?.current_status === CURRENT ? ICONS.PUBLISHED : data?.current_status === OUTDATED ? ICONS.PREVIEW : ""} className={classes.versionIcons} />
+                    {
+                      data?.current_status === CURRENT && isWorkspaceOutdated && selectedOption === COPY ? 
+                      <img alt='' src={ICONS.OBSOLETEROCKET} className={classes.obsoleteRocketIcon}/>
+                      :
+                      <img alt="" src={data?.current_status === CURRENT ? ICONS.PUBLISHED : data?.current_status === OUTDATED ? ICONS.PREVIEW : ""} className={classes.versionIcons} />
+                    }
                   </div>
                 ),
                 version: data.version_num,
@@ -256,7 +264,7 @@ const NewVersionPopup = (props) => {
           </div>
         </div>
         {
-          isWorkspaceOutdated ? 
+          isWorkspaceOutdated && selectedOption === COPY ? 
         <HvBanner classes={{root: classes.bannerUI}} className={classes.outdatedBanner} open variant='warning' showIcon label={t('NewVersionWarning')}/> 
         : ''
         }
