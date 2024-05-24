@@ -24,7 +24,7 @@ const useStyles = makeStyles((theme) => ({
         borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
     },
     timeStyle: {
-        margin: "-32px 0px 4px 350px",
+        margin: "-36px 0px 4px 350px",
         display: "flex"
     },
     timeStyleNoUser: {
@@ -65,7 +65,7 @@ const useStyles = makeStyles((theme) => ({
     taskName: {
         display: "flex",
         flexWrap: "wrap",
-        margin: "-6px 0px -15px 0px"
+        margin: "0 0 -15px 0px"
     },
     taskNameNoUser: {
         display: "flex",
