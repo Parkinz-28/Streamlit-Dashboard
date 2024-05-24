@@ -17,7 +17,8 @@ const useAggIntNodes = (props) => {
         workspaceid: workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
         aggregatorinstanceid: props?.data?.aggregator_instance_id,
         aggregatortableid: props?.data?.tableId,
-        p_station_name: props?.data?.station
+        p_station_name: props?.data?.station,
+        node_id: props?.data?.id
       }
     }
   );
