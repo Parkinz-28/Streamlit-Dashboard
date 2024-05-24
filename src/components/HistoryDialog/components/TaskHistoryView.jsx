@@ -123,7 +123,7 @@ const TaskHistoryView = (props) => {
                 </HvTypography>
                 <HvDialogContent className={isUserDisplay ? styling.taskNameNoUser : styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
-                        { props?.taskComponentName !== AGGREGATOR[1] || props?.taskComponentName === AGGREGATOR[1] ? isTaskInclude : t("GatorTaskCreated") }
+                        { props?.taskComponentName !== AGGREGATOR[1] ? isTaskInclude : t("GatorTaskCreated") }
                     </HvTypography>
                     { task?.metadata?.from === COPY_PASTE_NODE && 
                         <HvTypography className={styling.taskAttempt}>
