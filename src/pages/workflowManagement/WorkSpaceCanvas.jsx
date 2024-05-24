@@ -125,7 +125,6 @@ const WorkSpaceCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        unlinkDependency,
         updatedAt,
         setUpdatedAt,
         isAggregatorPanelDirty,
@@ -415,7 +414,6 @@ const WorkSpaceCanvas = (props) => {
                                 useCloseIfOutsideWindow={useCloseIfOutsideWindow}
                                 reactFlowInstance={reactFlowInstance}
                                 displaySuccessSnackBar={displaySuccessSnackBar}
-                                unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
                                 setDropDownOpen={setDropDownOpen}
                                 tagStationToNodes={tagStationToNodes}

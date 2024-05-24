@@ -27,7 +27,8 @@ import {
   COPY_NODE,
   STATION_SELECTION,
   NO_TAG,
-  MULTI_SELECTION
+  MULTI_SELECTION,
+  DELETE_MULTIPLE_TASK
 } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 const ContextMenu = (props) => {
@@ -177,7 +178,14 @@ const ContextMenu = (props) => {
   }
 
   else if(contextNode && contextNode.type === MULTI_SELECTION){
-    nodeDataList = [{ label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true}];
+    nodeDataList = [
+      { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      {
+        label: t("Delete"),
+        id: DELETE_MULTIPLE_TASK,
+        icon: <Delete color={["acce3", "acce1"]} />,
+      },
+    ];
   }
 
 //CONTEXT FOR DIFFEREENT FONT SIZE LIST
@@ -255,7 +263,7 @@ const ContextMenu = (props) => {
           disablePortal={true}
           aria-label="dropdownMenu-1"
           keepOpened={true}
-          classes={{ baseContainer: classes.baseContainer,root:contextNode.type === MULTI_SELECTION ? "":contextNode.type !== PAN ? classes.borderBottomList :"" }}
+          classes={{ baseContainer: classes.baseContainer,root:contextNode.type !== PAN ? classes.borderBottomList :"" }}
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
@@ -285,7 +293,6 @@ const ContextMenu = (props) => {
           showCancelButton={
             workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
           }
-          unlinkDependency={props.unlinkDependency}
         />
       </div>
     </>
