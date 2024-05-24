@@ -151,10 +151,10 @@ const ContextMenu = (props) => {
 
   sortedStations.push(noTagObject)
 
-  const isTextNode = contextNode && contextNode.type === NODE_TEXT
-  const isNodeTask = contextNode && contextNode.type === NODE_TASK
-  const isPan = contextNode && contextNode.type === PAN
-  const isMultiSelection = contextNode && contextNode.type === MULTI_SELECTION
+  const isTextNode = contextNode && contextNode?.type === NODE_TEXT
+  const isNodeTask = contextNode && contextNode?.type === NODE_TASK
+  const isPan = contextNode && contextNode?.type === PAN
+  const isMultiSelection = contextNode && contextNode?.type === MULTI_SELECTION
   if (isTextNode) {  
     nodeDataList = [
       { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
