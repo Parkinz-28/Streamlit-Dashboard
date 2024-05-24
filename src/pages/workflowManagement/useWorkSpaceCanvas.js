@@ -974,13 +974,24 @@ const useWorkSpaceCanvas = (props) => {
         }
     };
 
+    const checkIfPanelIsDirty = (node) => {
+        return isDirty === true
+            || isAggregatorPanelDirty === true
+            && isSelectedNode != node.id
+    }
+
+    const checkTypeOfNode = (node) => {
+        return node.type !== taskNodeTypes.text
+         && node.type !== taskNodeTypes.aggregator
+    }
+
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
         if (!isDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         }
-        if (isDirty === true || isAggregatorPanelDirty === true && isSelectedNode != node.id) {
+        if (checkIfPanelIsDirty(node)) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
                 ?.map((e) =>
@@ -994,28 +1005,26 @@ const useWorkSpaceCanvas = (props) => {
                 ...initialClickedData,
                 isNodeClicked: true,
             }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(updateNavigationNodeDetails(selectedNode));
-            }
+                const selectedNode = nodes.find((i) => node?.id === i.id);
+                node && dispatch(updateNavigationNodeDetails(selectedNode));
         } else {
-            if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
-                if (node && node?.id) {
+            if (checkTypeOfNode(node)) {
+                if (node?.id) {
                     setIsSelectedNode(node.id);
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
             }
-            if (node.type === taskNodeTypes.text) {
+            if (node?.type === taskNodeTypes?.text) {
                 event.preventDefault();
                 event.stopPropagation();
                 setPanel(false);
                 return;
             } else if (
-                node.type === taskNodeTypes.aggregator
+                node?.type === taskNodeTypes?.aggregator
             ) {
                 setPanel(true);
-                if (node && node?.id) {
+                if (node?.id) {
                     setIsSelectedNode(node.id);
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
@@ -1025,7 +1034,7 @@ const useWorkSpaceCanvas = (props) => {
                 setOpenDrawer(false);
                 setOpenIntregtorDrawer(false);
                 return;
-            } else if (node.type === taskNodeTypes.integrator) {
+            } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
                 dispatch(setIsAggregatorPanelOpen(false));
