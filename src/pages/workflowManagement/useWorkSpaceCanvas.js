@@ -1588,6 +1588,12 @@ const useWorkSpaceCanvas = (props) => {
         const getAlledges = reactFlowInstance?.getEdges();
         let allFoundEdges = multiDeleteNodesEdges()
 
+        //DELETE TEXT NODE
+        if(contextNode.type === NODE_TEXT){
+            const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
+            reactFlowInstance.setNodes(removingDeletedNode);
+        }
+        
         //MULTIPLE NODES AND EDGES TO BE DELETED
         if (Array.isArray(nodeID)) {
             let newEdhesArray = getAlledges?.filter(obj1 => !allFoundEdges.some(obj2 => obj2.id === obj1.id));
