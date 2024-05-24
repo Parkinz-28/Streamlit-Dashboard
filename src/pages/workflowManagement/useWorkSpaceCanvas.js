@@ -40,7 +40,8 @@ import {
     COPY_NODE,
     DEFAULT_STATION,
     MULTI_SELECTION,
-    HISTORY
+    HISTORY,
+    DELETE_MULTIPLE_TASK
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -973,13 +974,24 @@ const useWorkSpaceCanvas = (props) => {
         }
     };
 
+    const checkIfPanelIsDirty = (node) => {
+        return isDirty === true
+            || isAggregatorPanelDirty === true
+            && isSelectedNode != node.id
+    }
+
+    const checkTypeOfNode = (node) => {
+        return node.type !== taskNodeTypes.text
+         && node.type !== taskNodeTypes.aggregator
+    }
+
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
         if (!isDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         }
-        if (isDirty === true || isAggregatorPanelDirty === true && isSelectedNode != node.id) {
+        if (checkIfPanelIsDirty(node)) {
             let nodeHighlightArray = reactFlowInstance
                 ?.getNodes()
                 ?.map((e) =>
@@ -993,28 +1005,26 @@ const useWorkSpaceCanvas = (props) => {
                 ...initialClickedData,
                 isNodeClicked: true,
             }));
-            if (node) {
-                const selectedNode = nodes.find((i) => node.id === i.id);
-                dispatch(updateNavigationNodeDetails(selectedNode));
-            }
+                const selectedNode = nodes.find((i) => node?.id === i.id);
+                node && dispatch(updateNavigationNodeDetails(selectedNode));
         } else {
-            if (node.type !== taskNodeTypes.text && node.type !== taskNodeTypes.aggregator) {
-                if (node && node?.id) {
+            if (checkTypeOfNode(node)) {
+                if (node?.id) {
                     setIsSelectedNode(node.id);
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
                 handleNodeSelection(node);
             }
-            if (node.type === taskNodeTypes.text) {
+            if (node?.type === taskNodeTypes?.text) {
                 event.preventDefault();
                 event.stopPropagation();
                 setPanel(false);
                 return;
             } else if (
-                node.type === taskNodeTypes.aggregator
+                node?.type === taskNodeTypes?.aggregator
             ) {
                 setPanel(true);
-                if (node && node?.id) {
+                if (node?.id) {
                     setIsSelectedNode(node.id);
                 }
                 setSearchParams({ expand: node?.data?.label.toLowerCase() });
@@ -1024,7 +1034,7 @@ const useWorkSpaceCanvas = (props) => {
                 setOpenDrawer(false);
                 setOpenIntregtorDrawer(false);
                 return;
-            } else if (node.type === taskNodeTypes.integrator) {
+            } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
                 dispatch(setIsAggregatorPanelOpen(false));
@@ -1551,33 +1561,83 @@ const useWorkSpaceCanvas = (props) => {
             }
             setShowPaneContext(false)
     };
+    
+
+    let multiDeleteNodesEdges = () => {
+        const getAlledges = reactFlowInstance?.getEdges()
+        let results = [];
+        let matchedIDs = new Set();
+        allSelectedNodes.forEach(num => {
+            let tID = "t" + num;
+            let sID = "s" + num;
+
+            let tResults = getAlledges?.filter(obj => obj.id.includes(tID) && !matchedIDs.has(obj.id));
+            let sResults = getAlledges?.filter(obj => obj.id.includes(sID) && !matchedIDs.has(obj.id));
+
+            tResults?.forEach(result => matchedIDs.add(result.id));
+            sResults?.forEach(result => matchedIDs.add(result.id));
+
+            if (tResults?.length > 0) results.push(...tResults);
+            if (sResults?.length > 0) results.push(...sResults);
+        });
+        return results
+    }
 
     //for deleting text and task nodes
     const deleteNodes = (nodeID) => {
-        const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
-        reactFlowInstance.setNodes(removingDeletedNode);
-        dispatch(removingNodeInWorkspace(removingDeletedNode))
-        if(contextNode.type !== NODE_TEXT){
-            const getAlledges = reactFlowInstance?.getEdges();
-            let sourceEdgeID = `t${taskNodeId}`;
-            let foundEdges = getAlledges.filter(
-                (data) =>
-                    data?.id !== undefined &&
-                    `${data.id.substring(0, data.id.indexOf("-"))}` === sourceEdgeID
-            );
-            //deleting edges of taget node if any are present
-            let someArray = getAlledges?.filter(function (obj) {
-                return !this.has(obj.id);
-            }, new Set(foundEdges?.map((obj) => obj.id)));
+        const getAlledges = reactFlowInstance?.getEdges();
+        let allFoundEdges = multiDeleteNodesEdges()
 
-            reactFlowInstance?.setEdges(someArray);
+        //MULTIPLE NODES AND EDGES TO BE DELETED
+        if (Array.isArray(nodeID)) {
+            let newEdhesArray = getAlledges?.filter(obj1 => !allFoundEdges.some(obj2 => obj2.id === obj1.id));
+            let newNodesData = reactFlowInstance?.getNodes()?.filter(item => !allSelectedNodes.includes(item.id));
+            reactFlowInstance?.setEdges(newEdhesArray)
+            reactFlowInstance?.setNodes(newNodesData)
+                setTimeout(() => {
+                    handleSaveClick()
+                    displaySuccessSnackBar(t("tasksDeleted"));
+                }, 300);
+            }
+        //SINGLE NODE AND ITS REALTED TARGET AND SOURCE EDGES
+        else {
+            if (contextNode.type !== NODE_TEXT) {
+                function checkIdPresence(array, id) {
+                    let formattedId = "s" + id;
+                    return array?.some(item => item?.id.split('-')[1] === formattedId);
+                }
+                let sorceIdPresentOrNot = checkIdPresence(getAlledges,nodeID)
+                if (sorceIdPresentOrNot) {
+                    let idConvertArray = [nodeID]
+                    deleteDependentNode(idConvertArray)
+                }else{
+                    let sourceEdgeID = `t${taskNodeId}`;
+                    let foundEdges = getAlledges.filter(
+                        (data) =>
+                            data?.id !== undefined &&
+                            `${data.id.substring(0, data.id.indexOf("-"))}` === sourceEdgeID
+                    );
+                    //deleting edges of taget node if any are present
+                    let someArray = getAlledges?.filter(function (obj) {
+                        return !this.has(obj.id);
+                    }, new Set(foundEdges?.map((obj) => obj.id)));
+    
+                    reactFlowInstance?.setEdges(someArray);
+                    const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
+                    reactFlowInstance.setNodes(removingDeletedNode);
+                    dispatch(removingNodeInWorkspace(removingDeletedNode))
+                    displaySuccessSnackBar(t("taskDeleted"));
+                    setTimeout(() => {
+                        handleSaveClick()
+                    }, 300);
+                }
+            }
+            setOpenContext(false);
+            setAnchorEl(false);
+            setSearchParams({});
+            setPanel(false);
+            reactFlowWrapper.current.focus();
         }
-        setWorkSpaceState(false);
-        setOpenContext(false);
-        setAnchorEl(false);
-        setSearchParams({});
-        setPanel(false);
-        reactFlowWrapper.current.focus();
     };
 
     const handleDropdownClick = (event, item) => {
@@ -1643,19 +1703,62 @@ const useWorkSpaceCanvas = (props) => {
         if (item.id === STATION_SELECTION || item.id === MULTI_SELECTION) {
             setAnchorEl(anchorEl ? null : event.currentTarget);
         }
+        if(item.id === DELETE_MULTIPLE_TASK){
+            let allFoundEdges = multiDeleteNodesEdges()
+            if (allFoundEdges.length >=1){
+                dispatch(
+                    conformationPopUpState({
+                        popupMessage: "multiDeleteteMessage",
+                        popupTitle: "multiDeleteTitle",
+                        defaultButton: true,
+                        showCancelButton: false,
+                        closePopup: true,
+                        delete: true,
+                    })
+                );
+            }else{
+                dispatch(
+                    conformationPopUpState({
+                        popupMessage: "multiDeleteNoEdgesMessage",
+                        popupTitle: "multiDeleteNoEdgesTitle",
+                        defaultButton: true,
+                        showCancelButton: false,
+                        closePopup: true,
+                        delete: true,
+                    })
+                );
+            }
+            setDeleteNodeConfirmation(true);
+        }
     };
+
+    const checkSourceTargetMatch =(array1, array2) =>{
+        return array1.every(element => array2.includes(element.source) && array2.includes(element.target));
+      }
 
     //confirmation ok popup for deleting node
     const deletNodeConfirmation = () => {
-        if (workSpaceSliceInfo.conformationPopUpState.closePopup === true) {
-            return;
-        } else {
-            if (contextNode && contextNode?.id) {
-                deleteNodes(contextNode.id);
-            }
-            displaySuccessSnackBar(t("taskDeleted"));
-            setDeleteNodeConfirmation(false);
+        let allFoundEdges = multiDeleteNodesEdges()
+        if (allSelectedNodes.length === 1) {
+            deleteNodes(allSelectedNodes[0]);
         }
+        if (allSelectedNodes.length > 1) {
+            const checkOuterDependency = checkSourceTargetMatch(allFoundEdges, allSelectedNodes)
+            if (checkOuterDependency || allFoundEdges.length === 0) {
+                deleteNodes(allSelectedNodes);
+            }
+            else if (!checkOuterDependency && allFoundEdges.length !== 0) {
+                let allSelectedNodesId = []
+                allSelectedNodes.forEach((data) => {
+                    allSelectedNodesId.push(data.id)
+                })
+                deleteDependentNode(allSelectedNodes)
+            }
+        } else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
+            deleteNodes(contextNode.id);
+        }
+        setDeleteNodeConfirmation(false);
+        setAllSelectedNodes([])
     };
     //confirmation close popup for deleting node
     const deleteNodeConfirmationClose = () => {
@@ -1780,6 +1883,7 @@ const useWorkSpaceCanvas = (props) => {
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
+                handleSaveClick();
             } else if (Object.keys(navigationNode).length > 0) {
                 setSearchParams({
                     expand: navigationNode?.data?.label?.toLowerCase(),
@@ -2117,25 +2221,17 @@ const useWorkSpaceCanvas = (props) => {
     };
 
 
-    const unlinkDependency = () => {
-        if (!propssaveButton) {
-            handleSaveClick(deleteDependentNode);
-        }
-        else {
-            deleteDependentNode();
-        }
-    };
-
-    const deleteDependentNode = () => {
+    const deleteDependentNode = (nodeId) => {
+        let nodeIdArrayToString = nodeId.join(',');
         deleteNode({
             variables: {
                 workspaceid: currentWorkspaceId,
-                nodeid: contextNode?.id
+                nodeids: nodeIdArrayToString
             }
         }).then((res) => {
             if (res?.data) {
-                let newEdges = res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.edges
-                let newNodeData = res?.data.fn_delete_node_with_binding[0]?.workspace_jsonb.nodes
+                let newEdges = res?.data.fn_delete_multi_node_with_binding[0]?.workspace_jsonb.edges
+                let newNodeData = res?.data.fn_delete_multi_node_with_binding[0]?.workspace_jsonb.nodes
                 const newData = newNodeData.map((element) => ({
                     ...element,
                     data: {
@@ -2147,11 +2243,18 @@ const useWorkSpaceCanvas = (props) => {
                         setSaveButton: setWorkSpaceState,
                     },
                 }));
+                if (nodeId.length > 1) {
+                    displaySuccessSnackBar(t("tasksDeleted"));
+                }
+                else {
+                    displaySuccessSnackBar(t("taskDeleted"));
+                }
                 reactFlowInstance.setNodes(newData);
                 reactFlowInstance.setEdges(newEdges);
                 setPanel(false);
                 unSelectAllNodes();
-                displaySuccessSnackBar(t("taskDeleted"));
+                displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                setWorkSpaceState(true);
             }
         })
     };
@@ -2323,7 +2426,6 @@ const useWorkSpaceCanvas = (props) => {
         closAggregatorPanel,
         setNewNodesFromResponse,
         displaySuccessSnackBar,
-        unlinkDependency,
         propsisProjectArchived,
         isPublished,
         studyFlag,

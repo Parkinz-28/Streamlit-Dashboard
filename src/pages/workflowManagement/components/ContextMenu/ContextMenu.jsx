@@ -27,7 +27,8 @@ import {
   COPY_NODE,
   STATION_SELECTION,
   NO_TAG,
-  MULTI_SELECTION
+  MULTI_SELECTION,
+  DELETE_MULTIPLE_TASK
 } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 const ContextMenu = (props) => {
@@ -142,7 +143,6 @@ const ContextMenu = (props) => {
   if (element) {
     element.style.visibility = "hidden";
   }
-
   sortedStations = [...stationData].sort((a, b) => {
     const stationShortnameA = parseInt(a.station_shortname.substring(1));
     const stationShortnameB = parseInt(b.station_shortname.substring(1));
@@ -182,7 +182,14 @@ const ContextMenu = (props) => {
   }
 
   else if(isMultiSelection){
-    nodeDataList = [{ label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true}];
+    nodeDataList = [
+      { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      {
+        label: t("Delete"),
+        id: DELETE_MULTIPLE_TASK,
+        icon: <Delete color={["acce3", "acce1"]} />,
+      },
+    ];
   }
 
 //CONTEXT FOR DIFFEREENT FONT SIZE LIST
@@ -213,7 +220,7 @@ const ContextMenu = (props) => {
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
         selected={data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
-        {`${data?.station_shortname} ${"(" + data?.station_name + ")"}`}
+         {`${data?.station_shortname} ${data?.station_name !== NO_TAG ? "(" + data?.station_name + ")" : ""}`}
       </HvListItem> 
     )
   })
@@ -297,7 +304,6 @@ const ContextMenu = (props) => {
           showCancelButton={
             workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
           }
-          unlinkDependency={props.unlinkDependency}
         />
       </div>
     </>

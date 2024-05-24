@@ -34,6 +34,7 @@ const AutoBindParameterMappings = (props) => {
     anchorEl,
     open,
     hoveredRow,
+    isDataLoading
   } = useAutoBindSources(props);
 
   const handleExpandChange = () => {
@@ -66,8 +67,14 @@ const AutoBindParameterMappings = (props) => {
           </HvGrid>
         </AccordionSummary>
         <AccordionDetails className={classes.dataAccordionTable}>
-          {mappings?.appliedMappings?.length > 0 &&
-            [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === true)
+          {mappings && mappings?.appliedMappings?.length > 0 &&
+            [...mappings.appliedMappings]?.sort((a, b) => {
+              if (a?.target_group_order !== b?.target_group_order) {
+                return a.target_group_order - b.target_group_order;
+              }
+              return a?.target_param_order - b?.target_param_order
+            })
+            .filter((a) => a?.validdatabinding === true)
               .map((mapping, index) => {
                 const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === true);
                 const lastMapping = filteredMapping.length - 1;
@@ -101,8 +108,14 @@ const AutoBindParameterMappings = (props) => {
               </HvGrid>
             </HvGrid>
           }
-          {mappings?.appliedMappings?.length > 0 &&
-            [...mappings?.appliedMappings]?.sort((a, b) => a?.order_number - b?.order_number).filter((a) => a?.validdatabinding === false)
+          {mappings && mappings?.appliedMappings?.length > 0 &&
+              [...mappings.appliedMappings]?.sort((a, b) => {
+                if (a?.target_group_order !== b?.target_group_order) {
+                  return a.target_group_order - b.target_group_order;
+                }
+                return a?.target_param_order - b?.target_param_order
+              })
+              .filter((a) => a?.validdatabinding === false)
               .map((mapping, index) => {
                 const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === false);
                 const lastMapping = filteredMapping.length - 1;
@@ -127,20 +140,12 @@ const AutoBindParameterMappings = (props) => {
                 </div>
               })
           }
-          {mappings?.appliedMappings?.length === 0 &&
-            <>
-              <div className={classes.NoBindingsContainer}>
-                <span className={classes.NoBindidng}>@</span>
-                <span className={classes.NoBindingMessage1}>{t("NoBindings").toLocaleUpperCase()}</span>
-                <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
-              </div>
-              <div className={classes.NoBindingsErrorContainer}>
-                <img alt="" src={ICONS.INFORMATION}></img>
-                <HvTypography id={"no-value-text"}>
-                  {t("NoBindings")}. {t("TryAdjustSourcesAndTargetMessage")}
-                </HvTypography>
-              </div>
-            </>
+          {!isDataLoading && mappings?.appliedMappings?.length === 0 &&
+            <div className={classes.NoBindingsContainer}>
+              <span className={classes.NoBindidng}>@</span>
+              <span className={classes.NoBindingMessage1}>{t("NoBindings").toLocaleUpperCase()}</span>
+              <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
+            </div>
           }
           <Popper
             open={open}
