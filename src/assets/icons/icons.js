@@ -121,6 +121,7 @@ import GreyRightArrow from "./GreyRightArrow.svg";
 import ObsoleteRocket from "./ObsoleteRocket.svg";
 import VersionFile from "./VersionFile.svg";
 import EditCanvas from "./EditCanvas.svg";
+import MarkIcon from "./MarkIcon.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -245,5 +246,6 @@ export const ICONS = {
   GREYRIGHTARROW: GreyRightArrow,
   OBSOLETEROCKET: ObsoleteRocket,
   VERSIONFILE: VersionFile,
-  EDITCANVAS: EditCanvas
+  EDITCANVAS: EditCanvas,
+  MARKICON: MarkIcon
 };
