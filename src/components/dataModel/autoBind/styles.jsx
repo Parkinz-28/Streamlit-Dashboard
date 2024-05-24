@@ -1,5 +1,14 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  NoBindingsErrorContainer:{
+    display: "flex",
+    paddingLeft: "20px",
+    height: "40px",
+    alignItems: "center",
+    padding: "10px",
+    columnGap: "15px",
+    backgroundColor: theme.hv.palette.semantic.sema9
+  },
   flexDisplay: {
     display: "flex"
   },

@@ -125,7 +125,6 @@ const WorkSpaceCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        unlinkDependency,
         updatedAt,
         setUpdatedAt,
         isAggregatorPanelDirty,
@@ -328,7 +327,6 @@ const WorkSpaceCanvas = (props) => {
                                         zoomOnDoubleClick={false}
                                         onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
                                         onSelectionDrag={(data)=> setWorkSpaceState(false)}
-                                        fitView
                                         minZoom={0}
                                     >
                                         <Background />
@@ -416,7 +414,6 @@ const WorkSpaceCanvas = (props) => {
                                 useCloseIfOutsideWindow={useCloseIfOutsideWindow}
                                 reactFlowInstance={reactFlowInstance}
                                 displaySuccessSnackBar={displaySuccessSnackBar}
-                                unlinkDependency={unlinkDependency}
                                 dropDownOpen={dropDownOpen}
                                 setDropDownOpen={setDropDownOpen}
                                 tagStationToNodes={tagStationToNodes}

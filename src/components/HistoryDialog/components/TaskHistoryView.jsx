@@ -222,6 +222,9 @@ const TaskHistoryView = (props) => {
     const renderMarkCompleted = (task) => {
         return (
             <div className={styling.sectionStyle}>
+                <div className={styling.toolStyle} variant="vizTextDisabled">
+                    <img alt="" src={ICONS.MARKICON} />
+                </div>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
                     <CompletedStep />
                 </HvTypography>
