@@ -573,6 +573,7 @@ const WorkspaceHeaderView = (props) => {
                 disablePortal={true}
                 keepOpened={false}
                 onContainerCreation={() => {}}
+                className={isViewerRole ? classes.hideVersionBtn : ''}
               />
               <img src={ICONS.FRAME} className={classes.dividerStyling} />
               {!isPublished || isEyeCanvasPublished === true ? (
