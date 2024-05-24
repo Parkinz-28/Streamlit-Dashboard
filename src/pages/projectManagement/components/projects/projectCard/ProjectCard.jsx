@@ -216,7 +216,7 @@ function ProjectCard({
       zIndex: "99",
       "& li:nth-child(2)": {
         borderBottom: `${
-          stateViewer() ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""
+          stateViewer(data) ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""
         }`,
       },
     },
@@ -436,7 +436,7 @@ function ProjectCard({
                   disablePortal={true}
                   keepOpened={false}
                   dataList={
-                    stateViewer() ? dropDownMenus : dropDownMenus.slice(0, 2)
+                    stateViewer(data) ? dropDownMenus : dropDownMenus.slice(0, 2)
                   }
                   onClickOutside={(e) => {
                     setAnchorEl(null);
