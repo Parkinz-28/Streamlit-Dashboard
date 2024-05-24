@@ -329,8 +329,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
 
   const stateViewer = (data) => {
   return (applicationRoles && applicationRoles[0]?.privileges.includes(ROLE_PRIVILEGES.EDIT_PROJECT)) || 
-         (projectRoles?.map((e) => e.scope_id).includes(data.project_id));
-  }
+  (projectRoles && projectRoles?.map((e) => e.scope_id).includes(data.project_id))}
 
   return {
     overflowActive,
