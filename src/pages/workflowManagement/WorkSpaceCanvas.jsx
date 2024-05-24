@@ -153,7 +153,6 @@ const WorkSpaceCanvas = (props) => {
     const panOnDrag = [1, 2];
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
-    const addTextButton = useSelector((store) => store.workSpaceSaveInfo.addTextButton);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const displayControlPanel = () => {
         const expandDescription = searchParams.get("expand");
@@ -241,7 +240,7 @@ const WorkSpaceCanvas = (props) => {
                         <WorkspaceHeaderView
                             setClicked={setClicked}
                             setShowPaneContext={setShowPaneContext}
-                            isDirty={isDirty || isAggregatorPanelDirty && !outdatedPopup}
+                            isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
                             handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
@@ -335,7 +334,7 @@ const WorkSpaceCanvas = (props) => {
                                                 <Controls
                                                     showInteractive={ableLock}
                                                     className={panel ? classes.controlPosition : ""}
-                                                    position={panel && !searchParams.get("expand")?.trim()?.endsWith("out") ? "top-right" : "bottom-right"}
+                                                    position={panel ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
@@ -344,11 +343,11 @@ const WorkSpaceCanvas = (props) => {
                                                         className={classes.fabStyle}
                                                         disabled = {drawerButton}
                                                     >
-                                                        <img alt='textIcon' src={openDrawer ? ICONS.OPENSELECTIONAREA : ICONS.COMPUTINGTASK} />
+                                                        <img alt='textIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} />
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}
-                                                    disabled={addText || addTextButton ? true : false}
+                                                    disabled={addText}
                                                     onClick={() => {
                                                         setAddText(!addText);
                                                         displayConfirmationPopup();

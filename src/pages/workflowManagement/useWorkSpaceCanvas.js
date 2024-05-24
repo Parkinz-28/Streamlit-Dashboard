@@ -1874,6 +1874,7 @@ const useWorkSpaceCanvas = (props) => {
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
+                handleSaveClick();
             } else if (Object.keys(navigationNode).length > 0) {
                 setSearchParams({
                     expand: navigationNode?.data?.label?.toLowerCase(),
