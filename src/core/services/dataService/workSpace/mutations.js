@@ -279,6 +279,7 @@ export const TASK_INSTANCE_HISTORY = gql`mutation TaskInstanceHistory($task_inst
       family_name
       given_name
     }
+    metadata
   }
 }`
 export const UPDATE_CONTEXT = gql`mutation Update_Workspace_Context ($workspaceid: Int!) {
