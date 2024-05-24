@@ -13,7 +13,6 @@ import { OPTIONCODES, projectStatus, taskNodeTypes, taskExecutionStatus } from "
 import { DELETE_NODE, UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
     COPIEDNOTSAVED,
-    ESCAPE,
     SIMPLE_POPPER,
     SMALL,
     DROP_EFFECT,

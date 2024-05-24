@@ -311,7 +311,8 @@ ContextMenu.propTypes = {
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   nodeType: PropTypes.string,
   contextNode: PropTypes.object,
-  dropDownOpen: PropTypes.bool
+  dropDownOpen: PropTypes.bool,
+  setDropDownOpen: PropTypes.bool
 };
 
 export default React.memo(ContextMenu);

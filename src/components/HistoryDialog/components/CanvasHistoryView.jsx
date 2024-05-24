@@ -218,9 +218,7 @@ const CanvasHistoryView = (props) => {
                         )
                     })}
                     {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id).length > 0 && (
-                        <>
                             <img alt="" src={ICONS.LASTSEEN}></img>
-                        </>
                     )}
                     {props?.canvasData?.filter(canvas => props?.canvasLastSeen >= canvas?.audit_id)?.map((canvas) => {
                         const canvasDate = canvas?.updated_at + "+00:00";

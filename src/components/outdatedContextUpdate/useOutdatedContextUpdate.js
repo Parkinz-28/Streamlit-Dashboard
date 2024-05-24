@@ -4,12 +4,11 @@ import { useMutation,useLazyQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { setOpenOutdatedContextPopup } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { disableAllButtonsInWorkSpace,setIsPublished } from "@pages/workflowManagement/workspaceManagementSlice";
+import { disableAllButtonsInWorkSpace,setIsPublished, setShowVersionPopup } from "@pages/workflowManagement/workspaceManagementSlice";
 import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { ARCHIVED } from "@core/constants";
-import { setShowVersionPopup } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useOutdatedContextUpdate = (props) => {
   const { displaySuccessSnackBar } = useSnackBarService(); 

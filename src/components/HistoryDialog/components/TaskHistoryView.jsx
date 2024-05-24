@@ -222,9 +222,9 @@ const TaskHistoryView = (props) => {
     const renderMarkCompleted = (task) => {
         return (
             <div className={styling.sectionStyle}>
-                <div className={styling.toolStyle} variant="vizTextDisabled">
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.MARKICON} />
-                </div>
+                </HvTypography>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
                     <CompletedStep />
                 </HvTypography>
@@ -263,9 +263,7 @@ const TaskHistoryView = (props) => {
                 <HvDialogContent>
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id).length > 0 && (
-                        <>
-                            <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
-                        </>
+                        <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                     )}
                     {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
                 </HvDialogContent>}

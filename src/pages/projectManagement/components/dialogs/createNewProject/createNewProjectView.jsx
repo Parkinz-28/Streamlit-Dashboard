@@ -675,7 +675,7 @@ function CreateNewProject(props) {
                 removeStation(index);
                 setIsDirty(true);
               }}
-              disabled={!(Object.keys(props?.selectedProjectData || {}).length === 0) && index !== stations.length - 1}
+              disabled={Object.keys(props?.selectedProjectData || {}).length !== 0 && index !== stations.length - 1}
             >
               <CloseXS iconSize="S"></CloseXS>
             </HvButton>
