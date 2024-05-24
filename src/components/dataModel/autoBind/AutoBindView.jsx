@@ -26,8 +26,7 @@ const AutoBindView = (props) => {
     TargetInstance,
     open,
     canAddSource,
-    isSourcesLoading,
-    appliedMappings
+    isSourcesLoading
   } = useAutoBind(props);
   return (
     <HvDialog

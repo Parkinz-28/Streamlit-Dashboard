@@ -192,8 +192,7 @@ const useAutoBind = () => {
         TargetInstance,
         open,
         canAddSource,
-        isSourcesLoading,
-        appliedMappings
+        isSourcesLoading
     };
 };
 
