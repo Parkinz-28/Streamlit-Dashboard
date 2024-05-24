@@ -13,7 +13,7 @@ import {
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectManagement from "./useProjectManagement";
-import { ACTIVE, ARCHIVED, ROLE_PRIVILEGES } from "@core/constants";
+import { ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
@@ -47,7 +47,8 @@ function ProjectManagementView(props) {
     handleChange,
     selectOption,
     filterStatusDetails,
-    roles
+    roles,
+    getAllProjectNum
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -114,17 +115,7 @@ function ProjectManagementView(props) {
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
   ];
-  const getAllProjectNum =()=>{
-    let result;
-    if (filterStatusDetails === `{${ARCHIVED}}`) {
-        result = allProjectsData?.search_projects?.filter(val => val.status === ARCHIVED).length;
-    } else if (filterStatusDetails === `{${ACTIVE},${ARCHIVED}}`) {
-        result = allProjectsData?.search_projects?.length;
-    } else {
-        result = allProjectsData?.search_projects?.filter(val => val.status !== ARCHIVED).length;
-    }
-    return result;
-    }
+
   return (
     <>
       <HvContainer className={styling.container}>

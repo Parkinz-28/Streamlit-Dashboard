@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
-import { PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE } from "@core/constants";
+import { PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, PROJECT_ARCHIVED, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE, ARCHIVED } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "@core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
@@ -190,6 +190,17 @@ const useProjectManagement = (props) => {
     localStorage.setItem(SORTING_PREFERENCE, option);
   };
 
+  const getAllProjectNum =()=>{
+    let result;
+    if (filterStatusDetails === `{${ARCHIVED}}`) {
+        result = allProjectsData?.search_projects?.filter(val => val.status === ARCHIVED).length;
+    } else if (filterStatusDetails === `{${ACTIVE},${ARCHIVED}}`) {
+        result = allProjectsData?.search_projects?.length;
+    } else {
+        result = allProjectsData?.search_projects?.filter(val => val.status !== ARCHIVED).length;
+    }
+    return result;
+    }
   return {
     projectDisplayType,
     listOfProjects,
@@ -225,7 +236,8 @@ const useProjectManagement = (props) => {
     handleChange,
     selectOption,
     filterStatusDetails,
-    roles
+    roles,
+    getAllProjectNum
   };
 };
 
