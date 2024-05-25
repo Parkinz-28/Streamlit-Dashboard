@@ -371,7 +371,7 @@ function GatorTaskControlPanelView(props) {
       }
     }
   }
-
+  let highlightVersionText = pulledStatus === integratorStatus.Latest && isPublishedOutdated ? classes.obsoleteVersionText : "";
   let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
   let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
   let isAggregator = node?.type === taskNodeTypes.aggregator;
@@ -632,7 +632,7 @@ function GatorTaskControlPanelView(props) {
                     <HvTypography
                       className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest && !isPublishedOutdated
                           ? classes.versionLatest
-                          : pulledStatus === integratorStatus.Latest && isPublishedOutdated ? classes.obsoleteVersionText : ""
+                          : highlightVersionText
                         }`}
                     >
                       {t("version") + " " + pulledVersion}
@@ -641,7 +641,7 @@ function GatorTaskControlPanelView(props) {
                       variant="highlightText"
                       className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest && !isPublishedOutdated
                           ? classes.versionLatest
-                          : pulledStatus === integratorStatus.Latest && isPublishedOutdated ? classes.obsoleteVersionText : ""
+                          : highlightVersionText
                         }`}
                     >
                       {releaseStatus?.toString().toUpperCase()}

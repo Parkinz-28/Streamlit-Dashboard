@@ -82,8 +82,8 @@ function HarmonicsOutputDataModel(props) {
          <HvTypography variant="disabledText" className={classes.contentStyle}>{`${t("CalculateToGenerateAssets")} ${numberOfFiles !== 0 && numberOfFiles !== undefined ? numberOfFiles : '' }`}</HvTypography>
       </div>) : 
       <div >           
-         {!isLoading ? fileNames?.map((fileDetails, index) => (
-          <div className={classes.fileNameDisplay} key={index}>
+         {!isLoading ? fileNames?.map((fileDetails) => (
+          <div className={classes.fileNameDisplay} key={fileDetails.id}>
             <Doc />
             <div className={classes.fileName}>{fileDetails?.fileName}</div>
             <div className={classes.fileSize}>{fileDetails?.fileSize}</div>

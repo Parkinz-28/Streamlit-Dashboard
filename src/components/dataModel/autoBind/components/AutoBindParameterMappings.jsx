@@ -125,7 +125,7 @@ const AutoBindParameterMappings = (props) => {
                   borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
                   sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
                 }
-                return <div className={classes.flexDisplay}>
+                return <div key={mapping.id} className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
                     <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
@@ -164,6 +164,7 @@ const AutoBindParameterMappings = (props) => {
               [...hoveredRow]?.map((item) => {
                 return (
                   <HvTypography
+                    key={item.id}
                     className={classes.missingDescription}
                     variant="normalText"
                   >

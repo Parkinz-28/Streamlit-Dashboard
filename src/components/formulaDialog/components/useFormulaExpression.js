@@ -152,15 +152,10 @@ const handleLeavePage = (e) => {
 
 const handleAutoSuggestion = (event) => {
     const formula = event.target.value;
-    let isLastValueSymbol = "";
     if (!formula) {
       setShowAutoSuggestion(true);
       props.setSelectedIndex(props.index);
-    } else if (formula &&
-      (isLastValueSymbol = checkMathemticalSymbols(
-        formula.charAt(formula.length - 1)
-      ))
-    ) {
+    } else if (formula &&(checkMathemticalSymbols(formula.charAt(formula.length - 1)))) {
       setShowAutoSuggestion(true);
       props.setSelectedIndex(props.index);
     }
@@ -170,6 +165,7 @@ const handlingSuggestionClick = (event, selectedValue) => {
   const validCurrentValue = checkMathemticalSymbols(event.target.textContent);
   const previousValue = props.expressionDetails?.expressionFormula;
   let lastSymbolIndex = 0;
+  const getselectedLabel = previousValue === null ? selectedValue?.label : validCurrentValue ? previousValue + selectedValue?.label: previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
 
   if (previousValue) {
     const symbols = ["+", "-", "*", "/", ",", "^", "(", ")"];
@@ -180,11 +176,7 @@ const handlingSuggestionClick = (event, selectedValue) => {
   updateValue(
     props.expressionDetails?.expressionFormula === null ||
       props.expressionDetails?.expressionFormula
-      ? previousValue === null
-        ? selectedValue?.label
-        : validCurrentValue
-        ? previousValue + selectedValue?.label
-        : previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
+      ? getselectedLabel
       : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`,
     props.index,
     EXPRESSIONFORMULA
