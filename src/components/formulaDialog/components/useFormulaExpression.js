@@ -165,7 +165,6 @@ const handlingSuggestionClick = (event, selectedValue) => {
   const validCurrentValue = checkMathemticalSymbols(event.target.textContent);
   const previousValue = props.expressionDetails?.expressionFormula;
   let lastSymbolIndex = 0;
-  const getselectedLabel = previousValue === null ? selectedValue?.label : validCurrentValue ? previousValue + selectedValue?.label: previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
 
   if (previousValue) {
     const symbols = ["+", "-", "*", "/", ",", "^", "(", ")"];
@@ -176,7 +175,7 @@ const handlingSuggestionClick = (event, selectedValue) => {
   updateValue(
     props.expressionDetails?.expressionFormula === null ||
       props.expressionDetails?.expressionFormula
-      ? getselectedLabel
+      ? previousValue === null ? selectedValue?.label : validCurrentValue ? previousValue + selectedValue?.label: previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
       : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`,
     props.index,
     EXPRESSIONFORMULA
