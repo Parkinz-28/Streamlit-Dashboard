@@ -627,13 +627,16 @@ const useCreateNewProject = (props) => {
     }
 
     let stationsValue = isNewProject ? filteredStations() : filteredEditStations();
+    let studiesId = getFilteredStudyId();
+
+    if (!studiesId?.length ) {
+      return; 
+    }
 
     if (!stationsValue?.length ) {
       return; 
     }
     
-    let studiesId = getFilteredStudyId();
-
     let getNewProjectResponse;
     if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty ) {
         getNewProjectResponse = createNewProject({
