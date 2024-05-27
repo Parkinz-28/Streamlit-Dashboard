@@ -1606,7 +1606,7 @@ const useWorkSpaceCanvas = (props) => {
             }
         //SINGLE NODE AND ITS REALTED TARGET AND SOURCE EDGES
         else {
-            if (contextNode.type !== NODE_TEXT) {
+            if (contextNode?.type !== NODE_TEXT) {
                 function checkIdPresence(array, id) {
                     let formattedId = "s" + id;
                     return array?.some(item => item?.id.split('-')[1] === formattedId);
