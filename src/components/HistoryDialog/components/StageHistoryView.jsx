@@ -96,11 +96,9 @@ const StageHistoryView = (props) => {
                     </HvTypography>
                     {props?.auditTracingData?.updated_values?.CurrentPublished?.toReversed().map((publishedData) => {
                         return (
-                            <>
-                                <HvTypography className={styling.publishedDataStyle}>
+                                <HvTypography key={publishedData.id} className={styling.publishedDataStyle}>
                                     {publishedData?.study_name} {t("v")}{publishedData?.version_num}
                                 </HvTypography>
-                            </>
                         )
                     })}
                 </HvDialogContent>}

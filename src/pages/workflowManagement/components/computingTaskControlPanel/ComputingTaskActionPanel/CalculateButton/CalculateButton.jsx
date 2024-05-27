@@ -14,8 +14,6 @@ import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
-  MMT_TASKID,
-  AC_DC_ARRESTOR_GROUP_IDS,
   MCA_OFF, 
   MCA_ON,
   TASK_HISTORY
@@ -274,6 +272,9 @@ function CalculateButton(props) {
 
 CalculateButton.propTypes = {
   isProjectArchived: PropTypes.bool,
+  hasFormulaErrors: PropTypes.func,
+  taskData: PropTypes.object,
+  taskInitialData: PropTypes.object
 };
 CalculateButton.defaultProps = {
   isProjectArchived: false,

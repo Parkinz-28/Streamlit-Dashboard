@@ -5,7 +5,7 @@ import {
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
-import { Add, Play, Save, CompletedStep, Edit } from "@hitachivantara/uikit-react-icons";
+import { Add, Play, Save, Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { TASK_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE } from "@core/constants";
 import PropTypes from "prop-types";
@@ -224,9 +224,6 @@ const TaskHistoryView = (props) => {
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.MARKICON} />
-                </HvTypography>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                    <CompletedStep />
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }
