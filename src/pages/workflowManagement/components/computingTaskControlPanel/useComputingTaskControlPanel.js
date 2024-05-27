@@ -330,7 +330,15 @@ const useComputingTaskControlPanel = (props) => {
 
   const processResponseData = (responseData, isArresterTaskNode, isInstanceData = false) => {
     const [input, output, current_status] = [responseData.in_data_model, responseData.out_data_model, responseData?.current_status]
-    const isUnintialized = current_status === taskExecutionStatus.Uninitialized || current_status === taskExecutionStatus.NotSaved || current_status === taskExecutionStatus.New || current_status === taskExecutionStatus.CopiedNotSaved;
+
+    const unInitializedStates = [
+      "Uninitialized",
+      "NotSaved",
+      "CopiedNotSaved",
+      "New",
+    ];
+    const isUnintialized = unInitializedStates.includes(current_status);
+
     const currentTaskId = props.taskId;
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;
