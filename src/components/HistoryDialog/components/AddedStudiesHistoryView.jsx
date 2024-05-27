@@ -5,6 +5,7 @@ import {
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
+import useHistoryDialog from "../useHistoryDialog";
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -27,6 +28,7 @@ const useStyles = makeStyles((theme) => ({
 const AddedStudiesHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+    const { uid } = useHistoryDialog(props);
 
     return (
         <>
@@ -36,8 +38,9 @@ const AddedStudiesHistoryView = (props) => {
                 </HvTypography>
             </HvDialogContent>
             {props?.auditTracingData?.updated_values?.AddedStudies?.map((study, index) => {
+                console.log("uid: ", uid)
                 return (
-                        <HvDialogContent key={`added_${index}`} className={styling.studyNameStyle}>
+                        <HvDialogContent key={`study_${uid}`} className={styling.studyNameStyle}>
                             <HvTypography>
                                 {t("Added")}
                             </HvTypography>
@@ -49,7 +52,7 @@ const AddedStudiesHistoryView = (props) => {
             })}
             {props?.auditTracingData?.updated_values?.DeletedStudies?.map((study, index) => {
                 return (
-                        <HvDialogContent key={`removed_${index}`} className={styling.studyNameStyle}>
+                        <HvDialogContent key={`study_${uid}`} className={styling.studyNameStyle}>
                             <HvTypography>
                                 {t("Removed")}
                             </HvTypography>
