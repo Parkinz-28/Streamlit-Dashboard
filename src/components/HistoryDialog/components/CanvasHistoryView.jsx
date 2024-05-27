@@ -27,7 +27,7 @@ const useStyles = makeStyles((theme) => ({
         display: "flex"
     },
     timeStyleNoUser: {
-        margin: "-14px 0px 0px 350px",
+        margin: "-13px 0px 0px 350px",
         display: "flex"
     },
     toolStyle: {
@@ -140,6 +140,33 @@ const CanvasHistoryView = (props) => {
         )
     }
 
+    const isTemplate = (canvas) => {
+        return canvas?.metadata?.from === TEMPLATE ?
+        (<HvDialogContent className={styling.taskName}>
+            <HvTypography className={styling.taskCreated}>
+                {t("CreatedVersionBasedOn")}
+            </HvTypography>
+            <HvTypography className={styling.copyVersion}>
+                {canvas?.metadata?.source}
+            </HvTypography>
+        </HvDialogContent>) :
+        (<HvDialogContent className={styling.taskName}>
+            <HvTypography className={styling.taskCreated}>
+                {t("CreatedVersionFromBlankCanvas")}
+            </HvTypography>
+        </HvDialogContent>);
+    };
+
+    const duplicateProject = (canvas, isDuplicateProject) => {
+        return isDuplicateProject ? 
+        (<HvDialogContent className={styling.taskNameNoUser}>
+            <HvTypography className={styling.taskCreatedNoUser}>
+                {t("CanvasByProjectDuplication")}
+            </HvTypography>
+        </HvDialogContent>) :
+        isTemplate(canvas);
+    };
+
     const renderWorkSpaceCreated = (canvas) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
@@ -162,26 +189,7 @@ const CanvasHistoryView = (props) => {
                             {t("version")} {canvas?.metadata?.source}
                         </HvTypography>
                     </HvDialogContent> :
-                    isDuplicateProject ?
-                        <HvDialogContent className={styling.taskNameNoUser}>
-                            <HvTypography className={styling.taskCreatedNoUser}>
-                                {t("CanvasByProjectDuplication")}
-                            </HvTypography>
-                        </HvDialogContent> :
-                        canvas?.metadata?.from === TEMPLATE ?
-                            <HvDialogContent className={styling.taskName}>
-                                <HvTypography className={styling.taskCreated}>
-                                    {t("CreatedVersionBasedOn")}
-                                </HvTypography>
-                                <HvTypography className={styling.copyVersion}>
-                                    {canvas?.metadata?.source}
-                                </HvTypography>
-                            </HvDialogContent> :
-                            <HvDialogContent className={styling.taskName}>
-                                <HvTypography className={styling.taskCreated}>
-                                    {t("CreatedVersionFromBlankCanvas")}
-                                </HvTypography>
-                            </HvDialogContent>
+                    duplicateProject(canvas, isDuplicateProject)
                 }
                 {canvas?.note !== "" && canvas?.note !== null &&
                     <HvDialogContent className={styling.noteContentStyle}>
@@ -260,9 +268,7 @@ const CanvasHistoryView = (props) => {
                 <HvDialogContent>
                     {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                     {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id).length > 0 && (
-                        <>
-                            <img alt="" src={ICONS.LASTSEEN}></img>
-                        </>
+                        <img alt="" src={ICONS.LASTSEEN}></img>
                     )}
                     {props?.canvasData?.filter(canvas => props?.canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>}
