@@ -214,8 +214,8 @@ const useComputingTaskControlPanel = (props) => {
       }
     }, {
       fetchPolicy: 'network-only'
-    }).then(async (res) => {
-      await handlePanelResponseData(res, null);
+    }).then((res) => {
+       handlePanelResponseData(res, null);
     }).catch((err) => {
       setModelData(initialData);
     });
