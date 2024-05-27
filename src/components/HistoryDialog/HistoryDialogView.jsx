@@ -95,7 +95,8 @@ HistoryDialogView.propTypes = {
   canvasResponse: PropTypes.bool,
   taskComponentName: PropTypes.string,
   openCanvasHistoryView: PropTypes.bool,
-  openTaskHistoryView: PropTypes.bool
+  openTaskHistoryView: PropTypes.bool,
+  openProjectHistory: PropTypes.bool
 };
 
 export default HistoryDialogView;

@@ -501,7 +501,6 @@ const useDataBinding = (props) => {
 
   const parseStatusMessage = (name) => {
     // Return the error message if it exists, or an empty string if there is no error.
-    console.log(name,errors?.[name]?.message);
     if(errors?.[name]?.message) {
     return errors?.[name]?.message;
      } else { 
