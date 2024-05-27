@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { COUNTRY, SITE, CONFIGURATIONNAME, ENVIRONMENT } from "@core/constants";
 import PropTypes from "prop-types";
+import { v4 as uuidv4 } from 'uuid';
 
 const useStyles = makeStyles((theme) => ({
     resourceNameStyle: {
@@ -51,6 +52,7 @@ const useStyles = makeStyles((theme) => ({
 const UpdatedStationHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+    const { uid } = uuidv4();
 
     if (!props?.auditTracingData?.updated_values?.UpdatedStation) {
         return null;
@@ -62,9 +64,8 @@ const UpdatedStationHistoryView = (props) => {
         }
         acc[station.station_shortname].push(station);
         return acc;
-    }, {});
-
-    return (
+    }, {}); 
+        return (
         <>
             {Object.entries(groupedStations).map(([shortname, stations]) => (
                 <>
@@ -77,7 +78,7 @@ const UpdatedStationHistoryView = (props) => {
                         </HvTypography>
                     </HvDialogContent>
                     {stations.map((station) => (
-                        <HvDialogContent key={station.id} className={styling.stationNameStyle}>
+                        <HvDialogContent key={`station_${uid}`} className={styling.stationNameStyle}>
                             {station?.attribute === COUNTRY ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>

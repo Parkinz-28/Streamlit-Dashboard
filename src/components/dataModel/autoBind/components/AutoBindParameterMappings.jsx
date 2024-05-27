@@ -11,11 +11,13 @@ import { ICONS } from "@assets/icons/icons";
 import { INPUT, VALIDATION_ERROR } from '@core/constants';
 import Popper from "@mui/material/Popper";
 import useAutoBindSources from './useAutoBindSources';
+import { v4 as uuidv4 } from 'uuid';
 
 const AutoBindParameterMappings = (props) => {
   const dispatch = useDispatch();
   const classes = useStyles();
   const { t } = useTranslation();
+  const { uid } = uuidv4();
   const [expanded, setExpanded] = useState(false);
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const { mappings, shouldRefreshParameterMappings, selectedSourceNodes } = useSelector(
@@ -125,7 +127,7 @@ const AutoBindParameterMappings = (props) => {
                   borderStyle = index === 0 ? classes.targetFirstInputDefaultStyle : index === lastMapping ? classes.targetLastInputDefaultStyle : classes.targetMiddleInputDefaultStyle
                   sourceborderStyle = index === 0 ? classes.sourceFirstInputDefaultStyle : index === lastMapping ? classes.sourceLastInputDefaultStyle : classes.sourceMiddleInputDefaultStyle
                 }
-                return <div key={mapping.id} className={classes.flexDisplay}>
+                return <div key={`incompatible_${uid}`} className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
                     <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
