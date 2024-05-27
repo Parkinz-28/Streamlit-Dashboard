@@ -442,7 +442,8 @@ export const validateVectorGenerator = (initValues, inputMetaData) => {
     }
   })
   let hasAnyInvalidVectorParameter = false;
-  Object.keys(vectorgeneratorSource).forEach((parameterKey)=>{
+  Object.keys(vectorgeneratorSource).forEach((key)=>{
+    const parameterKey = vectorgeneratorSource[key]?.parameter;
     if(initValues[parameterKey]?.isVectorGenerated === false && !hasAnyInvalidVectorParameter){
       hasAnyInvalidVectorParameter = true;
     }

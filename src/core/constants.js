@@ -668,5 +668,10 @@ export const MARK_COMPLETED = "MARK AS COMPLETE";
 export const BLANKCANVAS = "BLANK";
 export const COPYVERSION = "COPY_VERSION";
 export const DUPLICATEPROJECT = "DUPLICATE_PROJECT";
+export const UP = "UP";
+export const RIGHTARROW = "RIGHTARROW";
+export const DISABLED = "DISABLED";
+export const DOTTED = "DOTTED";
+
 
 

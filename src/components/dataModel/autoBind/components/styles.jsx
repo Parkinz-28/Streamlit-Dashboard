@@ -1,5 +1,9 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  columnDirection: {
+    display: "flex",
+    flexDirection: "column"
+  },
   NoBindingsErrorContainer:{
     display: "flex",
     paddingLeft: "20px",
