@@ -108,14 +108,12 @@ const AutoBindSources = (props) => {
                     <div></div>
                 </div>)
             }
-            return (<>
-                <div className={classes.bindingContainer}>
+            return (<div className={classes.bindingContainer}>
                     <img alt="" src={ICONS.LINEDOTTED}></img>
                     <div id="count" className={classes.bindingNoCount}>
                         <span>@</span></div>
                     {rightDootedArrow}
-                </div>
-            </>)
+                </div>)
         }
         const bindingCount = getBindingsCount(sourceNode);
         let rightArrow = <img alt="" src={bindingCount === 0 ? ICONS[`${RIGHTARROW}_${DISABLED + isUp}`] : ICONS[RIGHTARROW + isUp]}></img>
@@ -127,15 +125,13 @@ const AutoBindSources = (props) => {
             </div>)
         }
 
-        return (<>
-            <div className={classes.bindingContainer}>
+        return (<div className={classes.bindingContainer}>
                 <img alt="" src={bindingCount === 0 ? ICONS.LINE_DISABLED : ICONS.LINE}></img>
                 <div id="count" className={bindingCount ? classes.bindingCount : classes.bindingWithOutCount}>
                     <span>{bindingCount}</span><span>@</span>
                 </div>
                 {rightArrow}
-            </div>
-        </>)
+            </div>)
     }
 
     return (<>
