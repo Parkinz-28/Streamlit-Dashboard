@@ -16,7 +16,7 @@ import {
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setAggregatorPanelDirty, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useTranslation } from "react-i18next";
@@ -41,7 +41,6 @@ const useFormulaVariable = (props) => {
     useState(false);
 
   const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
   const selectedTaskNodeDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
   );
@@ -263,18 +262,25 @@ const useFormulaVariable = (props) => {
     setOpenNavigationConfirmation(false);
     props.removeTemporaryEdges();
   };
-
+  const getSlectedNode = (sourceNodeId) => {
+    const selectedNodeData = workSpaceNodes?.find((data) => {
+      return data?.id == sourceNodeId;
+    });
+    return selectedNodeData;
+  }
   const handleBindNavigation = () => {
     const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(
       aliaseData?.sourceNodeId,
       workSpaceNodes
     );
+    const selectedNodeData = getSlectedNode(aliaseData?.sourceNodeId);
     if (isAggregatorDirty || props.isFormulaWindowDirty) {
       setOpenNavigationConfirmation(true);
     } else if (isSourceNodeUndefined) {
       displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
     } else {
+      dispatch(setSelectedNodeDetails(selectedNodeData));
       closingFormulaPopup();
     }
   };

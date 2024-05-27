@@ -10,7 +10,6 @@ import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 
 
 const AggIntNodes = (props) => {
-
   const { statusData } = useAggIntNodes(props);
 
 
@@ -116,7 +115,6 @@ const AggIntNodes = (props) => {
       height: "16px",
       textAlign: "center",
       fontSize: "10px",
-      left: "2px",
     },
 
     commonTagStyleAggrigator:{
@@ -131,7 +129,10 @@ const AggIntNodes = (props) => {
     
     stationTagTextstyle:{
       position:"relative",  
-      top:"8px"
+      top:"6px"
+    },
+    invalidNode:{
+      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
     }
   }));
 
@@ -180,8 +181,8 @@ const AggIntNodes = (props) => {
                 position="left"
                 onClick={(e) => e.stopPropagation()}
               />
-                <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle}`}>
-                  <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
+              <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? classes.invalidNode : ''}`}>
+                <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
               </div>
             </div>
           </>
@@ -215,8 +216,8 @@ const AggIntNodes = (props) => {
                 position="right"
                 onClick={(e) => e.stopPropagation()}
               />
-               <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle}`}>
-                  <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
+              <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? classes.invalidNode : ''}`}>
+                <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
               </div>
             </div>
           </>

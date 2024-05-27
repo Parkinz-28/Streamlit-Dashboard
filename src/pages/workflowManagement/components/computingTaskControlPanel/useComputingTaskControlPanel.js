@@ -214,8 +214,8 @@ const useComputingTaskControlPanel = (props) => {
       }
     }, {
       fetchPolicy: 'network-only'
-    }).then(async (res) => {
-      await handlePanelResponseData(res, null);
+    }).then((res) => {
+       handlePanelResponseData(res, null);
     }).catch((err) => {
       setModelData(initialData);
     });
@@ -296,7 +296,7 @@ const useComputingTaskControlPanel = (props) => {
     updateControlPanelValues(updateObject, isInstanceData);
   };
 
-  const handlePanelResponseData = async (res, input) => {
+  const handlePanelResponseData =  (res, input) => {
     setModelData(initialData);
     setOutputUpdate(false);
     props.setIsDirty(false);
@@ -306,17 +306,17 @@ const useComputingTaskControlPanel = (props) => {
       isInstanceData = true;
       responseData = res?.data?.get_task_instance_data[0];
       setVersionNum(responseData)
-      await enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
+       enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
       setVersionNum(responseData)
-      await enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
+      enableOrDisableParameters(res?.data?.fn_new_calculation[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (res?.data?.fn_discard_draft && res?.data?.fn_discard_draft?.length !== 0) {
       responseData = res?.data?.fn_discard_draft[0];
       setVersionNum(responseData)
-      await enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
+      enableOrDisableParameters(res?.data?.fn_discard_draft[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     }
     if(input != null){
@@ -330,7 +330,15 @@ const useComputingTaskControlPanel = (props) => {
 
   const processResponseData = (responseData, isArresterTaskNode, isInstanceData = false) => {
     const [input, output, current_status] = [responseData.in_data_model, responseData.out_data_model, responseData?.current_status]
-    const isUnintialized = current_status === taskExecutionStatus.Uninitialized || current_status === taskExecutionStatus.NotSaved || current_status === taskExecutionStatus.New || current_status === taskExecutionStatus.CopiedNotSaved;
+
+    const unInitializedStates = [
+      "Uninitialized",
+      "NotSaved",
+      "CopiedNotSaved",
+      "New",
+    ];
+    const isUnintialized = unInitializedStates.includes(current_status);
+
     const currentTaskId = props.taskId;
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;

@@ -44,7 +44,6 @@ const useProjectDashboard = () => {
   const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
-  const [workSpace, setWorkSpace] = useState('');
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -255,7 +254,6 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    workSpace,
   }
 }
 

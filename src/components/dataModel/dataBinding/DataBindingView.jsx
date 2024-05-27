@@ -398,7 +398,7 @@ const DataBindingView = (props) => {
     targetNodeStation,
     getCanvasDetails,
     handleTaskDropdownToggle,
-    handleParameterDropdownToggle,
+    toggleCheck,
     isParameterDropdownOpen,
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
@@ -497,32 +497,13 @@ const DataBindingView = (props) => {
   };
 
   const suggestionData = (suggestionList) => {
-    return suggestionList
-    .sort((stationA, stationB) => {
-      // Sorting logic based on station and label
-      if (stationA.station === targetNodeStation && stationB.station !== targetNodeStation) {
-        return -1;
-      }
-      if (stationB.station === targetNodeStation && stationA.station !== targetNodeStation) {
-        return 1;
-      }
-      if (stationA.station === null && stationB.station !== null) {
-        return 1;
-      } 
-      if (stationB.station === null && stationA.station !== null) {
-        return -1;
-      } 
-      const numA = parseInt(stationA.station.match(/\d+/)?.[0]) || 0;
-      const numB = parseInt(stationB.station.match(/\d+/)?.[0]) || 0;
-      if (numA !== numB) {
-        return numA - numB;
-      }
-      // Compare the whole label alphabetically if numeric(Station number) parts are equal
-      const stationComparison = stationA.station.localeCompare(stationB.station);
-      return stationComparison || stationA.label.localeCompare(stationB.label);
-    })
-      .map((arr) => {
-          let isDisabled = arr?.status === taskExecutionStatus.Uninitialized
+  
+    return suggestionList.map((arr) => {
+        let isDisabled =
+          arr?.status === taskExecutionStatus.Uninitialized ||
+          ((arr?.status === taskExecutionStatus.NotSaved ||
+            arr?.status === undefined) &&
+            (arresterTaskIdExists(arr?.groupID) || MMT_TASKID?.includes(arr?.taskId)))
             ? true
             : false;
         return {
@@ -585,11 +566,39 @@ const DataBindingView = (props) => {
   const isTargetValueNull = targetValue === null || targetValue === "null" 
   const typeValue = props?.valueType === STRING
   const targetValueNullCheck = !(isTargetValueNull || typeValue)
-  const taskParamValue = taskValue !== "" && paramValue !== ""
   const arrayTypeCheck = Array.isArray(suggestionParamList) 
   const paramListLength = suggestionParamList.length === 0
   const unitValueLength = props.unitValue.length !== 0
   const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
+  
+  let isAggregator;
+  if(props?.isAggrigator){
+    isAggregator=ICONS.INTEGRATOR
+  }                             
+  else{ 
+    isAggregator=ICONS.COMPUTINGTASK
+  }
+
+  let taskParamValueIcon;
+  let taskParamValueTargetClass;
+  let taskParamValueInputClass;
+  let taskParamValueAfterInputClass;
+  let taskParamValueNewTargetClass;
+  if(taskValue !== "" && paramValue !== ""){
+    taskParamValueIcon = ICONS.ATSIGNBLUECOLOR
+    taskParamValueTargetClass = classes.targetContenerGrid
+    taskParamValueInputClass = classes.inputBoxAfterBind 
+    taskParamValueAfterInputClass = classes.valueInputAfterBind 
+    taskParamValueNewTargetClass = classes.newTargetValueAfterBind 
+  }
+  else{
+    taskParamValueIcon = ICONS.ATSIGN
+    taskParamValueTargetClass = classes.backgrounColorGrid
+    taskParamValueInputClass = classes.inputBox
+    taskParamValueAfterInputClass = classes.valueInput
+    taskParamValueNewTargetClass = classes.newTargetValueBeforeBind
+  }
+ 
   let dataValue;
   if (unitValueLength){
    dataValue= unitTargetValue?.label
@@ -683,7 +692,7 @@ const DataBindingView = (props) => {
                             values={suggestionParamListData(
                               suggestionParamList
                             )}
-                            onToggle={(e, isOpen) => handleParameterDropdownToggle(isOpen)} 
+                            onToggle={(e, open) => toggleCheck(e, open)}
                             onChange={handleParamChange}
                             status={parseStatus(name)}
                             showSearch
@@ -746,14 +755,14 @@ const DataBindingView = (props) => {
                 <img
                   alt=""
                   style={{ paddingLeft: "20px" }}
-                  src={taskParamValue ? ICONS.ATSIGNBLUECOLOR : ICONS.ATSIGN}
+                  src={taskParamValueIcon}
                 />
               </HvGrid>
               <HvGrid
                 container
                 xs={5}
                 spacing={0}
-                className={taskParamValue ? classes.targetContenerGrid : classes.backgrounColorGrid}
+                className={taskParamValueTargetClass}
                 readOnly={true}
               >
                 <HvGrid item spacing={1} xs={6}>
@@ -776,11 +785,7 @@ const DataBindingView = (props) => {
                             <div className= {classes.highlightDisplay}></div>
                             <img
                               alt=""
-                              src={
-                                props?.isAggrigator
-                                  ? ICONS.INTEGRATOR
-                                  : ICONS.COMPUTINGTASK
-                              }
+                              src={isAggregator}
                               className={classes.allInputIcon}
                             />
                             {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
@@ -790,7 +795,7 @@ const DataBindingView = (props) => {
                           }
                           value={taskData}
                           readOnly={true}
-                          className={taskParamValue ? classes.inputBoxAfterBind : classes.inputBox}
+                          className={taskParamValueInputClass}
                         />
                       </div>
                     </HvTooltip>
@@ -817,7 +822,7 @@ const DataBindingView = (props) => {
                       }
                       value={props.title}
                       readOnly={true}
-                      className={taskParamValue ? classes.inputBoxAfterBind : classes.inputBox}
+                      className={taskParamValueInputClass}
                     />
                     </div>
                     </HvTooltip>
@@ -841,13 +846,13 @@ const DataBindingView = (props) => {
                         }
                       >
                         <div
-                          className={`${taskParamValue ? classes.valueInputAfterBind : classes.valueInput}`}
+                          className={`${taskParamValueAfterInputClass}`}
                         >
                           <div
                             dangerouslySetInnerHTML={{
                               __html: `${formattedTargetValue}`,
                             }}
-                            className={` ${taskParamValue ? classes.newTargetValueAfterBind : classes.newTargetValueBeforeBind}`}
+                            className={` ${taskParamValueNewTargetClass}`}
                           ></div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip

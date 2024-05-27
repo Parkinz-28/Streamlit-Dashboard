@@ -22,10 +22,11 @@ const useAutoBindSources = (props) => {
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
     const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation();
-    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings } = useSelector(
+    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading } = useSelector(
         (state) => {
             const store = state.autoBindStore;
             return {
+                isDataLoading: state.autoBindStore.isDataLoading,
                 hasError: store.hasError || false,
                 sourceSuggestions: store.sourceSuggestions || [],
                 selectedSourceNodes: store.selectedSourceNodes || [],
@@ -151,7 +152,8 @@ const useAutoBindSources = (props) => {
         handleClickInfoLeave,
         anchorEl,
         open,
-        hoveredRow
+        hoveredRow,
+        isDataLoading
     };
 };
 

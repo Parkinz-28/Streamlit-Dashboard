@@ -26,7 +26,7 @@ import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/CalculateButton";
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
-  MCPCREEPAGE_SYMMETRICAL_TASKID,
+  MCPCREEPAGE_SYMMETRICAL_TASKIDS,
   EXPAND,
   MMT_TASKID,
   DEFAULTVECTORTABNAME,
@@ -459,7 +459,7 @@ function ComputingTaskControlPanelView(props) {
                 <HvTypography
                   className={classes.versionGroup}
                 >
-                 {(versionNum?.task?.gs_version > 1) ? 
+                 {(versionNum?.task?.gs_version != "1.0.0") ? 
                  <HvTypography variant="placeholderText">
                   {t("GridStarRevision")} {versionNum?.task?.gs_version}
                  </HvTypography> : ""
@@ -517,7 +517,7 @@ function ComputingTaskControlPanelView(props) {
                 )}
                 {props?.node?.data?.taskId ===
                   MCPCREEPAGE_ASYMMETRICAL_TASKID ||
-                props?.node?.data?.taskId === MCPCREEPAGE_SYMMETRICAL_TASKID ? (
+                MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(props?.node?.data?.taskId) ? (
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}
                     variant="secondary"

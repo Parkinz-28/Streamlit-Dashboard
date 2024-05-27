@@ -343,6 +343,13 @@ function GatorTaskControlPanelView(props) {
       justifyContent: "space-around", 
       background: `${theme.hv.palette.semantic.sema20}`,
       padding: '0 5px'
+    },
+    obsoleteVersionText: {
+      fontSize: 10,
+      color: theme.hv.palette.semantic.sema4
+    },
+    obsoleteRocketIcon: {
+      margin: '15px 0 0 5px'
     }
   }));
 
@@ -364,7 +371,7 @@ function GatorTaskControlPanelView(props) {
       }
     }
   }
-
+  let highlightVersionText = pulledStatus === integratorStatus.Latest && isPublishedOutdated ? classes.obsoleteVersionText : "";
   let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
   let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
   let isAggregator = node?.type === taskNodeTypes.aggregator;
@@ -587,7 +594,7 @@ function GatorTaskControlPanelView(props) {
                         {
                           isPublishedOutdated && pulledStatus === integratorStatus.Outdated ? 
                           <>
-                          <HvTypography>{`${studyName} ${t('version')} ${showVersion?.major_version} ${t('OutdatedWarningMsg', {studyName})}`}</HvTypography>
+                          <HvTypography>{`${studyName} ${t('version')} ${showVersion?.version_num} ${t('OutdatedWarningMsg', {studyName})}`}</HvTypography>
                           <HvButton
                           category="ghost"
                           classes={{ ghost: classes.updateButton }}
@@ -619,27 +626,32 @@ function GatorTaskControlPanelView(props) {
                   <div className={classes.versionDisplay}>
                     {
                       isPublishedOutdated && pulledStatus === integratorStatus.Latest ? 
-                      <HvTypography className={classes.greenNodeWarningMsg}>{`${studyName} ${t('version')} ${showVersion?.major_version} ${t('OutdatedWarningMsg',{studyName})}`}</HvTypography>
+                      <HvTypography  className={classes.greenNodeWarningMsg}><Fail/> {`${studyName} ${t('version')} ${showVersion?.version_num} ${t('ContextOutdatedWarningMsg',{studyName})}`}</HvTypography>
                       : ''
                     }
                     <HvTypography
-                      className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
+                      className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest && !isPublishedOutdated
                           ? classes.versionLatest
-                          : ""
+                          : highlightVersionText
                         }`}
                     >
                       {t("version") + " " + pulledVersion}
                     </HvTypography>
                     <HvTypography
                       variant="highlightText"
-                      className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest
+                      className={`${classes.versionText} ${pulledStatus === integratorStatus.Latest && !isPublishedOutdated
                           ? classes.versionLatest
-                          : ""
+                          : highlightVersionText
                         }`}
                     >
                       {releaseStatus?.toString().toUpperCase()}
                     </HvTypography>
-                    <img alt="" src={renderIcon} />
+                    {
+                      pulledStatus === integratorStatus.Latest && isPublishedOutdated ?
+                      <img alt="" src={ICONS.OBSOLETEROCKET} className={classes.obsoleteRocketIcon}/> 
+                      :
+                      <img alt="" src={renderIcon} />
+                    }
                   </div>
                 )}
               {!isLoading && !isViewerRole &&

@@ -76,8 +76,8 @@ const UpdatedStationHistoryView = (props) => {
                             {shortname}
                         </HvTypography>
                     </HvDialogContent>
-                    {stations.map((station, index) => (
-                        <HvDialogContent className={styling.stationNameStyle}>
+                    {stations.map((station) => (
+                        <HvDialogContent key={station.id} className={styling.stationNameStyle}>
                             {station?.attribute === COUNTRY ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>

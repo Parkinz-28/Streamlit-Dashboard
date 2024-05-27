@@ -277,7 +277,7 @@ export const EMPTY_VECTOR_VALUES =
 export const ALIASES = "aliases";
 export const MAX_TEXT_LIMIT = 1000;
 export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
-export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
+export const MCPCREEPAGE_SYMMETRICAL_TASKIDS = [6,53];
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
 export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
@@ -661,6 +661,8 @@ export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
 export const CREATEFROMTEMPLATEID = "create-from-template";
 export const CREATEFROMBLANKID = "create-from-blank";
+export const WORKSPACE = "WORKSPACE";
+export const DELETE_MULTIPLE_TASK = "deleteMultipleTask";
 export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
 export const WORKSPACE_EDITED = "WORKSPACE_EDITED"
@@ -672,6 +674,6 @@ export const UP = "UP";
 export const RIGHTARROW = "RIGHTARROW";
 export const DISABLED = "DISABLED";
 export const DOTTED = "DOTTED";
-
+export const COPY_PASTE_NODE = "copy paste node";
 
 

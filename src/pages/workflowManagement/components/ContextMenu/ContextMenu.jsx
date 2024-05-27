@@ -27,7 +27,8 @@ import {
   COPY_NODE,
   STATION_SELECTION,
   NO_TAG,
-  MULTI_SELECTION
+  MULTI_SELECTION,
+  DELETE_MULTIPLE_TASK
 } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 const ContextMenu = (props) => {
@@ -142,7 +143,6 @@ const ContextMenu = (props) => {
   if (element) {
     element.style.visibility = "hidden";
   }
-
   sortedStations = [...stationData].sort((a, b) => {
     const stationShortnameA = parseInt(a.station_shortname.substring(1));
     const stationShortnameB = parseInt(b.station_shortname.substring(1));
@@ -151,7 +151,11 @@ const ContextMenu = (props) => {
 
   sortedStations.push(noTagObject)
 
-  if (contextNode && contextNode.type === NODE_TEXT) {  
+  const isTextNode = contextNode && contextNode?.type === NODE_TEXT
+  const isNodeTask = contextNode && contextNode?.type === NODE_TASK
+  const isPan = contextNode && contextNode?.type === PAN
+  const isMultiSelection = contextNode && contextNode?.type === MULTI_SELECTION
+  if (isTextNode) {  
     nodeDataList = [
       { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
       { label: t("Copy"), id: 1, icon: <Duplicate /> },
@@ -161,7 +165,7 @@ const ContextMenu = (props) => {
         icon: <Delete color={["acce3", "acce1"]} />,
       },
     ];
-  } else if (contextNode && contextNode.type === NODE_TASK) {
+  } else if (isNodeTask) {
 
     nodeDataList = [
       { label:t("StationTagging"), id: STATION_SELECTION, showNavIcon: true },
@@ -173,12 +177,19 @@ const ContextMenu = (props) => {
       },
     ];
   }
-  else if (contextNode && contextNode.type === PAN) {
+  else if (isPan) {
     nodeDataList = [{ label: t("Paste"), id: 7, icon: <Doc /> }];
   }
 
-  else if(contextNode && contextNode.type === MULTI_SELECTION){
-    nodeDataList = [{ label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true}];
+  else if(isMultiSelection){
+    nodeDataList = [
+      { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      {
+        label: t("Delete"),
+        id: DELETE_MULTIPLE_TASK,
+        icon: <Delete color={["acce3", "acce1"]} />,
+      },
+    ];
   }
 
 //CONTEXT FOR DIFFEREENT FONT SIZE LIST
@@ -209,7 +220,7 @@ const ContextMenu = (props) => {
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
         selected={data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
-        {`${data?.station_shortname} ${"(" + data?.station_name + ")"}`}
+         {`${data?.station_shortname} ${data?.station_name !== NO_TAG ? "(" + data?.station_name + ")" : ""}`}
       </HvListItem> 
     )
   })
@@ -236,6 +247,9 @@ const ContextMenu = (props) => {
   );
 
 
+  const panClass = !isPan ? classes.borderBottomList : "";
+  const rootClass = isMultiSelection ? "" : panClass;
+
   return (
     <>
       <div
@@ -256,7 +270,10 @@ const ContextMenu = (props) => {
           disablePortal={true}
           aria-label="dropdownMenu-1"
           keepOpened={true}
-          classes={{ baseContainer: classes.baseContainer,root:contextNode.type === MULTI_SELECTION ? "":contextNode.type !== PAN ? classes.borderBottomList :"" }}
+          classes={{ 
+            baseContainer: classes.baseContainer,
+            root: rootClass 
+          }}          
           dataList={nodeDataList}
           onContainerCreation={() => {}}
           onToggle={(e, s) => {
@@ -266,7 +283,7 @@ const ContextMenu = (props) => {
             setAnchorEl(false);
           }}
         />}
-        {contextNode && contextNode.type === NODE_TASK || NODE_TEXT ? commonPopper : ""}
+        {isNodeTask || NODE_TEXT ? commonPopper : ""}
         <ConfirmationDialogView
           confirmationMsg={deleteNodeConfirmation}
           reactFlowInstance={props.reactFlowInstance}
@@ -286,7 +303,6 @@ const ContextMenu = (props) => {
           showCancelButton={
             workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
           }
-          unlinkDependency={props.unlinkDependency}
         />
       </div>
     </>
@@ -305,7 +321,8 @@ ContextMenu.propTypes = {
   anchorEl: PropTypes.oneOfType([PropTypes.object, PropTypes.bool]),
   nodeType: PropTypes.string,
   contextNode: PropTypes.object,
-  dropDownOpen: PropTypes.bool
+  dropDownOpen: PropTypes.bool,
+  setDropDownOpen: PropTypes.bool
 };
 
 export default React.memo(ContextMenu);

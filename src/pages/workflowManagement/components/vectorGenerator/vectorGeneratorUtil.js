@@ -348,21 +348,24 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
 }
 
 export const resolveAlias = (input, aliases, displayNull = false) => {
+
+  const isInputString = typeof (input) === STRING
+  const isInputincludesAliasStart = isInputString && input?.includes(ALIAS_START)
+
     if (Array.isArray(input)) {
     return input.map((value) => resolveAlias(value, aliases, displayNull))
   }
-  if (typeof (input) === STRING) {
-    if (input?.includes(',')) {
-      if (input?.includes(ALIAS_START)) {
-        return input.split(',').map((value) => resolveAlias(value, aliases, displayNull)).join(',');
+  if (isInputincludesAliasStart && input?.includes(',')) {
+        return input
+          .split(',')
+          .map((value) => resolveAlias(value, aliases, displayNull))
+          .join(',');
       }
-    }
-    if (input?.includes(ALIAS_START)) {
+    if (isInputincludesAliasStart) {
       const bindingKey = extractAliasKey(input);
       const inputValue = aliases?.[bindingKey]?.sourceValue;
       if ((inputValue === '' || inputValue === null || inputValue === EMPTY_VAL) && displayNull) return EMPTY_VAL;
       return inputValue === '' ? EMPTY_VAL : inputValue
-    }
   }
   if (typeof input === OBJECT) {
     return EMPTY_VAL

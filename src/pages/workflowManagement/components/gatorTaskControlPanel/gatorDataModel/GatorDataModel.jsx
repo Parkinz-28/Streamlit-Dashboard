@@ -549,19 +549,21 @@ function GatorDataModel(props) {
         }
     }
   };
+  const gatorDataValueErros = (gatorDataValues, cellData) => {
+    return gatorDataValues !== null &&
+    gatorDataValues[cellData]?.errors &&
+    gatorDataValues[cellData]?.errors?.length
+      ? classes.warningErrorStyle
+      : classes.modelInputStyle
+  }
+
   const inputStyling = (nodeType, gatorDataValues, cellData) => {
     switch (nodeType) {
       case taskNodeTypes.aggregator:
         if (isPublished) {
           return `${classes.modelInputStylePublished}`;
         } else {
-          return `${
-            gatorDataValues !== null &&
-            gatorDataValues[cellData]?.errors &&
-            gatorDataValues[cellData]?.errors?.length
-              ? classes.warningErrorStyle
-              : classes.modelInputStyle
-          }`;
+          return `${gatorDataValueErros(gatorDataValues, cellData)}`;
         }
       case taskNodeTypes.integrator:
         if (
@@ -572,13 +574,7 @@ function GatorDataModel(props) {
         } else if (pulledStatus === integratorStatus.Latest) {
           return `${classes.modelInputStylePublished}`;
         } else {
-          return `${
-            gatorDataValues !== null &&
-            gatorDataValues[cellData]?.errors &&
-            gatorDataValues[cellData]?.errors?.length
-              ? classes.warningErrorStyle
-              : classes.modelInputStyle
-          }`;
+          return `${gatorDataValueErros(gatorDataValues, cellData)}`;
         }
     }
   };
