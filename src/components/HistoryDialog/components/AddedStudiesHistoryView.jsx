@@ -38,7 +38,6 @@ const AddedStudiesHistoryView = (props) => {
                 </HvTypography>
             </HvDialogContent>
             {props?.auditTracingData?.updated_values?.AddedStudies?.map((study, index) => {
-                console.log("uid: ", uid)
                 return (
                         <HvDialogContent key={`study_${uid}`} className={styling.studyNameStyle}>
                             <HvTypography>
