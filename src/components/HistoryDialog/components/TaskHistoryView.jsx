@@ -113,7 +113,7 @@ const TaskHistoryView = (props) => {
         return (   
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                    <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGNODE} />
+                    <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGICON} />
                 </HvTypography>
                 {
                     !isUserDisplay && renderUserName(task)
