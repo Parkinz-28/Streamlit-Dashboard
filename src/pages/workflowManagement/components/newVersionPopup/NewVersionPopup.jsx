@@ -206,8 +206,8 @@ const NewVersionPopup = (props) => {
           variant="outlined"
           value={versionNotes}
           onChange={(e) => {
-            setVersionNotes(e.target.value);
-            setCharCount(e.target.value.length);
+            setVersionNotes(e?.target?.value);
+            setCharCount(e?.target?.value?.length);
           }}
           maxCharQuantity = {1500}
           hideCounter = {true}
