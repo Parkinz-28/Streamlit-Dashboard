@@ -426,6 +426,37 @@ const WorkspaceHeaderView = (props) => {
 
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const isEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, props?.selectedStudies?.project[0]?.project_id !== undefined ? props?.selectedStudies?.project[0]?.project_id : 0);
+
+  const dropdownListForViewerRole = [
+    {
+      label: <HvTypography>{t("VersionHistoryLabel")}</HvTypography>,
+      id: "version-history-label",
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      ),
+      name: VERSION_HISTORY,
+    }
+  ];
+
+  const renderDropDownForViewerRole = (props) => {
+    return isViewerRole ? (
+      <HvDropDownMenu
+        disabled={showTemplatePopup}
+        dataList={dropdownListForViewerRole}
+        id={"app-bar-drop-down-menu"}
+        classes={{
+          menuList: classes.deleteIcon,
+          container: classes.dropDownMenu,
+        }}
+        onClick={(e, item) => onCanvasMenuOptionClick(item)}
+        onToggle={()=>  props.setDropDownOpen(!props.dropDownOpen)}
+        disablePortal={true}
+        keepOpened={false}
+        onContainerCreation={() => {}}
+        className={''}
+      />
+    ) : <></>;
+  };
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -602,7 +633,7 @@ const WorkspaceHeaderView = (props) => {
                 </HvButton>
               )}
             </>
-          ) : <></>}
+          ) : renderDropDownForViewerRole(props)}
         </div>
       </HvContainer>
       {

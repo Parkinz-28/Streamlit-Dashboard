@@ -396,6 +396,34 @@ function GatorTaskControlPanelView(props) {
             icon: <DocExcel />,
           },
         ];
+
+  const dropDownMenusWhenViewer =  [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: <img alt="" src={ICONS.HISTORY}></img>,
+    },
+  ];
+
+  const renderDropdown = () => {
+    return (
+      <HvDropDownMenu
+        id="download_dropdown"
+        keepOpened={false}
+        dataList={isViewerRole ? dropDownMenusWhenViewer : dropDownMenus}
+        onContainerCreation={() => { }}
+        onClick={(e, item) => {
+          onDownloadClick(item);
+        }}
+      />
+    )
+  };
+
+  const toShowHistoryDropdown = () => {
+    debugger;
+    console.log("method called")
+    return isViewerRole ? (isAggregator ? renderDropdown() : <></>) : !isProjectArchived && renderDropdown();
+  };
   return (
     <>
       {displayPanel && (
@@ -670,17 +698,7 @@ function GatorTaskControlPanelView(props) {
                 category="semantic"
                 className={classes.splitter}
               ></HvButton>
-              {!isViewerRole && !isProjectArchived &&
-                <HvDropDownMenu
-                  id="download_dropdown"
-                  keepOpened={false}
-                  dataList= {dropDownMenus}
-                  onContainerCreation={() => { }}
-                  onClick={(e, item) => {
-                    onDownloadClick(item);
-                  }}
-                />
-              }
+              { !isLoading && toShowHistoryDropdown() }
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}
                 id="toggle"

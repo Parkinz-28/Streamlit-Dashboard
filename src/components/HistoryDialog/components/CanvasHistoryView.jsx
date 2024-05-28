@@ -23,15 +23,15 @@ const useStyles = makeStyles((theme) => ({
         borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
     },
     timeStyle: {
-        margin: "-36px 0px 0px 350px",
+        margin: "-35px 0px 0px 345px",
         display: "flex"
     },
     timeStyleNoUser: {
-        margin: "-13px 0px 0px 350px",
+        margin: "-13px 0px 0px 345px",
         display: "flex"
     },
     toolStyle: {
-        margin: "0px 0px 0px 10px",
+        margin: "0px 0px 7px 10px",
         display: "flex"
     },
     toolStyleNoUser: {
