@@ -403,7 +403,7 @@ const DataBindingView = (props) => {
     handleTaskDropdownToggle,
     toggleCheck,
     isParameterDropdownOpen,
-    buttonLoading
+    buttonLoader
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
@@ -923,7 +923,7 @@ const DataBindingView = (props) => {
                   category="primary"
                   disabled={taskValue !== "" && !suggestionParamList.length}
                   startIcon={
-                    buttonLoading && (
+                    buttonLoader && (
                       <HvLoading
                         small
                         color="white"
@@ -932,7 +932,7 @@ const DataBindingView = (props) => {
                     )
                   }
                 >
-                  {!buttonLoading && t("CreateBinding")}
+                  {!buttonLoader && t("CreateBinding")}
                 </HvButton>
               </HvGrid>
             </HvGrid>

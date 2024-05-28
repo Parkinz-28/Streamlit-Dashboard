@@ -46,7 +46,7 @@ const useDataBinding = (props) => {
   });
   
   const [name,setName] = useState("");
-  const [buttonLoading, setButtonLoader] = useState(false);
+  const [buttonLoader, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
   const [origin, setOrigin] = useState();
   const [paramId, setParamId] = useState();
@@ -645,7 +645,7 @@ const useDataBinding = (props) => {
     isTaskDropdownOpen,
     isParameterDropdownOpen,
     toggleCheck,
-    buttonLoading
+    buttonLoader
   };
 };
 export default useDataBinding;
