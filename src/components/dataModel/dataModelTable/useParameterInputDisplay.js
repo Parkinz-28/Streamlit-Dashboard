@@ -130,10 +130,12 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     sourceNodeId,
     taskName,
     origin,
-    name
+    name,
+    setButtonLoader
   ) => { 
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      setButtonLoader(false);
       return;
     }
 
@@ -193,6 +195,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
           })
         );
         setOpenDataBindingDialog(false);
+        setButtonLoader(false);
         setUnitValue([]);
       }
     }, 10);
@@ -260,21 +263,12 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   };
 
   const boundedValue = (item) => {
-
     if (item?.isVectorGenerated) {
       return item?.value;
     }
     let outPut;
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    // Unit Conversion may require in future so ot removeing this code.
-    // if(aliaseData?.sourceValue && aliaseData?.sourceValue !== EMPTY_VAL && !isNaN(item?.value?.unit_conversion?.operand) && item?.value?.unit_conversion?.operator !== undefined && item?.value?.unit_conversion?.operator !== "" && item?.value?.unit_conversion?.operand !== undefined && item?.value?.unit_conversion?.operand !== ""){
-    //     try{
-    //         outPut = evaluate(aliaseData.sourceValue + item?.value?.unit_conversion?.operator + parseFloat(item?.value?.unit_conversion?.operand));
-    //     }catch(error){
-    //     };
-    // }else{
     outPut = convertBindingValueToString(aliaseData?.sourceValue);
-    //}
     return outPut;
   };
 

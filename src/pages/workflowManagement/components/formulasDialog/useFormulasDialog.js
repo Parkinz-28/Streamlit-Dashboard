@@ -642,10 +642,12 @@ const useFormulasDialog = (props) => {
     sourceNodeId,
     taskName,
     origin,
-    name
+    name,
+    setButtonLoader
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      setButtonLoader(false);
       return;
     }
     setTimeout(() => {
@@ -671,6 +673,7 @@ const useFormulasDialog = (props) => {
         setOpenDataBindingPopup(false);
         props.setIsDirty(true);
         setSourceNodeName('');
+        setButtonLoader(false);
       }
     }, 10);
   };

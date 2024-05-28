@@ -167,10 +167,12 @@ const useFormulaVariable = (props) => {
     sourceNodeId,
     taskName,
     origin,
-    name
+    name,
+    setButtonLoader
   ) => {
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      setButtonLoader(false);
       return;
     }
     setTimeout(() => {
@@ -199,6 +201,7 @@ const useFormulaVariable = (props) => {
         setSourceNodeName(EMPTY_VALUE);
         setBindingItemData(null);
         bindingPopupVisibility(false);
+        setButtonLoader(false);
       }
     }, 10);
   };
