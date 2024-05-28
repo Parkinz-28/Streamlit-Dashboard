@@ -151,7 +151,7 @@ function CalculateButton(props) {
         <img alt="" src={ICONS.HISTORY}></img>
       )
     }
-  ]
+  ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
@@ -188,19 +188,16 @@ function CalculateButton(props) {
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {!isViewerRole && (
-            <HvDropDownMenu
-              id="download_dropdown"
-              keepOpened={false}
-              dataList={dropDownMenus}
-              value={selectOption}
-              onContainerCreation={()=>{}}
-              onClick={(e, item) => {
-                onDownloadClick(item);
-              }} 
-            />
-          )}
-          
+          <HvDropDownMenu
+            id="download_dropdown"
+            keepOpened={false}
+            dataList={dropDownMenus}
+            value={selectOption}
+            onContainerCreation={()=>{}}
+            onClick={(e, item) => {
+              onDownloadClick(item);
+            }} 
+          />
         </>
       )}
       {calculating && (
