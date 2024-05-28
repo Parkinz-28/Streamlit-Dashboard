@@ -420,9 +420,8 @@ function GatorTaskControlPanelView(props) {
   };
 
   const toShowHistoryDropdown = () => {
-    debugger;
-    console.log("method called")
-    return isViewerRole ? (isAggregator ? renderDropdown() : <></>) : !isProjectArchived && renderDropdown();
+    const renderIfViewer = isAggregator ? renderDropdown() : <></>;
+    return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
   return (
     <>
