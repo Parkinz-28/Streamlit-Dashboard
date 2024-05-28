@@ -235,6 +235,7 @@ function ComputingTaskControlPanelView(props) {
       overflow: "hidden",
       height: "calc(100% - 50px)",
       display: "flex",
+      paddingBottom: "5px",
     },
     inputOutputItem: {
       width: "100%",
