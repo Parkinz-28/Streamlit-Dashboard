@@ -107,17 +107,19 @@ import AutoBind from "./AutoBind.svg";
 import UpArrow from "./UpArrow.svg";
 import DownArrow from "./DownArrow.svg";
 import RightArrow from "./RightArrow.svg";
+import RightArrowUp from "./RightArrowUp.svg";
 import RightArrowDisabled from "./RightArrowDisabled.svg";
+import RightArrowDisabledUp from "./RightArrowDisabledUp.svg";
 import Line from "./Line.svg";
 import LineDisabled from "./LineDisabled.svg";
-import DottedLine from "./DottedLine.svg";
-import DottedRightArrow from "./DottedRightArrow.svg";
+import LineDotted from "./LineDotted.svg";
+import RightArrowDotted from "./RightArrowDotted.svg";
+import RightArrowDottedUp from "./RightArrowDottedUp.svg";
 import Next from "./Next.svg";
 import LastSeen from "./LastSeen.svg";
 import DownloadBlue from "./Download_Blue.svg";
 import WarningInfo from "./WarningInfo.svg";
 import DeleteFile from "./DeleteFile.svg";
-import GreyRightArrow from "./GreyRightArrow.svg";
 import ObsoleteRocket from "./ObsoleteRocket.svg";
 import VersionFile from "./VersionFile.svg";
 import EditCanvas from "./EditCanvas.svg";
@@ -233,18 +235,20 @@ export const ICONS = {
   AUTOBIND: AutoBind,
   UPARROW: UpArrow,
   DOWNARROW: DownArrow,
-  RIGHTARROW: RightArrow,
-  RIGHTARROW_DISABLED: RightArrowDisabled,
   LINE: Line,
   LINE_DISABLED: LineDisabled,
-  DOTTEDLINE: DottedLine,
-  DOTTEDRIGHTARROW: DottedRightArrow,
+  LINEDOTTED: LineDotted,
+  RIGHTARROW: RightArrow,
+  RIGHTARROWUP: RightArrowUp,
+  RIGHTARROW_DISABLED: RightArrowDisabled,
+  RIGHTARROW_DISABLEDUP: RightArrowDisabledUp,
+  RIGHTARROWDOTTED: RightArrowDotted,
+  RIGHTARROWDOTTEDUP: RightArrowDottedUp,
   NEXT: Next,
   LASTSEEN: LastSeen,
   DOWNLOADBLUE: DownloadBlue,
   WARNINGINFO: WarningInfo,
   DELETEFILE: DeleteFile,
-  GREYRIGHTARROW: GreyRightArrow,
   OBSOLETEROCKET: ObsoleteRocket,
   VERSIONFILE: VersionFile,
   EDITCANVAS: EditCanvas,
