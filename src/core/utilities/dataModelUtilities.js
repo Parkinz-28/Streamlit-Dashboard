@@ -1,4 +1,4 @@
-import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS } from '../constants';
+import { SOURCE_NODE_UNDEFINED_MSG, PARAMETER, GUIUNIT, VALUE, GROUP, OBJECT, DROPDOWN, CHECKBOX, FLOAT, COMPLEX, STRING, ERRORS_MESSAGES, EMPTY_VAL, INF, NEGATIVE_INF, EMPTY_VALUE, MODEL_KEYS, TSEMODEL_KEYS, REQUIRED } from '../constants';
 import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
@@ -490,105 +490,54 @@ export const getValidationRuleErrors = (selectedNode, item, isVectorValidationRe
   return errors;
 }
 
+const handleValidation = (errors, validationFunc, target, errorRule, condition = true) => {
+  if (condition) {
+    const newErrors = validationFunc(target, errorRule);
+    if (newErrors?.length > 0) {
+      errors = [...errors, ...newErrors];
+    }
+  }
+  return errors;
+};
+
+const validateRequired = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
+  const requiredErrorFunc = getRequiredError;
+  errors = handleValidation(errors, requiredErrorFunc, value, errorRule, Object.keys(value).length > 0);
+  errors = handleValidation(errors, requiredErrorFunc, tolPCTMax, errorRule, tolPCTMax[MODEL_KEYS.ValidationRules][0].type === "Required");
+  errors = handleValidation(errors, requiredErrorFunc, tolPctMin, errorRule, tolPctMin[MODEL_KEYS.ValidationRules][0].type === "Required");
+  return errors;
+};
+
+const validateInputCheck = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
+  const inputCheckErrorFunc = (target, rule) => getInputCheckError(target, rule, true, false);
+  errors = handleValidation(errors, inputCheckErrorFunc, value, errorRule, hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length > 0);
+  errors = handleValidation(errors, getInputCheckError, tolPCTMax, errorRule, hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL);
+  errors = handleValidation(errors, getInputCheckError, tolPctMin, errorRule, hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL);
+  return errors;
+};
+
+const validateRangeCheck = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
+  const rangeCheckErrorFunc = getRangeCheckError;
+  errors = handleValidation(errors, rangeCheckErrorFunc, value.value, errorRule, hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length > 0);
+  errors = handleValidation(errors, rangeCheckErrorFunc, tolPCTMax.value, errorRule, hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL);
+  errors = handleValidation(errors, rangeCheckErrorFunc, tolPctMin.value, errorRule, hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL);
+  return errors;
+};
+
 const getErrors = (errors, errorRule, value, tolPCTMax, tolPctMin) => {
   switch (errorRule.type) {
     case "Required":
-      if (Object.keys(value).length) {
-        const value_Requirederror = getRequiredError(
-          value,
-          errorRule
-        );
-        if (value_Requirederror.length > 0) {
-          errors = [...errors, ...value_Requirederror];
-        }
-      }
-       if(tolPCTMax[MODEL_KEYS.ValidationRules][0].type === "Required"){
-        const tolPCTMax_Requirederror = getRequiredError(
-          tolPCTMax,
-          errorRule
-        );
-        if (tolPCTMax_Requirederror?.length > 0) {
-          errors = [...errors, ...tolPCTMax_Requirederror];
-        }
-      }
-      if(tolPctMin[MODEL_KEYS.ValidationRules][0].type === "Required"){
-        const tolPctMin_Requirederror = tolPctMin && getRequiredError(
-          tolPctMin,
-          errorRule
-        );
-        if (tolPctMin_Requirederror?.length > 0) {
-          errors = [...errors, ...tolPctMin_Requirederror];
-        }
-      }
-      
+      errors = validateRequired(errors, value, tolPCTMax, tolPctMin, errorRule);
       break;
     case "InputCheck":
-      if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
-        let value_InputCheckerrors = getInputCheckError(
-          value,
-          errorRule,
-          true,
-          false
-        );
-        if (value_InputCheckerrors?.length > 0) {
-          errors = [...errors, ...value_InputCheckerrors];
-        }
-      }
-      if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
-        const tolPCTMax_InputCheckerrors = getInputCheckError(
-          tolPCTMax,
-          errorRule,
-          false,
-          false
-        );
-        if (tolPCTMax_InputCheckerrors.length > 0) {
-          errors = [...errors, ...tolPCTMax_InputCheckerrors];
-        }
-      }
-      if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
-        const tolPctMin_InputCheckerrors = getInputCheckError(
-          tolPctMin,
-          errorRule,
-          false,
-          false
-        );
-        if (tolPctMin_InputCheckerrors.length > 0) {
-          errors = [...errors, ...tolPctMin_InputCheckerrors];
-        }
-      }
+      errors = validateInputCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
       break;
     case "RangeCheck":
-      if (hasAnEntry(value.value) && value.value !== EMPTY_VAL && Object.keys(value).length) {
-        const value_RangeCheckerrors = getRangeCheckError(
-          value.value,
-          errorRule
-        );
-        if (value_RangeCheckerrors.length > 0) {
-          errors = [...errors, ...value_RangeCheckerrors];
-        }
-      }
-      if (hasAnEntry(tolPCTMax.value) && tolPCTMax.value !== EMPTY_VAL) {
-        const tolPCTMax_RangeCheckerrors = getRangeCheckError(
-          tolPCTMax.value,
-          errorRule
-        );
-        if (tolPCTMax_RangeCheckerrors.length > 0) {
-          errors = [...errors, ...tolPCTMax_RangeCheckerrors];
-        }
-      }
-      if (hasAnEntry(tolPctMin.value) && tolPctMin.value !== EMPTY_VAL) {
-        const tolPctMin_RangeCheckerrors = getRangeCheckError(
-          tolPctMin.value,
-          errorRule
-        );
-        if (tolPctMin_RangeCheckerrors.length > 0) {
-          errors = [...errors, ...tolPctMin_RangeCheckerrors];
-        }
-      }
+      errors = validateRangeCheck(errors, value, tolPCTMax, tolPctMin, errorRule);
       break;
   }
   return errors;
-}
+};
 
 export const getValidationRuleErrorsForMMT = (value, tolPCTMax, tolPctMin) => {
   let value_validationRules = value[MODEL_KEYS.ValidationRules];
