@@ -88,7 +88,7 @@ const useGatorTaskControlPanel = (props) => {
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
    );  
-   const [getModifiedStatus, { loading, error, data }] = useLazyQuery(
+   const [getModifiedStatus, { loading, data }] = useLazyQuery(
     GET_MODIFIED_STATUS,
     { fetchPolicy: 'no-cache' }
   );

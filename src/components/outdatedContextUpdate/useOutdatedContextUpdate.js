@@ -4,7 +4,7 @@ import { useMutation,useLazyQuery } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { setOpenOutdatedContextPopup } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { disableAllButtonsInWorkSpace,setIsPublished, setShowVersionPopup } from "@pages/workflowManagement/workspaceManagementSlice";
+import { disableAllButtonsInWorkSpace,setIsPublished, setShowVersionPopup, setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { UPDATE_CONTEXT } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
@@ -55,6 +55,7 @@ const useOutdatedContextUpdate = (props) => {
       }
     }).then(res => {
       if (res) {
+        dispatch(setUpdatePullClicked(true));
         displaySuccessSnackBar(t("ContextUpdate"));
         dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
       }

@@ -650,7 +650,7 @@ const useFormulasDialog = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
-      if (checkCircular === "false") {
+      if (checkCircular === "false" || checkCircular === null) {
  
         const newAliasesData = addDetailsToMetaData(
           aliasesData,

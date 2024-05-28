@@ -26,9 +26,18 @@ const useStyles = makeStyles((theme) => ({
         margin: "-36px 0px 0px 350px",
         display: "flex"
     },
+    timeStyleNoUser: {
+        margin: "-13px 0px 0px 350px",
+        display: "flex"
+    },
     toolStyle: {
         margin: "0px 0px 0px 10px",
         display: "flex"
+    },
+    toolStyleNoUser: {
+        margin: "0px 0px 0px 10px",
+        display: "flex",
+        float: "left"
     },
     toolEditStyle: {
         margin: "0px 0px 0px 3px",
@@ -53,7 +62,7 @@ const useStyles = makeStyles((theme) => ({
         height: 395,
     },
     toolIconStyle: {
-        margin: "-24px 0px 20px 44px",
+        margin: "-32px 0px 20px 44px",
     },
     toolComputingStyle: {
         margin: "0px 0px 0px 4px",
@@ -77,10 +86,19 @@ const useStyles = makeStyles((theme) => ({
         margin: "0px 5px 0px 24px",
         display: "flex"
     },
+    taskCreatedNoUser: {
+        margin: "0px 5px 0px 0px",
+        display: "flex"
+    },
     taskName: {
         display: "flex",
         flexWrap: "wrap",
         margin: "2px 0px 0px 0px"
+    },
+    taskNameNoUser: {
+        display: "flex",
+        flexWrap: "wrap",
+        margin: "-15px 0px 0px 0px"
     },
     taskAttempt: {
         padding: "1px 4px 1px 4px",
@@ -104,6 +122,140 @@ const useStyles = makeStyles((theme) => ({
 const CanvasHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+
+    const renderCanvasDate = (canvas) => {
+        const canvasDate = canvas?.updated_at + "+00:00";
+        const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
+        return (
+            <HvTypography className={isDuplicateProject ? styling.timeStyleNoUser: styling.timeStyle} variant="vizTextDisabled">
+                <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
+            </HvTypography>
+        );
+    };
+    const renderUserName = (canvas) => {
+        return (
+            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
+            </HvTypography>
+        )
+    }
+
+    const isTemplate = (canvas) => {
+        return canvas?.metadata?.from === TEMPLATE ?
+        (<HvDialogContent className={styling.taskName}>
+            <HvTypography className={styling.taskCreated}>
+                {t("CreatedVersionBasedOn")}
+            </HvTypography>
+            <HvTypography className={styling.copyVersion}>
+                {canvas?.metadata?.source}
+            </HvTypography>
+        </HvDialogContent>) :
+        (<HvDialogContent className={styling.taskName}>
+            <HvTypography className={styling.taskCreated}>
+                {t("CreatedVersionFromBlankCanvas")}
+            </HvTypography>
+        </HvDialogContent>);
+    };
+
+    const duplicateProject = (canvas, isDuplicateProject) => {
+        return isDuplicateProject ? 
+        (<HvDialogContent className={styling.taskNameNoUser}>
+            <HvTypography className={styling.taskCreatedNoUser}>
+                {t("CanvasByProjectDuplication")}
+            </HvTypography>
+        </HvDialogContent>) :
+        isTemplate(canvas);
+    };
+
+    const renderWorkSpaceCreated = (canvas) => {
+        const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
+        return (
+            <div className={styling.createdStyle}>
+                <HvTypography className={isDuplicateProject ? styling.toolStyleNoUser : styling.toolStyle} variant="vizTextDisabled">
+                    <img alt="" src={ICONS.VERSIONFILE} />
+                </HvTypography>
+                { !isDuplicateProject && 
+                    <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                        {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
+                    </HvTypography>
+                }
+                {renderCanvasDate(canvas)}
+                { canvas?.metadata?.from === COPYVERSION ?
+                    <HvDialogContent className={styling.taskName}>
+                        <HvTypography className={styling.taskCreated}>
+                            {t("CreatedVersionBasedOn")}
+                        </HvTypography>
+                        <HvTypography className={styling.copyVersion}>
+                            {t("version")} {canvas?.metadata?.source}
+                        </HvTypography>
+                    </HvDialogContent> :
+                    duplicateProject(canvas, isDuplicateProject)
+                }
+                {canvas?.note !== "" && canvas?.note !== null &&
+                    <HvDialogContent className={styling.noteContentStyle}>
+                        <HvTypography className={styling.taskCreated}>
+                            {t("NoteLabel")}
+                        </HvTypography>
+                        <HvTypography className={styling.copyVersion}>
+                            {canvas?.note}
+                        </HvTypography>
+                    </HvDialogContent>
+                }
+            </div>
+        );
+    };
+
+    const renderWorkSpaceEdited = (canvas) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
+                    <img alt="" src={ICONS.EDITCANVAS} />
+                </HvTypography>
+                {renderUserName(canvas)}
+                {renderCanvasDate(canvas)}
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("EditedTheCanvas")}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    };
+
+    const renderWorkSpacePublished = (canvas) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
+                    <img alt="" src={ICONS.COMPUTINGTASK} />
+                </HvTypography>
+                {renderUserName(canvas)}
+                {renderCanvasDate(canvas)}
+                {canvas?.metadata?.output_status === APPROVED ?
+                    <HvDialogContent className={styling.taskName}>
+                        <HvTypography className={styling.taskCreated}>
+                            {t("PublishedVersionAsApproved")}
+                        </HvTypography>
+                    </HvDialogContent> :
+                    <HvDialogContent className={styling.taskName}>
+                        <HvTypography className={styling.taskCreated}>
+                            {t("PublishedVersion")}
+                        </HvTypography>
+                    </HvDialogContent>
+                }
+            </div>
+        );
+    };
+
+    const renderRespectiveTask = (canvas) => {
+        return (
+            <>
+                {canvas?.action === WORKSPACE_CREATED && renderWorkSpaceCreated(canvas)}
+                {canvas?.action === WORKSPACE_EDITED && renderWorkSpaceEdited(canvas)}
+                {canvas?.action === WORKSPACE_PUBLISHED && renderWorkSpacePublished(canvas)}
+            </>
+        );
+    };
+
     return (
         <>
             {props?.canvasResponse &&
@@ -114,321 +266,15 @@ const CanvasHistoryView = (props) => {
             }
             {!props?.canvasResponse && props?.canvasInitialData > 0 &&
                 <HvDialogContent>
-                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id)?.map((canvas) => {
-                        const canvasDate = canvas?.updated_at + "+00:00";
-                        return (
-                            <>
-                                {canvas?.action === WORKSPACE_CREATED &&
-                                    <div className={styling.createdStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.VERSIONFILE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        {canvas?.metadata?.from === COPYVERSION ?
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("CreatedVersionBasedOn")}
-                                                </HvTypography>
-                                                <HvTypography className={styling.copyVersion}>
-                                                    {t("version")} {canvas?.metadata?.source}
-                                                </HvTypography>
-                                            </HvDialogContent> :
-                                            canvas?.metadata?.from === DUPLICATEPROJECT ?
-                                                <HvDialogContent className={styling.taskName}>
-                                                    <HvTypography className={styling.taskCreated}>
-                                                        {t("CanvasByProjectDuplication")}
-                                                    </HvTypography>
-                                                </HvDialogContent> :
-                                                canvas?.metadata?.from === TEMPLATE ?
-                                                    <HvDialogContent className={styling.taskName}>
-                                                        <HvTypography className={styling.taskCreated}>
-                                                            {t("CreatedVersionBasedOn")}
-                                                        </HvTypography>
-                                                        <HvTypography className={styling.copyVersion}>
-                                                            {canvas?.metadata?.source}
-                                                        </HvTypography>
-                                                    </HvDialogContent> :
-                                                    <HvDialogContent className={styling.taskName}>
-                                                        <HvTypography className={styling.taskCreated}>
-                                                            {t("CreatedVersionFromBlankCanvas")}
-                                                        </HvTypography>
-                                                    </HvDialogContent>
-                                        }
-                                        {canvas?.note !== "" && canvas?.note !== null &&
-                                            <HvDialogContent className={styling.noteContentStyle}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("NoteLabel")}
-                                                </HvTypography>
-                                                <HvTypography className={styling.copyVersion}>
-                                                    {canvas?.note}
-                                                </HvTypography>
-                                            </HvDialogContent>
-                                        }
-                                    </div>
-                                }
-                                {canvas?.action === WORKSPACE_EDITED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.EDITCANVAS} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconEditStyle} variant="vizTextDisabled">
-                                            {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("EditedTheCanvas")}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {canvas?.action === WORKSPACE_PUBLISHED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.COMPUTINGTASK} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconEditStyle} variant="vizTextDisabled">
-                                            {canvas.changed_by?.given_name}  {canvas.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        {canvas?.metadata?.output_status === APPROVED ?
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("PublishedVersionAsApproved")}
-                                                </HvTypography>
-                                            </HvDialogContent> :
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("PublishedVersion")}
-                                                </HvTypography>
-                                            </HvDialogContent>
-                                        }
-                                    </div>
-                                }
-                            </>
-                        )
-                    })}
+                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                     {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id).length > 0 && (
-                            <img alt="" src={ICONS.LASTSEEN}></img>
+                        <img alt="" src={ICONS.LASTSEEN}></img>
                     )}
-                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen >= canvas?.audit_id)?.map((canvas) => {
-                        const canvasDate = canvas?.updated_at + "+00:00";
-                        return (
-                            <>
-                                {canvas?.action === WORKSPACE_CREATED &&
-                                    <div className={styling.createdStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.VERSIONFILE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        {canvas?.metadata?.from === COPYVERSION ?
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("CreatedVersionBasedOn")}
-                                                </HvTypography>
-                                                <HvTypography className={styling.copyVersion}>
-                                                    {t("version")} {canvas?.metadata?.source}
-                                                </HvTypography>
-                                            </HvDialogContent> :
-                                            canvas?.metadata?.from === DUPLICATEPROJECT ?
-                                                <HvDialogContent className={styling.taskName}>
-                                                    <HvTypography className={styling.taskCreated}>
-                                                        {t("CanvasByProjectDuplication")}
-                                                    </HvTypography>
-                                                </HvDialogContent> :
-                                                canvas?.metadata?.from === TEMPLATE ?
-                                                    <HvDialogContent className={styling.taskName}>
-                                                        <HvTypography className={styling.taskCreated}>
-                                                            {t("CreatedVersionBasedOn")}
-                                                        </HvTypography>
-                                                        <HvTypography className={styling.copyVersion}>
-                                                            {canvas?.metadata?.source}
-                                                        </HvTypography>
-                                                    </HvDialogContent> :
-                                                    <HvDialogContent className={styling.taskName}>
-                                                        <HvTypography className={styling.taskCreated}>
-                                                            {t("CreatedVersionFromBlankCanvas")}
-                                                        </HvTypography>
-                                                    </HvDialogContent>
-                                        }
-                                        {canvas?.note !== "" && canvas?.note !== null &&
-                                            <HvDialogContent className={styling.noteContentStyle}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("NoteLabel")}
-                                                </HvTypography>
-                                                <HvTypography className={styling.copyVersion}>
-                                                    {canvas?.note}
-                                                </HvTypography>
-                                            </HvDialogContent>
-                                        }
-                                    </div>
-                                }
-                                {canvas?.action === WORKSPACE_EDITED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.EDITCANVAS} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconEditStyle} variant="vizTextDisabled">
-                                            {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("EditedTheCanvas")}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {canvas?.action === WORKSPACE_PUBLISHED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.COMPUTINGTASK} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconEditStyle} variant="vizTextDisabled">
-                                            {canvas.changed_by?.given_name}  {canvas.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        {canvas?.metadata?.output_status === APPROVED ?
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("PublishedVersionAsApproved")}
-                                                </HvTypography>
-                                            </HvDialogContent> :
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("PublishedVersion")}
-                                                </HvTypography>
-                                            </HvDialogContent>
-                                        }
-                                    </div>
-                                }
-                            </>
-                        )
-                    })}
+                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>}
             {!props?.canvasResponse && props?.canvasInitialData === 0 &&
                 <HvDialogContent>
-                    {props?.canvasData?.map((canvas) => {
-                        const canvasDate = canvas?.updated_at + "+00:00";
-                        return (
-                            <>
-                                {canvas?.action === WORKSPACE_CREATED &&
-                                    <div className={styling.createdStyle}>
-                                        <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.VERSIONFILE} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                            {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        {canvas?.metadata?.from === COPYVERSION ?
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("CreatedVersionBasedOn")}
-                                                </HvTypography>
-                                                <HvTypography className={styling.copyVersion}>
-                                                    {t("version")} {canvas?.metadata?.source}
-                                                </HvTypography>
-                                            </HvDialogContent> :
-                                            canvas?.metadata?.from === DUPLICATEPROJECT ?
-                                                <HvDialogContent className={styling.taskName}>
-                                                    <HvTypography className={styling.taskCreated}>
-                                                        {t("CanvasByProjectDuplication")}
-                                                    </HvTypography>
-                                                </HvDialogContent> :
-                                                canvas?.metadata?.from === TEMPLATE ?
-                                                    <HvDialogContent className={styling.taskName}>
-                                                        <HvTypography className={styling.taskCreated}>
-                                                            {t("CreatedVersionBasedOn")}
-                                                        </HvTypography>
-                                                        <HvTypography className={styling.copyVersion}>
-                                                            {canvas?.metadata?.source}
-                                                        </HvTypography>
-                                                    </HvDialogContent> :
-                                                    <HvDialogContent className={styling.taskName}>
-                                                        <HvTypography className={styling.taskCreated}>
-                                                            {t("CreatedVersionFromBlankCanvas")}
-                                                        </HvTypography>
-                                                    </HvDialogContent>
-                                        }
-                                        {canvas?.note !== "" && canvas?.note !== null &&
-                                            <HvDialogContent className={styling.noteContentStyle}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("NoteLabel")}
-                                                </HvTypography>
-                                                <HvTypography className={styling.copyVersion}>
-                                                    {canvas?.note}
-                                                </HvTypography>
-                                            </HvDialogContent>
-                                        }
-                                    </div>
-                                }
-                                {canvas?.action === WORKSPACE_EDITED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.EDITCANVAS} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconEditStyle} variant="vizTextDisabled">
-                                            {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        <HvDialogContent className={styling.taskName}>
-                                            <HvTypography className={styling.taskCreated}>
-                                                {t("EditedTheCanvas")}
-                                            </HvTypography>
-                                        </HvDialogContent>
-                                    </div>
-                                }
-                                {canvas?.action === WORKSPACE_PUBLISHED &&
-                                    <div className={styling.sectionStyle}>
-                                        <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
-                                            <img alt="" src={ICONS.COMPUTINGTASK} />
-                                        </HvTypography>
-                                        <HvTypography className={styling.toolIconEditStyle} variant="vizTextDisabled">
-                                            {canvas.changed_by?.given_name}  {canvas.changed_by?.family_name}
-                                        </HvTypography>
-                                        <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                            <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
-                                        </HvTypography>
-                                        {canvas?.metadata?.output_status === APPROVED ?
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("PublishedVersionAsApproved")}
-                                                </HvTypography>
-                                            </HvDialogContent> :
-                                            <HvDialogContent className={styling.taskName}>
-                                                <HvTypography className={styling.taskCreated}>
-                                                    {t("PublishedVersion")}
-                                                </HvTypography>
-                                            </HvDialogContent>
-                                        }
-                                    </div>
-                                }
-                            </>
-                        )
-                    })}
+                    {props?.canvasData?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>
             }
         </>
