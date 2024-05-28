@@ -2207,6 +2207,8 @@ const useWorkSpaceCanvas = (props) => {
 
     const getEdgesArrayFromStorage = () => {
         const storedArray = sessionStorage.getItem(SAVE_EDGES_ARRAY);
+        let multipleNodesSelectedEdges = reactFlowInstance?.getEdges();
+        deleteNodeConnections(multipleNodesSelectedEdges?.source)
         if (storedArray) {
             reactFlowInstance?.setEdges(JSON.parse(storedArray));
             setTimeout(() => {
@@ -2467,7 +2469,8 @@ const useWorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         addText,
         isContextOutdated,
-        isWorkspaceOutdated
+        isWorkspaceOutdated,
+        deleteNodeConnections
     };
 };
 
