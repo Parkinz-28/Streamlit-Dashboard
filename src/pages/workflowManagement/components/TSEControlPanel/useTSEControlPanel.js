@@ -120,7 +120,7 @@ const useTSETaskControlPanel = (props) => {
   );
 
   useEffect(() => {
-    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && props?.getTaskNodeStatus?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
     }
   }, [statusData, statusLoading]);
