@@ -1475,6 +1475,7 @@ const useWorkSpaceCanvas = (props) => {
                 description: copiedNodeDetails.data.description,
                 workspaceId: copiedNodeDetails.data.workspaceId,
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
+                default_status: copiedNodeDetails?.data?.default_status,
                 version: copiedNodeDetails.data.version,
                 current_status: 
                     (MMT_TASKID?.includes(copiedNodeDetails.data.taskId) ||
