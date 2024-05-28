@@ -2469,8 +2469,7 @@ const useWorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         addText,
         isContextOutdated,
-        isWorkspaceOutdated,
-        deleteNodeConnections
+        isWorkspaceOutdated
     };
 };
 
