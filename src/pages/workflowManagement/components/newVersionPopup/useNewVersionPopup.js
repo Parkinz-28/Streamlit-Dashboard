@@ -5,7 +5,7 @@ import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutatio
 import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
 import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const useNewVersionPopup = (props) => {
   const showTemplatePopup = useSelector(
@@ -24,7 +24,11 @@ const useNewVersionPopup = (props) => {
   const handleOptionSelection = (option) => {
     setSelectedOption(option);
   };
+  const [charCount, setCharCount] = useState(versionNotes.length);
 
+  useEffect(() => {
+    setCharCount(versionNotes.length);
+  }, [versionNotes]);
   // Function to handle the selected action when creating a new version
   const handleCreateVersionAction = () => {
     let isCopyAction = selectedOption === TEMPLATE;
@@ -93,7 +97,8 @@ const useNewVersionPopup = (props) => {
     versionNotes, setVersionNotes,
     selectedOption, setSelectedOption,
     currentWorkspaceId,
-    isWorkspaceOutdated
+    isWorkspaceOutdated,
+    charCount, setCharCount
   };
 };
 

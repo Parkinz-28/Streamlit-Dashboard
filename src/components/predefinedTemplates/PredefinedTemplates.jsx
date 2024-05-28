@@ -91,12 +91,15 @@ const PredefinedTemplatesPopup = (props) => {
     cardStyle: {
       "& .HvCardContent-content:last-child":{
         padding: "24px 8px 8px 16px",
-        height: 80,
+
       },
       "& .HvCardHeader-root":{
         padding: 8,
       },
-      height: "auto",
+      display :"grid",
+      height: "215px",
+      alignContent:"space-between",
+
       width: "100%",
       borderRadius: 2,
       "& .HvCard-semanticContainer": {
@@ -142,6 +145,7 @@ const PredefinedTemplatesPopup = (props) => {
       },
     },
     templateIconStyle: {
+      marginTop:"20px",
       width: 80,
       transform: "translate(-50%, 10px)",
       top: "50%",
@@ -164,7 +168,8 @@ const PredefinedTemplatesPopup = (props) => {
     },
     infoIcon: {
       display: 'flex', 
-      marginLeft:"4px"
+      marginRight:"4px",
+      alignItems:"flex-end"
     },
     contentStyle: {
       position: "relative",
@@ -197,8 +202,9 @@ const PredefinedTemplatesPopup = (props) => {
     },
     templateName: {
       wordBreak: "break-word",
-      width: 180,
-      marginBottom: 6,
+      justifyContent: 'space-between',
+      flexGrow: 1,
+      marginBottom:"6px"
     },
     privateFlag: {
       position: "absolute",
@@ -247,6 +253,7 @@ const PredefinedTemplatesPopup = (props) => {
       fontSize: "10px",
       lineHeight: "13.62px",
       fontWeight:"600",
+      alignSelf:"flex-end"
     },
     tooltipValue: {
       maxHeight: "250px",
@@ -412,7 +419,15 @@ const PredefinedTemplatesPopup = (props) => {
                         }
                       ></HvCardHeader>
                       <HvCardContent className={classes.cardContents}>
-                        {!value?.is_compatible && (
+                       
+                        <div className={classes.cardContentStyle}>
+                          <HvTypography
+                          
+
+                            variant="highlightText"
+                            className={classes.templateName}
+                          >
+                             {!value?.is_compatible && (
                           <HvTypography
                             variant="highlightText"
                             className={classes.partlyCompatible}
@@ -420,11 +435,6 @@ const PredefinedTemplatesPopup = (props) => {
                             {t("PartialyCompatible")}
                           </HvTypography>
                         )}
-                        <div className={classes.cardContentStyle}>
-                          <HvTypography
-                            variant="highlightText"
-                            className={classes.templateName}
-                          >
                             {value.template_name}
                           </HvTypography>
                           <div className={classes.infoIcon}>
