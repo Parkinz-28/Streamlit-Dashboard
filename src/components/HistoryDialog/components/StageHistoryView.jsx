@@ -6,6 +6,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
+import { v4 as uuidv4 } from 'uuid';
 
 const useStyles = makeStyles((theme) => ({
     projectNameStyle: {
@@ -60,6 +61,7 @@ const useStyles = makeStyles((theme) => ({
 const StageHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+    const { uid } = uuidv4();
 
     const stageNameConversion = (word) => {
      return word?.toLowerCase().replace(/\b[a-z]/g, (match)=>match.toUpperCase())
@@ -96,7 +98,7 @@ const StageHistoryView = (props) => {
                     </HvTypography>
                     {props?.auditTracingData?.updated_values?.CurrentPublished?.toReversed().map((publishedData) => {
                         return (
-                                <HvTypography key={publishedData.id} className={styling.publishedDataStyle}>
+                                <HvTypography key={`publishedData_${uid}`} className={styling.publishedDataStyle}>
                                     {publishedData?.study_name} {t("v")}{publishedData?.version_num}
                                 </HvTypography>
                         )

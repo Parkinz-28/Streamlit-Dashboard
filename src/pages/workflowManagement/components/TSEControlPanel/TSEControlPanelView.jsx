@@ -239,18 +239,15 @@ function TSETaskControlPanelView(props) {
                 category="semantic"
                 className={classes.splitter}
               ></HvButton>
-              {
-                !isViewerRole && (
-                  <HvDropDownMenu
-                    id="download_dropdown"
-                    keepOpened={false}
-                    dataList={dropDownMenus}
-                    onContainerCreation={() => {}}
-                    onClick={(e, item) => {
-                      onDownloadClick(item);
-                    }}
-                  />
-                )}
+              <HvDropDownMenu
+                id="download_dropdown"
+                keepOpened={false}
+                dataList={dropDownMenus}
+                onContainerCreation={() => {}}
+                onClick={(e, item) => {
+                  onDownloadClick(item);
+                }}
+              />
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}
                 id="toggle"

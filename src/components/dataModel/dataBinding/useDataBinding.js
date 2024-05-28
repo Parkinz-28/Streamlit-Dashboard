@@ -99,7 +99,8 @@ const useDataBinding = (props) => {
     );
   
   const getNodeData = (nodes) => {
-    const nodesDetails = props?.formulaBinding && suggestedVariables?.includes(props?.title) ? getFormulaData(nodes) : nodes
+    const selectedData = suggestedVariablesSource.find((sv) => sv?.path === props?.title);
+    const nodesDetails = props?.formulaBinding && suggestedVariables?.includes(props?.title) || selectedData?.path === props?.title ? getFormulaData(nodes) : nodes
     nodesDetails?.forEach((arr) => {
       if (
         (arr.type === TASK.toLowerCase() || arr.node_type === TASK.toLowerCase() ||
@@ -125,14 +126,14 @@ const useDataBinding = (props) => {
   /* 
   fillter node for formula Dialog
   */
-  const getFormulaData = (nodes)=>{
-      const variabledata = suggestedVariablesSource.find((sv) => sv.variable === props?.title);
-      if (variabledata) {
-        const taskIds = variabledata?.Predefined_variable_record.map((task) => task.task_id);
-        let outputArray = nodes.filter((e) => (taskIds?.includes(e?.task_id)));
-        return outputArray
-      }
-    };
+  const getFormulaData = (nodes) => {
+    const selectedData = suggestedVariablesSource.find((sv) => sv?.variable === props?.title || sv?.path === props?.title);
+    if (selectedData) {
+      const taskIds = selectedData?.Predefined_variable_record.map((task) => task.task_id);
+      let outputArray = nodes.filter((e) => (taskIds?.includes(e?.task_id)));
+      return outputArray
+    }
+  };
   // Form validation
   const schema = yup.object().shape({
     task: yup.string().required(t("TaskMsg")),

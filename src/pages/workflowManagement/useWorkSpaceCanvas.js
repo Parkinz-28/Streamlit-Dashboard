@@ -1475,6 +1475,7 @@ const useWorkSpaceCanvas = (props) => {
                 description: copiedNodeDetails.data.description,
                 workspaceId: copiedNodeDetails.data.workspaceId,
                 copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
+                default_status: copiedNodeDetails?.data?.default_status,
                 version: copiedNodeDetails.data.version,
                 current_status: 
                     (MMT_TASKID?.includes(copiedNodeDetails.data.taskId) ||
@@ -1588,7 +1589,7 @@ const useWorkSpaceCanvas = (props) => {
         let allFoundEdges = multiDeleteNodesEdges()
 
         //DELETE TEXT NODE
-        if(contextNode.type === NODE_TEXT){
+        if(contextNode?.type === NODE_TEXT){
             const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
             reactFlowInstance.setNodes(removingDeletedNode);
         }
@@ -1606,7 +1607,7 @@ const useWorkSpaceCanvas = (props) => {
             }
         //SINGLE NODE AND ITS REALTED TARGET AND SOURCE EDGES
         else {
-            if (contextNode.type !== NODE_TEXT) {
+            if (contextNode?.type !== NODE_TEXT) {
                 function checkIdPresence(array, id) {
                     let formattedId = "s" + id;
                     return array?.some(item => item?.id.split('-')[1] === formattedId);
@@ -1760,7 +1761,7 @@ const useWorkSpaceCanvas = (props) => {
                 deleteDependentNode(allSelectedNodes)
             }
         } else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
-            deleteNodes(contextNode.id);
+            deleteNodes(contextNode?.id);
         }
         setDeleteNodeConfirmation(false);
         setAllSelectedNodes([])
@@ -2314,13 +2315,13 @@ const useWorkSpaceCanvas = (props) => {
 
     const tagStationToNodes = (stationData) => {
 
-        const selectedContextNodeID = [contextNode.id]
+        const selectedContextNodeID = [contextNode?.id]
 
-        if (contextNode.type === MULTI_SELECTION) {
+        if (contextNode?.type === MULTI_SELECTION) {
             setNewNodesWithStationTagged(allSelectedNodes,stationData)
         }
 
-        else if (contextNode.data.station !== stationData.station_shortname) {
+        else if (contextNode?.data.station !== stationData.station_shortname) {
             setNewNodesWithStationTagged(selectedContextNodeID,stationData)
         }
     }
