@@ -123,12 +123,10 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   };
 
   const boundDataCallBack = (
-    data,
     boundpath,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    taskName,
     origin,
     name,
     setButtonLoader

@@ -46,6 +46,7 @@ const useDataBinding = (props) => {
   });
   
   const [name,setName] = useState("");
+  const [buttonLoading, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
   const [origin, setOrigin] = useState();
   const [paramId, setParamId] = useState();
@@ -66,7 +67,7 @@ const useDataBinding = (props) => {
   const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
-  const [buttonLoading, setButtonLoader] = useState(false);
+
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -583,12 +584,10 @@ const useDataBinding = (props) => {
     const sourceNodeId = selectedSourceNode[0]?.id;
     if (sourceNodeId !== undefined && matches?.length !== 0) {
       props.boundDataCallBack(
-        data,
         path,
         sourceParamValue,
         sourceParamUnitValue,
         sourceNodeId,
-        taskName,
         origin,
         name,
         setButtonLoader

@@ -635,12 +635,10 @@ const useFormulasDialog = (props) => {
   };
 
   const boundDataCallBack = (
-    data,
     path,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    taskName,
     origin,
     name,
     setButtonLoader

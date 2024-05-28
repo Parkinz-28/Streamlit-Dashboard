@@ -240,7 +240,7 @@ const useArresterTable = (props) => {
     setBindingItemData(item);
   };
 
-  const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin, name, setButtonLoader) => {
+  const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId, origin, name, setButtonLoader) => {
     setOpenDataBindingPopup(false);
     setButtonLoader(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)

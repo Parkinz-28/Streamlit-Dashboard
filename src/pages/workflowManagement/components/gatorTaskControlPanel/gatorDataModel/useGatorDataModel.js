@@ -162,12 +162,10 @@ const useGatorDataModel = (props) => {
     };
 
     const boundDataCallBack = (
-        data,
         boundpath,
         sourceParamValue,
         sourceParamUnitValue,
         sourceNodeId,
-        taskName,
         origin,
         name,
         setButtonLoader
