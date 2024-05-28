@@ -162,7 +162,8 @@ const NewVersionPopup = (props) => {
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
     selectedOption,
-    isWorkspaceOutdated
+    isWorkspaceOutdated,
+    charCount, setCharCount
   } = useNewVersionPopup(props);
 
   const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
@@ -204,7 +205,10 @@ const NewVersionPopup = (props) => {
           rows={4}
           variant="outlined"
           value={versionNotes}
-          onChange={(e) => setVersionNotes(e.target.value)}
+          onChange={(e) => {
+            setVersionNotes(e.target.value);
+            setCharCount(e.target.value.length);
+          }}
           maxCharQuantity = {1500}
           hideCounter = {true}
         />
@@ -274,9 +278,15 @@ const NewVersionPopup = (props) => {
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
         </HvButton>
-        <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
-          {t("CreateVersion")}
-        </HvButton>
+        {charCount >= 1500 ? (
+              <HvButton id="based-version-btn">
+                {t("CreateVersion")}
+              </HvButton>
+            ) : (
+              <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
+                {t("CreateVersion")}
+              </HvButton>
+            )}
       </HvDialogActions>
     </HvDialog>
   );
