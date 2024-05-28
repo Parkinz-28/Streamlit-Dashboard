@@ -298,7 +298,6 @@ const useGatorDataModel = (props) => {
          }
         }
       }
-      console.log("bindingRowValue",bindingRowValue);
       bindingRowValue?.length !== 0 &&
         bindingRowValue.forEach((val) => {
           const aliaseData = getAliasesData(val, inputMetaDataDetails);
