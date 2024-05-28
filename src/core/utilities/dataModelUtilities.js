@@ -503,8 +503,8 @@ const handleValidation = (errors, validationFunc, target, errorRule, condition =
 const validateRequired = (errors, value, tolPCTMax, tolPctMin, errorRule) => {
   const requiredErrorFunc = getRequiredError;
   errors = handleValidation(errors, requiredErrorFunc, value, errorRule, Object.keys(value).length > 0);
-  errors = handleValidation(errors, requiredErrorFunc, tolPCTMax, errorRule, tolPCTMax[MODEL_KEYS.ValidationRules][0].type === "Required");
-  errors = handleValidation(errors, requiredErrorFunc, tolPctMin, errorRule, tolPctMin[MODEL_KEYS.ValidationRules][0].type === "Required");
+  errors = handleValidation(errors, requiredErrorFunc, tolPCTMax, errorRule, tolPCTMax[MODEL_KEYS.ValidationRules][0].type === REQUIRED);
+  errors = handleValidation(errors, requiredErrorFunc, tolPctMin, errorRule, tolPctMin[MODEL_KEYS.ValidationRules][0].type === REQUIRED);
   return errors;
 };
 
