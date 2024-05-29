@@ -79,7 +79,7 @@ function TSETaskControlPanelView(props) {
       )
     },
     {
-      label: t("ExportToExcel"),
+      label: t("ExportExcel"),
       name: EXPORT_TABLE_TO_EXCEL,
       icon: <DocExcel />,
     },
