@@ -124,6 +124,8 @@ import ObsoleteRocket from "./ObsoleteRocket.svg";
 import VersionFile from "./VersionFile.svg";
 import EditCanvas from "./EditCanvas.svg";
 import MarkIcon from "./MarkIcon.svg";
+import AtIcon from "./AtIcon.svg";
+import AtIconBlue from "./AtIconBlue.svg";
 import AggIcon from "./AggIcon.svg";
 
 export const ICONS = {
@@ -253,5 +255,7 @@ export const ICONS = {
   VERSIONFILE: VersionFile,
   EDITCANVAS: EditCanvas,
   MARKICON: MarkIcon,
+  ATICON: AtIcon,
+  ATICONBLUE: AtIconBlue,
   AGGICON: AggIcon,
 };

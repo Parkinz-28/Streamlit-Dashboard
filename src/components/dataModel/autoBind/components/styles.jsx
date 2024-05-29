@@ -117,7 +117,7 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
     },
     "& .HvListItem-root": {
-      padding: 5,
+      padding: 0,
     },
     "& .inputBorderContainer": {
       backgroundColor: "none",
@@ -270,7 +270,8 @@ const useStyles = makeStyles((theme) => ({
   targetPlaceholder: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     marginTop: '14px',
-    background: theme.hv.palette.atmosphere.atmo2
+    background: theme.hv.palette.atmosphere.atmo2,
+    borderRadius: '4px'
   },
   arrowIcon: {
     height: '22px',
@@ -469,6 +470,19 @@ const useStyles = makeStyles((theme) => ({
     "&:last-child" : {
       padding: '0 18px 16px 18px',
     }
+  },
+  singleDropdown: {
+    marginLeft: 0
+  },
+  baseContainer: {
+    "& .HvPanel-root": {
+      padding: '10px !important'
+    }
+  },
+  serialNo: {
+    position:'relative',
+    top:'9px',
+    marginRight:'3px'
   }
 }));
 
