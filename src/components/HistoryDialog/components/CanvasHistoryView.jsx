@@ -6,7 +6,7 @@ import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { WORKSPACE_CREATED, WORKSPACE_EDITED, WORKSPACE_PUBLISHED, COPYVERSION, DUPLICATEPROJECT, TEMPLATE, APPROVED } from "@core/constants";
+import { WORKSPACE_CREATED, WORKSPACE_EDITED, WORKSPACE_PUBLISHED, COPYVERSION, DUPLICATEPROJECT, TEMPLATE, APPROVED, PRELIMINARY } from "@core/constants";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -167,6 +167,20 @@ const CanvasHistoryView = (props) => {
         isTemplate(canvas);
     };
 
+    const renderCanvasPublished = (canvas) => {
+        return canvas?.metadata?.output_status === APPROVED ?
+            <HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {t("PublishedVersionAsApproved")}
+                </HvTypography>
+            </HvDialogContent> :
+            <HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {t("PublishedVersionAsPreliminary")}
+                </HvTypography>
+            </HvDialogContent> 
+    }
+
     const renderWorkSpaceCreated = (canvas) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
@@ -230,18 +244,7 @@ const CanvasHistoryView = (props) => {
                 </HvTypography>
                 {renderUserName(canvas)}
                 {renderCanvasDate(canvas)}
-                {canvas?.metadata?.output_status === APPROVED ?
-                    <HvDialogContent className={styling.taskName}>
-                        <HvTypography className={styling.taskCreated}>
-                            {t("PublishedVersionAsApproved")}
-                        </HvTypography>
-                    </HvDialogContent> :
-                    <HvDialogContent className={styling.taskName}>
-                        <HvTypography className={styling.taskCreated}>
-                            {t("PublishedVersion")}
-                        </HvTypography>
-                    </HvDialogContent>
-                }
+                {renderCanvasPublished(canvas)}
             </div>
         );
     };

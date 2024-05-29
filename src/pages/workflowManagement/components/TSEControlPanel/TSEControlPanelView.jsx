@@ -239,6 +239,7 @@ function TSETaskControlPanelView(props) {
                 category="semantic"
                 className={classes.splitter}
               ></HvButton>
+              {!loadingInOut && !isLoading && 
               <HvDropDownMenu
                 id="download_dropdown"
                 keepOpened={false}
@@ -247,7 +248,7 @@ function TSETaskControlPanelView(props) {
                 onClick={(e, item) => {
                   onDownloadClick(item);
                 }}
-              />
+              />}
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}
                 id="toggle"
