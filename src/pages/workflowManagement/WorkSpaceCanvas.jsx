@@ -154,8 +154,8 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? t("AggregatorDirtyWarningMsg") : t("UnSavedCanvas");
-    const checkToDisplayConfMessage = isDirty ? t("WorkspaceDirtyWarningMsg") : checkIsAggregatorPanelDirty
+    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
+    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
     const displayControlPanel = () => {
         const expandDescription = searchParams.get("expand");
         switch (true) {
