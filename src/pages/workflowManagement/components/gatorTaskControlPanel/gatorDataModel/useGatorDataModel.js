@@ -170,18 +170,18 @@ const useGatorDataModel = (props) => {
         }
     }
     const boundDataCallBack = (
-        data,
         boundpath,
         sourceParamValue,
         sourceParamUnitValue,
         sourceNodeId,
-        taskName,
         origin,
-        name
+        name,
+        setButtonLoader
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+            setButtonLoader(false);
         }
         else{
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
@@ -219,7 +219,7 @@ const useGatorDataModel = (props) => {
         const newValue = {
             value: `[[${metaDataKey}]]`
         };
-
+        setButtonLoader(false);
         dispatch(
             updatedBindingValuesinAggIntTable({
                 groupKey: colAndRow,
@@ -289,6 +289,17 @@ const useGatorDataModel = (props) => {
           ) {
             bindingRowValue.push(gatorDataValues[key]?.value);
           }
+         if (
+           gatorDataValues[key].hasOwnProperty("isFormulaGenerated") &&
+           gatorDataValues[key].isFormulaGenerated === true
+         ) {
+            
+           inputMetaDataDetails?.formulas?.variables?.forEach((data) => {
+             if (data.name === gatorDataValues[key]?.value) {
+               bindingRowValue.push(data?.value);
+             }
+           });
+         }
         }
       }
       bindingRowValue?.length !== 0 &&

@@ -1,5 +1,18 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  columnDirection: {
+    display: "flex",
+    flexDirection: "column"
+  },
+  NoBindingsErrorContainer:{
+    display: "flex",
+    paddingLeft: "20px",
+    height: "40px",
+    alignItems: "center",
+    padding: "10px",
+    columnGap: "15px",
+    backgroundColor: theme.hv.palette.semantic.sema9
+  },
   NoBindingsContainer:{
     display: "flex",
     flexDirection: "column",
@@ -104,7 +117,7 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
     },
     "& .HvListItem-root": {
-      padding: 5,
+      padding: 0,
     },
     "& .inputBorderContainer": {
       backgroundColor: "none",
@@ -157,7 +170,7 @@ const useStyles = makeStyles((theme) => ({
     width: '50%'
   },
   paraInputIcon: {
-    width: "22px",
+    width: "30px",
     paddingTop: "2px",
   },
   inputDefaultStyle: {
@@ -257,14 +270,15 @@ const useStyles = makeStyles((theme) => ({
   targetPlaceholder: {
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     marginTop: '14px',
-    background: theme.hv.palette.atmosphere.atmo2
+    background: theme.hv.palette.atmosphere.atmo2,
+    borderRadius: '4px'
   },
   arrowIcon: {
     height: '22px',
     width: '22px'
   },
   indicatorIcon: {
-    margin: '5px 10px 0 10px'
+    margin: '10px 10px 0 10px'
   },
 
   textItem: {
@@ -376,7 +390,7 @@ const useStyles = makeStyles((theme) => ({
   },
   mappingText: {
     position: 'relative',
-    bottom: '4px',
+    bottom: '10px',
     left: '10px',
     fontSize: '12px',
     fontWeight: 400,
@@ -456,6 +470,19 @@ const useStyles = makeStyles((theme) => ({
     "&:last-child" : {
       padding: '0 18px 16px 18px',
     }
+  },
+  singleDropdown: {
+    marginLeft: 0
+  },
+  baseContainer: {
+    "& .HvPanel-root": {
+      padding: '10px !important'
+    }
+  },
+  serialNo: {
+    position:'relative',
+    top:'9px',
+    marginRight:'3px'
   }
 }));
 

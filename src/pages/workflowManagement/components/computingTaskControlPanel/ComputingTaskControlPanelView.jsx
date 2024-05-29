@@ -313,9 +313,6 @@ function ComputingTaskControlPanelView(props) {
       margin: "5px 10px 0px -5px",
     },
     
-    formulaIconStyle: {
-      margin: "0px 5px",
-    },
     formulaGeneratedStyles: {
       "&:hover": {
         backgroundColor: theme.hv.palette.semantic.sema7,
@@ -374,6 +371,12 @@ function ComputingTaskControlPanelView(props) {
     fileNumber: {
       color: theme.hv.palette.accent.acce1,
       paddingRight: '10px'
+    },
+    autoBindText: {
+      fontSize:'12px',
+      fontWeight:600,
+      color: theme.hv.palette.accent.acce1,
+      paddingLeft:'5px'
     }
   }));
   const classes = useStyles();
@@ -691,7 +694,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.inputOutputContainer}>
               <div className={classes.inputOutputItem}>
                 <div className={classes.inputOutputHeader}>
-                  <img src={ICONS.INPUT} alt="tasknode" />
+                  <img src={ICONS.INPUTICON} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                   {!isPublished && !arresterTaskIdExists(
@@ -710,11 +713,10 @@ function ComputingTaskControlPanelView(props) {
                       src={
                         ICONS.AUTOBIND
                       }
-                      className={classes.formulaIconStyle}
                     />
                   }
                 >
-                  {t("AutoBind")}
+                  <HvTypography className={classes.autoBindText}>{t("AutoBind")}</HvTypography>
                 </HvButton>)}
                    
                     {isVectorValidationRequired &&
@@ -831,7 +833,7 @@ function ComputingTaskControlPanelView(props) {
               </div>
               <div className={classes.inputOutputItem}>
                 <div className={classes.inputOutputHeader}>
-                  <img src={ICONS.OUTPUT} alt="tasknode" />
+                  <img src={ICONS.OUTPUTICON} alt="tasknode" />
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {

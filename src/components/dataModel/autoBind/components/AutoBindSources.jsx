@@ -8,6 +8,8 @@ import useStyles from "./styles";
 import useAutoBindSources from './useAutoBindSources';
 import { taskExecutionStatus } from '@core/enums';
 import { Add } from "@hitachivantara/uikit-react-icons";
+import PropTypes from "prop-types";
+import { UP, RIGHTARROW, DOTTED, DISABLED } from '@core/constants';
 
 const AutoBindSources = (props) => {
     const { t } = useTranslation();
@@ -43,7 +45,7 @@ const AutoBindSources = (props) => {
                         : false;
                 return {
                     id: arr.id,
-                    stationShortName : arr.id ? getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station : null,
+                    stationShortName: arr.id ? getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station : null,
                     label: (
                         <TaskControlIcon
                             type={arr?.type}
@@ -51,7 +53,7 @@ const AutoBindSources = (props) => {
                             label={arr?.label}
                             id={arr.id}
                             disabledTask={isDisabled}
-                            station = { getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station }                          
+                            station={getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station}
                         />
                     ),
                     taskId: arr?.taskId,
@@ -91,14 +93,74 @@ const AutoBindSources = (props) => {
 
                 const stationShortNameComparison = compareByShortName(stationA.stationShortName, stationB.stationShortName);
                 if (stationShortNameComparison !== 0) return stationShortNameComparison;
-            
+
                 return stationA.taskName.localeCompare(stationB.taskName);
             });
         return result;
     };
 
-    return (<>
+    const prepareRightArrow = (sourceNode, index) => {
+        const isUp = index > 0 ? UP : '';
+        if (sourceNode?.sourceInstance === null) {
+            let rightDootedArrow = <img alt="" src={ICONS[`${RIGHTARROW + DOTTED}`]}></img>
+            if (index > 0) {
+                rightDootedArrow = (<div className={classes.columnDirection}>
+                    <img alt="" src={ICONS[`${RIGHTARROW + DOTTED + isUp}`]}></img>
+                    <div></div>
+                </div>)
+            }
+            return (<div className={classes.bindingContainer}>
+                    <img alt="" src={ICONS.LINEDOTTED}></img>
+                    <div id="count" className={classes.bindingNoCount}>
+                        <img alt='' src={ICONS.ATICON}/></div>
+                    {rightDootedArrow}
+                </div>)
+        }
+        const bindingCount = getBindingsCount(sourceNode);
+        let rightArrow = <img alt="" src={bindingCount === 0 ? ICONS[`${RIGHTARROW}_${DISABLED + isUp}`] : ICONS[RIGHTARROW + isUp]}></img>
 
+        if (index > 0) {
+            rightArrow = (<div className={classes.columnDirection}>
+                <img alt="" src={bindingCount === 0 ? ICONS[`${RIGHTARROW}_${DISABLED + isUp}`] : ICONS[RIGHTARROW + isUp]}></img>
+                <div></div>
+            </div>)
+        }
+
+        return (<div className={classes.bindingContainer}>
+                <img alt="" src={bindingCount === 0 ? ICONS.LINE_DISABLED : ICONS.LINE}></img>
+                <div id="count" className={bindingCount ? classes.bindingCount : classes.bindingWithOutCount}>
+                    <span>{bindingCount}</span><img alt='' src={ICONS.ATICONBLUE}/>
+                </div>
+                {rightArrow}
+            </div>)
+    }
+
+    const isSingleDropdown = !props.canAddSource && selectedSourceNodes?.length === 1
+
+    const dropDownList = (index, sourceNode) => {
+        return [
+            {
+                label: t("MoveUpPrecedency"),
+                name: "MOVE_UP",
+                disabled: index === 0,
+                icon: (
+                    <img alt="" src={ICONS.UPARROW}></img>
+                ),
+                source: sourceNode
+            },
+            {
+                label: t("MoveDownPrecedency"),
+                name: "MOVE_DOWN",
+                disabled: index === selectedSourceNodes.length - (hasUnSelectedSource ? 2 : 1),
+                icon: (
+                    <img alt="" src={ICONS.DOWNARROW}></img>
+                ),
+                source: sourceNode
+            },
+        ]
+    }
+
+    return (<>
         <div className={classes.labelText}>
             <HvTypography className={classes.textItem} variant="highlight" id='source-label'>
                 {t("Sources")}  <HvTypography className={classes.infoText} variant='highlight'>{t("InOrderOfPrecedency")}</HvTypography>
@@ -108,41 +170,32 @@ const AutoBindSources = (props) => {
         {!props?.isSourcesLoading && <>
             {sourceSuggestions?.length === 0 && <div className={classes.flexDisplay}>
                 <HvDropdown className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} disabled />
-                <div className={classes.bindingContainer}>
-                    <img alt="" src={ICONS.DOTTEDLINE}></img>
-                    <div id="count" className={classes.bindingNoCount}>
-                        <span>@</span></div>
-                    <img alt="" src={ICONS.DOTTEDRIGHTARROW}></img>
-                </div>
+                {prepareRightArrow({ sourceInstance: null }, 0)}
             </div>}
             {selectedSourceNodes?.length > 0 &&
                 [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)
                     .map((sourceNode, index) => {
+                        const noOfSourceNodesIsOne = sourceNode?.precedence?.toString().length;
                         if (sourceNode.sourceInstance === null) {
                             return <div key={sourceNode.precedence}>
                                 <div className={classes.flexDisplay}>
                                     <HvDropdown
                                         maxHeight={180}
                                         placeholder={t("Select_Task")}
-                                        className={classes.drodownBox}
+                                        className={isSingleDropdown ? classes.singleDropdown : classes.drodownBox}
                                         id={"nodeTask"}
                                         classes={{ rootList: classes.rootDropdown }}
                                         values={suggestionData()}
                                         onChange={(node) => onSourceChange(node, sourceNode.precedence)}
                                         showSearch
                                     />
-                                    <div className={classes.bindingContainer}>
-                                        <img alt="" src={ICONS.DOTTEDLINE}></img>
-                                        <div id="count" className={classes.bindingNoCount}>
-                                            <span>@</span></div>
-                                        <img alt="" src={ICONS.DOTTEDRIGHTARROW}></img>
-                                    </div>
+                                    {prepareRightArrow(sourceNode, index)}
                                 </div>
                             </div>
                         }
                         else {
                             return <div key={sourceNode.precedence} className={classes.flexDisplay}>
-                                <span className={classes.rightMargin}>{sourceNode.precedence}</span>
+                                <span className={noOfSourceNodesIsOne === 1 ? classes.rightMargin : classes.serialNo}>{sourceNode.precedence}</span>
                                 <div className={classes.wrapper}>
                                     <div className={classes.taskIcon}>
                                         <TaskControlIcon
@@ -155,48 +208,29 @@ const AutoBindSources = (props) => {
                                         />
                                     </div>
                                     <div className={classes.actionBtn}>
-                                        <HvDropDownMenu
+                                        {
+                                            selectedSourceNodes?.length >=2 &&
+                                            <HvDropDownMenu
                                             className={classes.moreActionsButton}
-                                            classes={{root: classes.root}}
+                                            classes={{root: classes.root, baseContainer: classes.baseContainer}}
                                             placement="left"
                                             onClick={(e, item) => {
                                                 openPanel(item);
                                             }}
                                             disablePortal={true}
                                             keepOpened={false}
-                                            dataList={[
-                                                {
-                                                    label: t("MoveUpPrecedency"),
-                                                    name: "MOVE_UP",
-                                                    disabled: index === 0,
-                                                    icon: (
-                                                        <img alt="" src={ICONS.UPARROW}></img>
-                                                    ),
-                                                    source: sourceNode
-                                                },
-                                                {
-                                                    label: t("MoveDownPrecedency"),
-                                                    name: "MOVE_DOWN",
-                                                    disabled: index === selectedSourceNodes.length - (hasUnSelectedSource ? 2 : 1),
-                                                    icon: (
-                                                        <img alt="" src={ICONS.DOWNARROW}></img>
-                                                    ),
-                                                    source: sourceNode
-                                                },
-                                            ]}
+                                            dataList={dropDownList(index, sourceNode)}
                                             id="dropdown-menus"
                                         />
+                                        
+                                        }
+                                        
 
                                         <HvButton category="ghost" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
                                         </HvButton>
                                     </div>
                                 </div>
-                                <div className={classes.bindingContainer}>
-                                    <img alt="" src={getBindingsCount(sourceNode) === 0 ? ICONS.LINE_DISABLED : ICONS.LINE}></img>
-                                    <div id="count" className={getBindingsCount(sourceNode) ? classes.bindingCount : classes.bindingWithOutCount}>
-                                        <span>{getBindingsCount(sourceNode)}</span><span>@</span></div>
-                                    <img alt="" src={getBindingsCount(sourceNode) === 0 ? ICONS.RIGHTARROW_DISABLED : ICONS.RIGHTARROW}></img>
-                                </div>
+                                {prepareRightArrow(sourceNode, index)}
                             </div>
                         }
                     })
@@ -221,6 +255,10 @@ const AutoBindSources = (props) => {
         }
 
     </>)
+};
+
+AutoBindSources.propTypes = {
+    canAddSource: PropTypes.bool
 };
 
 export default AutoBindSources;

@@ -231,7 +231,7 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: "2px",
   },
   paraInputIcon: {
-    width: "22px",
+    width: "30px",
     paddingTop: "2px",
   },
   taskInputLabel: {
@@ -242,7 +242,7 @@ const useStyles = makeStyles((theme) => ({
   },
   parameaterInputLabel: {
     maxWidth: "300px",
-    padding: "6px 0px 5px 4px",
+    padding: "10px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
   },
@@ -366,6 +366,9 @@ const useStyles = makeStyles((theme) => ({
       fontWeight: 400,
       lineHeight: "14px"
     }
+  },
+  loaderDisplay: {
+    padding: "0 2px 0 2px"
   }
 }));
 
@@ -400,6 +403,7 @@ const DataBindingView = (props) => {
     handleTaskDropdownToggle,
     toggleCheck,
     isParameterDropdownOpen,
+    buttonLoader
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
@@ -465,9 +469,9 @@ const DataBindingView = (props) => {
       >
         <span>
           {type === INPUT ? (
-            <img alt="" src={ICONS.AGGNODE} className={classes.paraInputIcon} />
+            <img alt="" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
           ) : (
-            <img alt="" src={ICONS.INTNODE} className={classes.paraInputIcon} />
+            <img alt="" src={ICONS.OUTPUTICON} className={classes.paraInputIcon} />
           )}
         </span>
         <HvTooltip
@@ -816,8 +820,8 @@ const DataBindingView = (props) => {
                       startAdornment={
                         <img
                           alt=""
-                          src={ICONS.INTEGRATOR}
-                          className={classes.allInputIcon}
+                          src={ICONS.INPUTICON}
+                          className={classes.paraInputIcon}
                         />
                       }
                       value={props.title}
@@ -918,8 +922,17 @@ const DataBindingView = (props) => {
                   className={classes.createBinding}
                   category="primary"
                   disabled={taskValue !== "" && !suggestionParamList.length}
+                  startIcon={
+                    buttonLoader && (
+                      <HvLoading
+                        small
+                        color="white"
+                        className={classes.loaderDisplay}
+                      ></HvLoading>
+                    )
+                  }
                 >
-                  {t("CreateBinding")}
+                  {!buttonLoader && t("CreateBinding")}
                 </HvButton>
               </HvGrid>
             </HvGrid>

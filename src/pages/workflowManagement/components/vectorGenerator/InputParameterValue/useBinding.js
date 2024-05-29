@@ -46,9 +46,10 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
-    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin, name) => {
+    const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, name, setButtonLoader) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-            displayErrorToast(t("BindingDataTypeErrorMsg"))
+            displayErrorToast(t("BindingDataTypeErrorMsg"));
+            setButtonLoader(false);
             return;
         }
         setTimeout(() => {
@@ -66,7 +67,8 @@ const useBinding = (props) => {
                 })
                 setUnitValue([]);
                 setDataBindingPopup(false)
-                props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases)
+                props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases);
+                setButtonLoader(false);
             }
         }, 10);
         

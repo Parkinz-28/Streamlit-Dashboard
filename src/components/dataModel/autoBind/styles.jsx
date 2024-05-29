@@ -22,7 +22,7 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "90%",
-      minWidth: "70%",
+      maxWidth: '1000px'
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",

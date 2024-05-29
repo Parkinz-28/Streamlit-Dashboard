@@ -1592,6 +1592,9 @@ const useWorkSpaceCanvas = (props) => {
         if(contextNode?.type === NODE_TEXT){
             const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
             reactFlowInstance.setNodes(removingDeletedNode);
+            setTimeout(() => {
+                handleSaveClick()
+            }, 300);
         }
         
         //MULTIPLE NODES AND EDGES TO BE DELETED
@@ -2208,6 +2211,8 @@ const useWorkSpaceCanvas = (props) => {
 
     const getEdgesArrayFromStorage = () => {
         const storedArray = sessionStorage.getItem(SAVE_EDGES_ARRAY);
+        let multipleNodesSelectedEdges = reactFlowInstance?.getEdges();
+        deleteNodeConnections(multipleNodesSelectedEdges?.source)
         if (storedArray) {
             reactFlowInstance?.setEdges(JSON.parse(storedArray));
             setTimeout(() => {
