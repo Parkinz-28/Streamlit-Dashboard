@@ -154,15 +154,8 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const messageConfirm = ()=>{
-        if(isDirty) {
-            return t("WorkspaceDirtyWarningMsg");
-        } else if(isAggregatorPanelDirty) {
-            return t("AggregatorDirtyWarningMsg");
-        } else {
-            return t("UnSavedCanvas");
-        }
-    }
+    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? t("AggregatorDirtyWarningMsg") : t("UnSavedCanvas");
+    const checkToDisplayConfMessage = isDirty ? t("WorkspaceDirtyWarningMsg") : checkIsAggregatorPanelDirty
     const displayControlPanel = () => {
         const expandDescription = searchParams.get("expand");
         switch (true) {
@@ -391,7 +384,7 @@ const WorkSpaceCanvas = (props) => {
                                 onConfirmation={() => handleSaveConfirmation(true)}
                                 confirmationMsg={openConfirmationDialog}
                                 setConfirmationMsg={setConfirmationDialog}
-                                messageId={messageConfirm()}
+                                messageId={checkToDisplayConfMessage}
                                 confirmationDialogClose={confirmationDialogClose}
                             />
                         )}
