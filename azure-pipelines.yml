@@ -183,7 +183,7 @@ stages:
                 --detect.npm.dependency.types.excluded=DEV
                 --detect.source.path=$(Pipeline.Workspace)/s/
                 --detect.project.name=Gridstar_ Gridstar.WebApp
-                --detect.project.version.name="Main"
+                --detect.project.version.name=Main
                 --detect.timeout=300
               DetectVersion: 'latest'
 
