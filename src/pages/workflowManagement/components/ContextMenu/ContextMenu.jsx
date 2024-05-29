@@ -209,7 +209,7 @@ const ContextMenu = (props) => {
           </HvListItem>
         )
       })
-
+      const getFontSizeList= contextNode?.type === NODE_TEXT ? fontSizeLsit : ""
 //CONTEXT FOR STATION TAGGING LIST
   let stationTagList =
     sortedStations.map((data,i) => {
@@ -240,7 +240,7 @@ const ContextMenu = (props) => {
         <HvListContainer
           interactive
         >
-          {contextNode?.type === NODE_TASK || contextNode?.type === MULTI_SELECTION ? stationTagList : contextNode?.type === NODE_TEXT ? fontSizeLsit : ""}
+          {contextNode?.type === NODE_TASK || contextNode?.type === MULTI_SELECTION ? stationTagList : getFontSizeList }
         </HvListContainer>
       </HvPanel>
     </Popper>
