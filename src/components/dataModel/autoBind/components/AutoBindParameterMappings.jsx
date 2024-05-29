@@ -88,12 +88,12 @@ const AutoBindParameterMappings = (props) => {
                 }
                 return <div className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
-                    <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
+                    <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
                     <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key_displayname}</span>
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
                   <div className={borderStyle}>
-                    <img className={classes.paraInputIcon} alt="" src={ICONS.AGGNODE} />
+                    <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key_displayname}</span>
                   </div>
                   <HvButton category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButton>
@@ -129,12 +129,12 @@ const AutoBindParameterMappings = (props) => {
                 }
                 return <div key={`incompatible_${uid}`} className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
-                    <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.AGGNODE : ICONS.INTNODE} />
+                    <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
                     <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.GREYRIGHTARROW} /></span>
                   <div className={[borderStyle, classes.incompatibleDefaultStyle].join(" ")}>
-                    <img className={classes.paraInputIcon} alt="" src={ICONS.AGGNODE} />
+                    <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key}</span>
                   </div>
                   <HvButton id={index} category="ghost" icon className={classes.closeButton}
@@ -144,7 +144,7 @@ const AutoBindParameterMappings = (props) => {
           }
           {!isDataLoading && mappings?.appliedMappings?.length === 0 &&
             <div className={classes.NoBindingsContainer}>
-              <span className={classes.NoBindidng}>@</span>
+              <span className={classes.NoBindidng}><img alt='' src={ICONS.ATICON}/></span>
               <span className={classes.NoBindingMessage1}>{t("NoBindings").toLocaleUpperCase()}</span>
               <span className={classes.NoBindingMessage2}>{t("TryAdjustSourcesAndTargetMessage")}</span>
             </div>

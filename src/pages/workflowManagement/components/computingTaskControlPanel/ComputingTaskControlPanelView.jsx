@@ -694,7 +694,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.inputOutputContainer}>
               <div className={classes.inputOutputItem}>
                 <div className={classes.inputOutputHeader}>
-                  <img src={ICONS.INPUT} alt="tasknode" />
+                  <img src={ICONS.INPUTICON} alt="tasknode" />
                   <HvTypography>{t("Inputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                   {!isPublished && !arresterTaskIdExists(
@@ -833,7 +833,7 @@ function ComputingTaskControlPanelView(props) {
               </div>
               <div className={classes.inputOutputItem}>
                 <div className={classes.inputOutputHeader}>
-                  <img src={ICONS.OUTPUT} alt="tasknode" />
+                  <img src={ICONS.OUTPUTICON} alt="tasknode" />
                   <HvTypography>{t("Outputs")}</HvTypography>
                   <div className={classes.calculateAlign}>
                     {

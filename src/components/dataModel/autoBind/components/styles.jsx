@@ -170,7 +170,7 @@ const useStyles = makeStyles((theme) => ({
     width: '50%'
   },
   paraInputIcon: {
-    width: "22px",
+    width: "30px",
     paddingTop: "2px",
   },
   inputDefaultStyle: {
@@ -278,7 +278,7 @@ const useStyles = makeStyles((theme) => ({
     width: '22px'
   },
   indicatorIcon: {
-    margin: '5px 10px 0 10px'
+    margin: '10px 10px 0 10px'
   },
 
   textItem: {
@@ -390,7 +390,7 @@ const useStyles = makeStyles((theme) => ({
   },
   mappingText: {
     position: 'relative',
-    bottom: '4px',
+    bottom: '10px',
     left: '10px',
     fontSize: '12px',
     fontWeight: 400,
