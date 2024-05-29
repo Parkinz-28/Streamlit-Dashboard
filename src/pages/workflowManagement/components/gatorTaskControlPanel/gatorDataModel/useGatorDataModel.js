@@ -162,18 +162,18 @@ const useGatorDataModel = (props) => {
     };
 
     const boundDataCallBack = (
-        data,
         boundpath,
         sourceParamValue,
         sourceParamUnitValue,
         sourceNodeId,
-        taskName,
         origin,
-        name
+        name,
+        setButtonLoader
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {
             displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+            setButtonLoader(false);
         }
         else{
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
@@ -215,7 +215,7 @@ const useGatorDataModel = (props) => {
         const newValue = {
             value: `[[${metaDataKey}]]`
         };
-
+        setButtonLoader(false);
         dispatch(
             updatedBindingValuesinAggIntTable({
                 groupKey: colAndRow,

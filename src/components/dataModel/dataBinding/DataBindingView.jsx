@@ -366,6 +366,9 @@ const useStyles = makeStyles((theme) => ({
       fontWeight: 400,
       lineHeight: "14px"
     }
+  },
+  loaderDisplay: {
+    padding: "0 2px 0 2px"
   }
 }));
 
@@ -400,6 +403,7 @@ const DataBindingView = (props) => {
     handleTaskDropdownToggle,
     toggleCheck,
     isParameterDropdownOpen,
+    buttonLoader
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
@@ -918,8 +922,17 @@ const DataBindingView = (props) => {
                   className={classes.createBinding}
                   category="primary"
                   disabled={taskValue !== "" && !suggestionParamList.length}
+                  startIcon={
+                    buttonLoader && (
+                      <HvLoading
+                        small
+                        color="white"
+                        className={classes.loaderDisplay}
+                      ></HvLoading>
+                    )
+                  }
                 >
-                  {t("CreateBinding")}
+                  {!buttonLoader && t("CreateBinding")}
                 </HvButton>
               </HvGrid>
             </HvGrid>

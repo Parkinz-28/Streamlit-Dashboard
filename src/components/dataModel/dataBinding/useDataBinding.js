@@ -46,6 +46,7 @@ const useDataBinding = (props) => {
   });
   
   const [name,setName] = useState("");
+  const [buttonLoader, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
   const [origin, setOrigin] = useState();
   const [paramId, setParamId] = useState();
@@ -66,7 +67,7 @@ const useDataBinding = (props) => {
   const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
-  
+
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -573,6 +574,7 @@ const useDataBinding = (props) => {
   }
 
   const onSubmit = (data) => {
+    setButtonLoader(true);
     const matches = suggestionParamList?.filter((v) => v?.index === paramId);
     const selectedSourceNode = suggestionList?.filter(
       (obj) =>
@@ -583,14 +585,13 @@ const useDataBinding = (props) => {
     const sourceNodeId = selectedSourceNode[0]?.id;
     if (sourceNodeId !== undefined && matches?.length !== 0) {
       props.boundDataCallBack(
-        data,
         path,
         sourceParamValue,
         sourceParamUnitValue,
         sourceNodeId,
-        taskName,
         origin,
-        name
+        name,
+        setButtonLoader
       );
       
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
@@ -644,7 +645,8 @@ const useDataBinding = (props) => {
     handleTaskDropdownToggle,
     isTaskDropdownOpen,
     isParameterDropdownOpen,
-    toggleCheck
+    toggleCheck,
+    buttonLoader
   };
 };
 export default useDataBinding;
