@@ -52,6 +52,7 @@ const HistoryDialogView = (props) => {
                 auditData={props?.auditData}
                 auditInitialData={props?.auditInitialData}
                 auditLastSeen={props?.auditLastSeen}
+                isEditClicked={props?.isEditClicked}
               /> 
             }
             {props?.openTaskHistoryView &&
@@ -61,6 +62,7 @@ const HistoryDialogView = (props) => {
                 taskLastSeen={props?.taskLastSeen}
                 taskResponse={props?.taskResponse}
                 taskComponentName = {props?.taskComponentName ? props?.taskComponentName : ""}
+                isEditClicked={props?.isEditClicked}
               /> 
             }
             {props?.openCanvasHistoryView &&
