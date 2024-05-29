@@ -285,6 +285,17 @@ const useGatorDataModel = (props) => {
           ) {
             bindingRowValue.push(gatorDataValues[key]?.value);
           }
+         if (
+           gatorDataValues[key].hasOwnProperty("isFormulaGenerated") &&
+           gatorDataValues[key].isFormulaGenerated === true
+         ) {
+            
+           inputMetaDataDetails?.formulas?.variables?.forEach((data) => {
+             if (data.name === gatorDataValues[key]?.value) {
+               bindingRowValue.push(data?.value);
+             }
+           });
+         }
         }
       }
       bindingRowValue?.length !== 0 &&
