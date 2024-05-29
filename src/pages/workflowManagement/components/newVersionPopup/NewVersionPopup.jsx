@@ -278,7 +278,7 @@ const NewVersionPopup = (props) => {
         <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
           {t("Cancel")}
         </HvButton>
-        {charCount >= 1500 ? (
+        {charCount > 1500 ? (
               <HvButton id="based-version-btn">
                 {t("CreateVersion")}
               </HvButton>
