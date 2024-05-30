@@ -79,7 +79,7 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        props.setSearchParams({ expand: result?.data?.label.toLowerCase() })
+        props?.setSearchParams({ expand: result?.data?.label.toLowerCase() })
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
     }

@@ -996,7 +996,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    props?.setSearchParams({ expand: result?.data?.label.toLowerCase() });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);

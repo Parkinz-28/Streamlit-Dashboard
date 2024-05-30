@@ -319,7 +319,7 @@ const useGatorTaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       props.setPanel(false);
-      props.setSearchParams({})
+      props?.setSearchParams({})
       props.unSelectNode();
     }   
   }

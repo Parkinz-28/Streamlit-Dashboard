@@ -145,7 +145,7 @@ const InputParametersContainer = (props) => {
                 modelInput={props.modelInput}
                 modelData={props.modelData}
                 taskLabel={props?.taskLabel}
-                setSearchParams={props.setSearchParams}
+                setSearchParams={props?.setSearchParams}
                 handleShowHideVectorGenerator={
                   props.handleShowHideVectorGenerator
                 }
