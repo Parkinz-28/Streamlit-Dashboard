@@ -371,10 +371,15 @@ function GatorTaskControlPanelView(props) {
       }
     }
   }
-  let highlightVersionText = pulledStatus === integratorStatus.Latest && isPublishedOutdated ? classes.obsoleteVersionText : "";
-  let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
-  let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
-  let isAggregator = node?.type === taskNodeTypes.aggregator;
+  let highlightVersionText = pulledStatusCheck(pulledStatus, integratorStatus.Latest) && isPublishedOutdated ? classes.obsoleteVersionText : "";
+  let icon = pulledStatusCheck(pulledStatus, integratorStatus.Available) || pulledStatusCheck(pulledStatus, integratorStatus.Outdated) ? ICONS.PREVIEW : "";
+  let renderIcon = pulledStatusCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
+  let isAggregator = pulledStatusCheck(node?.type, taskNodeTypes.aggregator);
+
+  const pulledStatusCheck = (pulledStatus, integratorStatus) => {
+     return pulledStatus === integratorStatus 
+  }
+
   const dropDownMenus =
     isAggregator === true
       ? [
