@@ -277,6 +277,7 @@ const useFormulaVariable = (props) => {
     );
     const selectedNodeData = getSlectedNode(aliaseData?.sourceNodeId);
     if (isAggregatorDirty || props.isFormulaWindowDirty) {
+      dispatch(setSelectedNodeDetails(selectedNodeData));
       setOpenNavigationConfirmation(true);
     } else if (isSourceNodeUndefined) {
       displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
