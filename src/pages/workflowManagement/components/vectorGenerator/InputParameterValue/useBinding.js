@@ -10,6 +10,7 @@ import {
     isSourceNodeAvailable
 } from "../vectorGeneratorUtil";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 
 const useBinding = (props) => {
     
@@ -29,6 +30,7 @@ const useBinding = (props) => {
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -79,7 +81,7 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        props?.setSearchParams({ expand: result?.data?.label.toLowerCase() })
+        setSearchParams({ expand: result?.data?.label.toLowerCase() })
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
     }

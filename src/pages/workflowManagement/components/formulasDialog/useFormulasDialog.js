@@ -68,6 +68,7 @@ import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setControlPanelDirty } from "../store/workspaceSlice";
+import { useSearchParams } from "react-router-dom";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -147,6 +148,8 @@ const useFormulasDialog = (props) => {
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -996,7 +999,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    props?.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase() });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
