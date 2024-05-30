@@ -56,6 +56,9 @@ const useStyles = makeStyles((theme) => ({
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
     },
+    changedStage: {
+        margin: "0px 0px 5px 45px"
+    }
 }));
 
 const StageHistoryView = (props) => {
@@ -69,7 +72,7 @@ const StageHistoryView = (props) => {
 
     return (
         <>
-           {props?.auditTracingData?.updated_values?.stage?.old !== null && props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
+           {props?.auditTracingData?.updated_values?.stage?.old !== null && props?.auditTracingData?.updated_values?.stage?.old !== undefined ?
             <HvDialogContent className={styling.projectNameStyle}>
                 <HvTypography className={styling.resourceNameStyle}>
                     {t("StageChangeFromLabel")} 
@@ -81,7 +84,10 @@ const StageHistoryView = (props) => {
                 <HvTypography className={styling.newTitleStyle}>
                     {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
                 </HvTypography>
-            </HvDialogContent>}
+            </HvDialogContent> : 
+            <HvTypography className={styling.changedStage}>
+                {t("StageChangeFromLabel")} 
+            </HvTypography>}
             {props?.auditTracingData?.note !== "" && props?.auditTracingData?.note !== null &&
             <HvDialogContent className={styling.noteContentStyle}>
                 <HvTypography className={styling.resourceNameStyle}>
