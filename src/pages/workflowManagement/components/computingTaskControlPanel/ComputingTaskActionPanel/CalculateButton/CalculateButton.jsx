@@ -179,7 +179,7 @@ function CalculateButton(props) {
               disabled={
                 ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved || executionStatus === taskExecutionStatus.PreparationNeeded) ||
+                  executionStatus === taskExecutionStatus.PreparationNeeded) ||
                   props.hasFormulaErrors ||
                   (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
               }

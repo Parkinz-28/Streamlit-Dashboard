@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import PropTypes from "prop-types";
 import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -381,14 +381,6 @@ function ComputingTaskControlPanelView(props) {
   }));
   const classes = useStyles();
   const { t } = useTranslation();
-  const [hidePopper, setHidePopper] = useState(true);
-  const onScroll = (e) => {
-    if (e.target.scrollTop) {
-      setHidePopper(false);
-    } else {
-      setHidePopper(true);
-    }
-  };
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
@@ -819,7 +811,6 @@ function ComputingTaskControlPanelView(props) {
                 </div>
                 <div
                   className={classes.inputOutputContent}
-                  onScroll={(e) => onScroll(e)}
                 >
                   {!loadingInOut && !isLoading ? (
                     <DataModelTable
