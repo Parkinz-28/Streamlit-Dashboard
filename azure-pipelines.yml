@@ -158,7 +158,7 @@ stages:
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.dockersecurityScan }}, true)
+            condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'Docker Image Scan'
             inputs:
               BlackDuckService: 'Gridstar-Blackduck'
