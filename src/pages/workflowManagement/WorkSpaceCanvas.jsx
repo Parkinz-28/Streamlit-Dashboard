@@ -2,7 +2,6 @@ import React, { useRef } from 'react';
 import ReactFlow, { Controls, Background, ReactFlowProvider } from "reactflow";
 import PropTypes from "prop-types";
 import Fab from "@mui/material/Fab";
-import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import "reactflow/dist/style.css";
 
@@ -147,13 +146,14 @@ const WorkSpaceCanvas = (props) => {
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
-    const { t } = useTranslation();
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
     const panOnDrag = [1, 2];
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
+    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
+    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
     const displayControlPanel = () => {
         const expandDescription = searchParams.get("expand");
         switch (true) {
@@ -382,13 +382,7 @@ const WorkSpaceCanvas = (props) => {
                                 onConfirmation={() => handleSaveConfirmation(true)}
                                 confirmationMsg={openConfirmationDialog}
                                 setConfirmationMsg={setConfirmationDialog}
-                                messageId={
-                                    isDirty
-                                        ? t("WorkspaceDirtyWarningMsg")
-                                        : isAggregatorPanelDirty
-                                            ? t("AggregatorDirtyWarningMsg")
-                                            : t("UnSavedCanvas")
-                                }
+                                messageId={checkToDisplayConfMessage}
                                 confirmationDialogClose={confirmationDialogClose}
                             />
                         )}
