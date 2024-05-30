@@ -432,6 +432,10 @@ function CreateNewProject(props) {
       const selectedStationCity = Array.isArray(element?.stationCountry)
       ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ')
       : element?.stationCountry;
+      const viewStationName = "stationName" + [index] === "stationName0" ? t("StationName") : null;
+      const dropDownStationEnvironment =  "stationEnvironment" + [index] === "stationEnvironment0" ? t("StationEnvironment") : null
+      const stationConfigurationName = "stationConfiguration" + [index] === "stationConfiguration0" ? t("StationConfiguration") : null
+      console.log(dropDownStationEnvironment,stationConfigurationName);
       return (<HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={12}  className={
               index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
@@ -542,9 +546,7 @@ function CreateNewProject(props) {
             ) : (
               <div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">
-                  {"stationName" + [index] === "stationName0"
-                    ? t("StationName")
-                    : null}
+                  {viewStationName}
                 </HvTypography>
                 <HvTypography>
                   {
@@ -568,11 +570,7 @@ function CreateNewProject(props) {
                     height={74}
                     className={styling.dropDownEnvEditStyle}
                     name={name}
-                    label={
-                      "stationEnvironment" + [index] === "stationEnvironment0"
-                        ? t("StationEnvironment")
-                        : null
-                    }
+                    label={dropDownStationEnvironment}
                     id={"stationEnvironment" + [index]}
                     hasTooltips={true}
                     singleSelectionToggle={false}
@@ -600,9 +598,7 @@ function CreateNewProject(props) {
             ) : (
               <div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">
-                  {"stationEnvironment" + [index] === "stationEnvironment0"
-                    ? t("StationEnvironment")
-                    : null}
+                  {dropDownStationEnvironment}
                 </HvTypography>
                 <HvTypography>
                   {
@@ -625,12 +621,7 @@ function CreateNewProject(props) {
                     height={140}
                     className={(Object.keys(props?.selectedProjectData || {}).length) ? styling.configurationEditStyle : styling.configurationStyle}
                     name={name}
-                    label={
-                      "stationConfiguration" + [index] ===
-                      "stationConfiguration0"
-                        ? t("StationConfiguration")
-                        : null
-                    }
+                    label={stationConfigurationName}
                     id={"stationConfiguration" + [index]}
                     hasTooltips={true}
                     singleSelectionToggle={false}
