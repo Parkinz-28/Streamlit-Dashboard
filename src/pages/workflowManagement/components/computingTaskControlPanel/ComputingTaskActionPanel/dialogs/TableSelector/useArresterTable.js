@@ -55,7 +55,7 @@ const useArresterTable = (props) => {
   const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
   const [selectedSourceNodeId, setSelectedSourceNodeId] = useState()
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
 
   let filter = [];
   const workSpaceId = useSelector(

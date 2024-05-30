@@ -148,7 +148,7 @@ const useFormulasDialog = (props) => {
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [ , setSearchParams] = useSearchParams();
 
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
