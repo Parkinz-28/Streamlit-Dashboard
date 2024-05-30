@@ -17,6 +17,7 @@ const useStyles = makeStyles((theme) => ({
         lineHeight: "21px"
     },
     oldStateStyle: {
+        color: `${theme.hv.palette.atmosphere.atmo5}`,
         textDecoration: "line-through",
         margin: "1px 5px 0px 0px",
         padding: "2px 4px 2px 4px",
