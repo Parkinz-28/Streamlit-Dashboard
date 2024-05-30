@@ -398,15 +398,13 @@ function ComputingTaskControlPanelView(props) {
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
 
   const showFormulaIcon = () => {
-    let icon = ICONS.FORMULAICON;
     if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus){
-        icon = ICONS.FormulaIconDisabled;
-        console.log(icon,"icon1")
+        return  ICONS.FormulaIconDisabled;
     }else if(isFormulaGenerated){
-        icon = ICONS.FORMULAICONEXECUTED
-        console.log(icon,"icon2")
+        return ICONS.FORMULAICONEXECUTED
+    }else{
+        return ICONS.FORMULAICON
     }
-    return icon;
   }
   
   return (
