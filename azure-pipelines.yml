@@ -161,7 +161,7 @@ stages:
             condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'Docker Image Scan'
             inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
+              BlackDuckService: 'Dummy_blackducktest'
               DetectArguments: |
                 --detect.code.location.name: $(Build.Repository.Name)
                 --logging.level.com.synopsys.integration=DEBUG
