@@ -365,7 +365,8 @@ function CreateNewProject(props) {
   }, [stations,isAddClicked]);
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0 );
-  
+  const isProjectActive = props?.selectedProjectData?.status;
+
   let studiesData = studyData?.map((study, index) => {
     return (
       <Controller
@@ -442,7 +443,9 @@ function CreateNewProject(props) {
           </HvGrid>
 
           <HvGrid item md={3}>
-            {(isEditPriviliges && !props.openProjectInfo) ? (
+            {isEditPriviliges &&
+            !props.openProjectInfo &&
+            isProjectActive !== "ARCHIVED" ? (
               <Controller
                 name={"stationCountry" + [index]}
                 control={control}
@@ -506,7 +509,9 @@ function CreateNewProject(props) {
           </HvGrid>
 
           <HvGrid item md={3} className={styling.stationGridStyle}>
-            {(isEditPriviliges && !props.openProjectInfo) ? (
+            {isEditPriviliges &&
+            !props.openProjectInfo &&
+            isProjectActive !== "ARCHIVED" ? (
               <Controller
                 name={"stationName" + [index]}
                 control={control}
@@ -554,7 +559,9 @@ function CreateNewProject(props) {
             <br />
           </HvGrid>      
           <HvGrid item md={3}>
-            {(isEditPriviliges && !props.openProjectInfo) ? (
+            {isEditPriviliges &&
+            !props.openProjectInfo &&
+            isProjectActive !== "ARCHIVED" ? (
               <Controller
                 name={"stationEnvironment" + [index]}
                 control={control}
@@ -610,7 +617,9 @@ function CreateNewProject(props) {
           </HvGrid>
 
           <HvGrid item md={3}>
-            {(isEditPriviliges && !props.openProjectInfo) ? (
+            {isEditPriviliges &&
+            !props.openProjectInfo &&
+            isProjectActive !== "ARCHIVED" ? (
               <Controller
                 name={"stationConfiguration" + [index]}
                 control={control}
@@ -665,7 +674,9 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-          {(isEditPriviliges && !props.openProjectInfo) &&(
+          {isEditPriviliges &&
+            !props.openProjectInfo &&
+            isProjectActive !== "ARCHIVED" && (
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "21px" : "5px" }}
@@ -724,7 +735,9 @@ function CreateNewProject(props) {
                     Object.keys(props?.selectedProjectData || {}).length ? 9 : 7
                   }
                 >
-                  {(isEditPriviliges && !props.openProjectInfo) ? (
+                  {isEditPriviliges &&
+                  !props.openProjectInfo &&
+                  isProjectActive !== "ARCHIVED"  ? (
                     <Controller
                       name="name"
                       control={control}
@@ -768,7 +781,8 @@ function CreateNewProject(props) {
                 <HvGrid item md={3}>
                   {Object.keys(props?.selectedProjectData || {}).length ? (
                     <>
-                      {(isEditPriviliges && !props.openProjectInfo) ? (
+                      {isEditPriviliges && !props.openProjectInfo &&
+                      isProjectActive !== "ARCHIVED" ? (
                         <Controller
                           id="projectShortName"
                           name="shortName"
@@ -842,6 +856,7 @@ function CreateNewProject(props) {
                 </HvGrid>
               </HvGrid>
             </div>
+           { isProjectActive !== "ARCHIVED" ?
             <div id={"public_project"}>
               <HvSwitch
                 id={"new-project-public-template-switch"}
@@ -862,6 +877,28 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>
+            :
+            <div id={"public_project"}>
+              
+              <HvSwitch
+                id={"new-project-public-template-switch"}
+                label={t("PublicProject")}
+                classes={{
+                  root: styling.toggleStyle,
+                  label: styling.toggleLable,
+                }}
+                onChange={handlePublicSwitch}
+                disabled
+                checked={isPublicProject}
+              ></HvSwitch>
+              <HvTypography
+                variant="vizTextDisabled"
+                id={"new-project-public-template-msg"}
+                className={styling.textFontStyle}
+              >
+                {t("PublicProjectMessage")}
+              </HvTypography>
+            </div>}
             {SHOW_TAGS ? (
               <>
                 <HvLabel
@@ -903,7 +940,9 @@ function CreateNewProject(props) {
             <HvDialogContent className={styling.stationSettings}>
               {displayStation()}
             </HvDialogContent>
-            {(isEditPriviliges && !props.openProjectInfo) && (
+            {isEditPriviliges &&
+              !props.openProjectInfo &&
+              isProjectActive !== "ARCHIVED" && (
               <HvButton
                 id="AddStation"
                 category="ghost"
@@ -933,14 +972,16 @@ function CreateNewProject(props) {
               ""
             )}
           </HvDialogContent>
-          {isConfigChange &&
-            <div className= {styling.settingWarningStyle}> 
+          {isConfigChange && (
+            <div className= {styling.settingWarningStyle}>
               <img alt="warning-icon" src={ICONS.WARNING} />
               <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
             </div>
-          }
-          {(isEditPriviliges && !props.openProjectInfo) && (
+          )}
+          {isEditPriviliges && !props.openProjectInfo && (
             <HvDialogActions>
+              {isProjectActive !== "ARCHIVED" ? (
+                <>
               <HvButton
                 id="cancel"
                 category="ghost"
@@ -960,6 +1001,8 @@ function CreateNewProject(props) {
                   ? t("Done")
                   : t("CreateProject")}
               </HvButton>
+                </>
+              ) : ""}
             </HvDialogActions>
           )}
         </form>

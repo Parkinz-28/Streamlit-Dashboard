@@ -307,7 +307,11 @@ function ProjectCard({
       ]
     : data?.status === projectStatus?.ARCHIVED
     ? [
-      contextOptions[0],
+      {
+        id: PROJECT_INFO,
+        label: <HvOverflowTooltip data={"Project Info"} />,
+        icon: <Info />,
+      },
       contextOptions[1],
       statusData(data.status) 
       ]
