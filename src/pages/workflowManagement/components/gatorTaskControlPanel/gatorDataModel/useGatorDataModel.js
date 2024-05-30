@@ -160,7 +160,15 @@ const useGatorDataModel = (props) => {
         setUnitValue([]);
         getCanvasDetails?.deleteEdgesFunction(sourceNodeId);
     };
-
+    const aliasesSourceValue = (sourceParamValue)=>{
+        if(sourceParamValue === EMPTY_VAL || sourceParamValue === null) {
+            return null;
+        } else if ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue)) {
+            return sourceParamValue;
+        }else {
+            return parseFloat(sourceParamValue);
+        }
+    }
     const boundDataCallBack = (
         boundpath,
         sourceParamValue,
@@ -200,11 +208,7 @@ const useGatorDataModel = (props) => {
         const aliasesData = {
             sourceNodeId: parseInt(sourceNodeId),
             path: boundpath,
-            sourceValue: sourceParamValue === EMPTY_VAL || sourceParamValue === null
-            ? null
-            : ((sourceParamValue.includes(",") || sourceParamValue.includes(";")) || isNaN(sourceParamValue))
-            ? sourceParamValue
-            : parseFloat(sourceParamValue),
+            sourceValue: aliasesSourceValue(sourceParamValue),
             origin: origin,
             sourceUnit: sourceParamUnitValue,
             valueType: currentParam?.value_type,

@@ -256,7 +256,7 @@ const useTSETaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       props.setPanel(false);
-      props.setSearchParams({})
+      setSearchParams({})
       props.unSelectNode();
     }
   }

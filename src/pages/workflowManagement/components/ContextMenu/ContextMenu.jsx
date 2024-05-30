@@ -4,7 +4,8 @@ import {
   HvDropDownMenu,
   HvListContainer,
   HvPanel,
-  HvListItem
+  HvListItem,
+  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import {
   Duplicate,
@@ -91,6 +92,11 @@ const ContextMenu = (props) => {
       fontWeight: "400",
       letterSpacing: " 0.36px",
       textAlign: "left",
+      display: "flex"
+    },
+    stationTooltip:{
+      width:150, 
+      overflow:"hidden"
     },
     contextSubmenuStyle:{
       maxWidth: "300px",
@@ -209,7 +215,7 @@ const ContextMenu = (props) => {
           </HvListItem>
         )
       })
-
+      const getFontSizeList= contextNode?.type === NODE_TEXT ? fontSizeLsit : ""
 //CONTEXT FOR STATION TAGGING LIST
   let stationTagList =
     sortedStations.map((data,i) => {
@@ -220,8 +226,13 @@ const ContextMenu = (props) => {
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
         selected={data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
-         {`${data?.station_shortname} ${data?.station_name !== NO_TAG ? "(" + data?.station_name + ")" : ""}`}
-      </HvListItem> 
+        {`${data?.station_shortname} `}
+        {data?.station_name !== NO_TAG ? (
+          <div className={classes.stationTooltip}>
+            <HvOverflowTooltip
+              data={`(${data?.station_name})`}
+            /></div>) : ""}
+      </HvListItem>
     )
   })
 
@@ -240,7 +251,7 @@ const ContextMenu = (props) => {
         <HvListContainer
           interactive
         >
-          {contextNode?.type === NODE_TASK || contextNode?.type === MULTI_SELECTION ? stationTagList : contextNode?.type === NODE_TEXT ? fontSizeLsit : ""}
+          {contextNode?.type === NODE_TASK || contextNode?.type === MULTI_SELECTION ? stationTagList : getFontSizeList }
         </HvListContainer>
       </HvPanel>
     </Popper>
