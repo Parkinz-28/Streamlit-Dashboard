@@ -152,7 +152,7 @@ const useWorkspaceHeader = (props) => {
         if (res?.data) {
           if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
             displaySuccessSnackBar(t("DeleteVersion_Successful"));
-            props?.setSearchParams({});
+            setSearchParams({});
             props.setPanel(false);
             dispatch(removeDeletedVersion());
           } else {
@@ -196,7 +196,7 @@ const useWorkspaceHeader = (props) => {
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
         dispatch(setMajorVersion(selectedVersion?.version));
         props.setPanel(false);
-        props.setSearchParams({});
+        setSearchParams({});
       }
     }
   };

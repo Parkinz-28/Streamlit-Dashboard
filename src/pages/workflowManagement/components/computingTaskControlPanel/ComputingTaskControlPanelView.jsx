@@ -936,7 +936,6 @@ function ComputingTaskControlPanelView(props) {
           inputMetaData={inputMetaData}
           modelData={modelData}
           isProjectArchived={props.isProjectArchived}
-          setSearchParams={setSearchParams}
           setFormulaDialogResults={handleFormulaDialogResults}
           setIsDirty={props.setIsDirty}
           isDirty={props.isDirty}

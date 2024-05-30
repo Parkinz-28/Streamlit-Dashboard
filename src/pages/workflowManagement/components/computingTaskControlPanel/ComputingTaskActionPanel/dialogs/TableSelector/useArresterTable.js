@@ -38,6 +38,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
+import { useSearchParams } from "react-router-dom";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -54,6 +55,8 @@ const useArresterTable = (props) => {
   const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
   const [selectedSourceNodeId, setSelectedSourceNodeId] = useState()
+  const [, setSearchParams] = useSearchParams();
+
   let filter = [];
   const workSpaceId = useSelector(
     (state) => state.workspaceStore.canvas.workSpace.workspaceId
@@ -392,7 +395,7 @@ const useArresterTable = (props) => {
     const result = nodes.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    props?.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase() });
     if (isDirtyArresterTable) {
       getCanvasDetails?.getEdgesFromStorage();
     }
