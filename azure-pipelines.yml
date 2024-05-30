@@ -169,6 +169,7 @@ stages:
               BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
                 --detect.code.location.name: $(Build.Repository.Name)
+                --logging.level.com.synopsys.integration=DEBUG
                 --detect.blackduck.signature.scanner.copyright.search=true
                 --detect.blackduck.signature.scanner.license.search=true
                 --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
