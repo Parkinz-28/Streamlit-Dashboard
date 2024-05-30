@@ -365,7 +365,7 @@ function CreateNewProject(props) {
   }, [stations,isAddClicked]);
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0 );
-  const isProjectActive = props?.selectedProjectData?.status;
+  const isProjectNotArchived = props?.selectedProjectData?.status !== "ARCHIVED";
 
   let studiesData = studyData?.map((study, index) => {
     return (
@@ -445,7 +445,7 @@ function CreateNewProject(props) {
           <HvGrid item md={3}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
-            isProjectActive !== "ARCHIVED" ? (
+            isProjectNotArchived ? (
               <Controller
                 name={"stationCountry" + [index]}
                 control={control}
@@ -511,7 +511,7 @@ function CreateNewProject(props) {
           <HvGrid item md={3} className={styling.stationGridStyle}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
-            isProjectActive !== "ARCHIVED" ? (
+            isProjectNotArchived ? (
               <Controller
                 name={"stationName" + [index]}
                 control={control}
@@ -561,7 +561,7 @@ function CreateNewProject(props) {
           <HvGrid item md={3}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
-            isProjectActive !== "ARCHIVED" ? (
+            isProjectNotArchived ? (
               <Controller
                 name={"stationEnvironment" + [index]}
                 control={control}
@@ -619,7 +619,7 @@ function CreateNewProject(props) {
           <HvGrid item md={3}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
-            isProjectActive !== "ARCHIVED" ? (
+            isProjectNotArchived ? (
               <Controller
                 name={"stationConfiguration" + [index]}
                 control={control}
@@ -676,7 +676,7 @@ function CreateNewProject(props) {
           </HvGrid>
           {isEditPriviliges &&
             !props.openProjectInfo &&
-            isProjectActive !== "ARCHIVED" && (
+            isProjectNotArchived && (
           <HvGrid item md={1}>
             <HvButton
               style={{ marginTop: index === 0 ? "21px" : "5px" }}
@@ -737,7 +737,7 @@ function CreateNewProject(props) {
                 >
                   {isEditPriviliges &&
                   !props.openProjectInfo &&
-                  isProjectActive !== "ARCHIVED"  ? (
+                  isProjectNotArchived  ? (
                     <Controller
                       name="name"
                       control={control}
@@ -782,7 +782,7 @@ function CreateNewProject(props) {
                   {Object.keys(props?.selectedProjectData || {}).length ? (
                     <>
                       {isEditPriviliges && !props.openProjectInfo &&
-                      isProjectActive !== "ARCHIVED" ? (
+                      isProjectNotArchived ? (
                         <Controller
                           id="projectShortName"
                           name="shortName"
@@ -856,7 +856,7 @@ function CreateNewProject(props) {
                 </HvGrid>
               </HvGrid>
             </div>
-           { isProjectActive !== "ARCHIVED" ?
+           { isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitch
                 id={"new-project-public-template-switch"}
@@ -942,7 +942,7 @@ function CreateNewProject(props) {
             </HvDialogContent>
             {isEditPriviliges &&
               !props.openProjectInfo &&
-              isProjectActive !== "ARCHIVED" && (
+              isProjectNotArchived && (
               <HvButton
                 id="AddStation"
                 category="ghost"
@@ -980,7 +980,7 @@ function CreateNewProject(props) {
           )}
           {isEditPriviliges && !props.openProjectInfo && (
             <HvDialogActions>
-              {isProjectActive !== "ARCHIVED" ? (
+              {isProjectNotArchived ? (
                 <>
               <HvButton
                 id="cancel"
