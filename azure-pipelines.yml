@@ -169,23 +169,17 @@ stages:
               BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
                 --detect.code.location.name: $(Build.Repository.Name)
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.accuracy.required=NPM
                 --detect.blackduck.signature.scanner.copyright.search=true
                 --detect.blackduck.signature.scanner.license.search=true
                 --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.cleanup=false
-                --detect.bdio.file.name=Gridstar_Gridstar.WebApp-Main-bdio
-                --detect.detector.search.continue=true
-                --detect.detector.search.depth=20
-                --detect.npm.dependency.types.excluded=DEV
+                --detect.bdio.file.name=“GridStar-0.1.1-bdio" 
                 --detect.source.path=$(Pipeline.Workspace)/s/
-                --detect.project.name=Gridstar_ Gridstar.WebApp
-                --detect.project.version.name=Main
+                --detect.project.name="GridStar"​ 
+                --detect.project.version.name=0.1.1
                 --detect.timeout=300
-              DetectVersion: 'latest'
+              DetectVersion: "latest"
 
           - task: Docker@0
             displayName: 'push an image'
