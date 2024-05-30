@@ -36,7 +36,8 @@ import {
   ROLE_PRIVILEGES,
   CTL_HARMONICS_TASKID,
   CTL_PRE_PROCESSING_TASKID,
-  MAT_FILES
+  MAT_FILES,
+  DRAFT_NODE
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -150,17 +151,20 @@ function ComputingTaskControlPanelView(props) {
       (v) => v.type !== NODE_TEXT && v.data.taskName !== MINMAXTOLERANCES && v.type !== AGGREGATOR[0]
     );
 
+  const statusEqualityCheck = (firstParam, secondParam) => {
+    return firstParam === secondParam
+  }
+
   const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
-  const currentExecutingStatus =
-    selectedNodeStatus === taskExecutionStatus.Initiated ||
-    selectedNodeStatus === taskExecutionStatus.Queued ||
-    executionStatus === taskExecutionStatus.Calculating;
-   
-  const currentNodeStatus = (currentExecutingStatus || executionStatus === taskExecutionStatus.Failed);
-  const isCurrentNodeFailed = (executionStatus === taskExecutionStatus.Failed);
-  const isCurrentNodeSuccess = (executionStatus === taskExecutionStatus.Success);
+  const currentExecutingStatus = 
+    statusEqualityCheck(selectedNodeStatus, taskExecutionStatus.Initiated) ||
+    statusEqualityCheck(selectedNodeStatus, taskExecutionStatus.Queued)||
+    statusEqualityCheck(selectedNodeStatus, taskExecutionStatus.Calculating);
+  const currentNodeStatus = (currentExecutingStatus || statusEqualityCheck(executionStatus, taskExecutionStatus.Failed));
+  const isCurrentNodeFailed = statusEqualityCheck(executionStatus, taskExecutionStatus.Failed);
+  const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
-  const outPutControlPanelLoader = executionStatus === taskExecutionStatus.Queued || executionStatus === taskExecutionStatus.Calculating || loadingInOut || loadingOut || isLoading || outputUpdate;
+  const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -392,6 +396,19 @@ function ComputingTaskControlPanelView(props) {
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
+
+  const showFormulaIcon = () => {
+    let icon = ICONS.FORMULAICON;
+    if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus){
+        icon = ICONS.FormulaIconDisabled;
+        console.log(icon,"icon1")
+    }else if(isFormulaGenerated){
+        icon = ICONS.FORMULAICONEXECUTED
+        console.log(icon,"icon2")
+    }
+    return icon;
+  }
+  
   return (
     <>
       {searchParams?.get(EXPAND) && displayPanel && (
@@ -404,7 +421,7 @@ function ComputingTaskControlPanelView(props) {
         >
           <div
             className={
-              executionStatus === taskExecutionStatus.Success && !loadingInOut
+               statusEqualityCheck(executionStatus, taskExecutionStatus.Success) && !loadingInOut
                 ? classes.executionStatusBorder
                 : ""
             }
@@ -489,7 +506,7 @@ function ComputingTaskControlPanelView(props) {
                 {checkEditWorkSpacePriv &&
                   !props.isProjectArchived &&
                   !loadingInOut && !isLoading &&
-                  executionStatus === t("Draft") && (
+                  executionStatus === DRAFT_NODE && (
                     <HvButton
                       id={"discard-draft-btn"}
                       className={classes.discardBtn}
@@ -758,15 +775,7 @@ function ComputingTaskControlPanelView(props) {
                           startIcon={
                             <img
                               alt=""
-                              src={
-                                executionStatus ===
-                                  taskExecutionStatus.Calculating ||
-                                currentExecutingStatus
-                                  ? ICONS.FormulaIconDisabled
-                                  : isFormulaGenerated
-                                  ? ICONS.FORMULAICONEXECUTED
-                                  : ICONS.FORMULAICON
-                              }
+                              src={showFormulaIcon()}
                               className={classes.formulaButtonStyle}
                             />
                           }

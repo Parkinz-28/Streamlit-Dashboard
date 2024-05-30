@@ -334,17 +334,17 @@ const WorkspaceHeaderView = (props) => {
   }
 
   const versionApprovedOutdatedStyle = (Status) => {
-    let icon = "";
     const isCurrent = statusCheck(Status, CURRENT);
     const isOutdated = statusCheck(Status, OUTDATED);
     if(isCurrent && !isWorkspaceOutdated){
-      icon = classes.versionApproved
+      return classes.versionApproved
     }else if(isOutdated){
-      icon = classes.versionOutdated
+      return classes.versionOutdated
     }else if(isCurrent && isWorkspaceOutdated){
-      icon = classes.obsoleteVersionText
+      return classes.obsoleteVersionText
+    }else{
+      return "";
     }
-    return icon;
   }
 
   const statusCheck = (Status, ActualStatus) => {
@@ -352,14 +352,13 @@ const WorkspaceHeaderView = (props) => {
   }
 
   const publishedOrPreview = (Status) => {
-    let icon = "";
     if(statusCheck(Status, CURRENT)){
-       icon = ICONS.PUBLISHED
+       return ICONS.PUBLISHED
+    }else if(statusCheck(Status, OUTDATED)){
+      return ICONS.PREVIEW
+    }else{
+      return "";
     }
-    if(statusCheck(Status, OUTDATED)){
-       icon = ICONS.PREVIEW
-    }
-    return icon;
   }
 
   const VersionControlIcon = ({ Status, Label, OutputStatus }) => {
