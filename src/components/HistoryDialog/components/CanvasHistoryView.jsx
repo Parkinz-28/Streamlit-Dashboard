@@ -167,6 +167,20 @@ const CanvasHistoryView = (props) => {
         isTemplate(canvas);
     };
 
+    const renderCanvasPublished = (canvas) => {
+        return canvas?.metadata?.output_status === APPROVED ?
+            <HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {t("PublishedVersionAsApproved")}
+                </HvTypography>
+            </HvDialogContent> :
+            <HvDialogContent className={styling.taskName}>
+                <HvTypography className={styling.taskCreated}>
+                    {t("PublishedVersionAsPreliminary")}
+                </HvTypography>
+            </HvDialogContent> 
+    }
+
     const renderWorkSpaceCreated = (canvas) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
@@ -230,18 +244,7 @@ const CanvasHistoryView = (props) => {
                 </HvTypography>
                 {renderUserName(canvas)}
                 {renderCanvasDate(canvas)}
-                {canvas?.metadata?.output_status === APPROVED ?
-                    <HvDialogContent className={styling.taskName}>
-                        <HvTypography className={styling.taskCreated}>
-                            {t("PublishedVersionAsApproved")}
-                        </HvTypography>
-                    </HvDialogContent> :
-                    <HvDialogContent className={styling.taskName}>
-                        <HvTypography className={styling.taskCreated}>
-                            {t("PublishedVersion")}
-                        </HvTypography>
-                    </HvDialogContent>
-                }
+                {renderCanvasPublished(canvas)}
             </div>
         );
     };

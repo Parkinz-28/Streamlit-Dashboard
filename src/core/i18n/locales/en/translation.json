@@ -601,6 +601,7 @@
   "EditedTheCanvas": "Edited the canvas",
   "CreatedVersion": "Created Version",
   "PublishedVersionAsApproved": "Published version as Approved",
+  "PublishedVersionAsPreliminary": "Published version as Preliminary",
   "CreatedVersionBasedOn": "Created version based on",
   "CanvasByProjectDuplication": "Canvas created by project duplication",
   "CreatedVersionFromBlankCanvas": "Created version from blank canvas",
