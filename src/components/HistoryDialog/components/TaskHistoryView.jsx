@@ -279,6 +279,7 @@ TaskHistoryView.propTypes = {
     taskLastSeen: PropTypes.number,
     taskInitialData: PropTypes.number,
     taskComponentName: PropTypes.string,
+    isEditClicked: PropTypes.bool,
   };
 
 export default TaskHistoryView;

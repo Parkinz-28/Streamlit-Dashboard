@@ -316,7 +316,8 @@ ProjectHistoryView.propTypes = {
     auditResponse: PropTypes.bool,
     auditData: PropTypes.object,
     auditInitialData: PropTypes.number,
-    auditLastSeen: PropTypes.number
+    auditLastSeen: PropTypes.number,
+    isEditClicked: PropTypes.bool,
   };
 
 export default ProjectHistoryView;
