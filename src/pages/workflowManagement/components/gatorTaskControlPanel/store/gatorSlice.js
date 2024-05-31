@@ -88,7 +88,7 @@ export const gatorSlice = createSlice({
       );
       if (errors) {
         state.gatorDataValues[groupKey]["errors"] = errors;
-      }else {
+      } else {
         delete state.gatorDataValues[groupKey]["errors"];
         state.isInputsHasAnyValidationErrors = false;
       }
