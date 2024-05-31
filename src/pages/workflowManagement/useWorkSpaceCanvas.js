@@ -980,6 +980,7 @@ const useWorkSpaceCanvas = (props) => {
     }
 
     const checkTypeOfNode = (node) => {
+        debugger
         return node.type !== taskNodeTypes.text
          && node.type !== taskNodeTypes.aggregator
     }
@@ -1004,8 +1005,10 @@ const useWorkSpaceCanvas = (props) => {
                 ...initialClickedData,
                 isNodeClicked: true,
             }));
-                const selectedNode = nodes.find((i) => node?.id === i.id);
-                node && dispatch(updateNavigationNodeDetails(selectedNode));
+            if (node) {
+                const selectedNode = nodes.find((i) => node.id === i.id);
+                dispatch(updateNavigationNodeDetails(selectedNode));
+            }
         } else {
             if (checkTypeOfNode(node)) {
                 if (node?.id) {
