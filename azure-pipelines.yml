@@ -3,7 +3,6 @@ trigger:
     include:
       - main
       - dev
-      - agentupdate
   tags:
     include:
       - v*
@@ -29,9 +28,6 @@ parameters:
   displayName: SecurityScan
   type: boolean
   default: false
-  
-#pool:
-#  vmImage: ubuntu-latest
 
 pool:
   name: DevOps
@@ -103,7 +99,7 @@ stages:
      - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/agentupdate'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -176,7 +172,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/agentupdate'))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
