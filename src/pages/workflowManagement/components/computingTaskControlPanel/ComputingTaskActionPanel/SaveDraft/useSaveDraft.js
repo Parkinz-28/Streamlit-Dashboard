@@ -2,20 +2,21 @@ import { useState, useEffect } from "react";
 import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
-
-import { saveDraftFunction, getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt, setonClickSaveDraftButton } from "@pages/workflowManagement/workspaceManagementSlice";
+import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { cleanInput } from "@core/utilities/clearInput";
 import { TSE_TASK_IDS } from "@core/constants";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
+
 const useSaveDraft = (props) => {
   const { saveButtonStatus, isDirty, setIsDirty, handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick, updatedAt } = props;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
+  const [buttonLoader, setButtonLoader] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -43,6 +44,7 @@ const useSaveDraft = (props) => {
 
   // saveApi call
   const saveApiHandler = (shouldDisplayToastMessage = true) => {
+    setButtonLoader(true);
     props.setIsDiscard(false);
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
     const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
@@ -56,6 +58,7 @@ const useSaveDraft = (props) => {
         client_updated_at: updatedAt
       }
     }).then(res => {
+      setButtonLoader(false);
       if (res?.data?.get_task_instance_data[0]?.is_outdated && shouldDisplayToastMessage) {
         displayErrorSnackBar(t("failedSaveDraftMessage"))
       } else {
@@ -78,6 +81,7 @@ const useSaveDraft = (props) => {
         dispatch(setControlPanelDirty(false));
       }
     }).catch(error => {
+      setButtonLoader(false);
       if(shouldDisplayToastMessage){
         displayErrorSnackBar(t("failedSaveDraftMessage"))
       }
@@ -109,7 +113,7 @@ const useSaveDraft = (props) => {
   }
 
   return {
-    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog, selectedTaskNodeDetails
+    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog, selectedTaskNodeDetails, buttonLoader
   }
 
 };

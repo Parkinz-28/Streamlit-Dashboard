@@ -224,7 +224,7 @@ const ContextMenu = (props) => {
         id={`taskNodeFontSize${i}`}
         className={classes.stationTagFont}
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
-        selected={data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
+        selected={ (contextNode?.data?.station===undefined && data?.station_shortname === NO_TAG) || data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
         {`${data?.station_shortname} `}
         {data?.station_name !== NO_TAG ? (
