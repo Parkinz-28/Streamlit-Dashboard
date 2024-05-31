@@ -166,19 +166,20 @@ stages:
             inputs:
               BlackDuckService: 'Dummy_blackducktest'
               DetectArguments: |
-                --detect.code.location.name: $(Build.Repository.Name)
-                --logging.level.com.synopsys.integration=DEBUG
                 --detect.blackduck.signature.scanner.copyright.search=true
                 --detect.blackduck.signature.scanner.license.search=true
                 --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
                 --detect.blackduck.signature.scanner.upload.source.mode=true
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.bdio.file.name="GridStar-0.1.1-bdio" 
+                --detect.bdio.file.name="GridStar-Main-bdio"
+                --detect.npm.dependency.types.excluded=DEV
+                --detect.project.name=GridStar
+                --detect.project.version.name=Main
                 --detect.source.path=$(Pipeline.Workspace)/s
                 --detect.acuracy.required=NPM
-                --detect.project.name=GridStar
-                --detect.project.version.name=0.1.1
                 --detect.timeout=300
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.diagnostic=true
               DetectVersion: "latest"
 
           - task: Docker@0
