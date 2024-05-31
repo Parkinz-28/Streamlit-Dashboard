@@ -175,6 +175,7 @@ const useFormulaVariable = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
+      setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
        
         const newAliasesData = addDetailsToMetaData(
@@ -199,8 +200,7 @@ const useFormulaVariable = (props) => {
         setSourceNodeName(EMPTY_VALUE);
         setBindingItemData(null);
         bindingPopupVisibility(false);
-        setButtonLoader(false);
-      }
+      };
     }, 10);
   };
 

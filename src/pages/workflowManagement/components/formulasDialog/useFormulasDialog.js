@@ -13,13 +13,10 @@ import {
   removeVariable,
   resetFormulas,
   makeFormDirty,
-  updateExpressionValue,
   updateDeletedVariableName,
-  updateExpressionName,
   updateFormulaVariable,
   updateVariableValue,
   updateExpressionNameError,
-  resetSiplLiplValues,
   loadSuggestedVariables,
   updateFormulaMetaData,
   loadInitialValues,
@@ -653,6 +650,7 @@ const useFormulasDialog = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+      setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
  
         const newAliasesData = addDetailsToMetaData(
@@ -674,7 +672,6 @@ const useFormulasDialog = (props) => {
         setOpenDataBindingPopup(false);
         props.setIsDirty(true);
         setSourceNodeName('');
-        setButtonLoader(false);
       }
     }, 10);
   };
