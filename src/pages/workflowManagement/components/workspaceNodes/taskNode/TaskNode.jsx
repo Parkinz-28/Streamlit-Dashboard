@@ -258,12 +258,6 @@ const TaskNode = (props) => {
   let reactFlowInstance = workSpaceSliceInfo.reactFlowInstance
   let className = "";
   switch (true) {
-    case props.data.current_status === taskExecutionStatus.Success || 
-      props.data.current_status === taskExecutionStatus.Failed :
-      className = `${classes.executedStyle} ${classes.successfulNode} ${
-        props.selected ? classes.selectedExecutedNode : ""
-      }`;
-      break;
     case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.New:
@@ -364,7 +358,7 @@ const TaskNode = (props) => {
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={(statusData?.task_instance_execution[0]?.execution_status)? statusData?.task_instance_execution[0]?.execution_status : props.data.current_status }
+          taskState={statusData?.task_instance_execution[0]?.execution_status}
           size={
             statusData?.task_instance_execution[0]?.execution_status ===
             taskExecutionStatus.Calculating
