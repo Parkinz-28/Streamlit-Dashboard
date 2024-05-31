@@ -329,6 +329,7 @@ export const AGG_INSTANCE_HISTORY = gql`
         family_name
         given_name
       }
+      metadata
     }
   }
 `;
