@@ -175,6 +175,7 @@ stages:
                 --detect.blackduck.signature.scanner.individual.file.matching=BINARY
                 --detect.bdio.file.name="GridStar-0.1.1-bdio" 
                 --detect.source.path=$(Pipeline.Workspace)/s
+                --detect.acuracy.required=NPM
                 --detect.project.name=GridStar
                 --detect.project.version.name=0.1.1
                 --detect.timeout=300
