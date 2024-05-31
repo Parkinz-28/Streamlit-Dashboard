@@ -179,7 +179,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
         value: `[[${metaDataKey}]]`
       };
 
-
+      setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
         dispatch(
           updatedBindingValueInControlPanel({
@@ -193,7 +193,6 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
           })
         );
         setOpenDataBindingDialog(false);
-        setButtonLoader(false);
         setUnitValue([]);
       }
     }, 10);

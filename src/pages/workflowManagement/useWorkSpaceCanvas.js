@@ -207,7 +207,7 @@ const useWorkSpaceCanvas = (props) => {
     const { t } = useTranslation();
     const dispatch = useDispatch();
 
-
+    const [buttonLoader, setButtonLoader] = useState(false);
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
@@ -1276,6 +1276,7 @@ const useWorkSpaceCanvas = (props) => {
         onSuccess,
         shouldDisplayToastMessage = true
     ) => {
+        setButtonLoader(true);
       await updateWorkSpace({
             variables: {
                 workspaceid: workSpaceId,
@@ -1292,6 +1293,7 @@ const useWorkSpaceCanvas = (props) => {
             },
         })
         .then((res) => {
+                setButtonLoader(false);
                 if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
                     displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 } else {
@@ -1331,6 +1333,7 @@ const useWorkSpaceCanvas = (props) => {
                 }
             })
             .catch((error) => {
+                setButtonLoader(false);
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 setWorkSpaceState(false);
             });
@@ -2473,7 +2476,8 @@ const useWorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         addText,
         isContextOutdated,
-        isWorkspaceOutdated
+        isWorkspaceOutdated,
+        buttonLoader
     };
 };
 
