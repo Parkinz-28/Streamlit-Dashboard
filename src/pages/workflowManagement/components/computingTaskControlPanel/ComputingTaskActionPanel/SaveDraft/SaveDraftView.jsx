@@ -6,7 +6,7 @@ import { makeStyles } from "@mui/styles";
 import useSaveDraft from "./useSaveDraft";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles(() => ({
   loaderDisplay: {
     padding: "0 2px 0 2px"
   }
