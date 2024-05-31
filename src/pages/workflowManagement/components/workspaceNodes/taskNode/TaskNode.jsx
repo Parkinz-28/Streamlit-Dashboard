@@ -317,7 +317,7 @@ const TaskNode = (props) => {
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
-      <div className={`${classes.commonTagStyle} ${props?.data?.station === NO_TAG ? classes.hiddenTag : "" } ${statusData &&
+      <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${statusData &&
           statusData?.task_instance_execution?.length > 0 &&
           statusData?.task_instance_execution[0]?.invalid !== null ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
