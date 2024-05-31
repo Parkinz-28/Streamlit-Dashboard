@@ -247,6 +247,7 @@ const useStyles = makeStyles((theme) => ({
   },
   shortNameStation1: {
     padding: "9px 3px 0 0",
+    maxWidth: "16px"
   },
   shortNameStation: {
     "&:first-child": {
@@ -313,7 +314,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.hv.palette.semantic.sema20
   },
   shortNameInput: {
-    paddingLeft: 8
+    paddingLeft: "8px !important"
   }
 }));
  
@@ -435,7 +436,7 @@ function CreateNewProject(props) {
       const viewStationName = "stationName" + [index] === "stationName0" ? t("StationName") : null;
       const dropDownStationEnvironment =  "stationEnvironment" + [index] === "stationEnvironment0" ? t("StationEnvironment") : null
       const stationConfigurationName = "stationConfiguration" + [index] === "stationConfiguration0" ? t("StationConfiguration") : null
-      console.log(dropDownStationEnvironment,stationConfigurationName);
+      
       return (<HvGrid container spacing={2} key={"stationName" + [index]}>
         <HvGrid item md={12}  className={
               index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
@@ -454,15 +455,10 @@ function CreateNewProject(props) {
             isProjectNotArchived ? (
               <Controller
                 name={"stationCountry" + [index]}
-                control={control}
+                control={control}            
                 render={({ field: { name } }) => (
-                  <HvTooltip title={element?.stationCountry?.length !==0 && selectedStationCity.length > 12 ? (
-                    <HvTypography>
-                       {selectedStationCity}
-                    </HvTypography>
-                  ) : null}>
-                    <HvDropdown
-                      maxHeight={200}
+                    <HvDropdown                   
+                      maxHeight={200}                      
                       className={styling.stationGridStyle}
                       name={name}
                       label={
@@ -488,10 +484,10 @@ function CreateNewProject(props) {
                     }}
                       status={parseStatus(name)}
                       showSearch
+                      hasTooltips
                       statusMessage={parseStatusMessage(name)}
                       placeholder={t("DropdownDescriptionPlaceholder")}
-                    />
-                  </HvTooltip>
+                    />                
                   )}
               />
             ) : (
@@ -766,7 +762,7 @@ function CreateNewProject(props) {
                   )}
                   <br />
                 </HvGrid>
-                <HvGrid item md={3} classes={{root: styling.root}}>
+                <HvGrid item md={3} classes={{root: styling.shortNameInput}}>
                   {Object.keys(props?.selectedProjectData || {}).length ? (
                     <>
                       {isEditPriviliges && !props.openProjectInfo &&
@@ -784,7 +780,6 @@ function CreateNewProject(props) {
                               className={
                                 `${appStyles.inputDefaultStyle}`
                               }
-                              classes={{root: appStyles.shortNameInput}}
                               placeholder={t("DescriptionAreaPlaceHolder")}
                               defaultValue={
                                 props?.selectedProjectData?.short_name
