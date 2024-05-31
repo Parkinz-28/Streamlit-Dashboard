@@ -252,6 +252,7 @@ const useStyles = makeStyles((theme) => ({
   shortNameStation: {
     "&:first-child": {
       padding: "30px 3px 0 0",
+      maxWidth: "16px"
     },
   },
   toggleStyle: {
