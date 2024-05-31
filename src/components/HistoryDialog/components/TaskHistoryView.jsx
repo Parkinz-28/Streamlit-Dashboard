@@ -259,7 +259,7 @@ const TaskHistoryView = (props) => {
             {!props?.taskResponse && props?.taskInitialData > 0 &&
                 <HvDialogContent>
                     {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
-                    {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id).length > 0 && (
+                    {props?.taskData?.filter(task => props?.taskLastSeen < task?.audit_id).length > 0 && (props.isEditClicked === false) && (
                         <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                     )}
                     {props?.taskData?.filter(task => props?.taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(props, task))}
@@ -279,6 +279,7 @@ TaskHistoryView.propTypes = {
     taskLastSeen: PropTypes.number,
     taskInitialData: PropTypes.number,
     taskComponentName: PropTypes.string,
+    isEditClicked: PropTypes.bool,
   };
 
 export default TaskHistoryView;

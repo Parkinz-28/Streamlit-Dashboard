@@ -33,10 +33,10 @@ import { convertBindingValueToString, returnStringValue } from "@core/utilities/
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 const useParameterInputDisplay = (props) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [, setSearchParams] = useSearchParams();
   const { displayErrorSnackBar } = useSnackBarService();
   const { t } = useTranslation();
-  const { groupKey, parameterKey, defaultValue, parameterDetails, initInputKeys } = props;
+  const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -179,7 +179,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
         value: `[[${metaDataKey}]]`
       };
 
-
+      setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
         dispatch(
           updatedBindingValueInControlPanel({
@@ -193,7 +193,6 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
           })
         );
         setOpenDataBindingDialog(false);
-        setButtonLoader(false);
         setUnitValue([]);
       }
     }, 10);

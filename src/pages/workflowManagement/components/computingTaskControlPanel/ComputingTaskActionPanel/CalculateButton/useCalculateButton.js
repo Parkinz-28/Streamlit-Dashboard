@@ -45,7 +45,7 @@ const useCalculateButton = (props) => {
 
   const openTaskHistoryView = useSelector((state) => state.workspaceStore.openTaskHistoryView);
   const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
-  
+
   useEffect(() => {
     if (props?.executionStatus == taskExecutionStatus.Success
       || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
@@ -76,7 +76,7 @@ const useCalculateButton = (props) => {
     if (props.isInputsHasAnyValidationErrors) {
       setCalculateClicked(false);
     }
-  })
+  },[props.isInputsHasAnyValidationErrors])
 
   const handleCalculate = () => {
     if (!calculateClicked) {
@@ -88,9 +88,14 @@ const useCalculateButton = (props) => {
     }
     else {
       props.checkIsValid();
-      if(props?.isDirty || props.isAggregatorPanelDirty){
-        dispatch(callSaveDraft());
-        }
+      if (props?.isDirty || props.isAggregatorPanelDirty) {
+        if (!props.isInputsHasAnyValidationErrors) {
+          dispatch(callSaveDraft());
+        } 
+      }
+    }
+    if(props.isInputsHasAnyValidationErrors){
+      setCalculateClicked(false);
     }
   }
 

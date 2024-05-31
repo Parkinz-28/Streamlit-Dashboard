@@ -55,7 +55,8 @@ const useBinding = (props) => {
             return;
         }
         setTimeout(() => {
-            const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+            const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
+            setButtonLoader(false);
             if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
                 let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
@@ -70,7 +71,6 @@ const useBinding = (props) => {
                 setUnitValue([]);
                 setDataBindingPopup(false)
                 props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases);
-                setButtonLoader(false);
             }
         }, 10);
         

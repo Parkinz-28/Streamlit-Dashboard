@@ -156,7 +156,7 @@ const ProjectHistoryView = (props) => {
                             </>
                         )
                     })}
-                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id).length > 0 && (
+                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id).length > 0 && (props.isEditClicked === false) &&(
                             <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                     )}
                     {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
@@ -316,7 +316,8 @@ ProjectHistoryView.propTypes = {
     auditResponse: PropTypes.bool,
     auditData: PropTypes.object,
     auditInitialData: PropTypes.number,
-    auditLastSeen: PropTypes.number
+    auditLastSeen: PropTypes.number,
+    isEditClicked: PropTypes.bool,
   };
 
 export default ProjectHistoryView;
