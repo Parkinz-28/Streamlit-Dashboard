@@ -48,6 +48,7 @@ const useTSETaskControlPanel = (props) => {
   const [taskLastSeen, setTaskLastSeen] = useState();
   const [taskData, setTaskData] = useState();
   const [taskResponse, setTaskResponse] = useState();
+  const [isEditClicked , setIsEditClicked] = useState(false);
 
   useEffect(() => {
     getTaskDetailsInOut();
@@ -324,10 +325,12 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
+    setIsEditClicked(false);
     dispatch(initiateCalculation())
   }
 
   const handleEditClick = async()=>{
+    setIsEditClicked(true);
     await handleTSENodeClickApi(false);
   }
 
@@ -380,7 +383,8 @@ const useTSETaskControlPanel = (props) => {
     taskLastSeen,
     taskData,
     closeHistoryDialog,
-    taskResponse
+    taskResponse,
+    isEditClicked
   };
 };
 
