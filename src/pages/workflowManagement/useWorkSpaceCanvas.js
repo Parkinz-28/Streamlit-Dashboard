@@ -980,7 +980,6 @@ const useWorkSpaceCanvas = (props) => {
     }
 
     const checkTypeOfNode = (node) => {
-        debugger
         return node.type !== taskNodeTypes.text
          && node.type !== taskNodeTypes.aggregator
     }
