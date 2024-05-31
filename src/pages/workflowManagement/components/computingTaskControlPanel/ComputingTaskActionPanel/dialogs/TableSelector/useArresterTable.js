@@ -39,6 +39,7 @@ import { updateArresterTableData } from "@pages/workflowManagement/components/st
 import { useTranslation } from "react-i18next";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { useSearchParams } from "react-router-dom";
+import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -487,6 +488,7 @@ const useArresterTable = (props) => {
         const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
         getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
       }
+      dispatch(setWorkSpaceStatus(false));
     }
   }
 
