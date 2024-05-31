@@ -86,7 +86,6 @@ export const gatorSlice = createSlice({
         true,
         aliasesData.sourceValue
       );
-      console.log('errorserrors', errors);
       if (errors) {
         state.gatorDataValues[groupKey]["errors"] = errors;
       } else {
