@@ -430,9 +430,6 @@ function CreateNewProject(props) {
  
   const displayStation = () => {
     return stations.map((element, index) => {
-      const selectedStationCity = Array.isArray(element?.stationCountry)
-      ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ')
-      : element?.stationCountry;
       const viewStationName = "stationName" + [index] === "stationName0" ? t("StationName") : null;
       const dropDownStationEnvironment =  "stationEnvironment" + [index] === "stationEnvironment0" ? t("StationEnvironment") : null
       const stationConfigurationName = "stationConfiguration" + [index] === "stationConfiguration0" ? t("StationConfiguration") : null
