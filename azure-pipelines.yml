@@ -36,8 +36,8 @@ parameters:
 pool:
   name: DevOps
   demands: 
-    - Agent.name -equals DevOpsOperation
-    - Agent.version -equals 3.238.0
+    - Agent.name -equals GridstarAgent
+    - Agent.version -equals 3.239.1
 
 variables: 
   - group: commonVariable-hvdcgridstar
