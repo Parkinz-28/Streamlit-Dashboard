@@ -156,11 +156,13 @@ function ComputingTaskControlPanelView(props) {
   }
 
   const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
-  const currentExecutingStatus = 
-    statusEqualityCheck(selectedNodeStatus, taskExecutionStatus.Initiated) ||
-    statusEqualityCheck(selectedNodeStatus, taskExecutionStatus.Queued)||
-    statusEqualityCheck(selectedNodeStatus, taskExecutionStatus.Calculating);
-  const currentNodeStatus = (currentExecutingStatus || statusEqualityCheck(executionStatus, taskExecutionStatus.Failed));
+  const currentExecutingStatus = (selectedNodeStatus) => {
+    return  (selectedNodeStatus === taskExecutionStatus.Initiated) ||
+         (selectedNodeStatus === taskExecutionStatus.Queued) ||
+        (executionStatus === taskExecutionStatus.Calculating);
+  }
+
+  const currentNodeStatus = (currentExecutingStatus(selectedNodeStatus) || statusEqualityCheck(executionStatus, taskExecutionStatus.Failed));
   const isCurrentNodeFailed = statusEqualityCheck(executionStatus, taskExecutionStatus.Failed);
   const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
@@ -178,7 +180,7 @@ function ComputingTaskControlPanelView(props) {
       margin: "5px",
       backgroundColor: `${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""}`,
       border: `${validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` :  `1px solid ${theme.hv.palette.accent.acce1}` }`,
-      cursor: `${currentExecutingStatus || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
+      cursor: `${currentExecutingStatus(selectedNodeStatus) || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
     },
     panelRoot: {
       position: "fixed",
@@ -398,7 +400,7 @@ function ComputingTaskControlPanelView(props) {
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
 
   const showFormulaIcon = () => {
-    if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus){
+    if(statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || currentExecutingStatus(selectedNodeStatus)){
         return  ICONS.FormulaIconDisabled;
     }else if(isFormulaGenerated){
         return ICONS.FORMULAICONEXECUTED
@@ -714,14 +716,14 @@ function ComputingTaskControlPanelView(props) {
                   <div className={classes.calculateAlign}>
                   {!isPublished && !arresterTaskIdExists(
                         props?.node?.data?.study_resource_group_id
-                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && !MMT_TASKID?.includes(props.taskId) && !currentExecutingStatus && (<HvButton
+                      ) && !props.isProjectArchived && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && !MMT_TASKID?.includes(props.taskId) && !currentExecutingStatus(selectedNodeStatus) && (<HvButton
                   id="autobind-btn"
                   variant="secondary"
                   className={classes.autoBindButton}
                   onClick={() => {
                     autoBindClickHandler();
                   }}
-                  disabled={ currentExecutingStatus }
+                  disabled={ currentExecutingStatus(selectedNodeStatus) }
                   startIcon={
                     <img
                       alt=""
@@ -780,7 +782,7 @@ function ComputingTaskControlPanelView(props) {
                           disabled={
                             executionStatus ===
                               taskExecutionStatus.Calculating ||
-                            currentExecutingStatus
+                            currentExecutingStatus(selectedNodeStatus)
                           }
                             className={`
                               ${isFormulaGenerated && classes.formulaGeneratedStyles
@@ -805,7 +807,7 @@ function ComputingTaskControlPanelView(props) {
                               src={
                                 executionStatus ===
                                   taskExecutionStatus.Success ||
-                                currentExecutingStatus
+                                currentExecutingStatus(selectedNodeStatus)
                                   ? ICONS.TABLE
                                   : ICONS.BLUEARRESTERTABLE
                               }
@@ -816,7 +818,7 @@ function ComputingTaskControlPanelView(props) {
                           className={classes.arresterTableButton}
                           disabled={
                             executionStatus === taskExecutionStatus.Success ||
-                            currentExecutingStatus
+                            currentExecutingStatus(selectedNodeStatus)
                           }
                         >
                           {t("ARRESTERTABLE")}

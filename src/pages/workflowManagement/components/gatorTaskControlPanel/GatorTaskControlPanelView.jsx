@@ -382,7 +382,7 @@ function GatorTaskControlPanelView(props) {
   let isAggregator = pulledStatusEqualityCheck(node?.type, taskNodeTypes.aggregator);
 
   const dropDownMenus =
-    pulledStatusEqualityCheck(isAggregator, true)
+    isAggregator
       ? [
           {
             label: t("TaskHistoryLabel"),
