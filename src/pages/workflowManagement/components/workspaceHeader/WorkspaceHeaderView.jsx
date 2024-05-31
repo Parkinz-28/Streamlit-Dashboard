@@ -10,7 +10,7 @@ import {
   HvTooltip,
   HvLoading
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add, Delete, Save, DocExcel, Deploy, Backwards } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete, DocExcel, Deploy, Backwards } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 

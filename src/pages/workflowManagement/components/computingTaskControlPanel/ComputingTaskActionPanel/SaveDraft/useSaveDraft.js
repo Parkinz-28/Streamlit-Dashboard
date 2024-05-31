@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
-import { saveDraftFunction, getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt, setonClickSaveDraftButton } from "@pages/workflowManagement/workspaceManagementSlice";
+import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { cleanInput } from "@core/utilities/clearInput";
 import { TSE_TASK_IDS } from "@core/constants";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";

@@ -28,7 +28,6 @@ import {
     TEXT_NODE_FONT_SIZE,
     EDGES_ARRAY_AFTER_EDIT,
     SAVE_EDGES_ARRAY,
-    DRAG_DROP,
     CIRCULAR_CONNECTION,
     STUDY,
     NEXT_NODEID,
@@ -1332,7 +1331,7 @@ const useWorkSpaceCanvas = (props) => {
                   onSuccess();
                 }
             })
-            .catch((error) => {
+            .catch(() => {
                 setButtonLoader(false);
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 setWorkSpaceState(false);
