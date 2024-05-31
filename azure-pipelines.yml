@@ -28,8 +28,14 @@ parameters:
   type: boolean
   default: false
   
+#pool:
+#  vmImage: ubuntu-latest
+
 pool:
-  vmImage: ubuntu-latest
+  name: DevOps
+  demands: 
+    - Agent.name -equals GridstarAgent
+    - Agent.version -equals 3.239.1
 
 variables: 
   - group: commonVariable-hvdcgridstar
@@ -39,6 +45,8 @@ stages:
     variables: 
      - group: hvdcgridstar-dev
     displayName: "Webapp PR build"
+    pool:
+      vmImage: ubuntu-latest
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['Build.Reason'], 'PullRequest'))
     jobs:
@@ -95,7 +103,7 @@ stages:
      - group: hvdcgridstar-dev
     displayName: "Webapp dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/agentupdate'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -168,7 +176,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/agentupdate'))
         displayName: Deploy Job
         steps:
           - task: replacetokens@4
