@@ -95,7 +95,7 @@ const useTSETaskControlPanel = (props) => {
   useEffect(() => {
 
     const taskResData = async () => {
-      if(searchParams?.get(HISTORY)){
+      if(searchParams?.get(HISTORY) && searchParams?.get(EXPAND) !==  null){
         try {
           setTaskResponse(true);
           setOpenTaskHistoryDialog(true);
