@@ -734,9 +734,10 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
   };
 
   const displayFileEstimation = (max, min, step, pVal, qVal) => {
-    let noFiles = 0;
+    let noFiles;
     if(Array.isArray(max) && Array.isArray(min) && Array.isArray(pVal) && Array.isArray(qVal) && max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length){
       let n = max?.length;
+      noFiles = 0;
 
       for (let i = 0; i < n; i++) { 
         let mMax = Math.ceil(Math.round(max[i] / step * 1000) / 1000) * step;
@@ -748,6 +749,7 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
     } else {
       if(max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length) 
         {
+          noFiles = 0;
           let mMax = Math.ceil(Math.round(max / step * 1000) / 1000) * step;
           let mMin = Math.floor(Math.round(min / step * 1000) / 1000) * step;
           if (mMin <= mMax) {

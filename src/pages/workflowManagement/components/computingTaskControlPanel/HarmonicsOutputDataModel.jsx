@@ -74,12 +74,19 @@ function HarmonicsOutputDataModel(props) {
   props.executionStatus === taskExecutionStatus.Calculating || props.executionStatus === taskExecutionStatus.Cancelled
 
   const fileNames = assetList?.filter(item => item?.fileName?.endsWith(MAT_FILES));
+  const MultipleFiles = numberOfFiles === 0 ? t('SingleFile') :t('MoreFileFiles');
+  const displayFileCount = numberOfFiles !== undefined ? `(${numberOfFiles} ${MultipleFiles})` : '';
+  const calculateGenerateAssetText = t("CalculateToGenerateAssets");
   return (
     <>
     {isCalculated ? ( 
       <div>
          <img alt="doc-img" className={`${props.panelToggle ? classes.panelstyle : classes.iconStyle}`} src={ICONS.DOC} />
-         <HvTypography variant="disabledText" className={classes.contentStyle}>{`${t("CalculateToGenerateAssets")} ${numberOfFiles !== 0 && numberOfFiles !== undefined ? numberOfFiles : '' }`}</HvTypography>
+         <HvTypography variant="disabledText" className={classes.contentStyle}>
+          {
+            isNaN(numberOfFiles) ? calculateGenerateAssetText : `${calculateGenerateAssetText} ${displayFileCount}`
+          }
+          </HvTypography>
       </div>) : 
       <div >           
          {!isLoading ? fileNames?.map((fileDetails) => (
