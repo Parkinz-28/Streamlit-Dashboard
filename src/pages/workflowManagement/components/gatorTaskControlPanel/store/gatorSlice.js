@@ -86,11 +86,13 @@ export const gatorSlice = createSlice({
         true,
         aliasesData.sourceValue
       );
+      console.log('errorserrors', errors);
       if (errors) {
         state.gatorDataValues[groupKey]["errors"] = errors;
       } else {
         delete state.gatorDataValues[groupKey]["errors"];
-        state.isInputsHasAnyValidationErrors = false;
+        const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
+        state.isInputsHasAnyValidationErrors = hasAnyError;
       }
     },
     removeBindingValueInControlPanel: (state, action) => {
