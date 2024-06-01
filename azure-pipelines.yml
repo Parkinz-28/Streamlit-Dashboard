@@ -160,7 +160,7 @@ stages:
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: SynopsysDetectTask@8
+          - task: SynopsysDetectTask@9
             condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'Docker Image Scan'
             inputs:
@@ -180,7 +180,7 @@ stages:
                 --detect.timeout=300
                 --logging.level.com.synopsys.integration=DEBUG
                 --detect.diagnostic=true
-              DetectVersion: "latest"
+              DetectVersion: 'latest'
 
           - task: Docker@0
             displayName: 'push an image'
