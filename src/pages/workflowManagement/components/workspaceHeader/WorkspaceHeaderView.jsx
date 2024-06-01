@@ -333,48 +333,58 @@ const WorkspaceHeaderView = (props) => {
   const projectName = useSelector(
     (state) => state?.workspaceStore?.selectedProject?.projectName
   );
+
+  const showTemplatePopupStyle = () => {
+    return showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
+  }
+
+  const versionApprovedOutdatedStyle = (Status) => {
+    const isCurrent = statusCheck(Status, CURRENT);
+    const isOutdated = statusCheck(Status, OUTDATED);
+    if(isCurrent && !isWorkspaceOutdated){
+      return classes.versionApproved
+    }else if(isOutdated){
+      return classes.versionOutdated
+    }else if(isCurrent && isWorkspaceOutdated){
+      return classes.obsoleteVersionText
+    }else{
+      return "";
+    }
+  }
+
+  const statusCheck = (Status, ActualStatus) => {
+     return Status === ActualStatus
+  }
+
+  const publishedOrPreview = (Status) => {
+    if(statusCheck(Status, CURRENT)){
+       return ICONS.PUBLISHED
+    }else if(statusCheck(Status, OUTDATED)){
+      return ICONS.PREVIEW
+    }else{
+      return "";
+    }
+  }
+
   const VersionControlIcon = ({ Status, Label, OutputStatus }) => {
     return (
       <div className={classes.versionDropDownRoot}>
         <HvTypography
-          className={`${
-            showTemplatePopup
-              ? classes.disableVersion
-              : classes.versionDropDownLabel
-          } ${
-            Status === CURRENT && !isWorkspaceOutdated
-              ? classes.versionApproved
-              : Status === OUTDATED
-              ? classes.versionOutdated
-              : Status === CURRENT && isWorkspaceOutdated ? classes.obsoleteVersionText
-              : ''
-          }`}
+          className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status)}`}
         >
           {Label}
         </HvTypography>
         <HvTypography
           variant="highlightText"
-          className={`${
-            showTemplatePopup
-              ? classes.disableVersion
-              : classes.versionDropDownLabel
-          } ${
-            Status === CURRENT && !isWorkspaceOutdated
-              ? classes.versionApproved
-              : Status === OUTDATED
-              ? classes.versionOutdated
-              : Status === CURRENT && isWorkspaceOutdated
-              ? classes.obsoleteVersionText
-              : ''
-          }`}
+          className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status)}`}
         >
           {OutputStatus.toString().toUpperCase()}
         </HvTypography>
         {
-          isWorkspaceOutdated && Status === CURRENT ? 
+          isWorkspaceOutdated && statusCheck(Status, CURRENT) ? 
         <img alt="" src={ ICONS.OBSOLETEROCKET} className={classes.obsoleteIcon} />
         :
-        <img alt="" src={ Status === CURRENT ? ICONS.PUBLISHED : Status === OUTDATED ? ICONS.PREVIEW : ""} className={classes.versionIcons} />
+        <img alt="" src={publishedOrPreview(Status)} className={classes.versionIcons} />
         }
       </div>
     );
