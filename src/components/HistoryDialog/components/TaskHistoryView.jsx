@@ -7,7 +7,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE } from "@core/constants";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE } from "@core/constants";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme) => ({
         display: "flex"
     },
     timeStyleNoUser: {
-        margin: "-24px 0px 4px 345px",
+        margin: "-22px 0px 4px 345px",
         display: "flex"
     },
     toolStyle: {
@@ -110,6 +110,7 @@ const TaskHistoryView = (props) => {
         const isUserDisplay = isWorkSpaceOrDuplicate || props?.taskComponentName === AGGREGATOR[1];
         const isTaskCopied = task?.metadata?.from === COPY_PASTE_NODE ? t("TaskCopied") : t("TaskCreated");
         const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskInclude") : isTaskCopied;
+        const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("AggregatorInclude") : t("GatorTaskCreated");
         return (   
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -123,7 +124,7 @@ const TaskHistoryView = (props) => {
                 </HvTypography>
                 <HvDialogContent className={isUserDisplay ? styling.taskNameNoUser : styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
-                        { props?.taskComponentName !== AGGREGATOR[1] ? isTaskInclude : t("GatorTaskCreated") }
+                        { props?.taskComponentName !== AGGREGATOR[1] ? isTaskInclude : renderAggregatorMessage }
                     </HvTypography>
                     { task?.metadata?.from === COPY_PASTE_NODE && 
                         <HvTypography className={styling.taskAttempt}>
@@ -240,7 +241,7 @@ const TaskHistoryView = (props) => {
         const action = task?.action;
         return (
             <>
-                { action === TASK_CREATED && renderTaskCreated(props, task) }
+                { (action === TASK_CREATED || action === GATOR_CREATED) && renderTaskCreated(props, task) }
                 { action === SAVE_DRAFT && renderSaveDraft(props, task) }
                 { action === DISCARD_DRAFT && renderDiscardDraft(task) }
                 { action === CALCULATED && renderCalculated(task) }

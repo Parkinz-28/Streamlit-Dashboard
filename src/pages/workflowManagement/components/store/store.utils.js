@@ -718,6 +718,7 @@ export const getNavigationDetails = (inputJson) => {
   return result;
 }
 
+let fileCount; // keeping this variable global to check file number, we need this to enable/disable calculate button if noOfFile=0
 export const isCTLModulationParameter = (parameterKey, initValues) => {
   initValues = JSON.parse(JSON.stringify(initValues));
   const getParsedValueForFileEstimate = (value) => {
@@ -785,6 +786,9 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
       pValue,
       qValue
     );
+    fileCount = noOfFiles;
     return noOfFiles;
+  } else if (fileCount === 0) {
+    return fileCount;
   }
 };

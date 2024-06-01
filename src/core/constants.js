@@ -641,6 +641,7 @@ export const CANVAS_OBSOLETE_WARNING = 'Canvas is obsolete';
 export const EXPRESSIONFORMULA = "expressionFormula";
 export const HISTORY = "history";
 export const TASK_CREATED = "TASK_CREATED";
+export const GATOR_CREATED = "GATOR_CREATED";
 export const SAVE_DRAFT = "SAVE_DRAFT";
 export const DISCARD_DRAFT = "DISCARD_DRAFT";
 export const CALCULATED = "CALCULATED";
@@ -675,5 +676,8 @@ export const RIGHTARROW = "RIGHTARROW";
 export const DISABLED = "DISABLED";
 export const DOTTED = "DOTTED";
 export const COPY_PASTE_NODE = "copy paste node";
+export const STATION_NAME_ZERO= "stationName0";
+export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";
+export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
 
 

@@ -572,6 +572,7 @@
   "GridStarRevision": "GridStar Revision",
   "TaskCreated": "Added task to canvas",
   "TaskInclude": "Task included in canvas creation",
+  "AggregatorInclude": "Aggregator included in canvas creation",
   "TaskCopied": "Task copied from ",
   "GatorTaskCreated" : "Aggregator added to canvas",
   "SavedNewDraft": "Saved draft",

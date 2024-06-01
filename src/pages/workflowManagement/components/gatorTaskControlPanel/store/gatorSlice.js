@@ -88,6 +88,10 @@ export const gatorSlice = createSlice({
       );
       if (errors) {
         state.gatorDataValues[groupKey]["errors"] = errors;
+      } else {
+        delete state.gatorDataValues[groupKey]["errors"];
+        const hasAnyError = updateErrorsWhileDeletion(state.gatorDataValues);
+        state.isInputsHasAnyValidationErrors = hasAnyError;
       }
     },
     removeBindingValueInControlPanel: (state, action) => {
@@ -103,7 +107,7 @@ export const gatorSlice = createSlice({
         formulaUpdateControlPanel,
         aliasesList,
         variablesList,
-        expressionList,
+        expressionList        
       } = action.payload;
       state.gatorDataValues = formulaUpdateControlPanel;
       state.InputMetadata.aliases = aliasesList;
