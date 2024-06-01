@@ -371,12 +371,18 @@ function GatorTaskControlPanelView(props) {
       }
     }
   }
-  let highlightVersionText = pulledStatus === integratorStatus.Latest && isPublishedOutdated ? classes.obsoleteVersionText : "";
-  let icon = pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated ? ICONS.PREVIEW : "";
-  let renderIcon = pulledStatus === integratorStatus.Latest ? ICONS.PUBLISHED : icon;
-  let isAggregator = node?.type === taskNodeTypes.aggregator;
+
+  const pulledStatusEqualityCheck = (firstValue, secondValue) => {
+    return firstValue === secondValue 
+  }
+
+  let highlightVersionText = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) && isPublishedOutdated ? classes.obsoleteVersionText : "";
+  let icon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Available) || pulledStatusEqualityCheck(pulledStatus, integratorStatus.Outdated) ? ICONS.PREVIEW : "";
+  let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
+  let isAggregator = pulledStatusEqualityCheck(node?.type, taskNodeTypes.aggregator);
+
   const dropDownMenus =
-    isAggregator === true
+    isAggregator
       ? [
           {
             label: t("TaskHistoryLabel"),
