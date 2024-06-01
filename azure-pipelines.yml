@@ -201,7 +201,7 @@ stages:
                 --detect.acuracy.required=NPM
                 --detect.timeout=300
                 --detect.tools='DOCKER'
-                --detect.docker.image='hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)
               DetectVersion: 'latest'
 
           - task: Docker@0
