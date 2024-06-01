@@ -228,7 +228,7 @@ const ExportCanvas = (props) => {
                 </div>
               </HvTypography>
               <>{showAlertMsg ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
-              {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
+              {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
                 return (
                   <div>
                     <HvCheckBox
@@ -261,7 +261,7 @@ const ExportCanvas = (props) => {
               </div>
             </HvTypography>
             <>{showAlertMsg && nodeDetails?.fn_get_saved_nodes_details.length === 0 ? <HvWarningText isVisible={true}>{t("SelectAtLeastOneNode")}</HvWarningText> : null}</>
-            {selectedAggreItems !== undefined ? selectedAggreItems?.slice().sort((e1, e2) => e1?.aggregator_node_name.trim().localeCompare(e2?.aggregator_node_name, "en", { numeric: true })).map((item) => {
+            {selectedAggreItems !== undefined ? selectedAggreItems?.slice().sort((e1, e2) => e1?.aggregator_node_name?.trim().localeCompare(e2?.aggregator_node_name, "en", { numeric: true })).map((item) => {
               return (
                 <div key={item.id} className={styling.aggregatorItem}>
                   <HvCheckBox

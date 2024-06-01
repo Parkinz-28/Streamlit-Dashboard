@@ -381,6 +381,7 @@ const PredefinedTemplatesPopup = (props) => {
                         setSelectedTemplate(value.template_id);
                         setDisplayTemplateError(false);
                         setDefaultClicked(null);
+                        setPreviousValueID(-1);
                       }}
                     >
                       <HvCardHeader
