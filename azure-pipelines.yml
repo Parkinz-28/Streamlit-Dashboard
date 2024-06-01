@@ -209,7 +209,7 @@ stages:
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true)) 
+            condition: and(succeeded(),ne(${{ parameters.dockersecurityScan }}, true)) 
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
