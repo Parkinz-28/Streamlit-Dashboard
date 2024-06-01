@@ -261,8 +261,7 @@ const useFormulasWindow = (props) => {
                   formulaUpdateControlPanel,
                   aliasesList,
                   variablesList: removingErrors,
-                  expressionList: updatedList,
-                  IsAggreInputDirty: true,
+                  expressionList: updatedList
                 })
               );
               closeFormulaDialog();

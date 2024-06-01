@@ -16,11 +16,11 @@ import {
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { setAggregatorPanelDirty, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useTranslation } from "react-i18next";
-import { updateFormulaValuesInControlPanel, setGatorRenderData } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -260,20 +260,11 @@ const useFormulaVariable = (props) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     setSearchParams({ expand: result?.data?.label.toLowerCase() });
-    dispatch(setSelectedNodeDetails(result));
     dispatch(setAggregatorPanelDirty(false));
+    dispatch(setSelectedNodeDetails(result));
     setOpenNavigationConfirmation(false);
     props.removeTemporaryEdges();
-
-    dispatch(
-      updateFormulaValuesInControlPanel({
-        isAggreInputDirty: false
-
-      })
-    );
-    dispatch(setGatorRenderData([]));
   };
-  
   const handleBindNavigation = () => {
     const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(

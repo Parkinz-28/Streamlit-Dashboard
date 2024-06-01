@@ -114,7 +114,7 @@ export const gatorSlice = createSlice({
       state.InputMetadata.aliases = aliasesList;
       state.InputMetadata.formulas.variables = variablesList;
       state.InputMetadata.formulas.parameters = expressionList;
-      state.IsAggreInputDirty = IsAggreInputDirty;
+      state.IsAggreInputDirty = true;
     },
     setAggregatorPanelDirty: (state, action) => {
       state.IsAggreInputDirty = action.payload;
