@@ -162,7 +162,7 @@ stages:
 
           - task: SynopsysDetectTask@9
             condition: eq(${{ parameters.securityScan }}, true)
-            displayName: 'security Scan'
+            displayName: 'App Security Scan'
             inputs:
               BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
