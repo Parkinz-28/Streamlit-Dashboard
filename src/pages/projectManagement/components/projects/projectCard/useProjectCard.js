@@ -11,7 +11,7 @@ import {
   UPDATE_PROJECT_STATUS,
 } from "@core/services/dataService/projects/mutations";
 import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
-import { MAX_PINNED_PROJECTS, CARD_TAG_MAX_LENGTH } from "@core/config";
+import { CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
   GET_ALL_PROJECTS,
   GET_PINNED_PROJECTS,
@@ -246,40 +246,25 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
    * pinning the Project
    */
-  const pinningProject = (projectData, pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    let sortedProjects = pinnedProjectsData && [
-      ...pinnedProjectsData.pinned_project,
-    ];
-    let sortedpinned = [];
-    sortedProjects?.forEach((e) => {
-      if (e.project) {
-        sortedpinned.push(e);
-      }
-    });
-    let definedpinnedprojects=sortedpinned.length
-    if (definedpinnedprojects < MAX_PINNED_PROJECTS) {
-      setIsIconDisabled(true);
-      const getPinProjectResponse = pinProjects({
-        variables: {
-          object: [
-            {
-              project_id: projectData?.project_id
-            },
-          ],
-        },
+  const pinningProject = (projectData, isPinnedClicked, setIsPinnedClicked) => {
+       
+    setIsIconDisabled(true);
+    const getPinProjectResponse = pinProjects({
+      variables: {
+        projectid: projectData?.project_id
+      },
+    })
+    getPinProjectResponse.then(
+      (res) => {
+        setIsPinnedClicked(!isPinnedClicked)
+      },
+      (err) => {
+        if (err.message === t("MaxLimitReached")) {
+          displayErrorSnackBar(t("MaxLimitReached"))
+        } else {
+          displayErrorSnackBar(t("FailedToPinProject"))
+        }
       })
-      getPinProjectResponse.then(
-        (res) => {
-          setIsPinnedClicked(!isPinnedClicked)
-        },
-        (err) => {
-          if (err.message !== t("UNIQUENESS_VIOLATION")) {
-            displayErrorSnackBar(t("FailedToPinProject"))
-          }
-        })
-    } else {
-      displayErrorSnackBar(t("MaxLimitReached"))
-    }
   };
 
   /**

@@ -10,13 +10,10 @@ export const CREATE_PROJECT = gql`
 `;
 
 export const PIN_PROJECTS = gql`
-  mutation PinProjectByUserId($object: [pinned_project_insert_input!]!) {
-    insert_pinned_project(objects: $object) {
-      affected_rows
-      returning {
-        project_id
-        user_id
-      }
+  mutation PinProjectByUserId($projectid: Int!) {
+    fn_insert_pinned_project_by_userid(args: {project_id: $projectid}) {
+      project_id
+      user_id
     }
   }
 `;
