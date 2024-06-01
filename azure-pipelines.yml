@@ -202,7 +202,7 @@ stages:
                 --detect.project.version.name=webapp-main
                 --detect.source.path=$(Pipeline.Workspace)/s
                 --detect.acuracy.required=NPM
-                --detect.tools='DOCKER'
+                --detect.tools=DOCKER
                 --detect.docker.image=hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)
                 --detect.timeout=300
               DetectVersion: 'latest'
