@@ -259,6 +259,7 @@ const useFormulaVariable = (props) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    dispatch(setSelectedNodeDetails(result));
     dispatch(setAggregatorPanelDirty(false));
     setOpenNavigationConfirmation(false);
     props.removeTemporaryEdges();
