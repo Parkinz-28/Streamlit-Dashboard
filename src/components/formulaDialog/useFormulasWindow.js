@@ -262,6 +262,7 @@ const useFormulasWindow = (props) => {
                   aliasesList,
                   variablesList: removingErrors,
                   expressionList: updatedList,
+                  IsAggreInputDirty: true,
                 })
               );
               closeFormulaDialog();
