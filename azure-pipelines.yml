@@ -200,8 +200,6 @@ stages:
                 --detect.source.path=$(Pipeline.Workspace)/s
                 --detect.acuracy.required=NPM
                 --detect.timeout=300
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.diagnostic=true
                 --detect.tools='DOCKER'
                 --detect.docker.image='hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
               DetectVersion: 'latest'
