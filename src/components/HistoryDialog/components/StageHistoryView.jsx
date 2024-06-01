@@ -75,8 +75,9 @@ const StageHistoryView = (props) => {
 
     return (
         <>
-            {(props?.auditTracingData?.updated_values?.stage?.old !== null && props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
-                props?.auditTracingData?.note !== "" && props?.auditTracingData?.note !== null) ?
+            {(props?.auditTracingData?.updated_values?.stage?.old !== null &&
+                props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
+                props?.auditTracingData?.note !== "") &&
                 <HvDialogContent className={styling.projectNoteStyle}>
                     <HvDialogContent className={styling.projectNameStyle}>
                         <HvTypography className={styling.resourceNameStyle}>
@@ -98,21 +99,39 @@ const StageHistoryView = (props) => {
                             {props?.auditTracingData?.note}
                         </HvTypography>
                     </HvDialogContent>
-                </HvDialogContent>
-                : (props?.auditTracingData?.note !== "" && props?.auditTracingData?.note !== null) ?
-                    <HvDialogContent className={styling.projectNoteStyle}>
-                        <HvTypography className={styling.changedStage}>
+                </HvDialogContent>}
+            {(props?.auditTracingData?.updated_values?.stage?.old !== null &&
+                props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
+                props?.auditTracingData?.note === "") &&
+                <HvDialogContent className={styling.projectNoteStyle}>
+                    <HvDialogContent className={styling.projectNameStyle}>
+                        <HvTypography className={styling.resourceNameStyle}>
                             {t("StageChangeFromLabel")}
                         </HvTypography>
-                        <HvDialogContent className={styling.noteContentStyle}>
-                            <HvTypography className={styling.resourceNameStyle}>
-                                {t("Note")}
-                            </HvTypography>
-                            <HvTypography className={styling.noteCommenttStyle}>
-                                {props?.auditTracingData?.note}
-                            </HvTypography>
-                        </HvDialogContent>
-                    </HvDialogContent> : ""}
+                        <HvTypography className={styling.oldTitleStyle}>
+                            {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)}
+                        </HvTypography>
+                        {<img alt='' className={styling.nextStyle} src={ICONS.NEXT} />}
+                        <HvTypography className={styling.newTitleStyle}>
+                            {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
+                        </HvTypography>
+                    </HvDialogContent>
+                </HvDialogContent>}
+            {(props?.auditTracingData?.updated_values?.stage === undefined &&
+                props?.auditTracingData?.note !== "" ) &&
+                <HvDialogContent className={styling.projectNoteStyle}>
+                    <HvTypography className={styling.changedStage}>
+                        {t("StageChangeFromLabel")}
+                    </HvTypography>
+                    <HvDialogContent className={styling.noteContentStyle}>
+                        <HvTypography className={styling.resourceNameStyle}>
+                            {t("Note")}
+                        </HvTypography>
+                        <HvTypography className={styling.noteCommenttStyle}>
+                            {props?.auditTracingData?.note}
+                        </HvTypography>
+                    </HvDialogContent>
+                </HvDialogContent>}
             {props?.auditTracingData?.updated_values?.CurrentPublished !== null && props?.auditTracingData?.updated_values?.CurrentPublished !== undefined &&
                 <HvDialogContent className={styling.publishedStudyStyle}>
                     <HvTypography className={styling.resourceNameStyle}>

@@ -88,8 +88,8 @@ const ProjectHistoryView = (props) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         return (
-                            <>
-                                {audit?.updated_values &&
+                            <> 
+                                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
                                     <>
                                         <div className={styling.sectionStyle}>
                                             <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -112,7 +112,7 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
-                                        {!projectCreate && (
+                                        {!projectCreate && audit?.note !== null && (
                                             <StageHistoryView
                                                 auditTracingData={audit}
                                             />
@@ -164,7 +164,7 @@ const ProjectHistoryView = (props) => {
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         return (
                             <>
-                                {audit?.updated_values &&
+                                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
                                     <>
                                         <div className={styling.sectionStyle}>
                                             <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -187,7 +187,7 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
-                                        {!projectCreate && (
+                                        {!projectCreate && audit?.note !== null && (
                                             <StageHistoryView
                                                 auditTracingData={audit}
                                             />
@@ -238,8 +238,8 @@ const ProjectHistoryView = (props) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         return (
-                            <>
-                                {audit?.updated_values &&
+                            <> 
+                                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
                                     <>
                                         <div className={styling.sectionStyle}>
                                             <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -262,7 +262,7 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
-                                        {!projectCreate && (
+                                        {!projectCreate && audit?.note !== null && (
                                             <StageHistoryView
                                                 auditTracingData={audit}
                                             />
