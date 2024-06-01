@@ -28,7 +28,7 @@ const useStyles = makeStyles((theme) => ({
         padding: "2px 4px 2px 4px",
     },
     resourceNameStyle: {
-        marginRight: "5px",
+        margin: "0px 0px -10px -20px",
         lineHeight: "21px"
     },
     nextStyle: {
@@ -56,6 +56,12 @@ const useStyles = makeStyles((theme) => ({
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
     },
+    changedStage: {
+        margin: "0px 0px 5px 25px"
+    },
+    projectNoteStyle: {
+        margin: "0px 0px -18px 0px"
+    }
 }));
 
 const StageHistoryView = (props) => {
@@ -64,33 +70,68 @@ const StageHistoryView = (props) => {
     const { uid } = uuidv4();
 
     const stageNameConversion = (word) => {
-     return word?.toLowerCase().replace(/\b[a-z]/g, (match)=>match.toUpperCase())
+        return word?.toLowerCase().replace(/\b[a-z]/g, (match) => match.toUpperCase())
     }
 
     return (
         <>
-           {props?.auditTracingData?.updated_values?.stage?.old !== null && props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
-            <HvDialogContent className={styling.projectNameStyle}>
-                <HvTypography className={styling.resourceNameStyle}>
-                    {t("StageChangeFromLabel")} 
-                </HvTypography>
-                <HvTypography className={styling.oldTitleStyle}>
-                    {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)}
-                </HvTypography>
-                {<img alt='' className={styling.nextStyle} src={ICONS.NEXT} />}
-                <HvTypography className={styling.newTitleStyle}>
-                    {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
-                </HvTypography>
-            </HvDialogContent>}
-            {props?.auditTracingData?.note !== "" && props?.auditTracingData?.note !== null &&
-            <HvDialogContent className={styling.noteContentStyle}>
-                <HvTypography className={styling.resourceNameStyle}>
-                    {t("Note")}
-                </HvTypography>
-                <HvTypography className={styling.noteCommenttStyle}>
-                    {props?.auditTracingData?.note}
-                </HvTypography>
-            </HvDialogContent>}
+            {(props?.auditTracingData?.updated_values?.stage?.old !== null &&
+                props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
+                props?.auditTracingData?.note !== "") &&
+                <HvDialogContent className={styling.projectNoteStyle}>
+                    <HvDialogContent className={styling.projectNameStyle}>
+                        <HvTypography className={styling.resourceNameStyle}>
+                            {t("StageChangeFromLabel")}
+                        </HvTypography>
+                        <HvTypography className={styling.oldTitleStyle}>
+                            {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)}
+                        </HvTypography>
+                        {<img alt='' className={styling.nextStyle} src={ICONS.NEXT} />}
+                        <HvTypography className={styling.newTitleStyle}>
+                            {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
+                        </HvTypography>
+                    </HvDialogContent>
+                    <HvDialogContent className={styling.noteContentStyle}>
+                        <HvTypography className={styling.resourceNameStyle}>
+                            {t("Note")}
+                        </HvTypography>
+                        <HvTypography className={styling.noteCommenttStyle}>
+                            {props?.auditTracingData?.note}
+                        </HvTypography>
+                    </HvDialogContent>
+                </HvDialogContent>}
+            {(props?.auditTracingData?.updated_values?.stage?.old !== null &&
+                props?.auditTracingData?.updated_values?.stage?.old !== undefined &&
+                props?.auditTracingData?.note === "") &&
+                <HvDialogContent className={styling.projectNoteStyle}>
+                    <HvDialogContent className={styling.projectNameStyle}>
+                        <HvTypography className={styling.resourceNameStyle}>
+                            {t("StageChangeFromLabel")}
+                        </HvTypography>
+                        <HvTypography className={styling.oldTitleStyle}>
+                            {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.old)}
+                        </HvTypography>
+                        {<img alt='' className={styling.nextStyle} src={ICONS.NEXT} />}
+                        <HvTypography className={styling.newTitleStyle}>
+                            {stageNameConversion(props?.auditTracingData?.updated_values?.stage?.new)}
+                        </HvTypography>
+                    </HvDialogContent>
+                </HvDialogContent>}
+            {(props?.auditTracingData?.updated_values?.stage === undefined &&
+                props?.auditTracingData?.note !== "" ) &&
+                <HvDialogContent className={styling.projectNoteStyle}>
+                    <HvTypography className={styling.changedStage}>
+                        {t("StageChangeFromLabel")}
+                    </HvTypography>
+                    <HvDialogContent className={styling.noteContentStyle}>
+                        <HvTypography className={styling.resourceNameStyle}>
+                            {t("Note")}
+                        </HvTypography>
+                        <HvTypography className={styling.noteCommenttStyle}>
+                            {props?.auditTracingData?.note}
+                        </HvTypography>
+                    </HvDialogContent>
+                </HvDialogContent>}
             {props?.auditTracingData?.updated_values?.CurrentPublished !== null && props?.auditTracingData?.updated_values?.CurrentPublished !== undefined &&
                 <HvDialogContent className={styling.publishedStudyStyle}>
                     <HvTypography className={styling.resourceNameStyle}>
@@ -98,9 +139,9 @@ const StageHistoryView = (props) => {
                     </HvTypography>
                     {props?.auditTracingData?.updated_values?.CurrentPublished?.toReversed().map((publishedData) => {
                         return (
-                                <HvTypography key={`publishedData_${uid}`} className={styling.publishedDataStyle}>
-                                    {publishedData?.study_name} {t("v")}{publishedData?.version_num}
-                                </HvTypography>
+                            <HvTypography key={`publishedData_${uid}`} className={styling.publishedDataStyle}>
+                                {publishedData?.study_name} {t("v")}{publishedData?.version_num}
+                            </HvTypography>
                         )
                     })}
                 </HvDialogContent>}

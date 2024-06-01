@@ -7,6 +7,7 @@ import { useMutation } from "@apollo/client";
 import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
@@ -140,7 +141,7 @@ const useAutoBind = () => {
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
                                 valueType: map?.value_type || null,
-                                name: map?.source_param_key,
+                                name: map?.source_param_key_displayname,
                             },
                         })
                     );
@@ -157,6 +158,7 @@ const useAutoBind = () => {
                 const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
                 getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
             }	
+            dispatch(setWorkSpaceStatus(false));
         }
         const message = getDisplayMessage(applied, skipped);
         dispatch(closeAutoBind());

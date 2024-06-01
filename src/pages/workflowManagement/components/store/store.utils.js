@@ -2,7 +2,7 @@ import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getV
 import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
-import { resolveAliases, isSourceNodeAvailable } from "../vectorGenerator/vectorGeneratorUtil";
+import { resolveAliases, isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
 import { taskExecutionStatus, messageKeys } from "@core/enums";
 
@@ -120,6 +120,10 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
 
     if (isVectorSizeErrorFound) {
       updateVectorSizeValidationError(NodeObj, selectedNode, flatJsonInput);
+      return true;
+    }
+    let isVectorGeneratorValid = validateVectorGenerator(flatJsonInput, selectedNode?.InputMetadata);
+    if(isVectorGeneratorValid){
       return true;
     }
     return hasAnyError;
@@ -714,6 +718,7 @@ export const getNavigationDetails = (inputJson) => {
   return result;
 }
 
+let fileCount; // keeping this variable global to check file number, we need this to enable/disable calculate button if noOfFile=0
 export const isCTLModulationParameter = (parameterKey, initValues) => {
   initValues = JSON.parse(JSON.stringify(initValues));
   const getParsedValueForFileEstimate = (value) => {
@@ -734,9 +739,10 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
   };
 
   const displayFileEstimation = (max, min, step, pVal, qVal) => {
-    let noFiles = 0;
+    let noFiles;
     if(Array.isArray(max) && Array.isArray(min) && Array.isArray(pVal) && Array.isArray(qVal) && max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length){
       let n = max?.length;
+      noFiles = 0;
 
       for (let i = 0; i < n; i++) { 
         let mMax = Math.ceil(Math.round(max[i] / step * 1000) / 1000) * step;
@@ -748,6 +754,7 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
     } else {
       if(max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length) 
         {
+          noFiles = 0;
           let mMax = Math.ceil(Math.round(max / step * 1000) / 1000) * step;
           let mMin = Math.floor(Math.round(min / step * 1000) / 1000) * step;
           if (mMin <= mMax) {
@@ -779,6 +786,9 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
       pValue,
       qValue
     );
+    fileCount = noOfFiles;
     return noOfFiles;
+  } else if (fileCount === 0) {
+    return fileCount;
   }
 };

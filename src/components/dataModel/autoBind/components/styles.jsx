@@ -72,7 +72,7 @@ const useStyles = makeStyles((theme) => ({
     width: '55px',
     height: '28px',
     marginTop: '2px',
-    border: `2px dotted ${theme.hv.palette.accent.acce1}`,
+    border: `1px dotted ${theme.hv.palette.accent.acce1}`,
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
     borderRadius: '15px',
     alignItems: "center",

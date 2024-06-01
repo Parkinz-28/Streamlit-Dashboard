@@ -64,7 +64,8 @@ function TSETaskControlPanelView(props) {
     taskLastSeen,
     taskData,
     closeHistoryDialog,
-    taskResponse
+    taskResponse,
+    isEditClicked
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -239,6 +240,7 @@ function TSETaskControlPanelView(props) {
                 category="semantic"
                 className={classes.splitter}
               ></HvButton>
+              {!loadingInOut && !isLoading && 
               <HvDropDownMenu
                 id="download_dropdown"
                 keepOpened={false}
@@ -247,7 +249,7 @@ function TSETaskControlPanelView(props) {
                 onClick={(e, item) => {
                   onDownloadClick(item);
                 }}
-              />
+              />}
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}
                 id="toggle"
@@ -317,6 +319,7 @@ function TSETaskControlPanelView(props) {
           taskLastSeen={taskLastSeen}
           taskComponentName = {t("Mca")}
           taskResponse = {taskResponse}
+          isEditClicked = {isEditClicked}
         />
       )}
     </>

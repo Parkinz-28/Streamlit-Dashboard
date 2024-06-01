@@ -132,7 +132,7 @@ const AutoBindParameterMappings = (props) => {
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
                     <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key}</span>
                   </div>
-                  <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.GREYRIGHTARROW} /></span>
+                  <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW_DISABLED} /></span>
                   <div className={[borderStyle, classes.incompatibleDefaultStyle].join(" ")}>
                     <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key}</span>

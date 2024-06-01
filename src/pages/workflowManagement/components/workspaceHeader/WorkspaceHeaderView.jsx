@@ -7,9 +7,10 @@ import {
   HvContainer,
   HvTypography,
   HvDropDownMenu,
-  HvTooltip
+  HvTooltip,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add, Delete, Save, DocExcel, Deploy, Backwards } from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete, DocExcel, Deploy, Backwards } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
@@ -272,6 +273,9 @@ const useStyles = makeStyles((theme) => ({
   },
   hideVersionBtn: {
     display: 'none'
+  },
+  loaderDisplay: {
+    padding: "0 2px 0 2px"
   }
 }));
 
@@ -315,6 +319,7 @@ const WorkspaceHeaderView = (props) => {
     isViewerRole
   } = useWorkspaceHeader(props);
 
+  const { buttonLoader } = props;
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -506,14 +511,21 @@ const WorkspaceHeaderView = (props) => {
             <div className={classes.workspaceSave}>
               <HvButton
                 id={"save-Button"}
-                startIcon={<CompletedStep color={"atmo1"} />}
+                startIcon={
+                  buttonLoader ? (
+                    <HvLoading
+                      small
+                      className={classes.loaderDisplay}
+                    ></HvLoading>) :
+                    <CompletedStep color={"atmo1"} />
+                }
                 disabled={props.saveButton && !saveDraftAggregator}
                 onClick={() => {
                   dispatch(setSavedWorkspace(true));
                   props.handleSaveClick();
                 }}
               >
-                {t("Save")}
+                {!buttonLoader && t("Save")}
               </HvButton>
             </div>
           ) : !isContextOutdated && (workspaceOutdated === ARCHIVED || outdatedPopup) ? (

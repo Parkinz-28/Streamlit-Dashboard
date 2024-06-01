@@ -48,6 +48,7 @@ const useTSETaskControlPanel = (props) => {
   const [taskLastSeen, setTaskLastSeen] = useState();
   const [taskData, setTaskData] = useState();
   const [taskResponse, setTaskResponse] = useState();
+  const [isEditClicked , setIsEditClicked] = useState(false);
 
   useEffect(() => {
     getTaskDetailsInOut();
@@ -120,8 +121,8 @@ const useTSETaskControlPanel = (props) => {
   );
 
   useEffect(() => {
-    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && props?.getTaskNodeStatus?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
-      setExecutionStatus(props?.getTaskNodeStatus?.task_instance_execution[0]?.execution_status);
+    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+      setExecutionStatus(statusData?.task_instance_execution[0]?.execution_status);
     }
   }, [statusData, statusLoading]);
 
@@ -255,7 +256,7 @@ const useTSETaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       props.setPanel(false);
-      props.setSearchParams({})
+      setSearchParams({})
       props.unSelectNode();
     }
   }
@@ -324,10 +325,12 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
+    setIsEditClicked(false);
     dispatch(initiateCalculation())
   }
 
   const handleEditClick = async()=>{
+    setIsEditClicked(true);
     await handleTSENodeClickApi(false);
   }
 
@@ -380,7 +383,8 @@ const useTSETaskControlPanel = (props) => {
     taskLastSeen,
     taskData,
     closeHistoryDialog,
-    taskResponse
+    taskResponse,
+    isEditClicked
   };
 };
 

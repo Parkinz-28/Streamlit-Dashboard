@@ -13,13 +13,10 @@ import {
   removeVariable,
   resetFormulas,
   makeFormDirty,
-  updateExpressionValue,
   updateDeletedVariableName,
-  updateExpressionName,
   updateFormulaVariable,
   updateVariableValue,
   updateExpressionNameError,
-  resetSiplLiplValues,
   loadSuggestedVariables,
   updateFormulaMetaData,
   loadInitialValues,
@@ -68,6 +65,7 @@ import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setControlPanelDirty } from "../store/workspaceSlice";
+import { useSearchParams } from "react-router-dom";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -147,6 +145,8 @@ const useFormulasDialog = (props) => {
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
+  const [ , setSearchParams] = useSearchParams();
+
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -650,6 +650,7 @@ const useFormulasDialog = (props) => {
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+      setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
  
         const newAliasesData = addDetailsToMetaData(
@@ -671,7 +672,6 @@ const useFormulasDialog = (props) => {
         setOpenDataBindingPopup(false);
         props.setIsDirty(true);
         setSourceNodeName('');
-        setButtonLoader(false);
       }
     }, 10);
   };
@@ -996,7 +996,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase() });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
