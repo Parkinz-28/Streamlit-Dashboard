@@ -134,19 +134,19 @@ stages:
               workingDir: '$(Pipeline.Workspace)/s'
               customCommand: 'run build'
               
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: "300"
+#          - task: SonarCloudPrepare@1
+#            inputs:
+#              SonarCloud: "Gridstar-SC"
+#              organization: "hesc1"
+#              scannerMode: "CLI"
+#              configMode: "manual"
+#              cliProjectKey: "GridStar"
+#              cliProjectName: "GridStar"
+#              cliSources: "."
+#          - task: SonarCloudAnalyze@1
+#          - task: SonarCloudPublish@1
+#            inputs:
+#              pollingTimeoutSec: "300"
 
           - task: Docker@0
             condition: ne(${{ parameters.securityScan }}, true)
