@@ -162,7 +162,7 @@ stages:
 
           - task: SynopsysDetectTask@9
             condition: eq(${{ parameters.securityScan }}, true)
-            displayName: 'Docker Image Scan'
+            displayName: 'security Scan'
             inputs:
               BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
@@ -180,6 +180,30 @@ stages:
                 --detect.timeout=300
                 --logging.level.com.synopsys.integration=DEBUG
                 --detect.diagnostic=true
+              DetectVersion: 'latest'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.dockersecurityScan }}, true)
+            displayName: 'Docker Image Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.blackduck.signature.scanner.copyright.search=true
+                --detect.blackduck.signature.scanner.license.search=true
+                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
+                --detect.blackduck.signature.scanner.upload.source.mode=true
+                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
+                --detect.bdio.file.name="Gridstar_DockerImages-Main-bdio"
+                --detect.npm.dependency.types.excluded=DEV
+                --detect.project.name=Gridstar_DockerImages
+                --detect.project.version.name=webapp-main
+                --detect.source.path=$(Pipeline.Workspace)/s
+                --detect.acuracy.required=NPM
+                --detect.timeout=300
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.diagnostic=true
+                --detect.tools='SIGNATURE_SCAN,DOCKER'
+                --detect.docker.image='hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
               DetectVersion: 'latest'
 
           - task: Docker@0
