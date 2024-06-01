@@ -58,10 +58,10 @@ const CreatedHistoryView = (props) => {
                                 {props?.auditTracingData?.note.split('-')[0]}
                             </HvTypography>
                             <HvTypography className={styling.projectCopiedName}>
-                                {props?.auditTracingData?.note.split('-')[1]}
+                                {props?.auditTracingData?.note.split('-').length===3 && props?.auditTracingData?.note.split('-')[1]}
                             </HvTypography>
                             <HvTypography>
-                                {props?.auditTracingData?.note.split('-')[2].toLowerCase()}
+                                {props?.auditTracingData?.note.split('-').length===3 &&  props?.auditTracingData?.note.split('-')[2].toLowerCase()}
                             </HvTypography>
                         </HvDialogContent>
                     }
