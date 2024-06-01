@@ -282,7 +282,6 @@ const useFormulaVariable = (props) => {
     } else if (isSourceNodeUndefined) {
       displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
     } else {
-      dispatch(setSelectedNodeDetails(selectedNodeData));
       closingFormulaPopup();
     }
   };
