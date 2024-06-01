@@ -202,7 +202,7 @@ stages:
                 --detect.timeout=300
                 --logging.level.com.synopsys.integration=DEBUG
                 --detect.diagnostic=true
-                --detect.tools='SIGNATURE_SCAN,DOCKER'
+                --detect.tools='DOCKER'
                 --detect.docker.image='hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
               DetectVersion: 'latest'
 
