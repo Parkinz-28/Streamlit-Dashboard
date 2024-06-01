@@ -96,7 +96,7 @@ stages:
   - stage: DevBuild
     variables: 
      - group: hvdcgridstar-dev
-    displayName: "Webapp dev build"
+    displayName: "Webapp Dev build"
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/security-scanning'))
     jobs:
