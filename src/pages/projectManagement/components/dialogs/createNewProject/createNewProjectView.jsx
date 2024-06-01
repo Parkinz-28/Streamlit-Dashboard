@@ -29,9 +29,9 @@ import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { checkPrivileges } from "@core/utilities/privileges";
-import { ROLE_PRIVILEGES } from "@core/constants";
+import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
-
+ 
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
   topPadding: { padding: "1% 1%" },
@@ -46,8 +46,8 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogPopUp: {
     "& .HvDialog-paper": {
-      width: "800px",
-      maxHeight: "98%",
+      maxWidth: "800px",
+      maxHeight: "800px",
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
@@ -56,7 +56,7 @@ const useStyles = makeStyles((theme) => ({
   },
   nameInputs: {
     margin: "0 15px 0px 15px",
-    maxHeight: "120px",
+    maxHeight: "100px",
   },
   stationSettings: {
     padding: "8px 16px 0px 16px",
@@ -119,10 +119,16 @@ const useStyles = makeStyles((theme) => ({
   },
   contentScrollStyle: {
     "@media (min-height: 600px)": {
-      maxHeight: "calc(370px - ((550px - 100vh) / 2))",
+      maxHeight: "calc(370px - ((533px - 100vh) / 2))",
     },
-    "@media (min-height: 700px)": {
-      maxHeight: "62%",
+    "@media (min-height: 1000px)": {
+      maxHeight: "calc(370px - ((533px - 90vh) / 2))",
+    },
+    "@media (min-height: 1200px)": {
+      maxHeight: "calc(370px - ((600px - 80vh) / 2))",
+    },
+    "@media (min-height: 1400px)": {
+      maxHeight: "calc(370px - ((600px - 90vh) / 2))",
     },
     "@media (max-height: 599px)": {
       maxHeight: "calc(380px - ((650px - 100vh) / 2))",
@@ -163,10 +169,10 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "20px !important",
   },
   stationGridStyle: {
-    width: "120px",
+    width: "169px",
   },
   configurationStyle:{
-    width: 120,
+    width: "169px",
     marginLeft: "1px",
     marginRight: "1px",
     "& .HvListItem-root.HvListItem-condensed":{
@@ -174,13 +180,13 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   dropDownEnvEditStyle: {
-    minWidth: 120,
+    minWidth: "169px",
     "& .HvBaseDropdown-anchor":{
     cursor: 'not-allowed',
   },
 },
   configurationEditStyle:{
-    width: 120,
+    width: "169px",
     marginLeft: "1px",
     marginRight: "1px",
     "& .HvBaseDropdown-anchor":{
@@ -191,6 +197,7 @@ const useStyles = makeStyles((theme) => ({
    marginTop: '2px'
   },
   inputDefaultStyle: {
+    width: "169px",
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
@@ -240,10 +247,12 @@ const useStyles = makeStyles((theme) => ({
   },
   shortNameStation1: {
     padding: "9px 3px 0 0",
+    maxWidth: "16px"
   },
   shortNameStation: {
     "&:first-child": {
       padding: "30px 3px 0 0",
+      maxWidth: "16px"
     },
   },
   toggleStyle: {
@@ -272,8 +281,7 @@ const useStyles = makeStyles((theme) => ({
   },
   stationModifyMsg:{
     margin: '-7px 0px 7px 15px'
-  },
-
+  }, 
   disabledDropDown: {
     "& .HvDropdown-arrow": {
       display: "none",
@@ -307,10 +315,10 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.hv.palette.semantic.sema20
   },
   shortNameInput: {
-    paddingLeft: 8
+    paddingLeft: "8px !important"
   }
 }));
-
+ 
 function CreateNewProject(props) {
   const {
     onSubmit,
@@ -387,7 +395,7 @@ function CreateNewProject(props) {
       ></Controller>
     );
   });
-
+ 
   let editStudyData = studyData?.map((study, index) => {
     const itemId = study?.study_id;
     return (
@@ -410,26 +418,24 @@ function CreateNewProject(props) {
       ></Controller>
     );
   });
-
+ 
   const uniqueCountryListObject = countryList.map(JSON.stringify);
   const uniqueSet = new Set(uniqueCountryListObject);
-  const uniqueArray = Array.from(uniqueSet).map(JSON.parse);
-
+  const uniqueArray = Array.from(uniqueSet).map(JSON.parse); 
   const uniqueEnvironmentListObject = environmentList?.map(JSON.stringify);
   const uniqueEnvironmentSet = new Set(uniqueEnvironmentListObject);
-  const uniqueEnvironmentArray = Array.from(uniqueEnvironmentSet).map(
-    JSON.parse
-  );
-
+  const uniqueEnvironmentArray = Array.from(uniqueEnvironmentSet).map(JSON.parse);
   const uniqueConfigurationListObject = configurationList?.map(JSON.stringify);
   const uniqueConfigurationSet = new Set(uniqueConfigurationListObject);
-  const uniqueConfigurationArray = Array.from(uniqueConfigurationSet).map(
-    JSON.parse
-  );
-
+  const uniqueConfigurationArray = Array.from(uniqueConfigurationSet).map(JSON.parse);
+ 
   const displayStation = () => {
-    return stations.map((element, index) => (
-      <HvGrid container spacing={2} key={"stationName" + [index]}>
+    return stations.map((element, index) => {
+      const viewStationName = STATION_NAME_SCHEMA + [index] === STATION_NAME_ZERO ? t("StationName") : null;
+      const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null
+      const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null
+      
+      return (<HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
         <HvGrid item md={12}  className={
               index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
             }>
@@ -440,26 +446,17 @@ function CreateNewProject(props) {
             }
           >
             S{`${[index + 1]}`}
-          </HvGrid>
-
+          </HvGrid> 
           <HvGrid item md={3}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
             isProjectNotArchived ? (
               <Controller
                 name={"stationCountry" + [index]}
-                control={control}
+                control={control}            
                 render={({ field: { name } }) => (
-                  <HvTooltip title={element?.stationCountry?.length !==0 ? (
-                    <HvTypography>
-                      {Array.isArray(element?.stationCountry)
-                        ? [...new Set(element?.stationCountry.filter(country => country.selected).map(country => country.label))].join(', ')
-                        : element?.stationCountry
-                      }
-                    </HvTypography>
-                  ) : null}>
-                    <HvDropdown
-                      maxHeight={200}
+                    <HvDropdown                   
+                      maxHeight={200}                      
                       className={styling.stationGridStyle}
                       name={name}
                       label={
@@ -485,11 +482,11 @@ function CreateNewProject(props) {
                     }}
                       status={parseStatus(name)}
                       showSearch
+                      hasTooltips
                       statusMessage={parseStatusMessage(name)}
                       placeholder={t("DropdownDescriptionPlaceholder")}
-                    />
-                  </HvTooltip>
-                )}
+                    />                
+                  )}
               />
             ) : (
               <div className={styling.viewOnly}>
@@ -507,20 +504,19 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-
           <HvGrid item md={3} className={styling.stationGridStyle}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
             isProjectNotArchived ? (
               <Controller
-                name={"stationName" + [index]}
+                name={STATION_NAME_SCHEMA + [index]}
                 control={control}
                 render={({ field: { name } }) => (
                   <HvInput
-                    id={"stationName" + [index]}
+                    id={STATION_NAME_SCHEMA + [index]}
                     name={name}
                     label={
-                      "stationName" + [index] === "stationName0"
+                      STATION_NAME_SCHEMA + [index] === "stationName0"
                         ? t("StationName")
                         : null
                     }
@@ -544,9 +540,7 @@ function CreateNewProject(props) {
             ) : (
               <div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">
-                  {"stationName" + [index] === "stationName0"
-                    ? t("StationName")
-                    : null}
+                  {viewStationName}
                 </HvTypography>
                 <HvTypography>
                   {
@@ -570,11 +564,7 @@ function CreateNewProject(props) {
                     height={74}
                     className={styling.dropDownEnvEditStyle}
                     name={name}
-                    label={
-                      "stationEnvironment" + [index] === "stationEnvironment0"
-                        ? t("StationEnvironment")
-                        : null
-                    }
+                    label={dropDownStationEnvironment}
                     id={"stationEnvironment" + [index]}
                     hasTooltips={true}
                     singleSelectionToggle={false}
@@ -596,15 +586,13 @@ function CreateNewProject(props) {
                     classes={{
                       dropdownHeader: (Object.keys(props?.selectedProjectData || {}).length) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
                     }}
-                  /> 
+                  />
                 )}
               />
             ) : (
               <div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">
-                  {"stationEnvironment" + [index] === "stationEnvironment0"
-                    ? t("StationEnvironment")
-                    : null}
+                  {dropDownStationEnvironment}
                 </HvTypography>
                 <HvTypography>
                   {
@@ -615,26 +603,20 @@ function CreateNewProject(props) {
               </div>
             )}
           </HvGrid>
-
           <HvGrid item md={3}>
             {isEditPriviliges &&
             !props.openProjectInfo &&
             isProjectNotArchived ? (
               <Controller
-                name={"stationConfiguration" + [index]}
+                name={STATION_CONFIGURATION_SCHEMA + [index]}
                 control={control}
                 render={({ field: { name } }) => (
                   <HvDropdown
                     height={140}
                     className={(Object.keys(props?.selectedProjectData || {}).length) ? styling.configurationEditStyle : styling.configurationStyle}
                     name={name}
-                    label={
-                      "stationConfiguration" + [index] ===
-                      "stationConfiguration0"
-                        ? t("StationConfiguration")
-                        : null
-                    }
-                    id={"stationConfiguration" + [index]}
+                    label={stationConfigurationName}
+                    id={STATION_CONFIGURATION_SCHEMA + [index]}
                     hasTooltips={true}
                     singleSelectionToggle={false}
                     values={
@@ -661,7 +643,7 @@ function CreateNewProject(props) {
             ) : (
               <div className={styling.viewOnly}>
                 <HvTypography variant= "highlightText">
-                  {"stationConfiguration" + [index] === "stationConfiguration0"
+                  {STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO
                     ? t("StationConfiguration")
                     : null}
                 </HvTypography>
@@ -679,7 +661,7 @@ function CreateNewProject(props) {
             isProjectNotArchived && (
           <HvGrid item md={1}>
             <HvButton
-              style={{ marginTop: index === 0 ? "21px" : "5px" }}
+              style={{ marginTop: index === 0 ? "21px" : "0px" }}
               category="ghost"
               icon
               onClick={() => {
@@ -694,9 +676,9 @@ function CreateNewProject(props) {
         )}
         </HvGrid>
       </HvGrid>
-    ));
+    )});
   };
-
+ 
   return (
     <>
       <HvDialog
@@ -778,7 +760,7 @@ function CreateNewProject(props) {
                   )}
                   <br />
                 </HvGrid>
-                <HvGrid item md={3}>
+                <HvGrid item md={3} classes={{root: styling.shortNameInput}}>
                   {Object.keys(props?.selectedProjectData || {}).length ? (
                     <>
                       {isEditPriviliges && !props.openProjectInfo &&
@@ -796,7 +778,6 @@ function CreateNewProject(props) {
                               className={
                                 `${appStyles.inputDefaultStyle}`
                               }
-                              classes={{root: appStyles.shortNameInput}}
                               placeholder={t("DescriptionAreaPlaceHolder")}
                               defaultValue={
                                 props?.selectedProjectData?.short_name
@@ -840,10 +821,8 @@ function CreateNewProject(props) {
                       </HvGrid>
                     </HvPanel>
                   )}
-
                   <br />
                 </HvGrid>
-
                 <HvGrid
                   item
                   className={
@@ -1017,11 +996,11 @@ function CreateNewProject(props) {
     </>
   );
 }
-
+ 
 CreateNewProject.propTypes = {
   openEditProject: PropTypes.bool,
   selectedProjectData: PropTypes.object,
   openProjectInfo: PropTypes.bool
 };
-
+ 
 export default React.memo(CreateNewProject);
