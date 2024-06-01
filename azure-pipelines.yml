@@ -164,7 +164,7 @@ stages:
             condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'Docker Image Scan'
             inputs:
-              BlackDuckService: 'Dummy_blackducktest'
+              BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
                 --detect.blackduck.signature.scanner.copyright.search=true
                 --detect.blackduck.signature.scanner.license.search=true
