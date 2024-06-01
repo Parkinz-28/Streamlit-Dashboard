@@ -29,7 +29,7 @@ import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { checkPrivileges } from "@core/utilities/privileges";
-import { ROLE_PRIVILEGES } from "@core/constants";
+import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
  
 const useStyles = makeStyles((theme) => ({
@@ -431,11 +431,11 @@ function CreateNewProject(props) {
  
   const displayStation = () => {
     return stations.map((element, index) => {
-      const viewStationName = "stationName" + [index] === "stationName0" ? t("StationName") : null;
-      const dropDownStationEnvironment =  "stationEnvironment" + [index] === "stationEnvironment0" ? t("StationEnvironment") : null
-      const stationConfigurationName = "stationConfiguration" + [index] === "stationConfiguration0" ? t("StationConfiguration") : null
+      const viewStationName = STATION_NAME_SCHEMA + [index] === STATION_NAME_ZERO ? t("StationName") : null;
+      const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null
+      const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null
       
-      return (<HvGrid container spacing={2} key={"stationName" + [index]}>
+      return (<HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
         <HvGrid item md={12}  className={
               index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
             }>
@@ -509,14 +509,14 @@ function CreateNewProject(props) {
             !props.openProjectInfo &&
             isProjectNotArchived ? (
               <Controller
-                name={"stationName" + [index]}
+                name={STATION_NAME_SCHEMA + [index]}
                 control={control}
                 render={({ field: { name } }) => (
                   <HvInput
-                    id={"stationName" + [index]}
+                    id={STATION_NAME_SCHEMA + [index]}
                     name={name}
                     label={
-                      "stationName" + [index] === "stationName0"
+                      STATION_NAME_SCHEMA + [index] === "stationName0"
                         ? t("StationName")
                         : null
                     }
@@ -608,7 +608,7 @@ function CreateNewProject(props) {
             !props.openProjectInfo &&
             isProjectNotArchived ? (
               <Controller
-                name={"stationConfiguration" + [index]}
+                name={STATION_CONFIGURATION_SCHEMA + [index]}
                 control={control}
                 render={({ field: { name } }) => (
                   <HvDropdown
@@ -616,7 +616,7 @@ function CreateNewProject(props) {
                     className={(Object.keys(props?.selectedProjectData || {}).length) ? styling.configurationEditStyle : styling.configurationStyle}
                     name={name}
                     label={stationConfigurationName}
-                    id={"stationConfiguration" + [index]}
+                    id={STATION_CONFIGURATION_SCHEMA + [index]}
                     hasTooltips={true}
                     singleSelectionToggle={false}
                     values={
@@ -643,7 +643,7 @@ function CreateNewProject(props) {
             ) : (
               <div className={styling.viewOnly}>
                 <HvTypography variant= "highlightText">
-                  {"stationConfiguration" + [index] === "stationConfiguration0"
+                  {STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO
                     ? t("StationConfiguration")
                     : null}
                 </HvTypography>
