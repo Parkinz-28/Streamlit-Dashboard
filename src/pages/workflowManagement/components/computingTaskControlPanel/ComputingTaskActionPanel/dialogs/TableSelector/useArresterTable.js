@@ -443,7 +443,7 @@ const useArresterTable = (props) => {
           origin: map?.source_type,
           sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
           valueType: map?.value_type || null,
-          name: map?.source_param_key
+          name: map?.source_param_key_displayname
         };  
 
         let tempBindingKeys = parseInt(

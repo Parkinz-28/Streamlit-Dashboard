@@ -141,7 +141,7 @@ const useAutoBind = () => {
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
                                 valueType: map?.value_type || null,
-                                name: map?.source_param_key,
+                                name: map?.source_param_key_displayname,
                             },
                         })
                     );
