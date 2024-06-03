@@ -258,8 +258,8 @@ const useComputingTaskControlPanel = (props) => {
   const updateControlPanelValues = (resultObject, isInstanceData) => {
     setIsLoading(false);
     const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id);
-    processResponseData(resultObject, isArresterTaskNode, isInstanceData);
     dispatch(updateTaskDetails(resultObject));
+    processResponseData(resultObject, isArresterTaskNode, isInstanceData);
   }
 
   const enableOrDisableParameters = (resultObject, isInstanceData) => {
@@ -678,6 +678,15 @@ const useComputingTaskControlPanel = (props) => {
     setIsAssetDialogOpened(true);
   }
   
+  const getNodeStatus = (default_status, current_status) => {
+    if(current_status === null){
+      if(default_status === taskExecutionStatus.PreparationNeeded || default_status === taskExecutionStatus.Uninitialized) return true
+      return false
+    }
+    if(current_status === taskExecutionStatus.PreparationNeeded || current_status === taskExecutionStatus.Uninitialized) return true
+    return false
+  }
+
   return {
     isPublished,
     isViewerRole,
@@ -699,7 +708,8 @@ const useComputingTaskControlPanel = (props) => {
     handleOpenDownloadAsset,
     fileCount,
     setSearchParams,
-    searchParams
+    searchParams,
+    getNodeStatus
   };
 };
 
