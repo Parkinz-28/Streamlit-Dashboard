@@ -675,6 +675,7 @@ export const UP = "UP";
 export const RIGHTARROW = "RIGHTARROW";
 export const DISABLED = "DISABLED";
 export const DOTTED = "DOTTED";
+export const BINDINGDOTTED = "BINDINGDOTTED";
 export const COPY_PASTE_NODE = "copy paste node";
 export const STATION_NAME_ZERO= "stationName0";
 export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";

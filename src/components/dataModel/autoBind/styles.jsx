@@ -1,5 +1,8 @@
 import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
+  loaderDisplay: {
+    padding: "0 2px 0 2px"
+  },
   NoBindingsErrorContainer:{
     display: "flex",
     paddingLeft: "20px",
@@ -26,6 +29,8 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
+      marginTop: -4,
+      marginRight: -4,
     }
   },
   titleStyle: {

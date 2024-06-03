@@ -20,12 +20,11 @@ const AutoBindParameterMappings = (props) => {
   const { uid } = uuidv4();
   const [expanded, setExpanded] = useState(false);
   const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const { mappings, shouldRefreshParameterMappings, selectedSourceNodes } = useSelector(
+  const { mappings, selectedSourceNodes } = useSelector(
     (state) => {
       const store = state.autoBindStore;
       return {
         mappings: store.mappings,
-        shouldRefreshParameterMappings: store.shouldRefreshParameterMappings,
         selectedSourceNodes: store.selectedSourceNodes || [],
       }
     }
@@ -36,7 +35,8 @@ const AutoBindParameterMappings = (props) => {
     anchorEl,
     open,
     hoveredRow,
-    isDataLoading
+    isDataLoading,
+    parametersLoading
   } = useAutoBindSources(props);
 
   const handleExpandChange = () => {
@@ -49,8 +49,8 @@ const AutoBindParameterMappings = (props) => {
   const hasSources = selectedSourceNodes.filter((s) => s.sourceInstance !== null).length > 0
 
   return (<>
-    {shouldRefreshParameterMappings && <HvLoading></HvLoading>}
-    {!shouldRefreshParameterMappings &&
+    {parametersLoading && <HvLoading></HvLoading>}
+    {!parametersLoading &&
       hasSources &&
       <Accordion expanded={expanded} onChange={handleExpandChange}
         className={classes.accordionHeader}

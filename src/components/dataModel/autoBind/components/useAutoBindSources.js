@@ -14,7 +14,7 @@ const useAutoBindSources = (props) => {
     const [anchorEl, setAnchorEl] = useState(null)
     const [hoveredRow, setHoveredRow] = useState([])
     const { workSpaceId, TargetInstance } = props;
-    const [getMappingParameters] = useLazyQuery(GET_MAPPING_PARAMETERS, { fetchPolicy: 'no-cache' });
+    const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
       );
@@ -153,7 +153,8 @@ const useAutoBindSources = (props) => {
         anchorEl,
         open,
         hoveredRow,
-        isDataLoading
+        isDataLoading,
+        parametersLoading
     };
 };
 

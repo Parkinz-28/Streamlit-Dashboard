@@ -14,6 +14,7 @@ const useAutoBind = () => {
     const { t } = useTranslation();
     const { displaySuccessSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
+    const [buttonLoader, setButtonLoader] = useState(false);
     const [getAutoBindSourcesData] = useMutation(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const TargetInstance = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails);
@@ -65,11 +66,11 @@ const useAutoBind = () => {
     const onCloseClickHandler = () => {
         dispatch(closeAutoBind());
     }
+    const getValueByPath = (model, path) => {
+        return path?.split('.')
+            .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
+    }
     const onSubmitClickHandler = () => {
-        const getValueByPath = (model, path) => {
-            return path?.split('.')
-                .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
-        }
         if (sourceSuggestions.length === 0) {
             dispatch(setErrorState(true));
             return;
@@ -155,17 +156,18 @@ const useAutoBind = () => {
                 deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
             }
             if (sourceNodes.length > 0) {
-                const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
+                    const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
                 getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
-            }	
+            }
             dispatch(setWorkSpaceStatus(false));
         }
         const message = getDisplayMessage(applied, skipped);
+        setButtonLoader(false);
         dispatch(closeAutoBind());
         if (applied > 0 && includeAutoSaveDraft) {
             dispatch(autoSaveDraft());
         }
-        if(submitCallBackFunc){
+            if(submitCallBackFunc){
             submitCallBackFunc(appliedMappings);
         }
         displaySuccessSnackBar(message);
@@ -196,7 +198,9 @@ const useAutoBind = () => {
         canAddSource,
         isSourcesLoading,
         appliedMappings,
-        selectedSourceNodes
+        selectedSourceNodes,
+        buttonLoader,
+        setButtonLoader
     };
 };
 

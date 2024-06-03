@@ -110,6 +110,8 @@ import RightArrow from "./RightArrow.svg";
 import RightArrowUp from "./RightArrowUp.svg";
 import RightArrowDisabled from "./RightArrowDisabled.svg";
 import RightArrowDisabledUp from "./RightArrowDisabledUp.svg";
+import BindingDotted from "./BindingDotted.svg";
+import BindingDottedUp from "./BindingDottedUp.svg";
 import Line from "./Line.svg";
 import LineDisabled from "./LineDisabled.svg";
 import LineDotted from "./LineDotted.svg";
@@ -246,6 +248,8 @@ export const ICONS = {
   RIGHTARROWUP: RightArrowUp,
   RIGHTARROW_DISABLED: RightArrowDisabled,
   RIGHTARROW_DISABLEDUP: RightArrowDisabledUp,
+  BINDINGDOTTED: BindingDotted,
+  BINDINGDOTTEDUP: BindingDottedUp,
   RIGHTARROWDOTTED: RightArrowDotted,
   RIGHTARROWDOTTEDUP: RightArrowDottedUp,
   NEXT: Next,

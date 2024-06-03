@@ -7,7 +7,8 @@ import {
   HvDialogActions,
   HvButton,
   HvDialogContent,
-  HvTypography 
+  HvTypography,
+  HvLoading 
 } from "@hitachivantara/uikit-react-core";
 import AutoBindSources from "./components/AutoBindSources";
 import useAutoBind from './useAutoBind';
@@ -29,7 +30,9 @@ const AutoBindView = (props) => {
     canAddSource,
     isSourcesLoading,
     appliedMappings,
-    selectedSourceNodes
+    selectedSourceNodes,
+    buttonLoader,
+    setButtonLoader
   } = useAutoBind(props);
   const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null)
   return (
@@ -82,8 +85,20 @@ const AutoBindView = (props) => {
         </HvButton>
         <HvButton
           id="Create-new-version-btn"
+          startIcon={
+            buttonLoader && (
+              <HvLoading
+                small
+                color="white"
+                className={classes.loaderDisplay}
+              ></HvLoading>
+            )
+          }
           onClick={() => {
-           if(!isDataLoading){ onSubmitClickHandler() }
+            if (!isDataLoading) {
+              setButtonLoader(true);
+              onSubmitClickHandler();
+            }
           }}
         >
           {t("CreateBindings")}

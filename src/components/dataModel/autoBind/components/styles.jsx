@@ -57,8 +57,8 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingCount: {
     display: "flex",
-    width: '55px',
-    height: '28px',
+    width: '58px',
+    height: '32px',
     marginTop: '2px',
     color: theme.hv.palette.atmosphere.atmo1,
     border: `0px 2px solid  ${theme.hv.palette.accent.acce2}`,
@@ -69,8 +69,8 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingNoCount: {
     display: "flex",
-    width: '55px',
-    height: '28px',
+    width: '58px',
+    height: '32px',
     marginTop: '2px',
     border: `1px dotted ${theme.hv.palette.accent.acce1}`,
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
@@ -306,10 +306,10 @@ const useStyles = makeStyles((theme) => ({
     borderTop: 'none !important'
   },
   drodownBox: {
-    width: "80%",
+    width: "82%",
     marginLeft: "16px",
     "&.HvDropdown-selection":{
-      maxWidth: "280 px",
+      maxWidth: "300 px",
       marginLeft: "20px"
     }
     },

@@ -9,7 +9,7 @@ import useAutoBindSources from './useAutoBindSources';
 import { taskExecutionStatus } from '@core/enums';
 import { Add } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
-import { UP, RIGHTARROW, DOTTED, DISABLED } from '@core/constants';
+import { UP, RIGHTARROW, DISABLED, BINDINGDOTTED } from '@core/constants';
 
 const AutoBindSources = (props) => {
     const { t } = useTranslation();
@@ -102,19 +102,7 @@ const AutoBindSources = (props) => {
     const prepareRightArrow = (sourceNode, index) => {
         const isUp = index > 0 ? UP : '';
         if (sourceNode?.sourceInstance === null) {
-            let rightDootedArrow = <img alt="" src={ICONS[`${RIGHTARROW + DOTTED}`]}></img>
-            if (index > 0) {
-                rightDootedArrow = (<div className={classes.columnDirection}>
-                    <img alt="" src={ICONS[`${RIGHTARROW + DOTTED + isUp}`]}></img>
-                    <div></div>
-                </div>)
-            }
-            return (<div className={classes.bindingContainer}>
-                    <img alt="" src={ICONS.LINEDOTTED}></img>
-                    <div id="count" className={classes.bindingNoCount}>
-                        <img alt='' src={ICONS.ATICON}/></div>
-                    {rightDootedArrow}
-                </div>)
+            return <img alt="" src={ICONS[`${BINDINGDOTTED + isUp}`]}></img>
         }
         const bindingCount = getBindingsCount(sourceNode);
         let rightArrow = <img alt="" src={bindingCount === 0 ? ICONS[`${RIGHTARROW}_${DISABLED + isUp}`] : ICONS[RIGHTARROW + isUp]}></img>
