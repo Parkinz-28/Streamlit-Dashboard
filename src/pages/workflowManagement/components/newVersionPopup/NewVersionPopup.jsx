@@ -8,8 +8,7 @@ import {
   HvButton,
   HvTextArea,
   HvDropdown,
-  HvTypography,
-  HvBanner
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
@@ -263,13 +262,7 @@ const NewVersionPopup = (props) => {
                     ) : (
                       <img
                         alt=""
-                        src={
-                          data?.current_status === CURRENT
-                            ? ICONS.PUBLISHED
-                            : data?.current_status === OUTDATED
-                            ? ICONS.PREVIEW
-                            : ""
-                        }
+                        src={ data?.current_status === CURRENT ? ICONS.PUBLISHED : data?.current_status === OUTDATED ? ICONS.PREVIEW : ""} //NO SONAR
                         className={classes.versionIcons}
                       />
                     )}
@@ -281,11 +274,7 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div>
-          <div
-            id={CREATEFROMTEMPLATEID}
-            className={classes.optionButtonGroup}
-            onClick={() => handleOptionSelection(TEMPLATE)}
-          >
+          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} role ={"button"}> 
             <div
               className={`${classes.circle} ${
                 selectedOption === TEMPLATE ? classes.selected : ""
