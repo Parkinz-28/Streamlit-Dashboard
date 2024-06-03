@@ -231,7 +231,6 @@ const NewVersionPopup = (props) => {
               id={COPYPREVIOUSVERSIONID}
               className={classes.selectionButton}
               onClick={() => handleOptionSelection(COPY)}
-              role= "button"
               tabIndex={0}
             >
               <div
@@ -287,7 +286,7 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div>
-          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} role ="button" tabIndex={0} > 
+          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)}  tabIndex={0} > 
             <div
               className={`${classes.circle} ${
                 selectedOption === TEMPLATE ? classes.selected : ""
@@ -299,7 +298,6 @@ const NewVersionPopup = (props) => {
             id={CREATEFROMBLANKID}
             className={classes.optionButtonGroup}
             onClick={() => handleOptionSelection(BLANK)}
-            role ="button" 
             tabIndex={0}
           >
             <div
