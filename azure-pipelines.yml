@@ -28,11 +28,6 @@ parameters:
   type: boolean
   default: false
 
-- name: dockersecurityScan
-  displayName: DockerSecurityScan
-  type: boolean
-  default: false
-
 pool:
   name: DevOps
   demands: 
@@ -98,7 +93,7 @@ stages:
      - group: hvdcgridstar-dev
     displayName: "Webapp Dev build"
     condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/security-scanning'))
+      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
       - job: Build
         displayName: "Build"
@@ -134,19 +129,19 @@ stages:
               workingDir: '$(Pipeline.Workspace)/s'
               customCommand: 'run build'
               
-#          - task: SonarCloudPrepare@1
-#            inputs:
-#              SonarCloud: "Gridstar-SC"
-#              organization: "hesc1"
-#              scannerMode: "CLI"
-#              configMode: "manual"
-#              cliProjectKey: "GridStar"
-#              cliProjectName: "GridStar"
-#              cliSources: "."
-#          - task: SonarCloudAnalyze@1
-#          - task: SonarCloudPublish@1
-#            inputs:
-#              pollingTimeoutSec: "300"
+          - task: SonarCloudPrepare@1
+            inputs:
+              SonarCloud: "Gridstar-SC"
+              organization: "hesc1"
+              scannerMode: "CLI"
+              configMode: "manual"
+              cliProjectKey: "GridStar"
+              cliProjectName: "GridStar"
+              cliSources: "."
+          - task: SonarCloudAnalyze@1
+          - task: SonarCloudPublish@1
+            inputs:
+              pollingTimeoutSec: "300"
 
           - task: Docker@0
             condition: ne(${{ parameters.securityScan }}, true)
@@ -183,33 +178,8 @@ stages:
               DetectVersion: 'latest'
 
           - task: Docker@0
-            condition: ne(${{ parameters.securityScan }}, true)
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Run a Docker command'
-              customCommand: 'pull hvdcgridstarnonprod.azurecr.io/nginx:stable'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.dockersecurityScan }}, true)
-            displayName: 'Docker Image Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.bdio.file.name="Gridstar_DockerImages-Main-bdio"
-                --detect.project.name=Gridstar_DockerImages
-                --detect.project.version.name=webapp-main
-                --detect.tools=DOCKER
-                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
-                --detect.docker.platform.top.layer.id=sha256:694e3980a1e12f9ead2eadfd04e7bd2ea8d0899b0f3964142ae267a37d5cf28a
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.dockersecurityScan }}, true)) 
+            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true)) 
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
