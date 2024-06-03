@@ -153,44 +153,43 @@ const handleLeavePage = (e) => {
 const handleAutoSuggestion = (event) => {
     const formula = event.target.value;
     let isLastValueSymbol = "";
-    if (!formula) {
+    if (!formula || (isLastValueSymbol = checkMathemticalSymbols(
+      formula.charAt(formula.length - 1)
+    ))) {
       setShowAutoSuggestion(true);
       props.setSelectedIndex(props.index);
-    } else if (formula &&
-      (isLastValueSymbol = checkMathemticalSymbols(
-        formula.charAt(formula.length - 1)
-      ))
-    ) {
-      setShowAutoSuggestion(true);
-      props.setSelectedIndex(props.index);
-    }
+    } 
   };
 
-const handlingSuggestionClick = (event, selectedValue) => {
-  const validCurrentValue = checkMathemticalSymbols(event.target.textContent);
-  const previousValue = props.expressionDetails?.expressionFormula;
-  let lastSymbolIndex = 0;
-
-  if (previousValue) {
-    const symbols = ["+", "-", "*", "/", ",", "^", "(", ")"];
-    lastSymbolIndex = Math.max(
-      ...symbols.map((symbol) => previousValue.lastIndexOf(symbol))
+  const handlingSuggestionClick = (event, selectedValue) => {
+    const validCurrentValue = checkMathemticalSymbols(event.target.textContent);
+    const previousValue = props.expressionDetails?.expressionFormula;
+    let lastSymbolIndex = 0;
+   
+    if (previousValue) {
+      const symbols = ["+", "-", "*", "/", ",", "^", "(", ")"];
+      lastSymbolIndex = Math.max(
+        ...symbols.map((symbol) => previousValue.lastIndexOf(symbol))
+      );
+    }
+   
+    let newValue = selectedValue?.label;
+    if(previousValue === null){
+      newValue = selectedValue?.label;
+    }
+    if(previousValue !== null && previousValue){
+      newValue=validCurrentValue ? previousValue + selectedValue?.label :previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
+    }
+   
+    updateValue(
+     previousValue === null || previousValue
+        ? newValue
+        : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`,
+      props.index,
+      EXPRESSIONFORMULA
     );
-  }
-  updateValue(
-    props.expressionDetails?.expressionFormula === null ||
-      props.expressionDetails?.expressionFormula
-      ? previousValue === null
-        ? selectedValue?.label
-        : validCurrentValue
-        ? previousValue + selectedValue?.label
-        : previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
-      : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`,
-    props.index,
-    EXPRESSIONFORMULA
-  );
-  setShowAutoSuggestion(false);
-};
+    setShowAutoSuggestion(false);
+  };
 
   const hideSuggestions = () => {
     setShowAutoSuggestion(false);
