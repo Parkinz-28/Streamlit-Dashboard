@@ -679,12 +679,13 @@ const useComputingTaskControlPanel = (props) => {
   }
   
   const getNodeStatus = (default_status, current_status) => {
+    const preparationNeeded = taskExecutionStatus.PreparationNeeded;
+    const uninitialized = taskExecutionStatus.Uninitialized;
     if(current_status === null){
-      if(default_status === taskExecutionStatus.PreparationNeeded || default_status === taskExecutionStatus.Uninitialized) return true
-      return false
+      return (default_status === preparationNeeded || default_status === uninitialized);
+    }else{
+      return (current_status === preparationNeeded || current_status === uninitialized);
     }
-    if(current_status === taskExecutionStatus.PreparationNeeded || current_status === taskExecutionStatus.Uninitialized) return true
-    return false
   }
 
   return {
