@@ -27,9 +27,12 @@ parameters:
   displayName: SecurityScan
   type: boolean
   default: false
-  
+
 pool:
-  vmImage: ubuntu-latest
+  name: DevOps
+  demands: 
+    - Agent.name -equals GridstarAgent
+    - Agent.version -equals 3.239.1
 
 variables: 
   - group: commonVariable-hvdcgridstar
@@ -84,16 +87,11 @@ stages:
           - task: SonarCloudPublish@1
             inputs:
               pollingTimeoutSec: "300"
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
 
   - stage: DevBuild
     variables: 
      - group: hvdcgridstar-dev
-    displayName: "Webapp dev build"
+    displayName: "Webapp Dev build"
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
@@ -106,8 +104,11 @@ stages:
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
-                command: 'install'
+              command: custom
+              workingDir: '$(Pipeline.Workspace)/s'
+              customCommand: 'install --force' 
             displayName: "npm install"
+
           - task: replacetokens@5
             inputs:
               targetFiles: '**/*.env,**/nginx.conf'
@@ -125,7 +126,9 @@ stages:
             displayName: "npm run build"
             inputs:
               command: 'custom'
+              workingDir: '$(Pipeline.Workspace)/s'
               customCommand: 'run build'
+              
           - task: SonarCloudPrepare@1
             inputs:
               SonarCloud: "Gridstar-SC"
@@ -139,11 +142,7 @@ stages:
           - task: SonarCloudPublish@1
             inputs:
               pollingTimeoutSec: "300"
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
+
           - task: Docker@0
             condition: ne(${{ parameters.securityScan }}, true)
             displayName: 'Build an image'
@@ -155,6 +154,28 @@ stages:
               dockerFile: 'Dockerfile'
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.securityScan }}, true)
+            displayName: 'App Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.blackduck.signature.scanner.copyright.search=true
+                --detect.blackduck.signature.scanner.license.search=true
+                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
+                --detect.blackduck.signature.scanner.upload.source.mode=true
+                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
+                --detect.bdio.file.name="GridStar-Main-bdio"
+                --detect.npm.dependency.types.excluded=DEV
+                --detect.project.name=GridStar
+                --detect.project.version.name=Main
+                --detect.source.path=$(Pipeline.Workspace)/s
+                --detect.acuracy.required=NPM
+                --detect.timeout=300
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.diagnostic=true
+              DetectVersion: 'latest'
 
           - task: Docker@0
             displayName: 'push an image'
