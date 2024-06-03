@@ -188,22 +188,12 @@ stages:
             inputs:
               BlackDuckService: 'Gridstar-Blackduck'
               DetectArguments: |
-                --detect.blackduck.signature.scanner.copyright.search=true
-                --detect.blackduck.signature.scanner.license.search=true
-                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
-                --detect.blackduck.signature.scanner.upload.source.mode=true
-                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.cleanup=false
                 --detect.bdio.file.name="Gridstar_DockerImages-Main-bdio"
-                --detect.detector.search.continue=true
-                --detect.detector.search.depth=20
-                --detect.npm.dependency.types.excluded=DEV
                 --detect.project.name=Gridstar_DockerImages
                 --detect.project.version.name=webapp-main
-                --detect.source.path=$(Pipeline.Workspace)/s
-                --detect.acuracy.required=NPM
                 --detect.tools=DOCKER
-                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)
+                --detect.docker.image=hvdcgridstarnonprod.azurecr.io/nginx:stable
+                --detect.docker.platform.top.layer.id=sha256:694e3980a1e12f9ead2eadfd04e7bd2ea8d0899b0f3964142ae267a37d5cf28a
                 --detect.timeout=300
               DetectVersion: 'latest'
 
