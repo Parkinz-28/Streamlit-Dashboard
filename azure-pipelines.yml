@@ -182,6 +182,16 @@ stages:
                 --detect.diagnostic=true
               DetectVersion: 'latest'
 
+          - task: Docker@0
+            condition: ne(${{ parameters.securityScan }}, true)
+            displayName: 'Build an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Run a Docker command'
+              customCommand: 'pull hvdcgridstarnonprod.azurecr.io/nginx:stable'
+
           - task: SynopsysDetectTask@9
             condition: eq(${{ parameters.dockersecurityScan }}, true)
             displayName: 'Docker Image Scan'
