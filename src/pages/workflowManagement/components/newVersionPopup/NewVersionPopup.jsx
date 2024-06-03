@@ -183,6 +183,17 @@ const NewVersionPopup = (props) => {
     }
   }
 
+  // Sonar Fix
+  const getIconSrc = (status)=>{
+    if(status === CURRENT){
+      return ICONS.PUBLISHED
+    }else if(status === OUTDATED){
+      return ICONS.PREVIEW
+    }else{
+      return ""
+    }
+  }
+
   return (
     <HvDialog
       className={classes.dialogStyle}
@@ -220,6 +231,8 @@ const NewVersionPopup = (props) => {
               id={COPYPREVIOUSVERSIONID}
               className={classes.selectionButton}
               onClick={() => handleOptionSelection(COPY)}
+              role= {"button"}
+              tabIndex={0}
             >
               <div
                 className={`${classes.circle} ${
@@ -262,7 +275,7 @@ const NewVersionPopup = (props) => {
                     ) : (
                       <img
                         alt=""
-                        src={ data?.current_status === CURRENT ? ICONS.PUBLISHED : data?.current_status === OUTDATED ? ICONS.PREVIEW : ""} //NO SONAR
+                        src = {getIconSrc(data?.current_status)}
                         className={classes.versionIcons}
                       />
                     )}
@@ -274,7 +287,7 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div>
-          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} role ={"button"}> 
+          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} role ={"button"} tabIndex={0} > 
             <div
               className={`${classes.circle} ${
                 selectedOption === TEMPLATE ? classes.selected : ""
@@ -286,6 +299,8 @@ const NewVersionPopup = (props) => {
             id={CREATEFROMBLANKID}
             className={classes.optionButtonGroup}
             onClick={() => handleOptionSelection(BLANK)}
+            role ={"button"} 
+            tabIndex={0}
           >
             <div
               className={`${classes.circle} ${
