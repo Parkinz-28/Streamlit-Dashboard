@@ -155,7 +155,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const checkedFroDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
+  const checkedForDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
   const checkTaskName = (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
   return (
     <>
