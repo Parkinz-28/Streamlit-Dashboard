@@ -11,7 +11,7 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus } from "@core/enums";
+import { taskExecutionStatus, disableCalculate } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
@@ -156,7 +156,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+console.log(executionStatus);
   return (
     <>
       {!calculating && (
@@ -179,9 +179,8 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                ((arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
-                  executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.PreparationNeeded) ||
+                ((arresterTaskIdExists(props?.study_resource_group_id) || MMT_TASKID?.includes(props.taskId)) || calculateClicked ||
+                  Object.values(disableCalculate).includes(executionStatus)) ||
                   props.hasFormulaErrors ||
                   (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
               }
