@@ -38,7 +38,6 @@ import {
   ROLE_PRIVILEGES,
   PROJECT_INFO
 } from "@core/constants";
-import ProjectMembers from "../../dialogs/projectMembers/projectMembersView";
 import ProjectStatus from "./ProjectStatus";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
@@ -450,15 +449,6 @@ function ProjectCard({
                   }}
                 />
               }
-              {openDialog && (
-                <ProjectMembers
-                  projectId={data.project_id}
-                  openDialog={openDialog}
-                  closeMemberDialog={closeMemberDialog}
-                  projectRoles={projectRoles}
-                  applicationRoles={applicationRoles}
-                />
-              )}
               {(openEditProject || openProjectInfo) && (
                 <CreateNewProject
                   handleCreateProjectDialog={handleCreateProjectDialog}

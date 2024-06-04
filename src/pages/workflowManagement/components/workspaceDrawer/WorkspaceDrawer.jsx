@@ -103,7 +103,6 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvButton-startIcon": {
       marginLeft: "20px",
-      marginRight: "-20px",
     },
   },
   panelStyle: {
@@ -111,7 +110,7 @@ const useStyles = makeStyles((theme) => ({
     width: "calc(100vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
-      padding: "16px",
+      padding: "0px 16px 16px 16px",
       boxShadow: "10px 13px 6px 9px"
     },
     userSelect: "none",
@@ -120,7 +119,12 @@ const useStyles = makeStyles((theme) => ({
   drawerContent: {
     padding: 0,
     overflow: "auto",
-    marginTop: 16,
+    marginTop: "107px",
+  },
+  drawerContent1: {
+    padding: 0,
+    overflow: "auto",
+    marginTop: "71px",
   },
   descriptionListStyle: {
     lineHeight: 16,
@@ -209,7 +213,21 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 8,
     lineHeight: "24px",
     fontSize: "16px",
-  }
+  },
+  fixedHeaderStyle: {
+    position: "fixed" , 
+    zIndex: 1000, 
+    background: `${theme.hv.palette.atmosphere.atmo1}`,
+    width:"367px",
+    paddingTop: "16px"
+  },
+  isoDrawerHeaderStyle1: {
+    position: "fixed" , 
+    zIndex: 1000, 
+    background: `${theme.hv.palette.atmosphere.atmo1}`,
+    width:"361px",
+    paddingTop: "16px"
+  },
 }));
 
 const WorkspaceDrawer = (props) => {
@@ -255,11 +273,19 @@ const WorkspaceDrawer = (props) => {
   };
   return (
     <aside className={classes.panelStyle}>
-      <HvPanel className={classes.panelStyle}>
+      <HvPanel id = "panelScrollId" className={classes.panelStyle} > 
+      <style>
+        {`
+            #panelScrollId::-webkit-scrollbar-track{
+            margin-top: 7.5rem;
+          
+            }`}
+      </style>
         {resourceLoading ? (
           <HvLoading className={classes.loaderContainer} />
         ) : (
           <>
+          <div className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.fixedHeaderStyle: classes.isoDrawerHeaderStyle1}>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
                 <div className={classes.iconStyleHeader} >
@@ -310,8 +336,8 @@ const WorkspaceDrawer = (props) => {
                 )
                 )}
             </div>
-
-            <HvContainer className={classes.drawerContent}>
+            </div>
+            <HvContainer className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.drawerContent1 : classes.drawerContent}  >
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
