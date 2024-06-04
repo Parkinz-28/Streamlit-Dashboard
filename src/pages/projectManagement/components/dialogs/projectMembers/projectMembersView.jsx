@@ -16,8 +16,6 @@ import { People, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectMembers from "./useProjectMembers";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import UserListView from "@components/userDetailsListView/UserListView";
-import { NewMemberDialog } from "@pages/roleManagement/components";
 import { PRIVILEGES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
