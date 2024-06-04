@@ -19,4 +19,3 @@ export const OPTIONCODES = createEnum(['empty', 'template', 'based']);
 export const aggregatorPanelStatus = createEnum(["New", "Draft"]);
 export const readOnlyExecutionStatus = createEnum(['Initiated','Queued', 'Calculating', 'Success', 'Failed']);
 export const messageKeys = createEnum(["InvalidInput","DimensionMismatch"]);
-export const disableCalculate = createEnum(["CopiedNotSaved","Uninitialized","PreparationNeeded"])

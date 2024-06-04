@@ -11,7 +11,7 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { taskExecutionStatus, disableCalculate } from "@core/enums";
+import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
