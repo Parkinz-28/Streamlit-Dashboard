@@ -217,15 +217,15 @@ const useStyles = makeStyles((theme) => ({
   fixedHeaderStyle: {
     position: "fixed" , 
     zIndex: 1000, 
-    background: "#fbfcfc" , 
+    background: `${theme.hv.palette.atmosphere.atmo1}`,
     width:"367px",
     paddingTop: "16px"
   },
   isoDrawerHeaderStyle1: {
     position: "fixed" , 
     zIndex: 1000, 
-    background: "#fbfcfc" , 
-    width:"360px",
+    background: `${theme.hv.palette.atmosphere.atmo1}`,
+    width:"361px",
     paddingTop: "16px"
   },
 }));
