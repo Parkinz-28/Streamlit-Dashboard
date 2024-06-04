@@ -111,7 +111,7 @@ const useStyles = makeStyles((theme) => ({
     width: "calc(100vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
-      padding: "0px 20px 20px 20px",
+      padding: "0px 16px 16px 16px",
       boxShadow: "10px 13px 6px 9px"
     },
     userSelect: "none",
