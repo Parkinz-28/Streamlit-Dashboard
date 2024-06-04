@@ -103,7 +103,6 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvButton-startIcon": {
       marginLeft: "20px",
-      marginRight: "-20px",
     },
   },
   panelStyle: {
@@ -219,14 +218,14 @@ const useStyles = makeStyles((theme) => ({
     position: "fixed" , 
     zIndex: 1000, 
     background: "#fbfcfc" , 
-    width:"348px",
+    width:"367px",
     paddingTop: "16px"
   },
-  fixedHeaderStyle1: {
+  isoDrawerHeaderStyle1: {
     position: "fixed" , 
     zIndex: 1000, 
     background: "#fbfcfc" , 
-    width:"342px",
+    width:"360px",
     paddingTop: "16px"
   },
 }));
@@ -286,7 +285,7 @@ const WorkspaceDrawer = (props) => {
           <HvLoading className={classes.loaderContainer} />
         ) : (
           <>
-          <div className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.fixedHeaderStyle: classes.fixedHeaderStyle1}>
+          <div className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.fixedHeaderStyle: classes.isoDrawerHeaderStyle1}>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
                 <div className={classes.iconStyleHeader} >
