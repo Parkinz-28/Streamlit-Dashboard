@@ -98,7 +98,6 @@ function CalculateButton(props) {
       minWidth: 2,
     },
   }));
-  const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
   const classes = useStyles();
   const getExecutionMessage = (executionStatus) => {
     let message = "";
