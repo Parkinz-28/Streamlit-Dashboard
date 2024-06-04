@@ -87,9 +87,6 @@ function CalculateButton(props) {
   } = useCalculateButton(props);
   const theme = useTheme();
   let taskName = props.selectedTaskNodeDetails?.data?.taskName;
-
- 
-
   const useStyles = makeStyles((theme) => ({
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -98,6 +95,7 @@ function CalculateButton(props) {
       minWidth: 2,
     },
   }));
+  const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
   const classes = useStyles();
   const getExecutionMessage = (executionStatus) => {
     let message = "";
@@ -156,7 +154,9 @@ function CalculateButton(props) {
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const checkedForDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
-  const checkTaskName = (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
+  const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
+  const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
+  const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
   return (
     <>
       {!calculating && (
@@ -178,9 +178,7 @@ function CalculateButton(props) {
               startIcon={<Play />}
               aria-label={t("Play")}
               onClick={handleCalculate}
-              disabled={
-                (checkedForDisable || Object.values(disableCalculate).includes(executionStatus)) || checkTaskName
-              }
+              disabled={checkAllStatus}
             >
               {t("Calculate")}
             </HvButton>
