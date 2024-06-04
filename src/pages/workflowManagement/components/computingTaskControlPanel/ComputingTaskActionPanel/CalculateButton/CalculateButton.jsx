@@ -156,7 +156,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-console.log(executionStatus);
+
   return (
     <>
       {!calculating && (
