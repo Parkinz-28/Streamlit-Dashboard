@@ -156,6 +156,7 @@ function CalculateButton(props) {
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const checkedFroDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
+  const checkTaskName = (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
   return (
     <>
       {!calculating && (
@@ -178,8 +179,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (checkedFroDisable || Object.values(disableCalculate).includes(executionStatus)) ||
-                (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
+                (checkedFroDisable || Object.values(disableCalculate).includes(executionStatus)) || checkTaskName
               }
             >
               {t("Calculate")}
