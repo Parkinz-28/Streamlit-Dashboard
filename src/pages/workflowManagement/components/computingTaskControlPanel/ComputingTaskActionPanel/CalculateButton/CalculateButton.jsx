@@ -7,6 +7,7 @@ import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 import { useSelector } from "react-redux";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -16,7 +17,8 @@ import {
   DOWNLOAD_ASSETS,
   MCA_OFF, 
   MCA_ON,
-  TASK_HISTORY
+  TASK_HISTORY,
+  MMT_TASKID
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons.js";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
@@ -177,7 +179,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
+                ((arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
                   executionStatus === taskExecutionStatus.Uninitialized ||
                   executionStatus === taskExecutionStatus.PreparationNeeded) ||
                   props.hasFormulaErrors ||
