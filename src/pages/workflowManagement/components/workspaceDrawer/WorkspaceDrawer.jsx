@@ -111,7 +111,7 @@ const useStyles = makeStyles((theme) => ({
     width: "calc(100vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
-      padding: "16px",
+      padding: "0px 20px 20px 20px",
       boxShadow: "10px 13px 6px 9px"
     },
     userSelect: "none",
@@ -120,7 +120,12 @@ const useStyles = makeStyles((theme) => ({
   drawerContent: {
     padding: 0,
     overflow: "auto",
-    marginTop: 16,
+    marginTop: "107px",
+  },
+  drawerContent1: {
+    padding: 0,
+    overflow: "auto",
+    marginTop: "71px",
   },
   descriptionListStyle: {
     lineHeight: 16,
@@ -209,7 +214,21 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 8,
     lineHeight: "24px",
     fontSize: "16px",
-  }
+  },
+  fixedHeaderStyle: {
+    position: "fixed" , 
+    zIndex: 1000, 
+    background: "#fbfcfc" , 
+    width:"348px",
+    paddingTop: "16px"
+  },
+  fixedHeaderStyle1: {
+    position: "fixed" , 
+    zIndex: 1000, 
+    background: "#fbfcfc" , 
+    width:"342px",
+    paddingTop: "16px"
+  },
 }));
 
 const WorkspaceDrawer = (props) => {
@@ -260,6 +279,7 @@ const WorkspaceDrawer = (props) => {
           <HvLoading className={classes.loaderContainer} />
         ) : (
           <>
+          <div className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.fixedHeaderStyle: classes.fixedHeaderStyle1}>
             <div className={classes.headerStyle}>
               <div className={classes.headerContent}>
                 <div className={classes.iconStyleHeader} >
@@ -310,8 +330,8 @@ const WorkspaceDrawer = (props) => {
                 )
                 )}
             </div>
-
-            <HvContainer className={classes.drawerContent}>
+            </div>
+            <HvContainer className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.drawerContent1 : classes.drawerContent}  >
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
