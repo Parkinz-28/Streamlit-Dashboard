@@ -136,8 +136,7 @@ function ComputingTaskControlPanelView(props) {
     taskLastSeen, 
     taskResponse,
     setSearchParams,
-    searchParams,
-    getNodeStatus
+    searchParams
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -622,7 +621,7 @@ function ComputingTaskControlPanelView(props) {
               </>
             </div>
           </HvContainer>
-          {(getNodeStatus(props?.node?.data?.default_status, nodeStatus) === true) &&
+          {(arresterTaskIdExists(props?.node?.data?.study_resource_group_id) || MMT_TASKID?.includes(props.taskId)) &&
           !isLoading &&
           ((nodeStatus === taskExecutionStatus.CopiedNotSaved &&
             props?.node?.data?.current_status ===
@@ -658,7 +657,7 @@ function ComputingTaskControlPanelView(props) {
                   </HvButton>
                 </>
               )}
-              {(nodeStatus === taskExecutionStatus.PreparationNeeded)
+              {arresterTaskIdExists(props?.node?.data?.study_resource_group_id)
                && (
                 <>
                   <img alt="" src={ICONS.TABLE} className={classes.iconStyle} />

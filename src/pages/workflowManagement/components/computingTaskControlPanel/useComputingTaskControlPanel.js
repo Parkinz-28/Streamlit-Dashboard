@@ -678,16 +678,6 @@ const useComputingTaskControlPanel = (props) => {
     setIsAssetDialogOpened(true);
   }
   
-  const getNodeStatus = (default_status, current_status) => {
-    const preparationNeeded = taskExecutionStatus.PreparationNeeded;
-    const uninitialized = taskExecutionStatus.Uninitialized;
-    if(current_status === null){
-      return (default_status === preparationNeeded || default_status === uninitialized);
-    }else{
-      return (current_status === preparationNeeded || current_status === uninitialized);
-    }
-  }
-
   return {
     isPublished,
     isViewerRole,
@@ -709,8 +699,7 @@ const useComputingTaskControlPanel = (props) => {
     handleOpenDownloadAsset,
     fileCount,
     setSearchParams,
-    searchParams,
-    getNodeStatus
+    searchParams
   };
 };
 
