@@ -155,7 +155,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+  const checkedFroDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
   return (
     <>
       {!calculating && (
@@ -178,10 +178,8 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                ((arresterTaskIdExists(props?.study_resource_group_id) || MMT_TASKID?.includes(props.taskId)) || calculateClicked ||
-                  Object.values(disableCalculate).includes(executionStatus)) ||
-                  props.hasFormulaErrors ||
-                  (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
+                (checkedFroDisable || Object.values(disableCalculate).includes(executionStatus)) ||
+                (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
               }
             >
               {t("Calculate")}
@@ -271,7 +269,9 @@ CalculateButton.propTypes = {
   isProjectArchived: PropTypes.bool,
   hasFormulaErrors: PropTypes.func,
   taskData: PropTypes.object,
-  taskInitialData: PropTypes.object
+  taskInitialData: PropTypes.object,
+  studyResourceGroupId: PropTypes.number,
+  taskId: PropTypes.number
 };
 CalculateButton.defaultProps = {
   isProjectArchived: false,
