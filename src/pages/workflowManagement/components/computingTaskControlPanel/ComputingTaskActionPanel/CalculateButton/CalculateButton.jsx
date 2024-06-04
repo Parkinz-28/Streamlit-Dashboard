@@ -179,7 +179,7 @@ function CalculateButton(props) {
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={
-                (checkedFroDisable || Object.values(disableCalculate).includes(executionStatus)) || checkTaskName
+                (checkedForDisable || Object.values(disableCalculate).includes(executionStatus)) || checkTaskName
               }
             >
               {t("Calculate")}
