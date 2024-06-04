@@ -274,7 +274,14 @@ const WorkspaceDrawer = (props) => {
   };
   return (
     <aside className={classes.panelStyle}>
-      <HvPanel className={classes.panelStyle}>
+      <HvPanel id = "panelScrollId" className={classes.panelStyle} > 
+      <style>
+        {`
+            #panelScrollId::-webkit-scrollbar-track{
+            margin-top: 7.5rem;
+          
+            }`}
+      </style>
         {resourceLoading ? (
           <HvLoading className={classes.loaderContainer} />
         ) : (
