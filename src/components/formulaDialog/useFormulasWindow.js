@@ -214,8 +214,30 @@ const useFormulasWindow = (props) => {
       getCanvasDetails?.deleteEdgesFunction(matches)
     }
   }
-  
-  
+  const updatedListData = (resData) => {
+    const updatedList = [];
+    resData?.forEach((value, index) => {
+      updatedList.push({
+        expressionName: value?.expression,
+        expressionFormula: value?.formula,
+        expressionValue: returnExpressionValue(value),
+        error: returnExpressionError(value),
+        expressionUnit: expressionList[index]?.expressionUnit,
+        expressionPath: expressionList[index]?.expressionPath,
+      });
+    });
+    return updatedList;
+  }
+  const updateErrorsList = (updatedList) => {
+    updatedList.filter((value) => !(value));
+    return updatedList;
+  }
+  const removingErrorsUpdate = (variablesList) => {
+    const removingErrors = variablesList?.map((variable) => {
+      return { ...variable, errors: null }
+    })
+    return removingErrors;
+  }
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
       alias: returnAliasesData(aliasesList),
@@ -227,25 +249,15 @@ const useFormulasWindow = (props) => {
         const token = data?.accessToken;
         postFormulaEvaluationRequest(token, payload)
           .then((res) => {
-            const updatedList = [];
             const keysToUpdate = [];
             let keyNameArray = []
             validateAllVariables();
-            res?.data?.success?.forEach((value, index) => {
-              updatedList.push({
-                expressionName: value?.expression,
-                expressionFormula: value?.formula,
-                expressionValue: returnExpressionValue(value),
-                error: returnExpressionError(value),
-                expressionUnit: expressionList[index]?.expressionUnit,
-                expressionPath: expressionList[index]?.expressionPath,
-              });
-            });
+            let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
               keyNameArray.push(value?.expressionName?.split('.').pop())
               keysToUpdate.push(value?.expressionPath);
             })
-            const errorsList = updatedList.filter((value) => !checkNoError(value));
+            const errorsList = updateErrorsList(updatedList);
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
             if (insertValues(insertBtnClick,errorsList)) {
@@ -253,9 +265,7 @@ const useFormulasWindow = (props) => {
               for (const key in formulaUpdateControlPanel) {
                 updateValues(formulaUpdateControlPanel, key, keysToUpdate, updatedList)
               }
-              const removingErrors = variablesList?.map((variable) => {
-                return { ...variable, errors: null }
-              })
+              const removingErrors = removingErrorsUpdate(variablesList);
               dispatch(
                 updateFormulaValuesInControlPanel({
                   formulaUpdateControlPanel,
