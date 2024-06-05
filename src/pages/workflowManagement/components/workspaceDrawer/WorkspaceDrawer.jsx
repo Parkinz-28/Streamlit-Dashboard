@@ -103,6 +103,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvButton-startIcon": {
       marginLeft: "20px",
+      marginRight: "20px",
     },
   },
   panelStyle: {
@@ -218,14 +219,14 @@ const useStyles = makeStyles((theme) => ({
     position: "fixed" , 
     zIndex: 1000, 
     background: `${theme.hv.palette.atmosphere.atmo1}`,
-    width:"367px",
+    width: "calc(100vh / 2)",
     paddingTop: "16px"
   },
   isoDrawerHeaderStyle1: {
     position: "fixed" , 
     zIndex: 1000, 
     background: `${theme.hv.palette.atmosphere.atmo1}`,
-    width:"361px",
+    width: "calc(98vh / 2)",
     paddingTop: "16px"
   },
 }));
