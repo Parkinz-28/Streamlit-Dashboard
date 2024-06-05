@@ -108,13 +108,14 @@ const AggIntNodes = (props) => {
     },
 
     tagStyle:{
-      top: "40px",  
+      top: "43px",  
       position: "absolute",
       borderRadius: "2px",
       minWidth: "16px",
       height: "16px",
       textAlign: "center",
       fontSize: "10px",
+      left: "2px"
     },
 
     commonTagStyleAggrigator:{
@@ -129,7 +130,7 @@ const AggIntNodes = (props) => {
     
     stationTagTextstyle:{
       position:"relative",  
-      top:"6px"
+      lineHeight:"16px"
     },
     invalidNode:{
       border: `2px solid ${theme.hv.palette.semantic.sema4}`,
