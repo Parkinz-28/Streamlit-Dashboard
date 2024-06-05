@@ -169,10 +169,6 @@ const useFormulasWindow = (props) => {
     setSelectedIndex(-1);
   }
 
-  const checkNoError = (value) => {
-    return value?.error === null || value?.error === NULL_BINDING
-  }
-
   const checkKeyIsPresent = (keysToCheck, key) => {
     return keysToCheck.includes(key)
   }
