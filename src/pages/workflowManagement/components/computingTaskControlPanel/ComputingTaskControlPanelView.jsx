@@ -621,15 +621,12 @@ function ComputingTaskControlPanelView(props) {
               </>
             </div>
           </HvContainer>
-          {(props?.node?.data?.default_status ===
-              taskExecutionStatus.Uninitialized ||
-              props?.node?.data?.default_status === taskExecutionStatus.PreparationNeeded) &&
+          {(arresterTaskIdExists(props?.node?.data?.study_resource_group_id) || MMT_TASKID?.includes(props.taskId)) &&
           !isLoading &&
-          ((nodeStatus === taskExecutionStatus.CopiedNotSaved &&
-            props?.node?.data?.current_status ===
-              taskExecutionStatus.Uninitialized) ||
+          (nodeStatus === taskExecutionStatus.CopiedNotSaved ||
             nodeStatus === taskExecutionStatus.Uninitialized ||
-            nodeStatus === taskExecutionStatus.NotSaved || nodeStatus === taskExecutionStatus.PreparationNeeded) ? (
+            nodeStatus === taskExecutionStatus.NotSaved ||
+            nodeStatus === taskExecutionStatus.PreparationNeeded) ? (
             <div
               className={`${classes.buttonsWrapper} ${
                 panelToggle ? classes.buttonsHeight : classes.buttonsCenter
@@ -659,7 +656,7 @@ function ComputingTaskControlPanelView(props) {
                   </HvButton>
                 </>
               )}
-              {props?.node?.data?.default_status === taskExecutionStatus.PreparationNeeded
+              {arresterTaskIdExists(props?.node?.data?.study_resource_group_id)
                && (
                 <>
                   <img alt="" src={ICONS.TABLE} className={classes.iconStyle} />
