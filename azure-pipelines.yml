@@ -29,6 +29,11 @@ parameters:
   type: boolean
   default: false
 
+- name: dockerScan
+  displayName: DockerScan
+  type: boolean
+  default: false
+
 pool:
   name: DevOps
   demands: env
@@ -173,9 +178,24 @@ stages:
                 --detect.project.version.name=Main
                 --detect.source.path=$(Pipeline.Workspace)/s
                 --detect.acuracy.required=NPM
-                --detect.timeout=300
                 --logging.level.com.synopsys.integration=DEBUG
                 --detect.diagnostic=true
+                --detect.timeout=300
+              DetectVersion: 'latest'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Docker Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.project.name=GridStar_DockerImages
+                --detect.project.version.name=webapp-main
+                --detect.output.path="$(Pipeline.Workspace)/s"
+                --detect.tools=DOCKER
+                --detect.docker.image=$(acrLoginServer)/nginx:stable
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.timeout=300
               DetectVersion: 'latest'
 
           - task: Docker@0
