@@ -169,6 +169,10 @@ const useFormulasWindow = (props) => {
     setSelectedIndex(-1);
   }
 
+  const checkNoError = (value) => {
+    return value?.error === null || value?.error === NULL_BINDING
+  }
+  
   const checkKeyIsPresent = (keysToCheck, key) => {
     return keysToCheck.includes(key)
   }
@@ -225,8 +229,8 @@ const useFormulasWindow = (props) => {
     return updatedList;
   }
   const updateErrorsList = (updatedList) => {
-    updatedList.filter((value) => !(value));
-    return updatedList;
+    const errorsList = updatedList.filter((value) => !checkNoError(value));
+    return errorsList;
   }
   const removingErrorsUpdate = (variablesList) => {
     const removingErrors = variablesList?.map((variable) => {
