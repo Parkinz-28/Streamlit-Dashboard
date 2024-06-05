@@ -7,6 +7,7 @@ import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
 import { useSelector } from "react-redux";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -16,7 +17,8 @@ import {
   DOWNLOAD_ASSETS,
   MCA_OFF, 
   MCA_ON,
-  TASK_HISTORY
+  TASK_HISTORY,
+  MMT_TASKID
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons.js";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
@@ -85,9 +87,6 @@ function CalculateButton(props) {
   } = useCalculateButton(props);
   const theme = useTheme();
   let taskName = props.selectedTaskNodeDetails?.data?.taskName;
-
- 
-
   const useStyles = makeStyles((theme) => ({
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -154,7 +153,10 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+  const checkedForDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
+  const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
+  const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
+  const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
   return (
     <>
       {!calculating && (
@@ -176,13 +178,7 @@ function CalculateButton(props) {
               startIcon={<Play />}
               aria-label={t("Play")}
               onClick={handleCalculate}
-              disabled={
-                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
-                  executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.PreparationNeeded) ||
-                  props.hasFormulaErrors ||
-                  (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0 ? true : false
-              }
+              disabled={checkAllStatus}
             >
               {t("Calculate")}
             </HvButton>
@@ -271,7 +267,9 @@ CalculateButton.propTypes = {
   isProjectArchived: PropTypes.bool,
   hasFormulaErrors: PropTypes.func,
   taskData: PropTypes.object,
-  taskInitialData: PropTypes.object
+  taskInitialData: PropTypes.object,
+  studyResourceGroupId: PropTypes.number,
+  taskId: PropTypes.number
 };
 CalculateButton.defaultProps = {
   isProjectArchived: false,
