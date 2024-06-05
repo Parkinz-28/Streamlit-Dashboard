@@ -161,6 +161,16 @@ stages:
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
+          - task: Docker@0
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Pull an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Run a Docker command'
+              customCommand: 'pull $(acrLoginServer)/nginx:stable'
+
           - task: SynopsysDetectTask@9
             condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'App Security Scan'
