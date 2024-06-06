@@ -593,7 +593,7 @@ function CreateNewProject(props) {
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
                     classes={{
-                      dropdownHeader: (checkSelectedProjectDataKeys) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
+                      rootList: styling.dropDownList
                     }}
                   />
                 )}
@@ -642,7 +642,7 @@ function CreateNewProject(props) {
                     statusMessage={parseStatusMessage(name)}
                     placeholder={t("DropdownDescriptionPlaceholder")}
                     classes={{
-                      dropdownHeader: (checkSelectedProjectDataKeys) ? styling.disabledDropDown : "", rootList: styling.dropDownList,
+                     rootList: styling.dropDownList
                     }}
                   />
                 )}
@@ -666,7 +666,7 @@ function CreateNewProject(props) {
           {ifEditPriviliges && (
           <HvGrid item md={1}>
             <HvButton
-              style={{ marginTop: index === 0 ? "21px" : "0px" }}
+              style={{ marginTop: index === 0 ? "22px" : "0px" }}
               category="ghost"
               icon
               onClick={() => {
