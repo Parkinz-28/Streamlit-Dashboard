@@ -390,6 +390,7 @@ function CreateNewProject(props) {
             className={styling.checkBox}
             label={study.name}
             defaultChecked={study.checked}
+            disabled = {!isProjectNotArchived}
             onChange={(e) => {
               studySelectionCheck(e, study?.name, study?.study_id);
               setIsDirty(true);
@@ -411,7 +412,7 @@ function CreateNewProject(props) {
             id={itemId}
             className= {props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
-            disabled= {props?.selectedProjectData.selected_studies.includes(itemId)}
+            disabled= {props?.selectedProjectData.selected_studies.includes(itemId) || !isProjectNotArchived}
             defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
             onChange={(e) => {
               studySelectionCheck(e, study?.name, study?.study_id);
