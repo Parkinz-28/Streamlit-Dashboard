@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    HvTypography, HvDialogContent
+    HvTypography, HvDialogContent, HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ const useStyles = makeStyles((theme) => ({
     resourceNameStyle: {
         margin: "-2px 0px 0px 5px",
         padding: "2px 4px 2px 4px",
+        minWidth:"70px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
     },
     resourceStationStyle: {
@@ -25,6 +26,7 @@ const useStyles = makeStyles((theme) => ({
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
         padding: "2px 4px 2px 4px",
         textDecoration: "line-through",
+        minWidth:"70px",
         color: `${theme.hv.palette.atmosphere.atmo5}`
     },
     projectNameStyle: {
@@ -33,7 +35,7 @@ const useStyles = makeStyles((theme) => ({
         lineHeight: "21px"
     },
     stationNameStyle: {
-        margin: "-15px 0px -18px 42px",
+        margin: "-15px 0px -18px 25px",
         display: "flex"
     },
     stationFieldStyle: {
@@ -84,40 +86,30 @@ const UpdatedStationHistoryView = (props) => {
                                     <HvTypography className={styling.stationFieldStyle}>
                                         {t("StationCountryLabel")}
                                     </HvTypography>
-                                    <HvTypography className={styling.resourceOldNameStyle}>
-                                        {station?.old}
-                                    </HvTypography>
+                                    < HvOverflowTooltip data = {station?.old} className={styling.resourceOldNameStyle}></ HvOverflowTooltip>
                                     <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
-                                    <HvTypography className={styling.resourceNameStyle}>
-                                        {station?.new}
-                                    </HvTypography>
+                                    < HvOverflowTooltip data = {station?.new} className={styling.resourceNameStyle}> {station?.new}  </ HvOverflowTooltip>
                                 </>) : ""}
                             {station?.attribute === SITE ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
                                         {t("Site")}
                                     </HvTypography>
-                                    <HvTypography className={styling.resourceOldNameStyle}>
+                                       {station?.old?.length  > 13 ? < HvOverflowTooltip data = {station?.old} className={styling.resourceOldNameStyle}></ HvOverflowTooltip> : <HvTypography className={styling.resourceOldNameStyle}>
                                         {station?.old}
-                                    </HvTypography>
+                                    </HvTypography>}
                                     <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
-                                    <HvTypography className={styling.resourceNameStyle}>
+                                     { station?.new?.length >13 ? < HvOverflowTooltip data = {station?.new} className={styling.resourceNameStyle}> {station?.new}  </ HvOverflowTooltip> :  <HvTypography className={styling.resourceNameStyle}>
                                         {station?.new}
-                                    </HvTypography>
-                                </>
+                                    </HvTypography>}                                </>
                             ) : ""}
                             {station?.attribute === ENVIRONMENT ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
                                         {t("Environment")}
                                     </HvTypography>
-                                    <HvTypography className={styling.resourceOldNameStyle}>
-                                        {station?.old}
-                                    </HvTypography>
                                     <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
-                                    <HvTypography className={styling.resourceNameStyle}>
-                                        {station?.new}
-                                    </HvTypography>
+                                    < HvOverflowTooltip data = {station?.new} className={styling.resourceNameStyle}> {station?.new}  </ HvOverflowTooltip>
                                 </>
                             ) : ""}
                             {station?.attribute === CONFIGURATIONNAME ? (
@@ -129,9 +121,7 @@ const UpdatedStationHistoryView = (props) => {
                                         {station?.old}
                                     </HvTypography>
                                     <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
-                                    <HvTypography className={styling.resourceNameStyle}>
-                                        {station?.new}
-                                    </HvTypography>
+                                    < HvOverflowTooltip data = {station?.new} className={styling.resourceNameStyle}> {station?.new}  </ HvOverflowTooltip>
                                 </>
                             ) : ""}
                         </HvDialogContent>
