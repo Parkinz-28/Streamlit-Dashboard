@@ -153,7 +153,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const checkedForDisable = (arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) || props.hasFormulaErrors || calculateClicked;
+  const checkedForDisable = ((arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
   const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0

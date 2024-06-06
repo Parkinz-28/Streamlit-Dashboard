@@ -11,6 +11,7 @@ import {
 } from "../vectorGeneratorUtil";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useBinding = (props) => {
     
@@ -91,7 +92,8 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+        const value = convertBindingValueToString(aliaseData?.sourceValue);
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {
