@@ -725,8 +725,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography className={classes.autoBindText}>{t("AutoBind")}</HvTypography>
                 </HvButton>)}
                    
-                    {isVectorValidationRequired &&
-                      !MMT_TASKID?.includes(props.taskId) && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
+                    {isVectorValidationRequired && !MMT_TASKID?.includes(props.taskId) && props.taskId !== CTL_PRE_PROCESSING_TASKID ? (
                       <HvButton
                         onClick={() => {
                           if (
@@ -980,6 +979,7 @@ ComputingTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   node: PropTypes.object,
   isAliasNameUnique: PropTypes.func,
+  taskId : PropTypes.number,
 };
 ComputingTaskControlPanelView.defaultProps = {
   isProjectArchived: false,
