@@ -1395,6 +1395,7 @@ const useWorkSpaceCanvas = (props) => {
     const paneContextHandler = (e) => {
         if (showPaneContext === true) {
             e.preventDefault();
+            setDropDownOpen(true)
             setPosition({ x: e.clientX, y: e.clientY });
             setcontextNode({ type: PAN });
             setOpenContext(true);
