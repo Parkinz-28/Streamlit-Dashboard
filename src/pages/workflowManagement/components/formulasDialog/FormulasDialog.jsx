@@ -50,7 +50,7 @@ const FormulasDialog = (props) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
-
+  
   const {
     formulaVariables,
     addVariableClickHandler,
@@ -539,6 +539,12 @@ const FormulasDialog = (props) => {
     );
   };
 
+  const checkTitleLength = (length) => {
+    return (length > MAX_CHAR_BINDING_INPUT);
+  }
+  const checkIsValueAndErrorNull = (data) => {
+    return (data?.value === null && data?.errors === null);
+  }
   const siplAndLiplDisplay = (data, key) => {
     const predefinedListFromDB =
     predefinedLiplSiplData?.predefined_expression?.find(
@@ -559,7 +565,7 @@ const FormulasDialog = (props) => {
   props.currentNodeStatus === taskExecutionStatus.Failed
 
   const checkIsNullOrUndefined = tempExpressions[key]?.formula === null || tempExpressions[key]?.formula === undefined;
-  
+
     return (
       <div>
         <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
@@ -574,8 +580,8 @@ const FormulasDialog = (props) => {
           <HvGrid item xs={6} md={6}>
             <HvTooltip
               title={
-                data[key]?.formula?.toString().trim().length >
-                  MAX_CHAR_BINDING_INPUT ? (
+                checkTitleLength(data[key]?.formula?.toString().trim().length)
+                   ? (
                   <HvTypography>{data[key]?.formula}</HvTypography>
                 ) : ""
               }
@@ -655,7 +661,7 @@ const FormulasDialog = (props) => {
           </HvGrid>
           <HvGrid xs={1} className={classes.iconStyles}>
             {
-              (tempExpressions[key]?.value === null && tempExpressions[key]?.errors === null ? (
+                (checkIsValueAndErrorNull(tempExpressions[key]) ? (
                 <></>
               ) : tempExpressions[key]?.errors?.length > 0 && tempExpressions[key]?.errors !== NULL_BINDING ? (
                 <img alt="" src={ICONS.ERRORICON} />
