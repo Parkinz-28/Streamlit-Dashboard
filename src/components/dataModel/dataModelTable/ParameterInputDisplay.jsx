@@ -309,7 +309,7 @@ function ParameterInputDisplay(props) {
                     }}
                     disabled={!parameterDetails?.value?.isEnabled}
                     onContextMenu={(event) => {
-                      if (!enableContextMenu && !isViewerRole && parameterDetails?.value?.isEnabled) {
+                      if (!enableContextMenu && !isViewerRole && parameterDetails?.value?.isEnabled && !isCanvasLocked) {
                         handleBindingRightClick(event,initInputKeys, parameterDetails);
                       }
                     }}
