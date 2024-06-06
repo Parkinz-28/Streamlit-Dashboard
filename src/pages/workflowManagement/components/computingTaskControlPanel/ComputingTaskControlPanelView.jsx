@@ -726,7 +726,7 @@ function ComputingTaskControlPanelView(props) {
                 </HvButton>)}
                    
                     {isVectorValidationRequired &&
-                      !MMT_TASKID?.includes(MMT_TASKID) && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
+                      !MMT_TASKID?.includes(props.taskId) && props.taskId !== CTL_PRE_PROCESSING_TASKID? (
                       <HvButton
                         onClick={() => {
                           if (
