@@ -680,5 +680,6 @@ export const COPY_PASTE_NODE = "copy paste node";
 export const STATION_NAME_ZERO= "stationName0";
 export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";
 export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
+export const MCA = "MCA"
 
 
