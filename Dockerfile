@@ -1,6 +1,5 @@
 ARG ACRREG
-FROM $ACRREG/nginx:stable
- 
+FROM $ACRREG/nginx:1.26.1-alpine-slim 
 COPY ./build /usr/share/nginx/html
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
  
@@ -13,8 +12,6 @@ RUN chmod -R 755 /usr/share/nginx/html && \
  
 RUN touch /var/run/nginx.pid && \
     chown myuser /var/run/nginx.pid
- 
-RUN apt-get update && apt-get upgrade
  
 USER myuser
  
