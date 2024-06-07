@@ -839,7 +839,6 @@ const useWorkSpaceCanvas = (props) => {
                             label: taskNodeText?.trim(),
                             workspaceId: currentWorkspace.workspaceId,
                             setTaskNodeText,
-                            taskNodeText,
                             setSaveButton: setWorkSpaceState,
                             copiedFrom: node?.data?.copiedFrom,
                             setOpenContext,

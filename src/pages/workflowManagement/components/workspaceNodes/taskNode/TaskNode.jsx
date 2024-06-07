@@ -76,7 +76,7 @@ const TaskNode = (props) => {
   } = useTaskNode(props);
   
   const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
-  const Fail = props?.data?.current_status === taskExecutionStatus.Failed;
+  const Fail = statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed;
 
   const useStyles = makeStyles((theme) => ({
     executedStyle: {
