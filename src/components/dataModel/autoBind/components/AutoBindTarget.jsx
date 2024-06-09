@@ -40,7 +40,7 @@ const AutoBindTarget = () => {
                   }`}>
                 <div className={classes.lshapeContainer}></div>
                 <img  className={classes.paraInputIcon} src={ICONS.COMPUTINGTASK} />
-                <span>{targetStation !== NO_TAG && <HvTypography className={classes.bindedStationDispaly}>{targetStation}</HvTypography>}</span>
+                <span>{targetStation !== NO_TAG && targetStation !== undefined && <HvTypography className={classes.bindedStationDispaly}>{targetStation}</HvTypography>}</span>
                 <span className={classes.paramName}>{targetNode?.nodeDetails?.data?.label}</span>
                 </div>
             </div>
