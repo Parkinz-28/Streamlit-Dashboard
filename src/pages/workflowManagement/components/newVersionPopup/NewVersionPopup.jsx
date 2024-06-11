@@ -147,7 +147,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.accent.acce3
   },
   obsoleteRocketIcon: {
-    margin: '7px 0 0 40px'
+    margin: '7px 0 0 67px'
   }
 }));
 const NewVersionPopup = (props) => {

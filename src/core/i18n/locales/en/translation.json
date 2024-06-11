@@ -609,5 +609,6 @@
   "AggHistory" : "Aggregator History",
   "ContextOutdatedWarningMsg": "context is outdated. Wait for {{studyName}} to publish again.",
   "SingleFile": "file",
-  "MoreFileFiles": "files"
+  "MoreFileFiles": "files",
+  "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date."
 }

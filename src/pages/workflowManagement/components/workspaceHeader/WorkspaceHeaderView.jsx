@@ -261,7 +261,7 @@ const useStyles = makeStyles((theme) => ({
   },
   obsoleteIcon: {
     float:'right',
-    marginRight:'1px',
+    marginRight:'-6px',
     position:'relative',
     top:'7px'
   },

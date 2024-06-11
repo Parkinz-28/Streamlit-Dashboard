@@ -109,7 +109,7 @@ const OutdatedContextUpdate = (props) => {
           id="context-dialog-content"
           className={classes.dialogContent}
         >
-          {t("UpdateCanvasWarningMsg")}
+          {isPublished?  t("publishUpdateCanvasWarningMsg") : t("UpdateCanvasWarningMsg")}
           <div>
             <HvTypography
               className={classes.highlightText}
