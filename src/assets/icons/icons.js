@@ -131,6 +131,7 @@ import AtIconBlue from "./AtIconBlue.svg";
 import AggIcon from "./AggIcon.svg";
 import InputIcon from "./InputIcon.svg";
 import OutputIcon from "./OutputIcon.svg";
+import TSEIconHistory from "./TSEIconHistory.svg"
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -265,5 +266,6 @@ export const ICONS = {
   ATICONBLUE: AtIconBlue,
   AGGICON: AggIcon,
   INPUTICON: InputIcon,
-  OUTPUTICON: OutputIcon
+  OUTPUTICON: OutputIcon,
+  TSEICONHISTORY: TSEIconHistory
 };
