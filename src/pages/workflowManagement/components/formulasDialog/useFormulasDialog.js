@@ -953,7 +953,6 @@ const useFormulasDialog = (props) => {
         }
       },
     };
-    const pathvalues = aliaseData.path.split(".");
     setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
     setSelectedParameterName(obj?.name);
