@@ -33,7 +33,7 @@ const useConfirmationDialog = (props) => {
     }
     //if changes are not saves after opening the formula modal deleted edges will respawn 
     if (!props.defaultButton && getCanvasDetails.getEdgesFromStorage !== null && props.messageId !== ON_CANCEL_CONFIMATION_MESSAGE) {
-      if(!props.isVector){
+      if(props.isVector !== undefined && !props.isVector){
         getCanvasDetails.getEdgesFromStorage()
       } else{
         getCanvasDetails.reactFlowInstance.setEdges(getCanvasDetails.getInitialEdges)

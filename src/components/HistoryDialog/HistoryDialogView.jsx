@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  HvDialog, HvDialogTitle, HvTooltip, HvTypography, HvButton
+  HvDialog, HvDialogTitle
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
@@ -10,7 +10,6 @@ import TaskHistoryView from "./components/TaskHistoryView";
 import CanvasHistoryView from "./components/CanvasHistoryView";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Close } from "@hitachivantara/uikit-react-icons";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -18,9 +17,6 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-paper": {
       width: "500px",
       height: "80%"
-    },
-    "& .MuiButtonBase-root": {
-      display: "none"
     }
   },
   dialogTitle: {
@@ -28,10 +24,6 @@ const useStyles = makeStyles((theme) => ({
     marginBottom: "16px",
     borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
   },
-  customCloseButton: {
-    margin: "20px 0px -52px 448px",
-    display: "block !important"
-  }
 }));
 
 const HistoryDialogView = (props) => {
@@ -45,25 +37,9 @@ const HistoryDialogView = (props) => {
       id="HistoryDialog"
       open={props?.openHistoryDialog || props?.openHistoryDialogView}
       className={styling.dialogPopUp}
+      onClose={() => {closeHistoryViewDialog()}}
     >
-      <HvTooltip
-        placement="bottom"
-        title={
-          <HvTypography position="bottom">{t("Close")}</HvTypography>
-        }
-      >
-        <HvButton
-          id="close"
-          onClick={() => {
-            closeHistoryViewDialog();
-          }}
-          icon
-          aria-label="Actions"
-          className={styling.customCloseButton}
-        >
-          <Close />
-        </HvButton>
-      </HvTooltip>
+     
       {(props?.openHistoryDialog || props?.openHistoryDialogView) && (
         <>
           <HvDialogTitle

@@ -76,7 +76,7 @@ const TaskNode = (props) => {
   } = useTaskNode(props);
   
   const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
-  const Fail = props?.data?.current_status === taskExecutionStatus.Failed;
+  const Fail = statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed;
 
   const useStyles = makeStyles((theme) => ({
     executedStyle: {
@@ -123,7 +123,7 @@ const TaskNode = (props) => {
       },
     },
     iconWrapper: {
-      width: "35px",
+      width: "29px",
       position:"relative",
       top:"16px"
     },
@@ -216,7 +216,7 @@ const TaskNode = (props) => {
     },
 
     commonTagStyle:{
-      top:"40px",
+      top:"42px",
       position:"absolute",
       borderRadius:"2px",
       minWidth:"16px",
@@ -245,6 +245,7 @@ const TaskNode = (props) => {
     },
     invalidNode:{
       border: `2px solid ${theme.hv.palette.semantic.sema4}`,
+      lineHeight: "12px"
     }
   }));
  

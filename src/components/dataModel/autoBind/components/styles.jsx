@@ -90,10 +90,10 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.atmosphere.atmo1,
   },
    bindedStationDispaly: {
-    height: 12,
+    height: 16,
     width: 17,
     marginLeft: "4px",
-    marginTop: "11px",
+    marginTop: "9px",
     backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
     borderRadius: 2,
     display: "flex",

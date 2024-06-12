@@ -72,12 +72,19 @@ const useAutoBind = () => {
     }
     const onSubmitClickHandler = () => {
         if (sourceSuggestions.length === 0) {
+            setButtonLoader(false);
             dispatch(setErrorState(true));
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
         if (hasAnyUnSelectedSource) {
+            setButtonLoader(false);
             dispatch(setErrorState(true));
+            return;
+        }
+        if(submitCallBackFunc){
+            setButtonLoader(false);
+            submitCallBackFunc(appliedMappings);
             return;
         }
         let [applied, skipped] = [appliedMappings.length, 0];
@@ -166,9 +173,6 @@ const useAutoBind = () => {
         dispatch(closeAutoBind());
         if (applied > 0 && includeAutoSaveDraft) {
             dispatch(autoSaveDraft());
-        }
-            if(submitCallBackFunc){
-            submitCallBackFunc(appliedMappings);
         }
         displaySuccessSnackBar(message);
     }

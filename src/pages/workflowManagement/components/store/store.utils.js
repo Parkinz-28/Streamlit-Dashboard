@@ -293,23 +293,30 @@ const validateVectorSizeValidaion = (props, selectedNode) => {
     return isVectorSizeErrorFound;
 }
 
-export const anyParameterHasErrors = (NodeObj) => {
-    for (const key in NodeObj) {
-        if (NodeObj[key]?.type === MODEL_KEYS.Group) {
-            const groupObj = NodeObj[key];
-            for (const pkey in groupObj) {
-                const paramObj = groupObj[pkey];
-                if (paramObj?.type === MODEL_KEYS.Parameter) {
-                    for (const vkey in paramObj) {
-                        if (paramObj.hasOwnProperty(MODEL_KEYS.Errors)) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
+const hasParameterErrors = (paramObj) => {
+  return (
+    paramObj?.type === MODEL_KEYS.Parameter &&
+    paramObj.hasOwnProperty(MODEL_KEYS.Errors)
+  );
+};
+
+const checkGroupForErrors = (groupObj) => {
+  for (const pkey in groupObj) {
+    if (hasParameterErrors(groupObj[pkey])) {
+      return true;
     }
-    return false;
+  }
+  return false;
+};
+export const anyParameterHasErrors = (NodeObj) => {
+  for (const key in NodeObj) {
+    if (NodeObj[key]?.type === MODEL_KEYS.Group) {
+      if (checkGroupForErrors(NodeObj[key])) {
+        return true;
+      }
+    }
+  }
+  return false;
 };
 
 export const setModelPathValue = (model, path, newValue) => {

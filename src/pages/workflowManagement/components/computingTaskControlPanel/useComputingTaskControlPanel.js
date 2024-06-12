@@ -258,8 +258,13 @@ const useComputingTaskControlPanel = (props) => {
   const updateControlPanelValues = (resultObject, isInstanceData) => {
     setIsLoading(false);
     const isArresterTaskNode = arresterTaskIdExists(props?.node?.data?.study_resource_group_id);
-    dispatch(updateTaskDetails(resultObject));
-    processResponseData(resultObject, isArresterTaskNode, isInstanceData);
+    if (isArresterTaskNode) {
+      dispatch(updateTaskDetails(resultObject));
+      processResponseData(resultObject, isArresterTaskNode, isInstanceData);
+    } else {
+      processResponseData(resultObject, isArresterTaskNode, isInstanceData);
+      dispatch(updateTaskDetails(resultObject));
+    }   
   }
 
   const enableOrDisableParameters = (resultObject, isInstanceData) => {
