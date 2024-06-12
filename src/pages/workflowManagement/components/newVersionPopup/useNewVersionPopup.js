@@ -1,7 +1,5 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { useMutation } from "@apollo/client";
 import { COPY , TEMPLATE , BLANK } from "@core/constants.js";
-import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutations";
 import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
 import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
@@ -43,6 +41,7 @@ const useNewVersionPopup = (props) => {
     dispatch(setShowVersionPopup(false));
     setVersionNotes('');
     setSelectedOption(COPY)
+    setVersionValue(currentWorkspaceId)
   };
   const allWorkspaceId = workSpaceSliceInfo.allVersions;
   const matchingWorkspace = allWorkspaceId.find(workspace => workspace.version_num === versionValue);

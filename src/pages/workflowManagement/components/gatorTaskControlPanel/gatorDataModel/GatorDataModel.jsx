@@ -24,6 +24,8 @@ import {
   SOURCENODEID,
   AGGREGATOR,
   DELETE_COLUMN,
+  ARROWDOWN,
+  ARROWUP
 } from "@core/constants";
 
 import {
@@ -633,6 +635,25 @@ function GatorDataModel(props) {
 
   const parameters = gatorData.parameters;
   const getGatorTable = () => {
+    const handleKeyDown = (event, paramIndex, columnIndex) => {
+      if (event.key === ARROWDOWN ) {
+        event.preventDefault();
+      const nextRow = document.querySelector(
+      `#cell_${paramIndex + 1}_${columnIndex} input`
+            );
+      if (nextRow) {
+              nextRow.focus();
+            }
+          } else if (event.key === ARROWUP) {
+      const prevRow = document.querySelector(
+      `#cell_${paramIndex - 1}_${columnIndex} input`
+            );
+      if (prevRow) {
+              prevRow.focus();
+            }
+          }
+        };
+
     return (
       <table className={classes.gatorTable}>
         <thead>
@@ -771,6 +792,8 @@ function GatorDataModel(props) {
                           : classes.tableRow
                       }
                       key={index}
+                      id={`cell_${paramIndex}_${index}`} 
+                      onKeyDown={(event) => handleKeyDown(event, paramIndex, index)}                     
                     >
                       <div className={cellStyling(nodeType)}>
                         {gatorDataValues !== null &&
