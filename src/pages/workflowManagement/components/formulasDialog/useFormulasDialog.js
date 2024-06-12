@@ -675,13 +675,15 @@ const useFormulasDialog = (props) => {
       }
     }, 10);
   };
-
+  const getNameFromPath = (aliaseData) => {
+    return aliaseData && aliaseData?.path?.includes('output_') ? aliaseData?.path?.replace('output_', '') : aliaseData?.path;
+  }
   const resolveBoundedPath = (item) => {
     const aliaseData = getAliasesDataWithAlias(item, aliasesData);
     const result = workSpaceNodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    return `${result[0]?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
+    return `${result[0]?.data?.label}.${(aliaseData?.name)?aliaseData?.name:getNameFromPath(aliaseData)}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
       } ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`;
   };
 
