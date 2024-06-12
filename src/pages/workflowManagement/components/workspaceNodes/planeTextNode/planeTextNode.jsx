@@ -21,6 +21,22 @@ const PlaneTextNode = (props) => {
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
 
+  const minWidthMap = {
+    small: "70px",
+    mid: "100px",
+    big: "170px",
+  };
+  const fontSizeMap = {
+    small: "12px",
+    mid: "18px",
+    big: "32px",
+  };
+  const lineHeightMap = {
+    small: "18px",
+    mid: "26px",
+    big: "42px",
+  };
+
   let dynamicCSSToTextArea = {
     resize: 'none',
     whiteSpace: "normal",
@@ -29,10 +45,10 @@ const PlaneTextNode = (props) => {
     border: "none",
     backgroundColor: "transparent",
     fontFamily: "unset",
-    minHeight: textFontSize === SMALL || !textFontSize ? "40px" : textFontSize === MID ? "60px" : "90px",
-    minWidth: textFontSize === SMALL ? "70px" : textFontSize === MID ? "100px" : textFontSize === BIG ? "170px" : "70px",
-    fontSize: textFontSize === SMALL ? "12px" : textFontSize === MID ? "18px" : textFontSize === BIG ? "32px" : "12px",
-    lineHeight: textFontSize === SMALL ? "18px" : textFontSize === MID ? "26px" : textFontSize === BIG ? "42px" : "18px",
+    minHeight: textFontSize === SMALL || !textFontSize ? "40px" : textFontSize === MID ? "60px" : "90px", 
+    minWidth: minWidthMap[textFontSize] || "70px",
+    fontSize:  fontSizeMap[textFontSize] || "12px",
+    lineHeight: lineHeightMap[textFontSize] || "18px", 
   }
 
   const { data: { isProjectArchived, isPublished } } = props

@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  HvTypography, HvDialogContent
+  HvTypography, HvDialogContent, HvOverflowTooltip, HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -22,12 +22,17 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
     padding: "2px 4px 2px 4px",
     marginLeft: "5px",
-    color: `${theme.hv.palette.atmosphere.atmo5}`
+    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    textOverflow: "ellipsis",
+    width: "130px"
   },
   newTitleStyle: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-    padding: "2px 4px 2px 4px",
-    marginLeft: "5px"
+      backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+      padding: "2px 4px 2px 4px",
+      marginLeft: "5px",
+      textOverflow: "ellipsis",
+      alignContent: "center",
+      width: "130px"
   },
   nextStyle: {
     marginLeft: "5px",
@@ -44,14 +49,14 @@ const TitleHistoryView = (props) => {
         <HvTypography className={styling.titleNameStyle}>
           {t("ResourceHeaderName")}
         </HvTypography>
-        <HvTypography  className={styling.oldTitleStyle}>
-          {props?.auditTracingData?.updated_values?.project_name?.old}
-        </HvTypography>
+        <HvTooltip>
+           {props?.auditTracingData?.updated_values?.project_name?.old?.length > 13 ? < HvOverflowTooltip data = {props?.auditTracingData?.updated_values?.project_name?.old} className={styling.oldTitleStyle}></ HvOverflowTooltip> : <HvTypography className={styling.oldTitleStyle}> {props?.auditTracingData?.updated_values?.project_name?.old} </HvTypography>}
+        </HvTooltip>
         <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
-        <HvTypography className={styling.newTitleStyle}>
-          {props?.auditTracingData?.updated_values?.project_name?.new}
-        </HvTypography>
-      </HvDialogContent>
+        <HvTooltip>
+           {props?.auditTracingData?.updated_values?.project_name?.new?.length  > 13 ? < HvOverflowTooltip data = {props?.auditTracingData?.updated_values?.project_name?.new} className={styling.newTitleStyle}></ HvOverflowTooltip> : <HvTypography className={styling.newTitleStyle}>{props?.auditTracingData?.updated_values?.project_name?.new}</HvTypography>}
+        </HvTooltip>
+        </HvDialogContent>
   )
 };
 

@@ -12,6 +12,7 @@ import {
   HvContainer,
   HvTag,
   HvTooltip,
+  HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
@@ -153,6 +154,7 @@ const ProjectDashboard = (props) => {
     displayName: {
       fontSize: "20px",
       fontWeight: 400,
+      width: "150px",
       lineHeight: "30px",
       color: theme.hv.palette.accent.acce1,
     },
@@ -324,8 +326,8 @@ const ProjectDashboard = (props) => {
                 variant="highlight"
                 id="project-name"
               >
-                <HvTypography id="project-name" className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedStyle: classes.displayName}>{projectInfo?.projectName}</HvTypography>
+                <HvOverflowTooltip  className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
+                    ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
                 <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
                   {projectInfo?.shortName?.toUpperCase()}
                 </HvTypography>

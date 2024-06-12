@@ -29,6 +29,11 @@ parameters:
   type: boolean
   default: false
 
+- name: dockerScan
+  displayName: DockerScan
+  type: boolean
+  default: false
+
 pool:
   name: DevOps
   demands: env
@@ -156,6 +161,31 @@ stages:
               buildArguments: 'ACRREG=$(acrLoginServer)'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
+          - task: Docker@0
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Pull an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Run a Docker command'
+              customCommand: 'pull $(acrLoginServer)/nginx:stable'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Docker Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.project.name=GridStar_DockerImages
+                --detect.project.version.name=webapp-main
+                --detect.output.path="$(Pipeline.Workspace)/s"
+                --detect.tools=DOCKER
+                --detect.docker.image=$(acrLoginServer)/nginx:1.26.1-alpine-slim
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.timeout=300
+              DetectVersion: 'latest'
+
           - task: SynopsysDetectTask@9
             condition: eq(${{ parameters.securityScan }}, true)
             displayName: 'App Security Scan'
@@ -173,14 +203,29 @@ stages:
                 --detect.project.version.name=Main
                 --detect.source.path=$(Pipeline.Workspace)/s
                 --detect.acuracy.required=NPM
-                --detect.timeout=300
                 --logging.level.com.synopsys.integration=DEBUG
                 --detect.diagnostic=true
+                --detect.timeout=300
+              DetectVersion: 'latest'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Docker Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.project.name=GridStar_DockerImages
+                --detect.project.version.name=webapp-main
+                --detect.output.path="$(Pipeline.Workspace)/s"
+                --detect.tools=DOCKER
+                --detect.docker.image=$(acrLoginServer)/nginx:stable
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.timeout=300
               DetectVersion: 'latest'
 
           - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true)) 
+            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true),ne(${{ parameters.securityScan }}, true)) 
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
