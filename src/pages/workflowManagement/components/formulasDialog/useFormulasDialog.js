@@ -676,7 +676,7 @@ const useFormulasDialog = (props) => {
     }, 10);
   };
   const getNameFromPath = (aliaseData) => {
-    return aliaseData && aliaseData?.path?.includes('output_') ? aliaseData?.path?.replace('output_', '') : aliaseData?.path;
+    return aliaseData?.path?.includes('output_') ? aliaseData?.path?.replace('output_', '') : aliaseData?.path;
   }
   const resolveBoundedPath = (item) => {
     const aliaseData = getAliasesDataWithAlias(item, aliasesData);
