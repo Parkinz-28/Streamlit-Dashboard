@@ -247,7 +247,7 @@ const useComputingTaskControlPanel = (props) => {
   /**
    * 
    * @param {*} res
-   * Handling the response for input and output seperate API calls  
+   * Handling the response for input and output seperate API calls  update
    */
 
   const handleApiResponse = (res) => {
