@@ -957,7 +957,7 @@ const useFormulasDialog = (props) => {
     const bindingParameter = pathvalues[pathvalues.length - 1];
     setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
-    setSelectedParameterName(bindingParameter);
+    setSelectedParameterName(obj?.name);
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
