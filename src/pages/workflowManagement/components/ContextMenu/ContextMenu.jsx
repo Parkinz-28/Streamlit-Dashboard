@@ -118,6 +118,9 @@ const ContextMenu = (props) => {
     },
     hidden: {
       display: "none"
+    },
+    textMargin:{
+      marginRight:"4px"
     }
   }));
 
@@ -226,8 +229,8 @@ const ContextMenu = (props) => {
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
         selected={ (contextNode?.data?.station===undefined && data?.station_shortname === NO_TAG) || data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
       >
-        {`${data?.station_shortname} `}
-        {data?.station_name !== NO_TAG ? (
+        <span className={classes.textMargin}>{data?.station_shortname}</span>
+        {data.station_shortname !== data.station_name  ? (
           <div className={classes.stationTooltip}>
             <HvOverflowTooltip
               data={`(${data?.station_name})`}

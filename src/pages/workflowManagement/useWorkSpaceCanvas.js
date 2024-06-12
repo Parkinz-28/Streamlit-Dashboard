@@ -1362,6 +1362,7 @@ const useWorkSpaceCanvas = (props) => {
         setDropDownOpenHeader(false)
         setSingleNodeSelectionRubberband([])
         dispatch(setselectedNodeId(node.id));
+        setAllSelectedNodes([])
         setAnchorEl(null)
         if (node.type === NODE_TEXT) {
             e.preventDefault();
