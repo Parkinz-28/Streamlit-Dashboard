@@ -316,7 +316,8 @@ const WorkspaceHeaderView = (props) => {
     canvasResponse,
     openCanvasHistoryView,
     saveDraftAggregator,
-    isViewerRole
+    isViewerRole,
+    currWorkspaceIsEyeCanvas
   } = useWorkspaceHeader(props);
 
   const { buttonLoader } = props;
@@ -472,6 +473,18 @@ const WorkspaceHeaderView = (props) => {
       />
     ) : <></>;
   };
+
+  const getVersionDropdownStyle = () => {
+    let style;
+    if(isPublished && isWorkspaceOutdated && !currWorkspaceIsEyeCanvas) {
+      style = `${classes.obsoleteDropdown}`
+    } else if(props.isProjectArchived && !outdatedPopup) {
+      style = `${classes.workspaceSave} ${classes.versionDropRootList}`
+    } else {
+      style = `${classes.versionDropRootList}`
+    }
+    return style;
+  }
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -575,11 +588,7 @@ const WorkspaceHeaderView = (props) => {
           <HvDropdown
             id="version"
             disabled={showTemplatePopup}
-            className={
-              isPublished && isWorkspaceOutdated ? classes.obsoleteDropdown : props.isProjectArchived && !outdatedPopup
-                ? `${classes.workspaceSave} ${classes.versionDropRootList}`
-                : classes.versionDropRootList
-            }
+            className={getVersionDropdownStyle()}
             classes={{
               rootList: classes.dropdownListContainer,
             }}

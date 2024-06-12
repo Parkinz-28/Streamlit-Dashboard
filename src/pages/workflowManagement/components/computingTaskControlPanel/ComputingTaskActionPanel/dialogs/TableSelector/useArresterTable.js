@@ -37,13 +37,12 @@ import { resolveAlias,
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useTranslation } from "react-i18next";
-import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
+import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { useSearchParams } from "react-router-dom";
-import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
-  const { displayErrorSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const [displayEdit, setDisplayEdit] = useState(true);
   const [showArresterTable, setShowArresterTable] = useState(false);
@@ -405,80 +404,96 @@ const useArresterTable = (props) => {
     props.handleArresterTableDialogPopup();
   };
 
+  const getDisplayMessage = (applied, skipped) => {
+    if (applied === 0) {
+      return `${t("No")} ${t("ParametersBoundedMessage")}`;
+    }
+    if (skipped === 0) {
+      return `${applied} ${t("ParametersBoundedMessage")}`;
+    }
+    return `${applied} ${t("ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
+  }
+
   const handleAutoBindResponse = (appliedMappings) => {
     const getValueByPath = (model, path) => {
       return path?.split('.')
         .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
     }
+    let [applied, skipped] = [appliedMappings.length, 0];
     if (appliedMappings?.length > 0) {
+      let defaultAliasKey = DEFAULT_ALIAS;
+      let tempBindingKeys = parseInt(
+        Object.keys(tempInputMetaData?.aliases)
+          ?.pop()
+          ?.replace(ALIAS_PREFIX, "")
+      ) || 0;
 
       let sourceNodes = [];
       let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
         const targetGroupKey = map.target_group;
-        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
-        if (property.ui_type === TEXTBOX) {
-          const paramValue = initParamObject[map.target_param_key]?.value;
-          const isBinding = paramValue?.toString()?.includes(ALIAS_START);
-          if (isBinding) {
-            const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
-            const binding = tempInputMetaData?.aliases[bindingKey]
-            dispatch(
-              removeBindingValueInTempData({
-                groupKey: 'general_inputs',
-                parameterKey: map.target_param_key,
-                valueKey: VALUE,
-                updateKey: VALUE,
-                valueToBeDeleted: bindingKey,
-              })
-            );
-            deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+        if (map?.validdatabinding) {
+          const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+          if (property.ui_type === TEXTBOX) {
+            const paramValue = initParamObject[map.target_param_key]?.value;
+            const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+            if (isBinding) {
+              const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+              const binding = tempInputMetaData?.aliases[bindingKey]
+              dispatch(
+                removeBindingValueInTempData({
+                  groupKey: 'general_inputs',
+                  parameterKey: map.target_param_key,
+                  valueKey: VALUE,
+                  updateKey: VALUE,
+                  valueToBeDeleted: bindingKey,
+                })
+              );
+              deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+            }
           }
+
+          const aliasesData = {
+            sourceNodeId: parseInt(map?.sourcenodeid),
+            path: map?.source_param_key,
+            sourceValue: map?.source_value,
+            origin: map?.source_type,
+            sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
+            valueType: map?.value_type || null,
+            name: map?.source_param_key_displayname
+          };
+
+
+          const newAliasNumber = tempBindingKeys + 1;
+          let metaDataKey =
+            tempBindingKeys?.length === 0
+              ? defaultAliasKey
+              : `V${newAliasNumber}`;
+
+          const newValue = {
+            "value": `[[${metaDataKey}]]`,
+            "isBinding": true,
+            "path": map.target_group
+          }
+          tempBindingKeys = tempBindingKeys + 1;
+          sourceNodes = [...sourceNodes, map.sourcenodeid];
+          dispatch(setBoundedValues(newValue?.value));
+          dispatch(
+            updateTempDataBinding({
+              groupKey: GENERAL_INPUTS,
+              parameterKey: map.target_param_key,
+              valueKey: VALUE,
+              updateKey: VALUE,
+              value: newValue,
+              metaDataKey: metaDataKey,
+              aliasesData: aliasesData,
+            })
+          );
+          dispatch(setIsDirtyArresterTable(true));
         }
-
-        const aliasesData = {
-          sourceNodeId: parseInt(map?.sourcenodeid),
-          path: map?.source_param_key,
-          sourceValue: map?.source_value,
-          origin: map?.source_type,
-          sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
-          valueType: map?.value_type || null,
-          name: map?.source_param_key_displayname
-        };  
-
-        let tempBindingKeys = parseInt(
-          Object.keys(tempInputMetaData?.aliases)
-            ?.pop()
-            ?.replace(ALIAS_PREFIX, "")
-        ) || 0;
-
-        let defaultAliasKey = DEFAULT_ALIAS;
-        const newAliasNumber = tempBindingKeys + 1;
-        let metaDataKey =
-          tempBindingKeys?.length === 0
-            ? defaultAliasKey
-            : `V${newAliasNumber}`;
-
-        const newValue = {
-          "value": `[[${metaDataKey}]]`,
-          "isBinding": true,
-          "path": map.target_group
+        else {
+            skipped = skipped + 1;
         }
-        sourceNodes = [...sourceNodes, map.sourcenodeid];
-        dispatch(setBoundedValues(newValue?.value));
-        dispatch(
-          updateTempDataBinding({
-            groupKey: GENERAL_INPUTS,
-            parameterKey: map.target_param_key,
-            valueKey: VALUE,
-            updateKey: VALUE,
-            value: newValue,
-            metaDataKey: metaDataKey,
-            aliasesData: aliasesData,
-          })
-        );
-        dispatch(setIsDirtyArresterTable(true));
-
       });
       let deleteNodes = null;
       if (deleteEdgeSourceNodeIds.length > 0) {
@@ -488,8 +503,10 @@ const useArresterTable = (props) => {
         const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
         getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
       }
-      dispatch(setWorkSpaceStatus(false));
     }
+    dispatch(closeAutoBind());
+    const message = getDisplayMessage(applied, skipped);
+    displaySuccessSnackBar(message);
   }
 
   const autoBindClickHandler = () =>{

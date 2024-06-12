@@ -7,7 +7,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE } from "@core/constants";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA } from "@core/constants";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -104,6 +104,13 @@ const TaskHistoryView = (props) => {
         );
     };
 
+    let nodeAddedIcon = ICONS.COMPUTINGTASK
+    if(props?.taskComponentName === AGGREGATOR[1]){
+        nodeAddedIcon = ICONS.AGGICON
+    }else if(props?.taskComponentName === MCA){
+        nodeAddedIcon = ICONS.TSEICONHISTORY
+    }
+
     const renderTaskCreated = (props, task) => {
         const taskDate = task?.updated_at + "+00:00";
         const isWorkSpaceOrDuplicate = task?.metadata?.from === WORKSPACE || task?.metadata?.from === DUPLICATEPROJECT;
@@ -114,7 +121,7 @@ const TaskHistoryView = (props) => {
         return (   
             <div className={styling.sectionStyle}>
                 <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                    <img alt="" src={props?.taskComponentName !== AGGREGATOR[1] ? ICONS.COMPUTINGTASK : ICONS.AGGICON} />
+                    <img alt="" src={nodeAddedIcon} />
                 </HvTypography>
                 {
                     !isUserDisplay && renderUserName(task)
@@ -149,7 +156,7 @@ const TaskHistoryView = (props) => {
                         { props?.taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
                     </HvTypography>
                     {
-                        props?.taskComponentName !== t("Mca") && 
+                        props?.taskComponentName !== MCA && 
                         props?.taskComponentName !== AGGREGATOR[1] && 
                         <HvTypography className={styling.taskAttempt}>
                             {t("Attempt")} {task?.attempt_number}

@@ -218,6 +218,7 @@ const FirstTableSelector = (props) => {
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   }
+
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButton
@@ -276,7 +277,7 @@ const FirstTableSelector = (props) => {
               <div
                 className={styling.rightBaseBorder}
                 data-error={
-                  item?.errors?.length > 0 ? true : false
+                  item?.errors?.length > 0
                 }
               >
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
@@ -290,7 +291,7 @@ const FirstTableSelector = (props) => {
                     readOnly={(props.isProjectArchived && isViewerRole)|| item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
-                ): 
+                ):
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
@@ -366,8 +367,8 @@ const FirstTableSelector = (props) => {
                       <div
                         className={
                           item?.guiunit
-                            ? styling.input
-                            : styling.valueWithoutUnitStyle
+                            && styling.input
+                            || styling.valueWithoutUnitStyle
                         }
                       >
                         <HvInput

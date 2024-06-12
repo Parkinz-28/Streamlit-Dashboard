@@ -25,7 +25,7 @@ import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import { EXPAND, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
+import { EXPAND, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
@@ -316,7 +316,7 @@ function TSETaskControlPanelView(props) {
           taskData= {taskData}
           taskInitialData={taskInitialData}
           taskLastSeen={taskLastSeen}
-          taskComponentName = {t("Mca")}
+          taskComponentName = {MCA}
           taskResponse = {taskResponse}
         />
       )}
