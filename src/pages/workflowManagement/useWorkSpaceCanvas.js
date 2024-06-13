@@ -614,7 +614,7 @@ const useWorkSpaceCanvas = (props) => {
     useEffect(() => {
         if (searchParams?.get("expand")) {
             const sourceStudyId =
-                currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
+            reactFlowInstance?.getNodes().find((item) => {
                     return (
                         searchParams?.get("expand").toLowerCase().trim() ===
                         item?.data?.label?.toLowerCase().trim()
