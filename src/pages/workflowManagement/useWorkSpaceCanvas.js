@@ -39,7 +39,9 @@ import {
     DEFAULT_STATION,
     MULTI_SELECTION,
     HISTORY,
-    DELETE_MULTIPLE_TASK
+    DELETE_MULTIPLE_TASK,
+    SELECTED_VERSION,
+    NO_STORAGE_VERSION
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -325,11 +327,20 @@ const useWorkSpaceCanvas = (props) => {
     }, [selectedStudies, currentWorkspace]);
 
     const getWorkspaceDetailsApi = () => {
+        let version = "";
+        const sessionStorageVersion = sessionStorage.getItem(SELECTED_VERSION);
+        if(isOverride || isUpdatePullClicked){
+            version  = workSpaceSliceInfo?.majorVersion;
+        }else if(workSpaceSliceInfo?.selectedDropDownVersion === "" && sessionStorageVersion !== NO_STORAGE_VERSION){
+            version = sessionStorageVersion;
+        }else{
+            version = workSpaceSliceInfo?.selectedDropDownVersion;
+        }
         getWorkspaceData({
             variables: {
                 projectid: urlProjectId,
                 studyid: studyId,
-                version: (isOverride || isUpdatePullClicked) ? workSpaceSliceInfo?.majorVersion : workSpaceSliceInfo?.selectedDropDownVersion
+                version: version
             }
         },
             {
@@ -342,6 +353,8 @@ const useWorkSpaceCanvas = (props) => {
                     dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
                 }
                 if (res?.data?.get_specific_or_latest_workspace_version?.length > 0) {
+                    sessionStorage.setItem(SELECTED_VERSION, res?.data?.get_specific_or_latest_workspace_version[0]
+                    ?.version_num);
                     dispatch(
                         setMajorVersion(
                             res?.data?.get_specific_or_latest_workspace_version[0]
@@ -512,6 +525,7 @@ const useWorkSpaceCanvas = (props) => {
                 }).then(res => {
                     let workspace = {};
                     workspace.workspaceId = res.data.fn_create_new_study_version[0].workspace_id;
+                    sessionStorage.setItem(SELECTED_VERSION, res.data.fn_create_new_study_version[0]?.version_num);
                     dispatch(setMajorVersion(res.data.fn_create_new_study_version[0]?.version_num));
                     dispatch(setWorkspaceId(res.data.fn_create_new_study_version[0].workspace_id));
                     setCurrentWorkspace(workspace);
@@ -1824,6 +1838,7 @@ const useWorkSpaceCanvas = (props) => {
         setConfirmationDialog(true);
         if (val !== "") {
             setVersionValue(val);
+            sessionStorage.setItem(SELECTED_VERSION, val) 
         }
     };
 
@@ -1887,11 +1902,13 @@ const useWorkSpaceCanvas = (props) => {
                 setOpenDrawer(false);
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
+                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
             } else if (studyOrStageLabel === t("newVersion")) {
                 dispatch(setSelectedDropdownVersion(versionValue));
+                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 dispatch(setMajorVersion(versionValue));
                 setPanel(false);
                 setVersionValue();
@@ -1925,11 +1942,13 @@ const useWorkSpaceCanvas = (props) => {
             }
             if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
+                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 setPanel(false);
             }
             if (studyOrStageLabel === t("newVersion")) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
+                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 setPanel(false);
             }
         }

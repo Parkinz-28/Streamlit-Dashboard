@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { COPY , TEMPLATE , BLANK } from "@core/constants.js";
+import { COPY , TEMPLATE , BLANK, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants.js";
 import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
 import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
@@ -57,6 +57,7 @@ const useNewVersionPopup = (props) => {
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
     props.setPanel(false);
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     if (isEmptyVersion) {
       dispatch(displayTemplates(true));
       dispatch(cancelTemplate(true));
