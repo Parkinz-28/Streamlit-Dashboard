@@ -625,7 +625,7 @@ function GatorTaskControlPanelView(props) {
                       <div className={classes.updatePull}>
                         <Fail />
                         {
-                          isPublishedOutdated && pulledStatus === integratorStatus.Outdated ? 
+                          isPublishedOutdated && pulledStatus !== integratorStatus.Latest ? 
                           <>
                           <HvTypography>{`${studyName} ${t('version')} ${showVersion?.version_num} ${t('OutdatedWarningMsg', {studyName})}`}</HvTypography>
                           <HvButton

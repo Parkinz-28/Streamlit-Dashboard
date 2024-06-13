@@ -263,7 +263,8 @@ const useStyles = makeStyles((theme) => ({
     float:'right',
     marginRight:'-6px',
     position:'relative',
-    top:'7px'
+    top:'7px',
+    left: '8px'
   },
   obsoleteVersionText: {
     color: theme.hv.palette.semantic.sema4
@@ -339,14 +340,14 @@ const WorkspaceHeaderView = (props) => {
     return showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
   }
 
-  const versionApprovedOutdatedStyle = (Status) => {
+  const versionApprovedOutdatedStyle = (Status, ContextOutdated) => {
     const isCurrent = statusCheck(Status, CURRENT);
     const isOutdated = statusCheck(Status, OUTDATED);
-    if(isCurrent && !isWorkspaceOutdated){
+    if(isCurrent && !ContextOutdated){
       return classes.versionApproved
     }else if(isOutdated){
       return classes.versionOutdated
-    }else if(isCurrent && isWorkspaceOutdated){
+    }else if(isCurrent && ContextOutdated){
       return classes.obsoleteVersionText
     }else{
       return "";
@@ -367,22 +368,22 @@ const WorkspaceHeaderView = (props) => {
     }
   }
 
-  const VersionControlIcon = ({ Status, Label, OutputStatus }) => {
+  const VersionControlIcon = ({ Status, Label, OutputStatus, ContextOutdated }) => {
     return (
       <div className={classes.versionDropDownRoot}>
         <HvTypography
-          className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status)}`}
+          className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status, ContextOutdated)}`}
         >
           {Label}
         </HvTypography>
         <HvTypography
           variant="highlightText"
-          className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status)}`}
+          className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status, ContextOutdated)}`}
         >
           {OutputStatus.toString().toUpperCase()}
         </HvTypography>
         {
-          isWorkspaceOutdated && statusCheck(Status, CURRENT) ? 
+          ContextOutdated && statusCheck(Status, CURRENT) ? 
         <img alt="" src={ ICONS.OBSOLETEROCKET} className={classes.obsoleteIcon} />
         :
         <img alt="" src={publishedOrPreview(Status)} className={classes.versionIcons} />
@@ -599,8 +600,9 @@ const WorkspaceHeaderView = (props) => {
                 label: (
                   <VersionControlIcon
                     Status={data?.current_status}
-                    Label={`Version ${data.version_num}`}
-                    OutputStatus={`${data.display_name}`}
+                    Label={`Version ${data?.version_num}`}
+                    OutputStatus={`${data?.display_name}`}
+                    ContextOutdated={data?.workspace?.is_context_outdated}
                   />
                 ),
                 version: data.version_num,
