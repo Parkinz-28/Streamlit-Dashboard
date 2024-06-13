@@ -106,7 +106,7 @@ const edgeTypes = {
 };
 const useWorkSpaceCanvas = (props) => {
     //mangement usestates start
-    const { urlProjectId, studyShortName } = useParams();
+    const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
@@ -331,7 +331,7 @@ const useWorkSpaceCanvas = (props) => {
         const sessionStorageVersion = sessionStorage.getItem(SELECTED_VERSION);
         if(isOverride || isUpdatePullClicked){
             version  = workSpaceSliceInfo?.majorVersion;
-        }else if(workSpaceSliceInfo?.selectedDropDownVersion === "" && sessionStorageVersion !== NO_STORAGE_VERSION){
+        }else if(workSpaceSliceInfo?.selectedDropDownVersion === "" && sessionStorageVersion !== NO_STORAGE_VERSION && sessionStorageVersion !== null){
             version = sessionStorageVersion;
         }else{
             version = workSpaceSliceInfo?.selectedDropDownVersion;
@@ -865,6 +865,11 @@ const useWorkSpaceCanvas = (props) => {
 
     // TO register focus on canvas
     useEffect(() => {
+        if(versionNumber){
+            sessionStorage.setItem(SELECTED_VERSION, versionNumber.replace('V',""))
+        }else{
+            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+        }
         const handleKeyDown = (event) => {
             if (event.ctrlKey && event.key.toLowerCase() === "s") {
                 event.preventDefault();
