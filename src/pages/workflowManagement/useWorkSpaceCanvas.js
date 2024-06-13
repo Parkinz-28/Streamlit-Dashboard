@@ -1626,6 +1626,7 @@ const useWorkSpaceCanvas = (props) => {
             let newNodesData = reactFlowInstance?.getNodes()?.filter(item => !allSelectedNodes.includes(item.id));
             reactFlowInstance?.setEdges(newEdhesArray)
             reactFlowInstance?.setNodes(newNodesData)
+            setPanel(false);
                 setTimeout(() => {
                     handleSaveClick()
                     displaySuccessSnackBar(t("tasksDeleted"));

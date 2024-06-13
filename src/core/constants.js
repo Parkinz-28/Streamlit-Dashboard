@@ -657,6 +657,7 @@ export const SKIPPED_PARAMS_REASON = {
   invalidSourceParam : "Source or target parameter is missing",
   invalidTargetParam : "Source or target parameter is missing",
   incompatible : "Source and target parameter types are incompatible",
+  invalidUIType : "Checkbox and dropdown mappings not supported",
 };
 export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
