@@ -163,10 +163,10 @@ const AutoBindParameterMappings = (props) => {
             </HvTypography>
 
             {hoveredRow?.length !== 0 &&
-              [...hoveredRow]?.map((item) => {
+              [...hoveredRow]?.map((item,index) => {
                 return (
                   <HvTypography
-                    key={item.id}
+                    key={"message"+index}
                     className={classes.missingDescription}
                     variant="normalText"
                   >
