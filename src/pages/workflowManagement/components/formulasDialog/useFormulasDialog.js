@@ -955,11 +955,9 @@ const useFormulasDialog = (props) => {
         }
       },
     };
-    const pathvalues = aliaseData.path.split(".");
-    const bindingParameter = pathvalues[pathvalues.length - 1];
     setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
-    setSelectedParameterName(bindingParameter);
+    setSelectedParameterName(obj?.name);
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
