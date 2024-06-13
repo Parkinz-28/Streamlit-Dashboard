@@ -108,7 +108,7 @@ const AggIntNodes = (props) => {
     },
 
     tagStyle:{
-      top: "43px",  
+      top: "42px",  
       position: "absolute",
       borderRadius: "2px",
       minWidth: "16px",
@@ -130,7 +130,7 @@ const AggIntNodes = (props) => {
     
     stationTagTextstyle:{
       position:"relative",  
-      lineHeight:"16px"
+      lineHeight:`${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? "13px" : "16px"}`
     },
     invalidNode:{
       border: `2px solid ${theme.hv.palette.semantic.sema4}`,

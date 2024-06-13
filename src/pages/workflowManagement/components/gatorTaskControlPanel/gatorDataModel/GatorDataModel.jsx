@@ -123,6 +123,9 @@ function GatorDataModel(props) {
           outline: "none",
         },
       },
+      "& .HvBaseInput-inputRootFocused": {
+          boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 2px rgba(29,155,209,.3)`,
+        },
       "& .HvBaseInput-inputRoot:hover": {
         border: isEdit
           ? "none"
