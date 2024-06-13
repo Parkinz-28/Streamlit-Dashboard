@@ -726,7 +726,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvTypography className={classes.autoBindText}>{t("AutoBind")}</HvTypography>
                 </HvButton>)}
 
-                    {ifRenderVectorGeneratorButton ? (
+                    {ifRenderVectorGeneratorButton && !loadingInOut && !loadingOut ? (
                       <HvButton
                         onClick={() => {
                           if (

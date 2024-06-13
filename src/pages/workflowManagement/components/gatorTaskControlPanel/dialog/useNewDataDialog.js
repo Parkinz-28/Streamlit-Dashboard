@@ -26,7 +26,7 @@ const useNewDataDialog = (props) => {
     // Create version based on current
     const handleCreateVersion = () => {
       dispatch(setSelectedDropdownVersionWorkspace(currentWorkspaceId));
-      dispatch(createBasedWorkspace())
+      dispatch(createBasedWorkspace(props.studyId));
       handleClose();
     };
 
