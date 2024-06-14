@@ -181,7 +181,6 @@ const useComputingTaskControlPanel = (props) => {
       setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
       if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
         if (isCalculatingStatus && Object.keys(modelData.input).length !== 0) {
-          isCalculatingStatus = false;
           getTaskDetailsOutput(modelData.input);
         }
       }
