@@ -88,6 +88,9 @@ export const GET_WORKSPACE_DETAIL = gql`
       display_name,
       current_status
       workspace_id
+      workspace {
+      is_context_outdated
+    }
     }
 }`
 

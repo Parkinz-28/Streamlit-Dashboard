@@ -614,7 +614,7 @@ const useWorkSpaceCanvas = (props) => {
     useEffect(() => {
         if (searchParams?.get("expand")) {
             const sourceStudyId =
-                currentWorkspace?.workspace_jsonb?.nodes?.find((item) => {
+            reactFlowInstance?.getNodes().find((item) => {
                     return (
                         searchParams?.get("expand").toLowerCase().trim() ===
                         item?.data?.label?.toLowerCase().trim()
@@ -1362,6 +1362,7 @@ const useWorkSpaceCanvas = (props) => {
         setDropDownOpenHeader(false)
         setSingleNodeSelectionRubberband([])
         dispatch(setselectedNodeId(node.id));
+        setAllSelectedNodes([])
         setAnchorEl(null)
         if (node.type === NODE_TEXT) {
             e.preventDefault();
@@ -1606,6 +1607,7 @@ const useWorkSpaceCanvas = (props) => {
             let newNodesData = reactFlowInstance?.getNodes()?.filter(item => !allSelectedNodes.includes(item.id));
             reactFlowInstance?.setEdges(newEdhesArray)
             reactFlowInstance?.setNodes(newNodesData)
+            setPanel(false);
                 setTimeout(() => {
                     handleSaveClick()
                     displaySuccessSnackBar(t("tasksDeleted"));

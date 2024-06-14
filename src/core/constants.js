@@ -657,6 +657,7 @@ export const SKIPPED_PARAMS_REASON = {
   invalidSourceParam : "Source or target parameter is missing",
   invalidTargetParam : "Source or target parameter is missing",
   incompatible : "Source and target parameter types are incompatible",
+  invalidUIType : "Checkbox and dropdown mappings not supported",
 };
 export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
@@ -680,5 +681,7 @@ export const COPY_PASTE_NODE = "copy paste node";
 export const STATION_NAME_ZERO= "stationName0";
 export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";
 export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
+export const MCA = "MCA";
+export const PREFIX_OUTPUT = "output_";
 
 

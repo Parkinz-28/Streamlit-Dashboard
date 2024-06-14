@@ -664,9 +664,10 @@ const useCreateNewProject = (props) => {
         getLazyPrivilege();
         dispatch(projectConfigClickHandle(false));
       }).catch(error => {
+        const editprojectfailed = error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("EditProjectFailedMessage");
         const displayErrorMessage = isNewProject
           ? error?.message?.includes(PROJECT_UNIQUENESS_CHECK) ?  t("CreateProjectDuplicateMessage") : t("CreateProjectFailedMessage")
-          : t("EditProjectFailedMessage");
+          : editprojectfailed;
         displayErrorSnackBar(displayErrorMessage)
       })
   }

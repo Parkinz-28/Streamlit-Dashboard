@@ -69,7 +69,7 @@ const useWorkspaceHeader = (props) => {
   );
 
   const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
-  const publishBtnStatus = workSpaceSliceInfo?.allVersions?.find(item => item.workspace_id === workSpaceSliceInfo.workSpaceId)?.current_status === OUTDATED;
+  const currWorkspaceIsEyeCanvas = workSpaceSliceInfo?.allVersions?.find(item => item.workspace_id === workSpaceSliceInfo.workSpaceId)?.current_status === OUTDATED;
 
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
@@ -87,12 +87,12 @@ const useWorkspaceHeader = (props) => {
   }, [props.selectedStudies]);
 
   useEffect(() => {
-    if(publishBtnStatus) {
+    if(currWorkspaceIsEyeCanvas) {
     dispatch(getPublishedButtonStatus(true));
   } else {
     dispatch(getPublishedButtonStatus(false));
   }
-  }, [publishBtnStatus])
+  }, [currWorkspaceIsEyeCanvas])
 
   const handleStudyTabsChange = (e, data, index) => {
     dispatch(updateIsPublished(false));
@@ -351,7 +351,8 @@ const useWorkspaceHeader = (props) => {
     canvasResponse,
     openCanvasHistoryView,
     saveDraftAggregator,
-    isViewerRole
+    isViewerRole,
+    currWorkspaceIsEyeCanvas
   };
 }
 export default useWorkspaceHeader;

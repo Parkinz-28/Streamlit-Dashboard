@@ -127,7 +127,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                     }
                 </span>
                 <span>
-                    {station !== NO_TAG && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
+                    {station !== NO_TAG  && station !== undefined && <HvTypography className= {classes.stationDisplay}>  {station}</HvTypography>}     
                 </span>
                 <HvTooltip
                     title={

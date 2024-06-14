@@ -11,6 +11,15 @@ const usePlaneTextNode = (props) => {
   const textareaRef = useRef(null);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
+
+  useEffect(() => {
+    if(!editText && textareaRef?.current) {
+      textareaRef?.current?.focus();
+      const {length} = textareaRef.current.value
+      textareaRef?.current?.setSelectionRange(length,length)
+    }
+  },[editText])
+
   const onKeyDownInput = (event) => {
 
     if (event.key === ENTER || event.key === ESCAPE) {

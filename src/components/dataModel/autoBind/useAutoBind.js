@@ -82,6 +82,11 @@ const useAutoBind = () => {
             dispatch(setErrorState(true));
             return;
         }
+        if(submitCallBackFunc){
+            setButtonLoader(false);
+            submitCallBackFunc(appliedMappings);
+            return;
+        }
         let [applied, skipped] = [appliedMappings.length, 0];
         if (appliedMappings.length > 0 && submitCallBackFunc == null) {
             applied = 0;
@@ -168,9 +173,6 @@ const useAutoBind = () => {
         dispatch(closeAutoBind());
         if (applied > 0 && includeAutoSaveDraft) {
             dispatch(autoSaveDraft());
-        }
-            if(submitCallBackFunc){
-            submitCallBackFunc(appliedMappings);
         }
         displaySuccessSnackBar(message);
     }

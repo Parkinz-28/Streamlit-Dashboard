@@ -49,6 +49,8 @@ spec:
       labels:
         app: gridstarapp
     spec:
+      nodeSelector: 
+        work : app
       containers:
       - image: $(acrLoginServer)/gridstar.webapp:$(TagName)
         imagePullPolicy: IfNotPresent

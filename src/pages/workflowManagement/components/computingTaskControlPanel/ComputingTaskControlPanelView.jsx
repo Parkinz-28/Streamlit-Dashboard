@@ -167,6 +167,7 @@ function ComputingTaskControlPanelView(props) {
   const isCurrentNodeSuccess = statusEqualityCheck(executionStatus, taskExecutionStatus.Success);
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
+  const ifRenderVectorGeneratorButton = isVectorValidationRequired && !MMT_TASKID?.includes(props.taskId) && !CTL_HARMONICS_TASKID?.includes(props.taskId) && props.taskId !== CTL_PRE_PROCESSING_TASKID;
 
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
@@ -724,8 +725,8 @@ function ComputingTaskControlPanelView(props) {
                 >
                   <HvTypography className={classes.autoBindText}>{t("AutoBind")}</HvTypography>
                 </HvButton>)}
-                   
-                    {isVectorValidationRequired && !MMT_TASKID?.includes(props.taskId) && props.taskId !== CTL_PRE_PROCESSING_TASKID ? (
+
+                    {ifRenderVectorGeneratorButton && !loadingInOut && !loadingOut ? (
                       <HvButton
                         onClick={() => {
                           if (

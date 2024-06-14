@@ -108,7 +108,7 @@ const AggIntNodes = (props) => {
     },
 
     tagStyle:{
-      top: "43px",  
+      top: "42px",  
       position: "absolute",
       borderRadius: "2px",
       minWidth: "16px",
@@ -130,7 +130,7 @@ const AggIntNodes = (props) => {
     
     stationTagTextstyle:{
       position:"relative",  
-      lineHeight:"16px"
+      lineHeight:`${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? "13px" : "16px"}`
     },
     invalidNode:{
       border: `2px solid ${theme.hv.palette.semantic.sema4}`,
@@ -154,6 +154,23 @@ const AggIntNodes = (props) => {
     } else {
       return '';
     }
+  };
+
+  const getNodeColor = (pulledStatus, isPublished) => {
+    let nodeColor;
+    if (
+      pulledStatus === integratorStatus.Outdated ||
+      pulledStatus === integratorStatus.Available 
+    ) {
+      nodeColor = classes.outdatedStyle;
+    } else if (
+      pulledStatus === integratorStatus.Latest || isPublished 
+    ) {
+      nodeColor = classes.activeStatus;
+    } else {
+      nodeColor = classes.notExecutedStyle;
+    }
+    return nodeColor;
   };
   return (
     <>
@@ -192,15 +209,7 @@ const AggIntNodes = (props) => {
         
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${
-                statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ||
-                    ((props?.data?.isPublished && props?.type === INTEGRATOR[0] ))
-                  ? classes.outdatedStyle :
-                statusData?.get_aggregator_table_instance_data[0]?.pulled_status ===
-                  integratorStatus.Latest ||
-                (((props?.data?.isPublished && props?.type === INTEGRATOR[0] && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.Available)))
-                  ? classes.activeStatus
-                  : classes.notExecutedStyle
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(statusData?.get_aggregator_table_instance_data[0]?.pulled_status, props?.data?.isPublished)
               }
               ${
                 checkPulledStatusApplyClass(statusData)
@@ -236,6 +245,7 @@ AggIntNodes.propTypes = {
   selected: PropTypes.bool,
   data: PropTypes.shape({
     isPublished: PropTypes.bool
-  })
+  }),
+  type: PropTypes.string
 };
 export default React.memo(AggIntNodes);

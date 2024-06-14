@@ -178,12 +178,13 @@ const handleEnvTypeDropdownChange = (model,initValues, parameterKey, defaultValu
         let envTypeValue = initValues[`${selectedIndex}-${INDOOR_ENV_TYPE}`][`${selectedIndex}-${INDOOR_ENV_TYPEDAT}`];
         let room = mainCircuit[`${selectedIndex}-${ROOM_HALL_NAME}`][`${selectedIndex}-${ROOM_HALL_NAMEDAT}`];
         if (selectedIndex) {
+            const prefixIndex = model[INDOOR]?.actions?.add?.groupDisplayPrefix;
             const halls = defaultValues.find((dv) => dv.env === envTypeValue)?.halls;
             const selectedHalls = getSelectedRoomNamesByEnvType(initValues,envTypeValue);
             const filteredHalls = halls.map((hall) => hall.hallName).filter((name) => !selectedHalls.includes(name));
             room.options = [...filteredHalls, CUSTOM];
             const typeAndNameCombination = updateGroupEnvType(roomHall.displayName, INDOOR_ENV_TYPEDAT, envTypeValue)
-            roomHall.displayName = typeAndNameCombination
+            roomHall.displayName = `${prefixIndex}${selectedIndex} ${typeAndNameCombination}`;
         }
     }
     return model;

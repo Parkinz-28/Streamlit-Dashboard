@@ -147,7 +147,7 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.accent.acce3
   },
   obsoleteRocketIcon: {
-    margin: '7px 0 0 40px'
+    margin: '7px 0 0 57px'
   }
 }));
 const NewVersionPopup = (props) => {
@@ -169,13 +169,14 @@ const NewVersionPopup = (props) => {
 
   const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
   const obsoleteVersionClass = (data) => {
-    if(data?.current_status === CURRENT && !isWorkspaceOutdated){
+    const contextOutdated = data?.workspace?.is_context_outdated
+    if(data?.current_status === CURRENT && !contextOutdated){
     return classes.versionApproved
     }
     if(data?.current_status === OUTDATED){
     return classes.versionOutdated
     }
-    if(data?.current_status === CURRENT && isWorkspaceOutdated && selectedOption === COPY){
+    if(data?.current_status === CURRENT && contextOutdated && selectedOption === COPY){
     return classes.obsoleteVersion
     }
     else{
@@ -263,7 +264,7 @@ const NewVersionPopup = (props) => {
                       {`${data.display_name}`.toUpperCase()}
                     </HvTypography>
                     {data?.current_status === CURRENT &&
-                    isWorkspaceOutdated &&
+                    data?.workspace?.is_context_outdated === true &&
                     selectedOption === COPY ? (
                       <img
                         alt=""

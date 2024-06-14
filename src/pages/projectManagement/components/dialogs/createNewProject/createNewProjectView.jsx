@@ -16,6 +16,7 @@ import {
   HvCheckBox,
   HvSwitch,
   HvTooltip,
+  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -555,10 +556,9 @@ function CreateNewProject(props) {
                   {viewStationName}
                 </HvTypography>
                 <HvTypography>
-                  {
-                    props?.selectedProjectData?.project_stations[index]
-                      ?.station_name
-                  }
+                  <HvOverflowTooltip
+                  data = {props?.selectedProjectData?.project_stations[index]?.station_name}
+                  />
                 </HvTypography>
               </div>
             )}
