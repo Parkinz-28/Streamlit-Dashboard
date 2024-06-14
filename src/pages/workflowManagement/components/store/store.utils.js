@@ -726,7 +726,7 @@ export const getNavigationDetails = (inputJson) => {
 }
 
 let fileCount; // keeping this variable global to check file number, we need this to enable/disable calculate button if noOfFile=0
-export const isCTLModulationParameter = (parameterKey, initValues) => {
+export const isCTLModulationParameter = (parameterKey, initValues, selectedNode) => {
   initValues = JSON.parse(JSON.stringify(initValues));
   const getParsedValueForFileEstimate = (value) => {
     if (isNaN(value) && value?.includes(",")) {
@@ -773,6 +773,18 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
     return Math.round(noFiles);
   };
 
+  const getValueOrResolveValue = (initValues) => {
+    if(initValues?.isBinding) {
+      return resolveAliases(
+        initValues?.value,
+        selectedNode.InputMetadata,
+        SOURCEVALUE
+      )
+    } else {
+      return getParsedValueForFileEstimate(initValues?.value)
+    }
+  }
+
   if (
     parameterKey === PARAMETER_KEY_MAX ||
     parameterKey === PARAMETER_KEY_MIN ||
@@ -780,11 +792,15 @@ export const isCTLModulationParameter = (parameterKey, initValues) => {
     parameterKey === PARAMETER_KEY_Q ||
     parameterKey === PARAMETER_KEY_P
   ) {
-    const maxValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MAX]?.value);
-    const minValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_MIN]?.value);
-    const stepValue = initValues[PARAMETER_KEY_STEP]?.value;
-    const pValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_Q]?.value);
-    const qValue = getParsedValueForFileEstimate(initValues[PARAMETER_KEY_P]?.value);
+    const maxValue = getValueOrResolveValue(initValues[PARAMETER_KEY_MAX])
+
+    const minValue = getValueOrResolveValue(initValues[PARAMETER_KEY_MIN]);
+
+    const stepValue = getValueOrResolveValue(initValues[PARAMETER_KEY_STEP]);
+
+    const pValue = getValueOrResolveValue(initValues[PARAMETER_KEY_P]);
+
+    const qValue = getValueOrResolveValue(initValues[PARAMETER_KEY_Q]);
 
     const noOfFiles = displayFileEstimation(
       maxValue,
