@@ -1282,6 +1282,8 @@ const useWorkSpaceCanvas = (props) => {
                 );
                 dispatch(setControlPanelStatus(false));
                 setWorkSpaceState(true);
+                setcontextNode({})
+                setCopiedNodeDetails({})
             });
         }
     };
@@ -1412,7 +1414,7 @@ const useWorkSpaceCanvas = (props) => {
 
     //pan context or canvas context menu
     const paneContextHandler = (e) => {
-        if (showPaneContext === true) {
+        if (showPaneContext === true &&  Object?.keys(copiedNodeDetails)?.length > 0) {
             e.preventDefault();
             setDropDownOpen(true)
             setPosition({ x: e.clientX, y: e.clientY });

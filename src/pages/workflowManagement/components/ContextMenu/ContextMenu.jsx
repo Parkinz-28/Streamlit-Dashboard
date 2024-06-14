@@ -29,7 +29,7 @@ import {
   STATION_SELECTION,
   NO_TAG,
   MULTI_SELECTION,
-  DELETE_MULTIPLE_TASK
+  DELETE_MULTIPLE_TASK,
 } from "@core/constants";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 const ContextMenu = (props) => {
@@ -54,7 +54,8 @@ const ContextMenu = (props) => {
     dropDownOpen,
     tagStationToNodes,
     singleNodeSelectionRubberband,
-    setDropDownOpen
+    setDropDownOpen,
+    allSelectedNodes
   } = props;
 
 
@@ -227,7 +228,7 @@ const ContextMenu = (props) => {
         id={`taskNodeFontSize${i}`}
         className={classes.stationTagFont}
         onClick={() => {tagStationToNodes(data); setOpenContext(false)}}
-        selected={ (contextNode?.data?.station===undefined && data?.station_shortname === NO_TAG) || data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname }
+        selected={allSelectedNodes?.length <= 1 ? (contextNode?.data?.station===undefined && data?.station_shortname === NO_TAG) || data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname :false }
       >
         <span className={classes.textMargin}>{data?.station_shortname}</span>
         {data.station_shortname !== data.station_name  ? (
@@ -337,7 +338,9 @@ ContextMenu.propTypes = {
   nodeType: PropTypes.string,
   contextNode: PropTypes.object,
   dropDownOpen: PropTypes.bool,
-  setDropDownOpen: PropTypes.bool
+  setDropDownOpen: PropTypes.bool,
+  allSelectedNodes: PropTypes.array,
+  singleNodeSelectionRubberband:PropTypes.object
 };
 
 export default React.memo(ContextMenu);
