@@ -148,6 +148,7 @@ const useAppBar = () => {
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
     if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
+      setAnchorEl(null);
       setOpenCloseConfirmationDialog(true);
       dispatch(setLogOutState(true));
     }
