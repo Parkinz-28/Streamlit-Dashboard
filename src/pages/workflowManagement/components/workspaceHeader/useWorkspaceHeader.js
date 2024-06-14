@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY } from "@core/constants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -126,6 +126,7 @@ const useWorkspaceHeader = (props) => {
             props.setIndex(index)
           }
         } else {
+          sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
           props.setSelection(index)
           props.setStudyId(data.study_id);
           navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
@@ -193,6 +194,7 @@ const useWorkspaceHeader = (props) => {
       if (!props.saveButton || props.isDirty) {
         props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
       } else {
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
         dispatch(setMajorVersion(selectedVersion?.version));
         props.setPanel(false);
@@ -269,6 +271,7 @@ const useWorkspaceHeader = (props) => {
       }));
     } else {
         navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     }
   }
 
