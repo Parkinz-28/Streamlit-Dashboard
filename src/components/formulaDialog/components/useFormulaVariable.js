@@ -251,7 +251,7 @@ const useFormulaVariable = (props) => {
     const requiredValue = convertBindingValueToString(
       requiredObject?.sourceValue
     );
-    return `${result?.data?.label}.${requiredObject?.name ? requiredObject?.name : requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`;
+    return `${result?.data?.label}.${requiredObject?.name ? requiredObject?.name : requiredObject?.path}(${requiredValue} ${requiredValue === EMPTY_VAL ? "": requiredObject?.sourceUnit})`;
   };
 
   const closingFormulaPopup = () => {
