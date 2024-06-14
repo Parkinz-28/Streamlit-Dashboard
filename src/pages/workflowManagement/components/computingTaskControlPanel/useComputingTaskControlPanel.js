@@ -187,25 +187,8 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [statusData, statusLoading]);
 
-  /**
-   * Get Task Details for initial and well when status is success
-   * 
-   */
-  const getTaskDetailsInOut = async () => {
-    setModelData(initialData);
-    dispatch(resetSelectedNode());
-    const nodeCopiedFromId = props?.node?.data?.copiedFrom;
-    if(isOtherEquipmentsOrPhVoltageTask){
-      await getToken(instance, sasApiRequest).then((data) => {
-      const token = data?.accessToken;
-      const payload = {
-        "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        "taskInstanceId": parseInt(props.taskInstanceId)
-      }
-      formulaEvaluationWrapperRequest(token, payload)
-    });
-  }
-  await getTaskDetails({
+  const getTaskData = async (nodeCopiedFromId)=>{
+    await getTaskDetails({
       variables: {
         "objects": {
           "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
@@ -221,6 +204,31 @@ const useComputingTaskControlPanel = (props) => {
     }).catch((err) => {
       setModelData(initialData);
     });
+  }
+
+  /**
+   * Get Task Details for initial and well when status is success
+   * 
+   */
+  const getTaskDetailsInOut = async () => {
+    setModelData(initialData);
+    dispatch(resetSelectedNode());
+    const nodeCopiedFromId = props?.node?.data?.copiedFrom;
+    if(isOtherEquipmentsOrPhVoltageTask){
+      await getToken(instance, sasApiRequest).then((data) => {
+      const token = data?.accessToken;
+      const payload = {
+        "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
+        "taskInstanceId": parseInt(props.taskInstanceId)
+      }
+      const res = formulaEvaluationWrapperRequest(token, payload);
+      res.then((data)=>{
+        getTaskData(nodeCopiedFromId);
+      })
+    });
+    }else{
+      getTaskData(nodeCopiedFromId);
+    }
   }
 
   /**
