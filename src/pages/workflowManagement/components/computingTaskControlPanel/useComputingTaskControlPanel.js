@@ -56,6 +56,7 @@ const useComputingTaskControlPanel = (props) => {
   const initArresterData = useSelector((store) => store.arresterTableStore.initArresterInputData);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
 
   const initialData = { "input": {}, "output": {} };
   const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id);
@@ -175,10 +176,11 @@ const useComputingTaskControlPanel = (props) => {
   );
 
   useEffect(() => {
+    let isCalculatingStatus = selectedNodeStatus === taskExecutionStatus.Calculating;
     if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
       setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
       if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
-        if (Object.keys(modelData.input).length !== 0) {
+        if (isCalculatingStatus && Object.keys(modelData.input).length !== 0) {
           getTaskDetailsOutput(modelData.input);
         }
       }
