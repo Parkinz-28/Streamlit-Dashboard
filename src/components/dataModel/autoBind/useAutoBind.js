@@ -85,6 +85,7 @@ const useAutoBind = () => {
         if(submitCallBackFunc){
             setButtonLoader(false);
             submitCallBackFunc(appliedMappings);
+            dispatch(setWorkSpaceStatus(false));
             return;
         }
         let [applied, skipped] = [appliedMappings.length, 0];
