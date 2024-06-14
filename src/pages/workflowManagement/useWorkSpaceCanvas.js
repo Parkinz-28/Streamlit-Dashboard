@@ -1474,7 +1474,7 @@ const useWorkSpaceCanvas = (props) => {
 
         nodes.forEach((nodeData) => {
             if (nodeData.data.label === newNodeLabel) {
-                newNodeLabel = `${labelWithNoNumber}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
+                newNodeLabel = `${labelWithNoNumber}${" "}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
                     }`;
             }
         });
