@@ -96,7 +96,7 @@ const useGatorDataModel = (props) => {
         const result = sourceNodePathName(item);
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceUnit})`
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${value === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
     };
 
     //get bounded values

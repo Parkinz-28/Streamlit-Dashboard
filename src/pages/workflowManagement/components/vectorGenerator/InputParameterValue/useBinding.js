@@ -93,7 +93,7 @@ const useBinding = (props) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
         const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {
