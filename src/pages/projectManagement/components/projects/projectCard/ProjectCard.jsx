@@ -211,6 +211,10 @@ function ProjectCard({
       height: "16px",
       justifyContent: "space-between",
     },
+    archiveTagStyle:{
+      display:"flex", 
+      alignItems: "center",
+    },
     dropDownFocus: {
       zIndex: "99",
       "& li:nth-child(2)": {
@@ -505,6 +509,7 @@ function ProjectCard({
             }
           />
         </HvGrid>
+        <div className={pageStyles.archiveTagStyle}>
         {data?.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
           <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
             onKeyDown={() =>{}}><HvTag
@@ -512,6 +517,7 @@ function ProjectCard({
             disabled={data?.visibility === PRIVATE}
             label={data?.visibility}
           /></div>
+          </div>
       </HvActionBar>
       {openConfirmationDialog && (
         <ConfirmationDialogView
