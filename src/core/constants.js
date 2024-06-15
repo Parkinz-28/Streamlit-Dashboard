@@ -683,5 +683,7 @@ export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";
 export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
 export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
+export const SELECTED_VERSION = "selectedVersion";
+export const NO_STORAGE_VERSION= "0";
 
 

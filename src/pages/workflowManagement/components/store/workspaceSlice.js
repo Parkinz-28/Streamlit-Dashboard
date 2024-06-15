@@ -278,7 +278,7 @@ export const workspaceSlice = createSlice({
         initParamObject[valueKey] = value;
       }
       if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
-        const getFileNumbers = isCTLModulationParameter(parameterKey, state.canvas.selectedNode?.Input?.initInputValues);
+        const getFileNumbers = isCTLModulationParameter(parameterKey, state.canvas.selectedNode?.Input?.initInputValues, state.canvas.selectedNode);
         state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }
       if(TSE_TASK_IDS.includes(state.canvas.selectedNode?.nodeDetails?.data?.taskId)){

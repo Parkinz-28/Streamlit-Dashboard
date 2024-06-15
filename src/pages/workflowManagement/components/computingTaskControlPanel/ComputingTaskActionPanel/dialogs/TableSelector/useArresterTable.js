@@ -39,6 +39,7 @@ import { updateArresterTableData } from "@pages/workflowManagement/components/st
 import { useTranslation } from "react-i18next";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { useSearchParams } from "react-router-dom";
+import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -227,6 +228,7 @@ const useArresterTable = (props) => {
   };
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
+    dispatch(setWorkSpaceStatus(true));
     dispatch(resetGeneralData());
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));

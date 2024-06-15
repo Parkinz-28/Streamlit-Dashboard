@@ -320,6 +320,7 @@ function GatorTaskControlPanelView(props) {
       height: 3,
     },
     validationErrorStyle: {
+      marginRight: "5px",
       backgroundColor: theme.hv.palette.semantic.sema9,
       "&:hover": {
         backgroundColor: theme.hv.palette.semantic.sema9,
@@ -330,6 +331,8 @@ function GatorTaskControlPanelView(props) {
       marginRight: "5px"
     },
     controlPanelButtonStyle:{
+      marginLeft: "5px",
+      marginRight: "5px",
       border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
       "&:first-child": {
         marginRight: "5px"
