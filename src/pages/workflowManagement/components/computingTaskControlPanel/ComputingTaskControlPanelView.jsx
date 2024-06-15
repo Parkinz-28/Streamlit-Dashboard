@@ -624,7 +624,7 @@ function ComputingTaskControlPanelView(props) {
           </HvContainer>
           {(arresterTaskIdExists(props?.node?.data?.study_resource_group_id) || MMT_TASKID?.includes(props.taskId)) &&
           !isLoading &&
-          (nodeStatus === taskExecutionStatus.CopiedNotSaved ||
+          (
             nodeStatus === taskExecutionStatus.Uninitialized ||
             nodeStatus === taskExecutionStatus.NotSaved ||
             nodeStatus === taskExecutionStatus.PreparationNeeded) ? (
