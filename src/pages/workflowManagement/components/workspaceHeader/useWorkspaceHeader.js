@@ -156,6 +156,7 @@ const useWorkspaceHeader = (props) => {
             setSearchParams({});
             props.setPanel(false);
             dispatch(removeDeletedVersion());
+            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
           } else {
             displayErrorSnackBar(t("DeleteVersion_Failed"));
           }

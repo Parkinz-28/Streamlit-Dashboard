@@ -24,7 +24,7 @@ function ProjectStatus(props) {
       padding: `${
         props.data?.status === projectStatus.ON_HOLD ||
         props.data?.status === projectStatus.ARCHIVED
-          ? "3px 10px 0px 60px"
+          ? "3px 10px 0px 50px"
           : "7.5px 1px"
       }`,
     },
@@ -43,9 +43,8 @@ function ProjectStatus(props) {
       paddingTop: "1px",
     },
     archiveLabel: {
-      margin: "8px 0px 0px 0px",
-      fontWeight: 900,
-      fontSize: "10px"
+      marginTop: "8px",
+      fontWeight: 700,
     },
   }));
   const containerStyles = useStyles();
