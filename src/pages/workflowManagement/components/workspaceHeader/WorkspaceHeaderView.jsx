@@ -158,6 +158,11 @@ const useStyles = makeStyles((theme) => ({
       color: theme.hv.palette.atmosphere.atmo5
     },
   },
+  saveTemplateStyle: {
+    "& .HvFocus-focusDisabled": {
+      color: theme.hv.palette.atmosphere.atmo5
+    },
+  },
   disableVersion: {
     float: "left",
     margin: "8px 5px 5px 0",
@@ -405,15 +410,23 @@ const WorkspaceHeaderView = (props) => {
       name: VERSION_HISTORY,
     },
     {
-      label: <HvTypography>{t("SaveTemplate")}</HvTypography>,
+      label: (
+        <HvTypography
+          variant= "xxxsTitle"
+          className={classes.saveTemplateStyle}
+        >
+          {t("SaveTemplate")}
+        </HvTypography>
+      ),
       id: "save-template-label",
       icon: (
         <img
           alt=""
-          src={ICONS.SAVETEMPLATE}
-          style={{ width: 32, height: 32 }}
+          src={ isContextOutdated ? ICONS.SAVETEMPLATEDISABLE :ICONS.SAVETEMPLATE}
+          style={{ width: 32, height: 32 }}         
         ></img>
       ),
+      disabled: isContextOutdated,
       name: SAVE_TEMPLATE,
     },
     {
