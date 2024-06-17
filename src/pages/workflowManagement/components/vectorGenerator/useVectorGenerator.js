@@ -168,6 +168,11 @@ const useVectorGenerator = (props) => {
 
     const onRemoveParameter = (parameterName) => {
         if (props.inputMetaData.aliases) {
+            let updatedInputMetaData = props?.inputMetaData?.aliases;
+            updatedInputMetaData && Object.keys(updatedInputMetaData).forEach((k) => {
+                updatedInputMetaData[k]?.bindingKey === "null" && delete updatedInputMetaData[k];
+            });
+            props.setInputMetaData({...props?.inputMetaData, aliases:updatedInputMetaData})
             const allBindings = Object.values(props.inputMetaData.aliases);
             let allSourceIdArray = [];
             allBindings.filter((data) =>
@@ -224,6 +229,16 @@ const useVectorGenerator = (props) => {
         lastParameterValues.parameter = groupAndParameterNames?.parameter;
         delete vectorGeneratorSource[lastParameterName];
         vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
+        let updatedInputMetaData = props?.inputMetaData?.aliases !== undefined && props?.inputMetaData?.aliases;
+        updatedInputMetaData && Object.entries(updatedInputMetaData).forEach(([key, value]) => {
+            if(value?.bindingKey === "null"){
+                value.bindingKey = selectedParameter?.label;
+            }
+          });
+        props.setInputMetaData(
+            { ...props?.inputMetaData,
+            aliases: updatedInputMetaData
+        });
         setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
         updateAllInputsValidations(vectorGeneratorSource, props.inputMetaData.aliases);
         setIsFormDirty(true);
