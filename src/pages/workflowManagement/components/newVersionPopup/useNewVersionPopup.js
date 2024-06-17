@@ -1,22 +1,50 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { useMutation } from "@apollo/client";
-
-import { CREATE_NEW_VERSION } from "@core/services/dataService/workSpace/mutations";
-import { setShowVersionPopup, setVersionClose } from "../../useWorkspaceManagementSlice"
-import { cancelTemplate, createBasedWorkspace, displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { COPY , TEMPLATE , BLANK, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants.js";
+import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
+import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
 const useNewVersionPopup = (props) => {
-
-  const [CreateVersion] = useMutation(CREATE_NEW_VERSION);
+  const showTemplatePopup = useSelector(
+    (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
+  );
+  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.majorVersion);
   const dispatch = useDispatch();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [versionValue, setVersionValue] = useState(currentWorkspaceId);
+  const [versionNotes, setVersionNotes] = useState("");
+  const [selectedOption, setSelectedOption] = useState(COPY);
+  const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+ 
+  // Function to handle option selection in the popup
+  const handleOptionSelection = (option) => {
+    setSelectedOption(option);
+  };
+  const [charCount, setCharCount] = useState(versionNotes.length);
+
+  useEffect(() => {
+    setCharCount(versionNotes.length);
+  }, [versionNotes]);
+  // Function to handle the selected action when creating a new version
+  const handleCreateVersionAction = () => {
+    let isCopyAction = selectedOption === TEMPLATE;
+    handleCreateVersion(isCopyAction);
+    if (selectedOption === BLANK ) {
+      onCreateBlankClick();
+    }
+  };
+
   // Close New Version Popup
   const handleClose = () => {
     dispatch(setShowVersionPopup(false));
+    setVersionNotes('');
+    setSelectedOption(COPY)
+    setVersionValue(currentWorkspaceId)
   };
-
+  const allWorkspaceId = workSpaceSliceInfo.allVersions;
+  const matchingWorkspace = allWorkspaceId.find(workspace => workspace.version_num === versionValue);
   const closeAggregatorPanel = (isEmptyVersion) => {
     if (isEmptyVersion) {
       props.closAggregatorPanel();
@@ -25,17 +53,20 @@ const useNewVersionPopup = (props) => {
       }, 10);
     }
   }
-
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
     props.setPanel(false);
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     if (isEmptyVersion) {
       dispatch(displayTemplates(true));
       dispatch(cancelTemplate(true));
+      dispatch(setVersionNote(versionNotes)) 
     }
     else {
+      dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));
       dispatch(createBasedWorkspace())
+      dispatch(setVersionNote(versionNotes)) 
     }
     if (props.isAggregatorPanelOpen) {
       closeAggregatorPanel(isEmptyVersion)
@@ -43,8 +74,32 @@ const useNewVersionPopup = (props) => {
     dispatch(setVersionClose(true))
     handleClose();
   };
+  const onCreateBlankClick = () => {
+    dispatch(createBlankWorkspace());
+    dispatch(setVersionNote(versionNotes)) 
+  };
+  const handleVersionChange = (selectedVersion) => {
+    dispatch(setSelectedDropdownVersionWorkspace(matchingWorkspace?.workspace_id));
+    setVersionValue(selectedVersion?.version)
+  };
 
-  return { handleClose, handleCreateVersion, workSpaceSliceInfo };
+  return {
+    handleClose,
+    handleCreateVersion,
+    workSpaceSliceInfo,
+    showTemplatePopup,
+    handleVersionChange,
+    versionValue,
+    matchingWorkspace,
+    onCreateBlankClick,
+    handleOptionSelection,
+    handleCreateVersionAction,
+    versionNotes, setVersionNotes,
+    selectedOption, setSelectedOption,
+    currentWorkspaceId,
+    isWorkspaceOutdated,
+    charCount, setCharCount
+  };
 };
 
 export default useNewVersionPopup;

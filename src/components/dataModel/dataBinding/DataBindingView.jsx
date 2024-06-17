@@ -28,7 +28,8 @@ import {
   MAX_TASK_NAME,
   MAX_TASK_LENGTH,
   INPUT,
-  STRING
+  STRING,
+  NO_TAG
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
@@ -152,6 +153,9 @@ const useStyles = makeStyles((theme) => ({
   },
   drodownBox: {
     width: "277px",
+    "& .HvBaseDropdown-headerReadOnly":{
+     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    }
   },
   valueBox: {
     textAlign: "right",
@@ -227,7 +231,7 @@ const useStyles = makeStyles((theme) => ({
     paddingBottom: "2px",
   },
   paraInputIcon: {
-    width: "22px",
+    width: "30px",
     paddingTop: "2px",
   },
   taskInputLabel: {
@@ -238,7 +242,7 @@ const useStyles = makeStyles((theme) => ({
   },
   parameaterInputLabel: {
     maxWidth: "300px",
-    padding: "6px 0px 5px 4px",
+    padding: "10px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
   },
@@ -272,7 +276,7 @@ const useStyles = makeStyles((theme) => ({
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
     paddingLeft: 5,
     display: "flex",
-    height: "20px",
+    height: "21px",
   },
   loader: {
     width: 760,
@@ -326,6 +330,45 @@ const useStyles = makeStyles((theme) => ({
   errorDisplay: {
     width: 277,
     marginTop: 8
+  },
+  stationDisplay: {
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+    height: "14px",
+    width: "14px",
+    lineHeight: "12px",
+    fontSize: "8px",
+    textAlign:"center",
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderRadius: 1,
+    marginTop: "5px",
+    marginLeft: "2px"
+  },
+  highlightDisplay:{
+    border: "10px",
+    lineHeight: "12px",
+    width: "3px",
+    height: "16px",
+    marginTop: "-1px",
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo5}`
+  },
+  bindedStationDispaly: {
+    height: 14,
+    width: 14,
+    marginLeft: "2px",
+    textAlign: "center",
+    marginTop: "-1px",
+    fontSize: "10px",
+    lineHeight: "14px",
+    backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    borderRadius: 1,
+    "& .HvTypography-normalText": {
+      fontSize: "10px",
+      fontWeight: 400,
+      lineHeight: "14px"
+    }
+  },
+  loaderDisplay: {
+    padding: "0 2px 0 2px"
   }
 }));
 
@@ -350,16 +393,20 @@ const DataBindingView = (props) => {
     isTaskLoading,
     clearAllClickHandler,
     paramValue,
-    toggleCheck,
     isParamDropDownOpen,
     loading,
     resourceIntLoading,
     guiUnit,
     paramId,
+    targetNodeStation,
+    getCanvasDetails,
+    handleTaskDropdownToggle,
+    toggleCheck,
+    isParameterDropdownOpen,
+    buttonLoader
   } = useDataBinding(props);
-
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
-   const status = Status !== undefined ? Status[id-1] : '';
+   const status = Status 
    const nodeExcutionStyle = `${(status === integratorStatus.Outdated || 
     status === integratorStatus.Available)
     ? classes.outdatedStyle
@@ -368,8 +415,9 @@ const DataBindingView = (props) => {
     : status === integratorStatus.NotAvailable
     ? classes.NotAvailableStyle
     : classes.notExecutedNode}`;
-    
-    return (
+     
+    const stationShortName = getCanvasDetails?.reactFlowInstance?.getNode(id)?.data?.station;
+      return(
       <div>
         <div
           className={`${
@@ -390,6 +438,11 @@ const DataBindingView = (props) => {
                 className={classes.allInputIcon}
               />
             }
+          </span>
+          <span >
+            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
+              {stationShortName}
+            </HvTypography>}
           </span>
           <HvTooltip
             title={
@@ -416,9 +469,9 @@ const DataBindingView = (props) => {
       >
         <span>
           {type === INPUT ? (
-            <img alt="" src={ICONS.AGGNODE} className={classes.paraInputIcon} />
+            <img alt="" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
           ) : (
-            <img alt="" src={ICONS.INTNODE} className={classes.paraInputIcon} />
+            <img alt="" src={ICONS.OUTPUTICON} className={classes.paraInputIcon} />
           )}
         </span>
         <HvTooltip
@@ -448,18 +501,13 @@ const DataBindingView = (props) => {
   };
 
   const suggestionData = (suggestionList) => {
-    return suggestionList
-      .sort((a, b) =>
-        a.label.localeCompare(b.label, "en", {
-          numeric: true,
-        })
-      )
-      .map((arr) => {
+  
+    return suggestionList.map((arr) => {
         let isDisabled =
           arr?.status === taskExecutionStatus.Uninitialized ||
           ((arr?.status === taskExecutionStatus.NotSaved ||
             arr?.status === undefined) &&
-            (arresterTaskIdExists(arr?.groupID) || arr?.taskId == MMT_TASKID))
+            (arresterTaskIdExists(arr?.groupID) || MMT_TASKID?.includes(arr?.taskId)))
             ? true
             : false;
         return {
@@ -518,6 +566,54 @@ const DataBindingView = (props) => {
   };
   const formattedValue = formateInputData(targetValue);
   const formattedTargetValue = formateInputData(targetValue);
+  const isLoading = loading || isTaskLoading || resourceIntLoading;
+  const isTargetValueNull = targetValue === null || targetValue === "null" 
+  const typeValue = props?.valueType === STRING
+  const targetValueNullCheck = !(isTargetValueNull || typeValue)
+  const arrayTypeCheck = Array.isArray(suggestionParamList) 
+  const paramListLength = suggestionParamList.length === 0
+  const unitValueLength = props.unitValue.length !== 0
+  const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
+  
+  let isAggregator;
+  if(props?.isAggrigator){
+    isAggregator=ICONS.INTEGRATOR
+  }                             
+  else{ 
+    isAggregator=ICONS.COMPUTINGTASK
+  }
+
+  let taskParamValueIcon;
+  let taskParamValueTargetClass;
+  let taskParamValueInputClass;
+  let taskParamValueAfterInputClass;
+  let taskParamValueNewTargetClass;
+  if(taskValue !== "" && paramValue !== ""){
+    taskParamValueIcon = ICONS.ATSIGNBLUECOLOR
+    taskParamValueTargetClass = classes.targetContenerGrid
+    taskParamValueInputClass = classes.inputBoxAfterBind 
+    taskParamValueAfterInputClass = classes.valueInputAfterBind 
+    taskParamValueNewTargetClass = classes.newTargetValueAfterBind 
+  }
+  else{
+    taskParamValueIcon = ICONS.ATSIGN
+    taskParamValueTargetClass = classes.backgrounColorGrid
+    taskParamValueInputClass = classes.inputBox
+    taskParamValueAfterInputClass = classes.valueInput
+    taskParamValueNewTargetClass = classes.newTargetValueBeforeBind
+  }
+ 
+  let dataValue;
+  if (unitValueLength){
+   dataValue= unitTargetValue?.label
+  }
+  else if(bindingItemDataguiunit){ 
+    dataValue = props.bindingItemData?.guiunit?.value
+    } 
+  else { 
+    dataValue = "" 
+  }
+
   return (
     <HvDialog
       open={props.openDataBindingDialog}
@@ -534,7 +630,7 @@ const DataBindingView = (props) => {
       >
         {`${t("BindingTitle")}${props.title}`}
       </HvDialogTitle>
-      {loading || isTaskLoading || resourceIntLoading ? (
+      {isLoading ? (
         <HvLoading className={classes.loader} />
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
@@ -576,6 +672,8 @@ const DataBindingView = (props) => {
                           status={parseStatus(name)}
                           showSearch
                           statusMessage={parseStatusMessage(name)}
+                          onToggle={(e, isOpen) => handleTaskDropdownToggle(isOpen)} // Toggle task dropdown state
+                          readOnly={isParameterDropdownOpen}
                         />
                       )}
                     />
@@ -644,19 +742,10 @@ const DataBindingView = (props) => {
                             }}
                             className={`${classes.valueBox}`}
                           ></div>
-                          {!(
-                            targetValue === null ||
-                            targetValue === "null" ||
-                            props?.valueType === STRING
-                          ) && (
+                          {targetValueNullCheck && (
                             <HvTypography className={classes.valueUnit}>
                               <HvOverflowTooltip
-                                data={
-                                  Array.isArray(suggestionParamList) &&
-                                  suggestionParamList.length === 0
-                                    ? ""
-                                    : guiUnit
-                                }
+                                data={arrayTypeCheck && paramListLength ? "" : guiUnit}
                               />
                             </HvTypography>
                           )}
@@ -670,22 +759,14 @@ const DataBindingView = (props) => {
                 <img
                   alt=""
                   style={{ paddingLeft: "20px" }}
-                  src={
-                    taskValue !== "" && paramValue !== ""
-                      ? ICONS.ATSIGNBLUECOLOR
-                      : ICONS.ATSIGN
-                  }
+                  src={taskParamValueIcon}
                 />
               </HvGrid>
               <HvGrid
                 container
                 xs={5}
                 spacing={0}
-                className={
-                  taskValue !== "" && paramValue !== ""
-                    ? classes.targetContenerGrid
-                    : classes.backgrounColorGrid
-                }
+                className={taskParamValueTargetClass}
                 readOnly={true}
               >
                 <HvGrid item spacing={1} xs={6}>
@@ -704,23 +785,21 @@ const DataBindingView = (props) => {
                       <div>
                         <HvInput
                           startAdornment={
+                            <>
+                            <div className= {classes.highlightDisplay}></div>
                             <img
                               alt=""
-                              src={
-                                props?.isAggrigator
-                                  ? ICONS.INTEGRATOR
-                                  : ICONS.COMPUTINGTASK
-                              }
+                              src={isAggregator}
                               className={classes.allInputIcon}
                             />
+                            {targetNodeStation && targetNodeStation !== NO_TAG  && <HvTypography  className={classes.bindedStationDispaly} >
+                                {targetNodeStation}
+                              </HvTypography> }
+                            </>
                           }
                           value={taskData}
                           readOnly={true}
-                          className={
-                            taskValue !== "" && paramValue !== ""
-                              ? classes.inputBoxAfterBind
-                              : classes.inputBox
-                          }
+                          className={taskParamValueInputClass}
                         />
                       </div>
                     </HvTooltip>
@@ -741,17 +820,13 @@ const DataBindingView = (props) => {
                       startAdornment={
                         <img
                           alt=""
-                          src={ICONS.INTEGRATOR}
-                          className={classes.allInputIcon}
+                          src={ICONS.INPUTICON}
+                          className={classes.paraInputIcon}
                         />
                       }
                       value={props.title}
                       readOnly={true}
-                      className={
-                        taskValue !== "" && paramValue !== ""
-                          ? classes.inputBoxAfterBind
-                          : classes.inputBox
-                      }
+                      className={taskParamValueInputClass}
                     />
                     </div>
                     </HvTooltip>
@@ -775,32 +850,17 @@ const DataBindingView = (props) => {
                         }
                       >
                         <div
-                          className={`${
-                            taskValue !== "" && paramValue !== ""
-                              ? classes.valueInputAfterBind
-                              : classes.valueInput
-                          }`}
+                          className={`${taskParamValueAfterInputClass}`}
                         >
                           <div
                             dangerouslySetInnerHTML={{
                               __html: `${formattedTargetValue}`,
                             }}
-                            className={` ${
-                              taskValue !== "" && paramValue !== ""
-                                ? classes.newTargetValueAfterBind
-                                : classes.newTargetValueBeforeBind
-                            }`}
+                            className={` ${taskParamValueNewTargetClass}`}
                           ></div>
                           <HvTypography className={classes.valueUnit}>
                             <HvOverflowTooltip
-                              data={`${
-                                props.unitValue.length !== 0
-                                  ? unitTargetValue?.label
-                                  : props.bindingItemData?.guiunit?.value !==
-                                    undefined
-                                  ? props.bindingItemData?.guiunit?.value
-                                  : ""
-                              }`}
+                              data={`${dataValue}`}
                             />
                           </HvTypography>
                         </div>
@@ -862,8 +922,17 @@ const DataBindingView = (props) => {
                   className={classes.createBinding}
                   category="primary"
                   disabled={taskValue !== "" && !suggestionParamList.length}
+                  startIcon={
+                    buttonLoader && (
+                      <HvLoading
+                        small
+                        color="white"
+                        className={classes.loaderDisplay}
+                      ></HvLoading>
+                    )
+                  }
                 >
-                  {t("CreateBinding")}
+                  {!buttonLoader && t("CreateBinding")}
                 </HvButton>
               </HvGrid>
             </HvGrid>
@@ -885,7 +954,7 @@ DataBindingView.propTypes = {
   valueType: PropTypes.string,
   isAggrigator: PropTypes.bool,
   bindingItemData: PropTypes.object,
-  id: PropTypes.number
+  unitValue : PropTypes.object
 };
 
 export default React.memo(DataBindingView);

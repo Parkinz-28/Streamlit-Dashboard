@@ -15,7 +15,7 @@ i18n
     resources,
     lng: "en",
     fallbackLng: "en", // use en if detected lng is not available
-    debug: true,
+    debug: false,
     react: {
       wait: true,
     },

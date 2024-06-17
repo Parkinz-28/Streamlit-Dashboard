@@ -1,8 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { ERRORS, MODEL_KEYS, STRING } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
-import { loopingOverRules } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
-import { floatRegex } from "@core/utilities/regex";
+import { loopingOverRules } from "@pages/workflowManagement/components/store/store.utils";
 
 const initialState = {
   controlPanelData: null,
@@ -105,7 +104,7 @@ export const arresterTableSlice = createSlice({
     },
     addArresterTableRecord: (state) => {
       const selectedRecord = { ...state.selectedArresterTableRecord };
-      if(state.currentStatus === taskExecutionStatus.Uninitialized || state.currentStatus === taskExecutionStatus.CopiedNotSaved || state.currentStatus === taskExecutionStatus.NotSaved){
+      if(Object.values(taskExecutionStatus).includes(state.currentStatus)){
         state.currentStatus =  taskExecutionStatus.New;
       }
       state.controlPanelData = setModelPathValue(state.controlPanelData, 'input.general_inputs', state.controlPanelData.input.general_inputs)

@@ -11,8 +11,8 @@ import { Add, Delete } from "@hitachivantara/uikit-react-icons";
 import Parameter from "@components/dataModel/dataModelTable/Parameter";
 import {
   addGroup, deleteGroup, addRule, removeRule
-} from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
-import { getValueByPath } from "@pages/workflowManagement/components/workspaceCanvas/store/store.utils";
+} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { getValueByPath } from "@pages/workflowManagement/components/store/store.utils";
 import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 

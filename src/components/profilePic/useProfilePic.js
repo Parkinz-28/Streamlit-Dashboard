@@ -14,12 +14,7 @@ const useProfilePic = (props) => {
         getToken(instance, loginRequest).then((data) => {
             const token = data?.accessToken;
             getProfilePhoto(props?.value?.user_id, token).then((res => {
-                let reader = new FileReader();
-                reader.onloadend = function () {
-                    setImage(reader.result);
-                    setLoading(false);
-                }
-                reader.readAsDataURL(res.data);
+                updateFileReader(res);
             })).catch(error => {
                 setImage(null);
                 setLoading(false);
@@ -30,7 +25,14 @@ const useProfilePic = (props) => {
         });
     }, [props?.value?.user_id]);
 
-
+    const updateFileReader = (res) => {
+        let reader = new FileReader();
+        reader.onloadend = function () {
+            setImage(reader.result);
+            setLoading(false);
+        }
+        reader.readAsDataURL(res.data);
+    }
 
     return { image, loading }
 };

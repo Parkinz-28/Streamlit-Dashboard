@@ -1,5 +1,7 @@
 import { useRef, useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import { ENTER, ESCAPE, BIG, MID, SMALL } from "@core/constants";
+import adjustCanvasViewport from "../../../../../core/utilities/canvasViewPortAdjust";
 
 
 const usePlaneTextNode = (props) => {
@@ -7,6 +9,16 @@ const usePlaneTextNode = (props) => {
   const [editText, setEditText] = useState(true);
   const inputRef = useRef()
   const textareaRef = useRef(null);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+
+
+  useEffect(() => {
+    if(!editText && textareaRef?.current) {
+      textareaRef?.current?.focus();
+      const {length} = textareaRef.current.value
+      textareaRef?.current?.setSelectionRange(length,length)
+    }
+  },[editText])
 
   const onKeyDownInput = (event) => {
 
@@ -19,6 +31,8 @@ const usePlaneTextNode = (props) => {
     return Math.max(1, Math.ceil(props.data.textValue.length / 40)); // Always start with at least 1 row
   };
 
+  let reactFlowInstance = props.data.reactFlowInstance;
+
 
   const onBlurTextNode =() => {
     const textarea = textareaRef.current;
@@ -29,54 +43,22 @@ const usePlaneTextNode = (props) => {
   }
 }
 
-  const adjustTextAccordingToCanvas = () => {
-    const textArea = textareaRef.current;
-    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-    const getViewportDataOfCanvas = props.data.reactFlowInstance.getViewport()
-
-    const position = textArea.getBoundingClientRect();
-
-    const rightPos = position.right + window.scrollX;
-    const bottomPos = position.bottom + window.scrollY;
-
-    if (rightPos - viewportWidth > 0) {
-      let widthDifference = rightPos - viewportWidth
-
-      props.data.reactFlowInstance?.setViewport({
-        x: getViewportDataOfCanvas.x - widthDifference,
-        y: getViewportDataOfCanvas.y,
-        zoom: getViewportDataOfCanvas.zoom,
-      });
-    }
-
-    if (bottomPos - viewportHeight > 0) {
-      let heightDifference = bottomPos - viewportHeight
-
-      props.data.reactFlowInstance?.setViewport({
-        x: getViewportDataOfCanvas.x,
-        y: getViewportDataOfCanvas.y - heightDifference,
-        zoom: getViewportDataOfCanvas.zoom,
-      });
-    }
-  }
-
   useEffect(() => {
     if (textareaRef.current) {
       if (props.data.fontSize === SMALL || !props.data.fontSize) {
         textareaRef.current.style.height = `${getRows() * 13.5}px`;
         textareaRef.current.style.width = `${Math.min(props.data.textValue.length, 50) * 9}px`;
-        adjustTextAccordingToCanvas()
+        adjustCanvasViewport(textareaRef,reactFlowInstance)
       }
       if (props.data.fontSize === MID) {
         textareaRef.current.style.height = `${getRows() * 20}px`;
         textareaRef.current.style.width = `${Math.min(props.data.textValue.length, 50) * 13}px`;
-        adjustTextAccordingToCanvas()
+        adjustCanvasViewport(textareaRef,reactFlowInstance)
       }
       if (props.data.fontSize === BIG) {
         textareaRef.current.style.height = `${getRows() * 38}px`;
         textareaRef.current.style.width = `${Math.min(props.data.textValue.length, 50) * 22}px`;
-        adjustTextAccordingToCanvas()
+        adjustCanvasViewport(textareaRef,reactFlowInstance)
       }
     }
   }, [props.data.textValue, props.data.fontSize]);
@@ -94,7 +76,8 @@ const usePlaneTextNode = (props) => {
     getRows,
     textareaRef,
     onBlurTextNode,
-    onDoubleClickText
+    onDoubleClickText,
+    isCanvasLocked
   }
 
 }

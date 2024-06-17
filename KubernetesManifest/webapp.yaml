@@ -50,6 +50,8 @@ spec:
       labels:
         app: gridstarapp
     spec:
+      nodeSelector: 
+        work : app
       containers:
       - image: $(acrLoginServer)/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
         imagePullPolicy: IfNotPresent
@@ -58,6 +60,19 @@ spec:
         tty: true
         ports:
         - containerPort: 3000
+        resources:
+          requests: 
+            cpu: "500m"
+            memory: "250Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1000Mi"
+        securityContext:
+          allowPrivilegeEscalation: true
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+            
         volumeMounts:
           - name: tls-certs
             mountPath: /etc/tls

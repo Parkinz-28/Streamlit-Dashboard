@@ -47,9 +47,15 @@ const useDownloadAssetDialog = (props) => {
     const onDownloadClick = () => {
         getToken(instance, sasApiRequest).then((data) => {
             const token = data?.accessToken;
-            postDownloadAssetRequest(token, payload)
+            const payloadCopy = {
+                workspaceId: payload?.workspaceId,
+                taskInstanceId: payload?.taskInstanceId,
+                nodeName: payload?.nodeName,
+                fileNames: payload?.fileNames?.map(file => file?.fileName)
+            }
+            postDownloadAssetRequest(token, payloadCopy)
                 .then((res) => {
-                    const fileName = payload?.fileNames;
+                    const fileName = payloadCopy?.fileNames;
                     if (res) {
                         if (fileName.length === 1) {
                             FileDownload(res.data, fileName);

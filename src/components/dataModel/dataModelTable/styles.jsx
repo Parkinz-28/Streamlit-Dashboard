@@ -264,11 +264,11 @@ const useStyles = makeStyles((theme) => ({
     alignContent: "center",
     flexWrap: "wrap",
     paddingLeft: 23,
-    fontSize: "small",
+    fontSize: "large",
     flex: "auto",
     paddingRight: 23,
     background: theme.hv.palette.semantic.sema7,
-    marginRight: 11
+    marginRight: 8
   },
   singleOutTextbox: {
     borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,

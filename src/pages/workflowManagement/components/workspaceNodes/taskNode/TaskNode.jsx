@@ -16,8 +16,12 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
+  NO_TAG
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
+import { useSelector } from "react-redux";
+
 
 const SpinnerAnimation = keyframes`
   to {
@@ -31,7 +35,7 @@ const SpinnerAnimation = keyframes`
     height: 45px;
     border-radius: 50%;
     left: 8px;
-    top: 8px;
+    top: 5px;
     border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {
@@ -47,143 +51,6 @@ const SpinnerAnimation = keyframes`
       border-radius: 50%;
     }
   `;
-
-
-const useStyles = makeStyles((theme) => ({
-  executedStyle: {
-    width: "60px",
-    lineHeight: "60px",
-    fontSize: "6px",
-    textAlign: "center",
-    backgroundColor: `${theme.hv.palette.accent.acce2}`,
-    borderRadius: "10%",
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.shadow.shad2}`,
-    },
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  notExecutedStyle: {
-    width: "60px",
-    lineHeight: "60px",
-    fontSize: "6px",
-    textAlign: "center",
-    backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
-    borderRadius: "10%",
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  uninitializedStyle: {
-    width: "60px",
-    lineHeight: "60px",
-    fontSize: "6px",
-    textAlign: "center",
-    borderRadius: "10%",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  iconWrapper: {
-    width: "35px",
-    verticalAlign: "middle",
-  },
-  rightHandleWrapper: {
-    width: "10px",
-    height: "10px",
-    right: "-7px",
-  },
-  leftHandleWrapper: {
-    width: "7px",
-    height: "14px",
-    borderRadius: "inherit",
-  },
-  labelWrapper: {
-    position: "absolute",
-    width: "200%",
-    top: "62px",
-    left: "-28px",
-    textAlign: "center",
-    backgroundColor: "transparent",
-    resize: "none",
-    border: "none",
-    outline: "none",
-    fontSize: "12px",
-    fontWeight: "600",
-    lineHeight: "16px",
-    fontFamily: "unset",
-    overflow: "hidden",
-  },
-  selectedNotExecutedNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  selectedExecutedNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  selectedExecutedMinMaxNode: {
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-  },
-  calculatingNode: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
-    boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
-    "& $labelWrapper": {
-      marginTop: "4px",
-    },
-    "&:hover": {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
-    },
-  },
-  successfulNode: {
-    backgroundColor: `${theme.hv.palette.accent.acce2}`,
-  },
-  inputBorder: {
-    border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
-  },
-  borderNone: {
-    border: "none",
-  },
-  statusIcon: {
-    position: "absolute",
-    right: "-15px",
-    top: "-15px",
-    "& .color0": {
-      fill: theme.hv.palette.accent.acce3,
-    },
-  },
-  popperStyle: {
-    boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
-    borderRadius: 4,
-    width: 250,
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
-  },
-  taskErrorTitle: {
-    padding: 15,
-    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  taskErrorMsg: {
-    padding: 15,
-  },
-  nodeWrapper: {
-    position: "relative",
-  },
-}));
 
 const TaskNode = (props) => {
   const {
@@ -205,31 +72,201 @@ const TaskNode = (props) => {
     checkRightClick,
     showBorder,
     textareaRef,
-    selectedStudyId,
-    adjustTextAccordingToCanvas
+    selectedStudyId
   } = useTaskNode(props);
+  
+  const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
+  const Fail = statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed;
 
+  const useStyles = makeStyles((theme) => ({
+    executedStyle: {
+      position:"relative",
+      width: "60px",
+      height:"60px",
+      textAlign: "center",
+      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+      borderRadius: "10%",
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.shadow.shad2}`,
+      },
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    notExecutedStyle: {
+      position:"relative",
+      width: "60px",
+      height:"60px",
+      textAlign: "center",
+      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+      borderRadius: "10%",
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+      },
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    uninitializedStyle: {
+      position:"relative",
+      width: "60px",
+      height:"60px",
+      fontSize: "6px",
+      textAlign: "center",
+      borderRadius: "10%",
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+      },
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    iconWrapper: {
+      width: "29px",
+      position:"relative",
+      top:"16px"
+    },
+    rightHandleWrapper: {
+      width: "10px",
+      height: "10px",
+      right: "-7px",
+    },
+    leftHandleWrapper: {
+      width: "7px",
+      height: "14px",
+      borderRadius: "inherit",
+    },
+    labelWrapper: {
+      position: "absolute",
+      width: "200%",
+      top: "62px",
+      left: "-28px",
+      textAlign: "center",
+      backgroundColor: "transparent",
+      resize: "none",
+      border: "none",
+      outline: "none",
+      fontSize: "12px",
+      fontWeight: "600",
+      lineHeight: "16px",
+      fontFamily: "unset",
+      overflow: "hidden",
+    },
+    selectedNotExecutedNode: {
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    selectedExecutedNode: {
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    selectedExecutedMinMaxNode: {
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+    },
+    calculatingNode: {
+      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
+      "& $labelWrapper": {
+        marginTop: "4px",
+      },
+      "&:hover": {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+      },
+    },
+    successfulNode: {
+      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+    },
+    inputBorder: {
+      border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
+    },
+    borderNone: {
+      border: "none",
+    },
+    statusIcon: {
+      position: "absolute",
+      right: "-15px",
+      top: "-15px",
+      "& .color0": {
+        fill: theme.hv.palette.accent.acce3,
+      },
+    },
+    popperStyle: {
+      boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
+      borderRadius: 4,
+      width: 250,
+      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    },
+    taskErrorTitle: {
+      padding: 15,
+      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    },
+    taskErrorMsg: {
+      padding: 15,
+    },
+    nodeWrapper: {
+      position: "relative",
+    },
+
+    commonTagStyle:{
+      top:"42px",
+      position:"absolute",
+      borderRadius:"2px",
+      minWidth:"16px",
+      height:"16px",
+      textAlign:"center",
+      fontSize:"10px",
+      left:"2px",
+      color: `${
+        Success || Fail
+          ? theme.hv.palette.atmosphere.atom1
+          : theme.hv.palette.accent.acce1
+      }`,
+      backgroundColor: `${
+        Success || Fail
+          ? "rgba(252,252,252,0.2)"
+          : "rgba(62,62,62,0.1)"
+      }`,
+      alignContent:'center'
+    },
+  
+    normalTag:{
+      top:"40px",
+    },
+    hiddenTag: {
+      visibility:"hidden"
+    },
+    invalidNode:{
+      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
+      lineHeight: "12px"
+    }
+  }));
+ 
   const { t } = useTranslation();
   const theme = useTheme();
+  const workSpaceSliceInfo = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+  );
 
   const classes = useStyles();
+  let reactFlowInstance = workSpaceSliceInfo.reactFlowInstance
   let className = "";
   switch (true) {
-    case props.data.current_status === taskExecutionStatus.Success || 
-      props.data.current_status === taskExecutionStatus.Failed :
-      className = `${classes.executedStyle} ${classes.successfulNode} ${
-        props.selected ? classes.selectedExecutedNode : ""
-      }`;
-      break;
-    case props?.data?.taskId === MMT_TASKID &&
+    case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.New:
       className = `${classes.notExecutedStyle} ${
         props.selected ? classes.selectedNotExecutedNode : ""
       }`;
       break;
-    case (props?.data?.taskId === MMT_TASKID ||
-      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+    case MMT_TASKID?.includes(props?.data?.taskId) &&
       (statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.Uninitialized ||
         props?.data?.current_status === taskExecutionStatus.Uninitialized):
@@ -237,8 +274,7 @@ const TaskNode = (props) => {
         props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
-    case (props?.data?.taskId === MMT_TASKID ||
-      arresterTaskIdExists(props?.data?.study_resource_group_id)) &&
+    case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status === undefined &&
       props?.data?.current_status === undefined:
       className = `${classes.uninitializedStyle} ${
@@ -271,18 +307,21 @@ const TaskNode = (props) => {
   }
 
   return (
-    <>
       <div
         className={className}
         selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
+      <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${statusData &&
+          statusData?.task_instance_execution?.length > 0 &&
+          statusData?.task_instance_execution[0]?.invalid !== null ? classes.invalidNode : "" }`}>
+        {props?.data?.station && props?.data?.station}
+      </div>
         {!statusLoading &&
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
           statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED &&
-          props.data.current_status === TASK_STATUS_FAILED && (
+            TASK_STATUS_FAILED && (
             <CurrentStep
               className={classes.statusIcon}
               onMouseLeave={handleClickInfoLeave}
@@ -320,7 +359,7 @@ const TaskNode = (props) => {
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={(statusData?.task_instance_execution[0]?.execution_status)? statusData?.task_instance_execution[0]?.execution_status : props.data.current_status }
+          taskState={statusData?.task_instance_execution[0]?.execution_status}
           size={
             statusData?.task_instance_execution[0]?.execution_status ===
             taskExecutionStatus.Calculating
@@ -356,7 +395,7 @@ const TaskNode = (props) => {
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
-            adjustTextAccordingToCanvas()
+            adjustCanvasViewport(textareaRef,reactFlowInstance)
           }}
           readOnly={disabled}
           onDoubleClick={() => onDoubleClick()}
@@ -380,7 +419,6 @@ const TaskNode = (props) => {
           ref={textareaRef}
         />
       </div>
-    </>
   );
 };
 

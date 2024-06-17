@@ -73,7 +73,7 @@ export const VIEWPORT = "viewport";
 export const ROLE_TYPE = "role_type";
 export const ON_HOLD_ID = "onHold";
 export const RESUME = "resume";
-export const ARCHIVE = "archive";
+export const ARCHIVE = "Archive";
 export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
 export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
@@ -151,7 +151,8 @@ export const ROLE_PRIVILEGES = {
   NEW_CALCULATION: "NEW_CALCULATION",
   SAVE_AGGREGATOR: "SAVE_AGGREGATOR",
   PUBLISH_STUDY: "PUBLISH_STUDY",
-  DELETE_NODE: "DELETE_NODE"
+  DELETE_NODE: "DELETE_NODE",
+
 };
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
@@ -250,7 +251,7 @@ export const EXPAND = "expand";
 export const PAN = "pan";
 export const TARGET_UNIT_DEFAULT_VALUE = 1;
 export const INFINITY = "Infinity";
-export const MMT_TASKID = 4;
+export const MMT_TASKID = [4, 52];
 export const MINMAXTOLERANCES = "Min/Max and Tolerances";
 export const CUSTOM_EDGE = "customEdge";
 export const DRAFT_NODE = "Draft";
@@ -267,6 +268,8 @@ export const SOURCEVALUE = "sourceValue";
 export const SOURCENODEID = "sourceNodeId";
 export const ALIAS_START = "[[";
 export const ALIAS_END = "]]";
+export const DEFAULT_ALIAS = "V1";
+export const ALIAS_PREFIX= "V";
 export const UNDEFINED = "undefined";
 export const COPIEDNOTSAVED = "CopiedNotSaved";
 export const EMPTY_VECTOR_VALUES =
@@ -274,7 +277,7 @@ export const EMPTY_VECTOR_VALUES =
 export const ALIASES = "aliases";
 export const MAX_TEXT_LIMIT = 1000;
 export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
-export const MCPCREEPAGE_SYMMETRICAL_TASKID = 6;
+export const MCPCREEPAGE_SYMMETRICAL_TASKIDS = [6,53];
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
 export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
@@ -285,7 +288,7 @@ export const AC_DC_ARRESTOR_TASKIDS = [
   7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
   27, 28,
 ];
-export let currentSharingParamkeys = [
+export const currentSharingParamkeys = [
   "ArresterType",
   "columnsSIPL",
   "CordCurrentSIPL",
@@ -329,13 +332,13 @@ export const PH_VOLTAGE_TASKIDS = [
   CONVERTER_AC_BUS_TASKID,
   AC_BUS_TASKID,
 ];
-export const GETARRESTERTABLE_URL_ENDPOINT = "/ArresterTable";
+export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
 export const MIN_CHAR_INPUT_LIMIT_DMT = 14;
 export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
-export const CURRENTSHARE_URL = "/CurrentShare";
+export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
 export const DUPLICATES_NOT_ALLOWED =
   "Duplicate variable names are not allowed";
@@ -590,10 +593,12 @@ export const FORMULA_SPLITTING_SYMBOL = {
   closingCurlyBracket: ")"
 };
 export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum'";
+export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
 export const isenabled = "isenabled";
 export const isrequired = "isrequired";
+export const options = "options"
 export const FORMULA = "formula";
 export const VARIABLES = "variables";
 export const ARRESTERTABLE = "Arrester_Table";
@@ -608,5 +613,77 @@ export const ADDITIONAL_BINDING_ERROR = "additionalBindingError";
 export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
+export const PROJECT_HISTORY = "Project History";
+export const CTL_HARMONICS_TASKID = [46, 50];
+export const CTL_PRE_PROCESSING_TASKID =49;
+export const VERSION_HISTORY = "versionHistory";
+export const TASK_HISTORY = "taskHistory";
+export const NO_TAG = "No Tag";
+export const HARMONICS_STUDY = 'Harmonics';
+export const COPY_NODE="copyNode";
+export const STATION_SELECTION="stationSelection";
 export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
+export const DELETE_COLUMN = "Delete Column";
+export const BEFORE_UNLOAD = "beforeunload";
+export const MULTI_SELECTION = 'multiSelection';
+export const DEFAULT_STATION="S1";
+export const COPY = "copy";
+export const TEMPLATE = "template";
+export const BLANK = "blank";
+export const COUNTRY = "country_name";
+export const SITE = "station_name";
+export const CONFIGURATIONNAME = "configuration_name";
+export const ENVIRONMENT = "environment_name";
+export const PROJECT_CREATED ="PROJECT_CREATED";
+export const DUPLICATE_PROJECT_CREATED = "DUPLICATE_PROJECT_CREATED";
+export const FALSE = "false";
+export const CANVAS_OBSOLETE_WARNING = 'Canvas is obsolete';
+export const EXPRESSIONFORMULA = "expressionFormula";
+export const HISTORY = "history";
+export const TASK_CREATED = "TASK_CREATED";
+export const GATOR_CREATED = "GATOR_CREATED";
+export const SAVE_DRAFT = "SAVE_DRAFT";
+export const DISCARD_DRAFT = "DISCARD_DRAFT";
+export const CALCULATED = "CALCULATED";
+export const NEW_CALCULATION = "NEW_CALCULATION";
+export const MAT_FILES = ".mat";
+export const PARAMETER_KEY_MAX = "m-max";
+export const PARAMETER_KEY_MIN = "m-min";
+export const PARAMETER_KEY_STEP = "mstep";
+export const PARAMETER_KEY_Q = "Q";
+export const PARAMETER_KEY_P = "P";
+export const VALIDATION_ERROR = "Validation error";
+export const SKIPPED_PARAMS_REASON = {
+  invalidSourceParam : "Source or target parameter is missing",
+  invalidTargetParam : "Source or target parameter is missing",
+  incompatible : "Source and target parameter types are incompatible",
+  invalidUIType : "Checkbox and dropdown mappings not supported",
+};
+export const NUMBER = "number";
+export const COPYPREVIOUSVERSIONID = "copy-previous-version";
+export const CREATEFROMTEMPLATEID = "create-from-template";
+export const CREATEFROMBLANKID = "create-from-blank";
+export const WORKSPACE = "WORKSPACE";
+export const DELETE_MULTIPLE_TASK = "deleteMultipleTask";
+export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
+export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
+export const WORKSPACE_EDITED = "WORKSPACE_EDITED"
+export const MARK_COMPLETED = "MARK_AS_COMPLETED";
+export const BLANKCANVAS = "BLANK";
+export const COPYVERSION = "COPY_VERSION";
+export const DUPLICATEPROJECT = "DUPLICATE_PROJECT";
+export const UP = "UP";
+export const RIGHTARROW = "RIGHTARROW";
+export const DISABLED = "DISABLED";
+export const DOTTED = "DOTTED";
+export const BINDINGDOTTED = "BINDINGDOTTED";
+export const COPY_PASTE_NODE = "copy paste node";
+export const STATION_NAME_ZERO= "stationName0";
+export const STATION_ENVIRONMENT_ZERO = "stationEnvironment0";
+export const STATION_CONFIGURATION_ZERO = "stationConfiguration0";
+export const MCA = "MCA";
+export const PREFIX_OUTPUT = "output_";
+export const SELECTED_VERSION = "selectedVersion";
+export const NO_STORAGE_VERSION= "0";
+
 

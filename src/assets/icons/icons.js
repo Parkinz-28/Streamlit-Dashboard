@@ -75,7 +75,7 @@ import Published from "./Published.svg";
 import Preview from "./Preview.svg";
 import WelcomIcon from "./WelcomIcon.svg";
 import HitachiNext from "./HitachiNext.svg";
-import LoginImage from "./LoginImage.svg";
+import LoginImage from "./GridStarLogin.png";
 import AtSign from "./AtSign.svg";
 import AtSignBlueColor from "./AtSignBlueColor.svg";
 import Sort from "./Sort.svg";
@@ -98,11 +98,41 @@ import DataBindingAmpersand from "./DataBindingAmpersand.svg";
 import FunctionFormula from "./FunctionFormula.svg";
 import IntegraterNodes from "./IntegraterNodes.svg";
 import VectorMenu from "./VectorMenu.svg";;
-import NodeIconBlue from "./NodeIconBlue.svg";
-import NodeIconWhite from "./NodeIconWhite.svg";
 import StudyIconBlue from "./TSEIconBlue.svg";
 import TSEIconWhite from "./TSEIconWhite.svg";
-import TseDrawerNodes from "./TseDrawerNodes.svg"
+import TseDrawerNodes from "./TseDrawerNodes.svg";
+import RowAddGator from "./RowAddGator.svg";
+import AddColumn from "./AddColumn.svg";
+import AutoBind from "./AutoBind.svg";
+import UpArrow from "./UpArrow.svg";
+import DownArrow from "./DownArrow.svg";
+import RightArrow from "./RightArrow.svg";
+import RightArrowUp from "./RightArrowUp.svg";
+import RightArrowDisabled from "./RightArrowDisabled.svg";
+import RightArrowDisabledUp from "./RightArrowDisabledUp.svg";
+import BindingDotted from "./BindingDotted.svg";
+import BindingDottedUp from "./BindingDottedUp.svg";
+import Line from "./Line.svg";
+import LineDisabled from "./LineDisabled.svg";
+import LineDotted from "./LineDotted.svg";
+import RightArrowDotted from "./RightArrowDotted.svg";
+import RightArrowDottedUp from "./RightArrowDottedUp.svg";
+import Next from "./Next.svg";
+import LastSeen from "./LastSeen.svg";
+import DownloadBlue from "./Download_Blue.svg";
+import WarningInfo from "./WarningInfo.svg";
+import DeleteFile from "./DeleteFile.svg";
+import ObsoleteRocket from "./ObsoleteRocket.svg";
+import VersionFile from "./VersionFile.svg";
+import EditCanvas from "./EditCanvas.svg";
+import MarkIcon from "./MarkIcon.svg";
+import AtIcon from "./AtIcon.svg";
+import AtIconBlue from "./AtIconBlue.svg";
+import AggIcon from "./AggIcon.svg";
+import InputIcon from "./InputIcon.svg";
+import OutputIcon from "./OutputIcon.svg";
+import TSEIconHistory from "./TSEIconHistory.svg";
+import SaveTemplateDisable from "./SaveTemplateDisable.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -205,9 +235,39 @@ export const ICONS = {
   FUNCTIONFORMULA: FunctionFormula,
   INTEGRATERNODES: IntegraterNodes,
   VECTORMENU: VectorMenu,
-  NODEICONBLUE:NodeIconBlue,
-  NODEICONWHITE:NodeIconWhite,
   TSEICONBLUE:StudyIconBlue,
   TSEICONWHITE:TSEIconWhite,
   TSEDRAWERNODES: TseDrawerNodes,
+  ROWADDGATOR: RowAddGator,
+  ADDCOLUMN : AddColumn , 
+  AUTOBIND: AutoBind,
+  UPARROW: UpArrow,
+  DOWNARROW: DownArrow,
+  LINE: Line,
+  LINE_DISABLED: LineDisabled,
+  LINEDOTTED: LineDotted,
+  RIGHTARROW: RightArrow,
+  RIGHTARROWUP: RightArrowUp,
+  RIGHTARROW_DISABLED: RightArrowDisabled,
+  RIGHTARROW_DISABLEDUP: RightArrowDisabledUp,
+  BINDINGDOTTED: BindingDotted,
+  BINDINGDOTTEDUP: BindingDottedUp,
+  RIGHTARROWDOTTED: RightArrowDotted,
+  RIGHTARROWDOTTEDUP: RightArrowDottedUp,
+  NEXT: Next,
+  LASTSEEN: LastSeen,
+  DOWNLOADBLUE: DownloadBlue,
+  WARNINGINFO: WarningInfo,
+  DELETEFILE: DeleteFile,
+  OBSOLETEROCKET: ObsoleteRocket,
+  VERSIONFILE: VersionFile,
+  EDITCANVAS: EditCanvas,
+  MARKICON: MarkIcon,
+  ATICON: AtIcon,
+  ATICONBLUE: AtIconBlue,
+  AGGICON: AggIcon,
+  INPUTICON: InputIcon,
+  OUTPUTICON: OutputIcon,
+  TSEICONHISTORY: TSEIconHistory,
+  SAVETEMPLATEDISABLE: SaveTemplateDisable,
 };

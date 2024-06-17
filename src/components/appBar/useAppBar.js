@@ -7,14 +7,13 @@ import { useTranslation } from "react-i18next";
 
 import ROUTECONTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN } from "@core/constants";
-import { workspaceStageType } from "@core/enums";
+import { EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { setLogOutState } from "@app/appSlice";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -44,6 +43,9 @@ const useAppBar = () => {
     }
   });
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const projectInfo = useSelector(
+    (state) => state.workspaceStore.selectedProject
+  );
 
   let currentTime = new Date();
   let logOutTimer = currentTime;
@@ -83,6 +85,7 @@ const useAppBar = () => {
       dispatch(setOutdatedPopupStatus(false));
       dispatch(updateIsPublished(false));
       dispatch(resetButtons());
+      sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     }
     document.title = t('Gridstar');
   };
@@ -123,7 +126,7 @@ const useAppBar = () => {
 
   }, [studiesLoading, selectedStudies]);
   useEffect(() => {
-    if (projectDetail?.project_name && param[1] === ROUTECONTANT.WORKSPACE && (param[3] === workspaceStageType.EXPERT_GROUP || param[3] === workspaceStageType.TENDER || param[3] === workspaceStageType.EXECUTION)) {
+    if (projectDetail?.project_name || param[1] === ROUTECONTANT.WORKSPACE ) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
     dispatch(setWorkspaceUsedBy(value));
@@ -146,6 +149,7 @@ const useAppBar = () => {
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
     if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
+      setAnchorEl(null);
       setOpenCloseConfirmationDialog(true);
       dispatch(setLogOutState(true));
     }
@@ -170,7 +174,7 @@ const useAppBar = () => {
     setProjectNavColor(false);
     Navigate(`/${ROUTECONTANT.ROLE}`)
   };
-  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail }
+  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo }
 };
 
 export default useAppBar;

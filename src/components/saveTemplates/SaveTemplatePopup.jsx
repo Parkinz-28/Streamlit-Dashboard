@@ -167,11 +167,10 @@ const SaveTemplatePopup = (props) => {
     props.setInputChanged(e.target.value);
     }
   }
-
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
-      <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
+        <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
         <HvDialogContent className={styling.dialongContentBorder}>
@@ -246,7 +245,7 @@ const SaveTemplatePopup = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-          {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
+         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
          : <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>}
         </HvDialogActions>
     </HvDialog>

@@ -5,20 +5,22 @@ import {
   ALIAS_START,
   VALUE,
   EMPTY_VALUE,
-  NAME_SCHEMA
+  NAME_SCHEMA,
+  BEFORE_UNLOAD
 } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   addDetailsToMetaData,
   isSourceNodeAvailable,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { useTranslation } from "react-i18next";
+import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 
 const useFormulaVariable = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -56,6 +58,22 @@ const useFormulaVariable = (props) => {
     (state) => state.gatorStore?.IsAggreInputDirty
   );
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+
+  useEffect(() => {
+    if (props.isFormulaWindowDirty) {
+        window.addEventListener(BEFORE_UNLOAD, handleLeavePage);
+    }
+    return () => {
+        window.removeEventListener(BEFORE_UNLOAD, handleLeavePage);
+    };
+}, [props.isFormulaWindowDirty]);
+
+  // function to check for dirty and display popup when user tries to refresh page
+  const handleLeavePage = (e) => {
+  let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+  e.returnValue = confirmationMessage;
+  return confirmationMessage;
+  };
 
   const bindingPopupVisibility = (value) => {
     setOpenDataBindingDialog(value);
@@ -113,12 +131,12 @@ const useFormulaVariable = (props) => {
     });
     return result;
   };
-
-  const removeVariableCLickHandler = () => {
+  const removeVariableCLickHandler = async () => {
     if (props.variableDetails?.isBinding) {
-      let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId;
+      let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
+      if(!(Object.values(props.aliasesList).some((val)=> val.sourceNodeId === deleteNodeID)))
+        getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
@@ -128,31 +146,38 @@ const useFormulaVariable = (props) => {
     props.resetParameterValues();
   };
 
+  const getDeleteNodeID = async (value, aliasesList) => {
+    let aliasData = await getAliasesDataWithAlias(value, aliasesList);
+    return aliasData?.sourceNodeId;
+  };
   const updateVariableName = (event) => {
     updateValue(event.target.value, props.index, NAME_SCHEMA);
   };
 
   const updateVariableValue = (event) => {
-    updateValue(event.target.value, props.index, VALUE);
+    if (!isNaN(event.target.value)){
+      updateValue(event.target.value, props.index, VALUE);
+    }
   };
 
   const boundDataCallBack = (
-    data,
     path,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    taskName,
     origin,
-    name
+    name,
+    setButtonLoader
   ) => {
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      setButtonLoader(false);
       return;
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
-      if (!checkCircular) {
+      setButtonLoader(false);
+      if (checkCircular === "false" || checkCircular === null) {
        
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,
@@ -176,7 +201,7 @@ const useFormulaVariable = (props) => {
         setSourceNodeName(EMPTY_VALUE);
         setBindingItemData(null);
         bindingPopupVisibility(false);
-      }
+      };
     }, 10);
   };
 
@@ -226,7 +251,7 @@ const useFormulaVariable = (props) => {
     const requiredValue = convertBindingValueToString(
       requiredObject?.sourceValue
     );
-    return `${result?.data?.label}.${requiredObject?.name ? requiredObject?.name : requiredObject?.path}(${requiredValue} ${requiredObject?.sourceUnit})`;
+    return `${result?.data?.label}.${requiredObject?.name ? requiredObject?.name : requiredObject?.path}(${requiredValue} ${requiredValue === EMPTY_VAL ? "": requiredObject?.sourceUnit})`;
   };
 
   const closingFormulaPopup = () => {
@@ -236,10 +261,10 @@ const useFormulaVariable = (props) => {
     });
     setSearchParams({ expand: result?.data?.label.toLowerCase() });
     dispatch(setAggregatorPanelDirty(false));
+    dispatch(setSelectedNodeDetails(result));
     setOpenNavigationConfirmation(false);
     props.removeTemporaryEdges();
   };
-
   const handleBindNavigation = () => {
     const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(

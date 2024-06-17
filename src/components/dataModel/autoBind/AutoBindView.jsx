@@ -1,0 +1,111 @@
+import React from 'react';
+import { useTranslation } from "react-i18next";
+import { ICONS } from "@assets/icons/icons";
+import {
+  HvDialog,
+  HvDialogTitle,
+  HvDialogActions,
+  HvButton,
+  HvDialogContent,
+  HvTypography,
+  HvLoading 
+} from "@hitachivantara/uikit-react-core";
+import AutoBindSources from "./components/AutoBindSources";
+import useAutoBind from './useAutoBind';
+import useStyles from "./styles";
+import AutoBindParameterMappings from './components/AutoBindParameterMappings';
+import AutoBindTarget from './components/AutoBindTarget';
+
+const AutoBindView = (props) => {
+  const classes = useStyles();
+  const { t } = useTranslation();
+  const {
+    onCloseClickHandler,
+    onSubmitClickHandler,
+    onAddSource,
+    isDataLoading,
+    workSpaceId,
+    TargetInstance,
+    open,
+    canAddSource,
+    isSourcesLoading,
+    appliedMappings,
+    selectedSourceNodes,
+    buttonLoader,
+    setButtonLoader
+  } = useAutoBind(props);
+  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null)
+  return (
+    <HvDialog
+      className={classes.dialog_style}
+      open={open}
+      onClose={() => { onCloseClickHandler() }}
+      disableBackdropClick
+      aria-labelledby="alert-dialog-title"
+      aria-describedby="alert-dialog-description"
+      id="add-edit-column-dialog-cross-btn"
+    >
+      <HvDialogTitle
+        id="data-binding-title"
+        customIcon={<img alt="" src={ICONS.AUTOBIND} />}
+        className={classes.titleStyle}
+      >
+        {`${t("AutoBind")}`}
+      </HvDialogTitle>
+      <HvDialogContent className={classes.themeContainer}>
+        <div className={classes.flexDisplay}>
+          <div className={classes.sourcesContainer}>
+            <AutoBindSources workSpaceId={workSpaceId}
+              TargetInstance={TargetInstance}
+              canAddSource={canAddSource}
+              onAddSource={onAddSource}
+              isSourcesLoading={isSourcesLoading}>
+            </AutoBindSources>
+          </div>
+          <div className={classes.targetContainer}>
+            <AutoBindTarget></AutoBindTarget>
+          </div>
+        </div>
+        <AutoBindParameterMappings
+          workSpaceId={workSpaceId}
+          TargetInstance={TargetInstance}>
+        </AutoBindParameterMappings>
+      </HvDialogContent>
+        {!isDataLoading && selectedSources.length > 0 && appliedMappings?.length === 0 &&
+          <div className={classes.NoBindingsErrorContainer}>
+            <img alt="" src={ICONS.INFORMATION}></img>
+            <HvTypography id={"no-value-text"}>
+              {t("NoBindings")}. {t("TryAdjustSourcesAndTargetMessage")}
+            </HvTypography>
+          </div>
+        }
+      <HvDialogActions className={classes.action_Style}>
+        <HvButton category="ghost" onClick={() => { onCloseClickHandler() }}>
+          {t("Cancel")}
+        </HvButton>
+        <HvButton
+          id="Create-new-version-btn"
+          startIcon={
+            buttonLoader && (
+              <HvLoading
+                small
+                color="white"
+                className={classes.loaderDisplay}
+              ></HvLoading>
+            )
+          }
+          onClick={() => {
+            if (!isDataLoading) {
+              setButtonLoader(true);
+              onSubmitClickHandler();
+            }
+          }}
+        >
+          {t("CreateBindings")}
+        </HvButton>
+      </HvDialogActions>
+    </HvDialog>
+  );
+};
+
+export default AutoBindView;

@@ -1,5 +1,5 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { makeStyles } from "@mui/styles";
 import {
   HvDropdown,
@@ -36,12 +36,23 @@ import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelU
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
+  autoBindContainer: {
+    display: "flex",
+    justifyContent: "end",
+  },
+  autoBindButton: {
+    margin: "5px 8px 0px 10px",
+    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    width: "117px"
+  },
+  IconStyle: {
+    margin: "0px 5px",
+  },
   displayFirstTable: {
     display: "flex",
     flexDirection: "column",
     width: "100%",
     height: 440,
-    marginTop: 10,
     marginBottom: 10,
   },
   displayItems: {
@@ -49,6 +60,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     padding: "4px 8px",
+    justifyContent: "space-between",
     gap: 4,
     "&:hover": {
       "& $displayOnHover": {
@@ -144,7 +156,7 @@ const useStyles = makeStyles((theme) => ({
     height: 32,
   },
   warningStyle: {
-    marginLeft: 210,
+    marginLeft: 245,
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
@@ -197,14 +209,16 @@ const FirstTableSelector = (props) => {
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const {displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, workSpaceId, selectedTaskNodeDetails, isMMTNode, tempInputMetaData, availableNodesForBinding,initArresterInputData } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, selectedTaskNodeDetails, isMMTNode, tempInputMetaData,initArresterInputData, autoBindClickHandler } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   }
+
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButton
@@ -219,12 +233,34 @@ const FirstTableSelector = (props) => {
        }
        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
      >
-       <img alt="" src={ICONS.BIND} />
+       {!isViewerRole && <img alt="" src={ICONS.BIND} />}
      </HvButton>
    ) : null;
   }
     return (
     <div className={styling.displayFirstTable}>
+      <div className={styling.autoBindContainer}>
+        <HvButton
+          id="autobind-btn"
+          variant="secondary"
+          className={styling.autoBindButton}
+          onClick={() => {
+            autoBindClickHandler();
+          }}
+          disabled={props.isProjectArchived || isViewerRole}
+          startIcon={
+            <img
+              alt=""
+              src={
+                ICONS.AUTOBIND
+              }
+              className={styling.IconStyle}
+            />
+          }
+        >
+          {t("AutoBind")}
+        </HvButton>
+      </div>
       {parameters && parameters?.map((item, index) => (
         <>
           <div className={styling.displayItems}>
@@ -241,7 +277,7 @@ const FirstTableSelector = (props) => {
               <div
                 className={styling.rightBaseBorder}
                 data-error={
-                  item?.errors?.length > 0 ? true : false
+                  item?.errors?.length > 0
                 }
               >
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
@@ -252,10 +288,10 @@ const FirstTableSelector = (props) => {
                     className={styling.inputStyle}
                     value={initArresterInputData[item.groupKey].value}
                     disableClear={true}
-                    readOnly={props.isProjectArchived || item.groupKey === CONFIG_TYPE}
+                    readOnly={(props.isProjectArchived && isViewerRole)|| item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
-                ): 
+                ):
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdown
                     className={styling.singleDropDownStyle}
@@ -270,7 +306,7 @@ const FirstTableSelector = (props) => {
                         };
                       })
                     }
-                    readOnly={props.isProjectArchived}
+                    readOnly={props.isProjectArchived || isViewerRole}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -331,16 +367,14 @@ const FirstTableSelector = (props) => {
                       <div
                         className={
                           item?.guiunit
-                            ? styling.input
-                            : styling.valueWithoutUnitStyle
+                            && styling.input
+                            || styling.valueWithoutUnitStyle
                         }
                       >
                         <HvInput
                           type="text"
                           className={styling.inputStyle}
-                          value = {
-                             initArresterInputData[item.groupKey].value
-                          }
+                          value = {initArresterInputData[item.groupKey].value}
                           onChange={(event) => {
                             updateValuetoJSON(
                               item?.groupKey,
@@ -360,7 +394,7 @@ const FirstTableSelector = (props) => {
                             );
                             dispatch(setIsDirtyArresterTable(true));
                           }}
-                          readOnly={props.isProjectArchived || item.groupKey === NAME}
+                          readOnly={ props.isProjectArchived  || item.groupKey === NAME || isViewerRole}
                         ></HvInput>
                       </div>
                     )}
@@ -373,7 +407,7 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!props.isProjectArchived && item?.errors && item?.errors.length > 0 && (
+            {!props.isProjectArchived && !isViewerRole && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.errors[0].length}
@@ -396,9 +430,6 @@ const FirstTableSelector = (props) => {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          nodes={availableNodesForBinding}
-          workspaceId={workSpaceId}
-          dataBindingNodes={availableNodesForBinding}
           title={bindingItemData?.groupKey}
           isAggrigator={false}
           isMMT={isMMTNode}

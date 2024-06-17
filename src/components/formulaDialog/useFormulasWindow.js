@@ -1,7 +1,7 @@
 import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
@@ -172,7 +172,7 @@ const useFormulasWindow = (props) => {
   const checkNoError = (value) => {
     return value?.error === null || value?.error === NULL_BINDING
   }
-
+  
   const checkKeyIsPresent = (keysToCheck, key) => {
     return keysToCheck.includes(key)
   }
@@ -209,13 +209,35 @@ const useFormulasWindow = (props) => {
         matches?.push(obj?.sourceNodeId);
       }
     });
-
+   
     if (matches.length > 0) {
       getCanvasDetails?.deleteEdgesFunction(matches)
     }
   }
-  
-  
+  const updatedListData = (resData) => {
+    const updatedList = [];
+    resData?.forEach((value, index) => {
+      updatedList.push({
+        expressionName: value?.expression,
+        expressionFormula: value?.formula,
+        expressionValue: returnExpressionValue(value),
+        error: returnExpressionError(value),
+        expressionUnit: expressionList[index]?.expressionUnit,
+        expressionPath: expressionList[index]?.expressionPath,
+      });
+    });
+    return updatedList;
+  }
+  const updateErrorsList = (updatedList) => {
+    const errorsList = updatedList.filter((value) => !checkNoError(value));
+    return errorsList;
+  }
+  const removingErrorsUpdate = (variablesList) => {
+    const removingErrors = variablesList?.map((variable) => {
+      return { ...variable, errors: null }
+    })
+    return removingErrors;
+  }
   const formulaEvaluation = (insertBtnClick) => {
     const payload = {
       alias: returnAliasesData(aliasesList),
@@ -225,27 +247,17 @@ const useFormulasWindow = (props) => {
     getToken(instance, sasApiRequest)
       .then((data) => {
         const token = data?.accessToken;
-        postFormulaExecutionRequest(token, payload)
+        postFormulaEvaluationRequest(token, payload)
           .then((res) => {
-            const updatedList = [];
             const keysToUpdate = [];
             let keyNameArray = []
             validateAllVariables();
-            res?.data?.success?.forEach((value, index) => {
-              updatedList.push({
-                expressionName: value?.expression,
-                expressionFormula: value?.formula,
-                expressionValue: returnExpressionValue(value),
-                error: returnExpressionError(value),
-                expressionUnit: expressionList[index]?.expressionUnit,
-                expressionPath: expressionList[index]?.expressionPath,
-              });
-            });
+            let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
               keyNameArray.push(value?.expressionName?.split('.').pop())
               keysToUpdate.push(value?.expressionPath);
             })
-            const errorsList = updatedList.filter((value) => !checkNoError(value));
+            const errorsList = updateErrorsList(updatedList);
             setExpressionList([...updatedList]);
             setShowValidationIcons(true);
             if (insertValues(insertBtnClick,errorsList)) {
@@ -253,15 +265,13 @@ const useFormulasWindow = (props) => {
               for (const key in formulaUpdateControlPanel) {
                 updateValues(formulaUpdateControlPanel, key, keysToUpdate, updatedList)
               }
-              const removingErrors = variablesList?.map((variable) => {
-                return { ...variable, errors: null }
-              })
+              const removingErrors = removingErrorsUpdate(variablesList);
               dispatch(
                 updateFormulaValuesInControlPanel({
                   formulaUpdateControlPanel,
                   aliasesList,
                   variablesList: removingErrors,
-                  expressionList: updatedList,
+                  expressionList: updatedList
                 })
               );
               closeFormulaDialog();

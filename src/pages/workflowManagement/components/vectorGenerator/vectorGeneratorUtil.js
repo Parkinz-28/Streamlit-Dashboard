@@ -1,4 +1,4 @@
-import { FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL } from "@core/constants";
+import { FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {
@@ -118,7 +118,8 @@ export const getParameterVectors = (source) => {
     if (prameterVectors[index]) {
       vectorValues.push({
         parameterName: key,
-        parameterVectorValue: prameterVectors[index]
+        parameterVectorValue: prameterVectors[index],
+        parameterKey: source[key].parameter
       })
     }
   });
@@ -347,27 +348,26 @@ export const resolveAliases = (parameterName, inputMetaData, indicator) => {
 }
 
 export const resolveAlias = (input, aliases, displayNull = false) => {
+
+  const isInputString = typeof (input) === STRING
+  const isInputincludesAliasStart = isInputString && input?.includes(ALIAS_START)
+
     if (Array.isArray(input)) {
-    return input.map((value) => {
-      return resolveAlias(value, aliases, displayNull)
-    })
+    return input.map((value) => resolveAlias(value, aliases, displayNull))
   }
-  if (typeof (input) === 'string') {
-    if (input?.includes(',')) {
-      if (input?.includes(ALIAS_START)) {
-        return input.split(',').map((value) => {
-          return resolveAlias(value, aliases, displayNull)
-        }).join(',');
+  if (isInputincludesAliasStart && input?.includes(',')) {
+        return input
+          .split(',')
+          .map((value) => resolveAlias(value, aliases, displayNull))
+          .join(',');
       }
-    }
-    if (input?.includes(ALIAS_START)) {
+    if (isInputincludesAliasStart) {
       const bindingKey = extractAliasKey(input);
       const inputValue = aliases?.[bindingKey]?.sourceValue;
       if ((inputValue === '' || inputValue === null || inputValue === EMPTY_VAL) && displayNull) return EMPTY_VAL;
       return inputValue === '' ? EMPTY_VAL : inputValue
-    }
   }
-  if (typeof input === "object") {
+  if (typeof input === OBJECT) {
     return EMPTY_VAL
   }
 
@@ -430,7 +430,7 @@ export const sortVectorObject = (source) => {
   } else return source
 }
 
-export const validateVectorGenerator = (inputMetaData) => {
+export const validateVectorGenerator = (initValues, inputMetaData) => {
   const vectorgeneratorSource = JSON.parse(JSON.stringify({ ...inputMetaData?.vectorGeneratorSource?.[DEFAULTVECTORTABNAME] }) || {})
   let vectorGeneratorButtonFlag = false;
   Object.keys(vectorgeneratorSource).forEach((key, index) => {
@@ -444,5 +444,13 @@ export const validateVectorGenerator = (inputMetaData) => {
       }
     }
   })
-  return vectorGeneratorButtonFlag;
+  let hasAnyInvalidVectorParameter = false;
+  Object.keys(vectorgeneratorSource).forEach((key)=>{
+    const parameterKey = vectorgeneratorSource[key]?.parameter;
+    if(initValues[parameterKey]?.isVectorGenerated === false && !hasAnyInvalidVectorParameter){
+      hasAnyInvalidVectorParameter = true;
+    }
+  })
+
+  return vectorGeneratorButtonFlag || hasAnyInvalidVectorParameter;
 }

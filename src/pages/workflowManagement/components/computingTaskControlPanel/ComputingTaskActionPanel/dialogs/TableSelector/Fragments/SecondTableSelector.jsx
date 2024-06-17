@@ -342,10 +342,10 @@ const SecondTableSelector = (props) => {
     onGenerateClick,
     isLoading,
     validationCheckCurrentParams,
-    initArresterInputData
+    selectedNode
   } = useArresterTable();
   const [checkedIndex, setCheckedIndex] = useState(null);
-  const [urefmin, setUrefMin] = useState();
+  const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
   let currentIndex = useSelector(
@@ -359,10 +359,10 @@ const SecondTableSelector = (props) => {
       getArresterTableData &&
       generateArresterData?.Arrester_Table?.length > 0
     ) {
-      setData([...generateArresterData?.Arrester_Table]);
+      setData([...(generateArresterData?.Arrester_Table ?? [])]);
       setHeaderValues(Object.keys(generateArresterData.Arrester_Table[0]));
       if (generateArresterData.hasOwnProperty(t("UREFMIN"))) {
-        setUrefMin(generateArresterData?.Urefmin);
+        setUrefmin(generateArresterData?.Urefmin);
       } else {
         setUrefdcmin(generateArresterData?.Urefdcmin);
       }
@@ -417,7 +417,7 @@ const SecondTableSelector = (props) => {
           return (
             <HvTooltip
               title={
-                cellData.cell.row.original.EnergyCol.toString().length > 6 ? (
+                cellData.cell?.row?.original?.EnergyCol?.toString().length > 6 ? (
                   <HvTypography>
                     {cellData.cell.row.original.EnergyCol}
                   </HvTypography>
@@ -449,7 +449,7 @@ const SecondTableSelector = (props) => {
           return (
             <HvTooltip
               title={
-                cellData.cell.row.original[e].toString().length > 6 ? (
+                cellData?.cell?.row?.original[e]?.toString().length > 6 ? (
                   <HvTypography>{cellData.cell.row.original[e]}</HvTypography>
                 ) : (
                   ""
@@ -487,7 +487,6 @@ const SecondTableSelector = (props) => {
     prepareRow,
     headerGroups,
     page,
-    state: { pageSize },
     getHvPaginationProps,
   } = useHvData(
     {
@@ -507,9 +506,20 @@ const SecondTableSelector = (props) => {
       <HvTableCell colSpan={100}></HvTableCell>
     </HvTableRow>
   );
-  const customParams = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId ? AC_ARRESTER_PARAMS :
-    AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId ? DC_ARRESTER_PARAMS : [];
-    
+
+  const isAcDcFirstGroup = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId;
+  const isAcDcSecondGroup = AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId;
+  let customParams = [];
+  if (isAcDcFirstGroup) {
+    customParams = AC_ARRESTER_PARAMS
+  }
+  else if (isAcDcSecondGroup) {
+    customParams = DC_ARRESTER_PARAMS
+  }
+  else {
+    customParams = []
+  }
+
   const formatData = (cellRecord) => {
     let record =JSON.parse(JSON.stringify(cellRecord?.row?.values));
     if (record[ENERGYCOL]) {
@@ -531,12 +541,13 @@ const SecondTableSelector = (props) => {
     return resultRecord;
   };
   
+  const insertValueAndLengthCheck = !insertValueToggle && Object.keys(generateArresterData).length > 0
   return (
     <div style={{ alignItems: "center" }}>
       <div className={classes.firstLayout}>
         {currentSharingParam.map((e, index) => {
           return (
-            <div key={index} className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE ? classes.arresterTypeInput : ''}`}>
+            <div key={index} className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE && classes.arresterTypeInput || ''}`}>
               {e?.value ? (
                 <>
                   <HvInput
@@ -544,8 +555,6 @@ const SecondTableSelector = (props) => {
                     id="second-table-arrester"
                     readOnly={
                       e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived ||  props.isViewerRole
-                        ? true
-                        : false
                     }
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={ e?.value.value }
@@ -563,14 +572,14 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!props.isProjectArchived &&  !props.isViewerRole) {
+                      if (!props.isProjectArchived && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
                           parsedValue,
                           "value"
                         );
-                        validationCheckCurrentParams(index, event.target.value);
+                        validationCheckCurrentParams(selectedNode, index, event.target.value);
                         dispatch(setIsDirtyArresterTable(true));
                       }
                     }}
@@ -638,7 +647,7 @@ const SecondTableSelector = (props) => {
       </div>
       { (!props?.isLoading && !isLoading) ?
       <>
-      {!insertValueToggle && Object.keys(generateArresterData).length > 0 ? (
+      { insertValueAndLengthCheck ? (
         <>
           <HvTableContainer className={classes.tableContainer}>
             <HvTable {...getTableProps()} className={classes.tableBorder}>
@@ -711,6 +720,9 @@ const SecondTableSelector = (props) => {
 SecondTableSelector.propTypes = {
   isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
+  groupId: PropTypes.number,
+  isLoading: PropTypes.bool,
+  handleCurrentSharing: PropTypes.func
 };
 
 SecondTableSelector.defaultProps = {

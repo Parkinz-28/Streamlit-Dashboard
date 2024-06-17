@@ -1,22 +1,19 @@
 import gql from "graphql-tag";
 
 export const CREATE_PROJECT = gql`
-  mutation CreateProject($objects: project_insert_input!) {
-    insert_project_one(object: $objects) {
-      project_name
+  mutation ManageProject($projectDetails: jsonb!, $projectid: Int) {
+    fn_manage_project(args: {project_details: $projectDetails, projectid: $projectid}) {
       project_id
+      project_name
     }
   }
 `;
 
 export const PIN_PROJECTS = gql`
-  mutation PinProjectByUserId($object: [pinned_project_insert_input!]!) {
-    insert_pinned_project(objects: $object) {
-      affected_rows
-      returning {
-        project_id
-        user_id
-      }
+  mutation PinProjectByUserId($projectid: Int!) {
+    fn_insert_pinned_project_by_userid(args: {project_id: $projectid}) {
+      project_id
+      user_id
     }
   }
 `;
@@ -37,20 +34,9 @@ export const UNPIN_PROJECT = gql`
   }
 `;
 
-export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectid: Int!, $new_status: project_status_enum!)
-{
-  update_project(where: {project_id: {_eq:$projectid}}
-    _set:{status:$new_status}
-  ) {
-    returning{
+export const UPDATE_PROJECT_STATUS = gql`mutation UpdateProjectStatus($projectId:Int!, $newStatus:String!) {
+  update_project_status_and_workspace(args: {new_status: $newStatus, proj_id: $projectId}) {
     project_id
-    }
-  }
-  update_workspace(
-    where:{project_id:{_eq:$projectid}}
-    _set:{updated_at:"NOW()"}
-  ){
-    affected_rows
   }
 }`;
 
@@ -92,5 +78,33 @@ mutation CreatDuplicateProject($proj_id:Int!, $keep_data_flag: Boolean!){
     created_at
     updated_by
     updated_at
+  }
+}`
+
+export const UPDATE_PROJECT_STAGE = gql`
+mutation UpdateProjectStage($projectid: Int!, $stagename: String!, $remarks: String!) {
+  fn_update_project_stage(args: {p_new_stage_name: $stagename, p_project_id: $projectid, p_remarks: $remarks}) {
+    stage
+    project_stage {
+      name
+      background_color
+      fore_color
+    }
+  }
+}`
+
+export const AUDIT_TRACING = gql`
+mutation GetProjectAudit ($p_project_id:Int!){
+  fn_get_project_audit(args: {p_project_id: $p_project_id}, order_by: { audit_id: desc }) {
+    updated_values
+    changed_by {
+      email_id
+      family_name
+      given_name
+    }
+    audit_id
+    updated_at
+    note
+    action
   }
 }`

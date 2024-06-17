@@ -10,6 +10,8 @@ import {
     isSourceNodeAvailable
 } from "../vectorGeneratorUtil";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useBinding = (props) => {
     
@@ -29,6 +31,7 @@ const useBinding = (props) => {
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
+    const [, setSearchParams] = useSearchParams();
 
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -46,14 +49,16 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
-    const boundDataCallBack = (data, path, sourceParamValue, sourceParamUnitValue, sourceNodeId, taskName, origin, name) => {
+    const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, name, setButtonLoader) => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
-            displayErrorToast(t("BindingDataTypeErrorMsg"))
+            displayErrorToast(t("BindingDataTypeErrorMsg"));
+            setButtonLoader(false);
             return;
         }
         setTimeout(() => {
-            const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
-            if (!checkCircular) {
+            const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
+            setButtonLoader(false);
+            if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
                 let resolvedparamValues = resolveParamValues(vectorGeneratorSource[selectedParameterName]?.values, inputMetaData?.aliases)
                 resolvedparamValues[selectedIndex] = sourceParamValue;
@@ -66,7 +71,7 @@ const useBinding = (props) => {
                 })
                 setUnitValue([]);
                 setDataBindingPopup(false)
-                props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases)
+                props.updateAllInputsValidations({ ...vectorGeneratorSource, [selectedParameterName]: selectedTaskArray }, inputMetaData.aliases);
             }
         }, 10);
         
@@ -77,7 +82,7 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        props.setSearchParams({ expand: result?.data?.label.toLowerCase() })
+        setSearchParams({ expand: result?.data?.label.toLowerCase() })
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
     }
@@ -87,7 +92,8 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+        const value = convertBindingValueToString(aliaseData?.sourceValue);
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {

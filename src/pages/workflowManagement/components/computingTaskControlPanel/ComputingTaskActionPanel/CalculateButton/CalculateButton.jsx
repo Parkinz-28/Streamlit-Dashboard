@@ -6,7 +6,8 @@ import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import styled, { keyframes } from "styled-components";
 import { useTheme } from "@mui/styles";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import useCalculateButton from "./useCalculateButton";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -14,50 +15,53 @@ import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
   DOWNLOAD_ASSETS,
-  MMT_TASKID,
-  AC_DC_ARRESTOR_GROUP_IDS,
   MCA_OFF, 
-  MCA_ON
+  MCA_ON,
+  TASK_HISTORY,
+  MMT_TASKID
 } from "@core/constants";
+import { ICONS } from "@assets/icons/icons.js";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-const SpinnerAnimation = keyframes`
-to {
-    transform: rotate(360deg);
-}
-`;
+import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
-const Spinner = styled.div`
-position: relative;
-width: 30px;
-height: 30px;
-border-radius: 50%;
-border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo4};
-animation: ${SpinnerAnimation} 0.8s linear infinite;
-&::after {
-content: "";
-box-sizing: box-border;
-position: absolute;
-left: 0;
-top: 0;
-background: ${props => props.theme.hv.palette.accent.acce1};
-width: 10px;
-height: 10px;
-transform: translate(-50%, 50%);
-border-radius: 50%;
-}
-&::before {
-content: "";
-position: absolute;
-background: ${props => props.theme.hv.palette.accent.acce1};
-width: 8px;
-height: 8px;
-left: 50%;
-top: 50%;
-transform: translate(-50%, -50%);
-border-radius: 50%;
-}
-`;
+  const SpinnerAnimation = keyframes`
+  to {
+      transform: rotate(360deg);
+  }
+  `;
+
+  const Spinner = styled.div`
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo4};
+  animation: ${SpinnerAnimation} 0.8s linear infinite;
+  &::after {
+  content: "";
+  box-sizing: box-border;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: ${props => props.theme.hv.palette.accent.acce1};
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  }
+  &::before {
+  content: "";
+  position: absolute;
+  background: ${props => props.theme.hv.palette.accent.acce1};
+  width: 8px;
+  height: 8px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  }
+  `;
 function CalculateButton(props) {
   const { t } = useTranslation();
   const {
@@ -75,14 +79,14 @@ function CalculateButton(props) {
     closeAsset,
     handleCancelRunningExecution,
     enableInputControlPanel,
-    calculateClicked
+    calculateClicked,
+    numberOfFiles,
+    closeHistoryDialog,
+    openTaskHistoryView,
+    openHistoryDialogView
   } = useCalculateButton(props);
   const theme = useTheme();
-  const dispatch = useDispatch();
   let taskName = props.selectedTaskNodeDetails?.data?.taskName;
-
- 
-
   const useStyles = makeStyles((theme) => ({
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -118,7 +122,41 @@ function CalculateButton(props) {
     return message;
   };
 
+  const dropDownMenus = (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) ? 
+  [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    },
+    {
+      label: t("DownloadAssets"),
+      name: DOWNLOAD_ASSETS,
+      icon: <Download />,
+    },
+    {
+      label: t("ExportToCSV"),
+      name: EXPORT_TO_CSV,
+      disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
+      icon: <DocCSV />,
+    }
+  ] : [
+    {
+      label: t("TaskHistoryLabel"),
+      name: TASK_HISTORY,
+      icon: (
+        <img alt="" src={ICONS.HISTORY}></img>
+      )
+    }
+  ];
+
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const checkedForDisable = ((arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
+  const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
+  const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
+  const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
   return (
     <>
       {!calculating && (
@@ -140,47 +178,22 @@ function CalculateButton(props) {
               startIcon={<Play />}
               aria-label={t("Play")}
               onClick={handleCalculate}
-              disabled={
-                (((props.taskId === MMT_TASKID) || calculateClicked ||
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(
-                    props?.studyResourceGroupId
-                  ))) &&
-                ((executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized) || calculateClicked ||
-                  executionStatus === taskExecutionStatus.Uninitialized ||
-                  executionStatus === taskExecutionStatus.NotSaved) ||
-                  props.hasFormulaErrors ||
-                  (taskName === MCA_OFF || taskName === MCA_ON) ? true : false
-              }
+              disabled={checkAllStatus}
             >
               {t("Calculate")}
             </HvButton>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
-          {!isViewerRole && (executionStatus === taskExecutionStatus.Success || executionStatus === taskExecutionStatus.Failed) && (
-            <HvDropDownMenu
-              id="download_dropdown"
-              keepOpened={false}
-              dataList={[
-                {
-                  label: t("DownloadAssets"),
-                  name: DOWNLOAD_ASSETS,
-                  icon: <Download />,
-                },
-                {
-                  label: t("ExportToCSV"),
-                  name: EXPORT_TO_CSV,
-                  disabled:(executionStatus === taskExecutionStatus.Failed)?true:false,
-                  icon: <DocCSV />,
-                },
-              ]}
-              value={selectOption}
-              onContainerCreation={()=>{}}
-              onClick={(e, item) => {
-                onDownloadClick(item);
-              }} 
-            />
-          )}
-          
+          <HvDropDownMenu
+            id="download_dropdown"
+            keepOpened={false}
+            dataList={dropDownMenus}
+            value={selectOption}
+            onContainerCreation={()=>{}}
+            onClick={(e, item) => {
+              onDownloadClick(item);
+            }} 
+          />
         </>
       )}
       {calculating && (
@@ -192,7 +205,7 @@ function CalculateButton(props) {
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
-          {executionStatus === taskExecutionStatus.Calculating && (
+          {executionStatus === taskExecutionStatus.Calculating && !props.isProjectArchived && (
             <HvButton
               id="cancel"
               onClick={() => {
@@ -221,7 +234,7 @@ function CalculateButton(props) {
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
           taskInstanceId={props.taskInstanceId}
-          resorceGroupId={props?.studyResourceGroupId}
+          taskId={props?.taskId}
         />
       )}
       {isAssetDialogOpened && (
@@ -234,12 +247,29 @@ function CalculateButton(props) {
           taskName={props.taskName}
         />
       )}
+      {(openHistoryDialogView) && (
+        <HistoryDialogView
+          openHistoryDialogView={openHistoryDialogView}
+          openTaskHistoryView={openTaskHistoryView}
+          closeHistoryDialog={closeHistoryDialog}
+          title={t("TaskHistoryLabel")}
+          taskData= {props?.taskData}
+          taskInitialData={props?.taskInitialData}
+          taskLastSeen={props?.taskLastSeen}
+          taskResponse={props?.taskResponse}
+        />
+      )}
     </>
   );
 }
 
 CalculateButton.propTypes = {
   isProjectArchived: PropTypes.bool,
+  hasFormulaErrors: PropTypes.func,
+  taskData: PropTypes.object,
+  taskInitialData: PropTypes.object,
+  studyResourceGroupId: PropTypes.number,
+  taskId: PropTypes.number
 };
 CalculateButton.defaultProps = {
   isProjectArchived: false,

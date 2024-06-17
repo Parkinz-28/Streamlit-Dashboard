@@ -1,8 +1,10 @@
 import { getFilteredParameters, checkMathemticalSymbols, returnOptionsList } from "@core/utilities/misc";
-import { STRING } from "@core/constants";
+import { STRING , EXPRESSIONFORMULA } from "@core/constants";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { formulaSplitRegex } from "@core/utilities/regex";
+import { makeFormDirty } from "@pages/workflowManagement/components/formulasDialog/store/formulasSlice";
+import { useTranslation } from "react-i18next";
 
 const useFormulaExpression = (props) => {
   const [filteredDropDownOptions, setFilteredDropDownOptions] = useState(
@@ -14,6 +16,9 @@ const useFormulaExpression = (props) => {
     (state) => state.gatorStore?.InputMetadata
   );
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
+  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const requiredSuggestionList = returnOptionsList(props.variablesList ?? [])
@@ -45,6 +50,21 @@ const useFormulaExpression = (props) => {
     }
   }, [props.expressionList]);
 
+  useEffect(() => {
+        if (isFormulaExpressionDirty) {
+            window.addEventListener("beforeunload", handleLeavePage);
+        }
+        return () => {
+            window.removeEventListener("beforeunload", handleLeavePage);
+        };
+}, [isFormulaExpressionDirty]);
+
+// function to check for dirty and display popup when user tries to refresh page
+const handleLeavePage = (e) => {
+    let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+    e.returnValue = confirmationMessage;
+    return confirmationMessage;
+};
   const updateValue = (value, ind, key) => {
     const updatedList = props.expressionList.map((expression, index) => {
       if (index === ind) {
@@ -83,6 +103,7 @@ const useFormulaExpression = (props) => {
   };
 
   const updateParameterFormula = (event) => {
+    dispatch(makeFormDirty(true));
     const previousValue = props.expressionDetails?.expressionFormula;
     const enteredCurrentValue = event.target.value;
     const suggestionSelectedCurrentValue = event.target.textContent;
@@ -129,18 +150,46 @@ const useFormulaExpression = (props) => {
     }
   };
 
-  const handleAutoSuggestion = (event) => {
+const handleAutoSuggestion = (event) => {
     const formula = event.target.value;
-    if(formula === undefined || formula === "" || formula === null){
+    let isLastValueSymbol = "";
+    if (!formula || (isLastValueSymbol = checkMathemticalSymbols(
+      formula.charAt(formula.length - 1)
+    ))) {
       setShowAutoSuggestion(true);
       props.setSelectedIndex(props.index);
-    }
+    } 
   };
 
-  const handlingSuggestionClick = (selectedValue) => {
-    updateValue(props.expressionDetails?.expressionFormula === null ? selectedValue?.label : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`, props.index, "expressionFormula");
+  const handlingSuggestionClick = (event, selectedValue) => {
+    const validCurrentValue = checkMathemticalSymbols(event.target.textContent);
+    const previousValue = props.expressionDetails?.expressionFormula;
+    let lastSymbolIndex = 0;
+   
+    if (previousValue) {
+      const symbols = ["+", "-", "*", "/", ",", "^", "(", ")"];
+      lastSymbolIndex = Math.max(
+        ...symbols.map((symbol) => previousValue.lastIndexOf(symbol))
+      );
+    }
+   
+    let newValue = selectedValue?.label;
+    if(previousValue === null){
+      newValue = selectedValue?.label;
+    }
+    if(previousValue !== null && previousValue){
+      newValue=validCurrentValue ? previousValue + selectedValue?.label :previousValue.substring(0, lastSymbolIndex + 1) + selectedValue?.label
+    }
+   
+    updateValue(
+     previousValue === null || previousValue
+        ? newValue
+        : `${props.expressionDetails?.expressionFormula}${selectedValue?.label}`,
+      props.index,
+      EXPRESSIONFORMULA
+    );
     setShowAutoSuggestion(false);
-  }
+  };
 
   const hideSuggestions = () => {
     setShowAutoSuggestion(false);

@@ -69,6 +69,7 @@ const LargeViewModal = (props) => {
   );
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const isReadOnly =
     props.tabelStatus === DRAFT_NODE ||
@@ -133,7 +134,7 @@ const displayDefaultValue = () => {
             <HvTextArea
               name="body"
               defaultValue={displayDefaultValue}
-              readOnly={isReadOnly || isPublished}
+              readOnly={isReadOnly || isPublished || isCanvasLocked}
               rows={6}
             />
           </form>
@@ -145,7 +146,7 @@ const displayDefaultValue = () => {
               type="submit"
               form="dialog-form-gator-table"
               category="ghost"
-              disabled={isReadOnly || isPublished}
+              disabled={isReadOnly || isPublished || isCanvasLocked}
             >
               {t("OK")}
             </HvButton>

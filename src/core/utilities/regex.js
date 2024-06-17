@@ -24,3 +24,4 @@ export const AddSpace = new RegExp(/([a-z])([A-Z])/g); // NOSONAR
 export const alphanumericRegex = new RegExp(/[a-zA-Z0-9]+$/); // NOSONAR
 export const formulaSplitRegex = new RegExp(/[a-zA-Z0-9]+|[+-/^()*,]/g) //NOSONAR
 export const onlyNumberRegex = new RegExp(/^(-?\d+(\.\d+)?)$/); //NOSONAR
+export const REMOVE_MOD_SUFFIX = new RegExp(/^mod_/); //NOSONAR

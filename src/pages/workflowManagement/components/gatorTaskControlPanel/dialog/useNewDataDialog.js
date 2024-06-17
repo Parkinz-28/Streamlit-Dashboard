@@ -1,22 +1,17 @@
-import { useDispatch } from 'react-redux';
-
-import { setShowVersionPopup } from "@pages/workflowManagement/useWorkspaceManagementSlice";
-import { useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from 'react-redux';
+import { setShowVersionPopup , setSelectedDropdownVersionWorkspace} from "@pages/workflowManagement/workspaceManagementSlice";
 import { createBasedWorkspace } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-
-
 
 const useNewDataDialog = (props) => {
   const dispatch = useDispatch();
-  const [searchParams, setSearchParams] = useSearchParams(); //NOSONAR
-  
+  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId)
+
   const handleClose = () => {
     props.setOpenNewDataView(false);
     props.setPanel(false);
     props.setDisplayPanel(false);
     props.setPanelToggle(false);
     props.unSelectNode();
-    setSearchParams({});
   }
 
   const handleVersionCreation = () => {
@@ -30,7 +25,8 @@ const useNewDataDialog = (props) => {
 
     // Create version based on current
     const handleCreateVersion = () => {
-      dispatch(createBasedWorkspace(props.studyId))
+      dispatch(setSelectedDropdownVersionWorkspace(currentWorkspaceId));
+      dispatch(createBasedWorkspace(props.studyId));
       handleClose();
     };
 

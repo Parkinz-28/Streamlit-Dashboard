@@ -10,9 +10,11 @@ export const defaultAppTheme = {
         acce7: "#E8E8E8",
         acce8: "#2064B4",
         acce9: "#F0F0F0",
-        acce10: "#F4F5F5"
+        acce10: "#F4F5F5",
+        acce11: "#F8AC39"
       },
       atmosphere: {
+        atom1:"#FBFCFC",
         atom4: "#CCCED0",
         atom6: "#ffffff",
         atmo7: "#f7f7f7",
@@ -26,6 +28,7 @@ export const defaultAppTheme = {
         sema4: "#C62828",
         sema8: "#DFECD1",
         sema48: "#3C840D",
+        sema20: "#F9E3C5",
         hover: {
           sema1: "#31660e",
           sema3: "#d4ad4a",

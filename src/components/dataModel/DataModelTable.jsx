@@ -1,15 +1,12 @@
 
 import React from "react";
 import PropTypes from "prop-types";
-import useDataModel from "./useDataModel";
 import Group from "./dataModelTable/Group";
 import { MODEL_KEYS } from "@core/constants";
-
+import { useSelector } from "react-redux";
 function DataModelTable(props) {
-  const {
-    InputGroups,
-  } = useDataModel(props);
-
+  const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  const { aggregatorPanel, displayFormulaDialogWindow, executionStatus } = props;
   const getAccordion = () => {
     if (InputGroups) {
       return Object.entries(JSON.parse(JSON.stringify(InputGroups)))
@@ -21,9 +18,9 @@ function DataModelTable(props) {
               key={groupKey} 
               groupKey={groupKey} 
               groupDetails={group} 
-              aggregatorPanel={props.aggregatorPanel} 
-              displayFormulaDialogWindow={props.displayFormulaDialogWindow} 
-              executionStatus={props.executionStatus}
+              aggregatorPanel={aggregatorPanel} 
+              displayFormulaDialogWindow={displayFormulaDialogWindow} 
+              executionStatus={executionStatus}
             />
           );
         });
@@ -46,4 +43,4 @@ DataModelTable.defaultProps = {
   aggregatorPanel: false,
 };
 
-export default React.memo(DataModelTable);
+export default DataModelTable;

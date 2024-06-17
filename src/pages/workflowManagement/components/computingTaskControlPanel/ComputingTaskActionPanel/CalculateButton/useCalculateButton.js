@@ -9,14 +9,16 @@ import { postQueueExecutionRequest } from "@core/services/executionService/queue
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { taskExecutionStatus } from "@core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS } from "@core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty, callSaveDraft, setOpenHistoryDialogView, setOpenTaskHistoryView } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getMaxRowsAndColumns } from "@core/utilities/vectorValidation";
-import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/useWorkspaceManagementSlice";
+import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { clearInputFlatJson } from "@core/utilities/clearInput";
+import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
+import { useSearchParams } from 'react-router-dom';
 
 const useCalculateButton = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -28,6 +30,7 @@ const useCalculateButton = (props) => {
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [calculateClicked, setCalculateClicked] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   const { instance } = useMsal();
   const { t } = useTranslation();
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
@@ -38,6 +41,11 @@ const useCalculateButton = (props) => {
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
+  const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
+
+  const openTaskHistoryView = useSelector((state) => state.workspaceStore.openTaskHistoryView);
+  const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
+
   useEffect(() => {
     if (props?.executionStatus == taskExecutionStatus.Success
       || props?.executionStatus == taskExecutionStatus.Failed || props?.executionStatus == taskExecutionStatus.NotExecuted) {
@@ -68,7 +76,7 @@ const useCalculateButton = (props) => {
     if (props.isInputsHasAnyValidationErrors) {
       setCalculateClicked(false);
     }
-  })
+  },[props.isInputsHasAnyValidationErrors])
 
   const handleCalculate = () => {
     if (!calculateClicked) {
@@ -80,6 +88,14 @@ const useCalculateButton = (props) => {
     }
     else {
       props.checkIsValid();
+      if (props?.isDirty || props.isAggregatorPanelDirty) {
+        if (!props.isInputsHasAnyValidationErrors) {
+          dispatch(callSaveDraft());
+        } 
+      }
+    }
+    if(props.isInputsHasAnyValidationErrors){
+      setCalculateClicked(false);
     }
   }
 
@@ -93,6 +109,14 @@ const useCalculateButton = (props) => {
     setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
+    getToken(instance, sasApiRequest).then((data) => {
+      const token = data?.accessToken;
+      const payload = {
+        "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId),
+        "taskInstanceId": parseInt(selectedTaskNodeDetails?.nodeDetails?.data?.id)
+      }
+      formulaEvaluationWrapperRequest(token, payload)
+    });
     NewCalculation({
       variables: {
         "workspace_id": workSpaceSliceInfo?.workSpaceId,
@@ -156,12 +180,21 @@ const useCalculateButton = (props) => {
 
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
+    if (item.name == TASK_HISTORY) {
+      setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
+    }
     if (item.name == EXPORT_TO_CSV) {
       setIsDownloadDialogOpened(true);
     } else if (item.name == DOWNLOAD_ASSETS) {
       setIsAssetDialogOpened(true);
     }
     setIsMenuOpen(false);
+  }
+
+  const closeHistoryDialog = () => {
+    dispatch(setOpenHistoryDialogView(false));
+    dispatch(setOpenTaskHistoryView(false));
+    setSearchParams({expand : searchParams.get(EXPAND)})
   }
 
   const closeDownload = () => {
@@ -188,7 +221,8 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, closeHistoryDialog, openTaskHistoryView, openHistoryDialogView,
+    numberOfFiles
   };
 };
 

@@ -91,12 +91,15 @@ const PredefinedTemplatesPopup = (props) => {
     cardStyle: {
       "& .HvCardContent-content:last-child":{
         padding: "24px 8px 8px 16px",
-        height: 80,
+
       },
       "& .HvCardHeader-root":{
         padding: 8,
       },
-      height: "auto",
+      display :"grid",
+      height: "215px",
+      alignContent:"space-between",
+
       width: "100%",
       borderRadius: 2,
       "& .HvCard-semanticContainer": {
@@ -142,6 +145,7 @@ const PredefinedTemplatesPopup = (props) => {
       },
     },
     templateIconStyle: {
+      marginTop:"20px",
       width: 80,
       transform: "translate(-50%, 10px)",
       top: "50%",
@@ -164,7 +168,8 @@ const PredefinedTemplatesPopup = (props) => {
     },
     infoIcon: {
       display: 'flex', 
-      marginLeft:"4px"
+      marginRight:"4px",
+      alignItems:"flex-end"
     },
     contentStyle: {
       position: "relative",
@@ -197,8 +202,9 @@ const PredefinedTemplatesPopup = (props) => {
     },
     templateName: {
       wordBreak: "break-word",
-      width: 180,
-      marginBottom: 6,
+      justifyContent: 'space-between',
+      flexGrow: 1,
+      marginBottom:"6px"
     },
     privateFlag: {
       position: "absolute",
@@ -240,6 +246,34 @@ const PredefinedTemplatesPopup = (props) => {
       deleteButton: {
         color: `${theme.hv.palette.accent.acce3}`,
       },
+    },
+    partlyCompatible:{
+      color:`${theme.hv.palette.accent.acce11}`,
+      fontfamily: "Open Sans",
+      fontSize: "10px",
+      lineHeight: "13.62px",
+      fontWeight:"600",
+      alignSelf:"flex-end"
+    },
+    tooltipValue: {
+      maxHeight: "250px",
+      overflow: "auto",
+      width:"390px"
+    },
+    warningtextStyle: {
+      marginTop:"8px",
+      backgroundColor:`${theme.hv.palette.semantic.sema20}`,
+      padding:"5px 5px",
+      display:"flex",
+    },
+    warningIcon:{
+      marginRight:"15px"
+    },
+    tooltipStyle:{
+      right:"200px",
+    },
+    cardContents:{
+      width: "100%",
     }
   }));
   const classes = useStyles();
@@ -258,8 +292,11 @@ const PredefinedTemplatesPopup = (props) => {
   
 
   return (
-    <HvDialog className={`${canCancel ? classes.closeButton : classes.dialogPopUp}`} open={showTemplatePopup && !isProjectArchived}
-    onClose={onCancelClick} disableBackdropClick
+    <HvDialog
+      className={`${canCancel ? classes.closeButton : classes.dialogPopUp}`}
+      open={showTemplatePopup && !isProjectArchived}
+      onClose={onCancelClick}
+      disableBackdropClick
     >
       <HvDialogTitle
         className={classes.dialogTitle}
@@ -271,8 +308,12 @@ const PredefinedTemplatesPopup = (props) => {
         {loadingTemplates ? (
           <HvLoading className={classes.loadingStyle}></HvLoading>
         ) : (
-          <HvSimpleGrid className={classes.container} breakpoints={breakPointsArray} key={uid}>
-            {!loadingTemplates &&
+          <HvSimpleGrid
+            className={classes.container}
+            breakpoints={breakPointsArray}
+            key={uid}
+          >
+            {!loadingTemplates && (
               <HvCard
                 className={classes.cardStyle}
                 bgcolor={theme.hv.palette.atmosphere.atmo2}
@@ -303,113 +344,187 @@ const PredefinedTemplatesPopup = (props) => {
                     </>
                   }
                 ></HvCardHeader>
-                <HvCardContent id={"blank-canvas"} className={classes.cardContentStyle}>
-                  <div id={"blank-canvas-content"} className={classes.contentStyle}>
-                    <HvTypography id={"blank-canvas-text"} variant="highlightText">
+                <HvCardContent
+                  id={"blank-canvas"}
+                  className={classes.cardContentStyle}
+                >
+                  <div
+                    id={"blank-canvas-content"}
+                    className={classes.contentStyle}
+                  >
+                    <HvTypography
+                      id={"blank-canvas-text"}
+                      variant="highlightText"
+                    >
                       {t("BlankCanvas")}
                     </HvTypography>
                   </div>
                 </HvCardContent>
               </HvCard>
-            }
+            )}
             {!loadingTemplates &&
               predefinedTemplates &&
               predefinedTemplates?.length > 0 &&
               predefinedTemplates
-              .filter(value => !value?.is_deleted)
-              ?.map((value,index) => (
-                <>
-                  <HvCard
-                    className={classes.cardStyle}
-                    bgcolor={theme.hv.palette.atmosphere.atmo2}
-                    id={value.template_id}
-                    selected={selectedTemplate === value.template_id } 
-                    key={value.template_id}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelectedTemplate(value.template_id);
-                      setDisplayTemplateError(false);
-                      setDefaultClicked(null)
-                    }}
-                  >
-                    <HvCardHeader
-                      classes={{ title: classes.cardHeaderStyle }}
-                      title={
-                        <>
-                          <div className={`${value.is_public_template === false ? classes.privateFlag : classes.publicFlag}`}>
-                            <HvTypography>
-                              {value.is_public_template === false ? t("Private") : t("Public")}
-                            </HvTypography>
+                .filter((value) => !value?.is_deleted)
+                ?.map((value, index) => (
+                  <>
+                    <HvCard
+                      className={classes.cardStyle}
+                      bgcolor={theme.hv.palette.atmosphere.atmo2}
+                      id={value.template_id}
+                      selected={selectedTemplate === value.template_id}
+                      key={value.template_id}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setSelectedTemplate(value.template_id);
+                        setDisplayTemplateError(false);
+                        setDefaultClicked(null);
+                        setPreviousValueID(-1);
+                      }}
+                    >
+                      <HvCardHeader
+                        classes={{ title: classes.cardHeaderStyle }}
+                        title={
+                          <>
+                            <div
+                              className={`${
+                                value.is_public_template === false
+                                  ? classes.privateFlag
+                                  : classes.publicFlag
+                              }`}
+                            >
+                              <HvTypography>
+                                {value.is_public_template === false
+                                  ? t("Private")
+                                  : t("Public")}
+                              </HvTypography>
+                            </div>
+                            <HvRadio
+                              className={classes.radioButtonStyle}
+                              checked={selectedTemplate === value.template_id}
+                              onChange={(event, selectedTemplate) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                setSelectedTemplate(value.template_id);
+                                setDisplayTemplateError(false);
+                              }}
+                            ></HvRadio>
+                            <HvCardMedia
+                              className={classes.templateIconStyle}
+                              component="img"
+                              image={ICONS.TEMPLATEICON}
+                            />
+                          </>
+                        }
+                      ></HvCardHeader>
+                      <HvCardContent className={classes.cardContents}>
+                       
+                        <div className={classes.cardContentStyle}>
+                          <HvTypography
+                          
+
+                            variant="highlightText"
+                            className={classes.templateName}
+                          >
+                             {!value?.is_compatible && (
+                          <HvTypography
+                            variant="highlightText"
+                            className={classes.partlyCompatible}
+                          >
+                            {t("PartialyCompatible")}
+                          </HvTypography>
+                        )}
+                            {value.template_name}
+                          </HvTypography>
+                          <div className={classes.infoIcon}>
+                            {!value?.is_compatible ? (
+                              <HvTooltip
+                                placement="right"
+                                title={
+                                  <div className={classes.tooltipValue}>
+                                    <HvTypography>
+                                      {value.template_desc}
+                                    </HvTypography>
+                                    <div className={classes.warningtextStyle}>
+                                      <img
+                                        alt="warning-icon"
+                                        className={classes.warningIcon}
+                                        src={ICONS.WARNING}
+                                      />
+                                      <HvTypography>
+                                        {t("CompatibleWarningText")}
+                                      </HvTypography>
+                                    </div>
+                                  </div>
+                                }
+                              >
+                                <img alt="" src={ICONS.INFO}></img>
+                              </HvTooltip>
+                            ) : (
+                              <HvTooltip
+                                placement="right"
+                                title={
+                                  <HvTypography>
+                                    {value.template_desc}
+                                  </HvTypography>
+                                }
+                              >
+                                <img alt="" src={ICONS.INFO}></img>
+                              </HvTooltip>
+                            )}
                           </div>
-                          <HvRadio
-                            className={classes.radioButtonStyle}
-                            checked={selectedTemplate === value.template_id}
-                            onChange={(event, selectedTemplate) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              setSelectedTemplate(value.template_id);
-                              setDisplayTemplateError(false);
-                            }}
-                          ></HvRadio>
-                          <HvCardMedia
-                            className={classes.templateIconStyle}
-                            component="img"
-                            image={ICONS.TEMPLATEICON}
-                          />
-                        </>
-                      }
-                    ></HvCardHeader>
-                    <HvCardContent className={classes.cardContentStyle}>
-                      <HvTypography variant="highlightText" className={classes.templateName}>
-                        {value.template_name}
-                      </HvTypography>
-                      <div className={classes.infoIcon}>
-                        <HvTooltip title={<HvTypography>{value.template_desc}</HvTypography>}>
-                          <img alt="" src={ICONS.INFO}></img>
-                        </HvTooltip>
-                      </div>
-                      {<HvDropDownMenu
-                        id={"item-dropDown" + [index]}
-                        placement="left"
-                        classes={{ root: classes.root }}
-                        disablePortal={true}
-                        expanded={editTemplatePopup === false && previousValueID === index}
-                        dataList={nodeDataList}
-                        disabled = {!disabled  && value.is_public_template}
-                        onClick={(e, item) => { handleClick(e, item,value) }}
-                        onToggle={(e) => handleToggle(e,index)}
-                      />}
-                    </HvCardContent>
-                  </HvCard>
-                </>
-              ))}
+                          {
+                            <HvDropDownMenu
+                              id={"item-dropDown" + [index]}
+                              placement="left"
+                              classes={{ root: classes.root }}
+                              disablePortal={true}
+                              expanded={
+                                editTemplatePopup === false &&
+                                previousValueID === index
+                              }
+                              dataList={nodeDataList}
+                              disabled={!disabled && value.is_public_template}
+                              onClick={(e, item) => {
+                                handleClick(e, item, value);
+                              }}
+                              onToggle={(e) => handleToggle(e, index)}
+                            />
+                          }
+                        </div>
+                      </HvCardContent>
+                    </HvCard>
+                  </>
+                ))}
           </HvSimpleGrid>
         )}
-      </HvDialogContent>      
-      {editTemplatePopup && 
-      <SaveTemplatePopup
-       open={editTemplatePopup} 
-       onClose={()=> handleClose()} 
-       enable={editTemplatePopup} 
-       setEnable={setEditTemplatePopup} 
-       onSubmit={onSubmit}
-       name={showData}
-       setInputChanged={setInputChanged}
-       setDesChanged={setDesChanged}
-       setIsPublicChanged={setIsPublicChanged}
-       setPreviousValueID={setPreviousValueID}
-       />}                 
-      <DeleteConfirmatioView
-          openDeleteConfirmationModal={enable}
-          headingMessage ={t("ConfirmDelete")}
-          message = {t("ConfirmDeleteMsg")}
-          setOpenDeleteConfirmationModal={setEnable}
-          onDelete={handleDelete}
-          customIcon = { <Info />}
-          onClose = {handleClose}
-          onCancelButtonClick = {handleClose}
+      </HvDialogContent>
+      {editTemplatePopup && (
+        <SaveTemplatePopup
+          open={editTemplatePopup}
+          onClose={() => handleClose()}
+          enable={editTemplatePopup}
+          setEnable={setEditTemplatePopup}
+          onSubmit={onSubmit}
+          name={showData}
+          setInputChanged={setInputChanged}
+          setDesChanged={setDesChanged}
+          setIsPublicChanged={setIsPublicChanged}
+          setPreviousValueID={setPreviousValueID}
         />
+      )}
+      <DeleteConfirmatioView
+        openDeleteConfirmationModal={enable}
+        headingMessage={t("ConfirmDelete")}
+        message={t("ConfirmDeleteMsg")}
+        setOpenDeleteConfirmationModal={setEnable}
+        onDelete={handleDelete}
+        customIcon={<Info />}
+        onClose={handleClose}
+        onCancelButtonClick={handleClose}
+      />
       <HvDialogActions className={classes.actionBarContainer}>
         <div className={classes.footerContainer}>
           <div className={classes.errorContainer}>
@@ -430,9 +545,15 @@ const PredefinedTemplatesPopup = (props) => {
                 {t("Cancel")}
               </HvButton>
             )}
-            <HvButton id="create-btn-template" 
-            onClick={onCreateClick} 
-            disabled={!selectedTemplate && !defaultClicked && selectedTemplate ===null}>
+            <HvButton
+              id="create-btn-template"
+              onClick={onCreateClick}
+              disabled={
+                !selectedTemplate &&
+                !defaultClicked &&
+                selectedTemplate === null
+              }
+            >
               {t("Create")}
             </HvButton>
           </div>

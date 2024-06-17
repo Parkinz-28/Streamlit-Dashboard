@@ -7,6 +7,7 @@ trigger:
     include:
       - v*
   
+  
 parameters:
 - name: deployQA
   displayName: Build & Deploy to QA
@@ -27,10 +28,16 @@ parameters:
   displayName: SecurityScan
   type: boolean
   default: false
-  
-pool:
-  vmImage: ubuntu-latest
 
+- name: dockerScan
+  displayName: DockerScan
+  type: boolean
+  default: false
+
+pool:
+  name: DevOps
+  demands: env
+  
 variables: 
   - group: commonVariable-hvdcgridstar
 
@@ -39,6 +46,8 @@ stages:
     variables: 
      - group: hvdcgridstar-dev
     displayName: "Webapp PR build"
+    pool:
+      vmImage: ubuntu-latest
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['Build.Reason'], 'PullRequest'))
     jobs:
@@ -47,7 +56,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '16.x'
+              versionSpec: '18.x'
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
@@ -84,16 +93,11 @@ stages:
           - task: SonarCloudPublish@1
             inputs:
               pollingTimeoutSec: "300"
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
 
   - stage: DevBuild
     variables: 
      - group: hvdcgridstar-dev
-    displayName: "Webapp dev build"
+    displayName: "Webapp Dev build"
     condition: |
       and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
     jobs:
@@ -102,12 +106,15 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '16.x'
+              versionSpec: '18.x'
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
-                command: 'install'
+              command: custom
+              workingDir: '$(Pipeline.Workspace)/s'
+              customCommand: 'install --force' 
             displayName: "npm install"
+
           - task: replacetokens@5
             inputs:
               targetFiles: '**/*.env,**/nginx.conf'
@@ -125,7 +132,9 @@ stages:
             displayName: "npm run build"
             inputs:
               command: 'custom'
+              workingDir: '$(Pipeline.Workspace)/s'
               customCommand: 'run build'
+              
           - task: SonarCloudPrepare@1
             inputs:
               SonarCloud: "Gridstar-SC"
@@ -139,11 +148,7 @@ stages:
           - task: SonarCloudPublish@1
             inputs:
               pollingTimeoutSec: "300"
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
+
           - task: Docker@0
             condition: ne(${{ parameters.securityScan }}, true)
             displayName: 'Build an image'
@@ -157,8 +162,70 @@ stages:
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
           - task: Docker@0
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Pull an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: '$(subscriptionName)'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Run a Docker command'
+              customCommand: 'pull $(acrLoginServer)/nginx:stable'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Docker Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.project.name=GridStar_DockerImages
+                --detect.project.version.name=webapp-main
+                --detect.output.path="$(Pipeline.Workspace)/s"
+                --detect.tools=DOCKER
+                --detect.docker.image=$(acrLoginServer)/nginx:1.26.1-alpine-slim
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.timeout=300
+              DetectVersion: 'latest'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.securityScan }}, true)
+            displayName: 'App Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.blackduck.signature.scanner.copyright.search=true
+                --detect.blackduck.signature.scanner.license.search=true
+                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
+                --detect.blackduck.signature.scanner.upload.source.mode=true
+                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
+                --detect.bdio.file.name="GridStar-Main-bdio"
+                --detect.npm.dependency.types.excluded=DEV
+                --detect.project.name=GridStar
+                --detect.project.version.name=Main
+                --detect.source.path=$(Pipeline.Workspace)/s
+                --detect.acuracy.required=NPM
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.diagnostic=true
+                --detect.timeout=300
+              DetectVersion: 'latest'
+
+          - task: SynopsysDetectTask@9
+            condition: eq(${{ parameters.dockerScan }}, true)
+            displayName: 'Docker Security Scan'
+            inputs:
+              BlackDuckService: 'Gridstar-Blackduck'
+              DetectArguments: |
+                --detect.project.name=GridStar_DockerImages
+                --detect.project.version.name=webapp-main
+                --detect.output.path="$(Pipeline.Workspace)/s"
+                --detect.tools=DOCKER
+                --detect.docker.image=$(acrLoginServer)/nginx:stable
+                --logging.level.com.synopsys.integration=DEBUG
+                --detect.timeout=300
+              DetectVersion: 'latest'
+
+          - task: Docker@0
             displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true)) 
+            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true),ne(${{ parameters.securityScan }}, true)) 
             inputs:
               containerregistrytype: 'Azure Container Registry'
               azureSubscription: '$(subscriptionName)'
@@ -216,7 +283,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '16.x'
+              versionSpec: '18.x'
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
@@ -312,7 +379,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '16.x'
+              versionSpec: '18.x'
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
@@ -414,7 +481,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '16.x'
+              versionSpec: '18.x'
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:
@@ -530,7 +597,7 @@ stages:
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '16.x'
+              versionSpec: '18.x'
             displayName: 'Install Node.js'  
           - task: Npm@1
             inputs:

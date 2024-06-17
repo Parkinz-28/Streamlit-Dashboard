@@ -13,13 +13,10 @@ import {
   removeVariable,
   resetFormulas,
   makeFormDirty,
-  updateExpressionValue,
   updateDeletedVariableName,
-  updateExpressionName,
   updateFormulaVariable,
   updateVariableValue,
   updateExpressionNameError,
-  resetSiplLiplValues,
   loadSuggestedVariables,
   updateFormulaMetaData,
   loadInitialValues,
@@ -53,7 +50,8 @@ import {
   OUTPUT_BINDING,
   CIRCULAR_CONNECTION,
   ORIGINS,
-  SOURCENODEID
+  SOURCENODEID,
+  PREFIX_OUTPUT
 } from "@core/constants";
 import { taskExecutionStatus } from '@core/enums';
 import { useTranslation } from "react-i18next";
@@ -62,12 +60,13 @@ import {
 } from "@core/utilities/formulaDialogUtilitis";
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
-import { postFormulaExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setControlPanelDirty } from "../workspaceCanvas/store/workspaceSlice";
+import { setControlPanelDirty } from "../store/workspaceSlice";
+import { useSearchParams } from "react-router-dom";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -147,6 +146,8 @@ const useFormulasDialog = (props) => {
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
+  const [ , setSearchParams] = useSearchParams();
+
   const inputMetaDataDetails = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
   );
@@ -157,7 +158,23 @@ const useFormulasDialog = (props) => {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
   }
+  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
 
+  useEffect(() => {
+    if (isFormulaExpressionDirty) {
+        window.addEventListener("beforeunload", handleLeavePage);
+    }
+    return () => {
+        window.removeEventListener("beforeunload", handleLeavePage);
+    };
+}, [isFormulaExpressionDirty]);
+
+    // function to check for dirty and display popup when user tries to refresh page
+    const handleLeavePage = (e) => {
+      let confirmationMessage = t("WorkspaceDirtyWarningMsg");
+      e.returnValue = confirmationMessage;
+      return confirmationMessage;
+    };
   useEffect(() => {
     let requiredDetails = [];
     workSpaceDetails?.Nodes?.forEach((node) => {
@@ -171,7 +188,7 @@ const useFormulasDialog = (props) => {
     });
     getPredefinedVariables({
       variables: {
-        "workspaceid": workSpaceSliceId || props.workspaceId,
+        "workspaceid": workSpaceSliceId || workSpaceId,
         "taskinstanceid": selectedTaskNodeDetails?.id
       }
     }, {
@@ -237,7 +254,7 @@ const useFormulasDialog = (props) => {
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
-          postFormulaExecutionRequest(token, payload)
+          postFormulaEvaluationRequest(token, payload)
             .then((res) => {
               setTempExpressions((prevValue) => ({
                 ...prevValue,
@@ -281,7 +298,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -314,7 +331,7 @@ const useFormulasDialog = (props) => {
           getTaskDetails({
             variables: {
               "objects": {
-                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "workspace_id": workSpaceSliceId || workSpaceId,
                 "task_instance_id": value[0]?.data?.id,
                 "task_id": value[0]?.data?.taskId,
               }
@@ -341,7 +358,7 @@ const useFormulasDialog = (props) => {
           getTaskDetails({
             variables: {
               "objects": {
-                "workspace_id": workSpaceSliceId || props.workspaceId,
+                "workspace_id": workSpaceSliceId || workSpaceId,
                 "task_instance_id": value[0]?.data?.id,
                 "task_id": value[0]?.data?.taskId,
               }
@@ -370,7 +387,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -398,7 +415,7 @@ const useFormulasDialog = (props) => {
         getTaskDetails({
           variables: {
             "objects": {
-              "workspace_id": workSpaceSliceId || props.workspaceId,
+              "workspace_id": workSpaceSliceId || workSpaceId,
               "task_instance_id": value[0]?.data?.id,
               "task_id": value[0]?.data?.taskId,
             }
@@ -487,7 +504,7 @@ const useFormulasDialog = (props) => {
       getToken(instance, sasApiRequest)
         .then((data) => {
           const token = data?.accessToken;
-          postFormulaExecutionRequest(token, payload)
+          postFormulaEvaluationRequest(token, payload)
             .then((res) => {
               res.data?.success?.map(
                 (e) =>
@@ -586,7 +603,7 @@ const useFormulasDialog = (props) => {
   };
 
   const updateVariableVal = (Value, index) => {
-    // if (isNaN(Value)) return;
+    if (isNaN(Value)) return;
     if (AlphaSpecialChar.test(Value)) return;
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
     props.setIsDirty(true);
@@ -619,22 +636,23 @@ const useFormulasDialog = (props) => {
   };
 
   const boundDataCallBack = (
-    data,
     path,
     sourceParamValue,
     sourceParamUnitValue,
     sourceNodeId,
-    taskName,
     origin,
-    name
+    name,
+    setButtonLoader
   ) => {
     if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      setButtonLoader(false);
       return;
     }
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
-      if (!checkCircular) {
+      setButtonLoader(false);
+      if (checkCircular === "false" || checkCircular === null) {
  
         const newAliasesData = addDetailsToMetaData(
           aliasesData,
@@ -658,14 +676,14 @@ const useFormulasDialog = (props) => {
       }
     }, 10);
   };
-
+ 
   const resolveBoundedPath = (item) => {
     const aliaseData = getAliasesDataWithAlias(item, aliasesData);
     const result = workSpaceNodes.filter(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    return `${result[0]?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
-      } ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`;
+    return `${result[0]?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path?.replace(PREFIX_OUTPUT, '')}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
+      } ${aliaseData?.sourceValue === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`;
   };
 
   const variableSuggestions = (val) => {
@@ -812,6 +830,7 @@ const useFormulasDialog = (props) => {
   };
 
   const expressionNameOnChangeHandler = (Name, key) => {
+    dispatch(makeFormDirty(true));
     let missedKey = key !== LIPL ? LIPL : SIPL
     let previousValue = tempData;
     const predefinedListFromDB =
@@ -825,6 +844,15 @@ const useFormulasDialog = (props) => {
     );
     const availableFormulaVariables = formulaVariables.filter((e) => e?.errors === "")
     const foundValues = [...modifiedPredefinedList, ...availableFormulaVariables].find((e) => e?.name === Name);
+
+    const isPreviousValueNull = previousValue[key] === null;
+    const isPreviousValueSplitLessThan2 = previousValue[key] && previousValue[key].split(stringSplitRegex).length < 2;
+    const isNameSplitLessThanOrEqual2 = Name.split(stringSplitRegex).length <= 2;
+    const isPreviousValueKey = (isPreviousValueNull || isPreviousValueSplitLessThan2) && isNameSplitLessThanOrEqual2;
+
+    const previousValueSplitFilteredGreaterThan2 = previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length > 2;
+    const isPreviousValueSplitFiltered = foundValues && previousValueSplitFilteredGreaterThan2;
+
     if (!foundValues) {
       const tempExpressionData = previousValue[key] && previousValue[key].split(stringSplitRegex);
       const expressionInput = Name.split(stringSplitRegex);
@@ -837,7 +865,7 @@ const useFormulasDialog = (props) => {
         }
       })
     }
-    if ((previousValue[key] === null || (previousValue[key] && previousValue[key].split(stringSplitRegex).length < 2)) && Name.split(stringSplitRegex).length <= 2) {
+    if (isPreviousValueKey) {
       let enteredName = Name?.toString().length > 0 ? Name : null;
       setTempExpressions((prevValue) => ({
         ...prevValue,
@@ -845,7 +873,7 @@ const useFormulasDialog = (props) => {
         [missedKey]: { ...prevValue[missedKey], value: null }
       }));
       setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
-    } else if (foundValues && (previousValue[key] && previousValue[key].split(stringSplitRegex).filter((e) => e !== "").length > 2)) {
+    } else if (isPreviousValueSplitFiltered) {
       let previousValueArray = previousValue[key].split(stringSplitRegex);
       previousValueArray[selectedIndex] = Name;
       let enteredName = previousValueArray.join("")
@@ -926,11 +954,9 @@ const useFormulasDialog = (props) => {
         }
       },
     };
-    const pathvalues = aliaseData.path.split(".");
-    const bindingParameter = pathvalues[pathvalues.length - 1];
     setSelectedOrder(obj?.order);
     setEditOrDeleteIndex(index);
-    setSelectedParameterName(bindingParameter);
+    setSelectedParameterName(obj?.name);
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
     setUnitValue([]);
@@ -969,7 +995,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    props.setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase() });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);

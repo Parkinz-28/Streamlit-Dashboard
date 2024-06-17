@@ -1,4 +1,5 @@
 import React from 'react';
+import PropTypes from "prop-types";
 import {
   HvBadge,
   HvGrid,
@@ -21,9 +22,9 @@ function ProjectStatus(props) {
       borderRadius: "4px",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       padding: `${
-        props.data.status === projectStatus.ON_HOLD ||
-        props.data.status === projectStatus.ARCHIVED
-          ? "0px 10px 0px 0px"
+        props.data?.status === projectStatus.ON_HOLD ||
+        props.data?.status === projectStatus.ARCHIVED
+          ? "3px 10px 0px 50px"
           : "7.5px 1px"
       }`,
     },
@@ -43,20 +44,21 @@ function ProjectStatus(props) {
     },
     archiveLabel: {
       marginTop: "8px",
+      fontWeight: 700,
     },
   }));
   const containerStyles = useStyles();
 
   return (
     <>
-      {props.data.status === projectStatus.DRAFT ? (
+      {props.data?.status === projectStatus.DRAFT ? (
         <HvGrid className={containerStyles.commonStyles}>
           <HvBadge
             icon={<StateIconView type={t("Draft")} />}
             className={containerStyles.badgeStyles}
           />
           <HvTypography
-            id={"draft_" + [props.data.project_name]}
+            id={"draft_" + [props.data?.project_name]}
             className={containerStyles.draftTextStyles}
           >
             {t("Draft")}
@@ -89,7 +91,7 @@ function ProjectStatus(props) {
           </HvTypography>
         </HvGrid>
       ) : props.data.status === projectStatus.ARCHIVED ? (
-        <HvGrid className={containerStyles.commonStyles}>
+        <HvGrid className={containerStyles.commonStyles} onClick={props.handleGroupsCallBack}>
           <HvBadge icon={<Archives />} />
           <HvTypography
             id={"archived_" + [props.data.project_name]}
@@ -115,5 +117,8 @@ function ProjectStatus(props) {
     </>
   );
 }
+ProjectStatus.propTypes = {
+  handleGroupsCallBack: PropTypes.func,
+};
 
 export default React.memo(ProjectStatus);

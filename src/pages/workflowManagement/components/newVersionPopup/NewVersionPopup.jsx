@@ -6,16 +6,51 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
+  HvTextArea,
+  HvDropdown,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
+import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
 
 const useStyles = makeStyles((theme) => ({
+  dropdownListContainer: {
+    "& .HvDropdownList-listContainer":{
+      padding:11
+    },
+    maxHeight: 300,
+    overflow: "auto",
+  },
+  versionDropDownRoot: {
+    height: "32px",
+    maxWidth: 245
+  },
+  versionDropDownLabel: {
+    float: "left",
+    margin: "8px 5px 5px 0",
+
+  },
+  versionIcons: {
+    float: "right",
+    marginLeft: "40px",
+  },
+  versionApproved: {
+    color: theme.hv.palette.semantic.sema1
+  },
+  versionOutdated:{
+    color: theme.hv.palette.accent.acce1
+  },
+  disableVersion: {
+    float: "left",
+    margin: "8px 5px 5px 0",
+    color: `${theme.hv.palette.atmosphere.atmo8}`
+  },
   dialogStyle: {
     "& .HvDialog-paper": {
-      maxWidth: 500,
+      minWidth: "600px",
+      minHeight: "64px",
       borderRadius: 4,
     },
     "& .HvDialog-closeButton": {
@@ -24,8 +59,7 @@ const useStyles = makeStyles((theme) => ({
       marginRight: -4,
     },
     "& .HvTypography-normalText": {
-      fontSize: 14,
-      lineHeight: "21px",
+      fontSize: 12,
     },
     "& .HvDialogActions-spacing": {
       "& :not(:first-child)": {
@@ -34,15 +68,16 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   titleStyle: {
+    minWidth: "600px",
+    minHeight: "64px",
     padding: 16,
     "& .HvDialogTitle-textWithIcon": {
       marginLeft: 4,
     },
   },
-  contentStyle: {
-    padding: "0px 62px 16px 52px",
-  },
   actionStyle: {
+    minWidth: "600px",
+    minHeight: "64px",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
     padding: 16,
   },
@@ -50,12 +85,115 @@ const useStyles = makeStyles((theme) => ({
     border: `1px solid ${theme.hv.palette.accent.acce2}`,
     color: theme.hv.palette.accent.acce2,
   },
+  buttonContainer: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    marginTop: '16px',
+    fontSize: '12px'
+  },
+  selectionButton: {
+    padding: '8px',
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'pointer',
+    minWidth: '260px'
+  },
+  optionButtonGroup: {
+    padding: '8px',
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'pointer',
+    width: 'fit-content'
+  },
+  circle: {
+    width: '16px',
+    height: '16px',
+    borderRadius: '50%',
+    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    marginRight: '8px',
+  },
+  selected: {
+    borderRadius: '50%',
+    border: `4px solid ${theme.hv.palette.accent.acce1}`,
+  },
+  dropdownWidth: {
+    marginLeft: 20,
+    minWidth: '275px',
+    maxWidth: '285px', 
+  },
+  flexx:{
+    display: 'flex',
+    justifyContent: '40px',
+    cursor: 'pointer',
+
+  },
+  canva:{
+    fontSize: '12px',
+    marginTop: '7px',
+    fontWeight: 'bold'
+  },
+  bannerUI: {
+    position:'relative',
+    top: '15px !important'
+  },
+  outdatedBanner: {
+    gap: 10,
+    display: "flex",
+    marginTop: 10,
+    padding: "10px 16px",
+    backgroundColor: theme.hv.palette.semantic.sema20
+  },
+  obsoleteVersion: {
+    color: theme.hv.palette.accent.acce3
+  },
+  obsoleteRocketIcon: {
+    margin: '7px 0 0 57px'
+  }
 }));
 const NewVersionPopup = (props) => {
   const classes = useStyles();
   const { t } = useTranslation();
-  const { handleClose, handleCreateVersion, workSpaceSliceInfo } =
-    useNewVersionPopup(props);
+  const { 
+    handleClose, 
+    workSpaceSliceInfo, 
+    showTemplatePopup, 
+    handleVersionChange, 
+    versionValue ,
+    handleOptionSelection,
+    handleCreateVersionAction,
+    versionNotes, setVersionNotes,
+    selectedOption,
+    isWorkspaceOutdated,
+    charCount, setCharCount
+  } = useNewVersionPopup(props);
+
+  const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
+  const obsoleteVersionClass = (data) => {
+    const contextOutdated = data?.workspace?.is_context_outdated
+    if(data?.current_status === CURRENT && !contextOutdated){
+    return classes.versionApproved
+    }
+    if(data?.current_status === OUTDATED){
+    return classes.versionOutdated
+    }
+    if(data?.current_status === CURRENT && contextOutdated && selectedOption === COPY){
+    return classes.obsoleteVersion
+    }
+    else{
+      return ''
+    }
+  }
+
+  // Sonar Fix
+  const getIconSrc = (status)=>{
+    if(status === CURRENT){
+      return ICONS.PUBLISHED
+    }else if(status === OUTDATED){
+      return ICONS.PREVIEW
+    }else{
+      return ""
+    }
+  }
 
   return (
     <HvDialog
@@ -69,33 +207,128 @@ const NewVersionPopup = (props) => {
       <HvDialogTitle
         className={classes.titleStyle}
         id="alert-dialog-title"
-        customIcon={<img alt='version-img' src={ICONS.VERSION} />}
+        customIcon={<img alt="version-img" src={ICONS.VERSION} />}
       >
         {t("newVersion")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.contentStyle}>{`${t("newVersionMsgStartText")} ${t("Version")} ${workSpaceSliceInfo?.majorVersion} ${t("newVersionMsgEndText")}`}</HvDialogContent>
+      <HvDialogContent className={classes.contentStyle}>
+        <HvTextArea
+          label={t("VERSIONNOTES")}
+          multiline
+          rows={4}
+          variant="outlined"
+          value={versionNotes}
+          onChange={(e) => {
+            setVersionNotes(e?.target?.value);
+            setCharCount(e?.target?.value?.length);
+          }}
+          maxCharQuantity={1500}
+          hideCounter={true}
+        />
+        <div className={classes.canva}>{t("CANVAS")}</div>
+        <div className={classes.buttonContainer}>
+          <div className={classes.flexx}>
+            <div
+              id={COPYPREVIOUSVERSIONID}
+              className={classes.selectionButton}
+              onClick={() => handleOptionSelection(COPY)}
+            >
+              <div
+                className={`${classes.circle} ${
+                  selectedOption === COPY ? classes.selected : ""
+                }`}
+              />
+              {t("COPYPREVIOUSVERSION")}
+            </div>
+            <HvDropdown
+              id="version"
+              disabled={showTemplatePopup || selectedOption !== COPY}
+              className={classes.dropdownWidth}
+              classes={{ rootList: classes.dropdownListContainer }}
+              singleSelectionToggle={false}
+              onChange={handleVersionChange}
+              values={workSpaceSliceInfo?.allVersions?.map((data) => ({
+                label: (
+                  <div className={classes.versionDropDownRoot}>
+                    <HvTypography
+                      className={`${showTemplateClass} 
+                      ${obsoleteVersionClass(data)}`}
+                    >
+                      {`Version ${data.version_num}`}
+                    </HvTypography>
+                    <HvTypography
+                      variant="highlightText"
+                      className={`${showTemplateClass} 
+                      ${obsoleteVersionClass(data)}`}
+                    >
+                      {`${data.display_name}`.toUpperCase()}
+                    </HvTypography>
+                    {data?.current_status === CURRENT &&
+                    data?.workspace?.is_context_outdated === true &&
+                    selectedOption === COPY ? (
+                      <img
+                        alt=""
+                        src={ICONS.OBSOLETEROCKET}
+                        className={classes.obsoleteRocketIcon}
+                      />
+                    ) : (
+                      <img
+                        alt=""
+                        src = {getIconSrc(data?.current_status)}
+                        className={classes.versionIcons}
+                      />
+                    )}
+                  </div>
+                ),
+                version: data.version_num,
+                selected: versionValue === data.version_num,
+              }))}
+              hasTooltips={true}
+            />
+          </div>
+          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} > 
+            <div
+              className={`${classes.circle} ${
+                selectedOption === TEMPLATE ? classes.selected : ""
+              }`}
+            />
+            {t("CREATEFROMTEMPLATE")}
+          </div>
+          <div
+            id={CREATEFROMBLANKID}
+            className={classes.optionButtonGroup}
+            onClick={() => handleOptionSelection(BLANK)}
+          >
+            <div
+              className={`${classes.circle} ${
+                selectedOption === BLANK ? classes.selected : ""
+              }`}
+            />
+            {t("CREATEFROMBLANK")}
+          </div>
+        </div>
+        {isWorkspaceOutdated && selectedOption === COPY && (
+          <div className={classes.outdatedBanner}>
+            <img alt="warning-icon" src={ICONS.WARNING} />
+            <HvTypography>{t("NewVersionWarning")}</HvTypography>
+          </div>
+        )}
+      </HvDialogContent>
       <HvDialogActions className={classes.actionStyle}>
-        <HvButton id="cancel-version-btn" category="ghost" onClick={handleClose}>
+        <HvButton
+          id="cancel-version-btn"
+          category="ghost"
+          onClick={handleClose}
+        >
           {t("Cancel")}
         </HvButton>
-        <HvButton
-          className={classes.emptyVersionBtnStyle}
-          onClick={() => {
-            handleCreateVersion(true);
-          }}
-          variant="primarySubtle"
-          id="empty-version-btn"
-        >
-          {t("StartFromBlank")}
-        </HvButton>
-        <HvButton
-          onClick={() => {
-            handleCreateVersion(false);
-          }}
-          id="based-version-btn"
-        >
-          {`${t("copyVersion")} ${workSpaceSliceInfo?.majorVersion}`}
-        </HvButton>
+        {charCount > 1500 ? (
+          <HvButton id="based-version-btn">{t("CreateVersion")}</HvButton>
+        ) : (
+          <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
+            {t("CreateVersion")}
+          </HvButton>
+        )}
       </HvDialogActions>
     </HvDialog>
   );

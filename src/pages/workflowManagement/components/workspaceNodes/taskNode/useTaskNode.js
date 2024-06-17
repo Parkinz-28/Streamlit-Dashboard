@@ -33,18 +33,10 @@ const useTaskNode = (props) => {
       variables: {
         workspace_id:
           workSpaceSliceInfo.workSpaceId || parseInt(props.data.workspaceId),
-        task_instance_id: parseInt(props.id),
+          task_instance_id: parseInt(props.id),
       },
     }
   );
-
-  useEffect(() => {
-    if (!statusLoading && statusData) {
-      if (statusData?.task_instance_execution?.length > 0) {
-        props?.data?.setTaskNodeStatus(statusData);
-      }
-    }
-  }, [statusData, statusLoading]);
 
   useEffect(() => {
     setInitialText(text);
@@ -55,39 +47,6 @@ const useTaskNode = (props) => {
       event.preventDefault();
     }
   };
-
-  
-  const adjustTextAccordingToCanvas = () => {
-    const textArea = textareaRef.current;
-    const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-    const getViewportDataOfCanvas = workSpaceSliceInfo.reactFlowInstance.getViewport()
-
-    const position = textArea.getBoundingClientRect();
-
-    const rightPos = position.right + window.scrollX;
-    const bottomPos = position.bottom + window.scrollY;
-
-    if (rightPos - viewportWidth > 0) {
-      let widthDifference = rightPos - viewportWidth
-
-      workSpaceSliceInfo.reactFlowInstance?.setViewport({
-        x: getViewportDataOfCanvas.x - widthDifference,
-        y: getViewportDataOfCanvas.y,
-        zoom: getViewportDataOfCanvas.zoom,
-      });
-    }
-
-    if (bottomPos - viewportHeight > 0) {
-      let heightDifference = bottomPos - viewportHeight
-
-      props.data.reactFlowInstance?.setViewport({
-        x: getViewportDataOfCanvas.x,
-        y: getViewportDataOfCanvas.y - heightDifference,
-        zoom: getViewportDataOfCanvas.zoom,
-      });
-    }
-  }
 
   const onBlurhandler = (e) => {
     setText(text.trim());
@@ -157,6 +116,7 @@ const useTaskNode = (props) => {
     e.stopPropagation();
     if (props?.data?.setOpenContext) {
       props?.data?.setOpenContext(false);
+      props?.data?.setAnchorEl(false)
     }
   };
 
@@ -202,8 +162,7 @@ const useTaskNode = (props) => {
     setCheckRightClick,
     checkRightClick,
     textareaRef,
-    selectedStudyId,
-    adjustTextAccordingToCanvas
+    selectedStudyId
   };
 };
 

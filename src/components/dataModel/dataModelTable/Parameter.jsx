@@ -10,7 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import useStyles from "./styles";
-import { updateControlPanelValues } from "@pages/workflowManagement/components/workspaceCanvas/store/workspaceSlice";
+import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
@@ -22,6 +22,8 @@ import {
   MAX_CHAR_CTRL_PANAL_INPUT,
   ARCHIVED,
   MODEL_KEYS,
+  GUIUNIT,
+  VALUE,
   GENERAL_INPUTS
 } from "@core/constants";
 import { InputAdornment } from "@mui/material";
@@ -55,15 +57,17 @@ function Parameter(props) {
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const InputValue =
-    parameterDetails?.value?.value_type === OBJECT
-      ? orderSelectedObject(initInputValues[parameterKey]?.value)
-      : initInputValues[parameterKey]?.value;
 
-  const checkBoxDisplay =
-    parameterDetails[parameterKey] !== undefined
-      ? parameterKey
-      : `${parameterKey}cb`;
+  let inputValue = initInputValues[parameterKey]?.value;
+  if(parameterDetails?.value?.value_type === OBJECT){
+    inputValue = orderSelectedObject(initInputValues[parameterKey]?.value)
+  }
+
+  let checkBoxDisplay = `${parameterKey}cb`
+  if(parameterDetails[parameterKey] !== undefined){
+    checkBoxDisplay = parameterKey
+  }
+
   const datDisplay = Object.keys(parameterDetails)
     .filter((e) =>
       e.endsWith(DAT) ? e.endsWith(DAT) : parameterDetails[e]?.ui_type === DROPDOWN && !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) && !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) && e === parameterKey ? e : ''
@@ -97,7 +101,8 @@ function Parameter(props) {
   );
 
   const currentExecutingStatus = Object.values(readOnlyExecutionStatus).includes(nodeStatus);
-  const isPreliminaryApproved = selectedTaskNodeDetails?.data?.current_status === publishType.Preliminary || selectedTaskNodeDetails?.data?.current_status === publishType.Approved;
+  const statuses = [publishType.Preliminary, publishType.Approved];
+  const isPreliminaryApproved = statuses.includes(selectedTaskNodeDetails?.data?.current_status)
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   
@@ -108,6 +113,25 @@ function Parameter(props) {
   currentExecutingStatus ||
   isProjectArchived ||
   isPublished;
+
+  const isFirstGreaterThanSecond = (firstValue, secondValue) => {
+    return firstValue > secondValue
+  }
+
+  const isGenralInputs = groupKey === GENERAL_INPUTS.toUpperCase()
+  const isAcDcGroupIds = AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
+  const guiunitOptions = isFirstGreaterThanSecond(2,parameterDetails[GUIUNIT]?.options?.length)
+  const dropdownClass =  isGenralInputs && isAcDcGroupIds ? styling.dropdownArresterProperty : styling.dropdownProperty
+  const parameterOption = guiunitOptions ? styling.displayArrow : ""
+  const paramValueKey = parameterDetails?.valueKey === CONFIG_TYPE
+  const isMcpCreepageNode = MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId)
+  const guiunitValue = !(GUIUNIT in parameterDetails) && !(VALUE in parameterDetails)
+  const guiunitDropdown = (GUIUNIT in parameterDetails) && (parameterDetails[parameterKey]?.ui_type === DROPDOWN)
+
+  let dropDownControlClass = styling.dropdownProperty;
+  if(guiunitValue || guiunitDropdown){
+    dropDownControlClass = styling.singleDropDown
+  }
 
   return (
     <HvGrid
@@ -175,11 +199,7 @@ function Parameter(props) {
       )}
       {datDisplay && Object.keys(initInputValues).length !== 0 &&(
         <div
-          className={
-            !("guiunit" in parameterDetails) && !("value" in parameterDetails)
-              ? styling.singleDropDown
-              : ("guiunit" in parameterDetails) && parameterDetails[parameterKey]?.ui_type === "Dropdown" ? styling.singleDropDown : styling.dropdownProperty
-          }
+          className={dropDownControlClass}
         >
           <DropDownControl
             groupKey={groupKey}
@@ -198,7 +218,7 @@ function Parameter(props) {
         groupKey={groupKey}
         parameterKey={parameterKey}
         keyPath={keyPath}
-        defaultValue={InputValue}
+        defaultValue={inputValue}
         parameterDetails={parameterDetails}
         nodeStatus={nodeStatus}
         displayFormulaDialogWindow={props.displayFormulaDialogWindow}
@@ -206,10 +226,7 @@ function Parameter(props) {
         initInputKeys={initInputValues[parameterKey]}
       />}
       {parameterDetails?.value?.ui_type === DROPDOWN &&
-        (groupKey !== GENERAL_INPUTS &&
-        !AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
-        parameterDetails?.valueKey !== CONFIG_TYPE &&
-        !MCP_CREEPAGE_GROUP_ID?.includes(studyResourceGroupId) ? (
+        (!isGenralInputs && !isAcDcGroupIds && !paramValueKey && !isMcpCreepageNode ? (
           <div className={styling.singleDropDown}>
             <DropDownControl
               groupKey={groupKey}
@@ -264,10 +281,7 @@ function Parameter(props) {
           ) : (
             <div
               className={
-                `${groupKey === t("GENERAL_INPUTS") &&
-                      AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-                      ? styling.dropdownArresterProperty
-                      : styling.dropdownProperty} ${parameterDetails["guiunit"]?.options?.length < 2 ? styling.displayArrow : ""}`
+                `${dropdownClass} ${parameterOption}`
               }
             >
               <DropDownControl
@@ -277,13 +291,12 @@ function Parameter(props) {
                 keyPath={keyPath}
                 selectedDropDownValue={initInputValues[parameterKey]?.guiunit}
                 dropDownOptions={parameterDetails["guiunit"]?.options}
-                readOnly={readOnly || parameterDetails["guiunit"]?.options?.length < 2 || (groupKey === t("GENERAL_INPUTS") &&
-                AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))}
+                readOnly={readOnly || guiunitOptions || isGenralInputs && isAcDcGroupIds}
               />
             </div>
           )}
         </div>
-      ) : taskId !== MMT_TASKID ? (
+      ) : !MMT_TASKID?.includes(taskId) ? (
         <div
           className={styling.emptyDropdown}
         ></div>
@@ -294,7 +307,7 @@ function Parameter(props) {
         "tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>
             <HvTooltip
-              title={initInputValues[parameterKey]?.tolPctMin?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+              title={isFirstGreaterThanSecond(initInputValues[parameterKey]?.tolPctMin?.toString().length, MAX_CHAR_CTRL_PANAL_INPUT) ?
                 <HvTypography>{initInputValues[parameterKey]?.tolPctMin}</HvTypography> : ""}
             >
               <div>
@@ -343,7 +356,7 @@ function Parameter(props) {
               </div>
             </HvTooltip>
             <HvTooltip
-              title={initInputValues[parameterKey]?.tolPctMax?.toString().length > MAX_CHAR_CTRL_PANAL_INPUT ?
+              title={isFirstGreaterThanSecond(initInputValues[parameterKey]?.tolPctMax?.toString().length, MAX_CHAR_CTRL_PANAL_INPUT) ?
                 <HvTypography>{initInputValues[parameterKey]?.tolPctMax}</HvTypography> : ""}
             >
               <div>
@@ -399,7 +412,7 @@ function Parameter(props) {
         >
           {parameterDetails?.errors?.length ? (
             <HvTooltip title={getToolTip(parameterDetails?.errors)}>
-              <img alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
+              <img id={`warning_${parameterKey}`} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
             </HvTooltip>
           ) : (
             <div style={{ minWidth: 32 }}></div>
@@ -414,10 +427,14 @@ Parameter.propTypes = {
       ui_type: PropTypes.string,
       isReadOnly: PropTypes.bool,
       isEnabled: PropTypes.bool,
+      value_type: PropTypes.object
     }),
     guiunit:PropTypes.shape({
       options:PropTypes.array
+    }),
+    valueKey:PropTypes.shape({
+      options:PropTypes.string
     })
   })
 };
-export default React.memo(Parameter);
+export default Parameter;

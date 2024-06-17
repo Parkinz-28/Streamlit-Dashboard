@@ -140,7 +140,7 @@ function ParameterOutputDisplay(props) {
         type={OUTPUT}
         groupKey={groupKey}
         parameterKey={parameterKey}
-        value={initOutputValue?.[parameterKey].value}
+        value={initOutputValue?.[parameterKey]?.value}
         displayName={parameterDetails?.displayName}
         isVectorGenerated={false}
         isEnabled={parameterDetails?.value?.isEnabled}
@@ -156,4 +156,4 @@ ParameterOutputDisplay.propTypes = {
   initOutputValue: PropTypes.object
 };
 
-export default React.memo(ParameterOutputDisplay);
+export default ParameterOutputDisplay;
