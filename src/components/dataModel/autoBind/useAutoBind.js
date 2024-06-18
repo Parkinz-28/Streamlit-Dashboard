@@ -77,7 +77,7 @@ const useAutoBind = () => {
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-        if (hasAnyUnSelectedSource) {
+        if (hasAnyUnSelectedSource && selectedSourceNodes?.length === 1) {
             setButtonLoader(false);
             dispatch(setErrorState(true));
             return;
