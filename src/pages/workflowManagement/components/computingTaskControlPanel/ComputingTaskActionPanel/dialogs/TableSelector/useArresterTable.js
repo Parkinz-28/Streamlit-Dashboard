@@ -100,7 +100,6 @@ const useArresterTable = (props) => {
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
   const taskId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
-  const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -437,7 +436,7 @@ const useArresterTable = (props) => {
         if (map?.validdatabinding) {
           const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
           if (property.ui_type === TEXTBOX) {
-            const paramValue = initParamObject[map.target_param_key]?.value;
+            const paramValue = initArresterInputData[map.target_param_key]?.value;
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {
               const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
