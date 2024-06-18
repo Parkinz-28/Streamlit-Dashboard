@@ -131,7 +131,11 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     name,
     setButtonLoader
   ) => { 
-    if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
+    let isVectorValidationRequiredFlag  = isVectorValidationRequired;
+    if (!isVectorValidationRequiredFlag) {
+      isVectorValidationRequiredFlag = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
+    }
+    if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequiredFlag && parameterDetails?.value?.value_type === FLOAT) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       setButtonLoader(false);
       return;
