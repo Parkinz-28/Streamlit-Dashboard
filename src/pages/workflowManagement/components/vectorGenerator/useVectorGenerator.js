@@ -7,6 +7,7 @@ import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_U
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "@core/enums";
+import { json } from "react-router-dom";
 
 const useVectorGenerator = (props) => {
     const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -168,11 +169,6 @@ const useVectorGenerator = (props) => {
 
     const onRemoveParameter = (parameterName) => {
         if (props.inputMetaData.aliases) {
-            let updatedInputMetaData = props?.inputMetaData?.aliases;
-            updatedInputMetaData && Object.keys(updatedInputMetaData).forEach((k) => {
-                updatedInputMetaData[k]?.bindingKey === "null" && delete updatedInputMetaData[k];
-            });
-            props.setInputMetaData({...props?.inputMetaData, aliases:updatedInputMetaData})
             const allBindings = Object.values(props.inputMetaData.aliases);
             let allSourceIdArray = [];
             allBindings.filter((data) =>
@@ -182,6 +178,17 @@ const useVectorGenerator = (props) => {
             );
             workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         }
+        const aliasesKeys = []
+        vectorGeneratorSource[parameterName]?.values?.map((aliases) => {
+            if(typeof aliases === "string" && aliases.includes("[[")){
+                aliasesKeys.push(aliases.replace("[[", "").replace("]]", ""));
+            }
+        })
+        let updatedInputMetaData = JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
+        updatedInputMetaData && aliasesKeys?.map((item) => {
+            delete updatedInputMetaData[item];
+        })
+        props.setInputMetaData({...props?.inputMetaData, aliases:updatedInputMetaData})
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         setIsFormDirty(true);
         validateForm();
@@ -229,17 +236,19 @@ const useVectorGenerator = (props) => {
         lastParameterValues.parameter = groupAndParameterNames?.parameter;
         delete vectorGeneratorSource[lastParameterName];
         vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
-        let updatedInputMetaData = props?.inputMetaData?.aliases !== undefined && props?.inputMetaData?.aliases;
-        updatedInputMetaData && Object.entries(updatedInputMetaData).forEach(([key, value]) => {
-            if(value?.bindingKey === "null"){
-                value.bindingKey = selectedParameter?.label;
-            }
-          });
+        let updatedInputMetaData = props?.inputMetaData?.aliases !== undefined && JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
+        setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
+        updatedInputMetaData && Object.entries(vectorGeneratorSource).forEach(([k, v]) => {
+            v?.values && v?.values?.map((aliases) => {
+                if(typeof aliases === "string" && aliases.includes("[[")){
+                    updatedInputMetaData[aliases.replace("[[", "").replace("]]", "")].bindingKey = k
+                }
+            })
+        });
         props.setInputMetaData(
             { ...props?.inputMetaData,
             aliases: updatedInputMetaData
         });
-        setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
         updateAllInputsValidations(vectorGeneratorSource, props.inputMetaData.aliases);
         setIsFormDirty(true);
     }
