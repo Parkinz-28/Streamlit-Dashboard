@@ -326,6 +326,20 @@ const useWorkSpaceCanvas = (props) => {
         dispatch(updateSelectedStudyId(studyId));
     }, [selectedStudies, currentWorkspace]);
 
+    const expandWithNoSelectedNode = (data)=>{
+        const sourceStudyId =
+            data?.find((item) => {
+                    return (
+                        searchParams?.get("expand").toLowerCase().trim() ===
+                        item?.data?.label?.toLowerCase().trim()
+                    );
+                });
+            if (sourceStudyId) {
+                dispatch(setSelectedNodeDetails(sourceStudyId));
+                setSelectedInegratorBtnData(sourceStudyId?.data);
+            }
+    }
+
     const getWorkspaceDetailsApi = () => {
         let version = "";
         const sessionStorageVersion = sessionStorage.getItem(SELECTED_VERSION);
@@ -438,21 +452,20 @@ const useWorkSpaceCanvas = (props) => {
                 }
                 dispatch(setSelectedDropdownVersion(""));
                 {
-                    let searchParamExpand;
-                    if(searchParams?.get(EXPAND) !== null && searchParams?.get(HISTORY) !==null){
-                        searchParamExpand = `?expand=${searchParams?.get(EXPAND)}&history=${searchParams?.get(HISTORY)}`
+                    let searchParamExpand = '';
+                    if(searchParams?.get(EXPAND)){
+                        searchParamExpand = `expand=${searchParams?.get(EXPAND)}`
+                        if(selectedNodeDetails?.nodeDetails?.id === undefined){
+                            expandWithNoSelectedNode(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes);
+                        }
                     }
-                    else if(searchParams?.get(EXPAND)){
-                        searchParamExpand = `?expand=${searchParams?.get(EXPAND)}`
+                    if(searchParams?.get(HISTORY)){
+                        const hasExistingParam = searchParamExpand === '' ? '' : `${searchParamExpand}&`
+                        searchParamExpand = `${hasExistingParam}history=${searchParams?.get(HISTORY)}`
                     }
-                    else if(searchParams?.get(HISTORY)){
-                        searchParamExpand = `?history=${searchParams?.get(HISTORY)}`
-                    }
-                    else {
-                        searchParamExpand = ''
-                    }
+                    
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/${searchParamExpand}`)
+                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/?${searchParamExpand}`)
                         : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
                 }
                 dispatch(setOutdatePopup(false));
@@ -1863,6 +1876,7 @@ const useWorkSpaceCanvas = (props) => {
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
         if (isDirty === true || isAggregatorPanelDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
+            sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             setConfirmationDialog(false);
             setPanel(false);
             unSelectAllNodes();
@@ -1910,13 +1924,11 @@ const useWorkSpaceCanvas = (props) => {
                 setOpenDrawer(false);
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
-                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 setPanel(false);
                 setVersionValue();
                 setWorkSpaceState(true);
             } else if (studyOrStageLabel === t("newVersion")) {
                 dispatch(setSelectedDropdownVersion(versionValue));
-                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 dispatch(setMajorVersion(versionValue));
                 setPanel(false);
                 setVersionValue();
@@ -1950,13 +1962,11 @@ const useWorkSpaceCanvas = (props) => {
             }
             if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
-                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 setPanel(false);
             }
             if (studyOrStageLabel === t("newVersion")) {
                 dispatch(setSelectedDropdownVersion(versionValue));
                 dispatch(setMajorVersion(versionValue));
-                sessionStorage.setItem(SELECTED_VERSION, versionValue);
                 setPanel(false);
             }
         }

@@ -683,7 +683,7 @@ const useFormulasDialog = (props) => {
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     return `${result[0]?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path?.replace(PREFIX_OUTPUT, '')}(${(aliaseData?.sourceValue || aliaseData?.sourceValue === 0) ? aliaseData?.sourceValue : EMPTY_VAL
-      } ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`;
+      } ${aliaseData?.sourceValue === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`;
   };
 
   const variableSuggestions = (val) => {
