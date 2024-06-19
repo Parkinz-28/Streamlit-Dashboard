@@ -62,19 +62,19 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
           - task: Npm@1
             displayName: "npm run build"
             inputs:
@@ -115,19 +115,19 @@ stages:
               customCommand: 'install --force' 
             displayName: "npm install"
 
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
           - task: Npm@1
             displayName: "npm run build"
             inputs:
@@ -238,21 +238,19 @@ stages:
         condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Job
         steps:
-          - task: replacetokens@4
-            displayName: 'Replace values in yaml files'
+          - task: replacetokens@6
             inputs:
-              rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              targetFiles: '**/*.yaml'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              tokenPattern: 'default'
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: true
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -289,19 +287,19 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
           - task: Npm@1
             displayName: "npm run build"
             inputs:
@@ -334,21 +332,21 @@ stages:
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
-          - task: replacetokens@4
+          - task: replacetokens@6
             displayName: 'Replace values in yaml files'
+            rootDirectory:  '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
-              rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              targetFiles: '**/*.yaml'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              tokenPattern: 'default'
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: true
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -385,19 +383,19 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
           - task: Npm@1
             displayName: "npm run build"
             inputs:
@@ -437,21 +435,21 @@ stages:
                 TagName='$(rgName)-$(Build.SourceVersion)'
                 echo "##vso[task.setvariable variable=TagName]$TagName"
 
-          - task: replacetokens@4
+          - task: replacetokens@6
             displayName: 'Replace values in yaml files'
+            rootDirectory:  '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
-              rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              targetFiles: '**/*.yaml'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              tokenPattern: 'default'
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: true
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -487,19 +485,19 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
         
           - task: Npm@1
             displayName: "npm run build"
@@ -552,21 +550,21 @@ stages:
         dependsOn: Build
         condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
-          - task: replacetokens@4
+          - task: replacetokens@6
             displayName: 'Replace values in yaml files'
+            rootDirectory:  '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
-              rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              targetFiles: '**/*.yaml'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              tokenPattern: 'default'
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: true
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -603,19 +601,19 @@ stages:
             inputs:
                 command: 'install'
             displayName: "npm install"
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
           - task: Npm@1
             displayName: "npm run build"
             inputs:
@@ -673,21 +671,21 @@ stages:
               script: |
                 TagName='$(rgName)-$(Build.SourceVersion)'
                 echo "##vso[task.setvariable variable=TagName]$TagName"
-          - task: replacetokens@4
+          - task: replacetokens@6
             displayName: 'Replace values in yaml files'
+            rootDirectory:  '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
-              rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              targetFiles: '**/*.yaml'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              tokenPattern: 'default'
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: true
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -727,19 +725,19 @@ stages:
               customFeed: '2e989276-4994-4454-ac6c-5e6492490350/eed8bc59-8974-4df5-8550-c24265b92832'
               displayName: "npm install"
 
-          - task: replacetokens@5
+          - task: replacetokens@6
             inputs:
-              targetFiles: '**/*.env,**/nginx.conf'
+              sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
               tokenPattern: 'default'
-              writeBOM: true
-              actionOnMissing: 'warn'
-              keepToken: false
-              actionOnNoFiles: 'continue'
-              enableTransforms: false
-              enableRecursion: false
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: warn
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
               useLegacyPattern: false
-              enableTelemetry: false
+              telemetryOptout: false
 
           - task: Npm@1
             displayName: "npm run build"
