@@ -195,7 +195,6 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
             aliasesData: aliasesData,
           })
         );
-        getCanvasDetails.createEdgesFunction(sourceNodeId);
         setOpenDataBindingDialog(false);
         setUnitValue([]);
       }
