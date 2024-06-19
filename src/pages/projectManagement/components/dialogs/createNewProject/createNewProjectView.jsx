@@ -333,7 +333,6 @@ function CreateNewProject(props) {
     handleCancelDialog,
     stations,
     addStation,
-    setShortName,
     countryList,
     environmentList,
     configurationList,
@@ -444,7 +443,6 @@ function CreateNewProject(props) {
         placeholder={t("DescriptionAreaPlaceHolder")}
         onBlur={(evt, value) => {
           setValue(name, value, { shouldValidate: true });
-          setShortName(value);
         }}
       />
     );
