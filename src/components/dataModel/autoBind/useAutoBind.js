@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useMutation } from "@apollo/client";
-import { updatedBindingValueInControlPanel, autoSaveDraft, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -77,66 +77,66 @@ const useAutoBind = () => {
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-        if (hasAnyUnSelectedSource) {
+        if (hasAnyUnSelectedSource && selectedSourceNodes?.length === 1) {
             setButtonLoader(false);
             dispatch(setErrorState(true));
             return;
         }
-        if(submitCallBackFunc){
-            setButtonLoader(false);
-            submitCallBackFunc(appliedMappings);
-            dispatch(setWorkSpaceStatus(false));
-            return;
-        }
-        let [applied, skipped] = [appliedMappings.length, 0];
-        if (appliedMappings.length > 0 && submitCallBackFunc == null) {
-            applied = 0;
-            let defaultAliasKey = DEFAULT_ALIAS;
-            let tempBindingKeys = parseInt(
-                Object.keys(inputMetaDataDetails?.aliases)
-                    ?.pop()
-                    ?.replace(ALIAS_PREFIX, "")
-            ) || 0;
+        setTimeout(() => {
+            if (submitCallBackFunc) {
+                setButtonLoader(false);
+                submitCallBackFunc(appliedMappings);
+                dispatch(setWorkSpaceStatus(false));
+                return;
+            }
+            let [applied, skipped] = [appliedMappings.length, 0];
+            if (appliedMappings.length > 0 && submitCallBackFunc == null) {
+                applied = 0;
+                let defaultAliasKey = DEFAULT_ALIAS;
+                let tempBindingKeys = parseInt(
+                    Object.keys(inputMetaDataDetails?.aliases)
+                        ?.pop()
+                        ?.replace(ALIAS_PREFIX, "")
+                ) || 0;
 
-            let sourceNodes = [];
-            let deleteEdgeSourceNodeIds = [];
-            appliedMappings.forEach((map) => {
-                const targetGroupKey = map.target_group;
-                if (map.validdatabinding) {
-                    const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
-                    const param = initParamObject[map.target_param_key];
-                    if (property.ui_type === TEXTBOX) {
-                        const value = param?.value;
-                        const isBinding = value?.toString()?.includes(ALIAS_START);
-                        if (isBinding) {
-                            const bindingKey = value.replace(ALIAS_START, "").replace(ALIAS_END, "");
-                            const binding = inputMetaDataDetails?.aliases[bindingKey]
-                            dispatch(
-                                removeBindingValueInControlPanel({
+                let sourceNodes = [];
+                let deleteEdgeSourceNodeIds = [];
+                let bindingsToBeProcessed = [];
+                let bindingsToBeRemoved = [];
+                appliedMappings.forEach((map) => {
+                    const targetGroupKey = map.target_group;
+                    if (map.validdatabinding) {
+                        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+                        const param = initParamObject[map.target_param_key];
+                        if (property.ui_type === TEXTBOX) {
+                            const value = param?.value;
+                            const isBinding = value?.toString()?.includes(ALIAS_START);
+                            if (isBinding) {
+                                const bindingKey = value.replace(ALIAS_START, "").replace(ALIAS_END, "");
+                                const binding = inputMetaDataDetails?.aliases[bindingKey]
+                                bindingsToBeRemoved.push({
                                     groupKey: targetGroupKey,
                                     parameterKey: map.target_param_key,
                                     valueKey: VALUE,
                                     updateKey: VALUE,
                                     valueToBeDeleted: bindingKey,
                                 })
-                            );
-                            deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+                                deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+                            }
                         }
-                    }
-                    applied = applied + 1;
-                    const newAliasNumber = tempBindingKeys + 1;
-                    let metaDataKey =
-                        tempBindingKeys?.length === 0
-                            ? defaultAliasKey
-                            : `${ALIAS_PREFIX}${newAliasNumber}`;
+                        applied = applied + 1;
+                        const newAliasNumber = tempBindingKeys + 1;
+                        let metaDataKey =
+                            tempBindingKeys?.length === 0
+                                ? defaultAliasKey
+                                : `${ALIAS_PREFIX}${newAliasNumber}`;
 
-                    const newValue = {
-                        value: `${ALIAS_START}${metaDataKey}${ALIAS_END}`
-                    };
-                    tempBindingKeys = tempBindingKeys + 1;
-                    sourceNodes = [...sourceNodes, map.sourcenodeid];
-                    dispatch(
-                        updatedBindingValueInControlPanel({
+                        const newValue = {
+                            value: `${ALIAS_START}${metaDataKey}${ALIAS_END}`
+                        };
+                        tempBindingKeys = tempBindingKeys + 1;
+                        sourceNodes = [...sourceNodes, map.sourcenodeid];
+                        bindingsToBeProcessed.push({
                             groupKey: targetGroupKey,
                             parameterKey: map.target_param_key,
                             valueKey: VALUE,
@@ -153,29 +153,32 @@ const useAutoBind = () => {
                                 name: map?.source_param_key_displayname,
                             },
                         })
-                    );
+                    }
+                    else {
+                        skipped = skipped + 1;
+                    }
+                })
+                if (bindingsToBeProcessed.length > 0 || bindingsToBeRemoved.length > 0) {
+                    dispatch(processAutoBindings({ bindingsToBeProcessed, bindingsToBeRemoved }));
                 }
-                else {
-                    skipped = skipped + 1;
+                let deleteNodes = null;
+                if (deleteEdgeSourceNodeIds.length > 0) {
+                    deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
                 }
-            })
-            let deleteNodes = null;
-            if (deleteEdgeSourceNodeIds.length > 0) {
-                deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
-            }
-            if (sourceNodes.length > 0) {
+                if (sourceNodes.length > 0) {
                     const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
-                getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
+                    getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
+                }
+                dispatch(setWorkSpaceStatus(false));
             }
-            dispatch(setWorkSpaceStatus(false));
-        }
-        const message = getDisplayMessage(applied, skipped);
-        setButtonLoader(false);
-        dispatch(closeAutoBind());
-        if (applied > 0 && includeAutoSaveDraft) {
-            dispatch(autoSaveDraft());
-        }
-        displaySuccessSnackBar(message);
+            const message = getDisplayMessage(applied, skipped);
+            setButtonLoader(false);
+            dispatch(closeAutoBind());
+            if (applied > 0 && includeAutoSaveDraft) {
+                dispatch(autoSaveDraft());
+            }
+            displaySuccessSnackBar(message);
+        }, 10)
     }
 
     const getDisplayMessage = (applied, skipped) => {

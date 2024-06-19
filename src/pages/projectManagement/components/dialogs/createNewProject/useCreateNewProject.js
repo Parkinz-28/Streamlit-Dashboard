@@ -16,7 +16,6 @@ import {
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
   ENTER,
-  ACTIVE,
   PROJECT_UNIQUENESS_CHECK,
   ONSHORE
 } from "@core/constants";
@@ -31,14 +30,9 @@ const useCreateNewProject = (props) => {
   
   const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
-  const [name, setName] = useState("");
-  const [shortName, setShortName] = useState("");
   const [countryList, setCountryList] = useState([]);
   const [environmentList, setEnvironmentList] = useState([]);
   const [configurationList, setConfigurationList] = useState([]);
-  const [selectedCountry, setSelectedCountry] = useState([]);
-  const [selectedConfiguration, setSelectedConfiguration] = useState([]);
-  const [selectedEnvironment, setSelectedEnvironment] = useState([]);
   const [stations, setListOfStation] = useState([]);
   const [isDirty, setIsDirty] = useState(false);
   const [stationCount, setStationCount] = useState();
@@ -61,7 +55,7 @@ const useCreateNewProject = (props) => {
   const checkProjectConfigClicked = useSelector(
       (state) => state.workspaceStore.isProjectConfigClicked
     );
-
+  
   const [createNewProject, { loading, error }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
       {
@@ -88,7 +82,6 @@ const useCreateNewProject = (props) => {
     ],
   });
 
-  
   const { data } = useQuery(GET_ALL_STUDY);
   
   const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
@@ -108,12 +101,6 @@ const useCreateNewProject = (props) => {
   }, [privData, dispatch]);
 
   useEffect(() => {
-    countryData.data?.country.map((data) => {
-      return setCountryList((prevValue) => [
-        ...prevValue,
-        { label: data.country_name, selected: false },
-      ]);
-    });
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
         const isSelected =
@@ -126,7 +113,16 @@ const useCreateNewProject = (props) => {
       });
       setStudyData(studyData);
     }
-  }, [countryData, data]);
+  }, [data]);
+
+  useEffect(()=>{
+    countryData.data?.country.map((data) => {
+      return setCountryList((prevValue) => [
+        ...prevValue,
+        { label: data.country_name, selected: false },
+      ]);
+    });
+  },[countryData])
 
   useEffect(() => {
     environmentData.data?.environment.map((data) => {
@@ -180,6 +176,7 @@ const useCreateNewProject = (props) => {
     }
   }, [stations, studyData]);
 
+
   useEffect(() => {
     if (
       Object.keys(props?.selectedProjectData || {}).length !== 0 &&
@@ -223,7 +220,7 @@ const useCreateNewProject = (props) => {
         let tempCountryList = countryData.data?.country.map((data) => {
           return { label: data.country_name, selected: false };
         });
-        let ind = tempCountryList.findIndex((val) => {
+        let ind = tempCountryList?.findIndex((val) => {
           return val.label === item.country_name;
         });
         tempCountryList[ind].selected = true;
@@ -713,15 +710,6 @@ const useCreateNewProject = (props) => {
     environmentData,
     configurationData,
     setListOfStation,
-    name,
-    setName,
-    setShortName,
-    selectedCountry,
-    setSelectedCountry,
-    selectedEnvironment,
-    setSelectedEnvironment,
-    selectedConfiguration,
-    setSelectedConfiguration,
     countryList,
     environmentList,
     configurationList,
