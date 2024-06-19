@@ -334,7 +334,7 @@ stages:
         steps:
           - task: replacetokens@6
             displayName: 'Replace values in yaml files'
-            rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
+            root: '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
               sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
@@ -437,7 +437,7 @@ stages:
 
           - task: replacetokens@6
             displayName: 'Replace values in yaml files'
-            rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
+            root: '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
               sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
@@ -552,7 +552,7 @@ stages:
         steps:
           - task: replacetokens@6
             displayName: 'Replace values in yaml files'
-            rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
+            root: '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
               sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
@@ -673,7 +673,7 @@ stages:
                 echo "##vso[task.setvariable variable=TagName]$TagName"
           - task: replacetokens@6
             displayName: 'Replace values in yaml files'
-            rootDirectory: '$(Pipeline.Workspace)/s/KubernetesManifest'
+            root: '$(Pipeline.Workspace)/s/KubernetesManifest'
             inputs:
               sources: '**/*.env,**/nginx.conf'
               encoding: 'auto'
