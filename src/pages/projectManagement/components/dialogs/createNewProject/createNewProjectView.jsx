@@ -362,11 +362,12 @@ function CreateNewProject(props) {
   const [ isAddClicked, setIsAddClicked ] = useState(false);
 
   useEffect(() => {
-    const element = document.getElementById("AddStation");
     if (isAddClicked){
+      const element = document.getElementById("AddStation");
       element?.scrollIntoView();
+      setIsAddClicked(false);
     }
-  }, [stations,isAddClicked]);
+  }, [isAddClicked]);
 
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
@@ -401,6 +402,7 @@ function CreateNewProject(props) {
       <Controller
         name={""}
         control={control}
+        key={index}
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId}
@@ -928,7 +930,6 @@ function CreateNewProject(props) {
                   addStation();
                   setIsAddClicked(true);
                 }}
-                onBlur={()=>setIsAddClicked(false)}
               >
                 {t("AddStation")}
               </HvButton>
