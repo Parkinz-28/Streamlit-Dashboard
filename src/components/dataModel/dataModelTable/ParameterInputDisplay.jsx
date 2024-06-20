@@ -470,6 +470,7 @@ function ParameterInputDisplay(props) {
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
           valueType={parameterDetails?.value?.value_type}
+          parameterDetails={parameterDetails}
         ></DataBindingView>
       )}
       {showTextModel && (

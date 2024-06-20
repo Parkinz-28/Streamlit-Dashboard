@@ -87,7 +87,7 @@ const useDataBinding = (props) => {
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
+  let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   const { suggestedVariables, suggestedVariablesSource } = useSelector(
       (state) => {
@@ -549,6 +549,9 @@ const useDataBinding = (props) => {
   };
 
   const checkVectorValidationRequired = (sourceParamValue) => {
+    if (!isVectorValidationRequired) {
+      isVectorValidationRequired = props.parameterDetails?.value?.InputParameterDimensionType === '1D' ||  props.parameterDetails?.value?.InputParameterDimensionType === '2D'
+    }
     return isVectorValidationRequired
     || (!isVectorValidationRequired
     && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL)));
