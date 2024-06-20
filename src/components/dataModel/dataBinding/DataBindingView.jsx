@@ -29,7 +29,8 @@ import {
   MAX_TASK_LENGTH,
   INPUT,
   STRING,
-  NO_TAG
+  NO_TAG,
+  EMPTY_VAL
 } from "@core/constants";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import {
@@ -126,13 +127,24 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     height: "20px",
   },
-  rootDropdown: {
+  rootTaskDropdown: {
     padding: 5,
     position: "absolute",
     "& .HvDropdownList-listContainer": {
       padding: 5,
     },
     "& .HvListItem-root": {
+      padding: 5,
+    },
+    "& .inputBorderContainer": {
+      backgroundColor: "none",
+      width: "0px",
+    },
+  },
+  rootParameterDropdown: {
+    padding: 5,
+    position: "absolute",
+    "& .HvDropdownList-listContainer": {
       padding: 5,
     },
     "& .inputBorderContainer": {
@@ -574,7 +586,8 @@ const DataBindingView = (props) => {
   const paramListLength = suggestionParamList.length === 0
   const unitValueLength = props.unitValue.length !== 0
   const bindingItemDataguiunit = props.bindingItemData?.guiunit?.value !==undefined
-  
+  const validGuiUnit = guiUnit !== EMPTY_VAL ? guiUnit : "";
+  const unitToDisplay = arrayTypeCheck && paramListLength ? "" : validGuiUnit;
   let isAggregator;
   if(props?.isAggrigator){
     isAggregator=ICONS.INTEGRATOR
@@ -666,7 +679,7 @@ const DataBindingView = (props) => {
                           placeholder={t("Select_Task")}
                           className={classes.drodownBox}
                           id={"nodeTask"}
-                          classes={{ rootList: classes.rootDropdown }}
+                          classes={{ rootList: classes.rootTaskDropdown }}
                           values={suggestionData(suggestionList)}
                           onChange={handleTaskChange}
                           status={parseStatus(name)}
@@ -702,7 +715,7 @@ const DataBindingView = (props) => {
                             showSearch
                             statusMessage={parseStatusMessage(name)}
                             className={`${classes.drodownBox}`}
-                            classes={{ rootList: classes.rootDropdown }}
+                            classes={{ rootList: classes.rootParameterDropdown }}
                             disabled={taskValue !== "" && !suggestionParamList.length}
                           />
                           {taskValue !== "" && !suggestionParamList.length && (
@@ -744,8 +757,8 @@ const DataBindingView = (props) => {
                           ></div>
                           {targetValueNullCheck && (
                             <HvTypography className={classes.valueUnit}>
-                              <HvOverflowTooltip
-                                data={arrayTypeCheck && paramListLength ? "" : guiUnit}
+                              <HvOverflowTooltip                                              
+                                data={unitToDisplay}                               
                               />
                             </HvTypography>
                           )}
