@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE } from '@core/constants';
+import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING } from '@core/constants';
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "@core/enums";
@@ -177,6 +177,13 @@ const useVectorGenerator = (props) => {
             );
             workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         }
+        let updatedInputMetaData = JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
+        vectorGeneratorSource[parameterName]?.values?.map((aliases) => {
+            if(typeof aliases === STRING && aliases.includes(ALIAS_START)){
+                delete updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")];
+            }
+        })
+        props.setInputMetaData({...props?.inputMetaData, aliases:updatedInputMetaData})
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         setIsFormDirty(true);
         validateForm();
@@ -224,7 +231,18 @@ const useVectorGenerator = (props) => {
         lastParameterValues.parameter = groupAndParameterNames?.parameter;
         delete vectorGeneratorSource[lastParameterName];
         vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
+        let updatedInputMetaData = props?.inputMetaData?.aliases !== undefined && JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
         setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
+        lastParameterValues?.values?.forEach((aliases) => {
+            if(typeof aliases === STRING && aliases.includes(ALIAS_START)){
+                let aliasName = aliases?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
+                updatedInputMetaData[aliasName].bindingKey = selectedParameter?.label;
+            }
+        })
+        props.setInputMetaData(
+            { ...props?.inputMetaData,
+            aliases: updatedInputMetaData
+        });
         updateAllInputsValidations(vectorGeneratorSource, props.inputMetaData.aliases);
         setIsFormDirty(true);
     }
