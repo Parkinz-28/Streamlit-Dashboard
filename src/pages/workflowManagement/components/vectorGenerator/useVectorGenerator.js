@@ -233,7 +233,7 @@ const useVectorGenerator = (props) => {
         vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
         let updatedInputMetaData = props?.inputMetaData?.aliases !== undefined && JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
         setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
-        lastParameterValues?.values && lastParameterValues?.values?.map((aliases) => {
+        lastParameterValues?.values?.forEach((aliases) => {
             if(typeof aliases === STRING && aliases.includes(ALIAS_START)){
                 updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")].bindingKey = selectedParameter?.label
             }
