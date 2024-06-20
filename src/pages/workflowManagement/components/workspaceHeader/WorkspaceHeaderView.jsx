@@ -442,7 +442,7 @@ const WorkspaceHeaderView = (props) => {
       icon: <Delete semantic="sema4" />,
       disabled:
         workSpaceSliceInfo?.allVersions.length === 1 ||
-        workSpaceSliceInfo?.isCurrentVersionPublished,
+        workSpaceSliceInfo?.isCurrentVersionPublished || isContextOutdated,
       name: DELETE_VERSIONS,
     },
     {
