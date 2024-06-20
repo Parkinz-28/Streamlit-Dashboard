@@ -29,7 +29,7 @@ import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { checkPrivileges } from "@core/utilities/privileges";
-import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO } from "@core/constants";
+import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
  
 const useStyles = makeStyles((theme) => ({
@@ -378,7 +378,7 @@ function CreateNewProject(props) {
     return (
       <Controller
         name={""}
-        key={index}
+        key={STUDY + [index]}
         control={control}
         render={({ field: { name } }) => (
           <HvCheckBox
@@ -402,7 +402,7 @@ function CreateNewProject(props) {
       <Controller
         name={""}
         control={control}
-        key={index}
+        key={STUDY + [index]}
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId}
