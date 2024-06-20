@@ -177,15 +177,11 @@ const useVectorGenerator = (props) => {
             );
             workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         }
-        const aliasesKeys = []
-        vectorGeneratorSource[parameterName]?.values?.map((aliases) => {
-            if(typeof aliases === "string" && aliases.includes("[[")){
-                aliasesKeys.push(aliases.replace("[[", "").replace("]]", ""));
-            }
-        })
         let updatedInputMetaData = JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
-        updatedInputMetaData && aliasesKeys?.map((item) => {
-            delete updatedInputMetaData[item];
+        vectorGeneratorSource[parameterName]?.values?.map((aliases) => {
+            if(typeof aliases === "string" && aliases.includes(ALIAS_START)){
+                delete updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")];
+            }
         })
         props.setInputMetaData({...props?.inputMetaData, aliases:updatedInputMetaData})
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
@@ -239,8 +235,8 @@ const useVectorGenerator = (props) => {
         setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
         updatedInputMetaData && Object.entries(vectorGeneratorSource).forEach(([k, v]) => {
             v?.values && v?.values?.map((aliases) => {
-                if(typeof aliases === "string" && aliases.includes("[[")){
-                    updatedInputMetaData[aliases.replace("[[", "").replace("]]", "")].bindingKey = k
+                if(typeof aliases === "string" && aliases.includes(ALIAS_START)){
+                    updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")].bindingKey = k
                 }
             })
         });
