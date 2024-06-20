@@ -81,7 +81,7 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
   const formulaExpressionValues = useSelector((state) => state.formulasStore.expressions);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
-  const isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
+  let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const dispatch = useDispatch();
@@ -130,7 +130,10 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
     origin,
     name,
     setButtonLoader
-  ) => { 
+  ) => {
+    if (!isVectorValidationRequired) {
+      isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
+    }
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";")) && !isVectorValidationRequired && parameterDetails?.value?.value_type === FLOAT) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
       setButtonLoader(false);
