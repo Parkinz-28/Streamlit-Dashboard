@@ -37,6 +37,9 @@ const useStyles = makeStyles((theme) => ({
   publishedStyle:{
     minWidth: 30,
     height: 32,
+    "& .HvButton-startIcon": {
+      marginLeft: 0,
+    },
   }
 }));
 
