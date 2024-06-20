@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
 import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
-import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE } from '@core/constants';
+import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING } from '@core/constants';
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { taskExecutionStatus } from "@core/enums";
@@ -179,7 +179,7 @@ const useVectorGenerator = (props) => {
         }
         let updatedInputMetaData = JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
         vectorGeneratorSource[parameterName]?.values?.map((aliases) => {
-            if(typeof aliases === "string" && aliases.includes(ALIAS_START)){
+            if(typeof aliases === STRING && aliases.includes(ALIAS_START)){
                 delete updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")];
             }
         })
@@ -233,10 +233,10 @@ const useVectorGenerator = (props) => {
         vectorGeneratorSource[selectedParameter?.label] = lastParameterValues;
         let updatedInputMetaData = props?.inputMetaData?.aliases !== undefined && JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
         setVectorGeneratorSource((prevState) => { return { ...prevState, [selectedParameter?.label]: lastParameterValues } });
-        updatedInputMetaData && Object.entries(vectorGeneratorSource).forEach(([k, v]) => {
-            v?.values && v?.values?.map((aliases) => {
-                if(typeof aliases === "string" && aliases.includes(ALIAS_START)){
-                    updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")].bindingKey = k
+        updatedInputMetaData && Object.entries(vectorGeneratorSource).forEach(([key, value]) => {
+            value?.values && value?.values?.map((aliases) => {
+                if(typeof aliases === STRING && aliases.includes(ALIAS_START)){
+                    updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")].bindingKey = key
                 }
             })
         });
