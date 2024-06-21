@@ -119,7 +119,7 @@ stages:
 
           - task: replacetokens@6
             inputs:
-              sources:|
+              sources: |
                 **/*.env
                 **/nginx.conf
               encoding: 'auto'
