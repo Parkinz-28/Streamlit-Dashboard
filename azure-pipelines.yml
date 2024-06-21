@@ -244,7 +244,9 @@ stages:
         steps:
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -293,7 +295,9 @@ stages:
             displayName: "npm install"
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -340,7 +344,9 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -389,7 +395,9 @@ stages:
             displayName: "npm install"
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -443,7 +451,9 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -491,7 +501,9 @@ stages:
             displayName: "npm install"
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -558,7 +570,9 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -607,7 +621,9 @@ stages:
             displayName: "npm install"
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -679,7 +695,9 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -731,7 +749,9 @@ stages:
 
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
