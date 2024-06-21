@@ -64,7 +64,9 @@ stages:
             displayName: "npm install"
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources: |
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
@@ -117,7 +119,9 @@ stages:
 
           - task: replacetokens@6
             inputs:
-              sources: '**/*.env,**/nginx.conf'
+              sources:|
+                **/*.env
+                **/nginx.conf
               encoding: 'auto'
               tokenPattern: 'default'
               addBOM: true
