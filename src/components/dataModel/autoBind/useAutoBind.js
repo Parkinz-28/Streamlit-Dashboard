@@ -8,6 +8,7 @@ import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/co
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
@@ -146,7 +147,7 @@ const useAutoBind = () => {
                             aliasesData: {
                                 sourceNodeId: map?.sourcenodeid,
                                 path: map?.source_param_key,
-                                sourceValue: map?.source_value || null,
+                                sourceValue: convertBindingValueToString(map?.source_value) || null,
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
                                 valueType: map?.value_type || null,

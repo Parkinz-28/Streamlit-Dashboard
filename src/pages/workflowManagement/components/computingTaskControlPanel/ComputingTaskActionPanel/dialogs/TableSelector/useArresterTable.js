@@ -40,6 +40,7 @@ import { useTranslation } from "react-i18next";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { useSearchParams } from "react-router-dom";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -457,7 +458,7 @@ const useArresterTable = (props) => {
           const aliasesData = {
             sourceNodeId: parseInt(map?.sourcenodeid),
             path: map?.source_param_key,
-            sourceValue: map?.source_value,
+            sourceValue: convertBindingValueToString(map?.source_value),
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
             valueType: map?.value_type || null,
