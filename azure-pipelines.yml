@@ -75,7 +75,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
           - task: Npm@1
             displayName: "npm run build"
@@ -130,7 +130,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
           - task: Npm@1
             displayName: "npm run build"
@@ -243,20 +243,19 @@ stages:
         displayName: Deploy Job
         steps:
           - task: replacetokens@6
+            displayName: 'Replace values in yaml files'
             inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
+              sources: '**/*.yaml'
               encoding: 'auto'
-              tokenPattern: 'default'
+              tokenPattern: 'azpipelines'
               addBOM: true
               missingVarAction: none
               missingVarLog: 'warn'
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
-              telemetryOptout: true
+              # useLegacyPattern: false
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -306,7 +305,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
           - task: Npm@1
             displayName: "npm run build"
@@ -344,19 +343,17 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: |
-                **/*.env
-                **/nginx.conf
+              sources: '**/*.yaml'
               encoding: 'auto'
-              tokenPattern: 'default'
+              tokenPattern: 'azpipelines'
               addBOM: true
               missingVarAction: none
               missingVarLog: 'warn'
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
-              telemetryOptout: true
+              # useLegacyPattern: false
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -406,7 +403,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
           - task: Npm@1
             displayName: "npm run build"
@@ -451,19 +448,17 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: |
-                **/*.env
-                **/nginx.conf
+              sources: '**/*.yaml'
               encoding: 'auto'
-              tokenPattern: 'default'
+              tokenPattern: 'azpipelines'
               addBOM: true
               missingVarAction: none
               missingVarLog: 'warn'
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
-              telemetryOptout: true
+              # useLegacyPattern: false
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -512,7 +507,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
         
           - task: Npm@1
@@ -570,19 +565,17 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: |
-                **/*.env
-                **/nginx.conf
+              sources: '**/*.yaml'
               encoding: 'auto'
-              tokenPattern: 'default'
+              tokenPattern: 'azpipelines'
               addBOM: true
               missingVarAction: none
               missingVarLog: 'warn'
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
-              telemetryOptout: true
+              # useLegacyPattern: false
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -632,7 +625,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
           - task: Npm@1
             displayName: "npm run build"
@@ -695,19 +688,17 @@ stages:
             displayName: 'Replace values in yaml files'
             inputs:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: |
-                **/*.env
-                **/nginx.conf
+              sources: '**/*.yaml'
               encoding: 'auto'
-              tokenPattern: 'default'
+              tokenPattern: 'azpipelines'
               addBOM: true
               missingVarAction: none
               missingVarLog: 'warn'
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
-              telemetryOptout: true
+              # useLegacyPattern: false
+              telemetryOptout: false
     
           - task: Kubernetes@1
             displayName: 'Deploy on AKS'
@@ -760,7 +751,7 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              useLegacyPattern: false
+              # useLegacyPattern: false
               telemetryOptout: true
 
           - task: Npm@1
