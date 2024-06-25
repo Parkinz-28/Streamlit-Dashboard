@@ -245,6 +245,7 @@ stages:
           - task: replacetokens@6
             displayName: 'Replace values in yaml files'
             inputs:
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
               sources: '**/*.yaml'
               encoding: 'auto'
               tokenPattern: 'azpipelines'
