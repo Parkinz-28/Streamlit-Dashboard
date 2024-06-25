@@ -449,7 +449,7 @@ function CreateNewProject(props) {
       />
     );
   };
-  
+
   const displayStation = () => {
     return stations.map((element, index) => {
       const viewStationName = STATION_NAME_SCHEMA + [index] === STATION_NAME_ZERO ? t("StationName") : null;

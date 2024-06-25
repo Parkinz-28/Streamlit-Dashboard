@@ -124,7 +124,7 @@ const useCreateNewProject = (props) => {
     });
   },[countryData])
 
-  useEffect(() => {
+  useEffect(() => { 
     environmentData.data?.environment.map((data) => {
       return setEnvironmentList((prevValue) => [
         ...prevValue,
@@ -132,7 +132,7 @@ const useCreateNewProject = (props) => {
           selected: data.environment_name == ONSHORE
         }
       ]);
-    });  
+    });
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
         const isSelected =
@@ -147,7 +147,7 @@ const useCreateNewProject = (props) => {
       const defaultEnvironment = addDefaultEnvironment();
       setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
     }
-  }, [environmentData, data]);
+  }, [environmentData]);
   
   useEffect(() => {
     configurationData.data?.configuration_station.map((data) => {
@@ -168,7 +168,7 @@ const useCreateNewProject = (props) => {
       });
       setStudyData(studyData);
     }
-  }, [configurationData, data]);
+  }, [configurationData]);
 
   useEffect(() => {
     if (createProjectFlag) {
