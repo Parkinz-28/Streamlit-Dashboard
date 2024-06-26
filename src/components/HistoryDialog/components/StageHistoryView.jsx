@@ -35,7 +35,7 @@ const useStyles = makeStyles((theme) => ({
         width: "9px"
     },
     noteContentStyle: {
-        margin: "0px 0px -18px 25px",
+        margin: "0px 0px -18px 41px",
         display: "flex"
     },
     noteCommenttStyle: {
@@ -47,7 +47,7 @@ const useStyles = makeStyles((theme) => ({
         lineHeight: "21px"
     },
     publishedStudyStyle: {
-        margin: "0px 0px -15px 25px",
+        margin: "0px 0px -15px 61px",
         display: "flex",
         flexWrap: "wrap"
     },

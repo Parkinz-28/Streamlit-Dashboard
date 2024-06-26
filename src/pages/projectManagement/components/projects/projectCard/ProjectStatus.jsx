@@ -24,7 +24,7 @@ function ProjectStatus(props) {
       padding: `${
         props.data?.status === projectStatus.ON_HOLD ||
         props.data?.status === projectStatus.ARCHIVED
-          ? "3px 10px 0px 50px"
+          ? "3px 10px 0px 2px"
           : "7.5px 1px"
       }`,
     },

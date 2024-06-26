@@ -408,6 +408,38 @@ export const workspaceSlice = createSlice({
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;    
     },
+    processAutoBindings: (state, action) => {
+      const { bindingsToBeProcessed, bindingsToBeRemoved } = action.payload;
+      bindingsToBeRemoved.forEach((bindingData) => {
+        const { groupKey, parameterKey, updateKey, valueToBeDeleted } = bindingData;
+        let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
+        initParamObject[updateKey] = "";
+        initParamObject["isBinding"] = false;
+        initParamObject["isVectorGenerated"] = false;
+        initParamObject["isFormulaGenerated"] = false;
+        state.canvas.selectedNode.Input.IsInputDirty = true;
+        delete state.canvas.selectedNode.InputMetadata.aliases[valueToBeDeleted];
+        delete state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey]["errors"];
+      })
+      bindingsToBeProcessed.forEach((bindingData) => {
+        const {
+          parameterKey,
+          updateKey,
+          value,
+          metaDataKey,
+          aliasesData,
+        } = bindingData;
+
+        let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+        initParamObject[updateKey] = value.value;
+        initParamObject["isBinding"] = true;
+        initParamObject["isVectorGenerated"] = false;
+        initParamObject["isFormulaGenerated"] = false;
+        state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
+          aliasesData;
+        state.canvas.selectedNode.Input.IsInputDirty = true;
+      })
+    },
     updateFormulaVariablesInControlPanel: (state, action) => {
       const { formulaExpressions, formulaVariables, aliasesData } =
         action.payload;
@@ -643,6 +675,7 @@ export const {
   setWorkSpaceData,
   initiateCalculation,
   removeBindingValueInControlPanel,
+  processAutoBindings,
   resetCalculationTrigger,
   updateSelectedNodeInputDetails,
   updateArresterTableData,

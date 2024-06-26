@@ -24,7 +24,7 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: "5px",
     color: `${theme.hv.palette.atmosphere.atmo5}`,
     textOverflow: "ellipsis",
-    width: "130px"
+    maxWidth: "130px"
   },
   newTitleStyle: {
       backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
@@ -32,7 +32,7 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: "5px",
       textOverflow: "ellipsis",
       alignContent: "center",
-      width: "130px"
+      maxWidth: "130px"
   },
   nextStyle: {
     marginLeft: "5px",

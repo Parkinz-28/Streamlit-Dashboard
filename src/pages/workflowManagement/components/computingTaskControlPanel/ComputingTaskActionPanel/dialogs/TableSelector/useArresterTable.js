@@ -40,6 +40,7 @@ import { useTranslation } from "react-i18next";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { useSearchParams } from "react-router-dom";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
+import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -100,7 +101,6 @@ const useArresterTable = (props) => {
   const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
   const taskId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
-  const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
   const dispatch = useDispatch();
   const [openConfirmationDialog, setConfirmationDialog] = useState(false);
@@ -437,7 +437,7 @@ const useArresterTable = (props) => {
         if (map?.validdatabinding) {
           const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
           if (property.ui_type === TEXTBOX) {
-            const paramValue = initParamObject[map.target_param_key]?.value;
+            const paramValue = initArresterInputData[map.target_param_key]?.value;
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {
               const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
@@ -458,7 +458,7 @@ const useArresterTable = (props) => {
           const aliasesData = {
             sourceNodeId: parseInt(map?.sourcenodeid),
             path: map?.source_param_key,
-            sourceValue: map?.source_value,
+            sourceValue: convertBindingValueToString(map?.source_value),
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
             valueType: map?.value_type || null,

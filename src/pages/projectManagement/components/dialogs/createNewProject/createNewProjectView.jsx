@@ -15,7 +15,6 @@ import {
   HvPanel,
   HvCheckBox,
   HvSwitch,
-  HvTooltip,
   HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
@@ -30,7 +29,7 @@ import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { checkPrivileges } from "@core/utilities/privileges";
-import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO } from "@core/constants";
+import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
  
 const useStyles = makeStyles((theme) => ({
@@ -334,12 +333,6 @@ function CreateNewProject(props) {
     handleCancelDialog,
     stations,
     addStation,
-    name,
-    setName,
-    setShortName,
-    selectedCountry,
-    selectedEnvironment,
-    selectedConfiguration,
     countryList,
     environmentList,
     configurationList,
@@ -369,11 +362,12 @@ function CreateNewProject(props) {
   const [ isAddClicked, setIsAddClicked ] = useState(false);
 
   useEffect(() => {
-    const element = document.getElementById("AddStation");
     if (isAddClicked){
+      const element = document.getElementById("AddStation");
       element?.scrollIntoView();
+      setIsAddClicked(false);
     }
-  }, [stations,isAddClicked]);
+  }, [isAddClicked]);
 
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
@@ -384,7 +378,7 @@ function CreateNewProject(props) {
     return (
       <Controller
         name={""}
-        key={index}
+        key={STUDY + [index]}
         control={control}
         render={({ field: { name } }) => (
           <HvCheckBox
@@ -408,6 +402,7 @@ function CreateNewProject(props) {
       <Controller
         name={""}
         control={control}
+        key={STUDY + [index]}
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId}
@@ -424,55 +419,10 @@ function CreateNewProject(props) {
       ></Controller>
     );
   });
- 
-  const uniqueCountryListObject = countryList.map(JSON.stringify);
-  const uniqueSet = new Set(uniqueCountryListObject);
-  const uniqueArray = Array.from(uniqueSet).map(JSON.parse); 
-  const uniqueEnvironmentListObject = environmentList?.map(JSON.stringify);
-  const uniqueEnvironmentSet = new Set(uniqueEnvironmentListObject);
-  const uniqueEnvironmentArray = Array.from(uniqueEnvironmentSet).map(JSON.parse);
-  const uniqueConfigurationListObject = configurationList?.map(JSON.stringify);
-  const uniqueConfigurationSet = new Set(uniqueConfigurationListObject);
-  const uniqueConfigurationArray = Array.from(uniqueConfigurationSet).map(JSON.parse);
+
  
   const checkSelectedProjectDataKeys = Object.keys(props?.selectedProjectData || {}).length;
   const ifEditPriviliges = isEditPriviliges && !props.openProjectInfo && isProjectNotArchived;
-
-  const renderStationCountryDropdown = (element, index, name) => {
-    return (
-      <HvDropdown                   
-        maxHeight={200}                      
-        className={styling.stationGridStyle}
-        name={name}
-        label={
-          "stationCountry" + [index] === "stationCountry0"
-            ? t("StationCountry")
-            : null
-        }
-        id={"stationCountry" + [index]}
-        singleSelectionToggle={false}
-        values={
-          element?.stationCountry
-            ? element?.stationCountry
-            : uniqueArray
-        }
-        onChange={(selection) => {
-          const value = selection?.label;
-          addStationCountry(selection?.label, index);
-          setValue(name, value, { shouldValidate: true });
-          setIsDirty(true);
-        }}
-        classes={{
-        rootList: styling.dropDownList,
-      }}
-        status={parseStatus(name)}
-        showSearch
-        hasTooltips
-        statusMessage={parseStatusMessage(name)}
-        placeholder={t("DropdownDescriptionPlaceholder")}
-      />                
-    );
-  };
 
   const renderStationName = (element, index, name) => {
     return (
@@ -495,13 +445,11 @@ function CreateNewProject(props) {
         placeholder={t("DescriptionAreaPlaceHolder")}
         onBlur={(evt, value) => {
           setValue(name, value, { shouldValidate: true });
-          setName(value);
-          setShortName(value);
         }}
       />
     );
   };
-  
+
   const displayStation = () => {
     return stations.map((element, index) => {
       const viewStationName = STATION_NAME_SCHEMA + [index] === STATION_NAME_ZERO ? t("StationName") : null;
@@ -525,7 +473,39 @@ function CreateNewProject(props) {
               <Controller
                 name={"stationCountry" + [index]}
                 control={control}            
-                render={({ field: { name } }) => renderStationCountryDropdown(element, index, name)}
+                render={({ field: { name } }) => (
+                  <HvDropdown                   
+                    maxHeight={200}                      
+                    className={styling.stationGridStyle}
+                    name={name}
+                    label={
+                      "stationCountry" + [index] === "stationCountry0"
+                        ? t("StationCountry")
+                        : null
+                    }
+                    id={"stationCountry" + [index]}
+                    singleSelectionToggle={false}
+                    values={
+                      element?.stationCountry
+                        ? element?.stationCountry
+                        : countryList
+                    }
+                    onChange={(selection) => {
+                      const value = selection?.label;
+                      addStationCountry(selection?.label, index);
+                      setValue(name, value, { shouldValidate: true });
+                      setIsDirty(true);
+                    }}
+                    classes={{
+                    rootList: styling.dropDownList,
+                  }}
+                    status={parseStatus(name)}
+                    showSearch
+                    hasTooltips
+                    statusMessage={parseStatusMessage(name)}
+                    placeholder={t("DropdownDescriptionPlaceholder")}
+                  />                
+                )}
               />
             ) : (
               <div className={styling.viewOnly}>
@@ -581,7 +561,7 @@ function CreateNewProject(props) {
                     values={
                       element?.stationEnvironment
                         ? element?.stationEnvironment
-                        : uniqueEnvironmentArray
+                        : environmentList
                     }
                     onChange={(selection) => {
                       const value = selection?.label;
@@ -630,11 +610,11 @@ function CreateNewProject(props) {
                     values={
                       element?.stationConfiguration
                         ? element?.stationConfiguration
-                        : uniqueConfigurationArray
+                        : configurationList
                     }
                     onChange={(selection) => {
                       const value = selection?.label;
-                      addStationConfiguration(selection?.label, index);
+                      addStationConfiguration(value, index);
                       setValue(name, value, { shouldValidate: true });
                       setIsDirty(true);
                     }}
@@ -947,15 +927,9 @@ function CreateNewProject(props) {
                 startIcon={<Add />}
                 className={styling.addStationBtn}
                 onClick={() => {
-                  addStation(
-                    name,
-                    selectedCountry,
-                    selectedEnvironment,
-                    selectedConfiguration
-                  );
+                  addStation();
                   setIsAddClicked(true);
                 }}
-                onBlur={()=>setIsAddClicked(false)}
               >
                 {t("AddStation")}
               </HvButton>
