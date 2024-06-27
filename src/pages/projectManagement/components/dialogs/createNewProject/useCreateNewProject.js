@@ -16,7 +16,6 @@ import {
   NAME_SCHEMA,
   SHORT_NAME_SCHEMA,
   ENTER,
-  ACTIVE,
   PROJECT_UNIQUENESS_CHECK,
   ONSHORE
 } from "@core/constants";
@@ -31,14 +30,9 @@ const useCreateNewProject = (props) => {
   
   const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
-  const [name, setName] = useState("");
-  const [shortName, setShortName] = useState("");
   const [countryList, setCountryList] = useState([]);
   const [environmentList, setEnvironmentList] = useState([]);
   const [configurationList, setConfigurationList] = useState([]);
-  const [selectedCountry, setSelectedCountry] = useState([]);
-  const [selectedConfiguration, setSelectedConfiguration] = useState([]);
-  const [selectedEnvironment, setSelectedEnvironment] = useState([]);
   const [stations, setListOfStation] = useState([]);
   const [isDirty, setIsDirty] = useState(false);
   const [stationCount, setStationCount] = useState();
@@ -61,7 +55,7 @@ const useCreateNewProject = (props) => {
   const checkProjectConfigClicked = useSelector(
       (state) => state.workspaceStore.isProjectConfigClicked
     );
-
+  
   const [createNewProject, { loading, error }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
       {
@@ -88,7 +82,6 @@ const useCreateNewProject = (props) => {
     ],
   });
 
-  
   const { data } = useQuery(GET_ALL_STUDY);
   
   const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
@@ -108,12 +101,6 @@ const useCreateNewProject = (props) => {
   }, [privData, dispatch]);
 
   useEffect(() => {
-    countryData.data?.country.map((data) => {
-      return setCountryList((prevValue) => [
-        ...prevValue,
-        { label: data.country_name, selected: false },
-      ]);
-    });
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
         const isSelected =
@@ -126,9 +113,18 @@ const useCreateNewProject = (props) => {
       });
       setStudyData(studyData);
     }
-  }, [countryData, data]);
+  }, [data]);
 
-  useEffect(() => {
+  useEffect(()=>{
+    countryData.data?.country.map((data) => {
+      return setCountryList((prevValue) => [
+        ...prevValue,
+        { label: data.country_name, selected: false },
+      ]);
+    });
+  },[countryData])
+
+  useEffect(() => { 
     environmentData.data?.environment.map((data) => {
       return setEnvironmentList((prevValue) => [
         ...prevValue,
@@ -136,7 +132,7 @@ const useCreateNewProject = (props) => {
           selected: data.environment_name == ONSHORE
         }
       ]);
-    });  
+    });
     if (!loading && data?.study?.length > 0) {
       const studyData = data?.study.map((item, itemIndex) => {
         const isSelected =
@@ -151,7 +147,7 @@ const useCreateNewProject = (props) => {
       const defaultEnvironment = addDefaultEnvironment();
       setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
     }
-  }, [environmentData, data]);
+  }, [environmentData]);
   
   useEffect(() => {
     configurationData.data?.configuration_station.map((data) => {
@@ -172,13 +168,14 @@ const useCreateNewProject = (props) => {
       });
       setStudyData(studyData);
     }
-  }, [configurationData, data]);
+  }, [configurationData]);
 
   useEffect(() => {
     if (createProjectFlag) {
       handleStationCheck();
     }
   }, [stations, studyData]);
+
 
   useEffect(() => {
     if (
@@ -203,27 +200,26 @@ const useCreateNewProject = (props) => {
       });
       setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
       setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
-      props?.selectedProjectData?.project_stations?.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
         setValue("stationName" + index, i.station_name)
       );
-      props?.selectedProjectData?.project_stations?.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
         setValue("stationCountry" + index, i.country_name)
       );
-      props?.selectedProjectData?.project_stations?.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
         setValue("stationEnvironment" + index, i.environment_name)
       );
-      props?.selectedProjectData?.project_stations?.map((i, index) =>
+      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
         setValue("stationConfiguration" + index, i.configuration_name)
       );
 
       const stationData = props?.selectedProjectData?.project_stations;
-      stationData?.map((i) => i.station_name);
       const newStations = stationData?.map((item, index) => {
                 
         let tempCountryList = countryData.data?.country.map((data) => {
           return { label: data.country_name, selected: false };
         });
-        let ind = tempCountryList.findIndex((val) => {
+        let ind = tempCountryList?.findIndex((val) => {
           return val.label === item.country_name;
         });
         tempCountryList[ind].selected = true;
@@ -307,12 +303,7 @@ const useCreateNewProject = (props) => {
  
   //Function to add default environment
   const addDefaultEnvironment = () => {
-    const uniqueEnvironmentListObject = environmentList?.map(JSON.stringify);
-    const uniqueEnvironmentSet = new Set(uniqueEnvironmentListObject);
-    const uniqueEnvironmentArray = Array.from(uniqueEnvironmentSet).map(
-      JSON.parse
-    );
-    const defaultEnvironment = uniqueEnvironmentArray.map((item) => {
+    const defaultEnvironment = environmentList.map((item) => {
       if (item.label === ONSHORE) {
         return { ...item, label: ONSHORE, selected: true };
       }
@@ -480,7 +471,7 @@ const useCreateNewProject = (props) => {
 
   const studyCountCheck = () => {
     let count = 0;
-    studyData?.map((obj) => {
+    studyData?.forEach((obj) => {
       if (obj.checked) {
         count++;
       }
@@ -502,7 +493,7 @@ const useCreateNewProject = (props) => {
     const filteredStation = stations.filter((item, itemIndex) => {      
       return item.stationName !== "" && item.stationCountry !== "" && item.stationEnvironment !== "" && item.stationConfiguration !== "";
     });
-    const newfilteredStation = filteredStation.map((item) => {
+    const newfilteredStation = filteredStation.map((item, index) => {
       return {
         ...item,
         stationCountry: getStationCountry(item.stationCountry),
@@ -549,7 +540,7 @@ const useCreateNewProject = (props) => {
 
   const getStationCountry = (stationCountry) => {
     let label;
-    stationCountry.map((item) => {
+    stationCountry.forEach((item) => {
       if (item.selected === true) {
         label = item.label;
       }
@@ -559,7 +550,7 @@ const useCreateNewProject = (props) => {
 
   const getStationEnvironment = (stationEnvironment) => {
     let label;
-    stationEnvironment.map((item) => {
+    stationEnvironment.forEach((item) => {
       if (item.selected === true) {
         label = item.label;
       }
@@ -569,7 +560,7 @@ const useCreateNewProject = (props) => {
 
   const getStationConfiguration = (stationConfiguration) => {
     let label;
-    stationConfiguration.map((item) => {
+    stationConfiguration.forEach((item) => {
       if (item.selected === true) {
         label = item.label;
       }
@@ -713,15 +704,6 @@ const useCreateNewProject = (props) => {
     environmentData,
     configurationData,
     setListOfStation,
-    name,
-    setName,
-    setShortName,
-    selectedCountry,
-    setSelectedCountry,
-    selectedEnvironment,
-    setSelectedEnvironment,
-    selectedConfiguration,
-    setSelectedConfiguration,
     countryList,
     environmentList,
     configurationList,

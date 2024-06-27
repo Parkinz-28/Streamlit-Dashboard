@@ -741,7 +741,7 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
     }
      else {
       const parsedValue = parseFloat(value);
-      return value = parsedValue;
+      return value = [parsedValue];
     }
   };
 
@@ -758,28 +758,19 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
             noFiles += (mMax - mMin) / step + 1; 
         } 
     }
-    } else {
-      if(max?.length === min?.length && min?.length === pVal?.length && pVal?.length === qVal?.length) 
-        {
-          noFiles = 0;
-          let mMax = Math.ceil(Math.round(max / step * 1000) / 1000) * step;
-          let mMin = Math.floor(Math.round(min / step * 1000) / 1000) * step;
-          if (mMin <= mMax) {
-            noFiles += (mMax - mMin) / step + 1;
-          }
-        }
-    }
+    } 
 
     return Math.round(noFiles);
   };
 
   const getValueOrResolveValue = (initValues) => {
     if(initValues?.isBinding) {
-      return resolveAliases(
+      let resolvedValue = resolveAliases(
         initValues?.value,
         selectedNode.InputMetadata,
         SOURCEVALUE
       )
+      return getParsedValueForFileEstimate(JSON.parse(JSON.stringify(resolvedValue)))
     } else {
       return getParsedValueForFileEstimate(initValues?.value)
     }

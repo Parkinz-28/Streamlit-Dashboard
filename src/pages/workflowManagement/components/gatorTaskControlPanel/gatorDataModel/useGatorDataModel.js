@@ -213,7 +213,7 @@ const useGatorDataModel = (props) => {
             sourceUnit: sourceParamUnitValue,
             valueType: currentParam?.value_type,
             name: name,
-            sourceDisplayName:currentParam?.sourceDisplayName
+            sourceDisplayName:colAndRow
         };
 
         const newValue = {

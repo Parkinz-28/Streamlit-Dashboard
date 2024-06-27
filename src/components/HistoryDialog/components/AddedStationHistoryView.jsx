@@ -15,6 +15,10 @@ const useStyles = makeStyles((theme) => ({
         margin: "0px 0px 0px 0px",
         lineHeight: "21px"
     },
+    stationContentStyle: {
+        margin: "0px 0px 0px 16px",
+        lineHeight: "21px"
+    },
     stateStyle: {
         margin: "1px 0px 0px 5px",
         padding: "2px 4px 2px 4px",
@@ -40,7 +44,7 @@ const AddedStationHistoryView = (props) => {
                             </HvTypography>
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
-                            <HvTypography className={styling.stationNameStyle}>
+                            <HvTypography className={styling.stationContentStyle}>
                                 {t("StationCountryLabel")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
@@ -48,7 +52,7 @@ const AddedStationHistoryView = (props) => {
                             </HvTypography>
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
-                            <HvTypography className={styling.stationNameStyle}>
+                            <HvTypography className={styling.stationContentStyle}>
                                 {t("Site")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
@@ -56,7 +60,7 @@ const AddedStationHistoryView = (props) => {
                             </HvTypography>
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
-                            <HvTypography className={styling.stationNameStyle}>
+                            <HvTypography className={styling.stationContentStyle}>
                                 {t("Environment")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
@@ -64,7 +68,7 @@ const AddedStationHistoryView = (props) => {
                             </HvTypography>
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>
-                            <HvTypography className={styling.stationNameStyle}>
+                            <HvTypography className={styling.stationContentStyle}>
                                 {t("Configuration")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>

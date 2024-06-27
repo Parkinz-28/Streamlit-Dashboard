@@ -39,7 +39,7 @@ const useStyles = makeStyles((theme) => ({
         display: "flex"
     },
     stationFieldStyle: {
-        margin: "0px 0px 0px 0px",
+        margin: "0px 0px 0px 16px",
     },
     nextStyle: {
         marginLeft: "5px",

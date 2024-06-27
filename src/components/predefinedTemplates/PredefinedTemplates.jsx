@@ -208,14 +208,14 @@ const PredefinedTemplatesPopup = (props) => {
     },
     privateFlag: {
       position: "absolute",
-      paddingLeft: "4px",
+      paddingLeft: "5px",
       width: "50px",
       right: "8px",
       backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`
     },
     publicFlag: {
       position: "absolute",
-      paddingLeft: "4px",
+      paddingLeft: "8px",
       width: "50px",
       right: "8px",
       backgroundColor: `${theme.hv.palette.semantic.sema7}`

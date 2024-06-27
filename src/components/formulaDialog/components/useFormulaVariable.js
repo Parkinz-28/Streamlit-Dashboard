@@ -135,8 +135,7 @@ const useFormulaVariable = (props) => {
     if (props.variableDetails?.isBinding) {
       let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      if(!(Object.values(props.aliasesList).some((val)=> val.sourceNodeId === deleteNodeID)))
-        getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
+      getCanvasDetails?.deleteEdgesFunction(deleteNodeID)        
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
@@ -178,7 +177,6 @@ const useFormulaVariable = (props) => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
       setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
-       
         const newAliasesData = addDetailsToMetaData(
           props.aliasesList,
           path,
@@ -242,7 +240,7 @@ const useFormulaVariable = (props) => {
     let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId
     updateAliasesList({}, true);
     updateValue(null, props.index, VALUE, false);
-    getCanvasDetails?.deleteEdgesFunction?.(deleteNodeID);
+    getCanvasDetails?.deleteEdgesFunction(deleteNodeID);
   };
 
   const bindedPathValue = (value) => {
