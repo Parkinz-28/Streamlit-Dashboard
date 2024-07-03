@@ -281,8 +281,7 @@ const useArresterTable = (props) => {
       sourceValue: (sourceParamValue === EMPTY_VAL || sourceParamValue === null) ? "null" : parseFloat(sourceParamValue),
       origin: origin,
       sourceUnit: sourceParamUnitValue,
-      valueType: FLOAT,
-      name: name
+      valueType: FLOAT
     };
     const [paramkey, paramValue] = Object.entries(arrestInputJSON).find(([key]) => key === bindingItemData?.groupKey)
     if (paramkey != undefined && paramValue != undefined) {
@@ -461,8 +460,7 @@ const useArresterTable = (props) => {
             sourceValue: convertBindingValueToString(map?.source_value),
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
-            valueType: map?.value_type || null,
-            name: map?.source_param_key_displayname
+            valueType: map?.value_type || null
           };
 
 

@@ -206,7 +206,7 @@ const useFormulasWindow = (props) => {
     let sourceNodeIds = []
 
     const matchingElements = allaisisDataArray.filter(element1 =>
-      expList.some(element2 => element1.sourceDisplayName === element2.expressionPath)
+      expList.some(element2 => element1.uniqueRowColKey === element2.expressionPath)
     );
 
     matchingElements.forEach((data) => {

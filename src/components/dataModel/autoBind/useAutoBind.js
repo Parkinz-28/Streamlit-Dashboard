@@ -150,8 +150,7 @@ const useAutoBind = () => {
                                 sourceValue: convertBindingValueToString(map?.source_value) || null,
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
-                                valueType: map?.value_type || null,
-                                name: map?.source_param_key_displayname,
+                                valueType: map?.value_type || null
                             },
                         })
                     }
