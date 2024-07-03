@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
 import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -16,7 +16,7 @@ const useAutoBind = () => {
     const { displaySuccessSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
-    const [getAutoBindSourcesData] = useMutation(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
+    const [getAutoBindSourcesData] = useLazyQuery(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const TargetInstance = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails);
     const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);

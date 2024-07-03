@@ -328,7 +328,7 @@ export const GET_MAPPING_PARAMETERS = gql`query GetListMappingParameter($workspa
   }
 }`
 
-export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid: Int!, $taskinstanceid: Int!) {
+export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($workspaceid: Int!, $taskinstanceid: Int!) {
   fn_get_auto_bind_sources(args: {taskinstanceid: $taskinstanceid, workspaceid: $workspaceid}) {
     source_current_status
     source_node_name
