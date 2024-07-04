@@ -12,18 +12,20 @@ import {
   HvContainer,
   HvTag,
   HvTooltip,
-  HvOverflowTooltip
+  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-
 import { ICONS } from "@assets/icons/icons";
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useProjectDashboard from "./useProjectDashboard";
 import {
   Tool,
   Archives,
   Reset,
   ArchiveDropUp,
+  Forwards,
+  Home
 } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "@core/enums";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -43,6 +45,7 @@ const ProjectDashboard = (props) => {
     selectedStudies,
     handleStudyCardClick,
     projectInfo,
+    onHome,
     openEditProject,
     handleCreateProjectDialog,
     selectedProjectData,
@@ -154,9 +157,16 @@ const ProjectDashboard = (props) => {
     displayName: {
       fontSize: "20px",
       fontWeight: 400,
-      width: "150px",
+      maxWidth: "250px",
       lineHeight: "30px",
       color: theme.hv.palette.accent.acce1,
+      "@media (max-width: 767px)": {
+        maxWidth: "150px"
+      },
+      "@media (min-width: 980px)": {
+        maxWidth: "100%"
+      },
+      
     },
     fadedStyle: {
       fontSize: "20px",
@@ -175,6 +185,9 @@ const ProjectDashboard = (props) => {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
+      "& .MuiBreadcrumbs-separator":{
+        marginLeft:"0px"
+      }
     },
     tagDisable: {
       cursor: "default",
@@ -275,7 +288,12 @@ const ProjectDashboard = (props) => {
     },
     versionDetails: {
       height:'20px'
-    }
+    },
+    homeButton:{
+      padding:"0px",
+      paddingLeft:"6px",
+      minWidth:"0px"
+    },
   }));
   const classes = useStyles();
   const uid = uuidv4();
@@ -321,24 +339,29 @@ const ProjectDashboard = (props) => {
         <>
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
-              <HvTypography
-                className={classes.displayProjectName}
-                variant="highlight"
-                id="project-name"
-              >
-                <HvOverflowTooltip  className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
-                <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                  {projectInfo?.shortName?.toUpperCase()}
+              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb">
+                <HvButton className={classes.homeButton} onClick={() => onHome()} variant="ghost" startIcon = {<Home />} />
+                <div>
+                <HvTypography
+                  className={classes.displayProjectName}
+                  variant="highlight"
+                  id="project-name"
+                >
+                  <HvOverflowTooltip  className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
+                      ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
+                  <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
+                    {projectInfo?.shortName?.toUpperCase()}
+                  </HvTypography>
+                  <HvTag
+                    classes={{ disabled: classes.tagDisable }}
+                    disabled={projectInfo?.visibility === PRIVATE}
+                    label={projectInfo?.visibility}
+                    id="visibility-tag"
+                    className={classes.statusTag}
+                  />
                 </HvTypography>
-                <HvTag
-                  classes={{ disabled: classes.tagDisable }}
-                  disabled={projectInfo?.visibility === PRIVATE}
-                  label={projectInfo?.visibility}
-                  id="visibility-tag"
-                  className={classes.statusTag}
-                />
-              </HvTypography>
+                </div>
+              </Breadcrumbs>
               <div>
                 <HvButton
                   variant="ghost"
