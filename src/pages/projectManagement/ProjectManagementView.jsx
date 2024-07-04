@@ -163,10 +163,9 @@ function ProjectManagementView(props) {
                   ({
                   label: item.label,
                   value: item.value,
-                  selected: item.value === selectOption,
+                  selected: item.selected,
                 })
                 )}          
-                onChange={handleChange} 
                 singleSelectionToggle={false}
               />
               {initialDisplay ? (
@@ -175,7 +174,7 @@ function ProjectManagementView(props) {
                   ""
                 ) : (
                   <HvTypography id="projectLength" variant="sTitle">
-                    ({getAllProjectNum()})
+                    {/* ({getAllProjectNum()}) */}
                   </HvTypography>
                 )
               ) : allProjectsLoading ? (
