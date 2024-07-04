@@ -11,11 +11,10 @@ import {
   HvBanner,
   HvGrid
 } from "@hitachivantara/uikit-react-core";
-import { CompletedStep, Add, Delete, DocExcel, Deploy, Backwards, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
+import { CompletedStep, Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {Breadcrumbs} from '@mui/material';
-import Link from '@mui/material/Link';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
@@ -518,7 +517,7 @@ const WorkspaceHeaderView = (props) => {
           <HvGrid item xs={12} md={6} lg={6} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
               <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs}>
-                <HvButton className={classes.homeButton} onClick={() => props.onHomeClick()} variant="ghost" startIcon={<Home />} />
+                <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="ghost" startIcon={<Home />} />
                 <HvButton className={classes.titleMaxWidth} onClick={() => navigateToLandingPage()} variant="ghost" >
                   <HvOverflowTooltip variant='sTitle' className={classes.buttonStyle} data = {projectName} placement= "top"></HvOverflowTooltip>
                 </HvButton>

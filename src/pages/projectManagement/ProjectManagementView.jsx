@@ -17,7 +17,6 @@ import { ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
-import { ICONS } from "@assets/icons/icons";
 import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectManagementView(props) {
@@ -48,7 +47,7 @@ function ProjectManagementView(props) {
     selectOption,
     filterStatusDetails,
     roles,
-    getAllProjectNum
+    // getAllProjectNum
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
