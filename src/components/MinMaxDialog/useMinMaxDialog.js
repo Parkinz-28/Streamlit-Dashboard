@@ -11,7 +11,7 @@ import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/qu
 import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "@core/constants";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 const useMinMaxDialog = (props) => {
   const { nodes } = props;
@@ -379,7 +379,7 @@ const useMinMaxDialog = (props) => {
   };
   const handlePanel = async (data) => {
     props.setIsMMTSubmit(true);
-    getToken(instance, sasApiRequest).then((data) => {
+    getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
       postUpdateMinMaxToleranceRequest(token, payload).then((response) => {

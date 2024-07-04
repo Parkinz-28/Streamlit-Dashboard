@@ -477,7 +477,7 @@ const PredefinedTemplatesPopup = (props) => {
                           </div>
                           {
                             <HvDropDownMenu
-                              id={"item-dropDown" + [index]}
+                              id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}
                               disablePortal={true}

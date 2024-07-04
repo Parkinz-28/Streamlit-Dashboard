@@ -168,15 +168,16 @@ function ParameterInputDisplay(props) {
                     ? styling.opacityClass
                     : ""
                     }`}
-                  startIcon={<img alt="" src={ICONS.BIND} />}
+                    startIcon={<img alt="" src={ICONS.BIND} 
+                    onClick={() => {
+                      handleBinidngBtnClick(parameterDetails);
+                    }}
+                    />}
                   disabled={isProjectArchived ||
                     isPublished || currentExecutingStatus || isPreliminaryApproved ||
                     (initInputKeys !== null &&
                       (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed || isViewerRole
                   }
-                  onClick={() => {
-                    handleBinidngBtnClick(parameterDetails);
-                  }}
                   focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                 ></HvButton>)
               )}

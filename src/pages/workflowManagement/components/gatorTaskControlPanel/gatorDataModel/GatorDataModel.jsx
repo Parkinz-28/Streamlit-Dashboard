@@ -401,7 +401,7 @@ function GatorDataModel(props) {
       fontWeight: 400,
       display: "flex",
       fontStyle: "normal",
-      paddingRight: "32px",
+      paddingRight: "28px",
       width: "max-content",
       minWidth: 62,
       justifyContent: "center",

@@ -5,7 +5,7 @@ import FileDownload from 'react-file-download';
 
 import postAssetListRequest from "@core/services/executionService/assetListRequest";
 import postDownloadAssetRequest from "@core/services/executionService/downloadAssetRequest";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
@@ -26,7 +26,7 @@ const useDownloadAssetDialog = (props) => {
         nodeName: props.taskName
     };
     useEffect(() => {
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             postAssetListRequest(token, payload)
                 .then((res) => {
@@ -45,7 +45,7 @@ const useDownloadAssetDialog = (props) => {
     }
 
     const onDownloadClick = () => {
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             const payloadCopy = {
                 workspaceId: payload?.workspaceId,
