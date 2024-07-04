@@ -12,7 +12,7 @@ import { DISCARD_DRAFT_CHANGES, TASK_INSTANCE_HISTORY } from "@core/services/dat
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, HISTORY, options } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
@@ -215,7 +215,7 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(resetSelectedNode());
     const nodeCopiedFromId = props?.node?.data?.copiedFrom;
     if(isOtherEquipmentsOrPhVoltageTask){
-      await getToken(instance, sasApiRequest).then((data) => {
+      await getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),

@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { postQueueExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { taskExecutionStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
@@ -109,7 +109,7 @@ const useCalculateButton = (props) => {
     setCalculateClicked(false);
     props.setNewCalculateButtonVisible(false);
     props.setIsLoading(true);
-    getToken(instance, sasApiRequest).then((data) => {
+    getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId),
@@ -152,7 +152,7 @@ const useCalculateButton = (props) => {
     props.setShowOutputToggle(false);
     setExecutionStatus(taskExecutionStatus.Initiated);
     dispatch(setNodeExecutionStatus('Initiated'));
-    getToken(instance, sasApiRequest).then((data) => {
+    getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {

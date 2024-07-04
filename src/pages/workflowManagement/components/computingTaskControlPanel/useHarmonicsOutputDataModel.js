@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import postAssetListRequest from "@core/services/executionService/assetListRequest";
 import { setAssetList } from "../store/workspaceSlice";
 
@@ -21,7 +21,7 @@ const useHarmonicsOutputDataModel = (props) => {
         nodeName: props.taskName
     };
     useEffect(() => {
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             postAssetListRequest(token, payload)
                 .then((res) => {

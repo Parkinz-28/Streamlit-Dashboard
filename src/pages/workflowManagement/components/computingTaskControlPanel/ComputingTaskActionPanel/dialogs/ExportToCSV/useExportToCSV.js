@@ -4,7 +4,7 @@ import { useMsal } from "@azure/msal-react";
 
 import { getExportToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS } from "@core/constants";
 
@@ -209,7 +209,7 @@ const useExportToCSV = (props) => {
                 "paramInfo": paramValues
             }
             setIsLoading(true);
-            getToken(instance, sasApiRequest).then((data) => {
+            getToken(instance, utilityServiceApiRequest).then((data) => {
                 let token = data?.accessToken;
                 getExportToCSV(token, payload)
                 .then((response) => {

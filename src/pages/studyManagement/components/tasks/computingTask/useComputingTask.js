@@ -18,7 +18,7 @@ import { CREATE_COMPUTING_TASK, UPDATE_COMPUTING_TASK, DELETE_COMPUTING_TASK } f
 import { taskStatusEnum, computingOSEnum, computingApplicationEnum, computingMesureEnum } from "@core/enums";
 import { getToken } from "@core/services/authService/authService";
 import useFileService from "@core/services/fileService/useFileService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useComputingTask = (props) => {
@@ -225,7 +225,7 @@ const useComputingTask = (props) => {
       setIsLoading(true);
       let token, folderUrl, fileUrl;
       const uid = uuidv4();
-      await getToken(instance, sasApiRequest).then((data) => {
+      await getToken(instance, utilityServiceApiRequest).then((data) => {
         token = data?.accessToken;
       }).catch(err => {
         displayErrorSnackBar(t("ComputingFailedMessage"));
