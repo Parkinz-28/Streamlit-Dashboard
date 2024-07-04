@@ -115,7 +115,7 @@ function ProjectManagementView(props) {
       },
       "& .HvBaseDropdown-header:hover" : {
         border: "none",
-        background: "#41414133" 
+        background: "rgba(65, 65, 65, 0.2)" 
       },
       "& .HvDropdown-placeholder" : {
         fontFamily: "Open Sans",

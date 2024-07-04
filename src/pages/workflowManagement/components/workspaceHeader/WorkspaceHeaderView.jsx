@@ -104,7 +104,7 @@ const useStyles = makeStyles((theme) => ({
       margin:"0px"
     },
     "& .MuiButton-root:hover": {
-      backgroundColor: "#41414133",
+      backgroundColor: "rgba(65, 65, 65, 0.2)",
     },
   },
   workspaceDetailsRight: {
@@ -259,7 +259,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseDropdown-header:hover": {
       border: "none",
-      background: "#41414133"
+      background: "rgba(65, 65, 65, 0.2)",
     },
     "& .HvDropdown-placeholder": {
       fontFamily: "Open Sans",
