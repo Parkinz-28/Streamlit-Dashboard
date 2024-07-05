@@ -13,7 +13,7 @@ import {
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectManagement from "./useProjectManagement";
-import { ROLE_PRIVILEGES } from "@core/constants";
+import { ARCHIVED_PROJECTS, ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
@@ -23,7 +23,7 @@ import { checkPrivileges } from "@core/utilities/privileges";
 function ProjectManagementView(props) {
   const {
     projectDisplayType,
-    open,
+    openCreateProjectDialog,
     handleCreateProjectDialog,
     searchProjects,
     allProjectsData,
@@ -31,7 +31,7 @@ function ProjectManagementView(props) {
     searchDisplay,
     changeDetector,
     openFilterComponent,
-    display,
+    displayFilters,
     applyFilterData,
     setApplyFilterData,
     searchValue,
@@ -45,10 +45,11 @@ function ProjectManagementView(props) {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    selectOption,
+    selectProjectSortingPrefrence,
     filterStatusDetails,
     roles,
-    getAllProjectNum
+    handleProjectTypeChange,
+    selectProjectTypeOption
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -111,9 +112,13 @@ function ProjectManagementView(props) {
   }));
 
   const styling = useStyles();
-  const dropdownValues = [
+  const projectSortingDropdownOptions = [
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
+  ];
+  const projectDropdownValues = [
+    { label: t("Projects"), value: t("Projects") },
+    { label: t("Archived Projects"), value: t("Archived Projects") }
   ];
 
   return (
@@ -123,30 +128,24 @@ function ProjectManagementView(props) {
           <HvGrid xs={6} item>
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
-              {t("Projects")}
+                <HvDropdown
+                  className={styling.dropdownList}
+                  hasTooltips={true}
+                  values={projectDropdownValues.map(item =>
+                  ({
+                    label: item.label,
+                    value: item.value,
+                    selected: item.value === selectProjectTypeOption
+                  })
+                  )}
+                  onChange={handleProjectTypeChange}
+                  singleSelectionToggle={false}
+                />
               </HvTypography>
-              {initialDisplay ? (
-                allProjectsData?.search_projects.length === 0 ||
-                allProjectsData === undefined ? (
-                  ""
-                ) : (
-                  <HvTypography id="projectLength" variant="sTitle">
-                    ({getAllProjectNum()})
-                  </HvTypography>
-                )
-              ) : allProjectsLoading ? (
-                ""
-              ) : allProjectsData?.search_projects.length === 0 ? (
-                ""
-              ) : (
-                <HvTypography  id="projectLength" variant="sTitle">
-                  ({allProjectsData?.search_projects.length})
-                </HvTypography>
-              )}
             </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-             { checkPrivileges(roles, ROLE_PRIVILEGES.CREATE_PRIVATE_PROJECT) ? (
+             { checkPrivileges(roles, ROLE_PRIVILEGES.CREATE_PRIVATE_PROJECT) &&  selectProjectTypeOption !== ARCHIVED_PROJECTS ? (
               <HvButton
                 startIcon={<Add color="white" />}
                 category="primary"
@@ -161,9 +160,9 @@ function ProjectManagementView(props) {
             ) : (
               ""
             )}
-            {open && (
+            {openCreateProjectDialog && (
               <CreateNewProject
-                open={open}
+                open={openCreateProjectDialog}
                 handleCreateProjectDialog={handleCreateProjectDialog}
                 allProjectsRefetch={allProjectsRefetch}
               />
@@ -185,11 +184,11 @@ function ProjectManagementView(props) {
             <HvDropdown
             className={styling.dropdownList}
             hasTooltips={true}
-            values={dropdownValues.map(item => 
+            values={projectSortingDropdownOptions.map(item => 
               ({
               label: item.label,
               value: item.value,
-              selected: item.value === selectOption
+              selected: item.value === selectProjectSortingPrefrence
             })
             )}          
             onChange={handleChange} 
@@ -197,7 +196,7 @@ function ProjectManagementView(props) {
             />
           </HvGrid>
         </HvGrid>
-        {display && (
+        {displayFilters && (
           <TagFilters
             users={usersData?.search_users_for_assigned_roles}
             states={stateData}
@@ -213,7 +212,7 @@ function ProjectManagementView(props) {
         item
         lg={12}
         className={`${
-          display ? styling.gridItemFilterPadding : styling.gridItemtopPadding
+          displayFilters ? styling.gridItemFilterPadding : styling.gridItemtopPadding
         }`}
       >
         {projectDisplayType === "Grid" ? (
@@ -221,7 +220,7 @@ function ProjectManagementView(props) {
             initialDisplay={initialDisplay}
             searchDisplay={searchDisplay}
             searchValue={searchValue}
-            display={display}
+            displayFilters={displayFilters}
             isPinnedClicked={isPinnedClicked}
             setIsPinnedClicked={setIsPinnedClicked}
             allProjectsData={allProjectsData}

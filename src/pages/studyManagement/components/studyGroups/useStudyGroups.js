@@ -45,7 +45,6 @@ const useStudyGroups = (props) => {
                 "studyResourceGroupId": studyGroup.study_resource_group_id,
                 "objects":
                 {
-                    "filter_tags": null,
                     "filter_task_name": `%${searchValue}%`,
                     "filter_status": null
                 }

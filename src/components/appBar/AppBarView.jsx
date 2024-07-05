@@ -1,4 +1,3 @@
-import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons";
 import {
   HvHeader,
   HvButton,
@@ -11,12 +10,10 @@ import { useTranslation } from "react-i18next";
 
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
-import StudyLogo from "./component/StudyLogo";
 import HitachiLogo from "./component/HitachiLogo";
 import ProjectNavigation from "./component/ProjectNavigation";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ERROR_CODE_NO_ACCESS } from "@core/constants"
 
@@ -26,13 +23,10 @@ const AppBarView = () => {
     isWorkspacePage,
     projectNavColor,
     onHome,
-    onStudy,
     onProfile,
     onLogout,
     setAnchorEl,
-    onRoleNavigate,
     userInfo,
-    projectDetail,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     redirectToLogout,
@@ -95,7 +89,6 @@ const AppBarView = () => {
     },
   }));
   const classes = useStyles();
-  const appStyles = defaultAppStyles();
   const { t } = useTranslation();
 
   return (
@@ -142,28 +135,6 @@ const AppBarView = () => {
         ) : null}
 
         <HvHeaderActions>
-          <HvButton
-            icon
-            onClick={onRoleNavigate}
-            disabled
-            className={appStyles.hidingDom}
-          >
-            <HvBadge icon={<People />} />
-          </HvButton>
-          <HvButton
-            icon
-            onClick={onStudy}
-            disabled
-            className={`${classes.disabledStudy} ${appStyles.hidingDom}`}
-          >
-            <HvBadge icon={<StudyLogo />} />
-          </HvButton>
-          <HvButton icon disabled className={appStyles.hidingDom}>
-            <HvBadge icon={<Settings />} />
-          </HvButton>
-          <HvButton icon disabled className={appStyles.hidingDom}>
-            <HvBadge count={1} icon={<Alert />} />
-          </HvButton>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
             <ProfilePic value={userInfo?.value}></ProfilePic>
           </HvButton>

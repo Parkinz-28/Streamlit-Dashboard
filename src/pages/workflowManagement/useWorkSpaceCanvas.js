@@ -78,7 +78,7 @@ import {
     setPublishDialog
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import CustomEdge from "./components/workspaceEdges/customEdge";
 import { NumberRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -303,7 +303,7 @@ const useWorkSpaceCanvas = (props) => {
             if (res.data.project.filter((data) => {
                 return data.project_id == parseInt(urlProjectId) && data.project_id;
             }).length === 0) {
-                Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+                Navigate(`/${ROUTECONSTANT.NOTFOUND}`);
             };
         })
     }, [urlProjectId])
@@ -465,8 +465,8 @@ const useWorkSpaceCanvas = (props) => {
                     }
                     
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
-                        ? Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/?${searchParamExpand}`)
-                        : Navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
+                        ? Navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${res?.data?.get_specific_or_latest_workspace_version[0]?.version_num}/?${searchParamExpand}`)
+                        : Navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${studyShortName}/V${workSpaceSliceInfo.majorVersion}/${searchParamExpand}`)
                 }
                 dispatch(setOutdatePopup(false));
                 dispatch(setOutdatedPopupStatus(false));
@@ -502,6 +502,7 @@ const useWorkSpaceCanvas = (props) => {
             {
                 fetchPolicy: 'network-only'
             }).then((res) => {
+                debugger;
                 if (res) {
                    dispatch(
                     loadProjectDetails({
@@ -634,7 +635,7 @@ const useWorkSpaceCanvas = (props) => {
 
     useEffect(() => {
         if (projectId && !validProjectIDs?.includes(urlProjectId)) {
-            Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+            Navigate(`/${ROUTECONSTANT.NOTFOUND}`);
         }
     }, [projectId, urlProjectId]);
 
@@ -663,7 +664,7 @@ const useWorkSpaceCanvas = (props) => {
                 );
             isValidStudy && setSelectedStudyIndex(study?.study_id);
             if (!isValidStudy) {
-                Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+                Navigate(`/${ROUTECONSTANT.NOTFOUND}`);
             }
         }
     }, [
@@ -739,7 +740,7 @@ const useWorkSpaceCanvas = (props) => {
             }
             handleSaveClick();
             Navigate(
-                `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                `/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
             );
             resetDefaults();
             setUnsavedBindingRemoved(false)
@@ -1944,7 +1945,7 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setPublishDialog(true));
             } else if(clicked.isDashboardButtonClicked) {
                 setWorkSpaceState(true);
-                Navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
+                Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
                 handleSaveClick();
                 resetDefaults();
             }
@@ -1957,7 +1958,7 @@ const useWorkSpaceCanvas = (props) => {
                 setSelection(index);
                 handleStudyChange(study.study_id);
                 Navigate(
-                    `/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
+                    `/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
                 );
             }
             if (DROPDOWN_VERSION === studyOrStageLabel) {
@@ -1971,7 +1972,7 @@ const useWorkSpaceCanvas = (props) => {
             }
         }
         if (workSpaceSliceInfo.projectIconClick) {
-            Navigate(`/${ROUTECONTANT.PROJECT}`);
+            Navigate(`/${ROUTECONSTANT.PROJECT}`);
         }
         dispatch(setProjectIconClick(false));
         dispatch(setAggregatorPanelDirty(false));

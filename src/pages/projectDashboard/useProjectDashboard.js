@@ -4,7 +4,7 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from "react-redux";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA} from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
@@ -62,7 +62,7 @@ const useProjectDashboard = () => {
           return data?.project_id == urlProjectId && data?.project_id;
         });
       if(data?.length === 0){ 
-        Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+        Navigate(`/${ROUTECONSTANT.NOTFOUND}`);
       }
       
      });
@@ -108,7 +108,7 @@ const useProjectDashboard = () => {
   }, [urlProjectId, isDetailsUpdated, workSpaceId])
 
   const handleStudyCardClick = (item) => {
-    const baseURL = `/${ROUTECONTANT.WORKSPACE}/${projectInfo?.projectId}`;
+    const baseURL = `/${ROUTECONSTANT.WORKSPACE}/${projectInfo?.projectId}`;
     Navigate({ pathname: `${baseURL}/${item?.short_name}` });
   }
 

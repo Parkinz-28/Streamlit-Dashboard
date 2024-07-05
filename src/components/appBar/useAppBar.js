@@ -5,7 +5,7 @@ import { useSelector,useDispatch } from 'react-redux';
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
@@ -30,7 +30,7 @@ const useAppBar = () => {
   const [projectNavColor, setProjectNavColor] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
-  const isWorkspacePage = param[1] === ROUTECONTANT.WORKSPACE ? true : false
+  const isWorkspacePage = param[1] === ROUTECONSTANT.WORKSPACE ? true : false
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
@@ -79,7 +79,7 @@ const useAppBar = () => {
     if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
       return
     } else {
-      Navigate(`/${ROUTECONTANT.PROJECT}`)
+      Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));
       dispatch(setOutdatePopup(false));
       dispatch(setOutdatedPopupStatus(false));
@@ -92,7 +92,7 @@ const useAppBar = () => {
 
   useEffect(() => {
     let param = location.pathname.split('/');
-    if (param[1] === ROUTECONTANT.PROJECT || param[1] === '') {
+    if (param[1] === ROUTECONSTANT.PROJECT || param[1] === '') {
       setProjectNavColor(true);
     }
   }, [projectNavColor]);
@@ -126,7 +126,7 @@ const useAppBar = () => {
 
   }, [studiesLoading, selectedStudies]);
   useEffect(() => {
-    if (projectDetail?.project_name || param[1] === ROUTECONTANT.WORKSPACE ) {
+    if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE ) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
     dispatch(setWorkspaceUsedBy(value));
@@ -138,13 +138,6 @@ const useAppBar = () => {
       dispatch(setLogOutState(false));
     }
   }, [openCloseConfirmationDialog])
-  /**
-   * Redirect to study managment page
-   */
-  const onStudy = () => {
-    setProjectNavColor(false);
-    Navigate(`/${ROUTECONTANT.STUDY}`);
-  }
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
@@ -159,7 +152,7 @@ const useAppBar = () => {
   }
   const onLogout = () => {
     handleLogout(instance);
-    Navigate(`/${ROUTECONTANT.LOGIN}`);
+    Navigate(`/${ROUTECONSTANT.LOGIN}`);
     localStorage.removeItem(IS_LOGGED_IN);
   }
 
@@ -167,14 +160,7 @@ const useAppBar = () => {
     setAnchorEl(event.currentTarget);
   };
 
-  /**
-   * Redirect to Role Management page
-   */
-  const onRoleNavigate = () => {
-    setProjectNavColor(false);
-    Navigate(`/${ROUTECONTANT.ROLE}`)
-  };
-  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo }
+  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, userInfo, projectInfo }
 };
 
 export default useAppBar;
