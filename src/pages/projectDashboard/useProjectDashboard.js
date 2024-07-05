@@ -27,9 +27,6 @@ const useProjectDashboard = () => {
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
-  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const Navigate = useNavigate();
