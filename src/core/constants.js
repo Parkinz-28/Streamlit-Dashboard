@@ -685,5 +685,6 @@ export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION= "0";
+export const MSAL_LOCAL_STORAGE = "localStorage"
 
 

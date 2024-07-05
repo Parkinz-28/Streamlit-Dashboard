@@ -61,7 +61,7 @@ import {
 import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
 import { useQuery } from "@apollo/client";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -251,7 +251,7 @@ const useFormulasDialog = (props) => {
         variables: variablesData,
         expression: expressionData,
       };
-      getToken(instance, sasApiRequest)
+      getToken(instance, utilityServiceApiRequest)
         .then((data) => {
           const token = data?.accessToken;
           postFormulaEvaluationRequest(token, payload)
@@ -501,7 +501,7 @@ const useFormulasDialog = (props) => {
         variables: variablesData,
         expression: expressionData,
       };
-      getToken(instance, sasApiRequest)
+      getToken(instance, utilityServiceApiRequest)
         .then((data) => {
           const token = data?.accessToken;
           postFormulaEvaluationRequest(token, payload)

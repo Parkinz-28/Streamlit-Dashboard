@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useParams } from "react-router-dom";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 
@@ -207,7 +207,7 @@ const useExportTseToExcel = (props) => {
         inputParamInfo: paramValues,
       };
       setIsLoading(true);
-      getToken(instance, sasApiRequest).then((data) => {
+      getToken(instance, utilityServiceApiRequest).then((data) => {
         let token = data?.accessToken;
         getExportTseTableToExcel(token, payload)
           .then((response) => {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getExportCanvasToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { useLazyQuery } from "@apollo/client";
@@ -95,7 +95,7 @@ const useExportCanvas = (props) => {
           "gatorTaskInstanceInfo": aggregatorName
         }
         setIsLoading(true);
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             let token = data?.accessToken;
             getExportCanvasToCSV(token, payload)
             .then((response) => {

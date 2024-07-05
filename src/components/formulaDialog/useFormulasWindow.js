@@ -2,7 +2,7 @@ import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
@@ -244,7 +244,7 @@ const useFormulasWindow = (props) => {
       variables: returnVariablesData(variablesList),
       expression: returnExpressionData(expressionList),
     };
-    getToken(instance, sasApiRequest)
+    getToken(instance, utilityServiceApiRequest)
       .then((data) => {
         const token = data?.accessToken;
         postFormulaEvaluationRequest(token, payload)
