@@ -144,7 +144,7 @@ const WorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
-        onHome
+        redirectToHome
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -275,7 +275,7 @@ const WorkSpaceCanvas = (props) => {
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             buttonLoader={buttonLoader}
-                            onHomeClick={onHome}
+                            onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>

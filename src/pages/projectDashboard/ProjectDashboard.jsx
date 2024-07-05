@@ -45,7 +45,7 @@ const ProjectDashboard = (props) => {
     selectedStudies,
     handleStudyCardClick,
     projectInfo,
-    onHome,
+    redirectToAllProject,
     openEditProject,
     handleCreateProjectDialog,
     selectedProjectData,
@@ -340,7 +340,7 @@ const ProjectDashboard = (props) => {
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
               <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb">
-                <HvButton className={classes.homeButton} onClick={() => onHome()} variant="ghost" startIcon = {<Home />} />
+                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} />
                 <div>
                 <HvTypography
                   className={classes.displayProjectName}

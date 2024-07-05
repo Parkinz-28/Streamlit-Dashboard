@@ -10,10 +10,9 @@ import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA} from
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
-import { projectConfigClickHandle, loadProjectDetails, updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
-import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, resetButtons } from "@pages/workflowManagement/workspaceManagementSlice";
+import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 const useProjectDashboard = () => {
   const [loadingPage, setLoadingPage] = useState(false);
   const { urlProjectId, projectStage } = useParams();
@@ -171,23 +170,8 @@ const useProjectDashboard = () => {
       setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
     }catch(error){};
   }
-  const onHome = () => {
-    dispatch(setProjectIconClick(true));
-    dispatch(setHomeButtonClicked(true));
-    if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
-      dispatch(displayTemplates(false));
-    }
-    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
-      return
-    } else {
-      Navigate(`/${ROUTECONTANT.PROJECT}`)
-      dispatch(setAllVersions([]));
-      dispatch(setOutdatePopup(false));
-      dispatch(setOutdatedPopupStatus(false));
-      dispatch(updateIsPublished(false));
-      dispatch(resetButtons());
-    }
-    document.title = t('Gridstar');
+  const redirectToAllProject = () => {
+    dispatch(onHomeClicked(true));
   };
 
   const openPanel = (item) => {
@@ -276,7 +260,7 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    onHome
+    redirectToAllProject
   }
 }
 

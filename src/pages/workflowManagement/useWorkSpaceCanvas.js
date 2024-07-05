@@ -76,7 +76,7 @@ import {
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
     setPublishDialog,
-    setHomeButtonClicked
+    onHomeClicked
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONSTANT from "@core/routeConstants";
@@ -2403,25 +2403,10 @@ const useWorkSpaceCanvas = (props) => {
         }
     }
 
-    const onHome = () => {
-        dispatch(setProjectIconClick(true));
-        dispatch(setHomeButtonClicked(true));
-        if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
-          dispatch(displayTemplates(false));
-        }
-        if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
-          return
-        } else {
-          Navigate(`/${ROUTECONSTANT.PROJECT}`)
-          dispatch(setAllVersions([]));
-          dispatch(setOutdatePopup(false));
-          dispatch(setOutdatedPopupStatus(false));
-          dispatch(updateIsPublished(false));
-          dispatch(resetButtons());
-          sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-        }
-        document.title = t('Gridstar');
+    const redirectToHome = () => {
+        dispatch(onHomeClicked(true));
       };
+
     return {
         reactFlowWrapper,
         addTextNode,
@@ -2535,7 +2520,7 @@ const useWorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
-        onHome
+        redirectToHome
     };
 };
 
