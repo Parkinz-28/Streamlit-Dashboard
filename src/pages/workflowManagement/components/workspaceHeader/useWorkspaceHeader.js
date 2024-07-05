@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONSTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -94,7 +94,8 @@ const useWorkspaceHeader = (props) => {
   }
   }, [currWorkspaceIsEyeCanvas])
 
-  const handleStudyTabsChange = (e, data, index) => {
+  const handleStudyTabsChange = (data) => {
+    let index = data?.key;
     dispatch(updateIsPublished(false));
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
@@ -206,6 +207,9 @@ const useWorkspaceHeader = (props) => {
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
+      case NEW_VERSION:
+        handleVersionCreation();
+      break;
       case VERSION_HISTORY:
            setOpenHistoryDialog(true);
            setOpenCanvasHistoryView(true);

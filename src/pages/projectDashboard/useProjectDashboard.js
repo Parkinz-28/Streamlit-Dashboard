@@ -12,7 +12,7 @@ import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
-
+import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 const useProjectDashboard = () => {
   const [loadingPage, setLoadingPage] = useState(false);
   const { urlProjectId, projectStage } = useParams();
@@ -167,6 +167,9 @@ const useProjectDashboard = () => {
       setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
     }catch(error){};
   }
+  const redirectToAllProject = () => {
+    dispatch(onHomeClicked(true));
+  };
 
   const openPanel = (item) => {
     if (item.id === PROJECT_HISTORY) {
@@ -254,6 +257,7 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     viewPublish,
+    redirectToAllProject
   }
 }
 

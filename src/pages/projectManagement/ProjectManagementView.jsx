@@ -8,7 +8,7 @@ import {
   HvGrid,
   HvInput,
   HvTypography,
-  HvDropdown,
+  HvDropdown
 } from "@hitachivantara/uikit-react-core";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
@@ -17,7 +17,6 @@ import { ARCHIVED_PROJECTS, ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
-import { ICONS } from "@assets/icons/icons";
 import { checkPrivileges } from "@core/utilities/privileges";
 
 function ProjectManagementView(props) {
@@ -54,8 +53,13 @@ function ProjectManagementView(props) {
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
     container: {
-      padding: "15px 20px 0px 20px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo2,
+      borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      padding: "16px",
+    },
+    dropdownListContainer: {
+        minWidth: "165px",
     },
     rightBase: {
       display: "flex",
@@ -73,7 +77,6 @@ function ProjectManagementView(props) {
       overflowX: "hidden",
     },
     gridItemFilterPadding: {
-      paddingTop: "10px",
       overflowY: "auto",
       overflowX: "hidden",
     },
@@ -85,7 +88,9 @@ function ProjectManagementView(props) {
       zIndex: "9",
       background: `${theme.hv.palette.atmosphere.atmo2}`,
     },
-    filterStyles: { paddingBottom: "10px" },
+    filterStyles: { 
+      marginTop: "6px",
+    },
     filterIcon: {
       marginRight: "12px",
       backgroundColor: `${
@@ -96,9 +101,31 @@ function ProjectManagementView(props) {
       display: "flex"
     },
     dropdownList: {
-      width: "120px",
+      width: "150px",
       marginLeft: "8px",
       marginRight: "8px"
+     },
+     filterDropDown:{
+      width: "auto",
+      minWidth:"122px",
+      borderRadius:"2px",
+      height:'32px',
+      padding: '0px 0px 0px 8px',
+      "& .HvBaseDropdown-header" : {
+        border:"none"
+      },
+      "& .HvBaseDropdown-header:hover" : {
+        border: "none",
+        background: "rgba(65, 65, 65, 0.2)" 
+      },
+      "& .HvDropdown-placeholder" : {
+        fontFamily: "Open Sans",
+        fontSize: "20px",
+        fontWeight: "400",
+        lineHeight: "30px",
+        letterSpacing: "0.36px",
+        textAlign: "left"
+      }
      },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -124,12 +151,15 @@ function ProjectManagementView(props) {
   return (
     <>
       <HvContainer className={styling.container}>
-        <HvGrid container className={styling.filterStyles}>
-          <HvGrid xs={6} item>
+        <HvGrid container>
+          <HvGrid xs={12} sm={6} item>
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
                 <HvDropdown
-                  className={styling.dropdownList}
+                   className={styling.filterDropDown}
+                   classes={{
+                     rootList: styling.dropdownListContainer,
+                   }}
                   hasTooltips={true}
                   values={projectDropdownValues.map(item =>
                   ({
@@ -180,10 +210,10 @@ function ProjectManagementView(props) {
               <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>
             <HvTypography className={styling.splitter}></HvTypography>
-            <img alt = {""} src={ICONS.SORT} />
             <HvDropdown
             className={styling.dropdownList}
             hasTooltips={true}
+            variableWidth
             values={projectSortingDropdownOptions.map(item => 
               ({
               label: item.label,
@@ -196,6 +226,12 @@ function ProjectManagementView(props) {
             />
           </HvGrid>
         </HvGrid>
+      </HvContainer>
+      <HvGrid
+      item
+      lg={12}
+      className={styling.filterStyles}
+      >
         {displayFilters && (
           <TagFilters
             users={usersData?.search_users_for_assigned_roles}
@@ -207,7 +243,7 @@ function ProjectManagementView(props) {
             studyTags={props.studyTags}
           />
         )}
-      </HvContainer>
+      </HvGrid>
       <HvGrid
         item
         lg={12}

@@ -51,6 +51,7 @@ const initialState = {
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
+  isHomeButtonClicked:false
 };
 
 export const workspaceManagementSlice = createSlice({
@@ -209,6 +210,9 @@ export const workspaceManagementSlice = createSlice({
     },
     integratorStatus:(state,action) =>{
       state.integratorStatusNode = action.payload;
+    },
+    onHomeClicked:(state,action)=>{
+      state.isHomeButtonClicked = action.payload
     }
   },
 });
@@ -263,7 +267,8 @@ export const {
   setUpdatePullClicked,
   setPublishDialog,
   integratorStatus,
-  setSelectedDropdownVersionWorkspace
+  setSelectedDropdownVersionWorkspace,
+  onHomeClicked
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

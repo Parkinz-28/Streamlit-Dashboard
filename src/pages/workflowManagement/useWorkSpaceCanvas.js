@@ -75,7 +75,8 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    setPublishDialog
+    setPublishDialog,
+    onHomeClicked
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONSTANT from "@core/routeConstants";
@@ -502,7 +503,6 @@ const useWorkSpaceCanvas = (props) => {
             {
                 fetchPolicy: 'network-only'
             }).then((res) => {
-                debugger;
                 if (res) {
                    dispatch(
                     loadProjectDetails({
@@ -2403,6 +2403,9 @@ const useWorkSpaceCanvas = (props) => {
         }
     }
 
+    const redirectToHome = () => {
+        dispatch(onHomeClicked(true));
+      };
 
     return {
         reactFlowWrapper,
@@ -2516,7 +2519,8 @@ const useWorkSpaceCanvas = (props) => {
         addText,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader
+        buttonLoader,
+        redirectToHome
     };
 };
 

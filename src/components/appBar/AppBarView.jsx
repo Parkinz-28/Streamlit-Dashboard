@@ -2,7 +2,6 @@ import {
   HvHeader,
   HvButton,
   HvBadge,
-  HvStack,
   HvHeaderActions
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
@@ -11,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
-import ProjectNavigation from "./component/ProjectNavigation";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -20,8 +18,6 @@ import { ERROR_CODE_NO_ACCESS } from "@core/constants"
 const AppBarView = () => {
   const {
     anchorEl,
-    isWorkspacePage,
-    projectNavColor,
     onHome,
     onProfile,
     onLogout,
@@ -30,7 +26,6 @@ const AppBarView = () => {
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     redirectToLogout,
-    projectInfo
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -44,6 +39,9 @@ const AppBarView = () => {
     },
     gridStarIcon: {
       padding: "0px",
+      "&:hover": {
+        background: "none",
+      },
     },
     disabledStudy: {
       opacity: "0.4",
@@ -108,32 +106,6 @@ const AppBarView = () => {
         >
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
-        {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
-          <HvButton
-            id="gridStarHomeBtn"
-            className={`${classes.homeWrapper} ${isWorkspacePage ? classes.homeIconsHover : classes.homeWrapperBackground}`}
-            icon
-            onClick={onHome}
-          >
-            <HvBadge
-              icon={
-                <ProjectNavigation
-                  projectNavColor={projectNavColor}
-                  isWorkspacePage={isWorkspacePage}
-                />
-              }
-            />
-          </HvButton>
-        ) : null}
-
-        {isWorkspacePage && projectInfo ? (
-          <HvStack className={classes.projectDetails}>
-            <div className={classes.projectNameText}>
-              {projectInfo?.projectName}
-            </div>
-          </HvStack>
-        ) : null}
-
         <HvHeaderActions>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
             <ProfilePic value={userInfo?.value}></ProfilePic>
