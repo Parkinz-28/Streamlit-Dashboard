@@ -201,20 +201,16 @@ const useFormulasWindow = (props) => {
     }
   }
 
-  const deleteEdgesWhenFormulaAdded = (allaisisDataArray, expList) => {
+  const deleteEdgesWhenFormulaAdded = (allaisisDataArray, keyNameArray) => {
+    let matches = [];
+    allaisisDataArray?.forEach(obj => {
+      if (keyNameArray?.includes(obj.sourceDisplayName)) {
+        matches?.push(obj?.sourceNodeId);
+      }
+    });
 
-    let sourceNodeIds = []
-
-    const matchingElements = allaisisDataArray.filter(element1 =>
-      expList.some(element2 => element1.uniqueRowColKey === element2.expressionPath)
-    );
-
-    matchingElements.forEach((data) => {
-      sourceNodeIds.push(data.sourceNodeId)
-    })
-
-    if (sourceNodeIds.length > 0) {
-      getCanvasDetails?.deleteEdgesFunction(sourceNodeIds)
+    if (matches.length > 0) {
+      getCanvasDetails?.deleteEdgesFunction(matches)
     }
   }
 
@@ -254,9 +250,11 @@ const useFormulasWindow = (props) => {
         postFormulaEvaluationRequest(token, payload)
           .then((res) => {
             const keysToUpdate = [];
+            let keyNameArray = []
             validateAllVariables();
             let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
+              keyNameArray.push(value?.expressionName?.split('.').pop())
               keysToUpdate.push(value?.expressionPath);
             })
             const errorsList = updateErrorsList(updatedList);
@@ -278,7 +276,7 @@ const useFormulasWindow = (props) => {
               );
               closeFormulaDialog();
               let allaisisDataArray = Object.values(aliasesList)
-              deleteEdgesWhenFormulaAdded(allaisisDataArray, expressionList);
+              deleteEdgesWhenFormulaAdded(allaisisDataArray, keyNameArray);
             }
           })
           .catch((error) => {});
