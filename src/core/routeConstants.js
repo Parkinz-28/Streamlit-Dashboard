@@ -1,14 +1,11 @@
-const ROUTECONTANT = {
+const ROUTECONSTANT = {
   PROJECT: "project",
-  STUDY: "study",
-  EXECUTION: "execution",
-  CONFIGURATION: "configuration",
   WORKSPACE: "workspace",
-  ROLE: "roles",
   LOGIN: "login",
   NOTFOUND: "404",
   NOACCESS: "401",
-  ProjectLanding: 'projectLanding'
+  ProjectLanding: 'project-landing',
+  ARCHIVEDPROJECTS:'archived-projects'
 }
 
-export default ROUTECONTANT;
+export default ROUTECONSTANT;

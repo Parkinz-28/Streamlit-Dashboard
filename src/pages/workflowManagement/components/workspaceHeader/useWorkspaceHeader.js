@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
@@ -130,7 +130,7 @@ const useWorkspaceHeader = (props) => {
           sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
+          navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
         }
       }
     }
@@ -275,7 +275,7 @@ const useWorkspaceHeader = (props) => {
         isDashboardButtonClicked: true
       }));
     } else {
-        navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
+        navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     }
   }

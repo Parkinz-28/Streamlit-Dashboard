@@ -281,12 +281,12 @@ function ProjectCard({
     },
     {
       id: ARCHIVE,
-      label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+      label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} />,
       icon: <Archives />,
     }
   ]
 
-  const statusData = (status) => {
+  const projectStatusData = (status) => {
     return status === projectStatus?.ARCHIVED
     ? {
         id: UNARCHIVE,
@@ -295,7 +295,7 @@ function ProjectCard({
       }
     : {
         id: ARCHIVE,
-        label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+        label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} />,
         icon: <Archives />,
       }
   }
@@ -310,24 +310,12 @@ function ProjectCard({
       ]
     : data?.status === projectStatus?.ARCHIVED
     ? [
-      {
-        id: PROJECT_INFO,
-        label: <HvOverflowTooltip data={"Project Info"} />,
-        icon: <Info />,
-      },
-      contextOptions[1],
-      statusData(data.status) 
-      ]
-    : data?.status === projectStatus?.COMPLETED
-    ? [
-      contextOptions[0],
-      contextOptions[1],
-      contextOptions[2],
+      projectStatusData(data.status) 
       ]
     : [
       contextOptions[0],
       contextOptions[1],
-      statusData(data.status) 
+      projectStatusData(data.status) 
       ];
 
   const displayTags = (tagData, maxTagNum) => {

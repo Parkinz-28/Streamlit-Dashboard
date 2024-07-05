@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { useNavigate } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 import {
   PIN_PROJECTS,
@@ -18,9 +18,8 @@ import {
   GET_PROJECT_DETAILS,
   SEARCH_PROJECTS
 } from "@core/services/dataService/projects/queries";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { loadProjectDetails } from '@pages/workflowManagement/components/store/workspaceSlice';
 
 const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   /**
@@ -43,10 +42,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [openProjectInfo, setOpenProjectInfo] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const dispatch = useDispatch();
   const [overflowActive, setOverflowActive] = useState(false);
   const projectTitleRef = useRef(null);
-
+  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const isOverflowActive = (event) => {
     return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
   }
@@ -67,8 +65,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
             filter_status: null,
             filter_fromdate: null,
             filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: null,
@@ -79,6 +75,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         query: GET_PINNED_PROJECTS,
         variables: {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+          status: filterStatus
         },
       },
       {
@@ -165,6 +162,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         query: GET_PINNED_PROJECTS,
         variables: {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+          status: filterStatus
         },
       },
       {
@@ -174,8 +172,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
             filter_status: null,
             filter_fromdate: null,
             filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: null,
@@ -201,9 +197,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
           objects: {
             filter_status: null,
             filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
+            filter_todate: null
           },
           filter_limit: null,
           filter_offset: null,
@@ -214,6 +208,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
         query: GET_PINNED_PROJECTS,
         variables: {
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+          status: filterStatus
         },
       },
       {
@@ -247,15 +242,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * pinning the Project
    */
   const pinningProject = (projectData,pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    let sortedProjects = pinnedProjectsData && [
-      ...pinnedProjectsData.pinned_project,
-    ];
-    let sortedpinned = [];
-    sortedProjects?.forEach((e) => {
-      if (e.project) {
-        sortedpinned.push(e);
-      }
-    });
     setIsIconDisabled(true);
     const getPinProjectResponse = pinProjects({
       variables: {
@@ -286,23 +272,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * Displaying expert group popup
    */
   const handleGroups = (event, label, data) => {
-    event.preventDefault();
-    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]));
-    const selectedGroup = label;
-    dispatch(
-      loadProjectDetails({
-        projectId: data?.project_id,
-        groupName: selectedGroup,
-        studyName: selectedFirstStudy?.short_name,
-        projectName: data?.project_name,
-        studies: studiesData?.study,
-        projectStatus: data?.status,
-        visibility: data?.visibility,
-        shortName: data?.short_name,
-        projectStage: data?.project_stage
-      })
-    );
-    Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}`);
+    Navigate(`/${ROUTECONSTANT.ProjectLanding}/${data?.project_id}`);
   };
 
 
