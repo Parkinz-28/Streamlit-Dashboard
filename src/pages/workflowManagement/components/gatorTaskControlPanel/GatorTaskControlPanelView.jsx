@@ -42,7 +42,7 @@ function GatorTaskControlPanelView(props) {
     handleDiscardDraft,
     setConfirmationDialog,
     anchorEl,
-    open,
+    showNodeInfo,
     panelToggle,
     displayPanel,
     handlePanelClose,
@@ -477,7 +477,7 @@ function GatorTaskControlPanelView(props) {
                 <Info />
               </HvButton>
               <Popper
-                open={open}
+                open={showNodeInfo}
                 anchorEl={anchorEl}
                 placement="bottom-start"
                 className={classes.popperStyle}
