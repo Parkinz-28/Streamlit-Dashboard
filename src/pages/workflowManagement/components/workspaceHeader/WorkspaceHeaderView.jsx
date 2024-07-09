@@ -517,6 +517,10 @@ const WorkspaceHeaderView = (props) => {
     }
     return style;
   }
+  const getLabel = (item) => {
+    if(item.short_name.length !== item.name.length) return item.short_name + " " + `(${item.name})`
+    return item.name
+  }
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -538,7 +542,7 @@ const WorkspaceHeaderView = (props) => {
                     ...item,
                     key: index,
                     id: index + 1,
-                    label:`${item.short_name}` + `${item.short_name.length !== item.name.length ? ` (${item.name})` : ''}`,
+                    label:getLabel(item),
                     value: item.short_name,
                     selected: studyShortName.toUpperCase() === item.short_name.toUpperCase()
                   })
