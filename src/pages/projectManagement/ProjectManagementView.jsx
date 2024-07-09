@@ -56,7 +56,7 @@ function ProjectManagementView(props) {
       borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      padding: "16px",
+      padding: "13px",
     },
     dropdownListContainer: {
         minWidth: "165px",
@@ -89,10 +89,10 @@ function ProjectManagementView(props) {
       background: `${theme.hv.palette.atmosphere.atmo2}`,
     },
     filterStyles: { 
-      marginTop: "6px",
+      marginTop: "5px",
     },
     filterIcon: {
-      marginRight: "12px",
+      marginRight: "8px",
       backgroundColor: `${
         displayClearAll ? theme.hv.palette.viz.sequential.cviz1_200 : ""
       }`,
@@ -112,7 +112,11 @@ function ProjectManagementView(props) {
       height:'32px',
       padding: '0px 0px 0px 8px',
       "& .HvBaseDropdown-header" : {
-        border:"none"
+        border:"none",
+        "& .HvBaseDropdown-selection" : {
+          paddingLeft:"0px"
+        }
+
       },
       "& .HvBaseDropdown-header:hover" : {
         border: "none",
@@ -129,7 +133,6 @@ function ProjectManagementView(props) {
      },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      marginRight: "16px", 
       padding: 0,
       minWidth: 2,
     },

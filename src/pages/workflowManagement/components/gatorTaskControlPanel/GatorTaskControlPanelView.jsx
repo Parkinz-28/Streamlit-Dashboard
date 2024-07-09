@@ -113,7 +113,7 @@ function GatorTaskControlPanelView(props) {
       width: "100%",
     },
     expanded: {
-      height: "calc(100vh - 102px)",
+      height: "calc(100vh - 117px)",
     },
     panelHeader: {
       display: "flex",
