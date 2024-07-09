@@ -23,7 +23,7 @@ import { useSearchParams } from 'react-router-dom';
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
-  const [open, setOpen] = useState(false);
+  const [showNodeInfo, setShowNodeInfo] = useState(false);
   const [updatedDataModel, setUpdatedDataModel] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
@@ -296,7 +296,7 @@ const useGatorTaskControlPanel = (props) => {
   */
   const handleClickInfoEnter = (event) => {
     setAnchorEl(event.currentTarget);
-    setOpen(true);
+    setShowNodeInfo(true);
   };
 
   /**
@@ -306,7 +306,7 @@ const useGatorTaskControlPanel = (props) => {
    */
   const handleClickInfoLeave = (event) => {
     setAnchorEl(event.currentTarget);
-    setOpen(false);
+    setShowNodeInfo(false);
   };
 
   const handlePanelClose = () => {

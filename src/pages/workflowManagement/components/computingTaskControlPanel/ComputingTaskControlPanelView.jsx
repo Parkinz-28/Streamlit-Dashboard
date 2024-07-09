@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "@assets/icons/icons";
@@ -94,7 +94,7 @@ function ComputingTaskControlPanelView(props) {
     handleSaveConfirmation,
     openSaveConfirmation,
     setSaveConfirmation,
-    showOutputToggle,a,
+    showOutputToggle,
     handleApiResponse,
     setIsMMTSubmit,
     outputToggle,
@@ -194,7 +194,7 @@ function ComputingTaskControlPanelView(props) {
       width: "100%",
     },
     expanded: {
-      height: "calc(100vh - 102px)",
+      height: "calc(100vh - 117px)",
     },
     panelHeader: {
       display: "flex",

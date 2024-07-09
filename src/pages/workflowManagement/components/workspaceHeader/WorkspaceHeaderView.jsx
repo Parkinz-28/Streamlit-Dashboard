@@ -121,6 +121,7 @@ const useStyles = makeStyles((theme) => ({
     marginRight: 5
   },
   versionDropRootList: {
+    marginRight:"8px",
     maxWidth: 260,
     minWidth: 250,
     "& .HvBaseDropdown-selection": {
@@ -290,6 +291,12 @@ const useStyles = makeStyles((theme) => ({
     paddingLeft:"6px",
     minWidth:"0px"
   },
+  divider:{
+    "& li:nth-child(3)": {
+      borderBottom: `1px solid ${theme.hv.palette.accent.acce7}`,
+      paddingBottom: "8px"
+    },
+  }
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -510,6 +517,10 @@ const WorkspaceHeaderView = (props) => {
     }
     return style;
   }
+  const getLabel = (item) => {
+    if(item.short_name.length !== item.name.length) return item.short_name + " " + `(${item.name})`
+    return item.name
+  }
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -531,7 +542,7 @@ const WorkspaceHeaderView = (props) => {
                     ...item,
                     key: index,
                     id: index + 1,
-                    label:`${item.short_name}` + " " + `(${item.name})`,
+                    label:getLabel(item),
                     value: item.short_name,
                     selected: studyShortName.toUpperCase() === item.short_name.toUpperCase()
                   })
@@ -637,6 +648,7 @@ const WorkspaceHeaderView = (props) => {
                     dataList={dropdownList}
                     id={"app-bar-drop-down-menu"}
                     classes={{
+                      root:classes.divider,
                       menuList: classes.deleteIcon,
                       container: classes.dropDownMenu,
                     }}

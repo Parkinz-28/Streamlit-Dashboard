@@ -3,6 +3,7 @@ import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
       height: "calc(100vh - 50px)",
+      overflow:'hidden'
   },
   loaderContainerPostion: {
       position: "fixed",
