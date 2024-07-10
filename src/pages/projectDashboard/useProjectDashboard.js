@@ -38,6 +38,7 @@ const useProjectDashboard = () => {
   const [openStageWindow, setOpenStageWindow] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
+  const [auditTracing] = useMutation(AUDIT_TRACING);
   const [LeaveProject] = useMutation(LEAVE_PROJECT);
   const [auditLastSeen, setAuditLastSeen] = useState();
   const [auditInitialData, setAuditInitialData] = useState();
@@ -224,7 +225,6 @@ const useProjectDashboard = () => {
       displaySuccessSnackBar("You've left the project");
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
     } catch (error) {
-      console.log(error?.graphQLErrors?.[0]?.message)
       displayErrorSnackBar(error?.graphQLErrors?.[0]?.message)
     }
   };
