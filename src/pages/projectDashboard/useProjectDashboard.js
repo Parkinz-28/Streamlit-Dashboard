@@ -214,8 +214,6 @@ const useProjectDashboard = () => {
   };
 
   const handleLeaveProject = async () => {
-    debugger
-    console.log(urlProjectId)
     try {
       await LeaveProject({
         variables: {
