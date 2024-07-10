@@ -730,6 +730,7 @@ const useFormulasDialog = (props) => {
 
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
+    debugger;
     dispatch(updateFormulaVariable({ Name: val.label, index, isEntryCompleted: true }));
     const sourceNode = suggestedVariablesSource.find(
       (v) => v.variable?.toLowerCase() === val.label.toLowerCase() && v.source_node_id !== null);
@@ -740,6 +741,7 @@ const useFormulasDialog = (props) => {
   }
 
   const handleSelectedExpressionSelection = (val, key) => {
+    console.log(val,"value")
     let previousValue = tempData[key];
     setShowExpressionExpanded(false);
     if (previousValue === undefined) {

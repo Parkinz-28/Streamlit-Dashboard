@@ -97,7 +97,7 @@
   "ComputingTask": "Computing Task",
   "DataModel": "Data Model",
   "WorkFlow": "Workflow",
-  "ProjectMemnerLabel": "Project Members",
+  "ProjectMemberLabel": "Project Members",
   "PutProjectOnHoldLabel": "Put Project On-Hold",
   "ArchiveProjectLabel": "Archive Project",
   "ResumeProjectLabel": "Resume Project",
@@ -610,5 +610,12 @@
   "ContextOutdatedWarningMsg": "context is outdated. Wait for {{studyName}} to publish again.",
   "SingleFile": "file",
   "MoreFileFiles": "files",
-  "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date."
+  "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
+  "FindUser": "Can't find who you're looking for?",
+  "RoleDescription": "Role description",
+  "ProjectRole":  "Project role *",
+  "ProjectMemberDescription": "Describe the role the member has in this project.",
+  "Editor": "Editor",
+  "Owner": "Owner",
+  "EnterProjectRole": "Enter project role"
 }

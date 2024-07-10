@@ -36,6 +36,7 @@ import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONIC
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
+import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -66,6 +67,11 @@ const ProjectDashboard = (props) => {
     auditInitialData,
     auditResponse,
     viewPublish,
+    handleProjectMember,
+    openProjectMemberWindow,
+    closeMemberDialog,
+    memberRolDetails,
+    isLoading
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -191,6 +197,9 @@ const ProjectDashboard = (props) => {
     },
     tagDisable: {
       cursor: "default",
+    },
+    projectMember: {
+      margin: "0px 5px 0px 20px"
     },
     loadingStyle: {
       position:'fixed',
@@ -369,7 +378,15 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleProjectConfig()}
                   id="config-button"
                 >
-                  {t("ProjectConfig")}
+                  {t("Configuration")}
+                </HvButton>
+                <HvButton
+                  variant="ghost"
+                  startIcon={<img src={ICONS.MEMBERS} className={classes.projectMember} />}
+                  onClick={() => handleProjectMember()}
+                  id="config-button"
+                >
+                  {t("Member")}
                 </HvButton>
                 <HvButton
                   category="semantic"
@@ -536,6 +553,15 @@ const ProjectDashboard = (props) => {
             <SelectStageDialog
               openStageWindow={openStageWindow}
               setOpenStageWindow={setOpenStageWindow}
+            />
+          )}
+          {openProjectMemberWindow && (
+            <ProjectMemberDialog
+              openProjectMemberWindow={openProjectMemberWindow}
+              closeMemberDialog={closeMemberDialog}
+              memberRolDetails={memberRolDetails}
+              projectid={projectInfo?.projectId}
+              isLoading={isLoading}
             />
           )}
         </>

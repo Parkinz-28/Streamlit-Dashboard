@@ -449,3 +449,4 @@ query GetLastAuditSeenCanvas($workspaceId: Int!) {
     last_audit_id_seen
   }
 }`
+

@@ -688,3 +688,15 @@ export const NO_STORAGE_VERSION= "0";
 export const NEW_VERSION = "newVersion";
 export const MSAL_LOCAL_STORAGE = "localStorage"
 export const ARCHIVED_PROJECTS= "Archived Projects";
+export const OWNER_DESCRIPTION = "Owner has all the access of editor and can also edit project level elements such as configuration, members, stage etc";
+export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
+export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
+export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in this project.";
+export const PROJECT_ROLE_DESCRIPTION = [OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION];
+export const GET_ALL_PROJECT_ROLES_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
+export const VIEWER = "Viewer";
+export const EDITOR = "Editor";
+export const OWNER = "Owner";
+
+
+
