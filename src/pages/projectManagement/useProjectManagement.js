@@ -98,7 +98,7 @@ const useProjectManagement = (props) => {
       dispatch(setFilterStatus(ARCHIVED))
       filterStatusDetails = `{${ARCHIVED}}`;
     }
-    getProjects({ shortname: "", projectname: "", itemLabel: "Alphabetical" });
+    getProjects({ shortname: "", projectname: "", itemLabel: selectProjectSortingPrefrence });
   }, [selectProjectTypeOption]);
 
   useEffect(() => {
@@ -187,6 +187,8 @@ const useProjectManagement = (props) => {
 
   const handleProjectTypeChange = (item) => {
     if (selectProjectTypeOption !== item?.label) {
+      setSelectProjectSortingPrefrence(t("Recent"));
+      setSortingOptionInLocalStorage(t("Recent"));
       setProjectTypeSelectOption(item?.label);
       if (item?.label === t("Projects")) {
         Navigate(`/${ROUTECONSTANT.PROJECT}`)
@@ -200,6 +202,11 @@ const useProjectManagement = (props) => {
     if (item?.label) {
       setSelectProjectSortingPrefrence(item?.label);
       setSortingOptionInLocalStorage(item?.label);
+    }
+    if (selectProjectTypeOption === t("Projects")) {
+      filterStatusDetails = `{${ACTIVE}}`;
+    } else if (selectProjectTypeOption === ARCHIVED_PROJECTS) {
+      filterStatusDetails = `{${ARCHIVED}}`;
     }
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
