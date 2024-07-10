@@ -55,7 +55,6 @@ const useProjectManagement = (props) => {
   const getSortingOptionFromLocalStorage = () => {
     return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
   };
-  const [selectProjectSortingPrefrence, setSelectProjectSortingPrefrence] = useState(getSortingOptionFromLocalStorage());
   const [getAllProjects, { data: allProjectsData, loading: allProjectsLoading, refetch: allProjectsRefetch, called: allProjectsCalled }] = useLazyQuery(GET_ALL_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
@@ -87,7 +86,7 @@ const useProjectManagement = (props) => {
   },[roles])
 
   useEffect(() => {
-    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: selectProjectSortingPrefrence });
+    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
   }, [applyFilterData])
 
   useEffect(() => {
@@ -98,7 +97,7 @@ const useProjectManagement = (props) => {
       dispatch(setFilterStatus(ARCHIVED))
       filterStatusDetails = `{${ARCHIVED}}`;
     }
-    getProjects({ shortname: "", projectname: "", itemLabel: "Alphabetical" });
+    getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
   }, [selectProjectTypeOption]);
 
   useEffect(() => {
@@ -165,7 +164,7 @@ const useProjectManagement = (props) => {
   const searchProjects = (event, val) => {
     const value = val.replace(RemoveDOMElement, "").replace(RemoveMetaChar, '')
     if (value.length > 0) {
-      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: selectProjectSortingPrefrence });
+      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
       setIntialDisplay(false);
       setSearchDisplay(true);
       setIsPinnedClicked(!isPinnedClicked)
@@ -175,7 +174,7 @@ const useProjectManagement = (props) => {
   const changeDetector = (e, value) => {
     setSearchValue(value)
     if (value === '' || value === null) {
-      getProjects({ shortname: "", projectname: "", itemLabel: selectProjectSortingPrefrence });
+      getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
       setIntialDisplay(true);
       setSearchDisplay(false);
     }
@@ -187,6 +186,7 @@ const useProjectManagement = (props) => {
 
   const handleProjectTypeChange = (item) => {
     if (selectProjectTypeOption !== item?.label) {
+      setSortingOptionInLocalStorage(t("Recent"));
       setProjectTypeSelectOption(item?.label);
       if (item?.label === t("Projects")) {
         Navigate(`/${ROUTECONSTANT.PROJECT}`)
@@ -198,8 +198,12 @@ const useProjectManagement = (props) => {
 
   const handleChange = (item) => {
     if (item?.label) {
-      setSelectProjectSortingPrefrence(item?.label);
       setSortingOptionInLocalStorage(item?.label);
+    }
+    if (selectProjectTypeOption === t("Projects")) {
+      filterStatusDetails = `{${ACTIVE}}`;
+    } else if (selectProjectTypeOption === ARCHIVED_PROJECTS) {
+      filterStatusDetails = `{${ARCHIVED}}`;
     }
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
@@ -209,6 +213,7 @@ const useProjectManagement = (props) => {
   };
 
   return {
+    getSortingOptionFromLocalStorage,
     handleProjectTypeChange,
     selectProjectTypeOption,
     projectDisplayType,
@@ -242,7 +247,6 @@ const useProjectManagement = (props) => {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    selectProjectSortingPrefrence,
     filterStatusDetails,
     roles
   };
