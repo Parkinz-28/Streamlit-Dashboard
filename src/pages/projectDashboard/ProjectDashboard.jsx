@@ -25,7 +25,8 @@ import {
   Reset,
   ArchiveDropUp,
   Forwards,
-  Home
+  Home,
+  LogOut
 } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "@core/enums";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
@@ -66,6 +67,9 @@ const ProjectDashboard = (props) => {
     auditInitialData,
     auditResponse,
     viewPublish,
+    openLeaveProject,
+    setOpenLeaveProject,
+    handleLeaveProject,
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -249,6 +253,11 @@ const ProjectDashboard = (props) => {
       width: "150px",
       lineHeight: "33px"
     },
+    leaveProjectbtnStyle: {
+      width: "150px",
+      lineHeight: "33px",
+      color: theme.hv.palette.semantic.sema4
+    },
     publishDetails: {
       display:'flex',
       justifyContent:'center',
@@ -294,7 +303,11 @@ const ProjectDashboard = (props) => {
       paddingLeft:"6px",
       minWidth:"0px"
     },
+    logOutIconStyle:{
+      color: theme.hv.palette.semantic.sema4
+    },
   }));
+
   const classes = useStyles();
   const uid = uuidv4();
   const breakPointsArray = [
@@ -309,19 +322,24 @@ const ProjectDashboard = (props) => {
     label: <HvTypography className={classes.optionStyle}>{t("ProjectHistoryLabel")}</HvTypography>,
     icon: <Reset />,
   }
+  const leaveProjectButton = {
+    id: "LeaveProject",
+    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("Leave Project")}</HvTypography>,
+    icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
+  }
 
   const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
   ? [
-    projectHistoryButton
+    projectHistoryButton,
+    leaveProjectButton
     ]
     :
   [
     projectHistoryButton,
-    
     projectInfo?.projectStatus === projectStatus?.ARCHIVED
       ? {
           id: UNARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
+          label: <HvTypography className={classes.optionStyle}>{t("")}</HvTypography>,
           icon: <ArchiveDropUp />,
         }
       : {
@@ -329,6 +347,8 @@ const ProjectDashboard = (props) => {
           label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
+     
+        leaveProjectButton,
   ];
 
   return (
@@ -530,6 +550,19 @@ const ProjectDashboard = (props) => {
               auditLastSeen={auditLastSeen}
               auditInitialData={auditInitialData}
               auditResponse={auditResponse}
+            />
+          )}
+          {openLeaveProject && (
+            <ConfirmationDialogView 
+              confirmationMsg={openLeaveProject}
+              onConfirmation={() => {
+                handleLeaveProject();
+              }}
+              setConfirmationMsg={setOpenLeaveProject}
+              defaultButton={true}
+              showLeaveButton={true}
+              titleId={"LeaveProject"}
+              messageId={"LeaveProjectMsg"}
             />
           )}
           {openStageWindow && (

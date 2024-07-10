@@ -61,6 +61,7 @@ const ConfirmationDialogView = (props) => {
   const { handleClose, handleClickOK, handleClickContinue } =
     useConfirmationDialog(props);
   const classes = useStyles();
+
   return (
     <HvDialog
       className={classes.dialogStyle}
@@ -100,8 +101,10 @@ const ConfirmationDialogView = (props) => {
               {props.isArchive
                 ? t("Archive")
                 : props?.delete
-                ? t("Unlink_dependencies")
-                : t("OK")}
+                  ? t("Unlink_dependencies")
+                  : props.showLeaveButton
+                    ? t("Leave")
+                    : t("OK")}
             </HvButton>
           </>
         ) : (
@@ -135,12 +138,14 @@ ConfirmationDialogView.propTypes = {
   confirmationMsg: PropTypes.bool,
   isArchive: PropTypes.bool,
   showCancelButton: PropTypes.bool,
+  showLeaveButton: PropTypes.bool,
 };
 
 ConfirmationDialogView.defaultProps = {
   messageId: ON_CANCEL_CONFIMATION_MESSAGE,
   titleId: CONFIRMATION,
   defaultButton: false,
+  showLeaveButton: false,
 };
 
 export default React.memo(ConfirmationDialogView);
