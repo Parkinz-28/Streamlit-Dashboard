@@ -688,3 +688,4 @@ export const NO_STORAGE_VERSION= "0";
 export const NEW_VERSION = "newVersion";
 export const MSAL_LOCAL_STORAGE = "localStorage"
 export const ARCHIVED_PROJECTS= "Archived Projects";
+export const EXIT_PROJECT = "LeaveProject";
