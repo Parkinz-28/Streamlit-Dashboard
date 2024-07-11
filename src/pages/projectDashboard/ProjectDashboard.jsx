@@ -303,9 +303,6 @@ const ProjectDashboard = (props) => {
       paddingLeft:"6px",
       minWidth:"0px"
     },
-    logOutIconStyle:{
-      color: theme.hv.palette.semantic.sema4
-    },
   }));
 
   const classes = useStyles();

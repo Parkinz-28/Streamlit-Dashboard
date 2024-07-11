@@ -220,7 +220,7 @@ const useProjectDashboard = () => {
           projectId: urlProjectId
         }
       });
-      displaySuccessSnackBar(t("SucessLeaveProjectMsg"));
+      displaySuccessSnackBar(t("SuccessLeaveProjectMsg"));
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
     } catch (error) {
       displayErrorSnackBar(error?.graphQLErrors?.[0]?.message)
