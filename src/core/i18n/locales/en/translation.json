@@ -612,6 +612,6 @@
   "MoreFileFiles": "files",
   "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
   "LeaveProject": "Leave Project",
-  "LeaveProjectMsg": "Are you sure you want to leave this project?  ",
+  "LeaveProjectMsg": "Are you sure you want to leave this project?",
   "SucessLeaveProjectMsg": "You've left the project"
 }
