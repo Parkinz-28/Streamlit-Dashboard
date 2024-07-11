@@ -10,11 +10,12 @@ import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mut
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { INVALID, VALID } from "@core/constants";
 
 const useProjectMemberDialog = (props) => {
-  const { urlProjectId, projectStage } = useParams();
+  const { urlProjectId } = useParams();
   const [getProjectMembers] = useLazyQuery(GET_PROJECT_MEMBER_LIST, { fetchPolicy: 'no-cache' });
   const [searchAllMember, setSearchAllMember] = useState("");
   const [filteredResult, setFilteredResult] = useState();
@@ -35,14 +36,16 @@ const useProjectMemberDialog = (props) => {
   const [mergedMemberList, setMergedMemberList] = useState();
   const [members, setMembers] = useState([]);
   const [openConfirmationwindow, setOpenConfirmationWindow] = useState();
+  const [newRolDesc, setNewRolDesc] = useState([]);
   const [searchFlag, setSearchFlag] = useState();
+  const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const inputRef = useRef(null);
   const { t } = useTranslation();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
 
   let schemaDetails = {
-    projectRole: yup.string().required(t("taskFiled"))
+    projectRole: yup.string().required(t("SelectProjectRole"))
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -57,18 +60,15 @@ const useProjectMemberDialog = (props) => {
   });
 
   const parseStatus = (name) => {
-    console.log(name, errors,"errors1")
     return errors?.[name] ? INVALID : VALID;
   };
 
   const parseStatusMessage = (name) => {
-    console.log(name, errors,"errors2")
     return errors?.[name]?.message || '';
   };
 
-  const onSubmit = () => {
-    console.log(errors,"errors")
-    getNewAddedMemberList();
+  const onSubmit = (e) => {
+    console.log(errors, "errorsss")
     addNewMembers(members)
     props?.closeMemberDialog();
   }
@@ -82,6 +82,7 @@ const useProjectMemberDialog = (props) => {
   const updateProjectRoleDes = (value, index) => {
     const updatedList = [...newMemberListArray];
     updatedList[index].role_desc = value
+    setNewRolDesc(updatedList)
     newMemberListArray = updatedList
   }
 
@@ -115,8 +116,10 @@ const useProjectMemberDialog = (props) => {
         }
       }
     }).then(res => {
+      displaySuccessSnackBar(t('ProjectRoleAdded'));
     })
       .catch(error => {
+        displayErrorSnackBar(t('FailedToUpdateDetails'))
       });
   }
 
@@ -213,16 +216,11 @@ const useProjectMemberDialog = (props) => {
     setExpanded(false)
     getNewAddedMemberList(val);
     setIsDirty(true);
-    // console.log(val,filteredResult,"newFilteredResults")
-    // const updatedFilteredResult = filteredResult.filter((item => item?.id !== val?.id))
-    // console.log(updatedFilteredResult,"updatedFilteredResult")
-    // setFilteredResult(updatedFilteredResult)
   }
 
   const handleSelectedSearchValue = (val) => {
-    const filteredMemberRole = props?.memberRolDetails?.find(role => role?.user_id === val?.user_id)
     setSearchFlag(true)
-    setFilteredMemberUserRole(filteredMemberRole)
+    setFilteredMemberUserRole(val)
   }
 
   const closeProjectMemberDialog = () => {
@@ -245,7 +243,13 @@ const useProjectMemberDialog = (props) => {
 
   let newMemberListArray = [];
   if (props?.memberRolDetails !== undefined) {
-    newMemberListArray = [...members.reverse(), ...props?.memberRolDetails]
+    const newFilteredResult = [...members.reverse(), ...newRolDesc, ...props?.memberRolDetails]
+    newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
+      if (!accumulator.find(item => item?.user_id === current?.user_id)) {
+        accumulator.push(current);
+      }
+      return accumulator;
+    }, [])
   }
   const newFilteredArray = newMemberListArray.map(item => ({
     user_id: item.user_id,
@@ -303,7 +307,6 @@ const useProjectMemberDialog = (props) => {
     setOpenConfirmationWindow,
     updateProjectRole,
     updateProjectRoleDes
-    // addProjectMemberRole
   };
 }
 

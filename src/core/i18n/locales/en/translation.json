@@ -618,5 +618,8 @@
   "Editor": "Editor",
   "Owner": "Owner",
   "EnterProjectRole": "Enter project role",
-  "AddedMember": "Added member"
+  "AddedMember": "Added member",
+  "ProjectRoleAdded": "Project role has been added successfully",
+  "FailedToUpdateDetails": "Failed to update details",
+  "SelectProjectRole": "Select project role"
 }
