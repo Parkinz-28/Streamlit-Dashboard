@@ -617,5 +617,6 @@
   "ProjectMemberDescription": "Describe the role the member has in this project.",
   "Editor": "Editor",
   "Owner": "Owner",
-  "EnterProjectRole": "Enter project role"
+  "EnterProjectRole": "Enter project role",
+  "AddedMember": "Added member"
 }

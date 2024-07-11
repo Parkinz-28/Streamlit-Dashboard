@@ -9,12 +9,13 @@ import { Tool, Add } from "@hitachivantara/uikit-react-icons";
 import StageHistoryView from "./StageHistoryView";
 import TitleHistoryView from "./TitleHistoryView";
 import AddedStationHistoryView from "./AddedStationHistoryView";
+import AddedNewMemberView from "./AddedNewMemberView";
 import AddedStudiesHistoryView from "./AddedStudiesHistoryView";
 import StatusHistoryView from "./StatusHistoryView";
 import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
-import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED } from "@core/constants";
+import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
 import { useTranslation } from "react-i18next";
@@ -87,6 +88,7 @@ const ProjectHistoryView = (props) => {
                     {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                         || audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <> 
                                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
@@ -127,6 +129,11 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
+                                        {projectCreate && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                                            <AddedNewMemberView
+                                                auditTracingData={audit}
+                                            />
+                                        )}
                                         {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
                                             <DeletedStationHistoryView
                                                 auditTracingData={audit}
@@ -162,6 +169,7 @@ const ProjectHistoryView = (props) => {
                     {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                        || audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
                                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
@@ -202,6 +210,11 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
+                                        {projectCreate && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                                            <AddedNewMemberView
+                                                auditTracingData={audit}
+                                            />
+                                        )}
                                         {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
                                             <DeletedStationHistoryView
                                                 auditTracingData={audit}
@@ -237,6 +250,7 @@ const ProjectHistoryView = (props) => {
                     {props?.auditData?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                        || audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <> 
                                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
@@ -274,6 +288,11 @@ const ProjectHistoryView = (props) => {
                                         )}
                                         {!projectCreate && audit?.updated_values?.AddedStation !== null && audit?.updated_values?.AddedStation !== undefined && (
                                             <AddedStationHistoryView
+                                                auditTracingData={audit}
+                                            />
+                                        )}
+                                        {projectCreate && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                                            <AddedNewMemberView
                                                 auditTracingData={audit}
                                             />
                                         )}

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useForm } from "react-hook-form";
+import { useParams } from 'react-router-dom';
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQuery, useMutation, useLazyQuery } from "@apollo/client";
@@ -13,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { INVALID, VALID } from "@core/constants";
 
 const useProjectMemberDialog = (props) => {
+  const { urlProjectId, projectStage } = useParams();
   const [getProjectMembers] = useLazyQuery(GET_PROJECT_MEMBER_LIST, { fetchPolicy: 'no-cache' });
   const [searchAllMember, setSearchAllMember] = useState("");
   const [filteredResult, setFilteredResult] = useState();
@@ -22,25 +24,25 @@ const useProjectMemberDialog = (props) => {
   const [expanded, setExpanded] = useState(false);
   const [selectedMember, setSelectedMember] = useState(false);
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
-  const [selectedRoleValue, setSelectedRoleValue] = useState("");
+  const [selectedRoleValue, setSelectedRoleValue] = useState();
   const [roleDescValue, setRoleDescValue] = useState("")
   const [newMemberAdded, setNewMemberAdded] = useState("")
   const [isDirty, setIsDirty] = useState(false);
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [filteredMemberList, setFilteredMemberList] = useState();
-  const [searchProjectMember ,setSearchProjectMember] = useState("");
+  const [searchProjectMember, setSearchProjectMember] = useState("");
   const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
-  const [searchFlag, setSearchFlag] =  useState();
+  const [mergedMemberList, setMergedMemberList] = useState();
+  const [members, setMembers] = useState([]);
+  const [openConfirmationwindow, setOpenConfirmationWindow] = useState();
+  const [searchFlag, setSearchFlag] = useState();
   const { instance } = useMsal();
   const inputRef = useRef(null);
   const { t } = useTranslation();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
 
   let schemaDetails = {
-    stageListValues: yup
-      .string()
-      .required(t('select')),
-    stageNote: yup.string().max(1000, t('NoteTextMaxLength'))
+    projectRole: yup.string().required(t("taskFiled"))
   };
 
   const schema = yup.object().shape(schemaDetails);
@@ -54,43 +56,34 @@ const useProjectMemberDialog = (props) => {
     resolver: yupResolver(schema),
   });
 
-  const listMembers = {
-    p_project: 6149,
-    members: [{
-      "user_id": "f34d3ebd-4849-4e58-8dcb-19824252a40d",
-      "role_desc": "Owner",
-      "project_role": "Owner"
-    },
-    {
-      "user_id": "2e9a8505-e5c7-4047-9f18-337ae700d39b",
-      "role_desc": "Editor",
-      "project_role": "Editor"
-    },
-    {
-      "user_id": "d2d2436d-61d3-40c4-9a9b-e98b51001417",
-      "role_desc": "Owner desc111",
-      "project_role": "Viewer"
-    }]
-  }
-
-  console.log(listMembers,"listMembers")
-  const onSubmit = () => {
-    addProjectMember({
-      variables: listMembers
-    }).then(res => {
-    })
-      .catch(error => {
-      });
-  }
-
   const parseStatus = (name) => {
+    console.log(name, errors,"errors1")
     return errors?.[name] ? INVALID : VALID;
   };
 
   const parseStatusMessage = (name) => {
-    // Return the error message if it exists, or an empty string if there is no error.
+    console.log(name, errors,"errors2")
     return errors?.[name]?.message || '';
   };
+
+  const onSubmit = () => {
+    console.log(errors,"errors")
+    getNewAddedMemberList();
+    addNewMembers(members)
+    props?.closeMemberDialog();
+  }
+
+  const updateProjectRole = (value, index) => {
+    const updatedList = [...newMemberListArray];
+    updatedList[index].project_role = value
+    newMemberListArray = updatedList
+  }
+
+  const updateProjectRoleDes = (value, index) => {
+    const updatedList = [...newMemberListArray];
+    updatedList[index].role_desc = value
+    newMemberListArray = updatedList
+  }
 
   const handleSearch = (input) => {
     getToken(instance, utilityServiceApiRequest).then((data) => {
@@ -111,6 +104,63 @@ const useProjectMemberDialog = (props) => {
           }
         })
     })
+  }
+
+  const addNewMembers = () => {
+    addProjectMember({
+      variables: {
+        "p_project": {
+          "project_id": urlProjectId,
+          "members": newFilteredArray
+        }
+      }
+    }).then(res => {
+    })
+      .catch(error => {
+      });
+  }
+
+  const searchProjectMembers = (searchValue) => {
+    getProjectMembers({
+      variables: {
+        searchVal: "%" + searchValue + "%"
+      }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      setSearchMemberList(res?.data?.app_user)
+      const filteredMemberRoleList = res?.data?.app_user?.map((user) => (
+        props?.memberRolDetails?.find(role => role?.user_id === user?.created_by)
+      ))
+      let suggestionListArray = [];
+      filteredMemberRoleList?.map((user) => {
+        if (user !== undefined) {
+          const memberList = {
+            ...user,
+            label: user?.app_user?.given_name + " " + user?.app_user?.family_name
+          }
+          suggestionListArray.push(memberList)
+        }
+      })
+      setFilteredMemberList(suggestionListArray)
+    }).catch((err) => {
+
+    });
+  }
+
+  const getNewAddedMemberList = (memberDetails) => {
+    const newMember = {
+      user_id: memberDetails?.id,
+      role_desc: roleDescValue,
+      project_role: selectedRoleValue,
+      app_user: {
+        given_name: memberDetails?.givenName,
+        family_name: memberDetails?.surname,
+      }
+    }
+    setMembers(prevValue => [...prevValue, newMember])
+    setRoleDescValue("")
+    setSelectedMember(false)
   }
 
   const handleAutoSuggestion = (val) => {
@@ -153,7 +203,7 @@ const useProjectMemberDialog = (props) => {
   const handleSearchAutoSuggestion = (val) => {
     if (val === "") return null;
     let displayProjectMemberName = [];
-      displayProjectMemberName.push(filteredMemberList?.label)
+    displayProjectMemberName.push(filteredMemberList?.label)
     return displayProjectMemberName;
   }
 
@@ -161,50 +211,26 @@ const useProjectMemberDialog = (props) => {
     setNewMemberAdded(val)
     setSelectedMember(true)
     setExpanded(false)
+    getNewAddedMemberList(val);
+    setIsDirty(true);
+    // console.log(val,filteredResult,"newFilteredResults")
+    // const updatedFilteredResult = filteredResult.filter((item => item?.id !== val?.id))
+    // console.log(updatedFilteredResult,"updatedFilteredResult")
+    // setFilteredResult(updatedFilteredResult)
   }
 
   const handleSelectedSearchValue = (val) => {
-   const filteredMemberRole = props?.memberRolDetails?.find(role  => role?.user_id === val?.user_id)
-   setSearchFlag(true)
-   setFilteredMemberUserRole(filteredMemberRole)
+    const filteredMemberRole = props?.memberRolDetails?.find(role => role?.user_id === val?.user_id)
+    setSearchFlag(true)
+    setFilteredMemberUserRole(filteredMemberRole)
   }
 
   const closeProjectMemberDialog = () => {
-    props?.closeMemberDialog();
-  }
-
-  const searchProjectMembers = (searchValue) => {
-    getProjectMembers({
-      variables: {
-        searchVal: "%" + searchValue + "%"
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      setSearchMemberList(res?.data?.app_user)
-      const labelAddResultsRoles = res?.data?.app_user?.map((user) => (
-        {
-        ...user,
-        label: user?.given_name + " " + user?.family_name
-       }
-    ))
-    const filteredMemberRoleList = res?.data?.app_user?.map((user) => ( 
-      props?.memberRolDetails?.find(role  => role?.user_id === user?.created_by)
-    ))
-    let suggestionListArray = [];
-   filteredMemberRoleList?.map((user) => {
-      if(user !== undefined){
-      const memberList = {
-        ...user,
-        label: user?.app_user?.given_name + " " + user?.app_user?.family_name
-       }
-       suggestionListArray.push(memberList)
-      }
-     })
-     setFilteredMemberList(suggestionListArray)
-    }).catch((err) => {
-
-    });
+    if (isDirty) {
+      setOpenConfirmationWindow(true);
+    } else {
+      props?.closeMemberDialog();
+    }
   }
 
   const onAddMemberClick = () => {
@@ -216,15 +242,16 @@ const useProjectMemberDialog = (props) => {
     addProjectMember(user)
   }
 
-  const handleSelectedDropdownValue = (value) => {
-    setIsDirty(true);
-    setSelectedRoleValue(value)
-  }
 
-  const handleEnteredRoleDescValue = (value) => {
-    setIsDirty(true);
-    setRoleDescValue(value)
+  let newMemberListArray = [];
+  if (props?.memberRolDetails !== undefined) {
+    newMemberListArray = [...members.reverse(), ...props?.memberRolDetails]
   }
+  const newFilteredArray = newMemberListArray.map(item => ({
+    user_id: item.user_id,
+    role_desc: item.role_desc,
+    project_role: item.project_role,
+  }))
 
   return {
     openAddMember,
@@ -251,8 +278,7 @@ const useProjectMemberDialog = (props) => {
     setValue,
     parseStatus,
     parseStatusMessage,
-    handleSelectedDropdownValue,
-    handleEnteredRoleDescValue,
+    roleDescValue,
     selectedRoleValue,
     newMemberAdded,
     searchExpanded,
@@ -264,7 +290,19 @@ const useProjectMemberDialog = (props) => {
     setSearchExpanded,
     filteredMemberUserRole,
     searchFlag,
-    handleSearchAutoSuggestion
+    handleSearchAutoSuggestion,
+    setIsDirty,
+    setRoleDescValue,
+    setSelectedRoleValue,
+    selectedMember,
+    setSelectedMember,
+    members,
+    setMergedMemberList,
+    newMemberListArray,
+    openConfirmationwindow,
+    setOpenConfirmationWindow,
+    updateProjectRole,
+    updateProjectRoleDes
     // addProjectMemberRole
   };
 }

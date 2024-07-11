@@ -560,7 +560,6 @@ const ProjectDashboard = (props) => {
               openProjectMemberWindow={openProjectMemberWindow}
               closeMemberDialog={closeMemberDialog}
               memberRolDetails={memberRolDetails}
-              projectid={projectInfo?.projectId}
               isLoading={isLoading}
             />
           )}

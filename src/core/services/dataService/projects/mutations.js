@@ -111,7 +111,7 @@ mutation GetProjectAudit ($p_project_id:Int!){
 
 export const ADD_PROJECT_MEMBER_ROLE = gql`
 mutation addProjectMembers($p_project: jsonb!) {
-  fn_handle_project_members(args: {p_project:{_eq:$p_project}}){
+  fn_handle_project_members(args: {p_project: $p_project}){
     user_id
     project_role
     role_desc

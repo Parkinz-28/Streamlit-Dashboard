@@ -697,6 +697,7 @@ export const GET_ALL_PROJECT_ROLES_ENDPOINT = "/GridstarUser/GetAllGridStarUsers
 export const VIEWER = "Viewer";
 export const EDITOR = "Editor";
 export const OWNER = "Owner";
+export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
 
 
 

@@ -292,7 +292,8 @@ const useProjectDashboard = () => {
     openProjectMemberWindow,
     closeMemberDialog,
     memberRolDetails,
-    isLoading
+    isLoading,
+    urlProjectId
   }
 }
 
