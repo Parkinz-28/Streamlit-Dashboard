@@ -33,7 +33,7 @@ import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDi
 
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED } from "@core/constants";
+import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , LEAVE_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
@@ -323,8 +323,8 @@ const ProjectDashboard = (props) => {
     icon: <Reset />,
   }
   const leaveProjectButton = {
-    id: "LeaveProject",
-    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("Leave Project")}</HvTypography>,
+    id: LEAVE_PROJECT ,
+    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProject")}</HvTypography>,
     icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
   }
 
@@ -339,7 +339,7 @@ const ProjectDashboard = (props) => {
     projectInfo?.projectStatus === projectStatus?.ARCHIVED
       ? {
           id: UNARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("")}</HvTypography>,
+          label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
         }
       : {

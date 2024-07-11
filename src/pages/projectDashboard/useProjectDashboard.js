@@ -30,7 +30,7 @@ const useProjectDashboard = () => {
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' });
   const Navigate = useNavigate();
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
-  const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
+  const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const [openProjectHistory, setOpenProjectHistory] = useState(false);
@@ -220,7 +220,7 @@ const useProjectDashboard = () => {
           projectId: urlProjectId
         }
       });
-      displaySuccessSnackBar("You've left the project");
+      displaySuccessSnackBar(t("SucessLeaveProjectMsg"));
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
     } catch (error) {
       displayErrorSnackBar(error?.graphQLErrors?.[0]?.message)
