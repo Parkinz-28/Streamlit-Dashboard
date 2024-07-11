@@ -688,6 +688,7 @@ export const NO_STORAGE_VERSION= "0";
 export const NEW_VERSION = "newVersion";
 export const MSAL_LOCAL_STORAGE = "localStorage"
 export const ARCHIVED_PROJECTS= "Archived Projects";
+export const EXIT_PROJECT = "LeaveProject";
 export const OWNER_DESCRIPTION = "Owner has all the access of editor and can also edit project level elements such as configuration, members, stage etc";
 export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
 export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
