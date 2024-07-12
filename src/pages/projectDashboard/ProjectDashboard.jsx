@@ -333,7 +333,7 @@ const ProjectDashboard = (props) => {
     :
   [
     projectHistoryButton,
-    projectInfo?.projectStatus === projectStatus?.ARCHIVED
+    projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
           id: UNARCHIVE,
           label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
@@ -364,7 +364,7 @@ const ProjectDashboard = (props) => {
                   variant="highlight"
                   id="project-name"
                 >
-                  <HvOverflowTooltip  className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
+                  <HvOverflowTooltip  className={projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
                       ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
                   <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
                     {projectInfo?.shortName?.toUpperCase()}
@@ -393,7 +393,7 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
+                {projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
                     category="semantic"
