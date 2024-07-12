@@ -580,8 +580,9 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleArresterTableDialog = () => {
     getCanvasDetails.saveEdgesInStorage();
+    const UcOrCCOV = NodeInput?.initInputValues?.Uc?.value || NodeInput?.initInputValues?.CCOV?.value
     const resolvedVal = resolveAliases(
-      NodeInput?.initInputValues?.Uc?.value,
+      UcOrCCOV,
       inputMetaDataDetails,
       "sourceValue"
     );
