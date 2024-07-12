@@ -62,13 +62,13 @@ const useProjectMemberDialog = (props) => {
   };
 
   const parseStatusMessage = (name) => {
+    console.log(name, errors?.[name],"msgsss")
     return errors?.[name]?.message || '';
   };
 
   const onSubmit = (e) => {
     console.log(errors, "errorsss")
     addNewMembers()
-    props?.closeMemberDialog();
   }
 
   const updateProjectRole = (value, index) => {
@@ -254,7 +254,7 @@ const useProjectMemberDialog = (props) => {
       "Viewer": 3
     };
     
-    const sortedMemberDetails = newMemberListArray.sort((a, b) => {
+    newMemberListArray.sort((a, b) => {
     const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
 
     if(roleComparison !== 0){

@@ -17,7 +17,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import useStyles from "./styles";
 import { useTranslation } from "react-i18next";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { PROJECT_ROLE_DESCRIPTION } from "@core/constants";
+import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION } from "@core/constants";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 import ProfilePic from "@components/profilePic/ProfilePic";
 import { Controller } from "react-hook-form";
@@ -98,31 +98,31 @@ const ProjectMemberDialog = (props) => {
     }
 
     let roleDescriptionLabelStyle = classes.columnLabel2
-    if(openAddMember){
-        roleDescriptionLabelStyle = classes.columnAddLabel2 
+    if (openAddMember) {
+        roleDescriptionLabelStyle = classes.columnAddLabel2
     }
-    else if(searchFlag){
-        roleDescriptionLabelStyle = classes.columnSearchLabel2 
+    else if (searchFlag) {
+        roleDescriptionLabelStyle = classes.columnSearchLabel2
     }
 
     let projectRoleLabelStyle = classes.columnLabel3
-    if(openAddMember){
+    if (openAddMember) {
         projectRoleLabelStyle = classes.columnAddLabel3
-    }else if(searchFlag){
-        projectRoleLabelStyle = classes.columnSearchLabel3 
+    } else if (searchFlag) {
+        projectRoleLabelStyle = classes.columnSearchLabel3
     }
 
 
-    const getToolTipContent = (PROJECT_ROLE_DESCRIPTION) => {
+    const getToolTipContent = () => {
         return (
             <div>
-                {PROJECT_ROLE_DESCRIPTION.map((e, index) => (
-                    <div key={index}>
-                        <HvTypography>
-                            <li>{e}</li>
-                        </HvTypography>
-                    </div>
-                ))}
+                <div>
+                    <HvTypography>
+                        <li>{OWNER_DESCRIPTION}</li>
+                        <li>{EDITOR_DESCRIPTION}</li>
+                        <li>{VIEWER_RESTRICTION}</li>
+                    </HvTypography>
+                </div>
             </div>
         );
     };
@@ -196,7 +196,7 @@ const ProjectMemberDialog = (props) => {
                     </td>
                     <td>
                         <Controller
-                            name={`projectRole${index}`}
+                            name={"projectRole"}
                             control={control}
                             render={({ field: { name } }) => (
                                 <HvDropdown
@@ -227,61 +227,61 @@ const ProjectMemberDialog = (props) => {
     }
 
     const getAllAddedMember = () => {
-        return  <tbody>
-        {newMemberListArray && newMemberListArray?.map((role, index) => (
-            <tr key={role?.user_id}>
-                <td className={classes.profilePic}>
-                    <span>
-                        <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
-                    </span>
-                    <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                </td>
-                <td>
-                    <HvInput
-                        key={role?.user_id}
-                        className={roleDescriptionStyle}
-                        value={role?.role_desc}
-                        onBlur={(evt) => {
-                            const value = evt.target.value
-                            updateProjectRoleDes(value, index)
-                        }}
-                        onChange={(event) => {
-                            const value = event.target.value
-                            updateProjectRoleDes(value, index)
-                            setIsDirty(true);
-                        }}
-                    />
-                </td>
-                <td>
-                    <Controller
-                        name={`projectRole${index}`}
-                        control={control}
-                        render={({ field: { name } }) => (
-                            <HvDropdown
-                                className={projectRoleStyle}
-                                name={name}
-                                status={parseStatus(name)}
-                                statusMessage={parseStatusMessage(name)}
-                                values={projectDropdownValues.map(item =>
-                                ({
-                                    label: item.label,
-                                    value: item.value,
-                                    selected: item.value === role?.project_role
-                                })
-                                )}
-                                onChange={(selection) => {
-                                    const value = selection?.label;
-                                    updateProjectRole(selection?.label, index);
-                                    setValue(name, value, { shouldValidate: true });
-                                    setIsDirty(true);
-                                }}
-                            />
-                        )}
-                    />
-                </td>
-            </tr>
-        ))}
-    </tbody>
+        return <tbody>
+            {newMemberListArray && newMemberListArray?.map((role, index) => (
+                <tr key={role?.user_id}>
+                    <td className={classes.profilePic}>
+                        <span>
+                            <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
+                        </span>
+                        <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                    </td>
+                    <td>
+                        <HvInput
+                            key={role?.user_id}
+                            className={roleDescriptionStyle}
+                            value={role?.role_desc}
+                            onBlur={(evt) => {
+                                const value = evt.target.value
+                                updateProjectRoleDes(value, index)
+                            }}
+                            onChange={(event) => {
+                                const value = event.target.value
+                                updateProjectRoleDes(value, index)
+                                setIsDirty(true);
+                            }}
+                        />
+                    </td>
+                    <td>
+                        <Controller
+                            name={"projectRole"}
+                            control={control}
+                            render={({ field: { name } }) => (
+                                <HvDropdown
+                                    className={projectRoleStyle}
+                                    name={name}
+                                    status={parseStatus(name)}
+                                    statusMessage={parseStatusMessage(name)}
+                                    values={projectDropdownValues.map(item =>
+                                    ({
+                                        label: item.label,
+                                        value: item.value,
+                                        selected: item.value === role?.project_role
+                                    })
+                                    )}
+                                    onChange={(selection) => {
+                                        const value = selection?.label;
+                                        updateProjectRole(selection?.label, index);
+                                        setValue(name, value, { shouldValidate: true });
+                                        setIsDirty(true);
+                                    }}
+                                />
+                            )}
+                        />
+                    </td>
+                </tr>
+            ))}
+        </tbody>
     }
 
     return (
@@ -362,7 +362,7 @@ const ProjectMemberDialog = (props) => {
                                             >
                                                 {t("ProjectRole")}
                                             </HvTypography>
-                                            <HvTooltip title={<HvTypography>{getToolTipContent(PROJECT_ROLE_DESCRIPTION)}</HvTypography>}>
+                                            <HvTooltip title={<HvTypography>{getToolTipContent()}</HvTypography>}>
                                                 <img alt="user-info" src={ICONS.INFO} className={searchFlag ? classes.projectRoleInfo : classes.roleDescInfo}></img>
                                             </HvTooltip>
                                         </div>
@@ -384,10 +384,10 @@ const ProjectMemberDialog = (props) => {
                             {t("Cancel")}
                         </HvButton>
                         <HvButton
-                            id="submit"
+                            id="submit-btn"
+                            type="submit"
                             onClick={onSubmit}
                             category="primary"
-                            type="submit"
                         >
                             {t("Done")}
                         </HvButton>

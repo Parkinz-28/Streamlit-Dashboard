@@ -693,7 +693,6 @@ export const OWNER_DESCRIPTION = "Owner has all the access of editor and can als
 export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
 export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
 export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in this project.";
-export const PROJECT_ROLE_DESCRIPTION = [OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION];
 export const GET_ALL_PROJECT_ROLES__SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
 export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
 
