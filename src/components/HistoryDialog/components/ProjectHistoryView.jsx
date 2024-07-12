@@ -88,7 +88,7 @@ const ProjectHistoryView = (props) => {
                     {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
-                         || audit?.action?.includes(MEMBERS_LIST_UPDATED)
+                        const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <> 
                                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
@@ -129,7 +129,7 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
-                                        {projectCreate && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                                        {memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
                                             <AddedNewMemberView
                                                 auditTracingData={audit}
                                             />
@@ -169,7 +169,7 @@ const ProjectHistoryView = (props) => {
                     {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
-                        || audit?.action?.includes(MEMBERS_LIST_UPDATED)
+                        const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
                                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
@@ -210,7 +210,7 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
-                                        {projectCreate && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                                        {memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
                                             <AddedNewMemberView
                                                 auditTracingData={audit}
                                             />
@@ -250,7 +250,7 @@ const ProjectHistoryView = (props) => {
                     {props?.auditData?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
-                        || audit?.action?.includes(MEMBERS_LIST_UPDATED)
+                        const memberListUpdated =  audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <> 
                                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
@@ -291,7 +291,7 @@ const ProjectHistoryView = (props) => {
                                                 auditTracingData={audit}
                                             />
                                         )}
-                                        {projectCreate && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                                        {memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
                                             <AddedNewMemberView
                                                 auditTracingData={audit}
                                             />
