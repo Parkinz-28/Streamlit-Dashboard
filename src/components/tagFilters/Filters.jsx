@@ -14,7 +14,6 @@ import { makeStyles } from "@mui/styles";
 import PopperComponent from "./TagsPoppers";
 import useFilter from "./useFilter";
 import { UsersPopperView } from "./components/userPopper/UsersPopperView";
-import { StatePopperView } from "./components/statePopper/StatePopperView";
 import { DatePopperView } from "./components/datePopper/DatePoppersView";
 import { FilterDisplayView } from "./components/filterDisplay/FilterDisplayView";
 import { TagPopperView } from "./components/tagPopper/TagPopperView";
@@ -23,7 +22,6 @@ import {
   FILTER_SELECTION_LIST,
   TAGS_CONTAINER,
   USERS,
-  STATE,
   DATE,
   DROPDOWN_MENU,
 } from "@core/constants";
@@ -36,7 +34,6 @@ function TagFilters(props) {
     anchorEl,
     setAnchorEl,
     usersClick,
-    stateClick,
     dateClick,
     tagItemsClick,
     setShowContextMenu,
@@ -190,18 +187,6 @@ function TagFilters(props) {
           setFilterGroupOpen={setFilterGroupOpen}
         />
       );
-    } else if (showPoppers.state) {
-      return (
-        <StatePopperView
-          setShowContextMenu={setShowContextMenu}
-          setAnchorEl={setAnchorEl}
-          data={props.states}
-          applyFilterData={props.applyFilterData}
-          setApplyFilterData={props.setApplyFilterData}
-          setApplyHandler={setApplyHandler}
-          setFilterGroupOpen={setFilterGroupOpen}
-        />
-      );
     } else if (showPoppers.date) {
       return (
         <DatePopperView
@@ -269,14 +254,6 @@ function TagFilters(props) {
                   }}
                 >
                   {t("UsersFilter")}
-                </HvListItem>
-                <HvListItem
-                  value={STATE}
-                  onClick={(event) => {
-                    stateClick(event);
-                  }}
-                >
-                  {t("StateFilter")}
                 </HvListItem>
                 <HvListItem
                   value={DATE}

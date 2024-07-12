@@ -115,7 +115,7 @@ const useWorkSpaceCanvas = (props) => {
     const [selectedNode, setNode] = useState(null);
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-    const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED;  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
+    const propsisProjectArchived = currentProjectStatus?.toUpperCase() === projectStatus.Archived.toUpperCase() || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const [studyId, setStudyId] = useState(null);
     const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, {fetchPolicy: 'no-cache', refetchQueries: [{query: GET_USER_ROLE_PRIVILEGES}]});
     const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
@@ -438,7 +438,7 @@ const useWorkSpaceCanvas = (props) => {
                     });
                 } else {
                     dispatch(setWorkspaceId(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_id))
-                    if (currentProjectStatus && currentProjectStatus !== projectStatus.ARCHIVED) {
+                    if (currentProjectStatus && currentProjectStatus?.toUpperCase() !== projectStatus.Archived.toUpperCase()) {
                         dispatch(displayTemplates(false))
                     };
                 }

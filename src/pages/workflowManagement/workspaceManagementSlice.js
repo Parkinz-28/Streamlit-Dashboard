@@ -187,7 +187,7 @@ export const workspaceManagementSlice = createSlice({
       state.savedWorkspace = action.payload;
     },
     disableAllButtonsInWorkSpace: (state,action) => {
-      state.workspaceOutdated = projectStatus.ARCHIVED
+      state.workspaceOutdated = projectStatus.Archived.toUpperCase()
     },
     resetButtons: (state,action) => {
       state.workspaceOutdated = ""

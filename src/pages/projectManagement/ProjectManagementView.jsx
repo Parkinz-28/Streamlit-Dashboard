@@ -44,11 +44,11 @@ function ProjectManagementView(props) {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    selectProjectSortingPrefrence,
     filterStatusDetails,
     roles,
     handleProjectTypeChange,
-    selectProjectTypeOption
+    selectProjectTypeOption,
+    getSortingOptionFromLocalStorage
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -214,7 +214,7 @@ function ProjectManagementView(props) {
               ({
               label: item.label,
               value: item.value,
-              selected: item.value === selectProjectSortingPrefrence
+              selected: item.value === getSortingOptionFromLocalStorage()
             })
             )}          
             onChange={handleChange} 
