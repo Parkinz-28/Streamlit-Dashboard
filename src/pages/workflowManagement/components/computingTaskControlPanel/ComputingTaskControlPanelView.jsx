@@ -410,7 +410,7 @@ function ComputingTaskControlPanelView(props) {
         return ICONS.FORMULAICON
     }
   };
-  const bannerDisplayed = props.isContextOutdated || props.outdatedPopu ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = props.isContextOutdated || props.outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {searchParams?.get(EXPAND) && displayPanel && (

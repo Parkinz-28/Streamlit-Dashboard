@@ -92,7 +92,7 @@ function TSETaskControlPanelView(props) {
       )
     }
   ]
-  const bannerDisplayed = props.isContextOutdated || props.outdatedPopu ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = props.isContextOutdated || props.outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (

@@ -441,7 +441,7 @@ function GatorTaskControlPanelView(props) {
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
-  const bannerDisplayed = props.isContextOutdated || props.outdatedPopu ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = props.isContextOutdated || props.outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {displayPanel && (
