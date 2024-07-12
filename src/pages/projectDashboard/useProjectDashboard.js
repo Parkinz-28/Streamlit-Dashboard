@@ -266,7 +266,7 @@ const useProjectDashboard = () => {
       setMemberRoleDetails(memberRoles)
       setIsLoading(false)
     }).catch((err) => {
-
+      displayErrorSnackBar(t('FailedToGetMemberDetails'))
     })
   }
 

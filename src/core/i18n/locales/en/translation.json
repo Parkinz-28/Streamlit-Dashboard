@@ -624,5 +624,7 @@
   "AddedMember": "Added member",
   "ProjectRoleAdded": "Project role has been added successfully",
   "FailedToUpdateDetails": "Failed to update details",
-  "SelectProjectRole": "Select project role"
+  "SelectProjectRole": "Select project role",
+  "FailedToGetMemberDetails": "Failed to get member details",
+  "FailedToSearchMember": "Failed to search member"
 }

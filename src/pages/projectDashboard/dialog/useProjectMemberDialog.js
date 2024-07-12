@@ -147,7 +147,7 @@ const useProjectMemberDialog = (props) => {
       })
       setFilteredMemberList(suggestionListArray)
     }).catch((err) => {
-
+      displayErrorSnackBar(t('FailedToSearchMember'))
     });
   }
 
