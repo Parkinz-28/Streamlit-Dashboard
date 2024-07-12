@@ -45,10 +45,10 @@ const useProjectDashboard = () => {
   const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
-  const [openProjectMemberWindow, setProjectMemberWindow] = useState(false)
+  const [openProjectMemberWindow, setProjectMemberWindow] = useState(false);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
-  const [memberRolDetails, setMemberRoleDetails] = useState();
+  const [memberRolDetails, setMemberRoleDetails] = useState([]);
   const [isLoading, setIsLoading] = useState(false)
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useForm } from "react-hook-form";
 import { useParams } from 'react-router-dom';
@@ -33,7 +33,7 @@ const useProjectMemberDialog = (props) => {
   const [searchProjectMember, setSearchProjectMember] = useState("");
   const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
   const [members, setMembers] = useState([]);
-  const [openConfirmationwindow, setOpenConfirmationWindow] = useState();
+  const [openConfirmationwindow, setOpenConfirmationWindow] = useState(false);
   const [newRolDesc, setNewRolDesc] = useState([]);
   const [searchFlag, setSearchFlag] = useState();
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -67,7 +67,7 @@ const useProjectMemberDialog = (props) => {
 
   const onSubmit = (e) => {
     console.log(errors, "errorsss")
-    addNewMembers(members)
+    addNewMembers()
     props?.closeMemberDialog();
   }
 
@@ -234,15 +234,13 @@ const useProjectMemberDialog = (props) => {
   }
 
   let newMemberListArray = [];
-  if (props?.memberRolDetails !== undefined) {
-    const newFilteredResult = [...members.reverse(), ...newRolDesc, ...props?.memberRolDetails]
+    const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...props?.memberRolDetails]
     newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
       if (!accumulator.find(item => item?.user_id === current?.user_id)) {
         accumulator.push(current);
       }
       return accumulator;
     }, [])
-  }
   
   const newFilteredArray = newMemberListArray.map(item => ({
     user_id: item.user_id,

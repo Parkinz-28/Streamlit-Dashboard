@@ -399,7 +399,7 @@ const ProjectDashboard = (props) => {
                 </HvButton>
                 <HvButton
                   variant="ghost"
-                  startIcon={<img src={ICONS.MEMBERS} className={classes.projectMember} />}
+                  startIcon={<img alt="users" src={ICONS.MEMBERS} className={classes.projectMember} />}
                   onClick={() => handleProjectMember()}
                   id="config-button"
                 >

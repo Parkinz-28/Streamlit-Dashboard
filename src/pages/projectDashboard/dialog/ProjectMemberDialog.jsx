@@ -14,371 +14,15 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
+import useStyles from "./styles";
 import { useTranslation } from "react-i18next";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { PROJECT_ROLE_DESCRIPTION } from "@core/constants";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 import ProfilePic from "@components/profilePic/ProfilePic";
 import { Controller } from "react-hook-form";
+import PropTypes from "prop-types";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-
-const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
-        "& .HvDialog-paper": {
-            maxWidth: "800px",
-            maxHeight: "610px",
-            borderRadius: 4,
-            overflow: "hidden"
-        },
-        "& .HvDialog-closeButton": {
-            minWidth: "auto ",
-        },
-    },
-    dialogTitle: {
-        paddingTop: "20px",
-        marginBottom: "15px",
-        fontSize: "16px",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    dialogContent: {
-        overflowY: "auto"
-    },
-    searchButton: {
-        margin: "0px 0px 0px -5px",
-        "& .HvInput-adornmentsBox": {
-            display: "none"
-        }
-    },
-    searchAdd: {
-        display: "flex",
-        ".HvButton-ghost.HvButton-ghostDisabled": {
-            border: theme.hv.palette.atmosphere.atmo3
-        }
-    },
-    searchAddButton: {
-        margin: "-54px 0px 0px 632px",
-        border: `1px solid ${theme.hv.palette.accent.acce1}`
-    },
-    addButton: {
-        margin: "-54px 0px 0px 622px",
-        border: `1px solid ${theme.hv.palette.accent.acce1}`
-    },
-    searchAddMemberButton: {
-        width: "400px",
-        margin: "50px 0px 0px -193px",
-        "& .HvInput-adornmentsBox": {
-            display: "none"
-        }
-    },
-    searchAddMemberInput: {
-        display: "flex",
-        margin: "-45px 0px 0px 187px"
-    },
-    memberLabel: {
-        margin: "12px 180px 0px -5px",
-        fontSize: "14px"
-    },
-    RoleDescription: {
-        margin: "12px 0px 0px 0px",
-        fontSize: "14px"
-    },
-    ProjectRole: {
-        margin: "12px 0px 0px 150px",
-        fontSize: "14px"
-    },
-    columnLabel: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "-11px 0px 0px -198px",
-        fontWeight: "bold"
-    },
-    columnLabel2: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        margin: "0px 0px 0px 0px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    columnLabel3: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "0px  0px 0px 21px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    columnSearchLabel: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "-8px 0px 0px -7px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    columnSearchLabel2: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "0px 0px 0px 0px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    columnSearchLabel3: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "0px  0px 0px 20px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    columnTextFont: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        fontWeight: "bold"
-    },
-    columnAddLabel: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "-11px 202px 0px -225px",
-        fontWeight: "bold"
-    },
-    columnAddLabel2: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        margin: "0px 0px 0px -206px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    columnAddLabel3: {
-        fontSize: "14px",
-        position: "sticky",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        zIndex: 2,
-        margin: "0px 0px 0px 8px",
-        fontWeight: "bold",
-        display: "flex"
-    },
-    infoIcon: {
-        margin: "48px 0px 0px 5px"
-    },
-    infoText: {
-        margin: "58px 0px 0px 0px",
-        flex: "none"
-    },
-    infoRoleIcon: {
-        margin: "5px 0px 0px 2px",
-    },
-    actionStyle: {
-        "&.HvDialogActions-root": {
-            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-            padding: "15px",
-            margin: "0px 8px 0px 0px"
-        }
-    },
-    rowDetails: {
-        display: "flex",
-        margin: "-7px 0px 0px 0px"
-    },
-    profilePic: {
-        display: "flex",
-        margin: "10px 0px 0px -5px"
-    },
-    bodyDetails: {
-        overflow: "auto"
-    },
-    roleDetails: {
-        display: "flex",
-        width: "280px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        margin: "14px 0px 0px 0px",
-        height: "32px",
-        borderRadius: "2px"
-    },
-    userNameDetails: {
-        margin: "12px 70px 0px 5px",
-        fontSize: "14px",
-        fontWeight: "bold",
-    },
-    projectRoleName: {
-        display: "flex",
-        width: "180px",
-        margin: "12px 0px 0px 20px",
-        borderRadius: "2px",
-        "& .HvBaseDropdown-selection": {
-            height: "32px",
-        }
-
-    },
-    projectRoleDescription: {
-        margin: "12px 0px 0px 0px",
-        display: "flex",
-        width: "280px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        borderRadius: "2px",
-        "& .HvInput-inputBorderContainer": {
-            display: "contents"
-        }
-    },
-    userSearchNameDetails: {
-        margin: "12px 88px 0px 5px",
-        fontSize: "14px",
-        fontWeight: "bold",
-    },
-    projectSearchRoleName: {
-        display: "flex",
-        width: "180px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        margin: "12px 0px 0px 20px",
-        height: "35px",
-        borderRadius: "2px",
-        "& .HvBaseDropdown-selection": {
-            height: "32px"
-        }
-    },
-    projectSearchRoleDescription: {
-        margin: "12px 0px 0px 0px",
-        display: "flex",
-        width: "280px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        borderRadius: "2px",
-        "& .HvInput-inputBorderContainer": {
-            display: "contents"
-        }
-    },
-    userAddNameDetails: {
-        margin: "12px 88px 0px 5px",
-        fontSize: "14px",
-        fontWeight: "bold",
-    },
-    projectAddRoleName: {
-        display: "flex",
-        width: "180px",
-        margin: "12px 0px 0px 8px",
-        height: "35px",
-        borderRadius: "2px",
-        "& .HvBaseDropdown-selection": {
-            height: "32px",
-        }
-    },
-    projectAddRoleDescription: {
-        margin: "12px 5px 0px -207px",
-        display: "flex",
-        width: "280px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        borderRadius: "2px",
-        "& .HvInput-inputBorderContainer": {
-            display: "contents"
-        }
-    },
-    dialogHeaderBorder: {
-        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-        paddingBottom: 12,
-        "&.HvDialogContent-root": {
-            paddingTop: 9,
-        },
-    },
-    searchResult: {
-        position: "absolute",
-        backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        width: "100%",
-        zIndex: "1000",
-        maxHeight: "200px",
-        overflowY: "auto",
-        boxShadow: "0px 4px 6px rgba(0,0,0,0,1)",
-        marginTop: "4px"
-    },
-    searchResultItem: {
-        padding: "8px",
-        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-        cursor: "pointer",
-        "&:hover": {
-            backgroundColor: theme.hv.palette.atmosphere.atmo3
-        }
-    },
-    suggestInput: {
-        "& .HvSuggestions-list": {
-            width: "260px",
-            height: "280px",
-            overflowY: "auto",
-            margin: "85px 0px 0px -250px"
-        }
-    },
-    suggestInputValue: {
-        "& .HvSuggestions-list": {
-            width: "260px",
-            height: "280px",
-            overflowY: "auto",
-            margin: "35px 0px 0px -161px"
-        }
-    },
-    errorDisplay: {
-        "& .HvWarningText-defaultIcon": {
-            minWidth: "0px",
-        },
-        "& .HvBaseInput-inputRoot": {
-            backgroundColor: theme.hv.palette.atmosphere.atmo6,
-            border: `1px solid ${theme.hv.palette.atmosphere.atmo7}`,
-        },
-        "& .HvBaseInput-inputRootFocused": {
-            boxShadow: "none",
-        },
-    },
-    contentScrollStyle: {
-        "@media (min-height: 600px)": {
-            maxHeight: "calc(358px - ((533px - 100vh) / 2))",
-        },
-        "@media (min-height: 1000px)": {
-            maxHeight: "calc(370px - ((533px - 90vh) / 2))",
-        },
-        "@media (min-height: 1200px)": {
-            maxHeight: "calc(370px - ((600px - 80vh) / 2))",
-        },
-        "@media (min-height: 1400px)": {
-            maxHeight: "calc(370px - ((600px - 90vh) / 2))",
-        },
-        "@media (max-height: 599px)": {
-            maxHeight: "calc(380px - ((650px - 100vh) / 2))",
-        },
-        "@media (max-height: 502px)": {
-            maxHeight: "calc(380px - ((750px - 100vh) / 2))",
-        },
-        "@media (max-height: 399px)": {
-            maxHeight: "calc(330px - ((850px - 100vh) / 2))",
-        },
-        overflowY: "auto"
-    },
-    dropDownList: {
-        "& .HvDropdownList-listContainer": {
-            padding: 10,
-        },
-        "& .HvListItem-gutters": {
-            padding: 0
-        }
-    },
-    loader: {
-        width: 500,
-        height: 200,
-        margin: "80px 0px 0px 135px"
-    },
-    roleDescInfo: {
-        margin: "-7px 0px 0px 0px"
-    },
-    projectRoleInfo: {
-        margin: "-7px 0px 0px 0px"
-    }
-}));
 
 const ProjectMemberDialog = (props) => {
     const {
@@ -421,11 +65,59 @@ const ProjectMemberDialog = (props) => {
     const appStyles = defaultAppStyles();
     const { t } = useTranslation();
 
+    let userNameStyle = classes.userNameDetails;
+    if (openAddMember) {
+        userNameStyle = classes.userAddNameDetails
+    }
+    else if (searchFlag) {
+        userNameStyle = classes.userSearchNameDetails
+    }
+
+    let roleDescriptionStyle = classes.projectRoleDescription;
+    if (openAddMember) {
+        roleDescriptionStyle = classes.projectAddRoleDescription
+    }
+    else if (searchFlag) {
+        roleDescriptionStyle = classes.projectSearchRoleDescription
+    }
+
+    let projectRoleStyle = classes.projectRoleName
+    if (openAddMember) {
+        projectRoleStyle = classes.projectAddRoleName
+    }
+    else if (searchFlag) {
+        projectRoleStyle = classes.projectSearchRoleName
+    }
+
+    let memberLabelStyle = classes.columnLabel
+    if (openAddMember) {
+        memberLabelStyle = classes.columnAddLabel
+    }
+    else if (searchFlag) {
+        memberLabelStyle = classes.columnSearchLabel
+    }
+
+    let roleDescriptionLabelStyle = classes.columnLabel2
+    if(openAddMember){
+        roleDescriptionLabelStyle = classes.columnAddLabel2 
+    }
+    else if(searchFlag){
+        roleDescriptionLabelStyle = classes.columnSearchLabel2 
+    }
+
+    let projectRoleLabelStyle = classes.columnLabel3
+    if(openAddMember){
+        projectRoleLabelStyle = classes.columnAddLabel3
+    }else if(searchFlag){
+        projectRoleLabelStyle = classes.columnSearchLabel3 
+    }
+
+
     const getToolTipContent = (PROJECT_ROLE_DESCRIPTION) => {
         return (
             <div>
-                {PROJECT_ROLE_DESCRIPTION.map((e) => (
-                    <div>
+                {PROJECT_ROLE_DESCRIPTION.map((e, index) => (
+                    <div key={index}>
                         <HvTypography>
                             <li>{e}</li>
                         </HvTypography>
@@ -484,13 +176,12 @@ const ProjectMemberDialog = (props) => {
                         <span>
                             <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
                         </span>
-                        <HvTypography className={openAddMember ? classes.userAddNameDetails
-                            : searchFlag ? classes.userSearchNameDetails : classes.userNameDetails}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                        <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
                     </td>
                     <td>
                         <HvInput
-                            key={index}
-                            className={openAddMember ? classes.projectAddRoleDescription : searchFlag ? classes.projectSearchRoleDescription : classes.projectRoleDescription}
+                            key={role?.user_id}
+                            className={roleDescriptionStyle}
                             value={role?.role_desc}
                             onBlur={(evt) => {
                                 const value = evt.target.value
@@ -509,7 +200,7 @@ const ProjectMemberDialog = (props) => {
                             control={control}
                             render={({ field: { name } }) => (
                                 <HvDropdown
-                                    className={openAddMember ? classes.projectAddRoleName : searchFlag ? classes.projectSearchRoleName : classes.projectRoleName}
+                                    className={projectRoleStyle}
                                     name={name}
                                     status={parseStatus(name)}
                                     statusMessage={parseStatusMessage(name)}
@@ -535,6 +226,64 @@ const ProjectMemberDialog = (props) => {
         </tbody>
     }
 
+    const getAllAddedMember = () => {
+        return  <tbody>
+        {newMemberListArray && newMemberListArray?.map((role, index) => (
+            <tr key={role?.user_id}>
+                <td className={classes.profilePic}>
+                    <span>
+                        <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
+                    </span>
+                    <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                </td>
+                <td>
+                    <HvInput
+                        key={role?.user_id}
+                        className={roleDescriptionStyle}
+                        value={role?.role_desc}
+                        onBlur={(evt) => {
+                            const value = evt.target.value
+                            updateProjectRoleDes(value, index)
+                        }}
+                        onChange={(event) => {
+                            const value = event.target.value
+                            updateProjectRoleDes(value, index)
+                            setIsDirty(true);
+                        }}
+                    />
+                </td>
+                <td>
+                    <Controller
+                        name={`projectRole${index}`}
+                        control={control}
+                        render={({ field: { name } }) => (
+                            <HvDropdown
+                                className={projectRoleStyle}
+                                name={name}
+                                status={parseStatus(name)}
+                                statusMessage={parseStatusMessage(name)}
+                                values={projectDropdownValues.map(item =>
+                                ({
+                                    label: item.label,
+                                    value: item.value,
+                                    selected: item.value === role?.project_role
+                                })
+                                )}
+                                onChange={(selection) => {
+                                    const value = selection?.label;
+                                    updateProjectRole(selection?.label, index);
+                                    setValue(name, value, { shouldValidate: true });
+                                    setIsDirty(true);
+                                }}
+                            />
+                        )}
+                    />
+                </td>
+            </tr>
+        ))}
+    </tbody>
+    }
+
     return (
         <HvDialog
             className={classes.dialogPopUp}
@@ -544,7 +293,7 @@ const ProjectMemberDialog = (props) => {
             <HvDialogTitle
                 id="member-dialog-title"
                 className={classes.dialogTitle}
-                customIcon={<img src={ICONS.MEMBERS}></img>}
+                customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
             >
                 {t("ProjectMemberLabel")}
             </HvDialogTitle>
@@ -586,7 +335,7 @@ const ProjectMemberDialog = (props) => {
                             <thead >
                                 <tr>
                                     <th >
-                                        <div className={openAddMember ? classes.columnAddLabel : searchFlag ? classes.columnSearchLabel : classes.columnLabel}>
+                                        <div className={memberLabelStyle}>
                                             <HvTypography
                                                 className={classes.columnTextFont}
                                             >
@@ -595,7 +344,7 @@ const ProjectMemberDialog = (props) => {
                                         </div>
                                     </th>
                                     <th>
-                                        <div className={openAddMember ? classes.columnAddLabel2 : searchFlag ? classes.columnSearchLabel2 : classes.columnLabel2}>
+                                        <div className={roleDescriptionLabelStyle}>
                                             <HvTypography
                                                 className={classes.columnTextFont}
                                             >
@@ -607,7 +356,7 @@ const ProjectMemberDialog = (props) => {
                                         </div>
                                     </th>
                                     <th>
-                                        <div className={openAddMember ? classes.columnAddLabel3 : searchFlag ? classes.columnSearchLabel3 : classes.columnLabel3}>
+                                        <div className={projectRoleLabelStyle}>
                                             <HvTypography
                                                 className={classes.columnTextFont}
                                             >
@@ -621,63 +370,7 @@ const ProjectMemberDialog = (props) => {
                                 </tr>
                             </thead>
                             {openAddMember && getSearchAddMemberBox()}
-                            {searchFlag ? getSearchedMember() :
-                                <tbody>
-                                    {newMemberListArray && newMemberListArray?.map((role, index) => (
-                                        <tr key={role?.user_id}>
-                                            <td className={classes.profilePic}>
-                                                <span>
-                                                    <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
-                                                </span>
-                                                <HvTypography className={openAddMember ? classes.userAddNameDetails
-                                                    : searchFlag ? classes.userSearchNameDetails : classes.userNameDetails}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                                            </td>
-                                            <td>
-                                                <HvInput
-                                                    key={index}
-                                                    className={openAddMember ? classes.projectAddRoleDescription : searchFlag ? classes.projectSearchRoleDescription : classes.projectRoleDescription}
-                                                    value={role?.role_desc}
-                                                    onBlur={(evt) => {
-                                                        const value = evt.target.value
-                                                        updateProjectRoleDes(value, index)
-                                                    }}
-                                                    onChange={(event) => {
-                                                        const value = event.target.value
-                                                        updateProjectRoleDes(value, index)
-                                                        setIsDirty(true);
-                                                    }}
-                                                />
-                                            </td>
-                                            <td>
-                                                <Controller
-                                                    name={`projectRole${index}`}
-                                                    control={control}
-                                                    render={({ field: { name } }) => (
-                                                        <HvDropdown
-                                                            className={openAddMember ? classes.projectAddRoleName : searchFlag ? classes.projectSearchRoleName : classes.projectRoleName}
-                                                            name={name}
-                                                            status={parseStatus(name)}
-                                                            statusMessage={parseStatusMessage(name)}
-                                                            values={projectDropdownValues.map(item =>
-                                                            ({
-                                                                label: item.label,
-                                                                value: item.value,
-                                                                selected: item.value === role?.project_role
-                                                            })
-                                                            )}
-                                                            onChange={(selection) => {
-                                                                const value = selection?.label;
-                                                                updateProjectRole(selection?.label, index);
-                                                                setValue(name, value, { shouldValidate: true });
-                                                                setIsDirty(true);
-                                                            }}
-                                                        />
-                                                    )}
-                                                />
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>}
+                            {searchFlag ? getSearchedMember() : getAllAddedMember()}
                         </table>
                     }
                 </HvDialogContent>
@@ -711,5 +404,11 @@ const ProjectMemberDialog = (props) => {
         </HvDialog >
     )
 }
+
+ProjectMemberDialog.propTypes = {
+    closeMemberDialog: PropTypes.bool,
+    openProjectMemberWindow: PropTypes.bool,
+    isLoading: PropTypes.bool
+};
 
 export default ProjectMemberDialog;
