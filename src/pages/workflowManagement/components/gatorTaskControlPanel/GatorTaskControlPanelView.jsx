@@ -112,18 +112,6 @@ function GatorTaskControlPanelView(props) {
       borderTopRightRadius: 4,
       width: "100%",
     },
-    expanded: {
-      height: "calc(100vh - 111px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 159px)",
-      },
-    },
-    expandedWithBanner:{
-      height: "calc(100vh - 163px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 211px)",
-      },
-    },
     panelHeader: {
       display: "flex",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -132,6 +120,12 @@ function GatorTaskControlPanelView(props) {
     },
     gridItemRight: {
       textAlign: "right",
+    },
+    expanded: {
+      height: "calc(100vh - 111px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 159px)",
+      },
     },
     nodeImage: {
       paddingRight: 8,
@@ -154,6 +148,12 @@ function GatorTaskControlPanelView(props) {
       borderRadius: 4,
       width: 255,
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    },
+    expandedWithBanner:{
+      height: "calc(100vh - 163px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 211px)",
+      },
     },
     taskGroupTitle: {
       paddingBottom: 10,

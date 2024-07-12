@@ -193,18 +193,6 @@ function ComputingTaskControlPanelView(props) {
       borderTopRightRadius: 4,
       width: "100%",
     },
-    expanded: {
-      height: "calc(100vh - 111px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 159px)",
-      },
-    },
-    expandedWithBanner:{
-      height: "calc(100vh - 163px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 211px)",
-      },
-    },
     panelHeader: {
       display: "flex",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -220,6 +208,12 @@ function ComputingTaskControlPanelView(props) {
     title: {
       display: "flex",
       alignItems: "center",
+    },
+    expanded: {
+      height: "calc(100vh - 111px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 159px)",
+      },
     },
     nodeTileStyle: {
       fontSize: 14,
@@ -338,6 +332,12 @@ function ComputingTaskControlPanelView(props) {
     },
     formulaBtnErrorGeneratedStyles:{
       border: `1px solid ${theme.hv.palette.accent.acce3}`
+    },
+    expandedWithBanner:{
+      height: "calc(100vh - 163px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 211px)",
+      },
     },
     generateTable: {
       border: `1px solid ${theme.hv.palette.accent.acce2}`,
