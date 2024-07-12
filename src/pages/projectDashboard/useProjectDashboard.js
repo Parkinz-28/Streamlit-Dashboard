@@ -45,10 +45,10 @@ const useProjectDashboard = () => {
   const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
-  const [openProjectMemberWindow, setProjectMemberWindow] = useState(false);
+  const [openProjectMemberWindow, setOpenProjectMemberWindow] = useState(false);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
-  const [memberRolDetails, setMemberRoleDetails] = useState([]);
+  const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [isLoading, setIsLoading] = useState(false)
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -270,12 +270,12 @@ const useProjectDashboard = () => {
 
   const handleProjectMember = () => {
     setIsLoading(true)
-    setProjectMemberWindow(true)
+    setOpenProjectMemberWindow(true)
     memberProjectRole();
   }
 
   const closeMemberDialog = () => {
-    setProjectMemberWindow(false)
+    setOpenProjectMemberWindow(false)
   }
 
   return {
@@ -312,7 +312,7 @@ const useProjectDashboard = () => {
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    memberRolDetails,
+    memberRoleDetails,
     isLoading,
     urlProjectId
   };

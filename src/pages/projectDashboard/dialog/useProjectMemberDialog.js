@@ -131,7 +131,7 @@ const useProjectMemberDialog = (props) => {
     }).then((res) => {
       setSearchMemberList(res?.data?.app_user)
       const filteredMemberRoleList = res?.data?.app_user?.map((user) => (
-        props?.memberRolDetails?.find(role => role?.user_id === user?.created_by)
+        props?.memberRoleDetails?.find(role => role?.user_id === user?.created_by)
       ))
       let suggestionListArray = [];
       filteredMemberRoleList?.map((user) => {
@@ -234,7 +234,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   let newMemberListArray = [];
-    const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...props?.memberRolDetails]
+    const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...props?.memberRoleDetails]
     newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
       if (!accumulator.find(item => item?.user_id === current?.user_id)) {
         accumulator.push(current);

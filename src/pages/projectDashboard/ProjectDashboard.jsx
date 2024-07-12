@@ -74,7 +74,7 @@ const ProjectDashboard = (props) => {
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    memberRolDetails,
+    memberRoleDetails,
     isLoading
   } = useProjectDashboard(props);
 
@@ -589,7 +589,7 @@ const ProjectDashboard = (props) => {
             <ProjectMemberDialog
               openProjectMemberWindow={openProjectMemberWindow}
               closeMemberDialog={closeMemberDialog}
-              memberRolDetails={memberRolDetails}
+              memberRoleDetails={memberRoleDetails}
               isLoading={isLoading}
             />
           )}
