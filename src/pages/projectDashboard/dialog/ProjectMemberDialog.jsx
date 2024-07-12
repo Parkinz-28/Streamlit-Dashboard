@@ -692,7 +692,7 @@ const ProjectMemberDialog = (props) => {
                         </HvButton>
                         <HvButton
                             id="submit"
-                            // onClick={onSubmit}
+                            onClick={onSubmit}
                             category="primary"
                             type="submit"
                         >
