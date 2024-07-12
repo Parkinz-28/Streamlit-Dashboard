@@ -391,7 +391,7 @@ const ProjectMemberDialog = (props) => {
         handleAutoSuggestion,
         inputRef,
         showExpressionExpanded,
-        getExpressionSuggestions,
+        getMembersSuggestions,
         handleSelectedValue,
         setExpanded,
         expanded,
@@ -459,7 +459,7 @@ const ProjectMemberDialog = (props) => {
                 value={searchAllMember}
                 inputRef={inputRef}
                 onChange={searchValueChange}
-                onClick={(e, val) => { getExpressionSuggestions(val) }}
+                onClick={(e, val) => { getMembersSuggestions(val) }}
                 suggestionListCallback={(val) => handleAutoSuggestion(val)}
                 className={`${appStyles.inputDefaultStyle} ${classes.searchAddMemberButton}`}
             ></HvInput>
@@ -692,7 +692,7 @@ const ProjectMemberDialog = (props) => {
                         </HvButton>
                         <HvButton
                             id="submit"
-                            onClick={onSubmit}
+                            // onClick={onSubmit}
                             category="primary"
                             type="submit"
                         >

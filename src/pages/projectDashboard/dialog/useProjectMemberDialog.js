@@ -173,7 +173,7 @@ const useProjectMemberDialog = (props) => {
     return displayMemberName;
   }
 
-  const getExpressionSuggestions = (val, key) => {
+  const getMembersSuggestions = (val, key) => {
     setShowExpressionExpanded(true);
   }
 
@@ -233,12 +233,6 @@ const useProjectMemberDialog = (props) => {
     setOpenAddMember(true)
   }
 
-  const handleResultClick = (user) => {
-    setSearchAllMember(user.displayName)
-    addProjectMember(user)
-  }
-
-
   let newMemberListArray = [];
   if (props?.memberRolDetails !== undefined) {
     const newFilteredResult = [...members.reverse(), ...newRolDesc, ...props?.memberRolDetails]
@@ -264,16 +258,12 @@ const useProjectMemberDialog = (props) => {
     filteredResult,
     searchValueChange,
     handleAutoSuggestion,
-    searchList,
     inputRef,
-    Response,
-    getExpressionSuggestions,
+    getMembersSuggestions,
     showExpressionExpanded,
-    handleResultClick,
     handleSelectedValue,
     setExpanded,
     expanded,
-    selectedMember,
     handleSubmit,
     onSubmit,
     control,
@@ -297,9 +287,6 @@ const useProjectMemberDialog = (props) => {
     setRoleDescValue,
     setSelectedRoleValue,
     selectedMember,
-    setSelectedMember,
-    members,
-    setMergedMemberList,
     newMemberListArray,
     openConfirmationwindow,
     setOpenConfirmationWindow,
