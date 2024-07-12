@@ -196,7 +196,7 @@ const ProjectMemberDialog = (props) => {
                     </td>
                     <td>
                         <Controller
-                            name={"projectRole"}
+                            name={"projectRole" + [index]}
                             control={control}
                             render={({ field: { name } }) => (
                                 <HvDropdown
@@ -254,7 +254,7 @@ const ProjectMemberDialog = (props) => {
                     </td>
                     <td>
                         <Controller
-                            name={"projectRole"}
+                            name={"projectRole" + [index]}
                             control={control}
                             render={({ field: { name } }) => (
                                 <HvDropdown
@@ -272,7 +272,7 @@ const ProjectMemberDialog = (props) => {
                                     onChange={(selection) => {
                                         const value = selection?.label;
                                         updateProjectRole(selection?.label, index);
-                                        setValue(name, value, { shouldValidate: true });
+                                        setValue(name[index], value, { shouldValidate: true });
                                         setIsDirty(true);
                                     }}
                                 />

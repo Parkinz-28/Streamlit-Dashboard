@@ -41,10 +41,50 @@ const useProjectMemberDialog = (props) => {
   const { instance } = useMsal();
   const inputRef = useRef(null);
   const { t } = useTranslation();
+  let newMemberListArray = [];
+  let schemaDetails = {};
 
-  let schemaDetails = {
-    projectRole: yup.string().required(t("SelectProjectRole"))
+  const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...props?.memberRoleDetails]
+  newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
+    if (!accumulator.find(item => item?.user_id === current?.user_id)) {
+      accumulator.push(current);
+    }
+    return accumulator;
+  }, [])
+
+  const newFilteredArray = newMemberListArray.map(item => ({
+    user_id: item.user_id,
+    role_desc: item.role_desc,
+    project_role: item.project_role,
+  }))
+
+  const roleOrder = {
+    "Owner": 1,
+    "Editor": 2,
+    "Viewer": 3
   };
+
+  newMemberListArray.sort((a, b) => {
+    const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
+
+    if (roleComparison !== 0) {
+      return roleComparison;
+    }
+
+    const nameA = a.app_user.given_name.toLowerCase();
+    const nameB = b.app_user.given_name.toLowerCase();
+    if (nameA < nameB) return -1
+    if (nameA > nameB) return 1
+    return 0;
+  })
+
+
+  console.log(newMemberListArray,"newMemberListArray")
+  newMemberListArray.forEach((element, index) => {
+    schemaDetails["projectRole" + index] = yup
+      .string()
+      .required(t("CountryNameReqMessage"));
+  });
 
   const schema = yup.object().shape(schemaDetails);
 
@@ -61,8 +101,8 @@ const useProjectMemberDialog = (props) => {
     return errors?.[name] ? INVALID : VALID;
   };
 
-  const parseStatusMessage = (name) => {
-    console.log(name, errors?.[name],"msgsss")
+  const parseStatusMessage = (name,) => {
+    console.log(errors, "msgsss")
     return errors?.[name]?.message || '';
   };
 
@@ -232,42 +272,6 @@ const useProjectMemberDialog = (props) => {
   const onAddMemberClick = () => {
     setOpenAddMember(true)
   }
-
-  let newMemberListArray = [];
-    const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...props?.memberRoleDetails]
-    newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
-      if (!accumulator.find(item => item?.user_id === current?.user_id)) {
-        accumulator.push(current);
-      }
-      return accumulator;
-    }, [])
-  
-  const newFilteredArray = newMemberListArray.map(item => ({
-    user_id: item.user_id,
-    role_desc: item.role_desc,
-    project_role: item.project_role,
-  }))
-
-    const roleOrder = {
-      "Owner": 1,
-      "Editor": 2,
-      "Viewer": 3
-    };
-    
-    newMemberListArray.sort((a, b) => {
-    const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
-
-    if(roleComparison !== 0){
-      return roleComparison;
-    }
-    
-    const nameA = a.app_user.given_name.toLowerCase();
-    const nameB = b.app_user.given_name.toLowerCase();
-    if(nameA < nameB) return -1 
-    if(nameA > nameB) return 1
-    return 0;
-  })
-
 
   return {
     openAddMember,
