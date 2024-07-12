@@ -252,26 +252,26 @@ const useProjectDashboard = () => {
     .catch((err) => {});
   };
 
-  const memberProjectRole = () => {
-    getProjectMemberRole({
-      variables: {
-        projectid : urlProjectId
-    }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      const memberRoles = res?.data?.member_project_role 
-      setMemberRoleDetails(memberRoles)
-      setIsLoading(false)
-    }).catch((err) => {
-      displayErrorSnackBar(t('FailedToGetMemberDetails'))
-    })
-  }
+  // const memberProjectRole = () => {
+  //   getProjectMemberRole({
+  //     variables: {
+  //       projectid : urlProjectId
+  //   }
+  //   }, {
+  //     fetchPolicy: 'network-only'
+  //   }).then((res) => {
+  //     const memberRoles = res?.data?.member_project_role 
+  //     setMemberRoleDetails(memberRoles)
+  //     setIsLoading(false)
+  //   }).catch((err) => {
+  //     displayErrorSnackBar(t('FailedToGetMemberDetails'))
+  //   })
+  // }
 
   const handleProjectMember = () => {
     setIsLoading(true)
     setOpenProjectMemberWindow(true)
-    memberProjectRole();
+    // memberProjectRole();
   }
 
   const closeMemberDialog = () => {

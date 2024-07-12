@@ -589,8 +589,8 @@ const ProjectDashboard = (props) => {
             <ProjectMemberDialog
               openProjectMemberWindow={openProjectMemberWindow}
               closeMemberDialog={closeMemberDialog}
-              memberRoleDetails={memberRoleDetails}
-              isLoading={isLoading}
+              // memberRoleDetails={memberRoleDetails}
+              // isLoading={isLoading}
             />
           )}
         </>

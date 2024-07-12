@@ -59,7 +59,8 @@ const ProjectMemberDialog = (props) => {
         openConfirmationwindow,
         setOpenConfirmationWindow,
         updateProjectRole,
-        updateProjectRoleDes
+        updateProjectRoleDes,
+        memberRoleDetails
     } = useProjectMemberDialog(props);
     const classes = useStyles();
     const appStyles = defaultAppStyles();
@@ -214,7 +215,7 @@ const ProjectMemberDialog = (props) => {
                                     onChange={(selection) => {
                                         const value = selection?.label;
                                         updateProjectRole(selection?.label, index);
-                                        setValue(name, value, { shouldValidate: true });
+                                        setValue("projectRole" + [index], value, { shouldValidate: true });
                                         setIsDirty(true);
                                     }}
                                 />
@@ -228,7 +229,7 @@ const ProjectMemberDialog = (props) => {
 
     const getAllAddedMember = () => {
         return <tbody>
-            {newMemberListArray && newMemberListArray?.map((role, index) => (
+            {memberRoleDetails && memberRoleDetails?.map((role, index) => (
                 <tr key={role?.user_id}>
                     <td className={classes.profilePic}>
                         <span>
@@ -260,19 +261,20 @@ const ProjectMemberDialog = (props) => {
                                 <HvDropdown
                                     className={projectRoleStyle}
                                     name={name}
-                                    status={parseStatus(name)}
-                                    statusMessage={parseStatusMessage(name)}
+                                    status={parseStatus("projectRole" + [index])}
+                                    statusMessage={parseStatusMessage("projectRole" + [index])}
                                     values={projectDropdownValues.map(item =>
                                     ({
                                         label: item.label,
                                         value: item.value,
-                                        selected: item.value === role?.project_role
+                                        selected: item.value === role?.project_role,
+                                        
                                     })
                                     )}
                                     onChange={(selection) => {
                                         const value = selection?.label;
                                         updateProjectRole(selection?.label, index);
-                                        setValue(name[index], value, { shouldValidate: true });
+                                        setValue("projectRole" + [index], value, { shouldValidate: true });
                                         setIsDirty(true);
                                     }}
                                 />

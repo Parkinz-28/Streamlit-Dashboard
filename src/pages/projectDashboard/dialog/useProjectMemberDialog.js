@@ -1,11 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useForm } from "react-hook-form";
 import { useParams } from 'react-router-dom';
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useLazyQuery } from "@apollo/client";
-import { GET_PROJECT_MEMBER_LIST } from "@core/services/dataService/projects/queries";
+import { GET_PROJECT_MEMBER_LIST, GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/queries";
 import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mutations";
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -17,9 +17,11 @@ import { INVALID, VALID } from "@core/constants";
 const useProjectMemberDialog = (props) => {
   const { urlProjectId } = useParams();
   const [getProjectMembers] = useLazyQuery(GET_PROJECT_MEMBER_LIST, { fetchPolicy: 'no-cache' });
+  const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
   const [searchAllMember, setSearchAllMember] = useState("");
   const [filteredResult, setFilteredResult] = useState();
   const [searchMemberList, setSearchMemberList] = useState();
+  const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [openAddMember, setOpenAddMember] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [selectedMember, setSelectedMember] = useState(false);
@@ -44,13 +46,13 @@ const useProjectMemberDialog = (props) => {
   let newMemberListArray = [];
   let schemaDetails = {};
 
-  const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...props?.memberRoleDetails]
-  newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
-    if (!accumulator.find(item => item?.user_id === current?.user_id)) {
-      accumulator.push(current);
-    }
-    return accumulator;
-  }, [])
+  // const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...memberRoleDetails]
+  // newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
+  //   if (!accumulator.find(item => item?.user_id === current?.user_id)) {
+  //     accumulator.push(current);
+  //   }
+  //   return accumulator;
+  // }, [])
 
   const newFilteredArray = newMemberListArray.map(item => ({
     user_id: item.user_id,
@@ -79,7 +81,6 @@ const useProjectMemberDialog = (props) => {
   })
 
 
-  console.log(newMemberListArray,"newMemberListArray")
   newMemberListArray.forEach((element, index) => {
     schemaDetails["projectRole" + index] = yup
       .string()
@@ -93,9 +94,17 @@ const useProjectMemberDialog = (props) => {
     formState: { errors },
     control,
     setValue,
+    getValues
   } = useForm({
     resolver: yupResolver(schema),
   });
+
+  
+  useEffect(() => {
+    newMemberListArray.length && newMemberListArray.map((role, index) => {
+    setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
+  });
+  }, [])
 
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
@@ -108,6 +117,7 @@ const useProjectMemberDialog = (props) => {
 
   const onSubmit = (e) => {
     console.log(errors, "errorsss")
+    // console.log(getValues("projectRole" + [index]))
     addNewMembers()
   }
 
@@ -119,8 +129,8 @@ const useProjectMemberDialog = (props) => {
 
   const updateProjectRoleDes = (value, index) => {
     const updatedList = [...newMemberListArray];
-    updatedList[index].role_desc = value
-    setNewRolDesc(updatedList)
+    updatedList[index].role_desc = value;
+    setNewRolDesc(updatedList);
     newMemberListArray = updatedList
   }
 
@@ -171,7 +181,7 @@ const useProjectMemberDialog = (props) => {
     }).then((res) => {
       setSearchMemberList(res?.data?.app_user)
       const filteredMemberRoleList = res?.data?.app_user?.map((user) => (
-        props?.memberRoleDetails?.find(role => role?.user_id === user?.created_by)
+        memberRoleDetails?.find(role => role?.user_id === user?.created_by)
       ))
       let suggestionListArray = [];
       filteredMemberRoleList?.map((user) => {
@@ -189,6 +199,27 @@ const useProjectMemberDialog = (props) => {
     });
   }
 
+
+  const memberProjectRole = () => {
+    getProjectMemberRole({
+      variables: {
+        projectid : urlProjectId
+    }
+    }, {
+      fetchPolicy: 'network-only'
+    }).then((res) => {
+      const memberRoles = res?.data?.member_project_role;
+      setMemberRoleDetails(memberRoles);
+      console.log(memberRoles, "memberRoles")
+    }).catch((err) => {
+      displayErrorSnackBar(t('FailedToGetMemberDetails'))
+    })
+  }
+
+  useEffect(() => {
+    memberProjectRole();
+  }, [])
+
   const getNewAddedMemberList = (memberDetails) => {
     const newMember = {
       user_id: memberDetails?.id,
@@ -199,9 +230,9 @@ const useProjectMemberDialog = (props) => {
         family_name: memberDetails?.surname,
       }
     }
-    setMembers(prevValue => [...prevValue, newMember])
-    setRoleDescValue("")
-    setSelectedMember(false)
+    return newMember;
+    // setRoleDescValue("")
+    // setSelectedMember(false)
   }
 
   const handleAutoSuggestion = (val) => {
@@ -248,11 +279,36 @@ const useProjectMemberDialog = (props) => {
     return displayProjectMemberName;
   }
 
+
   const handleSelectedValue = (val) => {
+    console.log(val, "val")
+    const newValue = getNewAddedMemberList(val);
+    const newFilteredResult = [...memberRoleDetails, ...newRolDesc, newValue];
+    const roleOrder = {
+      "Owner": 1,
+      "Editor": 2,
+      "Viewer": 3
+    };
+  
+  
+    newFilteredResult.sort((a, b) => {
+      const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
+  
+      if (roleComparison !== 0) {
+        return roleComparison;
+      }
+  
+      const nameA = a.app_user.given_name.toLowerCase();
+      const nameB = b.app_user.given_name.toLowerCase();
+      if (nameA < nameB) return -1
+      if (nameA > nameB) return 1
+      return 0;
+    })
+    setMemberRoleDetails(newFilteredResult);
     setNewMemberAdded(val)
     setSelectedMember(true)
     setExpanded(false)
-    getNewAddedMemberList(val);
+   
     setIsDirty(true);
   }
 
@@ -315,7 +371,8 @@ const useProjectMemberDialog = (props) => {
     openConfirmationwindow,
     setOpenConfirmationWindow,
     updateProjectRole,
-    updateProjectRoleDes
+    updateProjectRoleDes,
+    memberRoleDetails
   };
 }
 
