@@ -149,11 +149,6 @@ const useProjectMemberDialog = (props) => {
     });
   }
 
-  // useEffect(()=>{
-  //   const mergedList = newMemberListArray.flatMap(group => group.users);
-  //   console.log(mergedList,"mergedList")
-  // })
-
   const getNewAddedMemberList = (memberDetails) => {
     const newMember = {
       user_id: memberDetails?.id,
