@@ -1,3 +1,4 @@
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
@@ -68,4 +69,4 @@ const styling = useStyles();
 
 
 
-export default LoaderView;
+export default React.memo(LoaderView);

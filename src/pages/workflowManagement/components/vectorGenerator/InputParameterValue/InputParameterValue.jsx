@@ -111,7 +111,6 @@ const InputParameterValue = (props) => {
   const parameterName = props.parameterName;
   const isBinding = props.isBinding;
   const inputMetaData = props.inputMetaData;
-  const nodes = props.nodes;
   const vectorGeneratorSource = props.vectorGeneratorSource;
   const setVectorGeneratorSource = props.setVectorGeneratorSource;
   const setInputMetaData = props.setInputMetaData;
@@ -139,8 +138,6 @@ const InputParameterValue = (props) => {
         inputMetaData={inputMetaData}
         parameterName={parameterName}
         index={index}
-        nodes={nodes}
-        workspaceId={props.workspaceId}
         vectorGeneratorSource={vectorGeneratorSource}
         setVectorGeneratorSource={setVectorGeneratorSource}
         setInputMetaData={setInputMetaData}
@@ -153,7 +150,6 @@ const InputParameterValue = (props) => {
         isFormDirty={props.isFormDirty}
         updateAllInputsValidations={props.updateAllInputsValidations}
         paramterType={paramterType}
-        taskLabel={props?.taskLabel}
         executionStatusFlag={props.executionStatusFlag}
         isProjectArchived= {props.isProjectArchived}
         parameterValuseErrors = {props.parameterValuseErrors} 

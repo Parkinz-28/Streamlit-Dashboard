@@ -76,4 +76,4 @@ CreatedHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default CreatedHistoryView;
+export default React.memo(CreatedHistoryView);

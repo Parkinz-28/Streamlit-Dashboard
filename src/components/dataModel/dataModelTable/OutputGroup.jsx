@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
@@ -9,13 +9,16 @@ import PropTypes from "prop-types";
 
 function OutputGroup(props) {
   const { groupKey, groupDetails } = props;
-  const parameters = Object.entries(groupDetails)
+
+  const parameters = useMemo(() => {
+    return groupDetails && Object.entries(groupDetails)
     .filter(([itemKey, item]) => item.type === MODEL_KEYS.Parameter)
     .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
+  }, [groupDetails]);
 
   const styling = useStyles();
 
-  const displayParametersByGroup = (parameters) => {
+  const displayParametersByGroup = () => {
     return parameters?.map(([parameterKey, parameter]) => {
       return (
         <ParameterOutputDisplay
@@ -47,7 +50,7 @@ function OutputGroup(props) {
         </HvGrid>
       </AccordionSummary>
       <AccordionDetails className={styling.dataAccordionTable}>
-        {displayParametersByGroup(parameters)}
+        {parameters && displayParametersByGroup()}
       </AccordionDetails>
     </Accordion>
   );
@@ -57,4 +60,4 @@ OutputGroup.propTypes = {
   groupDetails: PropTypes.object,
   initOutputValue: PropTypes.object,
 };
-export default OutputGroup;
+export default React.memo(OutputGroup);

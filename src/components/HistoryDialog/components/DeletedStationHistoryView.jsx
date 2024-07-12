@@ -44,4 +44,4 @@ DeletedStationHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default DeletedStationHistoryView;
+export default React.memo(DeletedStationHistoryView);
