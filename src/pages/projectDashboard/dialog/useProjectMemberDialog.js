@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { useParams } from 'react-router-dom';
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery, useMutation, useLazyQuery } from "@apollo/client";
+import { useMutation, useLazyQuery } from "@apollo/client";
 import { GET_PROJECT_MEMBER_LIST } from "@core/services/dataService/projects/queries";
 import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mutations";
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
@@ -20,8 +20,7 @@ const useProjectMemberDialog = (props) => {
   const [searchAllMember, setSearchAllMember] = useState("");
   const [filteredResult, setFilteredResult] = useState();
   const [searchMemberList, setSearchMemberList] = useState();
-  const [openAddMember, setOpenAddMember] = useState(false)
-  const [searchList, setSearchList] = useState(false)
+  const [openAddMember, setOpenAddMember] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [selectedMember, setSelectedMember] = useState(false);
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
@@ -33,16 +32,15 @@ const useProjectMemberDialog = (props) => {
   const [filteredMemberList, setFilteredMemberList] = useState();
   const [searchProjectMember, setSearchProjectMember] = useState("");
   const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
-  const [mergedMemberList, setMergedMemberList] = useState();
   const [members, setMembers] = useState([]);
   const [openConfirmationwindow, setOpenConfirmationWindow] = useState();
   const [newRolDesc, setNewRolDesc] = useState([]);
   const [searchFlag, setSearchFlag] = useState();
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
+  const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const { instance } = useMsal();
   const inputRef = useRef(null);
   const { t } = useTranslation();
-  const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
 
   let schemaDetails = {
     projectRole: yup.string().required(t("SelectProjectRole"))
