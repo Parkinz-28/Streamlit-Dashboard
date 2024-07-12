@@ -242,10 +242,10 @@ const ProjectMemberDialog = (props) => {
                             key={role?.user_id}
                             className={roleDescriptionStyle}
                             value={role?.role_desc}
-                            onBlur={(evt) => {
-                                const value = evt.target.value
-                                updateProjectRoleDes(value, index)
-                            }}
+                            // onBlur={(evt) => {
+                            //     const value = evt.target.value
+                            //     updateProjectRoleDes(value, index)
+                            // }}
                             onChange={(event) => {
                                 const value = event.target.value
                                 updateProjectRoleDes(value, index)
@@ -261,8 +261,8 @@ const ProjectMemberDialog = (props) => {
                                 <HvDropdown
                                     className={projectRoleStyle}
                                     name={name}
-                                    status={parseStatus("projectRole" + [index])}
-                                    statusMessage={parseStatusMessage("projectRole" + [index])}
+                                    status={parseStatus(name)}
+                                    statusMessage={parseStatusMessage(name)}
                                     values={projectDropdownValues.map(item =>
                                     ({
                                         label: item.label,

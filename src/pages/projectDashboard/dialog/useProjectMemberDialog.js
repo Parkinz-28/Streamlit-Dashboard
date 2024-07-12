@@ -81,7 +81,7 @@ const useProjectMemberDialog = (props) => {
   })
 
 
-  newMemberListArray.forEach((element, index) => {
+  memberRoleDetails.forEach((element, index) => {
     schemaDetails["projectRole" + index] = yup
       .string()
       .required(t("CountryNameReqMessage"));
@@ -99,39 +99,34 @@ const useProjectMemberDialog = (props) => {
     resolver: yupResolver(schema),
   });
 
-  
-  useEffect(() => {
-    newMemberListArray.length && newMemberListArray.map((role, index) => {
-    setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
-  });
-  }, [])
-
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
 
   const parseStatusMessage = (name,) => {
-    console.log(errors, "msgsss")
     return errors?.[name]?.message || '';
   };
 
   const onSubmit = (e) => {
-    console.log(errors, "errorsss")
-    // console.log(getValues("projectRole" + [index]))
+    console.log(errors, "errors---")
+    if(errors.length > 0){
+      return
+    }
     addNewMembers()
   }
 
   const updateProjectRole = (value, index) => {
-    const updatedList = [...newMemberListArray];
+    const updatedList = memberRoleDetails;
     updatedList[index].project_role = value
-    newMemberListArray = updatedList
+    setMemberRoleDetails(updatedList);
   }
 
   const updateProjectRoleDes = (value, index) => {
-    const updatedList = [...newMemberListArray];
+    console.log(value, index)
+    let updatedList = [...memberRoleDetails];
     updatedList[index].role_desc = value;
-    setNewRolDesc(updatedList);
-    newMemberListArray = updatedList
+    console.log(updatedList, "updatedList")
+    setMemberRoleDetails(updatedList);
   }
 
   const handleSearch = (input) => {
@@ -160,7 +155,7 @@ const useProjectMemberDialog = (props) => {
       variables: {
         "p_project": {
           "project_id": urlProjectId,
-          "members": newFilteredArray
+          "members": memberRoleDetails
         }
       }
     }).then(res => {
@@ -209,7 +204,11 @@ const useProjectMemberDialog = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       const memberRoles = res?.data?.member_project_role;
+
       setMemberRoleDetails(memberRoles);
+      memberRoles.length && memberRoles.map((role, index) => {
+        setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
+      });
       console.log(memberRoles, "memberRoles")
     }).catch((err) => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
@@ -290,7 +289,6 @@ const useProjectMemberDialog = (props) => {
       "Viewer": 3
     };
   
-  
     newFilteredResult.sort((a, b) => {
       const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
   
@@ -304,6 +302,9 @@ const useProjectMemberDialog = (props) => {
       if (nameA > nameB) return 1
       return 0;
     })
+    newFilteredResult.length && newFilteredResult.map((role, index) => {
+      setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
+    });
     setMemberRoleDetails(newFilteredResult);
     setNewMemberAdded(val)
     setSelectedMember(true)
