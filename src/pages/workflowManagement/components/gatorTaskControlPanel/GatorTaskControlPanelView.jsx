@@ -441,6 +441,7 @@ function GatorTaskControlPanelView(props) {
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
+  const bannerDisplayed = props.isContextOutdated || props.outdatedPopu ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {displayPanel && (
@@ -449,7 +450,7 @@ function GatorTaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? (props.isContextOutdated || props.outdatedPopup) ? classes.expandedWithBanner : classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div className={statusBorderStyle(node?.type)}></div>
           <HvContainer className={classes.panelHeader}>
@@ -840,6 +841,9 @@ GatorTaskControlPanelView.propTypes = {
   taskInstanceId: PropTypes.number,
   tableId: PropTypes.number,
   setPanel: PropTypes.func,
-  unSelectNode: PropTypes.func
+  unSelectNode: PropTypes.func,
+  isContextOutdated : PropTypes.bool,
+  outdatedPopup: PropTypes.bool
+
 };
 export default React.memo(GatorTaskControlPanelView);

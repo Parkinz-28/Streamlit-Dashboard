@@ -409,8 +409,8 @@ function ComputingTaskControlPanelView(props) {
     }else{
         return ICONS.FORMULAICON
     }
-  }
-  
+  };
+  const bannerDisplayed = props.isContextOutdated || props.outdatedPopu ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {searchParams?.get(EXPAND) && displayPanel && (
@@ -419,7 +419,7 @@ function ComputingTaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? (props.isContextOutdated || props.outdatedPopup) ? classes.expandedWithBanner : classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div
             className={
@@ -990,6 +990,8 @@ ComputingTaskControlPanelView.propTypes = {
   node: PropTypes.object,
   isAliasNameUnique: PropTypes.func,
   taskId : PropTypes.number,
+  isContextOutdated : PropTypes.bool,
+  outdatedPopup: PropTypes.bool
 };
 ComputingTaskControlPanelView.defaultProps = {
   isProjectArchived: false,

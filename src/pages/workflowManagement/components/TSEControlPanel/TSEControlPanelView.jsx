@@ -92,7 +92,7 @@ function TSETaskControlPanelView(props) {
       )
     }
   ]
-
+  const bannerDisplayed = props.isContextOutdated || props.outdatedPopu ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {props.searchParams.get(EXPAND) && displayPanel && (
@@ -101,7 +101,7 @@ function TSETaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? (props.isContextOutdated || props.outdatedPopup) ? classes.expandedWithBanner : classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div
             className={
@@ -333,6 +333,8 @@ TSETaskControlPanelView.propTypes = {
   updatedAt: PropTypes.string,
   setUpdatedAt: PropTypes.func,
   handleMarkAsCompleted: PropTypes.func,
+  isContextOutdated : PropTypes.bool,
+  outdatedPopup: PropTypes.bool
 };
 TSETaskControlPanelView.defaultProps = {
   isProjectArchived: false,
