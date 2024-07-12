@@ -38,7 +38,7 @@ function Projects({
       padding: "10%",
     },
     containerStyle: {
-      padding: "0px 20px 0px 20px",
+      padding: "10px 20px 0px 20px",
       height: `calc(100vh - ${displayFilters ? "170px" : "120px"}) `,
       overflowY: "scroll",
     },

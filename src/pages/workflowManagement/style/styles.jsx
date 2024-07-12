@@ -50,6 +50,9 @@ const useStyles = makeStyles((theme) => ({
       userSelect: "none",
       msUserSelect: "none",
   },
+  bannerVisible:{
+    height: "calc(100vh - 152px)",
+  },
   flowStyle: {
       flexGrow: 1,
       height: "100%",

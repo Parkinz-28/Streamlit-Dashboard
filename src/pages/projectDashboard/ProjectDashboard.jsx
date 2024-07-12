@@ -138,13 +138,11 @@ const ProjectDashboard = (props) => {
       marginLeft: "4px",
     },
     appBorder: {
-      borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-      height: 55,
       alignItems: "center",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       maxWidth: "100%",
-      padding: "10px 10px",
+      padding: "16px",
     },
     displayProjectName: {
       fontSize: "20px",
@@ -291,8 +289,10 @@ const ProjectDashboard = (props) => {
     },
     homeButton:{
       padding:"0px",
-      paddingLeft:"6px",
-      minWidth:"0px"
+      minWidth:"0px",
+      "& .HvButton-startIcon":{
+        marginLeft: "0px"
+      } 
     },
   }));
   const classes = useStyles();

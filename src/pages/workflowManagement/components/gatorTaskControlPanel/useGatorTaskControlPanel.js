@@ -437,7 +437,7 @@ const useGatorTaskControlPanel = (props) => {
     tabelStatus,
     handleClickInfoEnter,
     handleClickInfoLeave,
-    open,
+    showNodeInfo,
     anchorEl,
     aggregatorPanelStatus,
     isPublished,

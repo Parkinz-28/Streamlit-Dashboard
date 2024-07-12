@@ -101,7 +101,7 @@ function TSETaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? classes.expanded : ""}
+          className={panelToggle ? (props.isContextOutdated || props.outdatedPopup) ? classes.expandedWithBanner : classes.expanded : ""}
         >
           <div
             className={

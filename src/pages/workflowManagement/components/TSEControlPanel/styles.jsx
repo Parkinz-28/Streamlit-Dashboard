@@ -11,7 +11,16 @@ const useStyles = makeStyles((theme) => ({
       width: "100%",
     },
     expanded: {
-      height: "calc(100vh - 117px)",
+      height: "calc(100vh - 111px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 159px)",
+      },
+    },
+    expandedWithBanner:{
+      height: "calc(100vh - 163px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 211px)",
+      },
     },
     panelHeader: {
       display: "flex",

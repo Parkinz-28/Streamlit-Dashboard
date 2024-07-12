@@ -194,7 +194,16 @@ function ComputingTaskControlPanelView(props) {
       width: "100%",
     },
     expanded: {
-      height: "calc(100vh - 117px)",
+      height: "calc(100vh - 111px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 159px)",
+      },
+    },
+    expandedWithBanner:{
+      height: "calc(100vh - 163px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 211px)",
+      },
     },
     panelHeader: {
       display: "flex",
@@ -410,7 +419,7 @@ function ComputingTaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? classes.expanded : ""}
+          className={panelToggle ? (props.isContextOutdated || props.outdatedPopup) ? classes.expandedWithBanner : classes.expanded : ""}
         >
           <div
             className={
