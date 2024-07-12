@@ -9,8 +9,6 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_PROJECT_MEMBER_ROLE} from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
-import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';

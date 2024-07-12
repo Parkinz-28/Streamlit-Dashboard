@@ -7,14 +7,8 @@ import {
     HvInput,
     HvDialogActions,
     HvButton,
-    HvLabel,
     HvTooltip,
-    HvGrid,
-    HvListItem,
-    HvListContainer,
     HvSuggestions,
-    HvBaseInput,
-    HvFormElement,
     HvDropdown,
     HvLoading
 } from "@hitachivantara/uikit-react-core";
@@ -23,7 +17,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER, EDITOR, OWNER, PROJECT_MEMBER_DESCRIPTION, PROJECT_ROLE_DESCRIPTION } from "@core/constants";
+import { PROJECT_ROLE_DESCRIPTION } from "@core/constants";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 import ProfilePic from "@components/profilePic/ProfilePic";
 import { Controller } from "react-hook-form";
