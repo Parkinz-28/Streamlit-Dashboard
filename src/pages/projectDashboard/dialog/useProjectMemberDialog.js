@@ -149,6 +149,11 @@ const useProjectMemberDialog = (props) => {
     });
   }
 
+  // useEffect(()=>{
+  //   const mergedList = newMemberListArray.flatMap(group => group.users);
+  //   console.log(mergedList,"mergedList")
+  // })
+
   const getNewAddedMemberList = (memberDetails) => {
     const newMember = {
       user_id: memberDetails?.id,
@@ -243,11 +248,33 @@ const useProjectMemberDialog = (props) => {
       return accumulator;
     }, [])
   }
+  
   const newFilteredArray = newMemberListArray.map(item => ({
     user_id: item.user_id,
     role_desc: item.role_desc,
     project_role: item.project_role,
   }))
+
+    const roleOrder = {
+      "Owner": 1,
+      "Editor": 2,
+      "Viewer": 3
+    };
+    
+    const sortedMemberDetails = newMemberListArray.sort((a, b) => {
+    const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
+
+    if(roleComparison !== 0){
+      return roleComparison;
+    }
+    
+    const nameA = a.app_user.given_name.toLowerCase();
+    const nameB = b.app_user.given_name.toLowerCase();
+    if(nameA < nameB) return -1 
+    if(nameA > nameB) return 1
+    return 0;
+  })
+
 
   return {
     openAddMember,
