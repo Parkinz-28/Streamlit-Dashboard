@@ -25,7 +25,7 @@ import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import { EXPAND, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
+import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
@@ -64,7 +64,8 @@ function TSETaskControlPanelView(props) {
     taskLastSeen,
     taskData,
     closeHistoryDialog,
-    taskResponse
+    taskResponse,
+    searchParams
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -95,7 +96,7 @@ function TSETaskControlPanelView(props) {
 
   return (
     <>
-      {props.searchParams.get(EXPAND) && displayPanel && (
+      {searchParams.get(ID) && displayPanel && (
         <HvPanel
           width="100%"
           classes={{

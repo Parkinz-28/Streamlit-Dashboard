@@ -29,9 +29,7 @@ function FormulaVariable(props) {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    selectedTaskNodeDetails,
-    availableNodesForBinding,
-    workSpaceId,
+    label, taskId,
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
@@ -52,8 +50,8 @@ function FormulaVariable(props) {
     closingFormulaPopup,
     isPublished,
   } = useFormulaVariable(props);
+
   const isNew = props.isNew;
-  
   const { t } = useTranslation();
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
@@ -257,7 +255,7 @@ function FormulaVariable(props) {
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
           isMMT={false}
-          taskLabel={selectedTaskNodeDetails?.data?.label}
+          taskLabel={label}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.name ?? ""}
           valueType={FLOAT}
@@ -276,7 +274,7 @@ function FormulaVariable(props) {
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        targetTaskId={selectedTaskNodeDetails?.data?.taskId}
+        targetTaskId={taskId}
       />
       {openNavigationConfirmation && (
         <ConfirmationDialogView

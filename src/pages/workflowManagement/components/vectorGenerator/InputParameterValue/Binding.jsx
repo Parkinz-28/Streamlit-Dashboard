@@ -78,9 +78,11 @@ const Binding = (props) => {
     boundedVectorValue,
     displayErrorToast,
     availableNodesForBinding,
-    selectedTaskNodeDetails,
     displayEdit,
-    isViewerRole 
+    isViewerRole,
+    currentWorkSpaceId,
+    label,
+    taskId
   } = useBinding(props);
   const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
   return (
@@ -136,7 +138,7 @@ const Binding = (props) => {
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
           nodes={availableNodesForBinding}
-          workspaceId={props.workspaceId}
+          workspaceId={currentWorkSpaceId}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
@@ -148,8 +150,8 @@ const Binding = (props) => {
           aliasesData={inputMetaData}
           index={selectedIndex}
           parameterName={parameterName}
-          taskLabel={props?.taskLabel}
-          targetTaskId={selectedTaskNodeDetails?.data.taskId}
+          taskLabel={label}
+          targetTaskId={taskId}
           isVector={true}
           valueType={FLOAT}
         />
@@ -167,8 +169,8 @@ const Binding = (props) => {
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={props?.taskLabel}
-        targetTaskId={selectedTaskNodeDetails?.data.taskId}
+        taskLabel={label}
+        targetTaskId={taskId}
       />
       {openConfirmationDialog && (
         <ConfirmationDialogView

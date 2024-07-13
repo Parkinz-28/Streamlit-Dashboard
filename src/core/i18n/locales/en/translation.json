@@ -290,7 +290,7 @@
   "Value": "Value",
   "UnitMandatory": "Unit *",
   "AddParameters": "Add Parameters",
-  "taskFiled": "Select Task Executable",
+  "taskField": "Select Task Executable",
   "SelectSubTask": "A minimum of one Task needs to be selected",
   "Parameters": "Parameters",
   "AddSourcetoselectParameters": "Add Source to select Parameters",

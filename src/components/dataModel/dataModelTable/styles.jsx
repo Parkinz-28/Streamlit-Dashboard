@@ -225,7 +225,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   bodyTextStyles: {
-    color: theme.hv.palette.accent.acce3,
+    color: `${theme.hv.palette.accent.acce3} !important`,
     padding: "5px",
   },
   headerStyles: {
@@ -248,6 +248,15 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 5,
     position: "relative",
     top: 8,
+    nowrap: 'true'
+  },
+  outputAreaToolTip: {
+   width: 'fit-content'
+  },
+  outputAreaLabelWrapper: {
+    flex: "auto", 
+    paddingLeft: 23, 
+    "& .HvTypography-normalText": { width: 170}
   },
   dataAccordionTable: {
     padding: "0",
@@ -724,7 +733,8 @@ const useStyles = makeStyles((theme) => ({
   },
   wideInputBox:{
     width: 220,
-  }
+  },
+
 }));
 
 

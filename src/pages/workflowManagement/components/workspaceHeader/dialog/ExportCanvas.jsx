@@ -304,4 +304,4 @@ const ExportCanvas = (props) => {
   );
 };
 
-export default ExportCanvas;
+export default React.memo(ExportCanvas);

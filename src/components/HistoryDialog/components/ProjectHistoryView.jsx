@@ -211,4 +211,4 @@ ProjectHistoryView.propTypes = {
     auditLastSeen: PropTypes.number
 };
 
-export default ProjectHistoryView;
+  export default React.memo(ProjectHistoryView);

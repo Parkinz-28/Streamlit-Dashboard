@@ -1,6 +1,27 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
+import { projectStatus } from "@core/enums";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
+import { convertBindingValueToString } from "@core/utilities/misc";
+import { getArresterData } from "@core/services/executionService/ArresterUtils";
+import { getToken } from "@core/services/authService/authService";
+import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
+import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import {
+  flattenJSON,
+  getFilterdData,
+  processObjectToArray,
+} from "@core/utilities/arresterTableUtilities";
+import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
+import { resolveAlias, 
+  isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
+import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   addArresterTableRecord,
   setArresterErrorMessage,
@@ -21,31 +42,17 @@ import {
   updateTempDataBinding,
   removeBindingValueInTempData,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
-import { getArresterData } from "@core/services/executionService/ArresterUtils";
-import { getToken } from "@core/services/authService/authService";
-import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
-import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX } from "@core/constants.js";
-import {
-  flattenJSON,
-  getFilterdData,
-  processObjectToArray,
-} from "@core/utilities/arresterTableUtilities";
-import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { resolveAlias, 
-  isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import useSnackBarService from "@core/utilities/useSnackBarService";
-import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { useTranslation } from "react-i18next";
-import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { useSearchParams } from "react-router-dom";
-import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
-import { convertBindingValueToString } from "@core/utilities/misc";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
+  const dispatch = useDispatch();
+
+  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [showCurrentSharing, setShowCurrentSharing] = useState(false);
+  const [energyFactor, setEnergyFactor] = useState("");
   const [displayEdit, setDisplayEdit] = useState(true);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
@@ -56,59 +63,49 @@ const useArresterTable = (props) => {
   const [boundedPath, setBoundedPath] = useState({});
   const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
-  const [selectedSourceNodeId, setSelectedSourceNodeId] = useState()
-  const [, setSearchParams] = useSearchParams();
+  const [selectedSourceNodeId, setSelectedSourceNodeId] = useState();
 
-  let filter = [];
-  const workSpaceId = useSelector(
-    (state) => state.workspaceStore.canvas.workSpace.workspaceId
-  );
-  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-
-  const selectedArresterTableRecord = useSelector(
-    (store) => store.arresterTableStore.selectedArresterTableRecord
-  );
-  const isDirtyArresterTable = useSelector(
-    (store) => store.arresterTableStore.isDirtyArresterTable
-  );
-
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
-  const controlPanelData = useSelector(
-    (store) => store.arresterTableStore.controlPanelData
-  );
-  const initArresterInputData = useSelector(
-    (store) => store.arresterTableStore.initArresterInputData
-  );
-  const arrestInputJSON = controlPanelData?.input?.general_inputs;
-  const siplandliplinputs = controlPanelData?.input?.sipl_and_lipl_inputs;
-  const siplandliplMargins = controlPanelData?.input?.sipl_lipl_margins;
-  const siplandliplAirClearance = controlPanelData?.input?.air_clearance;
-
-  const currentSharingParam = useSelector(
-    (store) => store.arresterTableStore.currentSharingParam
-  );
-  const isLoading = useSelector((store) => store.arresterTableStore.isLoading);
-
-  const tempInputMetaData = useSelector(
-    (store) => store.arresterTableStore.tempInputMetaData
-  );
-  const selectedTaskNodeDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
-  );
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.createEdgesFunction);
+  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
+  const getEdgesFromStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.getEdgesFromStorage);
+  const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const {label, taskId, studyResourceGroupId} = useSelector((state) => {
+    const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
+    return {
+      label: nodeDetails.data?.label,
+      taskId: nodeDetails.data?.taskId,
+      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
+    };
+  });
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
-  const taskId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
-  const dispatch = useDispatch();
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
-  const [showCurrentSharing, setShowCurrentSharing] = useState(false);
-  const [energyFactor, setEnergyFactor] = useState("");
-  let errorParamKey = [];
-  const isMMTNode = MMT_TASKID?.includes(selectedTaskNodeDetails?.data?.taskId);
+  const selectedArresterTableRecord = useSelector((store) => store.arresterTableStore.selectedArresterTableRecord);
+  const isDirtyArresterTable = useSelector((store) => store.arresterTableStore.isDirtyArresterTable);
+  const currentSharingParam = useSelector((store) => store.arresterTableStore.currentSharingParam);
+  const isLoading = useSelector((store) => store.arresterTableStore.isLoading);
+  const tempInputMetaData = useSelector((store) => store.arresterTableStore.tempInputMetaData);
+  const arrestInputJSON = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.general_inputs);
+  const siplandliplinputs = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.sipl_and_lipl_inputs);
+  const siplandliplMargins = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.sipl_lipl_margins);
+  const siplandliplAirClearance = useSelector((store) => store.arresterTableStore.controlPanelData?.input?.air_clearance);
+  const initArresterInputData = useSelector((store) => store.arresterTableStore.initArresterInputData);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
+  const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
+  const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
+  const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
+  
+  const taskInstanceId = searchParams?.get(ID);
+  const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
+  const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
+  let filter = [];
+  let errorParamKey = [];
 
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (selectedNode, item, index) => {
@@ -219,7 +216,7 @@ const useArresterTable = (props) => {
 
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
-    if (isDirtyArresterTable && !props.isProjectArchived && !isViewerRole) {
+    if (isDirtyArresterTable && !isArchivedOrPublished && !isViewerRole) {
       setConfirmationDialog(true);
     } else {
       dispatch(setToggleTableArresterWindow(false));
@@ -308,7 +305,7 @@ const useArresterTable = (props) => {
 
   const resolveBoundedPath = (item) => {
     const aliaseData = getAliasesData(item,tempInputMetaData);
-    const result = nodes.find(
+    const result = getNodes()?.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${aliaseData?.sourceValue ? aliaseData?.sourceValue : EMPTY_VAL
@@ -317,6 +314,7 @@ const useArresterTable = (props) => {
 
   const handleBindingRightClick = (evt, obj, item) => {
     evt.preventDefault();
+    let nodes = getNodes();
     let sourceNodeId = resolveAliases(obj[item?.groupKey]?.value,tempInputMetaData, SOURCENODEID);
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     if (isSourceNodeUndefined) {
@@ -326,16 +324,13 @@ const useArresterTable = (props) => {
     setBoundedPath(path);
     setAnchorEl(evt.target.parentElement);
     const aliaseData = getAliasesData(obj[item?.groupKey]?.value, tempInputMetaData);
-    const result = nodes.find((data) => {
+    const result = nodes?.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     const parameterValues = {
       value: {
         value:obj[item?.groupKey]?.value,
         isBinding: true,
-        unit_conversion: {
-          operand: 1
-        }
       },
       groupKey: item?.groupKey
     };
@@ -360,7 +355,6 @@ const useArresterTable = (props) => {
           .replace(ALIAS_END, ""),
       })
     );
-    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     deleteEdgesFunction(selectedSourceNodeId)
     resetBindingData();
     setUnitValue([]);
@@ -374,6 +368,7 @@ const useArresterTable = (props) => {
   };
 
   const handleBindingNavigation = (item) => {
+    let nodes = getNodes();
     let sourceNodeId = resolveAliases(item, tempInputMetaData, SOURCENODEID);
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);
     setBindingItem(item);
@@ -394,12 +389,12 @@ const useArresterTable = (props) => {
   const closingBindingPopup = (item) => {
     let bItem = item ? item : bindingItem;
     const aliaseData = getAliasesData(bItem, tempInputMetaData);
-    const result = nodes.find(
+    const result = getNodes()?.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     if (isDirtyArresterTable) {
-      getCanvasDetails?.getEdgesFromStorage();
+      getEdgesFromStorage();
     }
     dispatch(resetGeneralData());
     dispatch(setToggleTableArresterWindow(false));
@@ -465,7 +460,6 @@ const useArresterTable = (props) => {
             name: map?.source_param_key_displayname
           };
 
-
           const newAliasNumber = tempBindingKeys + 1;
           let metaDataKey =
             tempBindingKeys?.length === 0
@@ -503,7 +497,7 @@ const useArresterTable = (props) => {
       }
       if (sourceNodes.length > 0) {
         const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
-        getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
+        createEdgesFunction(nodeIds, null, deleteNodes);
       }
     }
     dispatch(closeAutoBind());
@@ -560,16 +554,21 @@ const useArresterTable = (props) => {
     isLoading,
     checkAllErrors,
     selectedArresterTableRecord,
-    nodes,
     taskId,
     workSpaceId,
-    selectedTaskNodeDetails,
-    isMMTNode,
     tempInputMetaData,
     validationCheckCurrentParams,
     availableNodesForBinding,
     initArresterInputData,
-    autoBindClickHandler
+    autoBindClickHandler,
+    isArchivedOrPublished,
+    label,
+    studyResourceGroupId,
+    currentSharingParam,
+    insertValueToggle,
+    toggleTableArresterWindow,
+    saveEdgesInStorage,
+    generateArresterData
   };
 };
 export default useArresterTable;

@@ -1,3 +1,4 @@
+import React from "react";
 const HitachiLogo = (props) => {
   
   return (
@@ -130,4 +131,4 @@ const HitachiLogo = (props) => {
   );
 };
 
-export default HitachiLogo;
+export default React.memo(HitachiLogo);

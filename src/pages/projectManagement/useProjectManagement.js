@@ -164,6 +164,7 @@ const useProjectManagement = (props) => {
   const searchProjects = (event, val) => {
     const value = val.replace(RemoveDOMElement, "").replace(RemoveMetaChar, '')
     if (value.length > 0) {
+      updateFilterStatusDetails();
       getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
       setIntialDisplay(false);
       setSearchDisplay(true);
@@ -174,6 +175,7 @@ const useProjectManagement = (props) => {
   const changeDetector = (e, value) => {
     setSearchValue(value)
     if (value === '' || value === null) {
+      updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
       setIntialDisplay(true);
       setSearchDisplay(false);
@@ -200,16 +202,20 @@ const useProjectManagement = (props) => {
     if (item?.label) {
       setSortingOptionInLocalStorage(item?.label);
     }
-    if (selectProjectTypeOption === t("Projects")) {
-      filterStatusDetails = `{${ACTIVE}}`;
-    } else if (selectProjectTypeOption === ARCHIVED_PROJECTS) {
-      filterStatusDetails = `{${ARCHIVED}}`;
-    }
+    updateFilterStatusDetails();
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
 
   const setSortingOptionInLocalStorage = (option) => {
     localStorage.setItem(SORTING_PREFERENCE, option);
+  };
+
+  const updateFilterStatusDetails = () => {
+    if (selectProjectTypeOption === t("Projects")) {
+      filterStatusDetails = `{${ACTIVE}}`;
+    } else if (selectProjectTypeOption === ARCHIVED_PROJECTS) {
+      filterStatusDetails = `{${ARCHIVED}}`;
+    }
   };
 
   return {

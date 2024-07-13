@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from 'react-i18next';
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { useNavigate, useParams } from 'react-router-dom';
-import { useDispatch, useSelector } from "react-redux";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -11,25 +11,21 @@ import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/serv
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { useSearchParams } from 'react-router-dom';
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useProjectDashboard = () => {
+  const { urlProjectId } = useParams();
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const Navigate = useNavigate();
+  const { displaySuccessSnackBar , displayErrorSnackBar } = useSnackBarService();
+
   const [loadingPage, setLoadingPage] = useState(false);
-  const { urlProjectId, projectStage } = useParams();
   const [selectedStudies, setSelectedStudies] = useState();
   const [openEditProject, setOpenEditProject] = useState(false);
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const dispatch = useDispatch();
-  const { t } = useTranslation();
-  const { displaySuccessSnackBar , displayErrorSnackBar } = useSnackBarService();
-  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
-  const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-  const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' });
-  const Navigate = useNavigate();
-  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
   const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
@@ -37,17 +33,24 @@ const useProjectDashboard = () => {
   const [openLeaveProject, setOpenLeaveProject] = useState(false);
   const [openStageWindow, setOpenStageWindow] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const roles = useSelector((appSlice) => appSlice.appPrivileges);
-  const [auditTracing] = useMutation(AUDIT_TRACING);
   const [LeaveProject] = useMutation(LEAVE_PROJECT);
   const [auditLastSeen, setAuditLastSeen] = useState();
   const [auditInitialData, setAuditInitialData] = useState();
   const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
+
+  const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
+  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
+  const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' });
   const [openProjectMemberWindow, setOpenProjectMemberWindow] = useState(false);
-  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const [isLoading, setIsLoading] = useState(false)
+  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
+  const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
+  const roles = useSelector((appSlice) => appSlice.appPrivileges);
+
+  const [auditTracing] = useMutation(AUDIT_TRACING);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -55,7 +58,7 @@ const useProjectDashboard = () => {
       }
     ]
   });
-  const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' })
+  const expandParamLabel = searchParams?.get(EXPAND);
 
   useEffect(() => {
     setLoadingPage(true);
@@ -131,7 +134,7 @@ const useProjectDashboard = () => {
 
   useEffect(() => {
     const auditResData = async () => {
-    if (searchParams?.get(EXPAND)) {
+    if (expandParamLabel) {
       try {
       setAuditResponse(true);
       setOpenHistoryDialog(true);
@@ -144,7 +147,7 @@ const useProjectDashboard = () => {
    }
   };
   auditResData();
-}, [searchParams?.get(EXPAND)])
+}, [expandParamLabel])
 
   const auditDataTracing = async() => {
     try { 
