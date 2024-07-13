@@ -266,7 +266,7 @@ const useProjectMemberDialog = (props) => {
     setExpanded(false)
     setIsDirty(true);
     return newFilteredResult.length && newFilteredResult.map((role, index) => {
-      setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
+      return setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
     });
   }
 

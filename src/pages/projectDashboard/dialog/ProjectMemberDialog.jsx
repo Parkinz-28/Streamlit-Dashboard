@@ -61,55 +61,47 @@ const ProjectMemberDialog = (props) => {
         updateProjectRoleDes,
         memberRoleDetails
     } = useProjectMemberDialog(props);
+
     const classes = useStyles();
     const appStyles = defaultAppStyles();
     const { t } = useTranslation();
 
     let userNameStyle = classes.userNameDetails;
-    if (openAddMember) {
-        userNameStyle = classes.userAddNameDetails
-    }
-    else if (searchFlag) {
-        userNameStyle = classes.userSearchNameDetails
-    }
-
     let roleDescriptionStyle = classes.projectRoleDescription;
-    if (openAddMember) {
-        roleDescriptionStyle = classes.projectAddRoleDescription
-    }
-    else if (searchFlag) {
-        roleDescriptionStyle = classes.projectSearchRoleDescription
-    }
-
     let projectRoleStyle = classes.projectRoleName
     if (openAddMember) {
+        userNameStyle = classes.userAddNameDetails
+        roleDescriptionStyle = classes.projectAddRoleDescription
         projectRoleStyle = classes.projectAddRoleName
     }
     else if (searchFlag) {
+        userNameStyle = classes.userSearchNameDetails
+        roleDescriptionStyle = classes.projectSearchRoleDescription
         projectRoleStyle = classes.projectSearchRoleName
     }
 
     let memberLabelStyle = classes.columnLabel
+    let roleDescriptionLabelStyle = classes.columnLabel2
+    let projectRoleLabelStyle = classes.columnLabel3
     if (openAddMember) {
         memberLabelStyle = classes.columnAddLabel
+        roleDescriptionLabelStyle = classes.columnAddLabel2
+        projectRoleLabelStyle = classes.columnAddLabel3
     }
     else if (searchFlag) {
         memberLabelStyle = classes.columnSearchLabel
-    }
-
-    let roleDescriptionLabelStyle = classes.columnLabel2
-    if (openAddMember) {
-        roleDescriptionLabelStyle = classes.columnAddLabel2
-    }
-    else if (searchFlag) {
         roleDescriptionLabelStyle = classes.columnSearchLabel2
+        projectRoleLabelStyle = classes.columnSearchLabel3
     }
 
-    let projectRoleLabelStyle = classes.columnLabel3
-    if (openAddMember) {
-        projectRoleLabelStyle = classes.columnAddLabel3
-    } else if (searchFlag) {
-        projectRoleLabelStyle = classes.columnSearchLabel3
+    let searchAddButtonStyle;
+    let projectRoleInfoStyle;
+    if(searchFlag){
+        searchAddButtonStyle = classes.searchAddButton 
+        projectRoleInfoStyle = classes.projectRoleInfo
+    }else{
+        searchAddButtonStyle = classes.addButton
+        projectRoleInfoStyle = classes.roleDescInfo
     }
 
     const getToolTipContent = () => {
@@ -125,22 +117,22 @@ const ProjectMemberDialog = (props) => {
             </div>
         );
     };
-
+    
     const getUserName = (givenName, familyName) => {
         return givenName + ' ' + familyName
     }
-
+    
     const getProfilePic = (user_id, given_name, family_name) => {
         const userInfo = { user_id, given_name, family_name }
         return userInfo
     }
-
+    
     const projectDropdownValues = [
         { label: t("VIEWER"), value: t("VIEWER") },
         { label: t("Editor"), value: t("Editor") },
         { label: t("Owner"), value: t("Owner") }
     ];
-
+    
     const getDropdownValues = (role) => {
         return projectDropdownValues.map(item =>
         ({
@@ -289,7 +281,7 @@ const ProjectMemberDialog = (props) => {
                         category="ghost"
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
-                        className={searchFlag ? classes.searchAddButton : classes.addButton}
+                        className={searchAddButtonStyle}
                         id="add-member"
                     >
                         {t("AddMember")}
@@ -317,7 +309,7 @@ const ProjectMemberDialog = (props) => {
                                                 {t("RoleDescription")}
                                             </HvTypography>
                                             <HvTooltip title={<HvTypography>{t("ProjectMemberDescription")}</HvTypography>}>
-                                                <img alt="user-info" src={ICONS.INFO} className={searchFlag ? classes.projectRoleInfo : classes.roleDescInfo}></img>
+                                                <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
                                             </HvTooltip>
                                         </div>
                                     </th>
@@ -329,7 +321,7 @@ const ProjectMemberDialog = (props) => {
                                                 {t("ProjectRole")}
                                             </HvTypography>
                                             <HvTooltip title={<HvTypography>{getToolTipContent()}</HvTypography>}>
-                                                <img alt="user-info" src={ICONS.INFO} className={searchFlag ? classes.projectRoleInfo : classes.roleDescInfo}></img>
+                                                <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
                                             </HvTooltip>
                                         </div>
                                     </th>
