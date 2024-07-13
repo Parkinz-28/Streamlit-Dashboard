@@ -19,7 +19,6 @@ const useProjectMemberDialog = (props) => {
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
   const [searchAllMember, setSearchAllMember] = useState("");
   const [filteredResult, setFilteredResult] = useState();
-  const [searchMemberList, setSearchMemberList] = useState();
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [openAddMember, setOpenAddMember] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -63,7 +62,7 @@ const useProjectMemberDialog = (props) => {
     return errors?.[name] ? INVALID : VALID;
   };
 
-  const parseStatusMessage = (name,) => {
+  const parseStatusMessage = (name) => {
     return errors?.[name]?.message || '';
   };
 
@@ -83,6 +82,22 @@ const useProjectMemberDialog = (props) => {
     setMemberRoleDetails(updatedList);
   }
 
+  const getAddedLabelResult = (response) => {
+    return response?.data?.success?.map((user) => ({
+      ...user,
+      label: user?.displayName
+    }))
+  }
+
+  const getNewFilteredResult = (labelAddResults, input) => {
+    return labelAddResults?.filter(user =>
+      user?.displayName?.toLowerCase().includes(input?.toLowerCase()))
+  }
+
+  const getSearchedUserResult = (newFilteredResults, existingUsersIds) => {
+   return newFilteredResults.filter(user => !existingUsersIds.includes(user.id))
+  }
+
   const handleSearch = (input) => {
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
@@ -91,14 +106,10 @@ const useProjectMemberDialog = (props) => {
           if (input === "") {
             setExpanded(false)
           } else {
-            const labelAddResults = res?.data?.success?.map((user) => ({
-              ...user,
-              label: user?.displayName
-            }))
-            const newFilteredResults = labelAddResults?.filter(user =>
-              user?.displayName?.toLowerCase().includes(input?.toLowerCase()))
+            const labelAddResults =  getAddedLabelResult(res)
+            const newFilteredResults = getNewFilteredResult(labelAddResults, input)
             const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
-            const seacrhedUserResult = newFilteredResults.filter(user => !existingUsersIds.includes(user.id))
+            const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
             setFilteredResult(seacrhedUserResult)
             setExpanded(true)
           }
@@ -246,7 +257,7 @@ const useProjectMemberDialog = (props) => {
     const newFilteredResult = [...memberRoleDetails, newValue];
 
     newFilteredResult.length && newFilteredResult.map((role, index) => {
-      setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
+      return setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
     });
     const sortingResult = getOrderedList(newFilteredResult)
     setMemberRoleDetails(sortingResult);
@@ -299,7 +310,6 @@ const useProjectMemberDialog = (props) => {
     searchExpanded,
     searchProjectMember,
     searchValueMemberChange,
-    searchMemberList,
     filteredMemberList,
     handleSelectedSearchValue,
     setSearchExpanded,

@@ -256,7 +256,6 @@ const useProjectDashboard = () => {
   const handleProjectMember = () => {
     setIsLoading(true)
     setOpenProjectMemberWindow(true)
-    // memberProjectRole();
   }
 
   const closeMemberDialog = () => {

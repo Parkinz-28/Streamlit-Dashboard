@@ -141,6 +141,16 @@ const ProjectMemberDialog = (props) => {
         { label: t("Owner"), value: t("Owner") }
     ];
 
+    const getDropdownValues = (role) => {
+        return projectDropdownValues.map(item =>
+            ({
+                label: item.label,
+                value: item.value,
+                selected: item.value === role?.project_role
+            })
+            )
+    }
+
     const getSearchAddMemberBox = () => {
         return <div className={classes.searchAddMemberInput}>
             <HvInput
@@ -199,13 +209,7 @@ const ProjectMemberDialog = (props) => {
                                     name={name}
                                     status={parseStatus(name)}
                                     statusMessage={parseStatusMessage(name)}
-                                    values={projectDropdownValues.map(item =>
-                                    ({
-                                        label: item.label,
-                                        value: item.value,
-                                        selected: item.value === role?.project_role
-                                    })
-                                    )}
+                                    values={getDropdownValues(role)}
                                     onChange={(selection) => {
                                         const value = selection?.label;
                                         updateProjectRole(selection?.label, index);
@@ -253,13 +257,7 @@ const ProjectMemberDialog = (props) => {
                                     name={name}
                                     status={parseStatus(name)}
                                     statusMessage={parseStatusMessage(name)}
-                                    values={projectDropdownValues.map(item =>
-                                    ({
-                                        label: item.label,
-                                        value: item.value,
-                                        selected: item.value === role?.project_role
-                                    })
-                                    )}
+                                    values={getDropdownValues(role)}
                                     onChange={(selection) => {
                                         const value = selection?.label;
                                         updateProjectRole(selection?.label, index);
