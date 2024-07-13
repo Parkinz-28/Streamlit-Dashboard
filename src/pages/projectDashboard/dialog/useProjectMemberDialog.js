@@ -64,7 +64,7 @@ const useProjectMemberDialog = (props) => {
 
   const parseStatusMessage = (name) => {
     if (errors?.[name]?.message) {
-      return errors?.[name]?.message;
+      return String(errors?.[name]?.message);
     } else {
       return "";
     }
@@ -265,9 +265,6 @@ const useProjectMemberDialog = (props) => {
     setSelectedMember(true)
     setExpanded(false)
     setIsDirty(true);
-    return newFilteredResult.length && newFilteredResult.map((role, index) => {
-      return setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
-    });
   }
 
   const handleSelectedSearchValue = (val) => {
