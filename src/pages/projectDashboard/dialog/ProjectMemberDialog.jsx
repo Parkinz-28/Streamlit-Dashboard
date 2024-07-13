@@ -55,7 +55,7 @@ const ProjectMemberDialog = (props) => {
         searchFlag,
         filteredMemberUserRole,
         handleSearchAutoSuggestion,
-        openConfirmationwindow,
+        openConfirmationWindow,
         setOpenConfirmationWindow,
         updateProjectRole,
         updateProjectRoleDes,
@@ -143,12 +143,12 @@ const ProjectMemberDialog = (props) => {
 
     const getDropdownValues = (role) => {
         return projectDropdownValues.map(item =>
-            ({
-                label: item.label,
-                value: item.value,
-                selected: item.value === role?.project_role
-            })
-            )
+        ({
+            label: item.label,
+            value: item.value,
+            selected: item.value === role?.project_role
+        })
+        )
     }
 
     const getSearchAddMemberBox = () => {
@@ -177,6 +177,45 @@ const ProjectMemberDialog = (props) => {
         </div>
     }
 
+    const renderRoleDesInput = (role, index) => {
+        return <td>
+            <HvInput
+                key={role?.user_id}
+                className={roleDescriptionStyle}
+                value={role?.role_desc}
+                onChange={(event) => {
+                    const value = event.target.value
+                    updateProjectRoleDes(value, index)
+                    setIsDirty(true);
+                }}
+            />
+        </td>
+    }
+
+    const renderRoleDropdown = (role, index) => {
+        return <td>
+            <Controller
+                name={"projectRole" + [index]}
+                control={control}
+                render={({ field: { name } }) => (
+                    <HvDropdown
+                        className={projectRoleStyle}
+                        name={name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        values={getDropdownValues(role)}
+                        onChange={(selection) => {
+                            const value = selection?.label;
+                            updateProjectRole(selection?.label, index);
+                            setValue("projectRole" + [index], value, { shouldValidate: true });
+                            setIsDirty(true);
+                        }}
+                    />
+                )}
+            />
+        </td>
+    }
+
     const getSearchedMember = () => {
         return <tbody>
             {memberRoleDetails?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
@@ -187,39 +226,8 @@ const ProjectMemberDialog = (props) => {
                         </span>
                         <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
                     </td>
-                    <td>
-                        <HvInput
-                            key={role?.user_id}
-                            className={roleDescriptionStyle}
-                            value={role?.role_desc}
-                            onChange={(event) => {
-                                const value = event.target.value
-                                updateProjectRoleDes(value, index)
-                                setIsDirty(true);
-                            }}
-                        />
-                    </td>
-                    <td>
-                        <Controller
-                            name={"projectRole" + [index]}
-                            control={control}
-                            render={({ field: { name } }) => (
-                                <HvDropdown
-                                    className={projectRoleStyle}
-                                    name={name}
-                                    status={parseStatus(name)}
-                                    statusMessage={parseStatusMessage(name)}
-                                    values={getDropdownValues(role)}
-                                    onChange={(selection) => {
-                                        const value = selection?.label;
-                                        updateProjectRole(selection?.label, index);
-                                        setValue("projectRole" + [index], value, { shouldValidate: true });
-                                        setIsDirty(true);
-                                    }}
-                                />
-                            )}
-                        />
-                    </td>
+                    {renderRoleDesInput(role, index)}
+                    {renderRoleDropdown(role, index)}
                 </tr>
             ))}
         </tbody>
@@ -235,39 +243,8 @@ const ProjectMemberDialog = (props) => {
                         </span>
                         <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
                     </td>
-                    <td>
-                        <HvInput
-                            key={role?.user_id}
-                            className={roleDescriptionStyle}
-                            value={role?.role_desc}
-                            onChange={(event) => {
-                                const value = event.target.value
-                                updateProjectRoleDes(value, index)
-                                setIsDirty(true);
-                            }}
-                        />
-                    </td>
-                    <td>
-                        <Controller
-                            name={"projectRole" + [index]}
-                            control={control}
-                            render={({ field: { name } }) => (
-                                <HvDropdown
-                                    className={projectRoleStyle}
-                                    name={name}
-                                    status={parseStatus(name)}
-                                    statusMessage={parseStatusMessage(name)}
-                                    values={getDropdownValues(role)}
-                                    onChange={(selection) => {
-                                        const value = selection?.label;
-                                        updateProjectRole(selection?.label, index);
-                                        setValue("projectRole" + [index], value, { shouldValidate: true });
-                                        setIsDirty(true);
-                                    }}
-                                />
-                            )}
-                        />
-                    </td>
+                    {renderRoleDesInput(role, index)}
+                    {renderRoleDropdown(role, index)}
                 </tr>
             )) : ""}
         </tbody>
@@ -382,10 +359,10 @@ const ProjectMemberDialog = (props) => {
                     </div>
                 </HvDialogActions>
             </form>
-            {openConfirmationwindow && (
+            {openConfirmationWindow && (
                 <ConfirmationDialogView
                     onConfirmation={props?.closeMemberDialog}
-                    confirmationMsg={openConfirmationwindow}
+                    confirmationMsg={openConfirmationWindow}
                     setConfirmationMsg={setOpenConfirmationWindow}
                 />
             )}
