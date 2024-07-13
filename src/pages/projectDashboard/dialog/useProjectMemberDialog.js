@@ -25,7 +25,7 @@ const useProjectMemberDialog = (props) => {
   const [openAddMember, setOpenAddMember] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [selectedMember, setSelectedMember] = useState(false);
-  const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
+  const [showExpanded, setShowExpanded] = useState(false);
   const [selectedRoleValue, setSelectedRoleValue] = useState();
   const [roleDescValue, setRoleDescValue] = useState("")
   const [newMemberAdded, setNewMemberAdded] = useState("")
@@ -34,57 +34,19 @@ const useProjectMemberDialog = (props) => {
   const [filteredMemberList, setFilteredMemberList] = useState();
   const [searchProjectMember, setSearchProjectMember] = useState("");
   const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
-  const [members, setMembers] = useState([]);
   const [openConfirmationwindow, setOpenConfirmationWindow] = useState(false);
-  const [newRolDesc, setNewRolDesc] = useState([]);
   const [searchFlag, setSearchFlag] = useState();
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const { instance } = useMsal();
   const inputRef = useRef(null);
   const { t } = useTranslation();
-  let newMemberListArray = [];
+
   let schemaDetails = {};
-
-  // const newFilteredResult = [...members.toReversed(), ...newRolDesc, ...memberRoleDetails]
-  // newMemberListArray = newFilteredResult.reduce((accumulator, current) => {
-  //   if (!accumulator.find(item => item?.user_id === current?.user_id)) {
-  //     accumulator.push(current);
-  //   }
-  //   return accumulator;
-  // }, [])
-
-  const newFilteredArray = newMemberListArray.map(item => ({
-    user_id: item.user_id,
-    role_desc: item.role_desc,
-    project_role: item.project_role,
-  }))
-
-  const roleOrder = {
-    "Owner": 1,
-    "Editor": 2,
-    "Viewer": 3
-  };
-
-  newMemberListArray.sort((a, b) => {
-    const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
-
-    if (roleComparison !== 0) {
-      return roleComparison;
-    }
-
-    const nameA = a.app_user.given_name.toLowerCase();
-    const nameB = b.app_user.given_name.toLowerCase();
-    if (nameA < nameB) return -1
-    if (nameA > nameB) return 1
-    return 0;
-  })
-
-
   memberRoleDetails.forEach((element, index) => {
     schemaDetails["projectRole" + index] = yup
       .string()
-      .required(t("CountryNameReqMessage"));
+      .required(t("SelectProjectRole"));
   });
 
   const schema = yup.object().shape(schemaDetails);
@@ -93,8 +55,7 @@ const useProjectMemberDialog = (props) => {
     handleSubmit,
     formState: { errors },
     control,
-    setValue,
-    getValues
+    setValue
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -108,10 +69,6 @@ const useProjectMemberDialog = (props) => {
   };
 
   const onSubmit = (e) => {
-    console.log(errors, "errors---")
-    if(errors.length > 0){
-      return
-    }
     addNewMembers()
   }
 
@@ -122,10 +79,8 @@ const useProjectMemberDialog = (props) => {
   }
 
   const updateProjectRoleDes = (value, index) => {
-    console.log(value, index)
     let updatedList = [...memberRoleDetails];
     updatedList[index].role_desc = value;
-    console.log(updatedList, "updatedList")
     setMemberRoleDetails(updatedList);
   }
 
@@ -143,7 +98,9 @@ const useProjectMemberDialog = (props) => {
             }))
             const newFilteredResults = labelAddResults?.filter(user =>
               user?.displayName?.toLowerCase().includes(input?.toLowerCase()))
-            setFilteredResult(newFilteredResults)
+            const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
+            const seacrhedUserResult = newFilteredResults.filter(user => !existingUsersIds.includes(user.id))
+            setFilteredResult(seacrhedUserResult)
             setExpanded(true)
           }
         })
@@ -160,13 +117,14 @@ const useProjectMemberDialog = (props) => {
       }
     }).then(res => {
       displaySuccessSnackBar(t('ProjectRoleAdded'));
+      props?.closeMemberDialog();
     })
       .catch(error => {
         displayErrorSnackBar(t('FailedToUpdateDetails'))
       });
   }
 
-  const searchProjectMembers = (searchValue) => {
+  const searchProjectRoleMembers = (searchValue) => {
     getProjectMembers({
       variables: {
         searchVal: "%" + searchValue + "%"
@@ -198,18 +156,17 @@ const useProjectMemberDialog = (props) => {
   const memberProjectRole = () => {
     getProjectMemberRole({
       variables: {
-        projectid : urlProjectId
-    }
+        projectid: urlProjectId
+      }
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
       const memberRoles = res?.data?.member_project_role;
-
       setMemberRoleDetails(memberRoles);
       memberRoles.length && memberRoles.map((role, index) => {
         setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
       });
-      console.log(memberRoles, "memberRoles")
+      props?.setIsLoading(false)
     }).catch((err) => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
     })
@@ -230,8 +187,6 @@ const useProjectMemberDialog = (props) => {
       }
     }
     return newMember;
-    // setRoleDescValue("")
-    // setSelectedMember(false)
   }
 
   const handleAutoSuggestion = (val) => {
@@ -244,7 +199,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getMembersSuggestions = (val, key) => {
-    setShowExpressionExpanded(true);
+    setShowExpanded(true);
   }
 
   const searchValueChange = (event) => {
@@ -268,7 +223,7 @@ const useProjectMemberDialog = (props) => {
       setSearchExpanded(false)
     }
     setSearchProjectMember(input)
-    searchProjectMembers(input);
+    searchProjectRoleMembers(input);
   }
 
   const handleSearchAutoSuggestion = (val) => {
@@ -278,38 +233,40 @@ const useProjectMemberDialog = (props) => {
     return displayProjectMemberName;
   }
 
-
-  const handleSelectedValue = (val) => {
-    console.log(val, "val")
-    const newValue = getNewAddedMemberList(val);
-    const newFilteredResult = [...memberRoleDetails, ...newRolDesc, newValue];
+  const getOrderedList = (newFilteredResult) =>{
     const roleOrder = {
       "Owner": 1,
       "Editor": 2,
       "Viewer": 3
     };
-  
-    newFilteredResult.sort((a, b) => {
+
+    return newFilteredResult.sort((a, b) => {
       const roleComparison = roleOrder[a.project_role] - roleOrder[b.project_role]
-  
+
       if (roleComparison !== 0) {
         return roleComparison;
       }
-  
+
       const nameA = a.app_user.given_name.toLowerCase();
       const nameB = b.app_user.given_name.toLowerCase();
       if (nameA < nameB) return -1
       if (nameA > nameB) return 1
       return 0;
     })
+  }
+
+  const handleSelectedValue = (val) => {
+    const newValue = getNewAddedMemberList(val);
+    const newFilteredResult = [...memberRoleDetails, newValue];
+
     newFilteredResult.length && newFilteredResult.map((role, index) => {
       setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
     });
-    setMemberRoleDetails(newFilteredResult);
+    const sortingResult = getOrderedList(newFilteredResult)
+    setMemberRoleDetails(sortingResult);
     setNewMemberAdded(val)
     setSelectedMember(true)
     setExpanded(false)
-   
     setIsDirty(true);
   }
 
@@ -333,7 +290,6 @@ const useProjectMemberDialog = (props) => {
   return {
     openAddMember,
     closeProjectMemberDialog,
-    searchProjectMembers,
     onAddMemberClick,
     searchAllMember,
     filteredResult,
@@ -341,7 +297,7 @@ const useProjectMemberDialog = (props) => {
     handleAutoSuggestion,
     inputRef,
     getMembersSuggestions,
-    showExpressionExpanded,
+    showExpanded,
     handleSelectedValue,
     setExpanded,
     expanded,
@@ -368,12 +324,12 @@ const useProjectMemberDialog = (props) => {
     setRoleDescValue,
     setSelectedRoleValue,
     selectedMember,
-    newMemberListArray,
     openConfirmationwindow,
     setOpenConfirmationWindow,
     updateProjectRole,
     updateProjectRoleDes,
-    memberRoleDetails
+    memberRoleDetails,
+    searchProjectRoleMembers
   };
 }
 

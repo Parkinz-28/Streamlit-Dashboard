@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_PROJECT_MEMBER_ROLE} from "@core/services/dataService/projects/queries";
+import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA} from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -47,8 +47,6 @@ const useProjectDashboard = () => {
   const [viewPublish,setViewPublish] = useState('');
   const [openProjectMemberWindow, setOpenProjectMemberWindow] = useState(false);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
-  const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
-  const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [isLoading, setIsLoading] = useState(false)
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
@@ -252,22 +250,6 @@ const useProjectDashboard = () => {
     .catch((err) => {});
   };
 
-  // const memberProjectRole = () => {
-  //   getProjectMemberRole({
-  //     variables: {
-  //       projectid : urlProjectId
-  //   }
-  //   }, {
-  //     fetchPolicy: 'network-only'
-  //   }).then((res) => {
-  //     const memberRoles = res?.data?.member_project_role 
-  //     setMemberRoleDetails(memberRoles)
-  //     setIsLoading(false)
-  //   }).catch((err) => {
-  //     displayErrorSnackBar(t('FailedToGetMemberDetails'))
-  //   })
-  // }
-
   const handleProjectMember = () => {
     setIsLoading(true)
     setOpenProjectMemberWindow(true)
@@ -312,9 +294,9 @@ const useProjectDashboard = () => {
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    memberRoleDetails,
     isLoading,
-    urlProjectId
+    urlProjectId,
+    setIsLoading
   };
 };
 

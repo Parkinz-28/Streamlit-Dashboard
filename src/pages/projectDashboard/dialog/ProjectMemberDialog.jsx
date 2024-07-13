@@ -34,7 +34,7 @@ const ProjectMemberDialog = (props) => {
         filteredResult,
         handleAutoSuggestion,
         inputRef,
-        showExpressionExpanded,
+        showExpanded,
         getMembersSuggestions,
         handleSelectedValue,
         setExpanded,
@@ -55,7 +55,6 @@ const ProjectMemberDialog = (props) => {
         searchFlag,
         filteredMemberUserRole,
         handleSearchAutoSuggestion,
-        newMemberListArray,
         openConfirmationwindow,
         setOpenConfirmationWindow,
         updateProjectRole,
@@ -113,7 +112,6 @@ const ProjectMemberDialog = (props) => {
         projectRoleLabelStyle = classes.columnSearchLabel3
     }
 
-
     const getToolTipContent = () => {
         return (
             <div>
@@ -159,7 +157,7 @@ const ProjectMemberDialog = (props) => {
             <HvSuggestions
                 className={classes.suggestInput}
                 anchorEl={inputRef?.current?.parentElement}
-                expanded={expanded && showExpressionExpanded && filteredResult?.length > 0}
+                expanded={expanded && showExpanded && filteredResult?.length > 0}
                 onSuggestionSelected={(e, val) => handleSelectedValue(val)}
                 onClose={() => setExpanded(false)}
                 suggestionValues={filteredResult}
@@ -171,7 +169,7 @@ const ProjectMemberDialog = (props) => {
 
     const getSearchedMember = () => {
         return <tbody>
-            {newMemberListArray?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
+            {memberRoleDetails?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
                 <tr key={role?.user_id}>
                     <td className={classes.profilePic}>
                         <span>
@@ -184,10 +182,6 @@ const ProjectMemberDialog = (props) => {
                             key={role?.user_id}
                             className={roleDescriptionStyle}
                             value={role?.role_desc}
-                            onBlur={(evt) => {
-                                const value = evt.target.value
-                                updateProjectRoleDes(value, index)
-                            }}
                             onChange={(event) => {
                                 const value = event.target.value
                                 updateProjectRoleDes(value, index)
@@ -229,7 +223,7 @@ const ProjectMemberDialog = (props) => {
 
     const getAllAddedMember = () => {
         return <tbody>
-            {memberRoleDetails && memberRoleDetails?.map((role, index) => (
+            {memberRoleDetails ? memberRoleDetails?.map((role, index) => (
                 <tr key={role?.user_id}>
                     <td className={classes.profilePic}>
                         <span>
@@ -242,10 +236,6 @@ const ProjectMemberDialog = (props) => {
                             key={role?.user_id}
                             className={roleDescriptionStyle}
                             value={role?.role_desc}
-                            // onBlur={(evt) => {
-                            //     const value = evt.target.value
-                            //     updateProjectRoleDes(value, index)
-                            // }}
                             onChange={(event) => {
                                 const value = event.target.value
                                 updateProjectRoleDes(value, index)
@@ -267,8 +257,7 @@ const ProjectMemberDialog = (props) => {
                                     ({
                                         label: item.label,
                                         value: item.value,
-                                        selected: item.value === role?.project_role,
-                                        
+                                        selected: item.value === role?.project_role
                                     })
                                     )}
                                     onChange={(selection) => {
@@ -281,8 +270,8 @@ const ProjectMemberDialog = (props) => {
                             )}
                         />
                     </td>
-                </tr>
-            ))}
+                </tr> 
+            )): ""}
         </tbody>
     }
 
@@ -315,7 +304,7 @@ const ProjectMemberDialog = (props) => {
                         <HvSuggestions
                             className={classes.suggestInputValue}
                             anchorEl={inputRef?.current?.parentElement}
-                            expanded={searchExpanded && !searchFlag}
+                            expanded={searchExpanded && !searchFlag && filteredMemberList?.length > 0}
                             onSuggestionSelected={(e, val) => handleSelectedSearchValue(val)}
                             onClose={() => setSearchExpanded(false)}
                             suggestionValues={filteredMemberList}
@@ -388,7 +377,6 @@ const ProjectMemberDialog = (props) => {
                         <HvButton
                             id="submit-btn"
                             type="submit"
-                            onClick={onSubmit}
                             category="primary"
                         >
                             {t("Done")}
