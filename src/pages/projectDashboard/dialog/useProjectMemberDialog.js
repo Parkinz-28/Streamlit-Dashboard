@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom';
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useLazyQuery } from "@apollo/client";
-import { GET_PROJECT_MEMBER_LIST, GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/queries";
+import { GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/queries";
 import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mutations";
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -16,7 +16,6 @@ import { INVALID, VALID } from "@core/constants";
 
 const useProjectMemberDialog = (props) => {
   const { urlProjectId } = useParams();
-  const [getProjectMembers] = useLazyQuery(GET_PROJECT_MEMBER_LIST, { fetchPolicy: 'no-cache' });
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
   const [searchAllMember, setSearchAllMember] = useState("");
   const [filteredResult, setFilteredResult] = useState();
@@ -125,31 +124,18 @@ const useProjectMemberDialog = (props) => {
   }
 
   const searchProjectRoleMembers = (searchValue) => {
-    getProjectMembers({
-      variables: {
-        searchVal: "%" + searchValue + "%"
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      setSearchMemberList(res?.data?.app_user)
-      const filteredMemberRoleList = res?.data?.app_user?.map((user) => (
-        memberRoleDetails?.find(role => role?.user_id === user?.created_by)
-      ))
-      let suggestionListArray = [];
-      filteredMemberRoleList?.map((user) => {
-        if (user !== undefined) {
-          const memberList = {
-            ...user,
-            label: user?.app_user?.given_name + " " + user?.app_user?.family_name
-          }
-          suggestionListArray.push(memberList)
-        }
-      })
-      setFilteredMemberList(suggestionListArray)
-    }).catch((err) => {
-      displayErrorSnackBar(t('FailedToSearchMember'))
+    const memberLabel = memberRoleDetails?.map(member => ({
+      ...member,
+      label: `${member.app_user.given_name} ${member.app_user.family_name}`
+    }))
+    memberLabel?.filter(member => {
+      const { given_name, family_name } = member.app_user;
+      return (
+        given_name.toLowerCase().includes(searchValue.toLowerCase()) ||
+        family_name.toLowerCase().includes(searchValue.toLowerCase())
+      );
     });
+    setFilteredMemberList(memberLabel)
   }
 
 
@@ -233,7 +219,7 @@ const useProjectMemberDialog = (props) => {
     return displayProjectMemberName;
   }
 
-  const getOrderedList = (newFilteredResult) =>{
+  const getOrderedList = (newFilteredResult) => {
     const roleOrder = {
       "Owner": 1,
       "Editor": 2,

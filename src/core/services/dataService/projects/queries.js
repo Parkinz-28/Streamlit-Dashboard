@@ -151,18 +151,6 @@ query CheckOutdatedCanvasPublished($projectId: Int!) {
   }
 }
 `
-export const GET_PROJECT_MEMBER_LIST = gql`
-query GetListOfUsers($searchVal: String!) {
-  app_user(where: {_or: {given_name: {_ilike: $searchVal},  email_id: {_ilike: $searchVal}}}) {
-    created_at
-    created_by
-    email_id
-    family_name
-    given_name
-    last_login_ts
-  }
-}`
-
 export const GET_PROJECT_MEMBER_ROLE = gql`
 query GetProjectMembers($projectid: Int!) {
   member_project_role(where:{project_id:{_eq:$projectid}}){

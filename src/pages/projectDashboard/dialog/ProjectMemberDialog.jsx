@@ -270,8 +270,8 @@ const ProjectMemberDialog = (props) => {
                             )}
                         />
                     </td>
-                </tr> 
-            )): ""}
+                </tr>
+            )) : ""}
         </tbody>
     }
 
