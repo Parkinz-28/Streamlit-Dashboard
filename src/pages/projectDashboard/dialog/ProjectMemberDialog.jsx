@@ -144,7 +144,7 @@ const ProjectMemberDialog = (props) => {
             <HvInput
                 id="search"
                 type="search"
-                placeholder="Invite GridStar user..."
+                placeholder={t("InviteGridStarUser")}
                 value={searchAllMember}
                 inputRef={inputRef}
                 onChange={searchValueChange}
@@ -257,7 +257,7 @@ const ProjectMemberDialog = (props) => {
                         <HvInput
                             id="search"
                             type="search"
-                            placeholder="Search"
+                            placeholder={t("Search")}
                             value={searchProjectMember}
                             inputRef={inputRef}
                             onChange={searchValueMemberChange}

@@ -618,6 +618,7 @@
   "RoleDescription": "Role description",
   "ProjectRole":  "Project role *",
   "ProjectMemberDescription": "Describe the role the member has in this project.",
+  "Member": "Member",
   "Editor": "Editor",
   "Owner": "Owner",
   "EnterProjectRole": "Enter project role",
@@ -627,5 +628,7 @@
   "SelectProjectRole": "Select project role",
   "FailedToGetMemberDetails": "Failed to get member details",
   "FailedToSearchMember": "Failed to search member",
-  "ProjectPermission": "Project Permission"
+  "ProjectPermission": "Project Permission",
+  "InviteGridStarUser": "Invite GridStar user...",
+  "Search": "Search"
 }

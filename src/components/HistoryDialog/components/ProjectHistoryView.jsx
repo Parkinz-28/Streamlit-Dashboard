@@ -117,7 +117,7 @@ const ProjectHistoryView = (props) => {
                                 auditTracingData={audit}
                             />
                         )}
-                        {memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
+                        {!projectCreate && memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
                             <AddedNewMemberView
                                 auditTracingData={audit}
                             />
