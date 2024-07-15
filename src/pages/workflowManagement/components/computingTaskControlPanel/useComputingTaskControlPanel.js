@@ -56,6 +56,7 @@ const useComputingTaskControlPanel = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
@@ -103,7 +104,6 @@ const useComputingTaskControlPanel = (props) => {
   const isFormulaGenerated = initValues?.LIPL?.isFormulaGenerated || initValues?.SIPL?.isFormulaGenerated;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();   
-
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [, setIsDiscard] = useState(false);
@@ -709,7 +709,9 @@ useEffect(()=>{
     description,
     label,
     disableMMntAddParameterBtn,
-    taskInstanceId
+    taskInstanceId,
+    outdatedPopup,
+    isCanvasLocked
   };
 };
 

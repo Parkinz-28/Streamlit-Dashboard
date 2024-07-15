@@ -33,7 +33,6 @@ import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
-    borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
     minHeight: "55px",
     display: "flex",
@@ -42,9 +41,6 @@ const useStyles = makeStyles((theme) => ({
     maxWidth: "100%",
     position: "relative",
     padding: "16px",
-    "& .MuiGrid-item":{
-      paddingLeft:"0px"
-    }
   },
   noBoxShadow: {
     boxShadow: "none",
@@ -96,9 +92,9 @@ const useStyles = makeStyles((theme) => ({
   },
   workspaceDetailsLeft: {
     width:"100%",
-    paddingLeft: "32px",
+    height:"32px",
     "& .MuiBreadcrumbs-li:not(:first-of-type, :last-of-type)" : {
-      maxWidth:"calc(100% - 240px)"
+      maxWidth:"calc(100% - 242px)"
     },
     "& .MuiBreadcrumbs-separator":{
       margin:"0px"
@@ -108,6 +104,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   workspaceDetailsRight: {
+    height:"32px",
     display: "flex",
     justifyContent: "flex-end",
   },
@@ -218,9 +215,7 @@ const useStyles = makeStyles((theme) => ({
   obsoleteDropdown: {
     maxWidth: 260,
     minWidth: 250,
-    "& .HvDropdown-dropdown": {
-      marginTop: 5
-    },
+    marginRight:"8px",
     "& .HvBaseDropdown-selection": {
       display: "block"
     },
@@ -281,15 +276,14 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   bannerTop:{
-    position:'absolute',
-    "@media (max-width: 899px)":{
-      marginTop:"56px",
-    },
+    position:'relative',
   },
   homeButton:{
     padding:"0px",
-    paddingLeft:"6px",
-    minWidth:"0px"
+    minWidth:"0px",
+    "& .HvButton-startIcon":{
+      marginLeft: "0px"
+    } 
   },
   divider:{
     "& li:nth-child(3)": {
@@ -576,42 +570,8 @@ const WorkspaceHeaderView = (props) => {
                     {!buttonLoader && t("Save")}
                   </HvButton>
                 </div>
-              ) : !isContextOutdated && (workspaceOutdated === ARCHIVED || outdatedPopup) ? (
-                  <HvBanner
-                    open
-                    classes={{
-                      root:classes.banner,
-                      anchorOriginTopCenter:classes.bannerTop
-                    }}
-                    variant={"error"}
-                    showIcon
-                    customIcon={<Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" />}
-                    label={t("Outdated_Canvas")}
-                    actions={[{ id: "Update", label: "Update" }]}
-                    actionsPosition="bottom-right"
-                    actionsCallback={() => {
-                      dispatch(setOutdatePopup(true));
-                      dispatch(setOutdatedPopupStatus(true));
-                    }}
-                  />
-              ) : isContextOutdated && (workspaceOutdated === ARCHIVED || !outdatedPopup) ? (
-                  <HvBanner
-                    open
-                    classes={{
-                      root:classes.banner,
-                      anchorOriginTopCenter:classes.bannerTop
-                    }}
-                    variant={isEyeCanvasPublished === true ? "default" : "error"}
-                    showIcon
-                    customIcon={isEyeCanvasPublished !== true ? <Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" /> : <Info iconSize="s" aria-label="Info" />}
-                    label={CANVAS_OBSOLETE_WARNING}
-                    actions={[{ id: "Update", label: "Update" }]}
-                    actionsPosition="bottom-right"
-                    actionsCallback={() => {
-                      dispatch(setOpenOutdatedContextPopup(true));
-                    }}
-                  />
-              ) :
+              ) 
+               :
                 (
                   ""
                 )
@@ -691,6 +651,45 @@ const WorkspaceHeaderView = (props) => {
           </HvGrid>
         </HvGrid>
       </HvContainer>
+      {(!isContextOutdated && (workspaceOutdated === ARCHIVED || outdatedPopup)) && (
+        <HvBanner
+          open
+          classes={{
+            root: classes.banner,
+            anchorOriginTopCenter: classes.bannerTop
+          }}
+          offset={0}
+          variant={"error"}
+          showIcon
+          customIcon={<Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" />}
+          label={t("Outdated_Canvas")}
+          actions={[{ id: "Update", label: "Update" }]}
+          actionsPosition="bottom-right"
+          actionsCallback={() => {
+            dispatch(setOutdatePopup(true));
+            dispatch(setOutdatedPopupStatus(true));
+          }}
+        />
+      )}
+      {(isContextOutdated && (workspaceOutdated === ARCHIVED || !outdatedPopup)) && (
+        <HvBanner
+          open
+          classes={{
+            root: classes.banner,
+            anchorOriginTopCenter: classes.bannerTop
+          }}
+          offset={0}
+          variant={isEyeCanvasPublished === true ? "default" : "error"}
+          showIcon
+          customIcon={isEyeCanvasPublished !== true ? <Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" /> : <Info iconSize="s" aria-label="Info" />}
+          label={CANVAS_OBSOLETE_WARNING}
+          actions={[{ id: "Update", label: isEyeCanvasPublished === true ? "Info" : "Update" }]}
+          actionsPosition="bottom-right"
+          actionsCallback={() => {
+            dispatch(setOpenOutdatedContextPopup(true));
+          }}
+        />
+      )}
       {
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}

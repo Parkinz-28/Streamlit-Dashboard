@@ -53,10 +53,9 @@ function ProjectManagementView(props) {
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
     container: {
-      borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      padding: "13px",
+      padding: "16px",
     },
     dropdownListContainer: {
         minWidth: "165px",
@@ -88,9 +87,6 @@ function ProjectManagementView(props) {
       zIndex: "9",
       background: `${theme.hv.palette.atmosphere.atmo2}`,
     },
-    filterStyles: { 
-      marginTop: "5px",
-    },
     filterIcon: {
       marginRight: "8px",
       backgroundColor: `${
@@ -103,18 +99,15 @@ function ProjectManagementView(props) {
     dropdownList: {
       width: "150px",
       marginLeft: "8px",
-      marginRight: "8px"
      },
      filterDropDown:{
       width: "auto",
-      minWidth:"122px",
       borderRadius:"2px",
       height:'32px',
-      padding: '0px 0px 0px 8px',
       "& .HvBaseDropdown-header" : {
         border:"none",
         "& .HvBaseDropdown-selection" : {
-          paddingLeft:"0px"
+          paddingLeft:"8px"
         }
 
       },
@@ -233,7 +226,6 @@ function ProjectManagementView(props) {
       <HvGrid
       item
       lg={12}
-      className={styling.filterStyles}
       >
         {displayFilters && (
           <TagFilters

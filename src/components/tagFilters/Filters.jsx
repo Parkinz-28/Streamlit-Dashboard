@@ -85,7 +85,7 @@ function TagFilters(props) {
       outline: "none",
     },
     container: {
-      marginTop: 2,
+      marginTop: 8,
       backgroundColor: theme.hv.palette.viz.sequential.cviz2,
       padding: "10px 0px 10px 10px",
       display: "flex",
@@ -118,6 +118,7 @@ function TagFilters(props) {
       display: "none",
     },
     filterRow: {
+      height: '32px',
       paddingTop: "0px",
       paddingLeft: "0px"
     },

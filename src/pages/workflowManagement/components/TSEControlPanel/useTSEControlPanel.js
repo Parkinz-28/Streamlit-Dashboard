@@ -38,6 +38,7 @@ const useTSETaskControlPanel = (props) => {
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const { t } = useTranslation();  
   const [isEdit, setIsEdit] = useState(props?.node?.execution_status === t("Success"));
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
@@ -384,7 +385,9 @@ const useTSETaskControlPanel = (props) => {
     taskData,
     closeHistoryDialog,
     taskResponse,
-    searchParams
+    searchParams,
+    outdatedPopup,
+    isCanvasLocked
   };
 };
 

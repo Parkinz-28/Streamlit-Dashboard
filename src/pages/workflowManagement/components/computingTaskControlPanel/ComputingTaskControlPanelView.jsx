@@ -135,7 +135,9 @@ function ComputingTaskControlPanelView(props) {
     description,
     label,
     disableMMntAddParameterBtn,
-    taskInstanceId
+    taskInstanceId,
+    outdatedPopup,
+    isCanvasLocked
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -160,7 +162,6 @@ function ComputingTaskControlPanelView(props) {
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
   const ifRenderVectorGeneratorButton = isVectorValidationRequired && !MMT_TASKID?.includes(taskId) && !CTL_HARMONICS_TASKID?.includes(taskId) && taskId !== CTL_PRE_PROCESSING_TASKID;
-
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -185,9 +186,6 @@ function ComputingTaskControlPanelView(props) {
       borderTopRightRadius: 4,
       width: "100%",
     },
-    expanded: {
-      height: "calc(100vh - 117px)",
-    },
     panelHeader: {
       display: "flex",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -200,6 +198,12 @@ function ComputingTaskControlPanelView(props) {
     title: {
       display: "flex",
       alignItems: "center",
+    },
+    expanded: {
+      height: "calc(100vh - 111px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 159px)",
+      },
     },
     nodeTileStyle: {
       fontSize: 14,
@@ -283,6 +287,21 @@ function ComputingTaskControlPanelView(props) {
     formulaBtnErrorGeneratedStyles:{
       border: `1px solid ${theme.hv.palette.accent.acce3}`
     },
+    expandedWithBanner:{
+      height: "calc(100vh - 163px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 211px)",
+      },
+    },
+    generateTable: {
+      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      borderRadius: 2,
+      color: `${theme.hv.palette.accent.acce2}`,
+      "&:hover": {
+        border: `1px solid ${theme.hv.palette.accent.acce2}`,
+        borderRadius: 2,
+      },
+    },
     tableIcon: {
       marginLeft: 8,
       marginRight: 8,
@@ -354,6 +373,7 @@ function ComputingTaskControlPanelView(props) {
         return ICONS.FORMULAICON
     }
   };
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
 
   const renderHarmonicsOutputDataModel = () => {
     return CTL_HARMONICS_TASKID.includes(taskId) ?
@@ -569,7 +589,7 @@ function ComputingTaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div
             className={
@@ -841,6 +861,10 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   isAliasNameUnique: PropTypes.func,
+  taskId : PropTypes.number
+};
+ComputingTaskControlPanelView.defaultProps = {
+  isProjectArchived: false,
 };
 
 export default React.memo(ComputingTaskControlPanelView);

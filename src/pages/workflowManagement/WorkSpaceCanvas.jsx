@@ -195,7 +195,7 @@ const WorkSpaceCanvas = (props) => {
                         nodes={reactFlowInstance?.getNodes()}
                         isProjectArchived={propsisProjectArchived}
                         openControlPanelClick={openControlPanelClick} 
-                        tableId ={selectedNode?.data?.tableId} />
+                        />
                 );
             case expandDescription !== null:
                 return (
@@ -267,7 +267,7 @@ const WorkSpaceCanvas = (props) => {
                             onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>
-                            <div className={classes.wrapperStyle}>
+                            <div className={`${classes.wrapperStyle} ${(isContextOutdated || outdatedPopup) ? classes.bannerVisible : ''}`}>
 
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""
