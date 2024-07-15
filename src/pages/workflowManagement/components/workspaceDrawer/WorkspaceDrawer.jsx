@@ -29,7 +29,7 @@ const useStyles = makeStyles((theme) => ({
   headerStyle: {
     display: "flex",
     justifyContent: "space-between",
-    marginBottom: "16px",
+    marginBottom: "8px",
     alignItems: 'center',
     height: 32
   },
@@ -39,6 +39,7 @@ const useStyles = makeStyles((theme) => ({
     height: 32
   },
   listPostion: {
+    padding: "0px 3px",
     "& .HvListItem-gutters": {
       padding: 0,
       userSelect: "none",
@@ -62,10 +63,10 @@ const useStyles = makeStyles((theme) => ({
     height: "60px",
     "&:focus": {
       background: `${theme.hv.palette.atmosphere.atmo1}`,
-      boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 4px rgba(29,155,209,.3)`,
+      boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 3px rgba(29,155,209,.3)`,
       outlineColor: `${theme.hv.viz.palette.categorical.cviz16}`,
       outlineStyle: "solid",
-      outlineWidth: "0px",
+      outlineWidth: "2px",
       outlineOffset: "-1px",
     },
   },
@@ -97,6 +98,9 @@ const useStyles = makeStyles((theme) => ({
       "&:hover": {
         backgroundColor: theme.hv.palette.atmosphere.atmo3,
       },
+      "& .HvButton-ghost:hover": {
+        backgroundColor: "unset"
+      }
     },
     "& .HvButton-root": {
       padding: 0,
@@ -106,13 +110,18 @@ const useStyles = makeStyles((theme) => ({
       marginRight: "20px",
     },
   },
+  rootStyle: {
+    "&:hover":{
+      backgroundColor: "unset"
+    }
+  },
   panelStyle: {
     height: "calc(100vh - 101px)",
-    width: "calc(100vh / 2)",
+    width: "calc(103vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {
       padding: "0px 16px 16px 16px",
-      boxShadow: "10px 13px 6px 9px"
+      boxShadow: `8px 12px 6px 9px ${theme.hv.palette.atmosphere.atmo1}`
     },
     userSelect: "none",
     WebkitUserSelect: "none",
@@ -120,7 +129,7 @@ const useStyles = makeStyles((theme) => ({
   drawerContent: {
     padding: 0,
     overflow: "auto",
-    marginTop: "107px",
+    marginTop: "99px",
   },
   drawerContent1: {
     padding: 0,
@@ -304,8 +313,9 @@ const WorkspaceDrawer = (props) => {
               >
                 <HvButton
                   startIcon={<Close id="closeBtn" iconSize="S" />}
-                  category="semantic"
+                  category="ghost"
                   className={classes.closeBtnStyle}
+                  classes={{root: classes.rootStyle}}
                   onClick={handleCloseDrawer}
                 />
               </HvTooltip>

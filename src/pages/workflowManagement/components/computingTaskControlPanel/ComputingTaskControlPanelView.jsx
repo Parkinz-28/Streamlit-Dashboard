@@ -16,7 +16,6 @@ import {
 import {
   Close,
   Info,
-  Add,
   Fail
 } from "@hitachivantara/uikit-react-icons";
 
@@ -53,6 +52,7 @@ import ArresterTable from "./ComputingTaskActionPanel/dialogs/TableSelector/Arre
 import DownloadAssetDialog from "./ComputingTaskActionPanel/dialogs/DownloadAsset/DownloadAssetDialog";
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
+import MmntArresterInitialButton from "./MmntArresterInitialButton";
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -192,9 +192,6 @@ function ComputingTaskControlPanelView(props) {
       padding: 5,
       maxWidth: "100%",
     },
-    gridItemRight: {
-      textAlign: "right",
-    },
     nodeImage: {
       paddingRight: 5,
     },
@@ -226,9 +223,6 @@ function ComputingTaskControlPanelView(props) {
       paddingBottom: "10px",
       marginRight: "5px"
     },
-    taskPopper: {
-      display: "flex"
-    },
     versionGroup: {
       paddingTop: "10px",
     },
@@ -253,11 +247,6 @@ function ComputingTaskControlPanelView(props) {
       height: "46px",
       padding: "0 5px",
     },
-    marginAlign: {
-      top: 2,
-      marginLeft: 20,
-      position: "relative",
-    },
     inputOutputContent: {
       overflow: "auto",
       height: "calc(100% - 34px)",
@@ -265,37 +254,9 @@ function ComputingTaskControlPanelView(props) {
     loader: {
       height: "100%",
     },
-    loaderMMT: {
-      height: "100%",
-      marginTop: "70px",
-    },
     calculateAlign: {
       marginLeft: "auto",
       display: "flex",
-    },
-    iconStyle: {
-      width: "40px",
-      height: "50px",
-      marginTop: "50px",
-      marginBottom: "30px",
-    },
-    buttonsGroup: {
-      backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`,
-      marginBottom: "10px",
-    },
-    buttonsWrapper: {
-      display: "flex",
-      width: "98%",
-      justifyContent: "center",
-      marginRight: "10px",
-      alignItems: "center",
-      flexFlow: "column",
-    },
-    buttonsHeight: {
-      height: "89%",
-    },
-    buttonsCenter: {
-      height: "50%",
     },
     executionStatusBorder: {
       backgroundColor: `${theme.hv.palette.accent.acce2}`,
@@ -819,69 +780,13 @@ function ComputingTaskControlPanelView(props) {
           </HvContainer>
           {(arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId)) &&
             !isLoading && checkNodeStatus ? (
-            <div
-              className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter
-                }`}
-            >
-              {(MMT_TASKID?.includes(taskId) || modelData?.input === null) && (
-                <>
-                  <img
-                    alt=""
-                    src={ICONS.ATTHERATE}
-                    className={classes.iconStyle}
-                  />
-                  <HvButton
-                    category="ghost"
-                    disabled={
-                      !disableMMntAddParameterBtn?.length ||
-                      isArchivedOrPublished ||
-                      isViewerRole ||
-                      !checkEditWorkSpacePriv
-                    }
-                    onClick={() => onAddParameterClick()}
-                    startIcon={<Add />}
-                    className={classes.buttonsGroup}
-                    id="MMnT-add-parameter"
-                  >
-                    {t("AddParameters")}
-                  </HvButton>
-                </>
-              )}
-              {arresterTaskIdExists(studyResourceGroupId)
-                && (
-                  <>
-                    <img alt="" src={ICONS.TABLE} className={classes.iconStyle} />
-                    <HvButton
-                      id="generate-table-btn"
-                      category="secondary"
-                      disabled={
-                        isArchivedOrPublished || !checkEditWorkSpacePriv
-                      }
-                      onClick={() => onGenerateTableClick()}
-                      classes={{ secondary: classes.generateTable }}
-                      startIcon={
-                        <span className={classes.tableIcon}>
-                          <img
-                            alt=""
-                            src={
-                              isArchivedOrPublished
-                                ? ICONS.TABLE
-                                : ICONS.BLUEARRESTERTABLE
-                            }
-                          />
-                        </span>
-                      }
-                    >
-                      {t("GenerateTable")}
-                    </HvButton>
-                  </>
-                )}
-              {!disableMMntAddParameterBtn?.length && (
-                <HvTypography variant="placeholderText">
-                  {t("NoTaskAvailableOnCanvas")}
-                </HvTypography>
-              )}
-            </div>
+            <MmntArresterInitialButton
+              panelToggle={panelToggle}
+              modelData={modelData}
+              disableMMntAddParameterBtn={disableMMntAddParameterBtn}
+              onAddParameterClick={onAddParameterClick}
+              onGenerateTableClick={onGenerateTableClick}
+            />
           ) : renderInputOutputContainer()}
         </HvPanel>
       )}
