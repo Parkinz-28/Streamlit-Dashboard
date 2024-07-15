@@ -1,5 +1,5 @@
+import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import ROUTECONSTANT from "@core/routeConstants";
 
 import {
@@ -28,4 +28,4 @@ AppRoutes.propTypes = {
   isNotAuthorised: PropTypes.bool
 };
 
-export default AppRoutes;
+export default React.memo(AppRoutes);

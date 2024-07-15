@@ -714,8 +714,7 @@ const WorkspaceHeaderView = (props) => {
           onNewTemplatePopupClose={onNewTemplatePopupClose}
         />
       )}
-
-      {isEditWorkSpacePriv && <PredefinedTemplatesPopup></PredefinedTemplatesPopup>}
+      {isEditWorkSpacePriv && showTemplatePopup && <PredefinedTemplatesPopup/>}
       {openExportCanvasPopup && props.saveButton && (
         <ExportCanvas
           openDialog={openExportCanvasPopup}
@@ -756,4 +755,5 @@ WorkspaceHeaderView.propTypes = {
 WorkspaceHeaderView.defaultProps = {
   isProjectArchived: false,
 };
+
 export default React.memo(WorkspaceHeaderView);

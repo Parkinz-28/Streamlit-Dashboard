@@ -62,4 +62,4 @@ TaskNodeSvg.propTypes = {
   className: PropTypes.string,
 };
 
-export default TaskNodeSvg;
+export default React.memo(TaskNodeSvg);

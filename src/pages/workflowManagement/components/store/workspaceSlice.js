@@ -24,7 +24,6 @@ import { CTL_HARMONICS_TASKID } from "@core/constants";
 
 const initialState = {
   shouldTriggerCalculation: false,
-  reactFlowInstance: null,
   selectedProject: null,
   selectedStudy: null,
   selectedDropDownVersion: "",

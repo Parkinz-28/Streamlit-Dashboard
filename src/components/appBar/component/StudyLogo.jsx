@@ -1,3 +1,4 @@
+import React from "react";
 import { makeStyles } from "@mui/styles";
 const StudyLogo = (props) => {
   let useStyles = makeStyles((theme) => ({
@@ -28,4 +29,4 @@ const StudyLogo = (props) => {
   );
 };
 
-export default StudyLogo;
+export default React.memo(StudyLogo);

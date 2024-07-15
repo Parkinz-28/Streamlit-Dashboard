@@ -49,4 +49,4 @@ const AutoBindTarget = () => {
     </>)
 };
 
-export default AutoBindTarget;
+export default React.memo(AutoBindTarget);

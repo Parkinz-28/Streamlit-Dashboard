@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useSearchParams } from 'react-router-dom';
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
+import { ID } from "@core/constants";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import postAssetListRequest from "@core/services/executionService/assetListRequest";
 import { setAssetList } from "../store/workspaceSlice";
@@ -9,16 +11,21 @@ import { setAssetList } from "../store/workspaceSlice";
 const useHarmonicsOutputDataModel = (props) => {
     const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
     const dispatch = useDispatch();
-
+    const [searchParams] = useSearchParams();
     const { instance } = useMsal();
 
-    const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
     const assetList = useSelector((state) => state.workspaceStore.assetList);
+    const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.numberOfFiles);
+    const label = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.label);
+    const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+
     const [isLoading, setIsLoading] = useState(true);
+    const taskInstanceId = searchParams?.get(ID);
+
     const payload = {
-        workspaceId: props.workspaceId,
-        taskInstanceId: props.taskInstanceId,
-        nodeName: props.taskName
+        workspaceId: currentWorkSpaceId,
+        taskInstanceId: taskInstanceId,
+        nodeName: label
     };
     useEffect(() => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
@@ -31,7 +38,7 @@ const useHarmonicsOutputDataModel = (props) => {
         }).catch((error) => {
             setIsLoading(false);
         })
-    }, [props.workspaceId, props.taskInstanceId, instance]);
+    }, [currentWorkSpaceId, taskInstanceId, instance]);
 
     const onDownloadClick = () => {
         setIsAssetDialogOpened(true);

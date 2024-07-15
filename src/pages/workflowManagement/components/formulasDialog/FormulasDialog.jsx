@@ -72,7 +72,6 @@ const FormulasDialog = (props) => {
     submitClickHandler,
     boundDataCallBack,
     resolveBoundedPath,
-    formulaExpressions,
     expressionSuggestion,
     variableSuggestions,
     expressionNameOnChangeHandler,
@@ -89,11 +88,9 @@ const FormulasDialog = (props) => {
     closingBindingPopup,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
-    validationIconDisplay,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     closeFormulaDialog,
-    nodesAvailableForBinding,
     isFormulaBinding,
     getVariableSuggestions,
     suggestedVariables,
@@ -104,8 +101,7 @@ const FormulasDialog = (props) => {
     previousValueID,
     setShowExpanded,
     aliasesData,
-    workSpaceId,
-    selectedTaskNodeDetails,
+    label, taskId,
     setIsFormulaBinding,
     selectedParameterFilter,
     getExpressionSuggestions,
@@ -117,7 +113,8 @@ const FormulasDialog = (props) => {
     tempExpressions,
     displayEdit,
     isViewerRole,
-    showValues
+    showValues,
+    isArchivedOrPublished
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -360,7 +357,7 @@ const FormulasDialog = (props) => {
                       onChange={(e, val) => updateVariableName(val, index)}
                       className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                       onBlur={(e, val) => {
-                        if (!isViewerRole && !props.isProjectArchived && props.currentNodeStatus !== taskExecutionStatus.Success) {
+                        if (!isViewerRole && !isArchivedOrPublished && props.currentNodeStatus !== taskExecutionStatus.Success) {
                           variableNameOnBlurHandler(val, index)
                         }
                       }}
@@ -374,7 +371,7 @@ const FormulasDialog = (props) => {
                       onClick={(e, val) => getVariableSuggestions(val, index)}
                       readOnly={
                         isViewerRole ||
-                        props.isProjectArchived ||
+                        isArchivedOrPublished ||
                         props.currentNodeStatus ===
                         taskExecutionStatus.Success ||
                         props.currentNodeStatus === taskExecutionStatus.Failed
@@ -422,7 +419,7 @@ const FormulasDialog = (props) => {
                           props.currentNodeStatus !==
                           taskExecutionStatus.Success &&
                           props.currentNodeStatus !== taskExecutionStatus.Failed
-                          && !isViewerRole && !props.isProjectArchived
+                          && !isViewerRole && !isArchivedOrPublished
                         ) {
                           handleBindingRightClick(evt, e, index);
                         }
@@ -442,7 +439,7 @@ const FormulasDialog = (props) => {
                       onClick={() => bindingIconClickHandler(e)}
                       disabled={
                         isViewerRole ||
-                        props.isProjectArchived ||
+                        isArchivedOrPublished ||
                         e.errors ||
                         props.currentNodeStatus === taskExecutionStatus.Success ||
                         props.currentNodeStatus === taskExecutionStatus.Failed
@@ -500,7 +497,7 @@ const FormulasDialog = (props) => {
                           disableClear
                           readOnly={
                             isViewerRole ||
-                            props.isProjectArchived ||
+                            isArchivedOrPublished ||
                             props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
                             props.currentNodeStatus === taskExecutionStatus.Failed
@@ -517,7 +514,7 @@ const FormulasDialog = (props) => {
                   variant="secondaryGhost"
                   onClick={() => removeVariableClickHandler(index)}
                   disabled={
-                    isViewerRole || props.isProjectArchived ||
+                    isViewerRole || isArchivedOrPublished ||
                     props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                   }
@@ -560,7 +557,7 @@ const FormulasDialog = (props) => {
   .filter(v=> v !== null && v !== undefined)
   .map((e, index) => ({ id: index + 1, label: e.name, value: e.name}))
 
-  const isReadOnly = isViewerRole || props.isProjectArchived ||
+  const isReadOnly = isViewerRole || isArchivedOrPublished ||
   props.currentNodeStatus === taskExecutionStatus.Success ||
   props.currentNodeStatus === taskExecutionStatus.Failed
 
@@ -721,13 +718,13 @@ const FormulasDialog = (props) => {
                         startIcon={<Add />}
                         variant="secondary"
                         className={
-                          props.isProjectArchived || isViewerRole || props.currentNodeStatus ===
+                          isArchivedOrPublished || isViewerRole || props.currentNodeStatus ===
                             taskExecutionStatus.Success ||
                             props.currentNodeStatus === taskExecutionStatus.Failed
                             ? classes.btnDisplayNone
                             : ""
                         }
-                        disabled={props.isProjectArchived}
+                        disabled={isArchivedOrPublished}
                         onClick={addVariableClickHandler}
                         id="add-variable-btn"
                       >
@@ -743,7 +740,7 @@ const FormulasDialog = (props) => {
                 ) : (
                   <EmptyVariableInput
                     addVariableClickHandler={addVariableClickHandler}
-                    isProjectArchived={props.isProjectArchived}
+                    isProjectArchived={isArchivedOrPublished}
                     currentNodeStatus={props.currentNodeStatus}
                   />
                 )}
@@ -774,12 +771,12 @@ const FormulasDialog = (props) => {
                 variant="secondary"
                 startIcon={<Close />}
                 className={
-                  props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
                 }
-                disabled={loadingPredefinedLiplSipl || props.isProjectArchived}
+                disabled={loadingPredefinedLiplSipl || isArchivedOrPublished}
                 onClick={clearAllClickHandler}
               >
                 {t("ClearAll")}
@@ -797,7 +794,7 @@ const FormulasDialog = (props) => {
                 variant="secondary"
                 onClick={evaluateClickHandler}
                 className={
-                  props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
@@ -815,14 +812,14 @@ const FormulasDialog = (props) => {
               </HvButton>
               <HvButton
                 className={
-                  props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
+                  isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
                     ? classes.btnDisplayNone
                     : ""
                 }
                 id="insert-values-btn"
                 onClick={submitClickHandler}
-                disabled={loadingPredefinedLiplSipl || props.isProjectArchived}
+                disabled={loadingPredefinedLiplSipl || isArchivedOrPublished}
               >
                 {t("InsertValuesBtnLabel")}
               </HvButton>
@@ -842,7 +839,7 @@ const FormulasDialog = (props) => {
           setSourceNodeName={setSourceNodeName}
           title={selectedParameterName}
           parameterFilter={selectedParameterFilter}
-          taskLabel={selectedTaskNodeDetails?.data?.label}
+          taskLabel={label}
           boundDataCallBack={boundDataCallBack}
           parameterSelectionRule={isFormulaBinding}
           formulaBinding={true}
@@ -864,7 +861,7 @@ const FormulasDialog = (props) => {
         inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        targetTaskId={selectedTaskNodeDetails?.data.taskId}
+        targetTaskId={taskId}
       />
       {openConfirmationDialog && (
         <ConfirmationDialogView
@@ -891,12 +888,10 @@ const FormulasDialog = (props) => {
 };
 
 FormulasDialog.propTypes = {
-  isProjectArchived: PropTypes.bool,
   currentNodeStatus: PropTypes.bool
 };
 
 FormulasDialog.defaultProps = {
-  isProjectArchived: false,
   currentNodeStatus: false,
 };
 

@@ -25,7 +25,7 @@ const useGatorDataModel = (props) => {
     let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
     const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [, setSearchParams] = useSearchParams();
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
@@ -137,7 +137,7 @@ const useGatorDataModel = (props) => {
         else {
             const selectedNodeData = sourceNodePathName(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
-            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()})
+            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id})
         }
     };
 
@@ -211,9 +211,7 @@ const useGatorDataModel = (props) => {
             sourceValue: aliasesSourceValue(sourceParamValue),
             origin: origin,
             sourceUnit: sourceParamUnitValue,
-            valueType: currentParam?.value_type,
-            name: name,
-            sourceDisplayName:colAndRow
+            valueType: currentParam?.value_type
         };
 
         const newValue = {

@@ -1,3 +1,4 @@
+import React from "react";
 import { useTheme } from "@mui/styles";
 import PropTypes from "prop-types";
 
@@ -37,4 +38,4 @@ StateIconView.propTypes = {
   Type: PropTypes.string,
 };
 
-export default StateIconView;
+export default React.memo(StateIconView);

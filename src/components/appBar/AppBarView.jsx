@@ -1,3 +1,4 @@
+import React from "react";
 import {
   HvHeader,
   HvButton,
@@ -133,4 +134,5 @@ const AppBarView = () => {
   );
 };
 
-export default AppBarView;
+
+export default React.memo(AppBarView);

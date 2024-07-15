@@ -108,4 +108,4 @@ const AutoBindView = (props) => {
   );
 };
 
-export default AutoBindView;
+export default React.memo(AutoBindView);

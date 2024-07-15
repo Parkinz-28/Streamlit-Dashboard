@@ -57,4 +57,4 @@ DropDownControl.propTypes = {
   isEnabled: PropTypes.bool
 };
 
-export default DropDownControl;
+export default React.memo(DropDownControl);
