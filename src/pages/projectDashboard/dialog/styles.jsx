@@ -46,7 +46,7 @@ const useStyles = makeStyles((theme) => ({
         margin: "50px 0px 0px -193px",
         "& .HvInput-adornmentsBox": {
             display: "none"
-        }
+        },
     },
     searchAddMemberInput: {
         display: "flex",
@@ -69,14 +69,14 @@ const useStyles = makeStyles((theme) => ({
         position: "sticky",
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
         zIndex: 2,
-        margin: "-11px 0px 0px -198px",
+        margin: "-10px 0px 0px -10px",
         fontWeight: "bold"
     },
     columnLabel2: {
         fontSize: "14px",
         position: "sticky",
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        margin: "0px 0px 0px 0px",
+        margin: "2px 0px 0px 0px",
         fontWeight: "bold",
         display: "flex"
     },
@@ -127,16 +127,17 @@ const useStyles = makeStyles((theme) => ({
         position: "sticky",
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
         zIndex: 2,
-        margin: "-11px 202px 0px -225px",
+        margin: "-10px 0px 0px -10px",
         fontWeight: "bold"
     },
     columnAddLabel2: {
         fontSize: "14px",
         position: "sticky",
         backgroundColor: theme.hv.palette.atmosphere.atmo1,
-        margin: "0px 0px 0px -206px",
+        margin: "2px 0px 0px -207px",
         fontWeight: "bold",
-        display: "flex"
+        display: "flex",
+        zIndex: "100"
     },
     columnAddLabel3: {
         fontSize: "14px",
@@ -169,7 +170,6 @@ const useStyles = makeStyles((theme) => ({
         margin: "-7px 0px 0px 0px"
     },
     profilePic: {
-        display: "flex",
         margin: "10px 0px 0px -5px"
     },
     bodyDetails: {
@@ -184,9 +184,9 @@ const useStyles = makeStyles((theme) => ({
         borderRadius: "2px"
     },
     userNameDetails: {
-        margin: "12px 70px 0px 5px",
+        margin: "20px 70px 0px 5px",
         fontSize: "14px",
-        fontWeight: "bold",
+        fontWeight: "bold"
     },
     projectRoleName: {
         width: "180px",
@@ -198,9 +198,7 @@ const useStyles = makeStyles((theme) => ({
     },
     projectRoleDescription: {
         margin: "12px 0px 0px 0px",
-        display: "flex",
         width: "280px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         borderRadius: "2px",
         "& .HvInput-inputBorderContainer": {
             display: "contents"
@@ -210,7 +208,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     userSearchNameDetails: {
-        margin: "12px 88px 0px 5px",
+        margin: "20px 70px 0px 5px",
         fontSize: "14px",
         fontWeight: "bold",
     },
@@ -238,7 +236,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     userAddNameDetails: {
-        margin: "12px 88px 0px 5px",
+        margin: "20px 70px 0px 5px",
         fontSize: "14px",
         fontWeight: "bold",
     },
@@ -253,9 +251,7 @@ const useStyles = makeStyles((theme) => ({
     },
     projectAddRoleDescription: {
         margin: "12px 5px 0px -207px",
-        display: "flex",
         width: "280px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
         borderRadius: "2px",
         "& .HvInput-inputBorderContainer": {
             display: "contents"
@@ -339,7 +335,8 @@ const useStyles = makeStyles((theme) => ({
         "@media (max-height: 399px)": {
             maxHeight: "calc(330px - ((850px - 100vh) / 2))",
         },
-        overflowY: "auto"
+        overflowY: "auto",
+        overflow: "hidden"
     },
     dropDownList: {
         "& .HvDropdownList-listContainer": {
@@ -372,8 +369,34 @@ const useStyles = makeStyles((theme) => ({
     },
     linkLabel: {
         textDecoration: "underline",
-        color: theme.hv.palette.accent.acce2
-    }
+        color: `${theme.hv.palette.accent.acce2} !important`
+    },
+    userNameProfile: {
+        display: "flex"
+    },
+    table: {
+        width: "100%",
+        "& th, td": {  textAlign: "left" },
+        "& th": { fontWeight: "bold" }
+    },
+    tableContainer: {
+        maxHeight: "400px",
+        overflowY: "auto"
+    },
+    columnHeader:
+    {
+        fontWeight: "bold",
+        whiteSpace: "nowrap"
+    },
+    tableRow: {
+        "&:nth-of-type(even)": { backgroundColor: theme.palette.background.default }
+    },
+    warningStyle: {
+       "& .HvWarningText-topBorder": {
+          borderTop: "0px",
+          marginTop: "5px"
+        }
+      },
 }));
 
 export default useStyles;

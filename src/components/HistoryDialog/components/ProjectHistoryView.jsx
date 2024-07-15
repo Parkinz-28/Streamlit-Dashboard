@@ -15,6 +15,7 @@ import StatusHistoryView from "./StatusHistoryView";
 import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
+import UpdatedMemberView from "./UpdatedMemberView";
 import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
@@ -119,6 +120,11 @@ const ProjectHistoryView = (props) => {
                         )}
                         {!projectCreate && memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
                             <AddedNewMemberView
+                                auditTracingData={audit}
+                            />
+                        )}
+                         {!projectCreate && memberListUpdated && audit?.updated_values?.UpdatedMembers !== null && audit?.updated_values?.UpdatedMembers !== undefined && (
+                            <UpdatedMemberView
                                 auditTracingData={audit}
                             />
                         )}

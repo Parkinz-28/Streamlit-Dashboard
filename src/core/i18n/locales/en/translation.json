@@ -633,5 +633,7 @@
   "Search": "Search",
   "AccessMessage": "Only people who have access to GridStar can be added as members to a project.",
   "AskAccess": "Ask the user to",
-  "RequestAccessToGridStar": "request access to GridStar"
+  "RequestAccessToGridStar": "request access to GridStar",
+  "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
+  "MemberModified": "Member modified"
 }
