@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +16,7 @@ import {
   HvCheckBox,
   HvSwitch,
   HvOverflowTooltip,
+  HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -27,7 +28,6 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
-import { useSelector } from "react-redux";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
@@ -353,51 +353,19 @@ function CreateNewProject(props) {
     handlePublicSwitch,
     isPublicProject,
     checkProjectConfigClicked,
-    isConfigChange
+    isConfigChange,
+    getPrivilegesData,
+    isEditPriviliges,
+    isProjectNotArchived,
+    isNewProject
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  const [ isAddClicked, setIsAddClicked ] = useState(false);
-
-  useEffect(() => {
-    if (isAddClicked){
-      const element = document.getElementById("AddStation");
-      element?.scrollIntoView();
-      setIsAddClicked(false);
-    }
-  }, [isAddClicked]);
-
-  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
-  const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, checkProjectId);
-  const isProjectNotArchived = props?.selectedProjectData?.status !== "ARCHIVED";
-
-  let studiesData = studyData?.map((study, index) => {
-    return (
-      <Controller
-        name={""}
-        key={STUDY + [index]}
-        control={control}
-        render={({ field: { name } }) => (
-          <HvCheckBox
-            className={styling.checkBox}
-            label={study.name}
-            defaultChecked={study.checked}
-            disabled = {!isProjectNotArchived}
-            onChange={(e) => {
-              studySelectionCheck(e, study?.name, study?.study_id);
-              setIsDirty(true);
-            }}
-          />
-        )}
-      ></Controller>
-    );
-  });
  
   let editStudyData = studyData?.map((study, index) => {
-    const itemId = study?.study_id;
+    const itemId = !isNewProject ? study?.study_id : "";
     return (
       <Controller
         name={""}
@@ -405,11 +373,11 @@ function CreateNewProject(props) {
         key={STUDY + [index]}
         render={({ field: { name } }) => (
           <HvCheckBox
-            id={itemId}
-            className= {props?.selectedProjectData.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
+            id={itemId !== "" ? itemId : index}
+            className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
-            disabled= {props?.selectedProjectData.selected_studies.includes(itemId) || !isProjectNotArchived}
-            defaultChecked={props?.selectedProjectData.selected_studies.includes(itemId)}
+            disabled= {props?.selectedProjectData?.selected_studies.includes(itemId) || !isProjectNotArchived}
+            defaultChecked={!isNewProject ? props?.selectedProjectData?.selected_studies.includes(itemId) : study?.checked}
             onChange={(e) => {
               studySelectionCheck(e, study?.name, study?.study_id);
               setIsDirty(true);
@@ -420,8 +388,6 @@ function CreateNewProject(props) {
     );
   });
 
- 
-  const checkSelectedProjectDataKeys = Object.keys(props?.selectedProjectData || {}).length;
   const ifEditPriviliges = isEditPriviliges && !props.openProjectInfo && isProjectNotArchived;
 
   const renderStationName = (element, index, name) => {
@@ -456,217 +422,247 @@ function CreateNewProject(props) {
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
       
-      return (<HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
-        <HvGrid item md={12}  className={
-              index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
-            }>
+      return (
+        <HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
           <HvGrid
             item
+            md={12}
             className={
-              index === 0 ? styling.shortNameStation : styling.shortNameStation1
+              index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
             }
           >
-            S{`${[index + 1]}`}
-          </HvGrid> 
-          <HvGrid item md={3}>
-            {ifEditPriviliges ? (
-              <Controller
-                name={"stationCountry" + [index]}
-                control={control}            
-                render={({ field: { name } }) => (
-                  <HvDropdown                   
-                    maxHeight={200}                      
-                    className={styling.stationGridStyle}
-                    name={name}
-                    label={
-                      "stationCountry" + [index] === "stationCountry0"
-                        ? t("StationCountry")
-                        : null
-                    }
-                    id={"stationCountry" + [index]}
-                    singleSelectionToggle={false}
-                    values={
-                      element?.stationCountry
-                        ? element?.stationCountry
-                        : countryList
-                    }
-                    onChange={(selection) => {
-                      const value = selection?.label;
-                      addStationCountry(selection?.label, index);
-                      setValue(name, value, { shouldValidate: true });
-                      setIsDirty(true);
-                    }}
-                    classes={{
-                    rootList: styling.dropDownList,
-                  }}
-                    status={parseStatus(name)}
-                    showSearch
-                    hasTooltips
-                    statusMessage={parseStatusMessage(name)}
-                    placeholder={t("DropdownDescriptionPlaceholder")}
-                  />                
-                )}
-              />
-            ) : (
-              <div className={styling.viewOnly}>
-                <HvTypography variant="highlightText">
-                  {"stationCountry" + [index] === "stationCountry0"
-                    ? t("StationCountry")
-                    : null}
-                </HvTypography>
-                <HvTypography>
-                  {
-                    props?.selectedProjectData?.project_stations[index]
-                      ?.country_name
-                  }
-                </HvTypography>
-              </div>
-            )}
-          </HvGrid>
-          <HvGrid item md={3} className={styling.stationGridStyle}>
-            {ifEditPriviliges ? (
-              <Controller
-                name={STATION_NAME_SCHEMA + [index]}
-                control={control}
-                render={({ field: { name } }) => renderStationName(element, index, name)}
-              />
-            ) : (
-              <div className={styling.viewOnly}>
-                <HvTypography variant="highlightText">
-                  {viewStationName}
-                </HvTypography>
-                <HvTypography>
-                  <HvOverflowTooltip
-                  data = {props?.selectedProjectData?.project_stations[index]?.station_name}
-                  />
-                </HvTypography>
-              </div>
-            )}
-            <br />
-          </HvGrid>      
-          <HvGrid item md={3}>
-            {ifEditPriviliges ? (
-              <Controller
-                name={"stationEnvironment" + [index]}
-                control={control}
-                render={({ field: { name } }) => (
-                  <HvDropdown
-                    height={74}
-                    className={styling.dropDownEnvEditStyle}
-                    name={name}
-                    label={dropDownStationEnvironment}
-                    id={"stationEnvironment" + [index]}
-                    hasTooltips={true}
-                    singleSelectionToggle={false}
-                    values={
-                      element?.stationEnvironment
-                        ? element?.stationEnvironment
-                        : environmentList
-                    }
-                    onChange={(selection) => {
-                      const value = selection?.label;
-                      addStationEnvironment(selection?.label, index);
-                      setValue(name, value);
-                      setIsDirty(true);
-                    }}
-                    status={parseStatus(name)}
-                    showSearch
-                    statusMessage={parseStatusMessage(name)}
-                    placeholder={t("DropdownDescriptionPlaceholder")}
-                    classes={{
-                      rootList: styling.dropDownList
-                    }}
-                  />
-                )}
-              />
-            ) : (
-              <div className={styling.viewOnly}>
-                <HvTypography variant="highlightText">
-                  {dropDownStationEnvironment}
-                </HvTypography>
-                <HvTypography>
-                  {
-                    props?.selectedProjectData?.project_stations[index]
-                      ?.environment_name
-                  }
-                </HvTypography>
-              </div>
-            )}
-          </HvGrid>
-          <HvGrid item md={3}>
-            {ifEditPriviliges ? (
-              <Controller
-                name={STATION_CONFIGURATION_SCHEMA + [index]}
-                control={control}
-                render={({ field: { name } }) => (
-                  <HvDropdown
-                    height={140}
-                    className={(checkSelectedProjectDataKeys) ? styling.configurationEditStyle : styling.configurationStyle}
-                    name={name}
-                    label={stationConfigurationName}
-                    id={STATION_CONFIGURATION_SCHEMA + [index]}
-                    hasTooltips={true}
-                    singleSelectionToggle={false}
-                    values={
-                      element?.stationConfiguration
-                        ? element?.stationConfiguration
-                        : configurationList
-                    }
-                    onChange={(selection) => {
-                      const value = selection?.label;
-                      addStationConfiguration(value, index);
-                      setValue(name, value, { shouldValidate: true });
-                      setIsDirty(true);
-                    }}
-                    status={parseStatus(name)}
-                    showSearch
-                    statusMessage={parseStatusMessage(name)}
-                    placeholder={t("DropdownDescriptionPlaceholder")}
-                    classes={{
-                     rootList: styling.dropDownList
-                    }}
-                  />
-                )}
-              />
-            ) : (
-              <div className={styling.viewOnly}>
-                <HvTypography variant= "highlightText">
-                  {STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO
-                    ? t("StationConfiguration")
-                    : null}
-                </HvTypography>
-                <HvTypography>
-                  {
-                    props?.selectedProjectData?.project_stations[index]
-                      ?.configuration_name
-                  }
-                </HvTypography>
-              </div>
-            )}
-          </HvGrid>
-          {ifEditPriviliges && (
-          <HvGrid item md={1}>
-            <HvButton
-              style={{ marginTop: index === 0 ? "22px" : "0px" }}
-              category="ghost"
-              icon
-              onClick={() => {
-                removeStation(index);
-                setIsDirty(true);
-              }}
-              disabled={checkSelectedProjectDataKeys !== 0 && index !== stations.length - 1}
+            <HvGrid
+              item
+              className={
+                index === 0
+                  ? styling.shortNameStation
+                  : styling.shortNameStation1
+              }
             >
-              <CloseXS iconSize="S"></CloseXS>
-            </HvButton>
+              S{`${[index + 1]}`}
+            </HvGrid>
+            <HvGrid item md={3}>
+              {ifEditPriviliges ? (
+                <Controller
+                  name={"stationCountry" + [index]}
+                  control={control}
+                  render={({ field: { name } }) => (
+                    <HvTooltip
+                      title={
+                        element?.stationCountry?.length !== 0 ? (
+                          <HvTypography>
+                            {Array.isArray(element?.stationCountry)
+                              ? [
+                                  ...new Set(
+                                    element?.stationCountry
+                                      .filter((country) => country.selected)
+                                      .map((country) => country.label)
+                                  ),
+                                ].join(", ")
+                              : element?.stationCountry}
+                          </HvTypography>
+                        ) : null
+                      }
+                    >
+                      <HvDropdown
+                        maxHeight={200}
+                        className={styling.stationGridStyle}
+                        name={name}
+                        label={
+                          "stationCountry" + [index] === "stationCountry0"
+                            ? t("StationCountry")
+                            : null
+                        }
+                        id={"stationCountry" + [index]}
+                        singleSelectionToggle={false}
+                        values={
+                          element?.stationCountry
+                            ? element?.stationCountry
+                            : countryList
+                        }
+                        onChange={(selection) => {
+                          const value = selection?.label;
+                          addStationCountry(selection?.label, index);
+                          setValue(name, value, { shouldValidate: true });
+                          setIsDirty(true);
+                        }}
+                        classes={{
+                          rootList: styling.dropDownList,
+                        }}
+                        status={parseStatus(name)}
+                        showSearch
+                        statusMessage={parseStatusMessage(name)}
+                        placeholder={t("DropdownDescriptionPlaceholder")}
+                      />
+                    </HvTooltip>
+                  )}
+                />
+              ) : (
+                <div className={styling.viewOnly}>
+                  <HvTypography variant="highlightText">
+                    {"stationCountry" + [index] === "stationCountry0"
+                      ? t("StationCountry")
+                      : null}
+                  </HvTypography>
+                  <HvTypography>
+                    {
+                      props?.selectedProjectData?.project_stations[index]
+                        ?.country_name
+                    }
+                  </HvTypography>
+                </div>
+              )}
+            </HvGrid>
+            <HvGrid item md={3} className={styling.stationGridStyle}>
+              {ifEditPriviliges ? (
+                <Controller
+                  name={STATION_NAME_SCHEMA + [index]}
+                  control={control}
+                  render={({ field: { name } }) =>
+                    renderStationName(element, index, name)
+                  }
+                />
+              ) : (
+                <div className={styling.viewOnly}>
+                  <HvTypography variant="highlightText">
+                    {viewStationName}
+                  </HvTypography>
+                  <HvTypography>
+                    <HvOverflowTooltip
+                      data={
+                        props?.selectedProjectData?.project_stations[index]
+                          ?.station_name
+                      }
+                    />
+                  </HvTypography>
+                </div>
+              )}
+              <br />
+            </HvGrid>
+            <HvGrid item md={3}>
+              {ifEditPriviliges ? (
+                <Controller
+                  name={"stationEnvironment" + [index]}
+                  control={control}
+                  render={({ field: { name } }) => (
+                    <HvDropdown
+                      height={74}
+                      className={styling.dropDownEnvEditStyle}
+                      name={name}
+                      label={dropDownStationEnvironment}
+                      id={"stationEnvironment" + [index]}
+                      hasTooltips={true}
+                      singleSelectionToggle={false}
+                      values={
+                        element?.stationEnvironment
+                          ? element?.stationEnvironment
+                          : environmentList
+                      }
+                      onChange={(selection) => {
+                        const value = selection?.label;
+                        addStationEnvironment(selection?.label, index);
+                        setValue(name, value);
+                        setIsDirty(true);
+                      }}
+                      status={parseStatus(name)}
+                      showSearch
+                      statusMessage={parseStatusMessage(name)}
+                      placeholder={t("DropdownDescriptionPlaceholder")}
+                      classes={{
+                        rootList: styling.dropDownList,
+                      }}
+                    />
+                  )}
+                />
+              ) : (
+                <div className={styling.viewOnly}>
+                  <HvTypography variant="highlightText">
+                    {dropDownStationEnvironment}
+                  </HvTypography>
+                  <HvTypography>
+                    {
+                      props?.selectedProjectData?.project_stations[index]
+                        ?.environment_name
+                    }
+                  </HvTypography>
+                </div>
+              )}
+            </HvGrid>
+            <HvGrid item md={3}>
+              {ifEditPriviliges ? (
+                <Controller
+                  name={STATION_CONFIGURATION_SCHEMA + [index]}
+                  control={control}
+                  render={({ field: { name } }) => (
+                    <HvDropdown
+                      height={140}
+                      className={(!isNewProject) ? styling.configurationEditStyle : styling.configurationStyle}
+                      name={name}
+                      label={stationConfigurationName}
+                      id={STATION_CONFIGURATION_SCHEMA + [index]}
+                      hasTooltips={true}
+                      singleSelectionToggle={false}
+                      values={
+                        element?.stationConfiguration
+                          ? element?.stationConfiguration
+                          : configurationList
+                      }
+                      onChange={(selection) => {
+                        const value = selection?.label;
+                        addStationConfiguration(value, index);
+                        setValue(name, value, { shouldValidate: true });
+                        setIsDirty(true);
+                      }}
+                      status={parseStatus(name)}
+                      showSearch
+                      statusMessage={parseStatusMessage(name)}
+                      placeholder={t("DropdownDescriptionPlaceholder")}
+                      classes={{
+                        rootList: styling.dropDownList,
+                      }}
+                    />
+                  )}
+                />
+              ) : (
+                <div className={styling.viewOnly}>
+                  <HvTypography variant="highlightText">
+                    {STATION_CONFIGURATION_SCHEMA + [index] ===
+                    STATION_CONFIGURATION_ZERO
+                      ? t("StationConfiguration")
+                      : null}
+                  </HvTypography>
+                  <HvTypography>
+                    {
+                      props?.selectedProjectData?.project_stations[index]
+                        ?.configuration_name
+                    }
+                  </HvTypography>
+                </div>
+              )}
+            </HvGrid>
+            {ifEditPriviliges && (
+              <HvGrid item md={1}>
+                <HvButton
+                  style={{ marginTop: index === 0 ? "22px" : "0px" }}
+                  category="ghost"
+                  icon
+                  onClick={() => {
+                    removeStation(index);
+                    setIsDirty(true);
+                  }}
+                  disabled={!isNewProject && index !== stations.length - 1}
+                >
+                  <CloseXS iconSize="S"></CloseXS>
+                </HvButton>
+              </HvGrid>
+            )}
           </HvGrid>
-        )}
         </HvGrid>
-      </HvGrid>
-    )});
+      );});
   };
 
   const renderDialogTitle = () => {
-    return checkSelectedProjectDataKeys ?
+    return !isNewProject ?
       (
         <HvDialogTitle id="projectDialogTitle" customIcon={
           <Edit />
@@ -729,10 +725,6 @@ function CreateNewProject(props) {
   const renderEditStudiesData = () => {
     return editStudyData || <div className={styling.emptyDiv}></div>;
   };
-
-  const renderStudiesData = () => {
-    return studiesData || <div className={styling.emptyDiv}></div>;
-  };
  
   return (
     <>
@@ -756,7 +748,7 @@ function CreateNewProject(props) {
               <HvGrid container spacing={2}>
                 <HvGrid
                   item
-                  md={checkSelectedProjectDataKeys ? 9 : 7}
+                  md={!isNewProject ? 9 : 7}
                 >
                   {
                     ifEditPriviliges ?
@@ -804,7 +796,7 @@ function CreateNewProject(props) {
                 </HvGrid>
                 <HvGrid item md={3} classes={{root: styling.shortNameInput}}>
                   {
-                    checkSelectedProjectDataKeys ? 
+                    !isNewProject ? 
                     renderProjectShortName() : 
                     (
                       <HvPanel className={styling.panelStyle}>
@@ -829,7 +821,7 @@ function CreateNewProject(props) {
                 </HvGrid>
                 <HvGrid
                   item
-                  className={checkSelectedProjectDataKeys ? styling.shortNameDisplay : null}
+                  className={!isNewProject ? styling.shortNameDisplay : null}
                 >
                   <br />
                 </HvGrid>
@@ -900,10 +892,7 @@ function CreateNewProject(props) {
               {t("StudiesLabel")}
             </HvDialogTitle>
             <div className={styling.studiesStyle}>
-              {checkSelectedProjectDataKeys
-                ? renderEditStudiesData()
-                : renderStudiesData()
-              }
+              {renderEditStudiesData()}
               {studyCount < 1 ? (
                 <HvPanel className={styling.errorStyle}>
                   <Fail></Fail>
@@ -928,7 +917,6 @@ function CreateNewProject(props) {
                 className={styling.addStationBtn}
                 onClick={() => {
                   addStation();
-                  setIsAddClicked(true);
                 }}
               >
                 {t("AddStation")}
@@ -965,7 +953,7 @@ function CreateNewProject(props) {
                 category="primary"
                 type="submit"
               >
-                {checkSelectedProjectDataKeys ? t("Done") : t("CreateProject")}
+                {!isNewProject ? t("Done") : t("CreateProject")}
               </HvButton>
             </HvDialogActions>
           )}
