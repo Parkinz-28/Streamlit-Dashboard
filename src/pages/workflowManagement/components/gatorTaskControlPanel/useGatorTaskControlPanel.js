@@ -75,6 +75,7 @@ const useGatorTaskControlPanel = (props) => {
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.workSpaceId);
   const isWorkSpaceSavedOrNot = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.isWorkSpaceSavedOrNot);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   
   const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -84,7 +85,7 @@ const useGatorTaskControlPanel = (props) => {
   const [taskResponse, setTaskResponse] = useState();
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
-
+  const tableId = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails?.data?.tableId ); 
   const [getParameterDataType] = useLazyQuery(
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
@@ -230,7 +231,6 @@ const useGatorTaskControlPanel = (props) => {
       return error
     }
   }
-
   const getParameterData = () => {
     const stationData = selectedTaskNodeDetails?.data?.station
     setTableStatus(aggregatorPanelStatus.New);
@@ -239,7 +239,7 @@ const useGatorTaskControlPanel = (props) => {
         variables: {
           workspaceid: props.workspaceId,
           aggregatorinstanceid: taskInstanceId,
-          aggregatortableid: props.tableId,
+          aggregatortableid: tableId,
           p_station_name: stationData
         },
       },
@@ -486,7 +486,10 @@ const useGatorTaskControlPanel = (props) => {
     taskInitialData,
     taskLastSeen,
     studyName,
-    taskResponse
+    taskResponse,
+    outdatedPopup,
+    isCanvasLocked,
+    tableId
   };
 };
 

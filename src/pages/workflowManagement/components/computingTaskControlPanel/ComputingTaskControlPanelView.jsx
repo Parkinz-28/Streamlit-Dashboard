@@ -135,7 +135,9 @@ function ComputingTaskControlPanelView(props) {
     description,
     label,
     disableMMntAddParameterBtn,
-    taskInstanceId
+    taskInstanceId,
+    outdatedPopup,
+    isCanvasLocked
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -160,7 +162,6 @@ function ComputingTaskControlPanelView(props) {
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
   const ifRenderVectorGeneratorButton = isVectorValidationRequired && !MMT_TASKID?.includes(taskId) && !CTL_HARMONICS_TASKID?.includes(taskId) && taskId !== CTL_PRE_PROCESSING_TASKID;
-
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -411,7 +412,7 @@ function ComputingTaskControlPanelView(props) {
         return ICONS.FORMULAICON
     }
   };
-  const bannerDisplayed = props.isContextOutdated || props.outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
 
   const renderHarmonicsOutputDataModel = () => {
     return CTL_HARMONICS_TASKID.includes(taskId) ?
@@ -955,9 +956,7 @@ function ComputingTaskControlPanelView(props) {
 }
 ComputingTaskControlPanelView.propTypes = {
   isAliasNameUnique: PropTypes.func,
-  taskId : PropTypes.number,
-  isContextOutdated : PropTypes.bool,
-  outdatedPopup: PropTypes.bool
+  taskId : PropTypes.number
 };
 ComputingTaskControlPanelView.defaultProps = {
   isProjectArchived: false,

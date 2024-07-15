@@ -98,7 +98,10 @@ function GatorTaskControlPanelView(props) {
     taskInitialData,
     taskLastSeen,
     studyName,
-    taskResponse
+    taskResponse,
+    outdatedPopup,
+    isCanvasLocked,
+    tableId
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -367,7 +370,7 @@ function GatorTaskControlPanelView(props) {
 
   const classes = useStyles();
   const { t } = useTranslation();
-  let { node, isProjectArchived, workspaceId, taskInstanceId, tableId} = props;
+  let { node, isProjectArchived, workspaceId, taskInstanceId} = props;
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
@@ -441,7 +444,7 @@ function GatorTaskControlPanelView(props) {
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
-  const bannerDisplayed = props.isContextOutdated || props.outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {displayPanel && (
@@ -839,11 +842,7 @@ GatorTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   workspaceId: PropTypes.number,
   taskInstanceId: PropTypes.number,
-  tableId: PropTypes.number,
   setPanel: PropTypes.func,
   unSelectNode: PropTypes.func,
-  isContextOutdated : PropTypes.bool,
-  outdatedPopup: PropTypes.bool
-
 };
 export default React.memo(GatorTaskControlPanelView);

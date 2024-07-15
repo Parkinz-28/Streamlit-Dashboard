@@ -65,7 +65,9 @@ function TSETaskControlPanelView(props) {
     taskData,
     closeHistoryDialog,
     taskResponse,
-    searchParams
+    searchParams,
+    outdatedPopup,
+    isCanvasLocked
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -93,7 +95,7 @@ function TSETaskControlPanelView(props) {
       )
     }
   ]
-  const bannerDisplayed = props.isContextOutdated || props.outdatedPopup ? classes.expandedWithBanner : classes.expanded;
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {searchParams.get(ID) && displayPanel && (
@@ -333,9 +335,7 @@ TSETaskControlPanelView.propTypes = {
   setIsDirty: PropTypes.func,
   updatedAt: PropTypes.string,
   setUpdatedAt: PropTypes.func,
-  handleMarkAsCompleted: PropTypes.func,
-  isContextOutdated : PropTypes.bool,
-  outdatedPopup: PropTypes.bool
+  handleMarkAsCompleted: PropTypes.func
 };
 TSETaskControlPanelView.defaultProps = {
   isProjectArchived: false,

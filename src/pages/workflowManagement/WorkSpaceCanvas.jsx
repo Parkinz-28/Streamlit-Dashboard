@@ -179,8 +179,6 @@ const WorkSpaceCanvas = (props) => {
                     searchParams={searchParams}
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
-                    isContextOutdated={isContextOutdated}
-                    outdatedPopup={outdatedPopup}
                 />)
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
@@ -197,9 +195,6 @@ const WorkSpaceCanvas = (props) => {
                         nodes={reactFlowInstance?.getNodes()}
                         isProjectArchived={propsisProjectArchived}
                         openControlPanelClick={openControlPanelClick} 
-                        tableId ={selectedNode?.data?.tableId}
-                        isContextOutdated={isContextOutdated}
-                        outdatedPopup={outdatedPopup}
                         />
                 );
             case expandDescription !== null:
@@ -213,9 +208,6 @@ const WorkSpaceCanvas = (props) => {
                         openControlPanelClick={openControlPanelClick}
                         setUpdatedAt={setUpdatedAt}
                         isAliasNameUnique = {isAliasNameUnique}
-                        isAggregatorPanelDirty={isAggregatorPanelDirty}
-                        isContextOutdated={isContextOutdated}
-                        outdatedPopup={outdatedPopup}
                     />
                 );
             default:
