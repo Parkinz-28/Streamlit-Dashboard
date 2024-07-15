@@ -68,27 +68,23 @@ const ProjectMemberDialog = (props) => {
 
     let userNameStyle = classes.userNameDetails;
     let roleDescriptionStyle = classes.projectRoleDescription;
-    let projectRoleStyle = classes.projectRoleName
+    let projectRoleStyle = classes.projectRoleName;
+    let memberLabelStyle = classes.columnLabel
+    let roleDescriptionLabelStyle = classes.columnLabel2
+    let projectRoleLabelStyle = classes.columnLabel3
+
     if (openAddMember) {
         userNameStyle = classes.userAddNameDetails
         roleDescriptionStyle = classes.projectAddRoleDescription
         projectRoleStyle = classes.projectAddRoleName
-    }
-    else if (searchFlag) {
-        userNameStyle = classes.userSearchNameDetails
-        roleDescriptionStyle = classes.projectSearchRoleDescription
-        projectRoleStyle = classes.projectSearchRoleName
-    }
-
-    let memberLabelStyle = classes.columnLabel
-    let roleDescriptionLabelStyle = classes.columnLabel2
-    let projectRoleLabelStyle = classes.columnLabel3
-    if (openAddMember) {
         memberLabelStyle = classes.columnAddLabel
         roleDescriptionLabelStyle = classes.columnAddLabel2
         projectRoleLabelStyle = classes.columnAddLabel3
     }
     else if (searchFlag) {
+        userNameStyle = classes.userSearchNameDetails
+        roleDescriptionStyle = classes.projectSearchRoleDescription
+        projectRoleStyle = classes.projectSearchRoleName
         memberLabelStyle = classes.columnSearchLabel
         roleDescriptionLabelStyle = classes.columnSearchLabel2
         projectRoleLabelStyle = classes.columnSearchLabel3
