@@ -187,4 +187,4 @@ const AutoBindParameterMappings = (props) => {
   </>)
 };
 
-export default AutoBindParameterMappings;
+export default React.memo(AutoBindParameterMappings);

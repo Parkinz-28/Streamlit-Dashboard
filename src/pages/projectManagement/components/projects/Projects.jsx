@@ -9,24 +9,22 @@ import {
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Info } from "@hitachivantara/uikit-react-icons";
-
+import PropTypes, { func } from "prop-types";
 import useProjectGridView from "./useProjects";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { ACTIVE, ARCHIVED } from "@core/constants";
 
 function Projects({
   initialDisplay,
   searchDisplay,
   searchValue,
-  display,
+  displayFilters,
   isPinnedClicked,
   setIsPinnedClicked,
   allProjectsData,
   allProjectsLoading,
   displayClearAll,
   allProjectsCalled,
-  allProjectsRefetch,
-  filterStatusDetails,
+  allProjectsRefetch
 }) {
   const { t } = useTranslation();
   const { pinnedProjectsData, count, fetchMore, projectCardDisplay } =
@@ -41,7 +39,7 @@ function Projects({
     },
     containerStyle: {
       padding: "0px 20px 0px 20px",
-      height: `calc(100vh - ${display ? "170px" : "120px"}) `,
+      height: `calc(100vh - ${displayFilters ? "170px" : "120px"}) `,
       overflowY: "scroll",
     },
     textStyles: {
@@ -70,23 +68,30 @@ function Projects({
     { minWidth: 755, cols: 2, spacing: "sm" },
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
-  let sortedpinned=[];
-  sortedProjects?.forEach((e) => {
-   if (e.project) 
-   {
-     sortedpinned.push(e);
-   }
- })
+  const getProjectCards = (count = null) => {
+    if (!allProjectsLoading) {
+      let projects = allProjectsData?.search_projects;
+      if (count) {
+        projects = projects?.slice(0, count)
+      }
+      return (
+        <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
+          {projects?.map((e, index) => {
+            return projectCardDisplay(e, index);
+          })}
+        </HvSimpleGrid>)
+    }
+  }
 
   return (
     <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-      {sortedProjects && sortedpinned.length !== 0 ? (
+      {sortedProjects && sortedProjects?.length !== 0 ? (
         <>
           <HvTypography className={pageStyles.textStyles}>
             {t("Pinned")}
           </HvTypography>
           <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {sortedProjects.map((e, index) => {
+            {sortedProjects?.map((e, index) => {
               if (e.project) {
                 return projectCardDisplay(e.project, index);
               }
@@ -113,8 +118,6 @@ function Projects({
           initialLoad={false}
           hasMore={
             allProjectsData && allProjectsData.search_projects.length > count
-              ? true
-              : false
           }
           next={fetchMore}
           scrollableTarget="scrollableDiv"
@@ -132,21 +135,7 @@ function Projects({
                 ""
               )
             ) : (
-              <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-                {filterStatusDetails === `{${ARCHIVED}}` ||
-                filterStatusDetails === `{${ACTIVE},${ARCHIVED}}`
-                  ? allProjectsData?.search_projects
-                      .slice(0, count)
-                      .map((e, index) => {
-                        return projectCardDisplay(e, index);
-                      })
-                  : allProjectsData?.search_projects
-                      ?.filter((val) => val.status !== ARCHIVED)
-                      .slice(0, count)
-                      .map((e, index) => {
-                        return projectCardDisplay(e, index);
-                      })}
-              </HvSimpleGrid>
+              getProjectCards(count)
             )
           ) : (
             ""
@@ -162,11 +151,7 @@ function Projects({
             icon={<Info />}
           />
         ) : (
-          <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {allProjectsData?.search_projects.map((e) => {
-              return projectCardDisplay(e);
-            })}
-          </HvSimpleGrid>
+          getProjectCards()
         )
       ) : (
         ""
@@ -174,5 +159,14 @@ function Projects({
     </HvContainer>
   );
 }
+Projects.propTypes = {
+  allProjectsData: PropTypes.shape({
+    search_projects:PropTypes.array
+  }),
+  allProjectsRefetch: PropTypes.func,
+  displayFilters:  PropTypes.bool,
+};
+
+Projects.defaultProps = {};
 
 export default React.memo(Projects);

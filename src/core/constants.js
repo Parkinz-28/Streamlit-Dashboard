@@ -247,6 +247,7 @@ export const MAX_TASK_DESCRIPTION_LENGTH = 35;
 export const MAX_TASK_NAME = 30;
 export const MAX_CHAR_BINDING_INPUT = 15;
 export const AMPERSAND = "@";
+export const ID = "id";
 export const EXPAND = "expand";
 export const PAN = "pan";
 export const TARGET_UNIT_DEFAULT_VALUE = 1;
@@ -685,6 +686,10 @@ export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION= "0";
+
+//Format
+export const ZIP_FORMAT = ".zip";
+export const NEW_VERSION = "newVersion";
 export const MSAL_LOCAL_STORAGE = "localStorage"
-
-
+export const ARCHIVED_PROJECTS= "Archived Projects";
+export const EXIT_PROJECT = "LeaveProject";

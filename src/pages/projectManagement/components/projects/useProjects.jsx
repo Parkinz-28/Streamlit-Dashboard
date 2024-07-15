@@ -1,27 +1,22 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
-
+import { useSelector } from 'react-redux';
 import {
   GET_PINNED_PROJECTS, GET_ALL_STUDIES_IN_PROJECT
 } from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard'
 
-// Every function must have comments
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
-
 const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
   const { instance } = useMsal();
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
+  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
 
   useEffect(() => pinnedProjectRefetch())
+  useEffect(() => {
+    setCount(DISPLAY_PROJECTS_MAX);
+  }, [filterStatus]);
   /**
    * Get pinned projects from database
    */
@@ -31,6 +26,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
   } = useQuery(GET_PINNED_PROJECTS, {
     variables: {
       userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+      status: filterStatus
     },
   });
 

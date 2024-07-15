@@ -68,12 +68,12 @@ const LargeViewModal = (props) => {
     (appSlice) => appSlice.appPrivileges.isViewerRole
   );
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
+  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const isReadOnly =
     props.tabelStatus === DRAFT_NODE ||
-    isProjectArchived === ARCHIVED ||
+    isProjectArchived ||
     isViewerRole || props.nodeType === taskNodeTypes.integrator ;
     
     const hasBinding = (item) => {

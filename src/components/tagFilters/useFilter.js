@@ -54,19 +54,6 @@ const useFilter = () => {
 	}
 
 	/*
-	*	showing state Popper
-	*/
-	const stateClick = (event) => {
-		if (showPoppers.state) {
-			showFilter(event, null)
-			setShowPoppers({ ...initialPoppersState, state: false })
-		} else {
-			showFilter(event, FILTER_SELECTION_LIST)
-			setShowPoppers({ ...initialPoppersState, state: true })
-		}
-	}
-
-	/*
 	*	showing date Popper
 	*/
 	const dateClick = (event) => {
@@ -131,7 +118,6 @@ const useFilter = () => {
 		selectedTagIndex,
 		addButtonClick,
 		usersClick,
-		stateClick,
 		dateClick,
 		tagItemsClick,
 		selectedTagName,

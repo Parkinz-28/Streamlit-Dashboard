@@ -301,7 +301,7 @@ const MinMaxDialogView = (props) => {
                   {t("SourcesDatasetLabel")}
                 </HvTypography>
                 <Controller
-                  name="taskFiled"
+                  name="taskField"
                   control={control}
                   render={({ field: { name } }) => (
                     <HvDropdown

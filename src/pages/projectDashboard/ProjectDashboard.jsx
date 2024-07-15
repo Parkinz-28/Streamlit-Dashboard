@@ -12,25 +12,28 @@ import {
   HvContainer,
   HvTag,
   HvTooltip,
-  HvOverflowTooltip
+  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-
 import { ICONS } from "@assets/icons/icons";
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useProjectDashboard from "./useProjectDashboard";
 import {
   Tool,
   Archives,
   Reset,
   ArchiveDropUp,
+  Forwards,
+  Home,
+  LogOut
 } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "@core/enums";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED } from "@core/constants";
+import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
@@ -43,6 +46,7 @@ const ProjectDashboard = (props) => {
     selectedStudies,
     handleStudyCardClick,
     projectInfo,
+    redirectToAllProject,
     openEditProject,
     handleCreateProjectDialog,
     selectedProjectData,
@@ -63,6 +67,9 @@ const ProjectDashboard = (props) => {
     auditInitialData,
     auditResponse,
     viewPublish,
+    openLeaveProject,
+    setOpenLeaveProject,
+    handleLeaveProject,
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -154,9 +161,16 @@ const ProjectDashboard = (props) => {
     displayName: {
       fontSize: "20px",
       fontWeight: 400,
-      width: "150px",
+      maxWidth: "250px",
       lineHeight: "30px",
       color: theme.hv.palette.accent.acce1,
+      "@media (max-width: 767px)": {
+        maxWidth: "150px"
+      },
+      "@media (min-width: 980px)": {
+        maxWidth: "100%"
+      },
+      
     },
     fadedStyle: {
       fontSize: "20px",
@@ -175,6 +189,9 @@ const ProjectDashboard = (props) => {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
+      "& .MuiBreadcrumbs-separator":{
+        marginLeft:"0px"
+      }
     },
     tagDisable: {
       cursor: "default",
@@ -236,6 +253,11 @@ const ProjectDashboard = (props) => {
       width: "150px",
       lineHeight: "33px"
     },
+    leaveProjectbtnStyle: {
+      width: "150px",
+      lineHeight: "33px",
+      color: theme.hv.palette.semantic.sema4
+    },
     publishDetails: {
       display:'flex',
       justifyContent:'center',
@@ -275,8 +297,14 @@ const ProjectDashboard = (props) => {
     },
     versionDetails: {
       height:'20px'
-    }
+    },
+    homeButton:{
+      padding:"0px",
+      paddingLeft:"6px",
+      minWidth:"0px"
+    },
   }));
+
   const classes = useStyles();
   const uid = uuidv4();
   const breakPointsArray = [
@@ -291,16 +319,21 @@ const ProjectDashboard = (props) => {
     label: <HvTypography className={classes.optionStyle}>{t("ProjectHistoryLabel")}</HvTypography>,
     icon: <Reset />,
   }
+  const leaveProjectButton = {
+    id: EXIT_PROJECT,
+    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProject")}</HvTypography>,
+    icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
+  }
 
   const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
   ? [
-    projectHistoryButton
+    projectHistoryButton,
+    leaveProjectButton
     ]
     :
   [
     projectHistoryButton,
-    
-    projectInfo?.projectStatus === projectStatus?.ARCHIVED
+    projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
           id: UNARCHIVE,
           label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
@@ -311,6 +344,8 @@ const ProjectDashboard = (props) => {
           label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
+     
+        leaveProjectButton,
   ];
 
   return (
@@ -321,24 +356,29 @@ const ProjectDashboard = (props) => {
         <>
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
-              <HvTypography
-                className={classes.displayProjectName}
-                variant="highlight"
-                id="project-name"
-              >
-                <HvOverflowTooltip  className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
-                <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                  {projectInfo?.shortName?.toUpperCase()}
+              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb">
+                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} />
+                <div>
+                <HvTypography
+                  className={classes.displayProjectName}
+                  variant="highlight"
+                  id="project-name"
+                >
+                  <HvOverflowTooltip  className={projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
+                      ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
+                  <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
+                    {projectInfo?.shortName?.toUpperCase()}
+                  </HvTypography>
+                  <HvTag
+                    classes={{ disabled: classes.tagDisable }}
+                    disabled={projectInfo?.visibility === PRIVATE}
+                    label={projectInfo?.visibility}
+                    id="visibility-tag"
+                    className={classes.statusTag}
+                  />
                 </HvTypography>
-                <HvTag
-                  classes={{ disabled: classes.tagDisable }}
-                  disabled={projectInfo?.visibility === PRIVATE}
-                  label={projectInfo?.visibility}
-                  id="visibility-tag"
-                  className={classes.statusTag}
-                />
-              </HvTypography>
+                </div>
+              </Breadcrumbs>
               <div>
                 <HvButton
                   variant="ghost"
@@ -353,7 +393,7 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
+                {projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
                     category="semantic"
@@ -507,6 +547,19 @@ const ProjectDashboard = (props) => {
               auditLastSeen={auditLastSeen}
               auditInitialData={auditInitialData}
               auditResponse={auditResponse}
+            />
+          )}
+          {openLeaveProject && (
+            <ConfirmationDialogView 
+              confirmationMsg={openLeaveProject}
+              onConfirmation={() => {
+                handleLeaveProject();
+              }}
+              setConfirmationMsg={setOpenLeaveProject}
+              defaultButton={true}
+              showLeaveButton={true}
+              titleId={"LeaveProject"}
+              messageId={"LeaveProjectMsg"}
             />
           )}
           {openStageWindow && (

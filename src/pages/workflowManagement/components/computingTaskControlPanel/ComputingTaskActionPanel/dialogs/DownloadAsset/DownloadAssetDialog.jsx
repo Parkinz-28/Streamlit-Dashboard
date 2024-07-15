@@ -5,7 +5,6 @@ import {
   HvButton,
   HvDialogTitle,
   HvTypography,
-  HvLoading,
   HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";

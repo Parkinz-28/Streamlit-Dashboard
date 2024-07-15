@@ -65,8 +65,6 @@ const useCreateNewProject = (props) => {
             filter_status: null,
             filter_fromdate: null,
             filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: null,

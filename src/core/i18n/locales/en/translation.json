@@ -99,7 +99,7 @@
   "WorkFlow": "Workflow",
   "ProjectMemnerLabel": "Project Members",
   "PutProjectOnHoldLabel": "Put Project On-Hold",
-  "ArchiveProjectLable": "Archive Project",
+  "ArchiveProjectLabel": "Archive Project",
   "ResumeProjectLabel": "Resume Project",
   "ProjectInfoLabel": "Project Info",
   "Title": "Title *",
@@ -290,7 +290,7 @@
   "Value": "Value",
   "UnitMandatory": "Unit *",
   "AddParameters": "Add Parameters",
-  "taskFiled": "Select Task Executable",
+  "taskField": "Select Task Executable",
   "SelectSubTask": "A minimum of one Task needs to be selected",
   "Parameters": "Parameters",
   "AddSourcetoselectParameters": "Add Source to select Parameters",
@@ -610,5 +610,8 @@
   "ContextOutdatedWarningMsg": "context is outdated. Wait for {{studyName}} to publish again.",
   "SingleFile": "file",
   "MoreFileFiles": "files",
-  "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date."
+  "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
+  "LeaveProject": "Leave Project",
+  "LeaveProjectMsg": "Are you sure you want to leave this project?",
+  "SuccessLeaveProjectMsg": "You've left the project"
 }

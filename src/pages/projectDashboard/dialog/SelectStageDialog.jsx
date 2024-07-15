@@ -370,4 +370,4 @@ const SelectStageDialog = (props) => {
   );
 };
 
-export default SelectStageDialog;
+export default React.memo(SelectStageDialog);

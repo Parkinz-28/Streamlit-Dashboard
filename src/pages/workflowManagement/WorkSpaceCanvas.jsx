@@ -19,7 +19,8 @@ import {
     AGGREGATOR,
     INTEGRATOR,
     GRIDSTAR_APP_INSIGHTS, 
-    TSE_TASK_IDS
+    TSE_TASK_IDS,
+    ID
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
@@ -143,7 +144,8 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader
+        buttonLoader,
+        redirectToHome
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -156,7 +158,7 @@ const WorkSpaceCanvas = (props) => {
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
     const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
     const displayControlPanel = () => {
-        const expandDescription = searchParams.get("expand");
+        const expandDescription = searchParams.get(ID);
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
@@ -170,7 +172,7 @@ const WorkSpaceCanvas = (props) => {
                     handleConfirmationModal={handleConfirmationModal}
                     node={selectedNode}
                     setPanel={setPanel}
-                    unSelectNode={() => unSelectAllNodes()}
+                    unSelectNode={unSelectAllNodes}
                     workspaceId={currentWorkspace?.workspaceId}
                     taskInstanceId={selectedNode?.data?.id}
                     taskId={selectedNode?.data?.taskId}
@@ -185,7 +187,7 @@ const WorkSpaceCanvas = (props) => {
                         handleConfirmationModal={handleConfirmationModal}
                         node={selectedNode}
                         setPanel={setPanel}
-                        unSelectNode={() => unSelectAllNodes()}
+                        unSelectNode={unSelectAllNodes}
                         workspaceId={currentWorkspace?.workspaceId}
                         taskInstanceId={selectedNode?.data?.aggregator_instance_id}
                         handleSaveClick={handleSaveClick}
@@ -198,26 +200,14 @@ const WorkSpaceCanvas = (props) => {
             case expandDescription !== null:
                 return (
                     <ComputingTaskControlPanelView
-                        isDirty={isDirty && !outdatedPopup}
-                        setIsDirty={() => { }}
                         handleConfirmationModal={handleConfirmationModal}
-                        node={selectedNode}
                         setPanel={setPanel}
-                        unSelectNode={() => unSelectAllNodes()}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        taskInstanceId={selectedNode?.data?.id}
-                        taskId={selectedNode?.data?.taskId}
+                        unSelectNode={unSelectAllNodes}
                         handleSaveClick={handleSaveClick}
-                        saveButton={propssaveButton}
-                        nodes={reactFlowInstance?.getNodes()}
-                        reactFlowInstance={reactFlowInstance}
                         dataBindingNodes={dataBindingNodes}
-                        isProjectArchived={propsisProjectArchived || isPublished}
                         openControlPanelClick={openControlPanelClick}
-                        updatedAt = {updatedAt}
                         setUpdatedAt={setUpdatedAt}
                         isAliasNameUnique = {isAliasNameUnique}
-                        isAggregatorPanelDirty={isAggregatorPanelDirty}
                     />
                 );
             default:
@@ -274,6 +264,7 @@ const WorkSpaceCanvas = (props) => {
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             buttonLoader={buttonLoader}
+                            onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>
                             <div className={classes.wrapperStyle}>

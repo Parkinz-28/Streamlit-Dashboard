@@ -289,4 +289,4 @@ TaskHistoryView.propTypes = {
     taskComponentName: PropTypes.string
   };
 
-export default TaskHistoryView;
+  export default React.memo(TaskHistoryView);
