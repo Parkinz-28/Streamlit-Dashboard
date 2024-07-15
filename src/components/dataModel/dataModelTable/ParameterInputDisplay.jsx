@@ -156,15 +156,16 @@ function ParameterInputDisplay(props) {
               ? styling.opacityClass
               : ""
               }`}
-            startIcon={<img alt="" src={ICONS.BIND} />}
+            startIcon={<img alt="" src={ICONS.BIND} 
+            onClick={() => {
+              handleBinidngBtnClick(parameterDetails);
+            }}
+            />}         
             disabled={isProjectArchived ||
               isPublished || currentExecutingStatus || isPreliminaryApproved ||
               (initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed || isViewerRole
             }
-            onClick={() => {
-              handleBinidngBtnClick(parameterDetails);
-            }}
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           ></HvButton>)
         )}
@@ -287,9 +288,6 @@ function ParameterInputDisplay(props) {
           >
             <HvTypography
               variant="link"
-              onClick={(e) => {
-                handleBindNavigation(e,   initInputKeys);
-              }}
               disabled={!parameterDetails?.value?.isEnabled}
               onContextMenu={(event) => {
                 if (!enableContextMenu && !isViewerRole && parameterDetails?.value?.isEnabled && !isCanvasLocked) {
@@ -297,7 +295,16 @@ function ParameterInputDisplay(props) {
                 }
               }}
             >
-              {AMPERSAND}
+              <HvButton
+                classes={{root: styling.bindedBtnStyle}}
+                className={styling.bindingBtnStyle}
+                category="ghost"
+                onClick={(e) => {
+                  handleBindNavigation(e,   initInputKeys);
+              }}
+              >
+                  {AMPERSAND}
+              </HvButton>
             </HvTypography>
           </HvTooltip>
         }

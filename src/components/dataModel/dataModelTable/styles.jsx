@@ -144,7 +144,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     width: 221,
     height: 31,
-    justifyContent: "right",
+    justifyContent: "center",
     background: theme.hv.palette.semantic.sema7,
   },
   disabledBindingBackground:{
@@ -272,12 +272,19 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignContent: "center",
     flexWrap: "wrap",
-    paddingLeft: 23,
+    marginRight: "4px",
     fontSize: "large",
-    flex: "auto",
-    paddingRight: 23,
-    background: theme.hv.palette.semantic.sema7,
-    marginRight: 8
+    color: theme.hv.palette.accent.acce2,
+    minWidth: "1px",
+    "&:hover": {
+      backgroundColor: "unset"
+  }
+  },
+  bindedBtnStyle: {
+    padding: "0px",
+    "& .HvButton-root": {
+      width: "1px"
+    }
   },
   singleOutTextbox: {
     borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
