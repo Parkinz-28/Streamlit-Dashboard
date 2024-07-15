@@ -443,6 +443,7 @@ export const GET_LAST_AGG_AUDIT_SEEN = gql`
     }
   }
 `;
+
 export const GET_LAST_CANVAS_SEEN = gql`
 query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {

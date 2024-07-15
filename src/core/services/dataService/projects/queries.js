@@ -151,5 +151,17 @@ query CheckOutdatedCanvasPublished($projectId: Int!) {
   }
 }
 `
-
+export const GET_PROJECT_MEMBER_ROLE = gql`
+query GetProjectMembers($projectid: Int!) {
+  member_project_role(where:{project_id:{_eq:$projectid}}){
+    user_id
+    project_role
+    role_desc
+    app_user{
+    given_name
+    family_name
+    email_id
+  }
+  }
+}`
 

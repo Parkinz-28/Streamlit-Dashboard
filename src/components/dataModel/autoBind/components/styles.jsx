@@ -177,6 +177,10 @@ const useStyles = makeStyles((theme) => ({
     width: '50%',
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
   },
+  inputDefaultInputStyle: {
+    width: '50%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+  },
   targetInputDefaultStyle: {
     paddingTop:"3px",
     paddingLeft: "5px",
