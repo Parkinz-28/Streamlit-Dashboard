@@ -153,8 +153,7 @@ const useParameterInputDisplay = (props) => {
             : parseFloat(sourceParamValue),
         origin: origin,
         sourceUnit: sourceParamUnitValue,
-        valueType: parameterDetails?.value?.value_type,
-        name: name
+        valueType: parameterDetails?.value?.value_type
       };
 
       const newValue = {
