@@ -163,10 +163,11 @@ const useProjectMemberDialog = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       const memberRoles = res?.data?.member_project_role;
-      setMemberRoleDetails(memberRoles);
       memberRoles.length && memberRoles.map((role, index) => {
         setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
       });
+      const sortingResult = getOrderedList(memberRoles)
+      setMemberRoleDetails(sortingResult);
       props?.setIsLoading(false)
     }).catch((err) => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
