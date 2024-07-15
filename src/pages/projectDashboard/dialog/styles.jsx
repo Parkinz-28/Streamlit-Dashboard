@@ -252,114 +252,128 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     projectAddRoleDescription: {
-    margin: "12px 5px 0px -207px",
-    display: "flex",
-    width: "280px",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    borderRadius: "2px",
-    "& .HvInput-inputBorderContainer": {
-        display: "contents"
+        margin: "12px 5px 0px -207px",
+        display: "flex",
+        width: "280px",
+        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        }
     },
-    "& .HvInput-adornmentsBox": {
-        display: "none"
-    }
-},
     dialogHeaderBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    paddingBottom: 12,
-    "&.HvDialogContent-root": {
-        paddingTop: 9,
+        borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+        paddingBottom: 12,
+        "&.HvDialogContent-root": {
+            paddingTop: 9,
+        },
     },
-},
     searchResult: {
-    position: "absolute",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    width: "100%",
-    zIndex: "1000",
-    maxHeight: "200px",
-    overflowY: "auto",
-    boxShadow: "0px 4px 6px rgba(0,0,0,0,1)",
-    marginTop: "4px"
-},
+        position: "absolute",
+        backgroundColor: theme.hv.palette.atmosphere.atmo1,
+        width: "100%",
+        zIndex: "1000",
+        maxHeight: "200px",
+        overflowY: "auto",
+        boxShadow: "0px 4px 6px rgba(0,0,0,0,1)",
+        marginTop: "4px"
+    },
     searchResultItem: {
-    padding: "8px",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    cursor: "pointer",
-    "&:hover": {
-        backgroundColor: theme.hv.palette.atmosphere.atmo3
-    }
-},
+        padding: "8px",
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        cursor: "pointer",
+        "&:hover": {
+            backgroundColor: theme.hv.palette.atmosphere.atmo3
+        }
+    },
     suggestInput: {
-    "& .HvSuggestions-list": {
-        width: "260px",
-        height: "280px",
-        overflowY: "auto",
-        margin: "85px 0px 0px -250px"
-    }
-},
+        "& .HvSuggestions-list": {
+            width: "260px",
+            height: "280px",
+            overflowY: "auto",
+            margin: "85px 0px 0px -250px"
+        }
+    },
     suggestInputValue: {
-    "& .HvSuggestions-list": {
-        width: "260px",
-        height: "280px",
-        overflowY: "auto",
-        margin: "35px 0px 0px -161px"
-    }
-},
+        "& .HvSuggestions-list": {
+            width: "260px",
+            height: "280px",
+            overflowY: "auto",
+            margin: "35px 0px 0px -161px"
+        }
+    },
     errorDisplay: {
-    "& .HvWarningText-defaultIcon": {
-        minWidth: "0px",
+        "& .HvWarningText-defaultIcon": {
+            minWidth: "0px",
+        },
+        "& .HvBaseInput-inputRoot": {
+            backgroundColor: theme.hv.palette.atmosphere.atmo6,
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo7}`,
+        },
+        "& .HvBaseInput-inputRootFocused": {
+            boxShadow: "none",
+        },
     },
-    "& .HvBaseInput-inputRoot": {
-        backgroundColor: theme.hv.palette.atmosphere.atmo6,
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo7}`,
-    },
-    "& .HvBaseInput-inputRootFocused": {
-        boxShadow: "none",
-    },
-},
     contentScrollStyle: {
-    "@media (min-height: 600px)": {
-        maxHeight: "calc(358px - ((533px - 100vh) / 2))",
+        "@media (min-height: 600px)": {
+            maxHeight: "calc(358px - ((533px - 100vh) / 2))",
+        },
+        "@media (min-height: 1000px)": {
+            maxHeight: "calc(370px - ((533px - 90vh) / 2))",
+        },
+        "@media (min-height: 1200px)": {
+            maxHeight: "calc(370px - ((600px - 80vh) / 2))",
+        },
+        "@media (min-height: 1400px)": {
+            maxHeight: "calc(370px - ((600px - 90vh) / 2))",
+        },
+        "@media (max-height: 599px)": {
+            maxHeight: "calc(380px - ((650px - 100vh) / 2))",
+        },
+        "@media (max-height: 502px)": {
+            maxHeight: "calc(380px - ((750px - 100vh) / 2))",
+        },
+        "@media (max-height: 399px)": {
+            maxHeight: "calc(330px - ((850px - 100vh) / 2))",
+        },
+        overflowY: "auto"
     },
-    "@media (min-height: 1000px)": {
-        maxHeight: "calc(370px - ((533px - 90vh) / 2))",
-    },
-    "@media (min-height: 1200px)": {
-        maxHeight: "calc(370px - ((600px - 80vh) / 2))",
-    },
-    "@media (min-height: 1400px)": {
-        maxHeight: "calc(370px - ((600px - 90vh) / 2))",
-    },
-    "@media (max-height: 599px)": {
-        maxHeight: "calc(380px - ((650px - 100vh) / 2))",
-    },
-    "@media (max-height: 502px)": {
-        maxHeight: "calc(380px - ((750px - 100vh) / 2))",
-    },
-    "@media (max-height: 399px)": {
-        maxHeight: "calc(330px - ((850px - 100vh) / 2))",
-    },
-    overflowY: "auto"
-},
     dropDownList: {
-    "& .HvDropdownList-listContainer": {
-        padding: 10,
+        "& .HvDropdownList-listContainer": {
+            padding: 10,
+        },
+        "& .HvListItem-gutters": {
+            padding: 0
+        }
     },
-    "& .HvListItem-gutters": {
-        padding: 0
-    }
-},
     loader: {
-    width: 500,
-    height: 200,
-    margin: "0px 0px 0px 100px"
-},
+        width: 500,
+        height: 200,
+        margin: "0px 0px 0px 100px"
+    },
     roleDescInfo: {
-    margin: "-7px 0px 0px 0px"
-},
+        margin: "-7px 0px 0px 0px"
+    },
     projectRoleInfo: {
-    margin: "-7px 0px 0px 0px"
-}
+        margin: "-7px 0px 0px 0px"
+    },
+    accessMessage: {
+        width: "300px"
+    },
+    accessMessageRequest: {
+        display: "flex",
+        margin: "25px 0px 0px 0px"
+    },
+    getAccessLabel: {
+        margin: "0px 5px 0px 0px"
+    },
+    linkLabel: {
+        textDecoration: "underline",
+        color: theme.hv.palette.accent.acce2
+    }
 }));
 
 export default useStyles;

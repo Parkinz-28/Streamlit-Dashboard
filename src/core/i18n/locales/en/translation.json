@@ -630,5 +630,8 @@
   "FailedToSearchMember": "Failed to search member",
   "ProjectPermission": "Project Permission",
   "InviteGridStarUser": "Invite GridStar user...",
-  "Search": "Search"
+  "Search": "Search",
+  "AccessMessage": "Only people who have access to GridStar can be added as members to a project.",
+  "AskAccess": "Ask the user to",
+  "RequestAccessToGridStar": "request access to GridStar"
 }

@@ -59,7 +59,8 @@ const ProjectMemberDialog = (props) => {
         setOpenConfirmationWindow,
         updateProjectRole,
         updateProjectRoleDes,
-        memberRoleDetails
+        memberRoleDetails,
+        getAccess
     } = useProjectMemberDialog(props);
 
     const classes = useStyles();
@@ -92,276 +93,282 @@ const ProjectMemberDialog = (props) => {
 
     let searchAddButtonStyle;
     let projectRoleInfoStyle;
-    if(searchFlag){
-        searchAddButtonStyle = classes.searchAddButton 
+    if (searchFlag) {
+        searchAddButtonStyle = classes.searchAddButton
         projectRoleInfoStyle = classes.projectRoleInfo
-    }else{
+    } else {
         searchAddButtonStyle = classes.addButton
         projectRoleInfoStyle = classes.roleDescInfo
     }
-
-    const getToolTipContent = () => {
-        return (
-            <div>
+        
+        const getToolTipContent = () => {
+            return (
                 <div>
-                    <HvTypography>
-                        <li>{OWNER_DESCRIPTION}</li>
-                        <li>{EDITOR_DESCRIPTION}</li>
-                        <li>{VIEWER_RESTRICTION}</li>
-                    </HvTypography>
+                    <div>
+                        <HvTypography>
+                            <li>{OWNER_DESCRIPTION}</li>
+                            <li>{EDITOR_DESCRIPTION}</li>
+                            <li>{VIEWER_RESTRICTION}</li>
+                        </HvTypography>
+                    </div>
                 </div>
+            );
+        };
+
+        const getUserName = (givenName, familyName) => {
+            return givenName + ' ' + familyName
+        }
+
+        const getProfilePic = (user_id, given_name, family_name) => {
+            const userInfo = { user_id, given_name, family_name }
+            return userInfo
+        }
+
+        const projectDropdownValues = [
+            { label: t("VIEWER"), value: t("VIEWER") },
+            { label: t("Editor"), value: t("Editor") },
+            { label: t("Owner"), value: t("Owner") }
+        ];
+
+        const getDropdownValues = (role) => {
+            return projectDropdownValues.map(item =>
+            ({
+                label: item.label,
+                value: item.value,
+                selected: item.value === role?.project_role
+            })
+            )
+        }
+
+        const getSearchAddMemberBox = () => {
+            return <div className={classes.searchAddMemberInput}>
+                <HvInput
+                    id="search"
+                    type="search"
+                    placeholder={t("InviteGridStarUser")}
+                    value={searchAllMember}
+                    inputRef={inputRef}
+                    onChange={searchValueChange}
+                    onClick={(e, val) => { getMembersSuggestions(val) }}
+                    suggestionListCallback={(val) => handleAutoSuggestion(val)}
+                    className={`${appStyles.inputDefaultStyle} ${classes.searchAddMemberButton}`}
+                ></HvInput>
+                <HvSuggestions
+                    className={classes.suggestInput}
+                    anchorEl={inputRef?.current?.parentElement}
+                    expanded={expanded && showExpanded && filteredResult?.length > 0}
+                    onSuggestionSelected={(e, val) => handleSelectedValue(val)}
+                    onClose={() => setExpanded(false)}
+                    suggestionValues={filteredResult}
+                />
+                <HvTooltip title={<div className={classes.accessMessage}>
+                    <HvTypography >{t("AccessMessage")}</HvTypography>
+                    <div className={classes.accessMessageRequest}>
+                        <HvTypography className={classes.getAccessLabel}>{t("AskAccess")}</HvTypography>
+                        <HvTypography className={classes.linkLabel} onClick={getAccess}>{t("RequestAccessToGridStar")}</HvTypography></div></div>}>
+                    <img alt="user-info" src={ICONS.INFO} className={classes.infoIcon}></img>
+                </HvTooltip>
+                <HvTypography className={classes.infoText}>{t("FindUser")}</HvTypography>
             </div>
-        );
-    };
-    
-    const getUserName = (givenName, familyName) => {
-        return givenName + ' ' + familyName
-    }
-    
-    const getProfilePic = (user_id, given_name, family_name) => {
-        const userInfo = { user_id, given_name, family_name }
-        return userInfo
-    }
-    
-    const projectDropdownValues = [
-        { label: t("VIEWER"), value: t("VIEWER") },
-        { label: t("Editor"), value: t("Editor") },
-        { label: t("Owner"), value: t("Owner") }
-    ];
-    
-    const getDropdownValues = (role) => {
-        return projectDropdownValues.map(item =>
-        ({
-            label: item.label,
-            value: item.value,
-            selected: item.value === role?.project_role
-        })
+        }
+
+        const renderRoleDesInput = (role, index) => {
+            return <td>
+                <HvInput
+                    key={role?.user_id}
+                    className={roleDescriptionStyle}
+                    value={role?.role_desc}
+                    onChange={(event) => {
+                        const value = event.target.value
+                        updateProjectRoleDes(value, index)
+                        setIsDirty(true);
+                    }}
+                />
+            </td>
+        }
+
+        const renderRoleDropdown = (role, index) => {
+            return <td>
+                <Controller
+                    name={"projectRole" + [index]}
+                    control={control}
+                    render={({ field: { name } }) => (
+                        <HvDropdown
+                            className={projectRoleStyle}
+                            name={name}
+                            status={parseStatus(name)}
+                            statusMessage={parseStatusMessage(name)}
+                            values={getDropdownValues(role)}
+                            onChange={(selection) => {
+                                const value = selection?.label;
+                                updateProjectRole(selection?.label, index);
+                                setValue("projectRole" + [index], value, { shouldValidate: true });
+                                setIsDirty(true);
+                            }}
+                        />
+                    )}
+                />
+            </td>
+        }
+
+        const getSearchedMember = () => {
+            return <tbody>
+                {memberRoleDetails?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
+                    <tr key={role?.user_id}>
+                        <td className={classes.profilePic}>
+                            <span>
+                                <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
+                            </span>
+                            <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                        </td>
+                        {renderRoleDesInput(role, index)}
+                        {renderRoleDropdown(role, index)}
+                    </tr>
+                ))}
+            </tbody>
+        }
+
+        const getAllAddedMember = () => {
+            return <tbody>
+                {memberRoleDetails ? memberRoleDetails?.map((role, index) => (
+                    <tr key={role?.user_id}>
+                        <td className={classes.profilePic}>
+                            <span>
+                                <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
+                            </span>
+                            <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                        </td>
+                        {renderRoleDesInput(role, index)}
+                        {renderRoleDropdown(role, index)}
+                    </tr>
+                )) : ""}
+            </tbody>
+        }
+
+        return (
+            <HvDialog
+                className={classes.dialogPopUp}
+                open={props?.openProjectMemberWindow}
+                onClose={closeProjectMemberDialog}
+            >
+                <HvDialogTitle
+                    id="member-dialog-title"
+                    className={classes.dialogTitle}
+                    customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
+                >
+                    {t("ProjectMemberLabel")}
+                </HvDialogTitle>
+                <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
+                    <HvDialogContent className={classes.contentScrollStyle}>
+                        <div className={classes.searchAdd}>
+                            <HvInput
+                                id="search"
+                                type="search"
+                                placeholder={t("Search")}
+                                value={searchProjectMember}
+                                inputRef={inputRef}
+                                onChange={searchValueMemberChange}
+                                suggestionListCallback={(val) => handleSearchAutoSuggestion(val)}
+                                className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
+                            />
+                            <HvSuggestions
+                                className={classes.suggestInputValue}
+                                anchorEl={inputRef?.current?.parentElement}
+                                expanded={searchExpanded && !searchFlag && filteredMemberList?.length > 0}
+                                onSuggestionSelected={(e, val) => handleSelectedSearchValue(val)}
+                                onClose={() => setSearchExpanded(false)}
+                                suggestionValues={filteredMemberList}
+                            />
+                        </div>
+                        <HvButton
+                            category="ghost"
+                            onClick={() => onAddMemberClick()}
+                            startIcon={<Add />}
+                            className={searchAddButtonStyle}
+                            id="add-member"
+                        >
+                            {t("AddMember")}
+                        </HvButton>
+                        {props?.isLoading ?
+                            <HvLoading className={classes.loader} />
+                            :
+                            <table>
+                                <thead >
+                                    <tr>
+                                        <th >
+                                            <div className={memberLabelStyle}>
+                                                <HvTypography
+                                                    className={classes.columnTextFont}
+                                                >
+                                                    {t("Member")}
+                                                </HvTypography>
+                                            </div>
+                                        </th>
+                                        <th>
+                                            <div className={roleDescriptionLabelStyle}>
+                                                <HvTypography
+                                                    className={classes.columnTextFont}
+                                                >
+                                                    {t("RoleDescription")}
+                                                </HvTypography>
+                                                <HvTooltip title={<HvTypography>{t("ProjectMemberDescription")}</HvTypography>}>
+                                                    <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
+                                                </HvTooltip>
+                                            </div>
+                                        </th>
+                                        <th>
+                                            <div className={projectRoleLabelStyle}>
+                                                <HvTypography
+                                                    className={classes.columnTextFont}
+                                                >
+                                                    {t("ProjectRole")}
+                                                </HvTypography>
+                                                <HvTooltip title={<HvTypography>{getToolTipContent()}</HvTypography>}>
+                                                    <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
+                                                </HvTooltip>
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                {openAddMember && getSearchAddMemberBox()}
+                                {searchFlag ? getSearchedMember() : getAllAddedMember()}
+                            </table>
+                        }
+                    </HvDialogContent>
+                    <HvDialogActions className={classes.actionStyle}>
+                        <div>
+                            <HvButton
+                                id="cancel"
+                                category="ghost"
+                                onClick={closeProjectMemberDialog}
+                            >
+                                {t("Cancel")}
+                            </HvButton>
+                            <HvButton
+                                id="submit-btn"
+                                type="submit"
+                                category="primary"
+                            >
+                                {t("Done")}
+                            </HvButton>
+                        </div>
+                    </HvDialogActions>
+                </form>
+                {openConfirmationWindow && (
+                    <ConfirmationDialogView
+                        onConfirmation={props?.closeMemberDialog}
+                        confirmationMsg={openConfirmationWindow}
+                        setConfirmationMsg={setOpenConfirmationWindow}
+                    />
+                )}
+            </HvDialog >
         )
     }
 
-    const getSearchAddMemberBox = () => {
-        return <div className={classes.searchAddMemberInput}>
-            <HvInput
-                id="search"
-                type="search"
-                placeholder={t("InviteGridStarUser")}
-                value={searchAllMember}
-                inputRef={inputRef}
-                onChange={searchValueChange}
-                onClick={(e, val) => { getMembersSuggestions(val) }}
-                suggestionListCallback={(val) => handleAutoSuggestion(val)}
-                className={`${appStyles.inputDefaultStyle} ${classes.searchAddMemberButton}`}
-            ></HvInput>
-            <HvSuggestions
-                className={classes.suggestInput}
-                anchorEl={inputRef?.current?.parentElement}
-                expanded={expanded && showExpanded && filteredResult?.length > 0}
-                onSuggestionSelected={(e, val) => handleSelectedValue(val)}
-                onClose={() => setExpanded(false)}
-                suggestionValues={filteredResult}
-            />
-            <img alt="user-info" src={ICONS.INFO} className={classes.infoIcon}></img>
-            <HvTypography className={classes.infoText}>{t("FindUser")}</HvTypography>
-        </div>
-    }
+    ProjectMemberDialog.propTypes = {
+        closeMemberDialog: PropTypes.bool,
+        openProjectMemberWindow: PropTypes.bool,
+        isLoading: PropTypes.bool
+    };
 
-    const renderRoleDesInput = (role, index) => {
-        return <td>
-            <HvInput
-                key={role?.user_id}
-                className={roleDescriptionStyle}
-                value={role?.role_desc}
-                onChange={(event) => {
-                    const value = event.target.value
-                    updateProjectRoleDes(value, index)
-                    setIsDirty(true);
-                }}
-            />
-        </td>
-    }
-
-    const renderRoleDropdown = (role, index) => {
-        return <td>
-            <Controller
-                name={"projectRole" + [index]}
-                control={control}
-                render={({ field: { name } }) => (
-                    <HvDropdown
-                        className={projectRoleStyle}
-                        name={name}
-                        status={parseStatus(name)}
-                        statusMessage={parseStatusMessage(name)}
-                        values={getDropdownValues(role)}
-                        onChange={(selection) => {
-                            const value = selection?.label;
-                            updateProjectRole(selection?.label, index);
-                            setValue("projectRole" + [index], value, { shouldValidate: true });
-                            setIsDirty(true);
-                        }}
-                    />
-                )}
-            />
-        </td>
-    }
-
-    const getSearchedMember = () => {
-        return <tbody>
-            {memberRoleDetails?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
-                <tr key={role?.user_id}>
-                    <td className={classes.profilePic}>
-                        <span>
-                            <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
-                        </span>
-                        <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                    </td>
-                    {renderRoleDesInput(role, index)}
-                    {renderRoleDropdown(role, index)}
-                </tr>
-            ))}
-        </tbody>
-    }
-
-    const getAllAddedMember = () => {
-        return <tbody>
-            {memberRoleDetails ? memberRoleDetails?.map((role, index) => (
-                <tr key={role?.user_id}>
-                    <td className={classes.profilePic}>
-                        <span>
-                            <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
-                        </span>
-                        <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                    </td>
-                    {renderRoleDesInput(role, index)}
-                    {renderRoleDropdown(role, index)}
-                </tr>
-            )) : ""}
-        </tbody>
-    }
-
-    return (
-        <HvDialog
-            className={classes.dialogPopUp}
-            open={props?.openProjectMemberWindow}
-            onClose={closeProjectMemberDialog}
-        >
-            <HvDialogTitle
-                id="member-dialog-title"
-                className={classes.dialogTitle}
-                customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
-            >
-                {t("ProjectMemberLabel")}
-            </HvDialogTitle>
-            <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
-                <HvDialogContent className={classes.contentScrollStyle}>
-                    <div className={classes.searchAdd}>
-                        <HvInput
-                            id="search"
-                            type="search"
-                            placeholder={t("Search")}
-                            value={searchProjectMember}
-                            inputRef={inputRef}
-                            onChange={searchValueMemberChange}
-                            suggestionListCallback={(val) => handleSearchAutoSuggestion(val)}
-                            className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
-                        />
-                        <HvSuggestions
-                            className={classes.suggestInputValue}
-                            anchorEl={inputRef?.current?.parentElement}
-                            expanded={searchExpanded && !searchFlag && filteredMemberList?.length > 0}
-                            onSuggestionSelected={(e, val) => handleSelectedSearchValue(val)}
-                            onClose={() => setSearchExpanded(false)}
-                            suggestionValues={filteredMemberList}
-                        />
-                    </div>
-                    <HvButton
-                        category="ghost"
-                        onClick={() => onAddMemberClick()}
-                        startIcon={<Add />}
-                        className={searchAddButtonStyle}
-                        id="add-member"
-                    >
-                        {t("AddMember")}
-                    </HvButton>
-                    {props?.isLoading ?
-                        <HvLoading className={classes.loader} />
-                        :
-                        <table>
-                            <thead >
-                                <tr>
-                                    <th >
-                                        <div className={memberLabelStyle}>
-                                            <HvTypography
-                                                className={classes.columnTextFont}
-                                            >
-                                                {t("Member")}
-                                            </HvTypography>
-                                        </div>
-                                    </th>
-                                    <th>
-                                        <div className={roleDescriptionLabelStyle}>
-                                            <HvTypography
-                                                className={classes.columnTextFont}
-                                            >
-                                                {t("RoleDescription")}
-                                            </HvTypography>
-                                            <HvTooltip title={<HvTypography>{t("ProjectMemberDescription")}</HvTypography>}>
-                                                <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
-                                            </HvTooltip>
-                                        </div>
-                                    </th>
-                                    <th>
-                                        <div className={projectRoleLabelStyle}>
-                                            <HvTypography
-                                                className={classes.columnTextFont}
-                                            >
-                                                {t("ProjectRole")}
-                                            </HvTypography>
-                                            <HvTooltip title={<HvTypography>{getToolTipContent()}</HvTypography>}>
-                                                <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
-                                            </HvTooltip>
-                                        </div>
-                                    </th>
-                                </tr>
-                            </thead>
-                            {openAddMember && getSearchAddMemberBox()}
-                            {searchFlag ? getSearchedMember() : getAllAddedMember()}
-                        </table>
-                    }
-                </HvDialogContent>
-                <HvDialogActions className={classes.actionStyle}>
-                    <div>
-                        <HvButton
-                            id="cancel"
-                            category="ghost"
-                            onClick={closeProjectMemberDialog}
-                        >
-                            {t("Cancel")}
-                        </HvButton>
-                        <HvButton
-                            id="submit-btn"
-                            type="submit"
-                            category="primary"
-                        >
-                            {t("Done")}
-                        </HvButton>
-                    </div>
-                </HvDialogActions>
-            </form>
-            {openConfirmationWindow && (
-                <ConfirmationDialogView
-                    onConfirmation={props?.closeMemberDialog}
-                    confirmationMsg={openConfirmationWindow}
-                    setConfirmationMsg={setOpenConfirmationWindow}
-                />
-            )}
-        </HvDialog >
-    )
-}
-
-ProjectMemberDialog.propTypes = {
-    closeMemberDialog: PropTypes.bool,
-    openProjectMemberWindow: PropTypes.bool,
-    isLoading: PropTypes.bool
-};
-
-export default ProjectMemberDialog;
+    export default ProjectMemberDialog;

@@ -285,6 +285,14 @@ const useProjectMemberDialog = (props) => {
     setOpenAddMember(true)
   }
 
+  const getAccess = () => {
+    const url = import.meta.env.REACT_APP_NEW_USER_ACCESS;
+    window.open(
+        url,
+        "_blank"
+    )
+}
+
   return {
     openAddMember,
     closeProjectMemberDialog,
@@ -326,7 +334,8 @@ const useProjectMemberDialog = (props) => {
     updateProjectRole,
     updateProjectRoleDes,
     memberRoleDetails,
-    searchProjectRoleMembers
+    searchProjectRoleMembers,
+    getAccess
   };
 }
 
