@@ -89,8 +89,11 @@ function ProjectManagementView(props) {
     },
     filterIcon: {
       marginRight: "8px",
+      "& svg .color0": {
+        fill: displayClearAll ? theme.hv.palette.accent.acce8 : theme.hv.palette.accent.acce1,
+      },
       backgroundColor: `${
-        displayClearAll ? theme.hv.palette.viz.sequential.cviz1_200 : ""
+        displayClearAll ? theme.hv.palette.viz.sequential.cviz2 : ""
       }`,
     },
     projectCount:{
