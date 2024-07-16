@@ -611,7 +611,7 @@
   "SingleFile": "file",
   "MoreFileFiles": "files",
   "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
-  "LeaveProject": "Leave Project",
+  "LeaveProject": "Leave Project?",
   "LeaveProjectMsg": "Are you sure you want to leave this project?",
   "SuccessLeaveProjectMsg": "You've left the project",
   "FindUser": "Can't find who you're looking for?",
@@ -635,5 +635,6 @@
   "AskAccess": "Ask the user to",
   "RequestAccessToGridStar": "request access to GridStar",
   "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
-  "MemberModified": "Member modified"
+  "MemberModified": "Member modified",
+  "RemovedMember" : " Removed Member"
 }

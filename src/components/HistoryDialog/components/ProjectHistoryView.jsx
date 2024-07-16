@@ -16,7 +16,7 @@ import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
 import UpdatedMemberView from "./UpdatedMemberView";
-import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED } from "@core/constants";
+import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED, MEMBER_LEFT } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
 import { useTranslation } from "react-i18next";
@@ -70,6 +70,13 @@ const useStyles = makeStyles((theme) => ({
     emptyHistory: {
         padding: "4px 20px 0px 20px",
         lineHeight: "21px"
+    },
+    stateStyle: {
+        margin: "-15px 0px 20px 45px",
+    },
+    memberLeftStyle: {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+        marginLeft: "5px"
     }
 }));
 
@@ -89,6 +96,12 @@ const ProjectHistoryView = (props) => {
                             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                             </HvTypography>
+                            {audit.action == MEMBER_LEFT && <HvTypography className={styling.stateStyle}>
+                                 { t("RemovedMember")}
+                                <span className={styling.memberLeftStyle}>
+                                    {audit.changed_by?.given_name} {audit.changed_by?.family_name}
+                                </span>
+                            </HvTypography>}
                             <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
                                 <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
                             </HvTypography>

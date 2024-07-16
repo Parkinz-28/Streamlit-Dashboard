@@ -699,6 +699,7 @@ export const VIEWER_RESTRICTION = "Viewer can only view project and study canvas
 export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in this project.";
 export const GET_ALL_PROJECT_ROLES_SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
 export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
+export const MEMBER_LEFT = "MEMBER_LEFT"
 
 
 
