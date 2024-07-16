@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
+import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus, loadTargetDetails } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
+import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AGGREGATOR } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -16,7 +16,7 @@ const useAutoBind = () => {
     const { displaySuccessSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
-    const [getAutoBindSourcesData] = useMutation(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
+    const [getAutoBindSourcesData] = useLazyQuery(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const TargetInstance = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails);
     const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
@@ -24,30 +24,40 @@ const useAutoBind = () => {
         (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
     );
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
+    const TargetColumns = useSelector((state) => state.gatorStore?.gatorRenderData?.columns);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
-    const { isDataLoading, open, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc } = useSelector(
+    const { isDataLoading, openAutobind, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc,
+        targetColumnSuggestions
+     } = useSelector(
         (state) => {
             return {
                 isDataLoading: state.autoBindStore.isDataLoading,
-                open: state.autoBindStore.open,
+                openAutobind: state.autoBindStore.openAutobind,
                 sourceSuggestions: state.autoBindStore.sourceSuggestions,
                 canAddSource: state.autoBindStore.canAddSource,
                 selectedSourceNodes: state.autoBindStore.selectedSourceNodes,
                 appliedMappings: state.autoBindStore.mappings.appliedMappings || [],
                 includeAutoSaveDraft: state.autoBindStore.includeAutoSaveDraft,
-                submitCallBackFunc: state.autoBindStore.submitCallBackFunc
+                submitCallBackFunc: state.autoBindStore.submitCallBackFunc,
+                targetColumnSuggestions: state.autoBindStore.targetColumnSuggestions || []
             }
         }
     );
 
     useEffect(() => {
-        if (open) {
+        if(TargetColumns){
+            dispatch(loadTargetDetails(TargetColumns));
+        }
+    }, [TargetColumns])
+
+    useEffect(() => {
+        if (openAutobind) {
             setIsSourcesloading(true);
             dispatch(updateLoadingDataStatus(true));
             getAutoBindSourcesData({
                 variables: {
-                    workspaceid: workSpaceId,
-                    taskinstanceid: TargetInstance?.id
+                    p_workspace_id: workSpaceId,
+                    p_target_node_id: TargetInstance?.id
                 }
             },
                 {
@@ -62,7 +72,7 @@ const useAutoBind = () => {
                     dispatch(updateLoadingDataStatus(false));
                 })
         }
-    }, [open]);
+    }, [openAutobind]);
 
     const onCloseClickHandler = () => {
         dispatch(closeAutoBind());
@@ -71,16 +81,18 @@ const useAutoBind = () => {
         return path?.split('.')
             .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
     }
+
     const onSubmitClickHandler = () => {
+        const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.selected;
         if (sourceSuggestions.length === 0) {
             setButtonLoader(false);
-            dispatch(setErrorState(true));
+            dispatch(setErrorState({sourceSuggestionError: true}));
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-        if (hasAnyUnSelectedSource && selectedSourceNodes?.length === 1) {
+        if ((hasAnyUnSelectedSource && selectedSourceNodes?.length === 1) || (targetColumnSuggestions?.type === AGGREGATOR[0] && targetValue !== true)) {
             setButtonLoader(false);
-            dispatch(setErrorState(true));
+            dispatch(setErrorState({sourceSuggestionError: hasAnyUnSelectedSource && selectedSourceNodes?.length === 1, targetSuggestionError: targetValue === undefined}));
             return;
         }
         setTimeout(() => {
@@ -203,7 +215,7 @@ const useAutoBind = () => {
         isDataLoading,
         workSpaceId,
         TargetInstance,
-        open,
+        openAutobind,
         canAddSource,
         isSourcesLoading,
         appliedMappings,

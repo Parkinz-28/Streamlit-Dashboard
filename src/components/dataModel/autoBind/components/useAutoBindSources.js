@@ -2,7 +2,7 @@ import { useEffect,useState } from 'react';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus } from '../store/autoBindSlice';
+import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
 import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -68,10 +68,10 @@ const useAutoBindSources = (props) => {
     }, [shouldRefreshParameterMappings])
 
     const onSourceChange = (selectedNode, precedence) => {
-        const sourceNodeId = selectedNode.id;
+        const sourceNodeId = selectedNode?.id;
         const reactFlowInstance = getCanvasDetails?.reactFlowInstance;
         const allNodes = reactFlowInstance?.getNodes();
-        const targetNode = allNodes?.find((node) => node.selected);
+        const targetNode = allNodes?.find((node) => node?.selected);
         if (!targetNode || !sourceNodeId) {
             return;
         };
@@ -99,11 +99,11 @@ const useAutoBindSources = (props) => {
     const onMoveDownPrecedency = (sourceInstance) => {
         dispatch(decreasePrecedence(sourceInstance));
     }
-    const getBindingsCount = (sourceNode) => {
+    const getBindingsCount = (sourceNode) => { // TODO: move to utils // (sourceNode,appliedMappings) 
         const nodeMappings = appliedMappings?.filter((node) => node.source_node_name === sourceNode.sourceInstance.label) || [];
         return nodeMappings.length
     }
-    const openPanel = (item) => {
+    const openPrecedenceMenu = (item) => {
         switch (item.name) {
             case "MOVE_UP":
                 onMoveUpPrecedency(item.source)
@@ -138,8 +138,30 @@ const useAutoBindSources = (props) => {
         setAnchorEl(event.currentTarget);
         setOpen(false);
     };
+
+    const columnSuggestionData = (sourceNode) => {
+        const sourceSelectedColumn = sourceNode.sourceInstance?.selectedColumn;
+        const existingSources = selectedSourceNodes.filter((node)=>{ return node.sourceInstance?.nodeId === sourceNode.sourceInstance.nodeId}) || [];
+        const existingColumns = existingSources?.map((node)=>{ return node?.sourceInstance?.selectedColumn}) || [];
+
+        const sourceAllColumns = sourceSuggestions.find((s)=>{ return s.id === sourceNode.sourceInstance.nodeId})?.columns || [];
+        const filteredColumns = sourceAllColumns.filter((al)=> !existingColumns.includes(al.sourceDisplayName)) || [];
+
+        return filteredColumns.map(item => {
+            return {
+                label: item?.sourceDisplayName,
+                selected: item?.sourceDisplayName === sourceSelectedColumn
+            }
+        })
+    }
+
+    const handleSourceColumnChange = (sourceColumn, precedence) => {
+        const sourceNodeName = selectedSourceNodes?.find(item => item?.sourceInstance?.label)
+        const selectedSourceColumn = sourceColumn?.label
+        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumn: selectedSourceColumn, precedence: precedence}));
+    }
     return {
-        openPanel,
+        openPrecedenceMenu,
         getBindingsCount,
         onDeleteSourceNode,
         onSourceChange,
@@ -154,7 +176,9 @@ const useAutoBindSources = (props) => {
         open,
         hoveredRow,
         isDataLoading,
-        parametersLoading
+        parametersLoading,
+        columnSuggestionData,
+        handleSourceColumnChange
     };
 };
 

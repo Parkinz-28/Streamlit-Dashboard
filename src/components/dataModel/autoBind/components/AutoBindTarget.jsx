@@ -1,21 +1,25 @@
 import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { useSelector } from 'react-redux';
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { useSelector, useDispatch } from 'react-redux';
+import { HvDropdown, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import useStyles from "./styles";
 import { integratorStatus } from "@core/enums";
-import { NO_TAG  } from "@core/constants";
+import { NO_TAG, AGGREGATOR } from "@core/constants";
+import { updateTargetColumn } from '../store/autoBindSlice';
 
-const AutoBindTarget = () => {
+const AutoBindTarget = (props) => {
     const classes = useStyles();
     const { t } = useTranslation();
+    const dispatch = useDispatch();
     const getCanvasDetails = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
       );
     const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
     const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+    const targetColumnSuggestions = useSelector((state) => state.autoBindStore.targetColumnSuggestions);
+    const hasError = useSelector((state) => state.autoBindStore.hasError);
     const Status = targetNode?.nodeDetails?.execution_status;
     const nodeExcutionStyle = `${(Status === integratorStatus.Outdated ||
         Status === integratorStatus.Available)
@@ -25,6 +29,10 @@ const AutoBindTarget = () => {
             : Status === integratorStatus.NotAvailable
                 ? classes.NotAvailableStyle
                 : classes.notExecutedNode}`;
+
+    const handleDropdownSelection = (columnLabel) => {
+        dispatch(updateTargetColumn(columnLabel)); 
+    }
 
     return (<>
         <div className={classes.labelText}>
@@ -43,7 +51,23 @@ const AutoBindTarget = () => {
                 <span>{targetStation !== NO_TAG && targetStation !== undefined && <HvTypography className={classes.bindedStationDispaly}>{targetStation}</HvTypography>}</span>
                 <span className={classes.paramName}>{targetNode?.nodeDetails?.data?.label}</span>
                 </div>
+                {targetNode?.nodeDetails?.type === AGGREGATOR[0] &&
+                    <div className={classes.flexDisplay}>
+                        <HvDropdown
+                            maxHeight={180}
+                            placeholder={t("Select_Column")}
+                            className={classes.dropdownColumn}
+                            id={"target-column"}
+                            values={targetColumnSuggestions}
+                            onChange={(selection) => handleDropdownSelection(selection?.label)}
+                        />
+                    </div>
+                }
             </div>
+        }
+        {
+            hasError?.targetError &&
+            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('SelectBindingColumn')}</HvWarningText></div>
         }
 
     </>)

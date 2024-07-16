@@ -483,6 +483,30 @@ const useStyles = makeStyles((theme) => ({
     position:'relative',
     top:'9px',
     marginRight:'3px'
+  },
+  dropdownColumn: {
+    "& .HvBaseDropdown-header": {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`
+    }
+  },
+  columndrodownBox: {
+    width: "79%",
+    margin: "5px 0 0 16px",
+    "&.HvDropdown-selection":{
+      maxWidth: "300 px",
+      marginLeft: "20px"
+    }
+  },
+  sourceDropdown: {
+    margin:'0 0 5px 0'
+  },
+  sourceWrapper: {
+    padding: '7px 0 0 5px'
+  },
+  sourcesDropdown: {
+    width: '79%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    margin: '0 0 0 16px'
   }
 }));
 

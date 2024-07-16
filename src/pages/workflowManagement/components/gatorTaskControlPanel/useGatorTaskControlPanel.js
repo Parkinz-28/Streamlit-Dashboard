@@ -19,6 +19,7 @@ import { returnAliasesData, returnExpressionData, returnExpressionValue, returnV
 import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
+import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -74,6 +75,8 @@ const useGatorTaskControlPanel = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+  const openAutobind= useSelector((state) => state.autoBindStore.openAutobind);
+
   
   const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -135,7 +138,7 @@ const useGatorTaskControlPanel = (props) => {
       setTableStatus(aggregatorPanelStatus.Draft);
     }
     dispatch(resetAggregatorErrors());
-  }, [props.node]);
+  }, [props.node, openAutobind]);
 
   const lastSeenData = async () => {
     try {
@@ -423,6 +426,10 @@ const useGatorTaskControlPanel = (props) => {
     setOpenTaskHistoryDialog(false);
     setSearchParams({expand : searchParams.get(EXPAND)})
   }
+
+  const autoBindClickHandler = () =>{
+    dispatch(displayAutoBind({ includeAutoSaveDraft: true }));
+  }
   
   return {
     isViewerRole,
@@ -481,7 +488,8 @@ const useGatorTaskControlPanel = (props) => {
     taskInitialData,
     taskLastSeen,
     studyName,
-    taskResponse
+    taskResponse,
+    autoBindClickHandler
   };
 };
 

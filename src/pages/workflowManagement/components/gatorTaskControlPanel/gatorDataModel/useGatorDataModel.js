@@ -10,6 +10,7 @@ import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
@@ -320,6 +321,10 @@ const useGatorDataModel = (props) => {
         deleteRowEdges(param);
     }
 
+    const autoBindClickHandler = (column) => {
+        dispatch(displayAutoBind({ includeAutoSaveDraft: true, autoBindIconClicked: true, captureColumnOnIconClick: column?.sourceDisplayName }));
+    }
+
     return {
         isViewerRole,
         openDataBindingDialog,
@@ -361,7 +366,8 @@ const useGatorDataModel = (props) => {
         setSaveGatorTableData,
         onColumnClick,
         rowColAutoScroll,
-        onDeleteRowData
+        onDeleteRowData,
+        autoBindClickHandler
     };
 };
 

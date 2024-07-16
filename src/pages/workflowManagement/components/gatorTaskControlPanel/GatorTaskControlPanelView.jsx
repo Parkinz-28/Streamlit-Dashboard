@@ -36,6 +36,7 @@ import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
+import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -98,7 +99,8 @@ function GatorTaskControlPanelView(props) {
     taskInitialData,
     taskLastSeen,
     studyName,
-    taskResponse
+    taskResponse,
+    autoBindClickHandler
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -353,7 +355,11 @@ function GatorTaskControlPanelView(props) {
     },
     obsoleteRocketIcon: {
       margin: '15px 0 0 5px'
-    }
+    },
+    autoBindButton: {
+      margin: "0px 10px 0px 10px",
+      border: `1px solid ${theme.hv.palette.accent.acce1}`
+    },
   }));
 
   const classes = useStyles();
@@ -573,6 +579,23 @@ function GatorTaskControlPanelView(props) {
                     className={classes.splitter}
                   ></HvButton>
                   
+                  <HvButton
+                    id="autoBind-gators"
+                    onClick={()=>autoBindClickHandler()}
+                    variant="secondary"
+                    className={classes.autoBindButton}
+                    startIcon={
+                      <img
+                        alt=""
+                        src={
+                          ICONS.AUTOBIND
+                       }
+                      />
+                    }
+                  >
+                    {t("AutoBind")}
+                    
+                  </HvButton>
                   <HvButton
                     id="formula-btn"
                     onClick={handleFormulasButtonClick}
@@ -820,6 +843,7 @@ function GatorTaskControlPanelView(props) {
             taskResponse = {taskResponse}
           />
       )}
+      <AutoBindView />
     </>
   );
 }
