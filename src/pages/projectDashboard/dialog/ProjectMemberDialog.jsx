@@ -11,7 +11,6 @@ import {
     HvSuggestions,
     HvDropdown,
     HvLoading,
-    HvWarningText
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -62,7 +61,6 @@ const ProjectMemberDialog = (props) => {
         updateProjectRoleDes,
         memberRoleDetails,
         getAccess,
-        errors
     } = useProjectMemberDialog(props);
 
     const classes = useStyles();
@@ -161,7 +159,7 @@ const ProjectMemberDialog = (props) => {
                 expanded={expanded && showExpanded && filteredResult?.length > 0}
                 onSuggestionSelected={(e, val) => handleSelectedValue(val)}
                 onClose={() => setExpanded(false)}
-                suggestionValues={filteredResult}
+                suggestionValues={filteredResult?.slice(0, 10)}
             />
             <HvTooltip title={
                 <div className={classes.accessMessage}>
