@@ -199,7 +199,7 @@ const ProjectMemberDialog = (props) => {
             />
         </td>
     }
-    
+
     const renderRoleDropdown = (role, index) => {
         return <div><td>
             <Controller
@@ -209,7 +209,7 @@ const ProjectMemberDialog = (props) => {
                     <HvDropdown
                         name={name}
                         status={parseStatus(name)}
-                        // statusMessage={parseStatusMessage(name)}
+                        statusMessage={parseStatusMessage(name)}
                         className={projectRoleStyle}
                         values={getDropdownValues(role)}
                         onChange={(selection) => {
@@ -222,20 +222,6 @@ const ProjectMemberDialog = (props) => {
                 )}
             />
         </td>
-        <tr >
-        <td colSpan={2} className={classes.warningStyle}>
-        <HvWarningText
-            isVisible={
-                parseStatusMessage("projectRole" + [index]) &&
-                    Object.keys(errors).length > 0
-                    ? true
-                    : false
-            }
-        >
-            {parseStatusMessage("projectRole" + [index])}
-        </HvWarningText>
-        </td>
-        </tr>
         </div>
     }
 
