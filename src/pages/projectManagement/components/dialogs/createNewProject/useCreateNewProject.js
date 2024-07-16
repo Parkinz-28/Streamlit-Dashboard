@@ -50,6 +50,7 @@ const useCreateNewProject = (props) => {
   const [isConfigChange, setIsConfigChange] = useState(false);
   const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
   const [isPublicProject, setIsPublicProject] = useState(props?.selectedProjectData?.visibility &&  props?.selectedProjectData?.visibility === t("Public") ? true : false);
+  const [defaultValues, setDefaultValue] = useState({});
   const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
@@ -82,7 +83,6 @@ const useCreateNewProject = (props) => {
   });
 
   const { data } = useQuery(GET_ALL_STUDY);
-  let defaultValues = {};
   const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
@@ -176,14 +176,14 @@ const useCreateNewProject = (props) => {
           stationConfiguration : tempConfigurationList
         }
       });
-      defaultValues = {
+      setDefaultValue({
         name: project_name,
         short_name: short_name,
         stationName: project_stations.map(i => i.station_name),
         stationCountry:  project_stations.map(i => i.country_name),
         stationEnvironment: project_stations.map(i => i.environment_name),
         stationConfiguration: project_stations.map(i => i.configuration_name),
-      };
+      });
       setValue(NAME_SCHEMA , project_name);
       setValue(SHORT_NAME_SCHEMA, short_name);
 
@@ -621,7 +621,7 @@ const useCreateNewProject = (props) => {
   const handleCancelDialog = () => {
     if (
       defaultValues.name != getValues(NAME_SCHEMA) ||
-      defaultValues.shortName != getValues(SHORT_NAME_SCHEMA) ||
+      defaultValues.short_name != getValues(SHORT_NAME_SCHEMA) ||
       isDirty === true
     ) {
       setConfirmationDialog(true);
