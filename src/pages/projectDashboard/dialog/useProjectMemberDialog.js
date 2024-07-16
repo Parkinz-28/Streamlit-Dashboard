@@ -34,6 +34,7 @@ const useProjectMemberDialog = (props) => {
   const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
   const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
   const [searchFlag, setSearchFlag] = useState();
+  const [addNewMemberList, setAddNewMemberList] =useState();
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const { instance } = useMsal();
@@ -45,6 +46,9 @@ const useProjectMemberDialog = (props) => {
     schemaDetails["projectRole" + index] = yup
       .string()
       .required(t("SelectProjectRole"));
+    schemaDetails["roleDescription" + index] = yup
+      .string()
+      .max(50, t("RoleDescriptionErrorMsg"));
   });
 
   const schema = yup.object().shape(schemaDetails);
@@ -95,28 +99,19 @@ const useProjectMemberDialog = (props) => {
 
   const getNewFilteredResult = (labelAddResults, input) => {
     return labelAddResults?.filter(user =>
-      user?.displayName?.toLowerCase().includes(input?.toLowerCase()))
+      user?.displayName?.toLowerCase().includes(input?.toLowerCase()) || user?.mail?.toLowerCase().includes(input?.toLowerCase()))
   }
 
   const getSearchedUserResult = (newFilteredResults, existingUsersIds) => {
     return newFilteredResults.filter(user => !existingUsersIds.includes(user.id))
   }
 
-  const handleSearch = (input) => {
-    const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
+  const handleSearch = () => {
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       getAllProjectRoles(token)
         .then((res) => {
-          if (input === "") {
-            setExpanded(false)
-          } else {
-            const labelAddResults = getAddedLabelResult(res)
-            const newFilteredResults = getNewFilteredResult(labelAddResults, input)
-            const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
-            setFilteredResult(seacrhedUserResult)
-            setExpanded(true)
-          }
+          setAddNewMemberList(res)
         })
     })
   }
@@ -208,13 +203,18 @@ const useProjectMemberDialog = (props) => {
     const input = event.target.value
     if (input !== "") {
       setExpanded(true)
+      const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
+      const labelAddResults = getAddedLabelResult(addNewMemberList)
+      const newFilteredResults = getNewFilteredResult(labelAddResults, input)
+      const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
+      setFilteredResult(seacrhedUserResult)
+      setExpanded(true)
     }
     else {
       setExpanded(false)
     }
     setSearchAllMember(input)
-    handleSearch(input)
-  }
+    }
 
   const searchValueMemberChange = (event) => {
     const input = event.target.value
@@ -283,15 +283,16 @@ const useProjectMemberDialog = (props) => {
 
   const onAddMemberClick = () => {
     setOpenAddMember(true)
+    handleSearch();
   }
 
   const getAccess = () => {
     const url = import.meta.env.REACT_APP_NEW_USER_ACCESS;
     window.open(
-        url,
-        "_blank"
+      url,
+      "_blank"
     )
-}
+  }
 
   return {
     openAddMember,
@@ -335,7 +336,8 @@ const useProjectMemberDialog = (props) => {
     updateProjectRoleDes,
     memberRoleDetails,
     searchProjectRoleMembers,
-    getAccess
+    getAccess,
+    errors
   };
 }
 
