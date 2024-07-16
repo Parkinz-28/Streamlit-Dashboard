@@ -50,6 +50,9 @@ const useStyles = makeStyles((theme) => ({
   },
   accodionStyle: {
     marginBottom: 8,
+    "& .HvAccordion-label.focus-visible":{
+      boxShadow: "unset",
+    },
     "& .HvAccordion-label": {
       flexDirection: "row-reverse",
       justifyContent: "space-between",
