@@ -381,7 +381,7 @@ const useWorkSpaceCanvas = (props) => {
                             res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at
                         )
                     );
-                    //setUpdatedAt((prevState) => prevState = res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at);
+                    setUpdatedAt(res?.data?.get_specific_or_latest_workspace_version[0]?.updated_at);
                     dispatch(
                         updateIsPublished(
                             res?.data?.get_specific_or_latest_workspace_version[0]
@@ -1230,7 +1230,7 @@ const useWorkSpaceCanvas = (props) => {
                 if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
                     displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 } else {
-                    //setUpdatedAt((prevState) => prevState = res?.data?.fun_insert_task_instance[0]?.updated_at);
+                    setUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at);
                     dispatch(
                         setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
                     if (shouldDisplayToastMessage) {
