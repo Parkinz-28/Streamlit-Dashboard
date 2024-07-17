@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    HvTypography, HvDialogContent
+    HvTypography, HvDialogContent, HvTooltip, HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -23,7 +23,15 @@ const useStyles = makeStyles((theme) => ({
         margin: "1px 0px 0px 5px",
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    }
+    },
+    oldTitleStyle: {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+        padding: "0px 4px 2px 4px",
+        marginLeft: "5px",
+        color: `${theme.hv.palette.atmosphere.atmo5}`,
+        textOverflow: "ellipsis",
+        maxWidth: "200px"
+      },
 }));
 
 const AddedNewMemberView = (props) => {
@@ -47,7 +55,11 @@ const AddedNewMemberView = (props) => {
                                 {t("RoleDescription")}
                             </HvTypography>
                             <HvTypography className={styling.stateStyle}>
-                                {Member?.role_desc}
+                                <HvTooltip>
+                                    {Member?.role_desc?.length > 30 ? 
+                                    <HvOverflowTooltip data={Member?.role_desc} className={styling.oldTitleStyle}>
+                                    </ HvOverflowTooltip> : <HvTypography className={styling.oldTitleStyle}>{Member?.role_desc}</HvTypography>}
+                                </HvTooltip>
                             </HvTypography>
                         </HvDialogContent>
                         <HvDialogContent className={styling.projectNameStyle}>

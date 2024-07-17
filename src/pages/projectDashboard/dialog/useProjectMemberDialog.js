@@ -90,13 +90,6 @@ const useProjectMemberDialog = (props) => {
     setMemberRoleDetails(updatedList);
   }
 
-  const getAddedLabelResult = (response) => {
-    return response?.data?.success?.map((user) => ({
-      ...user,
-      label: user?.displayName
-    }))
-  }
-
   const getNewFilteredResult = (labelAddResults, input) => {
     return labelAddResults?.filter(user =>
       user?.displayName?.toLowerCase().includes(input?.toLowerCase()) || user?.mail?.toLowerCase().includes(input?.toLowerCase()))
@@ -205,8 +198,7 @@ const useProjectMemberDialog = (props) => {
     if (input !== "") {
       setExpanded(true)
       const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
-      const labelAddResults = getAddedLabelResult(addNewMemberList)
-      const newFilteredResults = getNewFilteredResult(labelAddResults, input)
+      const newFilteredResults = getNewFilteredResult(addNewMemberList?.data?.success, input)
       const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
       setFilteredResult(seacrhedUserResult)
       setExpanded(true)
@@ -260,7 +252,7 @@ const useProjectMemberDialog = (props) => {
 
   const handleSelectedValue = (val) => {
     const newValue = getNewAddedMemberList(val);
-    const newFilteredResult = [...memberRoleDetails, newValue];
+    const newFilteredResult = [newValue, ...memberRoleDetails];
     const sortingResult = getOrderedList(newFilteredResult)
     setMemberRoleDetails(sortingResult);
     setNewMemberAdded(val)

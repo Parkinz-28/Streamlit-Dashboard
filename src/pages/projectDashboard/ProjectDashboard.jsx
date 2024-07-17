@@ -201,7 +201,7 @@ const ProjectDashboard = (props) => {
       cursor: "default",
     },
     projectMember: {
-      margin: "0px 5px 0px 20px"
+      margin: "0px 10px 0px 10px"
     },
     loadingStyle: {
       position:'fixed',
@@ -403,7 +403,7 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleProjectMember()}
                   id="config-button"
                 >
-                  {t("Member")}
+                  {t("UsersFilter")}
                 </HvButton>
                 <HvButton
                   category="semantic"
@@ -591,6 +591,7 @@ const ProjectDashboard = (props) => {
               closeMemberDialog={closeMemberDialog}
               isLoading={isLoading}
               setIsLoading={setIsLoading}
+              archived = {projectInfo?.projectStatus}
             />
           )}
         </>

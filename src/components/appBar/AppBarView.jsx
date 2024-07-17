@@ -109,7 +109,7 @@ const AppBarView = () => {
         </HvButton>
         <HvHeaderActions>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
-            <ProfilePic value={userInfo?.value}></ProfilePic>
+            <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
         <SnackBarView />

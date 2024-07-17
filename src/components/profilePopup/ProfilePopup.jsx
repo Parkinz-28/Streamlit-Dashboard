@@ -158,6 +158,7 @@ const ProfilePopup = (props) => {
                 id="profile"
                 customstyle={profileStyle}
                 value={props.userInfo?.value}
+                size={"240x240"}
                 bgColor={theme.hv.palette.base.base2}
               ></ProfilePic>
              </div>
