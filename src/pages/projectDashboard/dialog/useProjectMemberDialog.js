@@ -181,6 +181,7 @@ const useProjectMemberDialog = (props) => {
       app_user: {
         given_name: memberDetails?.givenName,
         family_name: memberDetails?.surname,
+        email_id: memberDetails?.mail
       }
     }
     return newMember;
