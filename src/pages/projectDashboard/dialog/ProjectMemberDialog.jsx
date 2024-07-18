@@ -47,15 +47,7 @@ const ProjectMemberDialog = (props) => {
         parseStatus,
         parseStatusMessage,
         setIsDirty,
-        searchExpanded,
-        searchProjectMember,
         searchValueMemberChange,
-        filteredMemberList,
-        handleSelectedSearchValue,
-        setSearchExpanded,
-        searchFlag,
-        filteredMemberUserRole,
-        handleSearchAutoSuggestion,
         openConfirmationWindow,
         setOpenConfirmationWindow,
         updateProjectRole,
@@ -82,24 +74,6 @@ const ProjectMemberDialog = (props) => {
         memberLabelStyle = classes.columnAddLabel
         roleDescriptionLabelStyle = classes.columnAddLabel2
         projectRoleLabelStyle = classes.columnAddLabel3
-    }
-    else if (searchFlag) {
-        userNameStyle = classes.userSearchNameDetails
-        roleDescriptionStyle = classes.projectSearchRoleDescription
-        projectRoleStyle = classes.projectSearchRoleName
-        memberLabelStyle = classes.columnSearchLabel
-        roleDescriptionLabelStyle = classes.columnSearchLabel2
-        projectRoleLabelStyle = classes.columnSearchLabel3
-    }
-
-    let searchAddButtonStyle;
-    let projectRoleInfoStyle;
-    if (searchFlag) {
-        searchAddButtonStyle = classes.searchAddButton
-        projectRoleInfoStyle = classes.projectRoleInfo
-    } else {
-        searchAddButtonStyle = classes.addButton
-        projectRoleInfoStyle = classes.roleDescInfo
     }
 
     const isProjectArchived = props?.archived === projectStatus?.Archived.toUpperCase()
@@ -241,26 +215,9 @@ const ProjectMemberDialog = (props) => {
         </div>
     }
 
-    const getSearchedMember = () => {
-        return <tbody>
-            {memberRoleDetails?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
-                <tr key={role?.user_id}>
-                    <td className={classes.userNameProfile}>
-                        <span className={classes.profilePic}>
-                            <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
-                        </span>
-                        <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                    </td>
-                    {renderRoleDesInput(role, index)}
-                    {renderRoleDropdown(role, index)}
-                </tr>
-            ))}
-        </tbody>
-    }
-
     const getAllAddedMember = () => {
         return <tbody>
-            {memberRoleDetails ? memberRoleDetails?.map((role, index) => (
+            {memberRoleDetails?.length > 0 ? memberRoleDetails?.map((role, index) => (
                 <tr key={role?.user_id}>
                     <td className={classes.userNameProfile}>
                         <span className={classes.profilePic}>
@@ -271,7 +228,7 @@ const ProjectMemberDialog = (props) => {
                     {renderRoleDesInput(role, index)}
                     {renderRoleDropdown(role, index)}
                 </tr>
-            )) : ""}
+            )) : <HvTypography>{t("NoResultsFound")}</HvTypography>}
         </tbody>
     }
 
@@ -295,26 +252,16 @@ const ProjectMemberDialog = (props) => {
                             id="search"
                             type="search"
                             placeholder={t("Search")}
-                            value={searchProjectMember}
                             inputRef={inputRef}
-                            onChange={searchValueMemberChange}
-                            suggestionListCallback={(val) => handleSearchAutoSuggestion(val)}
+                            onChange={(e) => searchValueMemberChange(e?.target?.value)}
                             className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
-                        />
-                        <HvSuggestions
-                            className={classes.suggestInputValue}
-                            anchorEl={inputRef?.current?.parentElement}
-                            expanded={searchExpanded && !searchFlag && filteredMemberList?.length > 0}
-                            onSuggestionSelected={(e, val) => handleSelectedSearchValue(val)}
-                            onClose={() => setSearchExpanded(false)}
-                            suggestionValues={filteredMemberList}
                         />
                     </div>
                     <HvButton
                         category="ghost"
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
-                        className={searchAddButtonStyle}
+                        className={classes.addButton}
                         id="add-member"
                         disabled={openAddMember || isProjectArchived}
                     >
@@ -344,7 +291,7 @@ const ProjectMemberDialog = (props) => {
                                                     {t("RoleDescription")}
                                                 </HvTypography>
                                                 <HvTooltip title={<div className={classes.popperDescStyle}><HvTypography>{t("ProjectMemberDescription")}</HvTypography></div>}>
-                                                    <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
+                                                    <img alt="user-info" src={ICONS.INFO} className={classes.roleDescInfo}></img>
                                                 </HvTooltip>
                                             </div>
                                         </th>
@@ -356,14 +303,14 @@ const ProjectMemberDialog = (props) => {
                                                     {t("ProjectRole")}
                                                 </HvTypography>
                                                 <HvTooltip title={<HvTypography>{getToolTipContent()}</HvTypography>}>
-                                                    <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
+                                                    <img alt="user-info" src={ICONS.INFO} className={classes.roleDescInfo}></img>
                                                 </HvTooltip>
                                             </div>
                                         </th>
                                     </tr>
                                 </thead>
                                 {openAddMember && getSearchAddMemberBox()}
-                                {searchFlag ? getSearchedMember() : getAllAddedMember()}
+                                {getAllAddedMember()}
                             </table>
                         </div>
                     }
