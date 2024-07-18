@@ -1,9 +1,9 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
     HvTypography, HvDialogContent, HvTooltip, HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -57,8 +57,8 @@ const AddedNewMemberView = (props) => {
                             <HvTypography className={styling.stateStyle}>
                                 <HvTooltip>
                                     {Member?.role_desc?.length > 30 ? 
-                                    <HvOverflowTooltip data={Member?.role_desc} className={styling.oldTitleStyle}>
-                                    </ HvOverflowTooltip> : <HvTypography className={styling.oldTitleStyle}>{Member?.role_desc}</HvTypography>}
+                                    <HvOverflowTooltip data={Member?.role_desc} className={styling.oldTitleStyle} /> :
+                                    <HvTypography className={styling.oldTitleStyle}>{Member?.role_desc}</HvTypography>}
                                 </HvTooltip>
                             </HvTypography>
                         </HvDialogContent>

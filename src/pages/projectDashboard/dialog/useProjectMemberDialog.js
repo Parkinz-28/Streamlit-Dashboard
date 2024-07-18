@@ -201,7 +201,6 @@ const useProjectMemberDialog = (props) => {
       const newFilteredResults = getNewFilteredResult(addNewMemberList?.data?.success, input)
       const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
       setFilteredResult(seacrhedUserResult)
-      setExpanded(true)
     }
     else {
       setExpanded(false)

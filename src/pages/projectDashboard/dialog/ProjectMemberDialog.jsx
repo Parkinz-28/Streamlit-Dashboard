@@ -1,4 +1,7 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import { Controller } from "react-hook-form";
+import PropTypes from "prop-types";
 import {
     HvDialog,
     HvDialogTitle,
@@ -15,13 +18,10 @@ import {
 import { ICONS } from "@assets/icons/icons";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import useStyles from "./styles";
-import { useTranslation } from "react-i18next";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION } from "@core/constants";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 import ProfilePic from "@components/profilePic/ProfilePic";
-import { Controller } from "react-hook-form";
-import PropTypes from "prop-types";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { projectStatus } from "@core/enums";
 
