@@ -133,7 +133,6 @@ const ProjectMemberDialog = (props) => {
         { label: t("VIEWER"), value: t("VIEWER") },    
     ];
 
-    console.log(memberRoleDetails,"memberRoldeDetails")
     const getDropdownValues = (role) => {
         return projectDropdownValues.map(item =>
         ({
@@ -402,7 +401,8 @@ const ProjectMemberDialog = (props) => {
 ProjectMemberDialog.propTypes = {
     closeMemberDialog: PropTypes.bool,
     openProjectMemberWindow: PropTypes.bool,
-    isLoading: PropTypes.bool
+    isLoading: PropTypes.bool,
+    archived: PropTypes.string
 };
 
 export default ProjectMemberDialog;
