@@ -4,33 +4,33 @@ kind: Namespace
 metadata:
   name: gridstar-$(rgName)
 ---
- apiVersion: secrets-store.csi.x-k8s.io/v1
- kind: SecretProviderClass
- metadata:
-   name: webapp-kv
-   namespace: gridstar-$(rgName)
- spec:
-   provider: azure
-   parameters:
-     usePodIdentity: "false"
-     useVMManagedIdentity: "true"
-     userAssignedIdentityID: $(keyVaultIdentity)
-     keyvaultName: $(keyVaultName)
-     cloudName: ""
-      objects:  |
-        array:
-          - |
-            objectName: hvdcgridstar
-            objectType: secret                     
-     tenantId: $(tenantId)
-    secretObjects:                                  
-    - secretName: hvdcgridstarcert
-      data:
-      - key: tls.key             
-        objectName: hvdcgridstar
-      - key: tls.crt
-        objectName: hvdcgridstar                                        
-      type: kubernetes.io/tls
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: webapp-kv
+  namespace: gridstar-$(rgName)
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: $(keyVaultIdentity)
+    keyvaultName: $(keyVaultName)
+    cloudName: ""
+    objects:  |
+      array:
+        - |
+          objectName: hvdcgridstar
+          objectType: secret                     
+    tenantId: $(tenantId)
+  secretObjects:                                  
+  - secretName: hvdcgridstarcert
+    data:
+    - key: tls.key             
+      objectName: hvdcgridstar
+    - key: tls.crt
+      objectName: hvdcgridstar                                        
+    type: kubernetes.io/tls
 ---
 apiVersion: apps/v1
 kind: Deployment
