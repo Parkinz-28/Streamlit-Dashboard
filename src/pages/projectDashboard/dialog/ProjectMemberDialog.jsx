@@ -217,26 +217,9 @@ const ProjectMemberDialog = (props) => {
         </div>
     }
 
-    const getSearchedMember = () => {
-        return <tbody>
-            {memberRoleDetails?.filter(role => role?.user_id === filteredMemberUserRole?.user_id)?.map((role, index) => (
-                <tr key={role?.user_id}>
-                    <td className={classes.userNameProfile}>
-                        <span className={classes.profilePic}>
-                            <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)}></ProfilePic>
-                        </span>
-                        <HvTypography className={userNameStyle}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                    </td>
-                    {renderRoleDesInput(role, index)}
-                    {renderRoleDropdown(role, index)}
-                </tr>
-            ))}
-        </tbody>
-    }
-
     const getAllAddedMember = () => {
         return <tbody>
-            {memberRoleDetails ? memberRoleDetails?.map((role, index) => (
+            {memberRoleDetails?.length > 0 ? memberRoleDetails?.map((role, index) => (
                 <tr key={role?.user_id}>
                     <td className={classes.userNameProfile}>
                         <span className={classes.profilePic}>
@@ -247,7 +230,7 @@ const ProjectMemberDialog = (props) => {
                     {renderRoleDesInput(role, index)}
                     {renderRoleDropdown(role, index)}
                 </tr>
-            )) : ""}
+            )) : <HvTypography className={classes.noResultFound}>{t("NoResultsFound")}</HvTypography>}
         </tbody>
     }
 
@@ -272,7 +255,7 @@ const ProjectMemberDialog = (props) => {
                             type="search"
                             placeholder={t("Search")}
                             inputRef={inputRef}
-                            onChange={(e)=>searchValueMemberChange(e?.target?.value)}
+                            onChange={(e) => searchValueMemberChange(e?.target?.value)}
                             className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
                         />
                     </div>
@@ -328,7 +311,7 @@ const ProjectMemberDialog = (props) => {
                                     </tr>
                                 </thead>
                                 {openAddMember && getSearchAddMemberBox()}
-                                {searchFlag ? getSearchedMember() : getAllAddedMember()}
+                                {getAllAddedMember()}
                             </table>
                         </div>
                     }

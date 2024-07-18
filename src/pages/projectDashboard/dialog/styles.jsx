@@ -397,6 +397,9 @@ const useStyles = makeStyles((theme) => ({
           marginTop: "5px"
         }
       },
+    noResultFound: {
+        margin: "0px 0px 0px 0px"
+    }
 }));
 
 export default useStyles;
