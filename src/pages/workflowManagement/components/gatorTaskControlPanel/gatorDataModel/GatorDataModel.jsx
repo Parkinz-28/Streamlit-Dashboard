@@ -86,7 +86,8 @@ function GatorDataModel(props) {
     tempText,
     onColumnClick,
     rowColAutoScroll,
-    onDeleteRowData
+    onDeleteRowData,
+    autoBindClickHandler
   } = useGatorDataModel(props);
 
   const dispatch = useDispatch();
@@ -510,6 +511,16 @@ function GatorDataModel(props) {
         padding: "0px",
       },
     },
+    typoText:{
+      flex:1
+    },
+    rightContents: {
+      display:'flex',
+      alignItems:'center'
+    },
+    autoBindIcon: {
+      cursor:'pointer'
+    }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -665,12 +676,29 @@ function GatorDataModel(props) {
               gatorData.columns.map((column, index) => (
                 <th key={column.id} className={classes.columnTr}>
                   <div className={classes.ColumnStyle}>
+                    <div className={classes.typoText}>
                     <HvTypography
                       className={classes.columnDisplayName}
                       id={`${column.key}${"_"}${"columnName"}`}
                     >
                       {column.sourceDisplayName}
                     </HvTypography>
+                    </div>
+                    <div className={classes.rightContents}>
+                    {nodeType !== taskNodeTypes.integrator && (
+                        <HvButton
+                          variant="ghost"
+                          onClick={() => autoBindClickHandler(column)}
+                          startIcon={
+                            <img
+                              alt=""
+                              src={ICONS.AUTOBIND}
+                              className={classes.autoBindIcon}
+                            />
+                          }
+                        />
+                      )}
+                    
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
                       !isDisabled &&
                       nodeType !== taskNodeTypes.integrator &&
@@ -702,6 +730,7 @@ function GatorDataModel(props) {
                           disabled ={gatorData?.columns?.length <=1}
                         />
                       )}
+                      </div>
                   </div>
                 </th>
               ))}
