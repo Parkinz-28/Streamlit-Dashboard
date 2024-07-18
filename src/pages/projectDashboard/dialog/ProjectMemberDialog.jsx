@@ -46,15 +46,9 @@ const ProjectMemberDialog = (props) => {
         parseStatus,
         parseStatusMessage,
         setIsDirty,
-        searchExpanded,
-        searchProjectMember,
         searchValueMemberChange,
-        filteredMemberList,
-        handleSelectedSearchValue,
-        setSearchExpanded,
         searchFlag,
         filteredMemberUserRole,
-        handleSearchAutoSuggestion,
         openConfirmationWindow,
         setOpenConfirmationWindow,
         updateProjectRole,
@@ -277,19 +271,9 @@ const ProjectMemberDialog = (props) => {
                             id="search"
                             type="search"
                             placeholder={t("Search")}
-                            value={searchProjectMember}
                             inputRef={inputRef}
-                            onChange={searchValueMemberChange}
-                            suggestionListCallback={(val) => handleSearchAutoSuggestion(val)}
+                            onChange={(e)=>searchValueMemberChange(e?.target?.value)}
                             className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
-                        />
-                        <HvSuggestions
-                            className={classes.suggestInputValue}
-                            anchorEl={inputRef?.current?.parentElement}
-                            expanded={searchExpanded && !searchFlag && filteredMemberList?.length > 0}
-                            onSuggestionSelected={(e, val) => handleSelectedSearchValue(val)}
-                            onClose={() => setSearchExpanded(false)}
-                            suggestionValues={filteredMemberList}
                         />
                     </div>
                     <HvButton

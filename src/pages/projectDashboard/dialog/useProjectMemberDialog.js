@@ -28,11 +28,9 @@ const useProjectMemberDialog = (props) => {
   const [roleDescValue, setRoleDescValue] = useState("")
   const [newMemberAdded, setNewMemberAdded] = useState("")
   const [isDirty, setIsDirty] = useState(false);
-  const [searchExpanded, setSearchExpanded] = useState(false);
-  const [filteredMemberList, setFilteredMemberList] = useState();
-  const [searchProjectMember, setSearchProjectMember] = useState("");
   const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
   const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
+  const [originalMemberRoleDetails, setOriginalMemberRoleDetails] = useState([]);
   const [searchFlag, setSearchFlag] = useState();
   const [addNewMemberList, setAddNewMemberList] =useState();
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -133,22 +131,6 @@ const useProjectMemberDialog = (props) => {
       });
   }
 
-  const searchProjectRoleMembers = (searchValue) => {
-    const memberLabel = memberRoleDetails?.map(member => ({
-      ...member,
-      label: `${member.app_user.given_name} ${member.app_user.family_name}`
-    }))
-    memberLabel?.filter(member => {
-      const { given_name, family_name } = member.app_user;
-      return (
-        given_name.toLowerCase().includes(searchValue.toLowerCase()) ||
-        family_name.toLowerCase().includes(searchValue.toLowerCase())
-      );
-    });
-    setFilteredMemberList(memberLabel)
-  }
-
-
   const memberProjectRole = () => {
     getProjectMemberRole({
       variables: {
@@ -163,6 +145,7 @@ const useProjectMemberDialog = (props) => {
       });
       const sortingResult = getOrderedList(memberRoles)
       setMemberRoleDetails(sortingResult);
+      setOriginalMemberRoleDetails(sortingResult);
       props?.setIsLoading(false)
     }).catch((err) => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
@@ -217,24 +200,17 @@ const useProjectMemberDialog = (props) => {
     setSearchAllMember(input)
     }
 
-  const searchValueMemberChange = (event) => {
-    const input = event.target.value
-    if (input !== "") {
-      setSearchExpanded(true)
+  const searchValueMemberChange = (input) => {
+  if (input !== "") {
+      const searchExistingMember = memberRoleDetails?.filter(user =>
+        user?.app_user?.given_name?.toLowerCase().includes(input?.toLowerCase()) || user?.app_user?.family_name?.toLowerCase().includes(input?.toLowerCase()) 
+        || user?.app_user?.email_id?.toLowerCase().includes(input?.toLowerCase()))
+      setMemberRoleDetails(searchExistingMember)
     }
-    else {
-      setSearchExpanded(false)
-    }
-    setSearchProjectMember(input)
-    searchProjectRoleMembers(input);
+  else{
+    setMemberRoleDetails(originalMemberRoleDetails)
   }
-
-  const handleSearchAutoSuggestion = (val) => {
-    if (val === "") return null;
-    let displayProjectMemberName = [];
-    displayProjectMemberName.push(filteredMemberList?.label)
-    return displayProjectMemberName;
-  }
+}
 
   const getOrderedList = (newFilteredResult) => {
     const roleOrder = {
@@ -267,11 +243,6 @@ const useProjectMemberDialog = (props) => {
     setSelectedMember(true)
     setExpanded(false)
     setIsDirty(true);
-  }
-
-  const handleSelectedSearchValue = (val) => {
-    setSearchFlag(true)
-    setFilteredMemberUserRole(val)
   }
 
   const closeProjectMemberDialog = () => {
@@ -318,15 +289,9 @@ const useProjectMemberDialog = (props) => {
     roleDescValue,
     selectedRoleValue,
     newMemberAdded,
-    searchExpanded,
-    searchProjectMember,
     searchValueMemberChange,
-    filteredMemberList,
-    handleSelectedSearchValue,
-    setSearchExpanded,
     filteredMemberUserRole,
     searchFlag,
-    handleSearchAutoSuggestion,
     setIsDirty,
     setRoleDescValue,
     setSelectedRoleValue,
@@ -336,7 +301,6 @@ const useProjectMemberDialog = (props) => {
     updateProjectRole,
     updateProjectRoleDes,
     memberRoleDetails,
-    searchProjectRoleMembers,
     getAccess,
     errors
   };
