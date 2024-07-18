@@ -170,8 +170,20 @@ const useStyles = makeStyles((theme) => ({
         margin: "-7px 0px 0px 0px"
     },
     profilePic: {
-        margin: "10px 0px 0px -5px"
+        margin: "10px 0px 0px -5px",
+        "& .HvAvatar-status": {
+            "& .HvAvatar-SM": {
+            width: "32px",
+            height: "32px"
+        }}
     },
+    profilePicSearch: {
+        margin: "12px 0px 0px -12px",
+        "& .HvAvatar-status": {
+            "& .HvAvatar-SM": {
+            width: "24px",
+            height: "24px"
+        }}},
     bodyDetails: {
         overflow: "auto"
     },
@@ -187,6 +199,10 @@ const useStyles = makeStyles((theme) => ({
         margin: "20px 70px 0px 5px",
         fontSize: "14px",
         fontWeight: "bold"
+    },
+    userNameDetailsSearch: {
+        margin: "24px 70px 0px 5px",
+        fontSize: "12px"
     },
     projectRoleName: {
         width: "180px",
@@ -290,9 +306,11 @@ const useStyles = makeStyles((theme) => ({
             width: "260px",
             height: "280px",
             overflowY: "auto",
-            margin: "85px 0px 0px -250px"
+            margin: "85px 0px 0px -250px",
+            "& .HvListItem-root.HvListItem-condensed": {
+                marginBottom: "10px"
         }
-    },
+    }},
     suggestInputValue: {
         "& .HvSuggestions-list": {
             width: "260px",
@@ -336,7 +354,10 @@ const useStyles = makeStyles((theme) => ({
             maxHeight: "calc(330px - ((850px - 100vh) / 2))",
         },
         overflowY: "auto",
-        overflow: "hidden"
+        overflow: "hidden",
+        "& .HvButton-ghost.HvButton-ghostDisabled":{
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+        }
     },
     dropDownList: {
         "& .HvDropdownList-listContainer": {
@@ -374,6 +395,10 @@ const useStyles = makeStyles((theme) => ({
     userNameProfile: {
         display: "flex"
     },
+    userNameProfileSearch: {
+        display: "flex",
+        margin: "-16px 0px 0px 0px"
+    },
     table: {
         width: "100%",
         "& th, td": {  textAlign: "left" },
@@ -396,7 +421,13 @@ const useStyles = makeStyles((theme) => ({
           borderTop: "0px",
           marginTop: "5px"
         }
-      },
+    },
+    popperStyle: {
+        width: "300px"
+    },
+    popperDescStyle: {
+        width: "250px"
+    },
     noResultFound: {
         margin: "0px 0px 0px 0px"
     }
