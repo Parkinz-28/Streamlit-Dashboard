@@ -37,9 +37,8 @@ const useComputingTaskControlPanel = (props) => {
   const discardDraftFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.discardDraftFunction);
   const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-
   const {getNodes, getEdges} = useSelector((workspaceManagementSlice) => {
-    const reactFlowInstance = workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance;
+  const reactFlowInstance = workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance;
 
     return {
       getNodes: reactFlowInstance?.getNodes,
@@ -64,6 +63,7 @@ const useComputingTaskControlPanel = (props) => {
   
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const ucValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.Uc?.value);
+  const ccovValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.CCOV?.value);
   const ucBinding = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.Uc?.isBinding);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const general_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs);
@@ -610,8 +610,8 @@ useEffect(()=>{
   };
 
   const handleArresterTableDialog = () => {
-    getCanvasDetails.saveEdgesInStorage();
-    const UcOrCCOV = NodeInput?.initInputValues?.Uc?.value || NodeInput?.initInputValues?.CCOV?.value
+    saveEdgesInStorage();
+    const UcOrCCOV = ucValue || ccovValue
     const resolvedVal = resolveAliases(
       UcOrCCOV,
       inputMetaDataDetails,
