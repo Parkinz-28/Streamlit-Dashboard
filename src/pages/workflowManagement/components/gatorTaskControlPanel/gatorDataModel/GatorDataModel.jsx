@@ -685,18 +685,19 @@ function GatorDataModel(props) {
                     </HvTypography>
                     </div>
                     <div className={classes.rightContents}>
-                      <div onClick={() => autoBindClickHandler(column)}>
-                      {
-                        nodeType !== taskNodeTypes.integrator &&
-                        <img
-                        alt=""
-                        src={
-                          ICONS.AUTOBIND
-                        }
-                        className={classes.autoBindIcon}
-                      />
-                      }
-                      </div>
+                    {nodeType !== taskNodeTypes.integrator && (
+                        <HvButton
+                          variant="ghost"
+                          onClick={() => autoBindClickHandler(column)}
+                          startIcon={
+                            <img
+                              alt=""
+                              src={ICONS.AUTOBIND}
+                              className={classes.autoBindIcon}
+                            />
+                          }
+                        />
+                      )}
                     
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
                       !isDisabled &&
