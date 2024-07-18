@@ -9,7 +9,7 @@ import ProjectHistoryView from "./components/ProjectHistoryView";
 import TaskHistoryView from "./components/TaskHistoryView";
 import CanvasHistoryView from "./components/CanvasHistoryView";
 import PropTypes from "prop-types";
-import { useTranslation } from "react-i18next";
+
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -27,11 +27,9 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const HistoryDialogView = (props) => {
-  const {
-    closeHistoryViewDialog
-  } = useHistoryDialogView(props);
+  const { closeHistoryViewDialog } = useHistoryDialogView(props);
   const styling = useStyles();
-  const { t } = useTranslation();
+  
   return (
     <HvDialog
       id="HistoryDialog"
@@ -102,4 +100,4 @@ HistoryDialogView.propTypes = {
   openProjectHistory: PropTypes.bool
 };
 
-export default HistoryDialogView;
+export default React.memo(HistoryDialogView);

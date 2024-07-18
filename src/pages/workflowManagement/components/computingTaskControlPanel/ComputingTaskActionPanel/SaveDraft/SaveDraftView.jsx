@@ -20,7 +20,7 @@ const SaveDraftView = (props) => {
     handleSaveConfirmation,
     openConfirmationDialog,
     setConfirmationDialog,
-    selectedTaskNodeDetails,
+    isDirty,
     buttonLoader
   } = useSaveDraft(props);
 
@@ -39,7 +39,7 @@ const SaveDraftView = (props) => {
         }
         aria-label="Save"
         onClick={handleSaveDraftClick}
-        disabled={!selectedTaskNodeDetails?.Input?.IsInputDirty}
+        disabled={!isDirty}
       >
        {!buttonLoader && t("SaveDraft")}
       </HvButton>

@@ -11,7 +11,7 @@ import { t } from "i18next";
 import { UPDATE_PROJECT_STAGE } from "@core/services/dataService/projects/mutations";
 import { loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useNavigate } from 'react-router-dom';
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 
 const useSelectStageDialog = (props) => {
   const [selectedDropdownValue, setSelectedDropdownValue] = useState('');
@@ -103,7 +103,7 @@ const useSelectStageDialog = (props) => {
                 projectStage: res?.data?.fn_update_project_stage[0]?.project_stage
               })
             );
-            Navigate(`/${ROUTECONTANT.ProjectLanding}/${projectInfo?.projectId}`);
+            Navigate(`/${ROUTECONSTANT.ProjectLanding}/${projectInfo?.projectId}`);
           } else {
             displayErrorSnackBar(t('StageUpdateFailedMsg'));
             props.setOpenStageWindow(false);

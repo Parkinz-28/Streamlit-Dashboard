@@ -12,4 +12,4 @@ const AggNodeSvg = (props) => {
   );
 };
 
-export default AggNodeSvg;
+export default React.memo(AggNodeSvg);

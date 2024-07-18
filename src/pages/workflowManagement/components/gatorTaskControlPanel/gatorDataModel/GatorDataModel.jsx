@@ -55,7 +55,6 @@ function GatorDataModel(props) {
     setSourceNodeName,
     sourceNodeName,
     availableNodesForBinding,
-    workSpaceId,
     selectedTaskNodeDetails,
     boundDataCallBack,
     gatorData,

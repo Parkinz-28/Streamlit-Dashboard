@@ -5,7 +5,7 @@ import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { getExportGatorTableToExcel } from "@core/services/executionService/exportToCsvRequest";
 import { CONTENT_TYPE, HIDDEN_TEXT, DOWNLOAD_TEXT } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 const useExportGatorTableToExcel = (props) => {
 
@@ -63,7 +63,7 @@ const useExportGatorTableToExcel = (props) => {
           gatorType : gatorType
         };
         setIsLoading(true);
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             let token = data?.accessToken;
             getExportGatorTableToExcel(token, payload)
             .then((response) => {

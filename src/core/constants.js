@@ -247,6 +247,7 @@ export const MAX_TASK_DESCRIPTION_LENGTH = 35;
 export const MAX_TASK_NAME = 30;
 export const MAX_CHAR_BINDING_INPUT = 15;
 export const AMPERSAND = "@";
+export const ID = "id";
 export const EXPAND = "expand";
 export const PAN = "pan";
 export const TARGET_UNIT_DEFAULT_VALUE = 1;
@@ -685,5 +686,20 @@ export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION= "0";
+
+//Format
+export const ZIP_FORMAT = ".zip";
+export const NEW_VERSION = "newVersion";
+export const MSAL_LOCAL_STORAGE = "localStorage"
+export const ARCHIVED_PROJECTS= "Archived Projects";
+export const EXIT_PROJECT = "LeaveProject";
+export const OWNER_DESCRIPTION = "Owner has all the access of editor and can also edit project level elements such as configuration, members, stage etc";
+export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
+export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
+export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in this project.";
+export const GET_ALL_PROJECT_ROLES_SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
+export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
+export const MEMBER_LEFT = "MEMBER_LEFT"
+
 
 

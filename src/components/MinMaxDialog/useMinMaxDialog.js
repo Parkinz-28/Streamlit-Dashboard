@@ -1,20 +1,24 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useLazyQuery } from "@apollo/client";
-import { useMsal } from "@azure/msal-react";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from 'react-router-dom';
+import { useMsal } from "@azure/msal-react";
+import { useLazyQuery } from "@apollo/client";
+import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "@core/constants";
-import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR, ID } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
+import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 const useMinMaxDialog = (props) => {
-  const { nodes } = props;
+  const { t } = useTranslation();
+  const { instance } = useMsal();
+  const [searchParams] = useSearchParams();
+
   const [task, setTask] = useState([]);
   const [selectSubTask, setSelectSubTask] = useState([]);
   const [openSubTask, setOpenSubTask] = useState(false);
@@ -23,22 +27,25 @@ const useMinMaxDialog = (props) => {
   const [selectSubTaskChecked, setSelectSubTaskChecked] = useState([]);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [tagsFocus, setTagsFocus] = useState(false);
+  
   const [getTaskDetailsOut, { loading }] = useLazyQuery(
     GET_TASK_DETAILS_OUTPUT,
     { fetchPolicy: "no-cache" }
   );
-  const { t } = useTranslation();
-  const { instance } = useMsal();
-  const getCanvasDetails = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const [tagsFocus, setTagsFocus] = useState(false);
+
+  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.createEdgesFunction);
+  const outdatedPopup = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.outdatedPopup);
+  const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
+  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data?.taskId);
+  const taskInstanceId = searchParams?.get(ID);
+
   /**
    * Form Validation schema
    */
   let schemaDetails = {
-    taskFiled: yup.string().required(t("taskFiled")),
+    taskField: yup.string().required(t("taskField")),
     subTask: yup
       .array()
       .min(1, t("SelectSubTask"))
@@ -77,16 +84,16 @@ const useMinMaxDialog = (props) => {
   };
 
   useEffect(() => {
-    if (nodes) {
-      getTaskExecution(nodes);
+    if (getNodes) {
+      getTaskExecution();
     }
-  }, [nodes]);
+  }, [getNodes]);
 
   /**
    * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
    */
-  const getTaskExecution = (nodes) => {
-    const filteredData = nodes.filter(
+  const getTaskExecution = () => {
+    const filteredData = getNodes()?.filter(
       (v) =>
         v.type !== NODE_TEXT &&
         v.data.taskName !== MINMAXTOLERANCES &&
@@ -125,8 +132,8 @@ const useMinMaxDialog = (props) => {
       const filteredData = selected.filter((v) => v.selected);
       const subTask =
         filteredData.length > 0 &&
-        nodes
-          .filter((v) => v.data.taskName === filteredData[0].label)
+        getNodes()
+          ?.filter((v) => v.data.taskName === filteredData[0].label)
           .map((d) => ({
             label: d.data.label,
             id: d.data.id,
@@ -287,7 +294,7 @@ const useMinMaxDialog = (props) => {
     if (error) {
       return;
     } else if (taskSelected && selectSubTaskChecked.length > 0 && selectedParameter.length > 0){
-          getCanvasDetails.createEdgesFunction(
+        createEdgesFunction(
           selectSubTaskChecked,
           selectedParameter.length
         );
@@ -367,9 +374,9 @@ const useMinMaxDialog = (props) => {
   const selectedParameters = getSelectedData(parameter);
 
   const payload = {
-    taskId: props.taskId,
-    workspaceId: props.workspaceId,
-    taskInstanceId: props.taskInstanceId,
+    taskId: taskId,
+    workspaceId: currentWorkSpaceId,
+    taskInstanceId: taskInstanceId,
     taskInfo: {
       taskInstances: selectSubTask
         .filter((item) => item.selected)
@@ -377,15 +384,13 @@ const useMinMaxDialog = (props) => {
       parameters: selectedParameters,
     },
   };
-  const handlePanel = async (data) => {
-    props.setIsMMTSubmit(true);
-    getToken(instance, sasApiRequest).then((data) => {
+  const handlePanel = async () => {
+    getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
       postUpdateMinMaxToleranceRequest(token, payload).then((response) => {
         props.handleApiResponse(response);
       });
-      props.setIsMMTSubmit(false);
     });
   };
 
@@ -413,7 +418,6 @@ const useMinMaxDialog = (props) => {
     setOpenConfirmationDialog,
     setIsDirty,
     onConfirmationClick,
-    handlePanel,
     outdatedPopup,
     tagsFocus,
     setTagsFocus

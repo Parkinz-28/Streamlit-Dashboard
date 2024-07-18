@@ -1,5 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import appReducer from "@app/appSlice";
+import projectDetailsSaveInfoReducer from "@pages/projectManagement/projectManagementSlice";
 import workSpaceSaveInfoReducer from "@pages/workflowManagement/workspaceManagementSlice";
 import formulasReducer from "@pages/workflowManagement/components/formulasDialog/store/formulasSlice";
 import workspaceReducer from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -12,6 +13,7 @@ import gatorReducer from "@pages/workflowManagement/components/gatorTaskControlP
 export const store = configureStore({
   reducer: {
     appPrivileges: appReducer,
+    projectDetailsSaveInfo : projectDetailsSaveInfoReducer,
     workSpaceSaveInfo: workSpaceSaveInfoReducer,
     formulasStore: formulasReducer,
     arresterTableStore: arresterTableReducer,

@@ -278,4 +278,4 @@ AutoBindSources.propTypes = {
     canAddSource: PropTypes.bool
 };
 
-export default AutoBindSources;
+export default React.memo(AutoBindSources);

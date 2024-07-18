@@ -13,10 +13,10 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { getToken } from "@core/services/authService/authService";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND} from "@core/constants";
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
@@ -24,7 +24,7 @@ import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSl
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
-  const [open, setOpen] = useState(false);
+  const [showNodeInfo, setShowNodeInfo] = useState(false);
   const [updatedDataModel, setUpdatedDataModel] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
@@ -73,10 +73,12 @@ const useGatorTaskControlPanel = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
+  const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.workSpaceId);
+  const isWorkSpaceSavedOrNot = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.isWorkSpaceSavedOrNot);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
   const openAutobind= useSelector((state) => state.autoBindStore.openAutobind);
 
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   
   const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -86,7 +88,7 @@ const useGatorTaskControlPanel = (props) => {
   const [taskResponse, setTaskResponse] = useState();
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
-
+  const tableId = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails?.data?.tableId ); 
   const [getParameterDataType] = useLazyQuery(
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
@@ -95,6 +97,10 @@ const useGatorTaskControlPanel = (props) => {
     GET_MODIFIED_STATUS,
     { fetchPolicy: 'no-cache' }
   );
+
+  const historyParamId = searchParams?.get(HISTORY);
+  const expandParamLabel = searchParams?.get(EXPAND);
+  const taskInstanceId = searchParams?.get(ID);
 
   useEffect(() => {
     if (!loading && data) {
@@ -108,9 +114,9 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
       getModifiedStatus({
-        variables: { aggregatorInstanceId: props.taskInstanceId }
+        variables: { aggregatorInstanceId: taskInstanceId }
       });
-  }, [props.taskInstanceId, tabelStatus]);
+  }, [taskInstanceId, tabelStatus]);
 
   useEffect(() => {
     if (props.node) {
@@ -125,7 +131,7 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isAggregatorPanelDirty && !saveDraftFlag
+      isWorkSpaceSavedOrNot && isAggregatorPanelDirty && !saveDraftFlag
     ) {
       saveData();
     }
@@ -144,8 +150,8 @@ const useGatorTaskControlPanel = (props) => {
     try {
       const res = await GetLastAuditSeen({
       variables: {
-        aggregator_instance_id: props.taskInstanceId,
-        workspaceId: workSpaceSliceInfo?.workSpaceId
+        aggregator_instance_id: taskInstanceId,
+        workspaceId: workSpaceId
       },
       fetchPolicy: 'network-only'
     })
@@ -158,8 +164,8 @@ const useGatorTaskControlPanel = (props) => {
     try { 
       const res = await taskHistory({
       variables: {
-        aggregator_instance_id: props.taskInstanceId,
-        workspace_id : workSpaceSliceInfo?.workSpaceId
+        aggregator_instance_id: taskInstanceId,
+        workspace_id : workSpaceId
       },
       fetchPolicy: 'network-only'
     });
@@ -170,7 +176,7 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
 
     const taskResData = async () => {
-      if(searchParams?.get(HISTORY)){
+      if(historyParamId){
         try {
           setTaskResponse(true)
           setOpenTaskHistoryDialog(true);
@@ -183,7 +189,7 @@ const useGatorTaskControlPanel = (props) => {
        } 
     };
     taskResData();
-  }, [searchParams?.get(HISTORY)])
+  }, [historyParamId])
 
   const updateInitialValues = (resultObject) => {
     const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
@@ -218,7 +224,7 @@ const useGatorTaskControlPanel = (props) => {
 
   async function getEvaluatedValues(payload, outputObject) {
     try {
-      const data = await getToken(instance, sasApiRequest);
+      const data = await getToken(instance, utilityServiceApiRequest);
       const evalutionResponse = await postFormulaEvaluationRequest(data?.accessToken, payload);
       evalutionResponse?.data?.success?.forEach((value, index) => {
         outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
@@ -228,7 +234,6 @@ const useGatorTaskControlPanel = (props) => {
       return error
     }
   }
-
   const getParameterData = () => {
     const stationData = selectedTaskNodeDetails?.data?.station
     setTableStatus(aggregatorPanelStatus.New);
@@ -236,8 +241,8 @@ const useGatorTaskControlPanel = (props) => {
       {
         variables: {
           workspaceid: props.workspaceId,
-          aggregatorinstanceid: props.taskInstanceId,
-          aggregatortableid: props.tableId,
+          aggregatorinstanceid: taskInstanceId,
+          aggregatortableid: tableId,
           p_station_name: stationData
         },
       },
@@ -299,7 +304,7 @@ const useGatorTaskControlPanel = (props) => {
   */
   const handleClickInfoEnter = (event) => {
     setAnchorEl(event.currentTarget);
-    setOpen(true);
+    setShowNodeInfo(true);
   };
 
   /**
@@ -309,7 +314,7 @@ const useGatorTaskControlPanel = (props) => {
    */
   const handleClickInfoLeave = (event) => {
     setAnchorEl(event.currentTarget);
-    setOpen(false);
+    setShowNodeInfo(false);
   };
 
   const handlePanelClose = () => {
@@ -347,7 +352,7 @@ const useGatorTaskControlPanel = (props) => {
           variables: {
             workspaceid: props.workspaceId,
             aggregatorinstancemetadata: InputMetadata,
-            aggregatorinstanceid: props.taskInstanceId,
+            aggregatorinstanceid: taskInstanceId,
             aggregatorinstancedata: clearInput,
             aggregatorupdatedatamodel: isAddOrDeleteCol ? JSON.parse(JSON.stringify(gatorRenderData)) : null
           }
@@ -385,7 +390,7 @@ const useGatorTaskControlPanel = (props) => {
       setOpenExportDialog(true);
     }else{
       setOpenTaskHistoryDialog(true);
-      setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
+      setSearchParams({expand: expandParamLabel, id: taskInstanceId, history: "1"})
     }
   }
 
@@ -424,7 +429,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const  closeHistoryDialog = ()=>{
     setOpenTaskHistoryDialog(false);
-    setSearchParams({expand : searchParams.get(EXPAND)})
+    setSearchParams({expand : expandParamLabel, id: taskInstanceId})
   }
 
   const autoBindClickHandler = () =>{
@@ -444,7 +449,7 @@ const useGatorTaskControlPanel = (props) => {
     tabelStatus,
     handleClickInfoEnter,
     handleClickInfoLeave,
-    open,
+    showNodeInfo,
     anchorEl,
     aggregatorPanelStatus,
     isPublished,
@@ -489,7 +494,10 @@ const useGatorTaskControlPanel = (props) => {
     taskLastSeen,
     studyName,
     taskResponse,
-    autoBindClickHandler
+    autoBindClickHandler,
+    outdatedPopup,
+    isCanvasLocked,
+    tableId
   };
 };
 

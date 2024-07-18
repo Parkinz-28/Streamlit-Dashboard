@@ -73,4 +73,4 @@ const AutoBindTarget = (props) => {
     </>)
 };
 
-export default AutoBindTarget;
+export default React.memo(AutoBindTarget);

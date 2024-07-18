@@ -108,3 +108,27 @@ mutation GetProjectAudit ($p_project_id:Int!){
     action
   }
 }`
+
+export const LEAVE_PROJECT = gql`
+mutation LeaveProject($projectId: Int!) {
+fn_leave_member(args: {p_project_id: $projectId}) {
+    project_id
+    __typename
+  }
+}
+`
+
+
+export const ADD_PROJECT_MEMBER_ROLE = gql`
+mutation addProjectMembers($p_project: jsonb!) {
+  fn_handle_project_members(args: {p_project: $p_project}){
+    user_id
+    project_role
+    role_desc
+    app_user{
+    given_name
+    family_name
+    email_id
+  }
+}
+}`

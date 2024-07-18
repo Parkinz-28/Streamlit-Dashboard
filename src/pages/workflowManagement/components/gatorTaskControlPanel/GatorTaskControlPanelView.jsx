@@ -43,7 +43,7 @@ function GatorTaskControlPanelView(props) {
     handleDiscardDraft,
     setConfirmationDialog,
     anchorEl,
-    open,
+    showNodeInfo,
     panelToggle,
     displayPanel,
     handlePanelClose,
@@ -100,7 +100,10 @@ function GatorTaskControlPanelView(props) {
     taskLastSeen,
     studyName,
     taskResponse,
-    autoBindClickHandler
+    autoBindClickHandler,
+    outdatedPopup,
+    isCanvasLocked,
+    tableId
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -114,9 +117,6 @@ function GatorTaskControlPanelView(props) {
       borderTopRightRadius: 4,
       width: "100%",
     },
-    expanded: {
-      height: "calc(100vh - 102px)",
-    },
     panelHeader: {
       display: "flex",
       borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -125,6 +125,12 @@ function GatorTaskControlPanelView(props) {
     },
     gridItemRight: {
       textAlign: "right",
+    },
+    expanded: {
+      height: "calc(100vh - 111px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 159px)",
+      },
     },
     nodeImage: {
       paddingRight: 8,
@@ -147,6 +153,12 @@ function GatorTaskControlPanelView(props) {
       borderRadius: 4,
       width: 255,
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    },
+    expandedWithBanner:{
+      height: "calc(100vh - 163px)",
+      "@media (max-width: 900px)":{
+        height: "calc(100vh - 211px)",
+      },
     },
     taskGroupTitle: {
       paddingBottom: 10,
@@ -364,7 +376,7 @@ function GatorTaskControlPanelView(props) {
 
   const classes = useStyles();
   const { t } = useTranslation();
-  let { node, isProjectArchived, workspaceId, taskInstanceId, tableId} = props;
+  let { node, isProjectArchived, workspaceId, taskInstanceId} = props;
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
@@ -438,6 +450,7 @@ function GatorTaskControlPanelView(props) {
     const renderIfViewer = isAggregator ? renderDropdown() : <></>;
     return isViewerRole ? renderIfViewer : !isProjectArchived && renderDropdown();
   };
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {displayPanel && (
@@ -446,7 +459,7 @@ function GatorTaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div className={statusBorderStyle(node?.type)}></div>
           <HvContainer className={classes.panelHeader}>
@@ -483,7 +496,7 @@ function GatorTaskControlPanelView(props) {
                 <Info />
               </HvButton>
               <Popper
-                open={open}
+                open={showNodeInfo}
                 anchorEl={anchorEl}
                 placement="bottom-start"
                 className={classes.popperStyle}
@@ -853,8 +866,7 @@ GatorTaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   workspaceId: PropTypes.number,
   taskInstanceId: PropTypes.number,
-  tableId: PropTypes.number,
   setPanel: PropTypes.func,
-  unSelectNode: PropTypes.func
+  unSelectNode: PropTypes.func,
 };
 export default React.memo(GatorTaskControlPanelView);

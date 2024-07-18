@@ -1,30 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
-import { useLazyQuery } from "@apollo/client";
-import {
-  addDetailsToMetaData,
-  getAliasesDataWithAlias,
-  resolveAliases,
-  isSourceNodeAvailable
-} from "../vectorGenerator/vectorGeneratorUtil";
-import {
-  addVariable,
-  removeVariable,
-  resetFormulas,
-  makeFormDirty,
-  updateDeletedVariableName,
-  updateFormulaVariable,
-  updateVariableValue,
-  updateExpressionNameError,
-  loadSuggestedVariables,
-  updateFormulaMetaData,
-  loadInitialValues,
-  deleteFormulaBindingAlias,
-  submitForm,
-  resetFormSubmittion,
-  updateExpressions
-} from "./store/formulasSlice";
+import { useLazyQuery, useQuery } from "@apollo/client";
+
 import {
   ALIAS_END,
   EMPTY_VAL,
@@ -51,22 +31,44 @@ import {
   CIRCULAR_CONNECTION,
   ORIGINS,
   SOURCENODEID,
-  PREFIX_OUTPUT
+  PREFIX_OUTPUT,
+  ID
 } from "@core/constants";
-import { taskExecutionStatus } from '@core/enums';
-import { useTranslation } from "react-i18next";
+import { taskExecutionStatus, projectStatus } from '@core/enums';
 import {
   validateExpressionName,
 } from "@core/utilities/formulaDialogUtilitis";
-import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
-import { useQuery } from "@apollo/client";
-import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { sasApiRequest } from "@core/services/authService/authConfig";
-import { getToken } from "@core/services/authService/authService";
+import { PREDEFINED_LIPL_SIPL_LIST, GET_PREDEFINED_VARIABLES, GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";;
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { stringSplitRegex, AlphaSpecialChar, specialCharacterRegex, alphanumericRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
+import { getToken } from "@core/services/authService/authService";
+
 import { setControlPanelDirty } from "../store/workspaceSlice";
-import { useSearchParams } from "react-router-dom";
+import {
+  addVariable,
+  removeVariable,
+  resetFormulas,
+  makeFormDirty,
+  updateDeletedVariableName,
+  updateFormulaVariable,
+  updateVariableValue,
+  updateExpressionNameError,
+  loadSuggestedVariables,
+  updateFormulaMetaData,
+  loadInitialValues,
+  deleteFormulaBindingAlias,
+  submitForm,
+  resetFormSubmittion,
+  updateExpressions
+} from "./store/formulasSlice";
+import {
+  addDetailsToMetaData,
+  getAliasesDataWithAlias,
+  resolveAliases,
+  isSourceNodeAvailable
+} from "../vectorGenerator/vectorGeneratorUtil";
 
 const useFormulasDialog = (props) => {
   const dispatch = useDispatch();
@@ -75,51 +77,16 @@ const useFormulasDialog = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
   const inputRef = useRef(null);
   const inputExpressionRef = useRef(null);
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const [ searchParams, setSearchParams] = useSearchParams();
+  
   const initialTempData = {
     LIPL: "",
     SIPL: ""
-  }
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
-    useQuery(PREDEFINED_LIPL_SIPL_LIST, {
-      variables: {
-        task_id: selectedTaskNodeDetails?.data?.taskId,
-      },
-      fetchPolicy: "network-only",
-    });
+  };
+  
   const [getTaskDetails] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
-  const [getPredefinedVariables, { loading }] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
+  const [getPredefinedVariables] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
 
-  const { formulaVariables, formulaExpressions, formulaDirtyPopup,
-    validationIconDisplay,
-    masterVariables, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
-      (state) => {
-        const store = state.formulasStore;
-        return {
-          formulaVariables: store.variables,
-          formulaExpressions: store.expressions,
-          formulaDirtyPopup: store.isFromulaFormDirty,
-          validationIconDisplay: store.displayIcon,
-          masterVariables: store.masterVariables,
-          suggestedVariables: store.suggestedVariables?.map((v) => v?.variable) || [],
-          suggestedVariablesSource: store.suggestedVariables || [],
-          aliasesData: store.aliases,
-          isFormSubmitted: store.isFormSubmitted
-        }
-      }
-    );
-  const workSpaceId = useSelector(
-    (state) => state.workspaceStore.canvas.workSpace.workspaceId
-  );
-
-  const draftStatusOnFormulaClick = useSelector(
-    (state) => state.formulasStore.initialDraftStatus
-  )
-  const workSpaceSliceId = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId
-  );
-  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
@@ -132,13 +99,10 @@ const useFormulasDialog = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
   const [editOrDeleteIndex, setEditOrDeleteIndex] = useState(-1);
-  const [nodesAvailableForBinding, setNodesAvailableForBinding] = useState([]);
+  const [, setNodesAvailableForBinding] = useState([]);
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
   const [tempData, setTempData] = useState(initialTempData);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
-  let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
-  let expressionErrorArray = [];
   const [savedAliases, setSavedAliases] = useState({});
   const [showExpanded, setShowExpanded] = useState(false);
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
@@ -146,19 +110,58 @@ const useFormulasDialog = (props) => {
   const [presentExpressionIndex, setPresentExpressionIndex] = useState("");
   const [tempExpressions, setTempExpressions] = useState();
   const [displayEdit, setDisplayEdit] = useState(true);
-  const [ , setSearchParams] = useSearchParams();
 
-  const inputMetaDataDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
-  );
-  const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
-  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const { formulaVariables, formulaExpressions, formulaDirtyPopup, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
+      (state) => {
+        const store = state.formulasStore;
+        return {
+          formulaVariables: store.variables,
+          formulaExpressions: store.expressions,
+          formulaDirtyPopup: store.isFromulaFormDirty,
+          suggestedVariables: store.suggestedVariables?.map((v) => v?.variable) || [],
+          suggestedVariablesSource: store.suggestedVariables || [],
+          aliasesData: store.aliases,
+          isFormSubmitted: store.isFormSubmitted
+        }
+      }
+    );
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.createEdgesFunction);
+  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.deleteEdgesFunction);
+  const workSpaceSliceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const {label, taskId} = useSelector((state) => {
+    const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
+    return {
+      label: nodeDetails.data?.label,
+      taskId: nodeDetails.data?.taskId
+    };
+  });
+  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace?.Nodes);
+  const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
+  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const taskInstanceId = searchParams?.get(ID);
+  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== taskInstanceId);
   const defaultExpressions = {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
-  }
-  const isFormulaExpressionDirty = useSelector((state) => state.formulasStore.isFromulaFormDirty);
+  };
+  const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
+  let verifySiplExpressionError = formulaExpressions[SIPL]?.errors === "";
+  let verifyLiplExpressionError = formulaExpressions[LIPL]?.errors === "";
+  let expressionErrorArray = [];
+
+  const { loading: loadingPredefinedLiplSipl, data: predefinedLiplSiplData } =
+    useQuery(PREDEFINED_LIPL_SIPL_LIST, {
+      variables: {
+        task_id: taskId,
+      },
+      fetchPolicy: "network-only",
+  });
 
   useEffect(() => {
     if (isFormulaExpressionDirty) {
@@ -177,7 +180,7 @@ const useFormulasDialog = (props) => {
     };
   useEffect(() => {
     let requiredDetails = [];
-    workSpaceDetails?.Nodes?.forEach((node) => {
+    workSpaceNodes?.forEach((node) => {
       if (
         AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS.includes(
           node?.data?.study_resource_group_id
@@ -189,7 +192,7 @@ const useFormulasDialog = (props) => {
     getPredefinedVariables({
       variables: {
         "workspaceid": workSpaceSliceId || workSpaceId,
-        "taskinstanceid": selectedTaskNodeDetails?.id
+        "taskinstanceid": taskInstanceId
       }
     }, {
       fetchPolicy: 'network-only'
@@ -203,7 +206,7 @@ const useFormulasDialog = (props) => {
         Variables: inputMetaDataDetails?.formulas?.variables || [],
         SIPL: (inputMetaDataDetails?.formulas?.[SIPL] && inputMetaDataDetails?.formulas?.[SIPL]?.formula !== null) ? inputMetaDataDetails.formulas?.[SIPL] : SIPLANDLIPLINITIALSTATE,
         LIPL: (inputMetaDataDetails?.formulas?.[LIPL] && inputMetaDataDetails?.formulas?.[LIPL]?.formula !== null) ? inputMetaDataDetails?.formulas?.[LIPL] : SIPLANDLIPLINITIALSTATE,
-        initialDraftStatus: props.isDirty,
+        initialDraftStatus: isDirty,
         aliases: inputMetaDataDetails.aliases
       })
     );
@@ -251,7 +254,7 @@ const useFormulasDialog = (props) => {
         variables: variablesData,
         expression: expressionData,
       };
-      getToken(instance, sasApiRequest)
+      getToken(instance, utilityServiceApiRequest)
         .then((data) => {
           const token = data?.accessToken;
           postFormulaEvaluationRequest(token, payload)
@@ -314,7 +317,7 @@ const useFormulasDialog = (props) => {
                 const newAliasesData = addDetailsToMetaData(aliasesData, `sipl_lipl_margins.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -345,7 +348,7 @@ const useFormulasDialog = (props) => {
                   const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                   dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                   dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                  getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                  createEdgesFunction(value[0]?.data?.id)
                 }
               });
             })
@@ -372,7 +375,7 @@ const useFormulasDialog = (props) => {
                   const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                   dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                   dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                  getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                  createEdgesFunction(value[0]?.data?.id)
                 }
               });
             })
@@ -401,7 +404,7 @@ const useFormulasDialog = (props) => {
                 const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -429,7 +432,7 @@ const useFormulasDialog = (props) => {
                 const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -446,12 +449,11 @@ const useFormulasDialog = (props) => {
   };
 
   const closeFormulaDialog = () => {
-    draftStatusOnFormulaClick ? props.setIsDirty(true) : props.setIsDirty(false);
     props.setShowFormulaDialog(false);
     if (JSON.stringify(savedAliases) !== JSON.stringify(aliasesData)) {
       if (Object.keys(savedAliases).length === 0) {
         Object.values(aliasesData || {}).forEach((alias) => {
-          getCanvasDetails.deleteEdgesFunction(alias?.sourceNodeId);
+          deleteEdgesFunction(alias?.sourceNodeId);
         })
       }
       else {
@@ -459,7 +461,7 @@ const useFormulasDialog = (props) => {
         const oldAliases = Object.keys(savedAliases);
         newAliases?.forEach((alias) => {
           if (!oldAliases?.includes(alias)) {
-            getCanvasDetails.deleteEdgesFunction(aliasesData[alias]?.sourceNodeId);
+            deleteEdgesFunction(aliasesData[alias]?.sourceNodeId);
           }
         })
       }
@@ -501,7 +503,7 @@ const useFormulasDialog = (props) => {
         variables: variablesData,
         expression: expressionData,
       };
-      getToken(instance, sasApiRequest)
+      getToken(instance, utilityServiceApiRequest)
         .then((data) => {
           const token = data?.accessToken;
           postFormulaEvaluationRequest(token, payload)
@@ -552,7 +554,6 @@ const useFormulasDialog = (props) => {
       idNumber = 1;
     }
     dispatch(addVariable(idNumber));
-    props.setIsDirty(true);
     setTimeout(() => {
       let elementToScroll = document.getElementById("autoscroll")
       elementToScroll.scrollTop = elementToScroll.scrollHeight
@@ -563,7 +564,6 @@ const useFormulasDialog = (props) => {
     let formulaVariablesDuplicate = [...formulaVariables];
     if (formulaVariablesDuplicate[index].value && formulaVariablesDuplicate[index].value?.toString().includes(ALIAS_START)) {
       const sourceId = getAliasesDataWithAlias(formulaVariablesDuplicate[index].value, aliasesData).sourceNodeId;
-      const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
       if (sourceId && deleteEdgesFunction) {
         deleteEdgesFunction(sourceId)
       }
@@ -574,12 +574,10 @@ const useFormulasDialog = (props) => {
       updateDeletedVariableName([...formulaVariables].splice(index, 1).pop())
     );
     setShowExpanded(false);
-    props.setIsDirty(true);
   };
 
   const clearAllClickHandler = () => {
     let allNodeIds = []
-    let deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
 
     // here with the help of aliases we can get node id
     Object.values(aliasesData)?.forEach((data) => {
@@ -593,20 +591,17 @@ const useFormulasDialog = (props) => {
     dispatch(makeFormDirty(true));
     setTempData(initialTempData);
     setTempExpressions(defaultExpressions);
-    props.setIsDirty(true);
   };
 
 
   const updateVariableName = (Name, index) => {
     dispatch(updateFormulaVariable({ Name, index, isEntryCompleted: false }));
-    props.setIsDirty(true);
   };
 
   const updateVariableVal = (Value, index) => {
     if (isNaN(Value)) return;
     if (AlphaSpecialChar.test(Value)) return;
     dispatch(updateVariableValue({ Value, index, bindingKey: false }));
-    props.setIsDirty(true);
   };
 
   const filteringRequiredNodes = (name) => {
@@ -671,7 +666,6 @@ const useFormulasDialog = (props) => {
         setUnitValue([]);
         setIsFormulaBinding(false);
         setOpenDataBindingPopup(false);
-        props.setIsDirty(true);
         setSourceNodeName('');
       }
     }, 10);
@@ -734,7 +728,7 @@ const useFormulasDialog = (props) => {
     const sourceNode = suggestedVariablesSource.find(
       (v) => v.variable?.toLowerCase() === val.label.toLowerCase() && v.source_node_id !== null);
     if (sourceNode) {
-      getCanvasDetails.createEdgesFunction(sourceNode?.source_node_id?.toString())
+      createEdgesFunction(sourceNode?.source_node_id?.toString())
     }
     setShowExpanded(false);
   }
@@ -892,7 +886,6 @@ const useFormulasDialog = (props) => {
       }));
       setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
     }
-    props.setIsDirty(true);
     setShowExpressionExpanded(false);
   };
 
@@ -906,7 +899,7 @@ const useFormulasDialog = (props) => {
     const sourceNode = suggestedVariablesSource.find(
       (v) => v.variable?.toLowerCase() === Name.toLowerCase() && v.source_node_id !== null);
     if (sourceNode && formulaVariables[index]?.value === EMPTY_VALUE) {
-      getCanvasDetails.createEdgesFunction(sourceNode?.source_node_id?.toString())
+      createEdgesFunction(sourceNode?.source_node_id?.toString())
     }
   };
 
@@ -925,12 +918,10 @@ const useFormulasDialog = (props) => {
     );
     dispatch(deleteFormulaBindingAlias(bindingItemData?.value?.value));
     const sourceId = getAliasesDataWithAlias(bindingItemData?.value?.value, aliasesData).sourceNodeId;
-    const deleteEdgesFunction = getCanvasDetails?.deleteEdgesFunction;
     if (sourceId && deleteEdgesFunction) {
       deleteEdgesFunction(sourceId)
     }
     resetBindingData();
-    props.setIsDirty(true);
   };
 
   const handleBindingRightClick = (evt, obj, index) => {
@@ -949,9 +940,6 @@ const useFormulasDialog = (props) => {
       value: {
         value: obj.value,
         isBinding: true,
-        unit_conversion: {
-          operand: 1
-        }
       },
     };
     setSelectedOrder(obj?.order);
@@ -976,7 +964,7 @@ const useFormulasDialog = (props) => {
     let sourceNodeId = resolveAliases(obj.value, inputMetaDataDetails, SOURCENODEID);
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
-    if (formulaDirtyPopup || props.isDirty) {
+    if (formulaDirtyPopup || isDirty) {
       setOpenConfirmationDialog(true);
     } else {
       if (isSourceNodeUndefined) {
@@ -995,7 +983,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
@@ -1062,11 +1050,9 @@ const useFormulasDialog = (props) => {
     loadingPredefinedLiplSipl,
     verifySiplExpressionError,
     verifyLiplExpressionError,
-    validationIconDisplay,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     closeFormulaDialog,
-    nodesAvailableForBinding,
     isFormulaBinding,
     getVariableSuggestions,
     suggestedVariables,
@@ -1076,8 +1062,7 @@ const useFormulasDialog = (props) => {
     previousValueID,
     setShowExpanded,
     aliasesData,
-    workSpaceId,
-    selectedTaskNodeDetails,
+    label, taskId,
     setIsFormulaBinding,
     selectedParameterFilter,
     getExpressionSuggestions,
@@ -1088,7 +1073,8 @@ const useFormulasDialog = (props) => {
     handleSelectedExpressionSelection,
     predefinedLiplSiplData,
     tempExpressions,
-    showValues
+    showValues,
+    isArchivedOrPublished
   };
 };
 
