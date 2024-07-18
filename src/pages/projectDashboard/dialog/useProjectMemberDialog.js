@@ -28,10 +28,8 @@ const useProjectMemberDialog = (props) => {
   const [roleDescValue, setRoleDescValue] = useState("")
   const [newMemberAdded, setNewMemberAdded] = useState("")
   const [isDirty, setIsDirty] = useState(false);
-  const [filteredMemberUserRole, setFilteredMemberUserRole] = useState();
   const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
   const [originalMemberRoleDetails, setOriginalMemberRoleDetails] = useState([]);
-  const [searchFlag, setSearchFlag] = useState();
   const [addNewMemberList, setAddNewMemberList] =useState();
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
@@ -281,8 +279,6 @@ const useProjectMemberDialog = (props) => {
     selectedRoleValue,
     newMemberAdded,
     searchValueMemberChange,
-    filteredMemberUserRole,
-    searchFlag,
     setIsDirty,
     setRoleDescValue,
     setSelectedRoleValue,

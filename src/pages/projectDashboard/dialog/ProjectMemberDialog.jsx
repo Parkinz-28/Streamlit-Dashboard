@@ -48,8 +48,6 @@ const ProjectMemberDialog = (props) => {
         parseStatusMessage,
         setIsDirty,
         searchValueMemberChange,
-        searchFlag,
-        filteredMemberUserRole,
         openConfirmationWindow,
         setOpenConfirmationWindow,
         updateProjectRole,
@@ -76,24 +74,6 @@ const ProjectMemberDialog = (props) => {
         memberLabelStyle = classes.columnAddLabel
         roleDescriptionLabelStyle = classes.columnAddLabel2
         projectRoleLabelStyle = classes.columnAddLabel3
-    }
-    else if (searchFlag) {
-        userNameStyle = classes.userSearchNameDetails
-        roleDescriptionStyle = classes.projectSearchRoleDescription
-        projectRoleStyle = classes.projectSearchRoleName
-        memberLabelStyle = classes.columnSearchLabel
-        roleDescriptionLabelStyle = classes.columnSearchLabel2
-        projectRoleLabelStyle = classes.columnSearchLabel3
-    }
-
-    let searchAddButtonStyle;
-    let projectRoleInfoStyle;
-    if (searchFlag) {
-        searchAddButtonStyle = classes.searchAddButton
-        projectRoleInfoStyle = classes.projectRoleInfo
-    } else {
-        searchAddButtonStyle = classes.addButton
-        projectRoleInfoStyle = classes.roleDescInfo
     }
 
     const isProjectArchived = props?.archived === projectStatus?.Archived.toUpperCase()
@@ -281,7 +261,7 @@ const ProjectMemberDialog = (props) => {
                         category="ghost"
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
-                        className={searchAddButtonStyle}
+                        className={classes.addButton}
                         id="add-member"
                         disabled={openAddMember || isProjectArchived}
                     >
@@ -311,7 +291,7 @@ const ProjectMemberDialog = (props) => {
                                                     {t("RoleDescription")}
                                                 </HvTypography>
                                                 <HvTooltip title={<div className={classes.popperDescStyle}><HvTypography>{t("ProjectMemberDescription")}</HvTypography></div>}>
-                                                    <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
+                                                    <img alt="user-info" src={ICONS.INFO} className={classes.roleDescInfo}></img>
                                                 </HvTooltip>
                                             </div>
                                         </th>
@@ -323,7 +303,7 @@ const ProjectMemberDialog = (props) => {
                                                     {t("ProjectRole")}
                                                 </HvTypography>
                                                 <HvTooltip title={<HvTypography>{getToolTipContent()}</HvTypography>}>
-                                                    <img alt="user-info" src={ICONS.INFO} className={projectRoleInfoStyle}></img>
+                                                    <img alt="user-info" src={ICONS.INFO} className={classes.roleDescInfo}></img>
                                                 </HvTooltip>
                                             </div>
                                         </th>
