@@ -685,6 +685,7 @@ function GatorDataModel(props) {
                     </HvTypography>
                     </div>
                     <div className={classes.rightContents}>
+                      <div onClick={() => autoBindClickHandler(column)}>
                       {
                         nodeType !== taskNodeTypes.integrator &&
                         <img
@@ -692,10 +693,10 @@ function GatorDataModel(props) {
                         src={
                           ICONS.AUTOBIND
                         }
-                        onClick={() => autoBindClickHandler(column)}
                         className={classes.autoBindIcon}
                       />
                       }
+                      </div>
                     
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
                       !isDisabled &&

@@ -99,7 +99,7 @@ const useAutoBindSources = (props) => {
     const onMoveDownPrecedency = (sourceInstance) => {
         dispatch(decreasePrecedence(sourceInstance));
     }
-    const getBindingsCount = (sourceNode) => { // TODO: move to utils // (sourceNode,appliedMappings) 
+    const getBindingsCount = (sourceNode) => { 
         const nodeMappings = appliedMappings?.filter((node) => node.source_node_name === sourceNode.sourceInstance.label) || [];
         return nodeMappings.length
     }
