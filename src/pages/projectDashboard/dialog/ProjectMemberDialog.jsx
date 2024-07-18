@@ -1,4 +1,6 @@
 import React from "react";
+import { Controller } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
     HvDialog,
     HvDialogTitle,
@@ -12,17 +14,15 @@ import {
     HvDropdown,
     HvLoading,
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "@assets/icons/icons";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import useStyles from "./styles";
-import { useTranslation } from "react-i18next";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION } from "@core/constants";
-import useProjectMemberDialog from "./useProjectMemberDialog";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ProfilePic from "@components/profilePic/ProfilePic";
-import { Controller } from "react-hook-form";
-import PropTypes from "prop-types";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import useProjectMemberDialog from "./useProjectMemberDialog";
+import useStyles from "./styles";
+import PropTypes from "prop-types";
 
 const ProjectMemberDialog = (props) => {
     const {
@@ -269,6 +269,15 @@ const ProjectMemberDialog = (props) => {
                 customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
             >
                 {t("ProjectMemberLabel")}
+                <div className={classes.addToProjectButtonWrapper}>
+                    <HvButton
+                        category="ghost"
+                        className={classes.addToProjectButton}
+                        onClick={props?.openJoinProjectDialogHandler}
+                    >
+                        {t("RequestToJoin")}
+                    </HvButton>
+                </div>
             </HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>

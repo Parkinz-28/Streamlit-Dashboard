@@ -98,6 +98,7 @@
   "DataModel": "Data Model",
   "WorkFlow": "Workflow",
   "ProjectMemberLabel": "Project Members",
+  "RequestToJoin": "Request to Join", 
   "PutProjectOnHoldLabel": "Put Project On-Hold",
   "ArchiveProjectLabel": "Archive Project",
   "ResumeProjectLabel": "Resume Project",
@@ -499,6 +500,8 @@
   "TaskHistoryLabel": "Task History",
   "ChangeStageLabel": "Change Stage",
   "NoteLabel": "Note",
+  "NoteToProjectOwner": "Note to Project Owner",
+  "SendRequest": "Send Request",
   "NoteDescription": "Enter note",
   "PresentStageLabel": "Present Stage",
   "NewStageLabel": "New Stage",
@@ -635,5 +638,6 @@
   "AskAccess": "Ask the user to",
   "RequestAccessToGridStar": "request access to GridStar",
   "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
+  "NoteDescriptionErrorMsg": "Description must be between 1 and 500 characters long.",
   "MemberModified": "Member modified"
 }

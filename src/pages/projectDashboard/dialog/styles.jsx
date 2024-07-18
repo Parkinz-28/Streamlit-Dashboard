@@ -33,6 +33,15 @@ const useStyles = makeStyles((theme) => ({
             border: theme.hv.palette.atmosphere.atmo3
         }
     },
+    addToProjectButtonWrapper: {
+        position: "absolute",
+        top: "20px",
+        right: "65px"
+    },
+    addToProjectButton: {
+        marginLeft: "auto",
+        border: `1px solid ${theme.hv.palette.accent.acce1}`
+    },
     searchAddButton: {
         margin: "-54px 0px 0px 632px",
         border: `1px solid ${theme.hv.palette.accent.acce1}`
@@ -397,6 +406,81 @@ const useStyles = makeStyles((theme) => ({
           marginTop: "5px"
         }
       },
+
+    //css for join project dialog
+    joinProjectDialogPopUp: {
+        "& .HvDialog-paper": {
+            maxWidth: "52vw",
+            maxHeight: "610px",
+            borderRadius: 4,
+            overflow: "hidden"
+        },
+        "& .HvDialog-closeButton": {
+            minWidth: "auto ",
+        },
+        "& .HvDialogContent-root": {
+            padding: "0 1vw 20px"
+        },
+        "& .HvDialogTitle-root": {
+            padding: "20px 1.5vw"
+        }
+    },
+    joinProjectContainerForDesktop: {
+        width: "50vw",
+        display: "flex",
+        flexDirection: "row",
+        "& .HvTextArea-inputResizable": {
+            width: "47.3vw",
+            maxWidth: "47.3vw"
+        }
+    },
+    joinProjectContainerForMobile: {
+        width: "50vw",
+        display: "flex",
+        flexDirection: "column",
+        "& .HvTextArea-inputResizable": {
+            width: "47.3vw",
+            maxWidth: "47.3vw"
+        }
+    },
+    joinProjectField: {
+        margin: "0px 0.5vw 12px",
+    },
+    joinProjectInputDesktop: {
+        margin: "7px 0",
+        width: "24vw",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        }
+    },
+    joinProjectInputMobile: {
+        margin: "7px 0",
+        width: "49vw",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        }
+    },
+    joinProjectTextarea: {
+        margin: "7px 0",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        },
+        "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+            padding: "1vh 0.7vw"
+        }
+    },
 }));
 
 export default useStyles;

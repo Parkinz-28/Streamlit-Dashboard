@@ -39,6 +39,7 @@ const useProjectDashboard = () => {
   const [auditResponse, setAuditResponse] = useState();
   const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
+  const [toggleJoinProjectDialog, setToggleJoinProjectDialog] = useState(false);
 
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
@@ -262,6 +263,11 @@ const useProjectDashboard = () => {
     setOpenProjectMemberWindow(false)
   }
 
+  const openJoinProjectDialogHandler = () => {
+    setToggleJoinProjectDialog(true);
+    closeMemberDialog();
+  };
+
   return {
     loadingPage,
     selectedStudies,
@@ -298,7 +304,10 @@ const useProjectDashboard = () => {
     closeMemberDialog,
     isLoading,
     urlProjectId,
-    setIsLoading
+    setIsLoading,
+    toggleJoinProjectDialog,
+    setToggleJoinProjectDialog,
+    openJoinProjectDialogHandler,
   };
 };
 

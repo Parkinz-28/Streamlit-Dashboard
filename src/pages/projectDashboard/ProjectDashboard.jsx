@@ -38,6 +38,7 @@ import { checkPrivileges } from "@core/utilities/privileges";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
+import RequestToJoinProject from "./dialog/RequestToJoin/RequestToJoinProject";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -75,7 +76,10 @@ const ProjectDashboard = (props) => {
     openProjectMemberWindow,
     closeMemberDialog,
     isLoading,
-    setIsLoading
+    setIsLoading,
+    toggleJoinProjectDialog,
+    setToggleJoinProjectDialog,
+    openJoinProjectDialogHandler
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -591,6 +595,13 @@ const ProjectDashboard = (props) => {
               closeMemberDialog={closeMemberDialog}
               isLoading={isLoading}
               setIsLoading={setIsLoading}
+              openJoinProjectDialogHandler={openJoinProjectDialogHandler}
+            />
+          )}
+          {toggleJoinProjectDialog && (
+            <RequestToJoinProject
+              toggleJoinProjectDialog={toggleJoinProjectDialog}
+              setToggleJoinProjectDialog={setToggleJoinProjectDialog}
             />
           )}
         </>
