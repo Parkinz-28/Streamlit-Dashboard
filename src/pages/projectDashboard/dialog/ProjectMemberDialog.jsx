@@ -248,7 +248,7 @@ const ProjectMemberDialog = (props) => {
                     {renderRoleDesInput(role, index)}
                     {renderRoleDropdown(role, index)}
                 </tr>
-            )) : <HvTypography className={classes.noResultFound}>{t("NoResultsFound")}</HvTypography>}
+            )) : <HvTypography>{t("NoResultsFound")}</HvTypography>}
         </tbody>
     }
 

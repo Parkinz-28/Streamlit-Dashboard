@@ -427,9 +427,6 @@ const useStyles = makeStyles((theme) => ({
     },
     popperDescStyle: {
         width: "250px"
-    },
-    noResultFound: {
-        margin: "0px 0px 0px 0px"
     }
 }));
 
