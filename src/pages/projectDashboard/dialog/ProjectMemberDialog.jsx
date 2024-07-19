@@ -228,10 +228,11 @@ const ProjectMemberDialog = (props) => {
                 </div>
                 <HvButton
                     category="ghost"
+                    id="add-member"
                     onClick={() => onAddMemberClick()}
                     startIcon={<Add />}
                     className={classes.addButton}
-                    id="add-member"
+                    disabled={openAddMember}
                 >
                     {t("AddMember")}
                 </HvButton>
