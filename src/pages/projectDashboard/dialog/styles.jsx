@@ -19,6 +19,7 @@ const useStyles = makeStyles((theme) => ({
         borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
     },
     searchButton: {
+        width: "200px",
         "& .HvInput-adornmentsBox": {
             display: "none"
         }
