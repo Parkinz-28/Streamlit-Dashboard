@@ -30,6 +30,19 @@ const useStyles = makeStyles((theme) => ({
             border: theme.hv.palette.atmosphere.atmo3
         }
     },
+    noResultFound: {
+       padding: "100px 400px"
+    },
+    noResultFoundText: {
+        fontWeight: "bold",
+        fontSize: "10px",
+        color: theme.hv.palette.atmosphere.atmo5,
+        padding: "30px 0px"
+    },
+    userIcon: {
+        margin: "0px 10px 0px 0px",
+        color: theme.hv.palette.atmosphere.atmo4
+    },
     addButton: {
         border: `1px solid ${theme.hv.palette.accent.acce1}`
     },
@@ -207,7 +220,9 @@ const useStyles = makeStyles((theme) => ({
     },
     field_userProfile_Name_ForDesktop: {
         flex: "1",
-        marginLeft: "2.5px"
+        marginLeft: "2.5px",
+        fontWeight: "bold",
+        fontSize: "14px"
     },
     field_userRoleDescription_ForDesktop: {
         display: "flex",

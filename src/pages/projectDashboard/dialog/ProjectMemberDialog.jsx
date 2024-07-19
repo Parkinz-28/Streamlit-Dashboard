@@ -16,7 +16,7 @@ import {
     HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
-import { Add } from "@hitachivantara/uikit-react-icons";
+import { Add, User } from "@hitachivantara/uikit-react-icons";
 import useStyles from "./styles";
 import { projectStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -199,7 +199,17 @@ const ProjectMemberDialog = (props) => {
     };
 
     const getAllAddedMember = () => {
-        return memberRoleDetails ? memberRoleDetails?.map((role, index) => (
+
+        if (!memberRoleDetails || memberRoleDetails?.length <= 0) {
+            return (
+            <div className={classes.noResultFound}>
+                <User  iconSize="M"/>
+                <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound")}</HvTypography>
+            </div>
+            )
+        };
+
+        return memberRoleDetails?.map((role, index) => (
             <div className={memberDialogCss.inputContainer} key={role?.user_id}>
                 <div className={memberDialogCss.userProfile}>
                     <span className={memberDialogCss.userProfilePic}>
@@ -210,7 +220,7 @@ const ProjectMemberDialog = (props) => {
                 {renderRoleDesInput(role, index)}
                 {renderRoleDropdown(role, index)}
             </div>
-        )) : "";
+        ));
     };
 
     const renderHeaderElements = () => {
