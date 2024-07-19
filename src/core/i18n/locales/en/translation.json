@@ -625,7 +625,7 @@
   "Owner": "Owner",
   "EnterProjectRole": "Enter project role",
   "AddedMember": "Added member",
-  "ProjectRoleAdded": "Project role has been added successfully",
+  "ProjectRoleAdded": "Project members updated",
   "FailedToUpdateDetails": "Failed to update details",
   "SelectProjectRole": "Select project role",
   "FailedToGetMemberDetails": "Failed to get member details",
