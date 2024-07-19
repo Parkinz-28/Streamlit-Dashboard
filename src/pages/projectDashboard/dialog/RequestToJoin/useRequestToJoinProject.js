@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
-import * as yup from "yup";
+import { useParams } from 'react-router-dom';
+import { useMutation } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 import { INVALID, VALID } from "@core/constants";
+import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mutations";
+import * as yup from "yup";
 import useStyles from "../styles";
 
 const initialDetails = {
@@ -19,7 +22,8 @@ const useRequestToJoinProject = (props) => {
 
     const classes = useStyles();
     const { t } = useTranslation();
-    const ourMediaQuery = useMediaQuery('(min-width:800px)'); 
+    const { urlProjectId } = useParams();
+    const mediaQuery = useMediaQuery('(min-width:800px)'); 
 
     let schemaDetails = {
         projectRole: yup.string().required(t("SelectProjectRole")),
@@ -51,10 +55,12 @@ const useRequestToJoinProject = (props) => {
     const [containerCss, setContainerCss] = useState(viewFrameDesktop);
     const [joinProjectDetails, setJoinProjectDetails] = useState(initialDetails);
 
+    const [requestToJoin] = useMutation(REQUEST_TO_JOIN_PROJECT);
+
     useEffect(() => {
-        const contanerView = ourMediaQuery ? viewFrameDesktop : viewFrameMobile;
+        const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
         setContainerCss(contanerView);
-    }, [ourMediaQuery]);
+    }, [mediaQuery]);
 
     const parseStatus = (name) => {
         return errors?.[name] ? INVALID : VALID;
@@ -103,9 +109,25 @@ const useRequestToJoinProject = (props) => {
         setJoinProjectDetails((prevState) => ({...prevState, noteDescription: description }));
     };
 
+    //call the api to make a request to join a project
+    const userAddtoProjectRequest = () => {
+        requestToJoin({
+            variables: {
+                "projectid": urlProjectId,
+                "membership_request_details": {    
+                  "project_role": joinProjectDetails.role,     
+                  "role_description": joinProjectDetails.roleDescription,
+                  "note": joinProjectDetails.noteDescription     
+                }         
+            }
+        }).then((res) => {
+            console.log("RG: res ", res);
+        });
+    };
+
     //handler declare to submit the form.
     const onSubmitHandler = (e) => {
-        console.log("RG: submitted!!!!", errors);
+        userAddtoProjectRequest();
     };
 
     return {
