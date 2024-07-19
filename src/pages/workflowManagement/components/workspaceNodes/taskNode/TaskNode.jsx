@@ -16,7 +16,8 @@ import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
-  NO_TAG
+  NO_TAG,
+  ARCHIVED
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
@@ -77,6 +78,11 @@ const TaskNode = (props) => {
   
   const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
   const Fail = statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed;
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+
 
   const useStyles = makeStyles((theme) => ({
     executedStyle: {
@@ -307,6 +313,7 @@ const TaskNode = (props) => {
   }
 
   return (
+    
       <div
         className={className}
         selected={props.selected}
@@ -398,11 +405,11 @@ const TaskNode = (props) => {
             adjustCanvasViewport(textareaRef,reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => onDoubleClick()}
+          onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {
-            if (!checkRightClick) {
+            if (!checkRightClick && !disabled) {
               onBlurhandler(e);
             } else return showBorder(false);
           }}
