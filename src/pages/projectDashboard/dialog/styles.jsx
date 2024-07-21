@@ -209,6 +209,21 @@ const useStyles = makeStyles((theme) => ({
         margin: "0 0.25vw",
         alignItems: "center"
     },
+    header_userRoleDescription_ForDesktop: {
+        display: "flex",
+        width: "20vw",
+        margin: "0 0.25vw",
+        alignItems: "center"
+    },
+    header_userProjectRole_ForDesktop: {
+        display: "flex",
+        width: "15vw",
+        margin: "0 0.25vw",
+        alignItems: "center",
+        "& .HvBaseDropdown-selection" : {
+            height: "32px"
+        }
+    },
     field_userProfile_ForDesktop: {
         display: "flex",
         width: "20vw",
@@ -225,16 +240,12 @@ const useStyles = makeStyles((theme) => ({
         fontSize: "14px"
     },
     field_userRoleDescription_ForDesktop: {
-        display: "flex",
         width: "20vw",
         margin: "0 0.25vw",
-        alignItems: "center"
     },
     field_userProjectRole_ForDesktop: {
-        display: "flex",
         width: "15vw",
         margin: "0 0.25vw",
-        alignItems: "center",
         "& .HvBaseDropdown-selection" : {
             height: "32px"
         }

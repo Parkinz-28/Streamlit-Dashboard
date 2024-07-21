@@ -33,6 +33,8 @@ const useProjectMemberDialog = (props) => {
     inputContainer: classes.memberProjectInputContainer_ForDesktop,
     inputHeaderContainer: classes.memberProjectInputHeaderContainer_ForDesktop,
     userProfileHeader: classes.header_userProfile_ForDesktop,
+    userRoleDescHeader: classes.header_userRoleDescription_ForDesktop,
+    userProjectRoleHeader: classes.header_userProjectRole_ForDesktop,
     userProfile: classes.field_userProfile_ForDesktop,
     userProfilePic: classes.field_userProfile_icon_ForDesktop,
     userProfileName: classes.field_userProfile_Name_ForDesktop,
@@ -84,7 +86,8 @@ const useProjectMemberDialog = (props) => {
     handleSubmit,
     formState: { errors },
     control,
-    setValue
+    setValue,
+    reset
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -266,11 +269,14 @@ const useProjectMemberDialog = (props) => {
 
   const handleSelectedValue = (val) => {
     const newValue = getNewAddedMemberList(val);
-    const newFilteredResult = [...memberRoleDetails, newValue];
-    const sortingResult = getOrderedList(newFilteredResult)
-    setMemberRoleDetails(sortingResult);
+    const newFilteredResult = [newValue, ...memberRoleDetails];
+    newFilteredResult?.length && newFilteredResult?.map((role, index) => {
+      setValue(("projectRole" + index), role?.project_role, { shouldValidate: false })
+    });
+    setMemberRoleDetails(newFilteredResult);
     setExpanded(false)
     dispatch(setIsDirty(true))
+    reset();
   }
 
   const closeProjectMemberDialog = () => {

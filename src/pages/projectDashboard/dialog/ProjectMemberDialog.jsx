@@ -277,7 +277,7 @@ const ProjectMemberDialog = (props) => {
                                         {t("Member")}
                                     </HvTypography>
                                 </div>
-                                <div className={`${memberDialogCss.userDescription}`}>
+                                <div className={`${memberDialogCss.userRoleDescHeader}`}>
                                     <HvTypography
                                         className={classes.columnTextFont}
                                     >
@@ -287,7 +287,7 @@ const ProjectMemberDialog = (props) => {
                                         <img alt="user-info" src={ICONS.INFO} className={classes.roleDescInfo}></img>
                                     </HvTooltip>
                                 </div>
-                                <div className={`${memberDialogCss.userRole}`}>
+                                <div className={`${memberDialogCss.userProjectRoleHeader}`}>
                                     <HvTypography
                                         className={classes.columnTextFont}
                                     >
