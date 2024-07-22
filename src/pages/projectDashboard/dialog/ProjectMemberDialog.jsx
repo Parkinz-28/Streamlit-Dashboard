@@ -24,12 +24,14 @@ import ProfilePic from "@components/profilePic/ProfilePic";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
+import { onError } from "@apollo/client/link/error";
 
 
 const ProjectMemberDialog = (props) => {
     const {
         control,
         inputRef,
+        onError,
         onSubmit,
         setValue,
         parseStatus,
@@ -203,10 +205,10 @@ const ProjectMemberDialog = (props) => {
 
         if (!memberRoleDetails || memberRoleDetails?.length <= 0) {
             return (
-            <div className={classes.noResultFound}>
-                <User  iconSize="M"/>
-                <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
-            </div>
+                <div className={classes.noResultFound}>
+                    <User iconSize="M" />
+                    <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
+                </div>
             )
         };
 
@@ -264,7 +266,7 @@ const ProjectMemberDialog = (props) => {
             >
                 {t("ProjectMemberLabel")}
             </HvDialogTitle>
-            <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
+            <form onSubmit={handleSubmit(onSubmit, onError)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>
                     {renderHeaderElements()}
                     {props?.isLoading ?

@@ -54,6 +54,7 @@ const useProjectMemberDialog = (props) => {
   };
 
   const [expanded, setExpanded] = useState(false);
+  const [searchValue, setSearchValue] = useState(false);
   const [filteredResult, setFilteredResult] = useState();
   const [openAddMember, setOpenAddMember] = useState(false);
   const [addMemberSuggestionList, setAddMemberSuggestionList] = useState();
@@ -92,6 +93,28 @@ const useProjectMemberDialog = (props) => {
     resolver: yupResolver(schema),
   });
 
+  useEffect(() => {
+    getInitialMembersInProject();
+  }, [])
+
+  useEffect(() => {
+    const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
+    setMemberDialogCss(contanerView);
+  }, [mediaQuery]);
+
+  const onError = (errors) => {
+    const error = Object.keys(errors).length;
+    if (error) {
+      searchValueMemberChange("")
+    };
+  };
+
+  const onSubmit = (data) => {
+    if (isDirty) {
+      updateProjectMembers();
+    };
+  };
+
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
   };
@@ -103,19 +126,6 @@ const useProjectMemberDialog = (props) => {
       return "";
     }
   };
-
-  useEffect(() => {
-    getInitialMembersInProject();
-  }, [])
-
-  useEffect(() => {
-    const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
-    setMemberDialogCss(contanerView);
-  }, [mediaQuery]);
-
-  const onSubmit = (e) => {
-    updateProjectMembers();
-  }
 
   const updateProjectRole = (value, index) => {
     const updatedList = memberRoleDetails;
@@ -239,6 +249,7 @@ const useProjectMemberDialog = (props) => {
         user?.app_user?.family_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.email_id?.toLowerCase().includes(trimmedInput?.toLowerCase()))
       setMemberRoleDetails(searchExistingMember)
+      setSearchValue(true)
     }
     else {
       setMemberRoleDetails(originalMemberRoleDetails)
@@ -301,6 +312,7 @@ const useProjectMemberDialog = (props) => {
   return {
     control,
     inputRef,
+    onError,
     onSubmit,
     setValue,
     parseStatus,
