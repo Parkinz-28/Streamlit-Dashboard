@@ -113,7 +113,6 @@ const initialState = {
   openTaskHistoryView: false,
   openHistoryDialogView: false,
   isWorkspaceOutdated: false,
-  isDirty: false,
 };
 
 PropTypes.checkPropTypes(
@@ -652,9 +651,6 @@ export const workspaceSlice = createSlice({
     },
     getStatusOfPublishBtnOnCanvasLoad: (state, action) => {
       state.isWorkspaceOutdated = action.payload
-    },
-    setIsDirty: (state, action) => {
-      state.isDirty = action.payload
     }
   },
 });
@@ -709,7 +705,6 @@ export const {
   setOpenTaskHistoryView,
   setOpenHistoryDialogView,
   getStatusOfPublishBtnOnCanvasLoad,
-  setIsDirty,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

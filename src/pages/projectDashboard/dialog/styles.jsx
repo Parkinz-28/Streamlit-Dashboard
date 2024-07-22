@@ -152,6 +152,13 @@ const useStyles = makeStyles((theme) => ({
     popperStyle: {
         width: "300px"
     },
+    popperInfoStyle: {
+        width: "240px"
+    },
+    tooltipListStyle: {
+        padding: "0px 20px",
+        lineHeight: "21px"
+    },
 
     //css for members project dialog
     memberProjectDialogPopUp: {
@@ -195,7 +202,7 @@ const useStyles = makeStyles((theme) => ({
         width: "58vw",
         display: "flex",
         flexDirection: "row",
-        margin: "8px 0"
+        margin: "18px 0"
     },
     searchAddMemberButton_ForDesktop: {
         width: "58vw",
@@ -227,11 +234,16 @@ const useStyles = makeStyles((theme) => ({
     field_userProfile_ForDesktop: {
         display: "flex",
         width: "20vw",
-        margin: "0 0.25vw",
+        height: "30px",
+        margin: "0 0.05vw",
         alignItems: "center"
     },
     field_userProfile_icon_ForDesktop: {
-        width: "40px"
+        margin: "2px 5px 0px 0px",
+        "& .HvAvatar-status.HvAvatar-SM" : {
+            width: "32px",
+            height: "32px"
+        }
     },
     field_userProfile_Name_ForDesktop: {
         flex: "1",

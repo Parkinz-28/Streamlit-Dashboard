@@ -14,7 +14,7 @@ import { GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/que
 import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mutations";
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setIsDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import * as yup from "yup";
 import useStyles from "./styles";
 
@@ -55,9 +55,8 @@ const useProjectMemberDialog = (props) => {
 
   const [expanded, setExpanded] = useState(false);
   const [filteredResult, setFilteredResult] = useState();
-  const [showExpanded, setShowExpanded] = useState(false);
   const [openAddMember, setOpenAddMember] = useState(false);
-  const [addNewMemberList, setAddNewMemberList] = useState();
+  const [addMemberSuggestionList, setAddMemberSuggestionList] = useState();
   const [searchAllMember, setSearchAllMember] = useState("");
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
@@ -68,14 +67,14 @@ const useProjectMemberDialog = (props) => {
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
 
-  const isDirty = useSelector((state) => state.workspaceStore.isDirty);
+  const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
 
   let schemaDetails = {};
   memberRoleDetails.forEach((element, index) => {
-    schemaDetails["projectRole" + index] = yup
+    schemaDetails["projectRole" + element?.user_id] = yup
       .string()
       .required(t("SelectProjectRole"));
-    schemaDetails["roleDescription" + index] = yup
+    schemaDetails["roleDescription" + element?.user_id] = yup
       .string()
       .max(50, t("RoleDescriptionErrorMsg"));
   });
@@ -86,8 +85,7 @@ const useProjectMemberDialog = (props) => {
     handleSubmit,
     formState: { errors },
     control,
-    setValue,
-    reset
+    setValue
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -106,7 +104,7 @@ const useProjectMemberDialog = (props) => {
 
   
   useEffect(() => {
-    memberProjectRole();
+    getInitialMembersInProject();
   }, [])
 
   useEffect(() => {
@@ -115,21 +113,21 @@ const useProjectMemberDialog = (props) => {
   }, [mediaQuery]);
 
   const onSubmit = (e) => {
-    addNewMembers()
+    updateProjectMembers();
   }
 
   const updateProjectRole = (value, index) => {
     const updatedList = memberRoleDetails;
     updatedList[index].project_role = value
     setMemberRoleDetails(updatedList);
-    dispatch(setIsDirty(true))
+    dispatch(setIsMemberDialogDirty(true))
   }
 
   const updateProjectRoleDes = (value, index) => {
     let updatedList = [...memberRoleDetails];
     updatedList[index].role_desc = value;
     setMemberRoleDetails(updatedList);
-    dispatch(setIsDirty(true))
+    dispatch(setIsMemberDialogDirty(true))
   }
 
   const getNewFilteredResult = (labelAddResults, input) => {
@@ -146,12 +144,12 @@ const useProjectMemberDialog = (props) => {
       const token = data?.accessToken;
       getAllProjectRoles(token)
         .then((res) => {
-          setAddNewMemberList(res)
+          setAddMemberSuggestionList(res)
         })
     })
   }
 
-  const addNewMembers = () => {
+  const updateProjectMembers = () => {
     addProjectMember({
       variables: {
         "p_project": {
@@ -162,14 +160,14 @@ const useProjectMemberDialog = (props) => {
     }).then(res => {
       displaySuccessSnackBar(t('ProjectRoleAdded'));
       props?.closeMemberDialog();
-      dispatch(setIsDirty(false))
+      dispatch(setIsMemberDialogDirty(false))
     })
       .catch(() => {
         displayErrorSnackBar(t('FailedToUpdateDetails'))
       });
   }
 
-  const memberProjectRole = () => {
+  const getInitialMembersInProject = () => {
     getProjectMemberRole({
       variables: {
         projectid: urlProjectId
@@ -179,7 +177,7 @@ const useProjectMemberDialog = (props) => {
     }).then((res) => {
       const memberRoles = res?.data?.member_project_role;
       memberRoles.length && memberRoles.map((role, index) => {
-        setValue(("projectRole" + index), role?.project_role, { shouldValidate: true })
+        setValue(("projectRole" + role?.user_id), role?.project_role, { shouldValidate: true })
       });
       const sortingResult = getOrderedList(memberRoles)
       setMemberRoleDetails(sortingResult);
@@ -214,7 +212,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getMembersSuggestions = () => {
-    setShowExpanded(true);
+    setExpanded(true);
   }
 
   const searchValueChange = (event) => {
@@ -222,7 +220,7 @@ const useProjectMemberDialog = (props) => {
     if (input !== "") {
       setExpanded(true)
       const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
-      const newFilteredResults = getNewFilteredResult(addNewMemberList?.data?.success, input)
+      const newFilteredResults = getNewFilteredResult(addMemberSuggestionList?.data?.success, input)
       const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
       setFilteredResult(seacrhedUserResult)
     }
@@ -272,12 +270,12 @@ const useProjectMemberDialog = (props) => {
     const newValue = getNewAddedMemberList(val);
     const newFilteredResult = [newValue, ...memberRoleDetails];
     newFilteredResult?.length && newFilteredResult?.map((role, index) => {
-      setValue(("projectRole" + index), role?.project_role, { shouldValidate: false })
+      setValue(("projectRole" + role?.user_id), role?.project_role, { shouldValidate: false })
     });
     setMemberRoleDetails(newFilteredResult);
+    setOriginalMemberRoleDetails(newFilteredResult);
     setExpanded(false)
-    dispatch(setIsDirty(true))
-    reset();
+    dispatch(setIsMemberDialogDirty(true))
   }
 
   const closeProjectMemberDialog = () => {
@@ -312,7 +310,6 @@ const useProjectMemberDialog = (props) => {
     //Exporting states & variables
     expanded,
     setExpanded,
-    showExpanded,
     openAddMember,
     filteredResult,
     searchAllMember,

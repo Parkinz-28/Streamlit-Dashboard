@@ -38,7 +38,6 @@ const ProjectMemberDialog = (props) => {
         //Importing states & variables
         expanded,
         setExpanded,
-        showExpanded,
         openAddMember,
         filteredResult,
         searchAllMember,
@@ -68,18 +67,19 @@ const ProjectMemberDialog = (props) => {
     const getToolTipContent = () => {
         return (
             <div className={classes.popperStyle}>
-                <HvTypography className={classes.tooltipListStyle}>
-                    <ui>
+                <HvTypography>
+                    <ul className={classes.tooltipListStyle}>
                         <li>{OWNER_DESCRIPTION}</li>
                         <li>{EDITOR_DESCRIPTION}</li>
                         <li>{VIEWER_RESTRICTION}</li>
-                    </ui>
+                    </ul>
                 </HvTypography>
             </div>
         );
     };
 
     const getUserName = (givenName, familyName) => {
+        console.log(givenName, familyName, "familyname")
         return givenName + ' ' + familyName
     }
 
@@ -91,7 +91,7 @@ const ProjectMemberDialog = (props) => {
     const projectDropdownValues = [
         { label: t("Owner"), value: t("Owner") },
         { label: t("Editor"), value: t("Editor") },
-        { label: t("VIEWER"), value: t("VIEWER") },
+        { label: t("Viewer"), value: t("Viewer") },
     ];
 
     const getDropdownValues = (role) => {
@@ -131,7 +131,7 @@ const ProjectMemberDialog = (props) => {
             <HvSuggestions
                 className={classes.suggestInput}
                 anchorEl={inputRef?.current?.parentElement}
-                expanded={expanded && showExpanded && newFilteredResult?.length > 0}
+                expanded={expanded && newFilteredResult?.length > 0}
                 onSuggestionSelected={(e, val) => handleSelectedValue(val)}
                 onClose={() => setExpanded(false)}
                 suggestionValues={newFilteredResult?.slice(0, 10)}
@@ -151,7 +151,7 @@ const ProjectMemberDialog = (props) => {
     const renderRoleDesInput = (role, index) => {
         return (
             <Controller
-                name={"roleDescription" + [index]}
+                name={"roleDescription" + [role?.user_id]}
                 control={control}
                 render={({ field: { name } }) => (
                     <HvTooltip title={<HvTypography>{role?.role_desc}</HvTypography>}>
@@ -166,7 +166,7 @@ const ProjectMemberDialog = (props) => {
                             onChange={(event) => {
                                 const value = event.target.value
                                 updateProjectRoleDes(value, index)
-                                setValue("roleDescription" + [index], value, { shouldValidate: true });
+                                setValue("roleDescription" + [role?.user_id], value, { shouldValidate: true });
                             }}
                         />
                     </HvTooltip>
@@ -178,7 +178,7 @@ const ProjectMemberDialog = (props) => {
     const renderRoleDropdown = (role, index) => {
         return (
             <Controller
-                name={"projectRole" + [index]}
+                name={"projectRole" + [role?.user_id]}
                 control={control}
                 render={({ field: { name } }) => (
                     <HvDropdown
@@ -188,10 +188,11 @@ const ProjectMemberDialog = (props) => {
                         readOnly={isProjectArchived}
                         className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userRole}`}
                         values={getDropdownValues(role)}
+                        singleSelectionToggle={false}
                         onChange={(selection) => {
                             const value = selection?.label;
                             updateProjectRole(selection?.label, index);
-                            setValue("projectRole" + [index], value, { shouldValidate: true });
+                            setValue("projectRole" + [role?.user_id], value, { shouldValidate: true });
                         }}
                     />
                 )}
@@ -243,7 +244,7 @@ const ProjectMemberDialog = (props) => {
                     onClick={() => onAddMemberClick()}
                     startIcon={<Add />}
                     className={classes.addButton}
-                    disabled={openAddMember}
+                    disabled={openAddMember || isProjectArchived}
                 >
                     {t("AddMember")}
                 </HvButton>
@@ -284,7 +285,7 @@ const ProjectMemberDialog = (props) => {
                                     >
                                         {t("RoleDescription")}
                                     </HvTypography>
-                                    <HvTooltip title={<HvTypography>{t("ProjectMemberDescription")}</HvTypography>}>
+                                    <HvTooltip title={<div className={classes.popperInfoStyle}><HvTypography>{t("ProjectMemberDescription")}</HvTypography></div>}>
                                         <img alt="user-info" src={ICONS.INFO} className={classes.roleDescInfo}></img>
                                     </HvTooltip>
                                 </div>
