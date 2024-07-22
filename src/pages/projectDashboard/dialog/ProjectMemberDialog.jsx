@@ -205,7 +205,7 @@ const ProjectMemberDialog = (props) => {
             return (
             <div className={classes.noResultFound}>
                 <User  iconSize="M"/>
-                <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound")}</HvTypography>
+                <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
             </div>
             )
         };
