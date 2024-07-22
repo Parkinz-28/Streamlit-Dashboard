@@ -162,8 +162,9 @@ const useProjectMemberDialog = (props) => {
     }).then(res => {
       displaySuccessSnackBar(t('ProjectRoleAdded'));
       props?.closeMemberDialog();
+      dispatch(setIsDirty(false))
     })
-      .catch(error => {
+      .catch(() => {
         displayErrorSnackBar(t('FailedToUpdateDetails'))
       });
   }
@@ -184,7 +185,7 @@ const useProjectMemberDialog = (props) => {
       setMemberRoleDetails(sortingResult);
       setOriginalMemberRoleDetails(sortingResult);
       props?.setIsLoading(false)
-    }).catch((err) => {
+    }).catch(() => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
     })
   }
@@ -212,7 +213,7 @@ const useProjectMemberDialog = (props) => {
     return displayMemberName;
   }
 
-  const getMembersSuggestions = (val, key) => {
+  const getMembersSuggestions = () => {
     setShowExpanded(true);
   }
 

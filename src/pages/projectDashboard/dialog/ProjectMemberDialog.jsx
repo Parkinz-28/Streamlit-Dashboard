@@ -15,15 +15,16 @@ import {
     HvDropdown,
     HvLoading,
 } from "@hitachivantara/uikit-react-core";
-import { ICONS } from "@assets/icons/icons";
 import { Add, User } from "@hitachivantara/uikit-react-icons";
-import useStyles from "./styles";
+import { ICONS } from "@assets/icons/icons";
 import { projectStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
-import useProjectMemberDialog from "./useProjectMemberDialog";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import useStyles from "./styles";
+import useProjectMemberDialog from "./useProjectMemberDialog";
+
 
 const ProjectMemberDialog = (props) => {
     const {
@@ -123,7 +124,7 @@ const ProjectMemberDialog = (props) => {
                 value={searchAllMember}
                 inputRef={inputRef}
                 onChange={searchValueChange}
-                onClick={(e, val) => { getMembersSuggestions(val) }}
+                onClick={() => { getMembersSuggestions() }}
                 suggestionListCallback={(val) => handleAutoSuggestion(val)}
                 className={`${appStyles.inputDefaultStyle} ${classes.searchAddMember}`}
             ></HvInput>
