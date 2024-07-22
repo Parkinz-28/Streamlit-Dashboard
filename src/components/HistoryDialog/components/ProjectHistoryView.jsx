@@ -77,6 +77,11 @@ const useStyles = makeStyles((theme) => ({
     memberLeftStyle: {
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
         marginLeft: "5px"
+    },
+    memberIconStyle: {
+        width: "18px",
+        height: "22px" ,
+        marginLeft:"8px"
     }
 }));
 
@@ -91,7 +96,9 @@ const ProjectHistoryView = (props) => {
                     <>
                         <div className={styling.sectionStyle}>
                             <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                {projectCreate ? <Add /> : <Tool />}
+                            {audit.action === MEMBER_LEFT 
+                                ? <img alt="user-info" className={styling.memberIconStyle} src={ICONS.MEMBERS} /> 
+                                : (projectCreate ? <Add /> : <Tool />)}
                             </HvTypography>
                             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
