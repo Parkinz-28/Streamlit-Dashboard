@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
     filterStatus: "",
+    isMemberDialogDirty: false
 };
 
 export const projectManagementSlice = createSlice({
@@ -10,6 +11,9 @@ export const projectManagementSlice = createSlice({
   reducers: {
     setFilterStatus: (state,action) => {
       state.filterStatus = action.payload;
+    },
+    setIsMemberDialogDirty: (state, action) => {
+      state.isMemberDialogDirty = action.payload
     }
   }
 });
@@ -17,6 +21,7 @@ export const projectManagementSlice = createSlice({
 export const {
   filterStatus,
   setFilterStatus,
+  setIsMemberDialogDirty
  } = projectManagementSlice.actions;
 
 export default projectManagementSlice.reducer;

@@ -441,7 +441,7 @@
   "OUTPUT": "Output",
   "ProjectAdministrator": "Administrator",
   "Role": "roles",
-  "VIEWER": "Viewer",
+  "Viewer": "Viewer",
   "Engineer": "Engineer",
   "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted",
   "CanNotModifyErrorMsg": "The number of stations cannot be modified after the project has been created.",
@@ -626,8 +626,8 @@
   "Owner": "Owner",
   "EnterProjectRole": "Enter project role",
   "AddedMember": "Added member",
-  "ProjectRoleAdded": "Project role has been added successfully",
-  "FailedToUpdateDetails": "Failed to update details",
+  "ProjectRoleAdded": "Project members updated",
+  "FailedToUpdateDetails": "Failed to update project members",
   "SelectProjectRole": "Select project role",
   "FailedToGetMemberDetails": "Failed to get member details",
   "FailedToSearchMember": "Failed to search member",
@@ -640,5 +640,5 @@
   "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
   "MemberModified": "Member modified",
   "RemovedMember" : " Removed Member",
-  "NoResultsFound": "No results found"
+  "NoResultsFound": "no results"
 }
