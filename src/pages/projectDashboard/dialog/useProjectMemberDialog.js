@@ -40,6 +40,9 @@ const useProjectMemberDialog = (props) => {
   const { instance } = useMsal();
   const inputRef = useRef(null);
   const { t } = useTranslation();
+  
+  const accountId = instance?.getActiveAccount()?.localAccountId;
+  const isAddToJoinButtonShow = memberRoleDetails.find(member => {return member.user_id === accountId}) === undefined;
 
   let schemaDetails = {};
   memberRoleDetails.forEach((element, index) => {
@@ -295,6 +298,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   return {
+    isAddToJoinButtonShow,
     openAddMember,
     closeProjectMemberDialog,
     onAddMemberClick,

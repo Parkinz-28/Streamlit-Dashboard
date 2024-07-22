@@ -61,6 +61,7 @@ const ProjectMemberDialog = (props) => {
         updateProjectRoleDes,
         memberRoleDetails,
         getAccess,
+        isAddToJoinButtonShow
     } = useProjectMemberDialog(props);
 
     const classes = useStyles();
@@ -269,7 +270,7 @@ const ProjectMemberDialog = (props) => {
                 customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
             >
                 {t("ProjectMemberLabel")}
-                <div className={classes.addToProjectButtonWrapper}>
+                {!props?.isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
                     <HvButton
                         category="ghost"
                         className={classes.addToProjectButton}
@@ -277,7 +278,7 @@ const ProjectMemberDialog = (props) => {
                     >
                         {t("RequestToJoin")}
                     </HvButton>
-                </div>
+                </div>)}
             </HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>

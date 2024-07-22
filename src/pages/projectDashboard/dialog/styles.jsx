@@ -423,6 +423,9 @@ const useStyles = makeStyles((theme) => ({
         },
         "& .HvDialogTitle-root": {
             padding: "20px 1.5vw"
+        },
+        "& .HvBaseDropdown-selection": {
+            height: "31.5px"
         }
     },
     joinProjectContainerForDesktop: {

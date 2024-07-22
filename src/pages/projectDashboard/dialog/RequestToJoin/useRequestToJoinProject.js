@@ -6,6 +6,7 @@ import { useMutation } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 import { INVALID, VALID } from "@core/constants";
+import useSnackBarService from '@core/utilities/useSnackBarService';
 import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mutations";
 import * as yup from "yup";
 import useStyles from "../styles";
@@ -24,7 +25,9 @@ const useRequestToJoinProject = (props) => {
     const { t } = useTranslation();
     const { urlProjectId } = useParams();
     const mediaQuery = useMediaQuery('(min-width:800px)'); 
-
+    const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
+    
+    //This schema's to check the validity of each fields
     let schemaDetails = {
         projectRole: yup.string().required(t("SelectProjectRole")),
         roleDescription: yup.string().max(50, t("RoleDescriptionErrorMsg")),
@@ -120,13 +123,16 @@ const useRequestToJoinProject = (props) => {
                   "note": joinProjectDetails.noteDescription     
                 }         
             }
-        }).then((res) => {
-            console.log("RG: res ", res);
+        }).then(() => {
+            closeJoinProjectDialogHandler();
+            displaySuccessSnackBar(t('RequestSent'));
+        }).catch(() => {
+            displayErrorSnackBar(t('RequestFailed'))
         });
     };
 
     //handler declare to submit the form.
-    const onSubmitHandler = (e) => {
+    const onSubmitHandler = () => {
         userAddtoProjectRequest();
     };
 

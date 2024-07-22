@@ -639,5 +639,7 @@
   "RequestAccessToGridStar": "request access to GridStar",
   "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
   "NoteDescriptionErrorMsg": "Description must be between 1 and 500 characters long.",
-  "MemberModified": "Member modified"
+  "MemberModified": "Member modified",
+  "RequestSent": "Request sent",
+  "RequestFailed": "Request failed"
 }
