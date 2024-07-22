@@ -79,7 +79,6 @@ const ProjectMemberDialog = (props) => {
     };
 
     const getUserName = (givenName, familyName) => {
-        console.log(givenName, familyName, "familyname")
         return givenName + ' ' + familyName
     }
 

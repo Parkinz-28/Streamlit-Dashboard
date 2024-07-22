@@ -62,7 +62,7 @@ const useProjectMemberDialog = (props) => {
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
   const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
   const [originalMemberRoleDetails, setOriginalMemberRoleDetails] = useState([]);
- 
+
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
@@ -70,7 +70,7 @@ const useProjectMemberDialog = (props) => {
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
 
   let schemaDetails = {};
-  memberRoleDetails.forEach((element, index) => {
+  originalMemberRoleDetails.forEach((element, index) => {
     schemaDetails["projectRole" + element?.user_id] = yup
       .string()
       .required(t("SelectProjectRole"));
@@ -79,13 +79,15 @@ const useProjectMemberDialog = (props) => {
       .max(50, t("RoleDescriptionErrorMsg"));
   });
 
+
   const schema = yup.object().shape(schemaDetails);
 
   const {
     handleSubmit,
     formState: { errors },
     control,
-    setValue
+    setValue,
+    reset
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -102,7 +104,6 @@ const useProjectMemberDialog = (props) => {
     }
   };
 
-  
   useEffect(() => {
     getInitialMembersInProject();
   }, [])
@@ -154,7 +155,7 @@ const useProjectMemberDialog = (props) => {
       variables: {
         "p_project": {
           "project_id": urlProjectId,
-          "members": memberRoleDetails
+          "members": originalMemberRoleDetails
         }
       }
     }).then(res => {
@@ -269,9 +270,6 @@ const useProjectMemberDialog = (props) => {
   const handleSelectedValue = (val) => {
     const newValue = getNewAddedMemberList(val);
     const newFilteredResult = [newValue, ...memberRoleDetails];
-    newFilteredResult?.length && newFilteredResult?.map((role, index) => {
-      setValue(("projectRole" + role?.user_id), role?.project_role, { shouldValidate: false })
-    });
     setMemberRoleDetails(newFilteredResult);
     setOriginalMemberRoleDetails(newFilteredResult);
     setExpanded(false)
@@ -284,6 +282,7 @@ const useProjectMemberDialog = (props) => {
     } else {
       props?.closeMemberDialog();
     }
+    reset();
   }
 
   const onAddMemberClick = () => {
