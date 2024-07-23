@@ -376,7 +376,19 @@ const useStyles = makeStyles((theme) => ({
             padding: "1vh 0.7vw"
         }
     },
-
+    pendingDisclaimerWrapper: {
+        backgroundColor: "#D3E3F6", 
+        display: "flex", 
+        alignItems: "center", 
+        height: "32px"
+    },
+    pendingDisclaimerIcon: {
+        width: "32px",
+        height: "32px"
+    },
+    pendingDisclaimerText: {
+        marginLeft: "5px"
+    }
 }));
 
 export default useStyles;

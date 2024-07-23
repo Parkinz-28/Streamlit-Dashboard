@@ -64,6 +64,7 @@ const ProjectMemberDialog = (props) => {
     const classes = useStyles();
     const appStyles = defaultAppStyles();
     const { t } = useTranslation();
+    const isAddProjectRequestSent = false;
 
     const isProjectArchived = props?.archived === projectStatus?.Archived.toUpperCase()
 
@@ -270,6 +271,7 @@ const ProjectMemberDialog = (props) => {
                     <HvButton
                         category="ghost"
                         className={classes.addToProjectButton}
+                        disabled={isAddProjectRequestSent}
                         onClick={props?.openJoinProjectDialogHandler}
                     >
                         {t("RequestToJoin")}
@@ -334,6 +336,15 @@ const ProjectMemberDialog = (props) => {
                         </HvButton>
                     </div>
                 </HvDialogActions>
+                {
+                    isAddProjectRequestSent && 
+                    (
+                        <div className={classes.pendingDisclaimerWrapper}>
+                            <img alt="user-info" src={ICONS.INFO} />
+                            <HvTypography className={classes.pendingDisclaimerText}>Hello this is testing message.....</HvTypography>
+                        </div>
+                    )
+                }
             </form>
             {openConfirmationWindow && (
                 <ConfirmationDialogView
