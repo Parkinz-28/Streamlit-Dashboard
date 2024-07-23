@@ -44,7 +44,7 @@ const useRequestToJoinProject = (props) => {
     const { handleSubmit, formState: { errors }, control, setValue } = useForm({ resolver: yupResolver(schema) });
 
     const roles = {
-        viewerRole: t("VIEWER"),
+        viewerRole: t("Viewer"),
         editorRole: t("Editor"),
         ownerRole: t("Owner")
     }
@@ -77,7 +77,7 @@ const useRequestToJoinProject = (props) => {
     useEffect(() => {
         if(isViewerRole) {
             setValue(formFieldNames.PROJECT_ROLE, roles.viewerRole, { shouldValidate: true });
-            setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: roles.viewerRole}))
+            setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: roles.viewerRole}));
         };
     }, [isViewerRole]);
 

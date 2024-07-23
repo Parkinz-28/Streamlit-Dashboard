@@ -205,7 +205,7 @@ const ProjectDashboard = (props) => {
       cursor: "default",
     },
     projectMember: {
-      margin: "0px 5px 0px 20px"
+      margin: "0px 10px 0px 10px"
     },
     loadingStyle: {
       position:'fixed',
@@ -267,7 +267,8 @@ const ProjectDashboard = (props) => {
     leaveProjectbtnStyle: {
       width: "150px",
       lineHeight: "33px",
-      color: theme.hv.palette.semantic.sema4
+      color: theme.hv.palette.semantic.sema4,
+      borderTop:  `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
     },
     publishDetails: {
       display:'flex',
@@ -334,7 +335,7 @@ const ProjectDashboard = (props) => {
   }
   const leaveProjectButton = {
     id: EXIT_PROJECT,
-    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProject")}</HvTypography>,
+    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
     icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
   }
 
@@ -407,7 +408,7 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleProjectMember()}
                   id="config-button"
                 >
-                  {t("Member")}
+                  {t("UsersFilter")}
                 </HvButton>
                 <HvButton
                   category="semantic"
@@ -595,6 +596,7 @@ const ProjectDashboard = (props) => {
               closeMemberDialog={closeMemberDialog}
               isLoading={isLoading}
               setIsLoading={setIsLoading}
+              archived = {projectInfo?.projectStatus}
               openJoinProjectDialogHandler={openJoinProjectDialogHandler}
             />
           )}

@@ -112,7 +112,7 @@ const initialState = {
   assetList: [],
   openTaskHistoryView: false,
   openHistoryDialogView: false,
-  isWorkspaceOutdated: false
+  isWorkspaceOutdated: false,
 };
 
 PropTypes.checkPropTypes(
@@ -704,7 +704,7 @@ export const {
   setAssetList,
   setOpenTaskHistoryView,
   setOpenHistoryDialogView,
-  getStatusOfPublishBtnOnCanvasLoad
+  getStatusOfPublishBtnOnCanvasLoad,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
