@@ -15,7 +15,6 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 import useRequestToJoinProject from "./useRequestToJoinProject";
 
-
 const RequestToJoinProject = (props) => {
     const { toggleJoinProjectDialog } = props;
     const { 
@@ -23,6 +22,8 @@ const RequestToJoinProject = (props) => {
         classes, 
         control, 
         containerCss,
+        isViewerRole,
+        formFieldNames,
         joinProjectDetails,
         handleSubmit,
         parseStatus,
@@ -41,7 +42,7 @@ const RequestToJoinProject = (props) => {
     const renderRoleDesInput = () => {
         return (
             <Controller
-                name={"roleDescription"}
+                name={formFieldNames.ROLE_DESCRIPTION}
                 control={control}
                 render={({ field: { name } }) => (
                     <HvInput
@@ -61,15 +62,16 @@ const RequestToJoinProject = (props) => {
     const renderRoleDropdown = () => {
         return (
             <Controller
-                name={"projectRole"}
+                name={formFieldNames.PROJECT_ROLE}
                 control={control}
                 render={({ field: { name } }) => (
                     <HvDropdown
                         name={name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
-                        values={getAllAccessRoles(joinProjectDetails?.role)}
-                        value={joinProjectDetails?.role}
+                        disabled={isViewerRole}
+                        values={getAllAccessRoles(joinProjectDetails?.[formFieldNames.PROJECT_ROLE])}
+                        value={joinProjectDetails?.[formFieldNames.PROJECT_ROLE]}
                         onChange={(node) => projectRoleChangeHandler(node)}
                         className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
                     />
@@ -82,7 +84,7 @@ const RequestToJoinProject = (props) => {
     const renderNoteTextArea = () => {
         return (
             <Controller
-                name={"noteForOwner"}
+                name={formFieldNames.NOTE_FOR_OWNER}
                 control={control}
                 render={({ field: { name } }) => (
                     <HvTextArea

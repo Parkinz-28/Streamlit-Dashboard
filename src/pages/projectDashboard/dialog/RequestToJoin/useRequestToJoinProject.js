@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from "react-i18next";
+import { useSelector } from 'react-redux';
 import { useForm } from "react-hook-form";
 import { useParams } from 'react-router-dom';
 import { useMutation } from "@apollo/client";
@@ -11,10 +12,16 @@ import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mut
 import * as yup from "yup";
 import useStyles from "../styles";
 
+const formFieldNames = {
+    ROLE_DESCRIPTION: "roleDescription",
+    PROJECT_ROLE: "projectRole",
+    NOTE_FOR_OWNER: "noteForOwner"
+};
+
 const initialDetails = {
-    role: null,
-    roleDescription: null,
-    noteDescription: null
+    [formFieldNames.PROJECT_ROLE]: null,
+    [formFieldNames.ROLE_DESCRIPTION]: null,
+    [formFieldNames.NOTE_FOR_OWNER]: null
 };
 
 const useRequestToJoinProject = (props) => {
@@ -29,17 +36,23 @@ const useRequestToJoinProject = (props) => {
     
     //This schema's to check the validity of each fields
     let schemaDetails = {
-        projectRole: yup.string().required(t("SelectProjectRole")),
-        roleDescription: yup.string().max(50, t("RoleDescriptionErrorMsg")),
-        noteForOwner: yup.string().max(500, t("NoteDescriptionErrorMsg"))
+        [formFieldNames.PROJECT_ROLE]: yup.string().required(t("SelectProjectRole")),
+        [formFieldNames.ROLE_DESCRIPTION]: yup.string().max(50, t("RoleDescriptionErrorMsg")),
+        [formFieldNames.NOTE_FOR_OWNER]: yup.string().max(500, t("NoteDescriptionErrorMsg"))
     };
     const schema = yup.object().shape(schemaDetails);
     const { handleSubmit, formState: { errors }, control, setValue } = useForm({ resolver: yupResolver(schema) });
-    
+
+    const roles = {
+        viewerRole: t("VIEWER"),
+        editorRole: t("Editor"),
+        ownerRole: t("Owner")
+    }
+
     const memberAccessRoles = [
-        { label: t("VIEWER"), value: t("VIEWER") },
-        { label: t("Editor"), value: t("Editor") },
-        { label: t("Owner"),  value: t("Owner") }
+        { label: roles.viewerRole, value: roles.viewerRole },
+        { label: roles.editorRole, value: roles.editorRole },
+        { label: roles.ownerRole,  value: roles.ownerRole }
     ];
 
     //css for desktop mode view.
@@ -59,6 +72,14 @@ const useRequestToJoinProject = (props) => {
     const [joinProjectDetails, setJoinProjectDetails] = useState(initialDetails);
 
     const [requestToJoin] = useMutation(REQUEST_TO_JOIN_PROJECT);
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
+    useEffect(() => {
+        if(isViewerRole) {
+            setValue(formFieldNames.PROJECT_ROLE, roles.viewerRole, { shouldValidate: true });
+            setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: roles.viewerRole}))
+        };
+    }, [isViewerRole]);
 
     useEffect(() => {
         const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
@@ -75,13 +96,13 @@ const useRequestToJoinProject = (props) => {
         };
         return "";
     };
-
+    
     const getAllAccessRoles = (role) => {
         return memberAccessRoles.map(item =>
             ({
                 label: item.label,
                 value: item.value,
-                selected: item.value === role
+                selected: isViewerRole ? item.value === roles.viewerRole : item.value === role
             })
         );
     };
@@ -94,22 +115,22 @@ const useRequestToJoinProject = (props) => {
     //handler declare to set the role description.
     const roleDescriptionChangeHandler = (event) => {
         const description = event.target.value;
-        setValue("roleDescription", description, { shouldValidate: true });
-        setJoinProjectDetails((prevState) => ({...prevState, roleDescription: description }));
+        setValue(formFieldNames.ROLE_DESCRIPTION, description, { shouldValidate: true });
+        setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.ROLE_DESCRIPTION]: description }));
     };
 
     //handler declare to set the role.
     const projectRoleChangeHandler = (node) => {
         const role = node?.label;
-        setValue("projectRole", role, { shouldValidate: true });
-        setJoinProjectDetails((prevState) => ({...prevState, role: role }));
+        setValue(formFieldNames.PROJECT_ROLE, role, { shouldValidate: true });
+        setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: role }));
     };
 
     //handler declare to set the note description.
     const noteDescriptionChangeHandler = (event) => {
         const description = event.target.value;
-        setValue("noteForOwner", description, { shouldValidate: true });
-        setJoinProjectDetails((prevState) => ({...prevState, noteDescription: description }));
+        setValue(formFieldNames.NOTE_FOR_OWNER, description, { shouldValidate: true });
+        setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.NOTE_FOR_OWNER]: description }));
     };
 
     //call the api to make a request to join a project
@@ -118,16 +139,16 @@ const useRequestToJoinProject = (props) => {
             variables: {
                 "projectid": urlProjectId,
                 "membership_request_details": {    
-                  "project_role": joinProjectDetails.role,     
-                  "role_description": joinProjectDetails.roleDescription,
-                  "note": joinProjectDetails.noteDescription     
+                  "project_role": joinProjectDetails?.[formFieldNames.PROJECT_ROLE],     
+                  "role_description": joinProjectDetails?.[formFieldNames.ROLE_DESCRIPTION],
+                  "note": joinProjectDetails?.[formFieldNames.NOTE_FOR_OWNER]     
                 }         
             }
         }).then(() => {
             closeJoinProjectDialogHandler();
             displaySuccessSnackBar(t('RequestSent'));
         }).catch(() => {
-            displayErrorSnackBar(t('RequestFailed'))
+            displayErrorSnackBar(t('RequestFailed'));
         });
     };
 
@@ -141,6 +162,8 @@ const useRequestToJoinProject = (props) => {
         classes,
         control,
         containerCss,
+        isViewerRole,
+        formFieldNames,
         joinProjectDetails,
         handleSubmit,
         parseStatus,
