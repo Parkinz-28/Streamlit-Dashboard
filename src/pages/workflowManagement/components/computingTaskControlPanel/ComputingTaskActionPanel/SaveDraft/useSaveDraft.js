@@ -17,7 +17,6 @@ const useSaveDraft = (props) => {
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
   const [searchParams] = useSearchParams();
 
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [buttonLoader, setButtonLoader] = useState(false);
 
@@ -117,15 +116,8 @@ const useSaveDraft = (props) => {
     }
   };
 
-  // confirmation popup ok click 
-  const handleSaveConfirmation = async () => {
-    setSaveDraftFlag(true);
-    await handleSaveClick();
-    setTimeout(saveApiHandler(shouldDisplayToastMessage), 100);
-  }
-
   return {
-    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog, isDirty, buttonLoader
+    handleSaveDraftClick, isDirty, buttonLoader
   }
 
 };

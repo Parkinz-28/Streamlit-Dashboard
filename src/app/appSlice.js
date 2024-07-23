@@ -5,7 +5,6 @@ const initialState = {
     application: [],
     projects: [],
     studies: [],
-    isLoggingOut: false,
     isViewerRole: false,
 }
 
@@ -27,15 +26,12 @@ export const appSlice = createSlice({
                 }
             });
         },
-        setLogOutState: (state, action) => {
-            state.isLoggingOut = action.payload
-        },
         setViewerRole: (state, action) => {
             state.isViewerRole = action.payload
         }
     },
 });
 
-export const { setViewerRole, setPrivileges, setLogOutState } = appSlice.actions;
+export const { setViewerRole, setPrivileges } = appSlice.actions;
 
 export default appSlice.reducer;

@@ -23,7 +23,6 @@ import {
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
@@ -46,9 +45,6 @@ function TSETaskControlPanelView(props) {
     isLoading,
     handleApiResponse,
     executionStatus,
-    setOpenConfirmationDialog,
-    openConfirmationDialog,
-    handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
@@ -180,14 +176,6 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {openConfirmationDialog && (
-                <ConfirmationDialogView
-                  onConfirmation={handleDiscardDraft}
-                  confirmationMsg={openConfirmationDialog}
-                  setConfirmationMsg={setOpenConfirmationDialog}
-                  messageId={t("DiscardDraftWarningMsg")}
-                />
-              )}
               {isInputsHasAnyValidationErrors ? (
                 <HvButton
                   category="semantic"

@@ -5,13 +5,13 @@ import { useSelector,useDispatch } from 'react-redux';
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { IS_EXPANDED, SORTING_PREFERENCE, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
-import { setLogOutState } from "@app/appSlice";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 
@@ -20,6 +20,7 @@ const useAppBar = () => {
   const location = useLocation();
   const Navigate = useNavigate();
   const { instance } = useMsal();
+  const { displayDefaultConfirmation } = useConfirmationService();
   const userDetails = instance?.getActiveAccount();
   const userNameInfo = userDetails?.name?.split(' ');
   const given_name = userNameInfo && userNameInfo[0] ? userNameInfo[0] : "";
@@ -34,7 +35,6 @@ const useAppBar = () => {
   const [getProjectNameInWorkspace] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
-  const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
@@ -61,7 +61,6 @@ const useAppBar = () => {
   setInterval(() => {
     currentTime = new Date();
     if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
-      dispatch(setLogOutState(true))
       onLogout();
     }
   }, 1000);
@@ -138,19 +137,11 @@ const useAppBar = () => {
     dispatch(setWorkspaceUsedBy(value));
   }, [projectDetail?.project_name]);
 
-  // useEffect to dispatch setLogOutState as false i.e.,isLoggingOutInfo(state) 
-  useEffect(() => {
-    if (!openCloseConfirmationDialog) {
-      dispatch(setLogOutState(false));
-    }
-  }, [openCloseConfirmationDialog])
-
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
     if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
       setAnchorEl(null);
-      setOpenCloseConfirmationDialog(true);
-      dispatch(setLogOutState(true));
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }
     else {
       onLogout()
@@ -168,7 +159,7 @@ const useAppBar = () => {
     setAnchorEl(event.currentTarget);
   };
 
-  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, userInfo, projectInfo }
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, userInfo, projectInfo }
 };
 
 export default useAppBar;

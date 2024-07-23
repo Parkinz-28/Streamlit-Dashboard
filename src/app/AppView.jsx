@@ -15,6 +15,7 @@ import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION 
 import useApp from "./useApp";
 import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
+import DialogsComponent from '@components/appBar/DialogsComponent';
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
@@ -70,6 +71,7 @@ function AppView() {
       `}
       </style>
       <div className="App">
+        <DialogsComponent />
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (

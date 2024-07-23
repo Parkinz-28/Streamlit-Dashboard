@@ -24,7 +24,6 @@ const useTSETaskControlPanel = (props) => {
   const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [isLoading, setIsLoading] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
   const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
@@ -367,8 +366,6 @@ const useTSETaskControlPanel = (props) => {
     isLoading,
     handleApiResponse,
     executionStatus,
-    setOpenConfirmationDialog,
-    openConfirmationDialog,
     handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,

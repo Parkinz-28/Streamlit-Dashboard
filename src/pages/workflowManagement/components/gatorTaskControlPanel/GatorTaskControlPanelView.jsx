@@ -40,8 +40,6 @@ import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 
 function GatorTaskControlPanelView(props) {
   const {
-    handleDiscardDraft,
-    setConfirmationDialog,
     anchorEl,
     showNodeInfo,
     panelToggle,
@@ -49,7 +47,6 @@ function GatorTaskControlPanelView(props) {
     handlePanelClose,
     handleClickInfoEnter,
     handleClickInfoLeave,
-    openConfirmationDialog,
     handleSaveConfirmation,
     openSaveConfirmation,
     setSaveConfirmation,
@@ -530,14 +527,6 @@ function GatorTaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {openConfirmationDialog && (
-                <ConfirmationDialogView
-                  onConfirmation={handleDiscardDraft}
-                  confirmationMsg={openConfirmationDialog}
-                  setConfirmationMsg={setConfirmationDialog}
-                  messageId={t("DiscardDraftWarningMsg")}
-                />
-              )}
               {isInputsHasAnyValidationErrors ? (
                 <HvButton category="semantic" className={classes.validationErrorStyle}>
                    <Fail/>
