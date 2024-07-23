@@ -1064,6 +1064,10 @@ const useWorkSpaceCanvas = (props) => {
             //here all task nodes last labels number will be pushed into the allNodesLabelNumber array
             if (nodeData.type === taskNodeTypes.task) {
               getNumberFromLabel(nodeData.data.label, allNodesLabelNumber);
+              let newNodeLabel =  `${data?.task_name} ${counter === 0 ? "" : counter}`.trim()
+              if(nodeData.data.label.toLowerCase() === newNodeLabel.toLowerCase() && nodeData.data.taskName !== data?.task_name ){
+                counter = counter + 1
+              }
             }
             //if dragged node type is already in the canvas this statement assign a counter value of the specifc type node and +1 for the new dragged node
             if (nodeData.data.taskName === data.task_name) {
@@ -1094,8 +1098,8 @@ const useWorkSpaceCanvas = (props) => {
       
           nodes.forEach((nodeData) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are same
-            if (
-              nodeData.data.label === `${data?.task_name} ${counter}` &&
+            if (nodeData.type === taskNodeTypes.task &&
+              nodeData?.data?.label?.toLowerCase() === `${data?.task_name} ${counter}`.toLowerCase() &&
               nodeData.data.taskName === data?.task_name
             ) {
               counter = maxValOFNode + 1;
@@ -1106,8 +1110,8 @@ const useWorkSpaceCanvas = (props) => {
             //here i am comparing if the new label is not already present in the canvas and check if there task name are not same
             // this condition is because if someone try to change the label of AC cable tp MCT or any other node label, label can be same but task name will be different so it will take the
             //max value for all nodes and +1 if already exists
-            if (
-              nodeData.data.label === `${data?.task_name} ${counter}` &&
+            if (nodeData.type === taskNodeTypes.task &&
+              nodeData.data?.label?.toLowerCase() === `${data?.task_name} ${counter}`.toLowerCase() &&
               nodeData.data.taskName !== data?.task_name
             ) {
               counter = maxValOfAllNodes + 1;
