@@ -640,5 +640,6 @@
   "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
   "MemberModified": "Member modified",
   "RemovedMember" : " Removed Member",
-  "NoResultsFound": "no results"
+  "NoResultsFound": "no results",
+  "AssignedToYou": "Assigned to you"
 }

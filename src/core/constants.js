@@ -700,6 +700,8 @@ export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in t
 export const GET_ALL_PROJECT_ROLES_SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
 export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
 export const MEMBER_LEFT = "MEMBER_LEFT"
-
-
-
+export const IS_EXPANDED = "is_Expanded";
+export const IS_EXPANDED_PINNED = "expandedPinned";
+export const IS_EXPANDED_ALL = "expandedAll";
+export const IS_EXPANDED_ASSIGNED = "expandedAssigned";
+export const IS_EXPANDED_ALL_ARCHIVED = "expandedAllArchived";

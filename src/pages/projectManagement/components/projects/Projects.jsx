@@ -5,13 +5,15 @@ import {
   HvLoading,
   HvSimpleGrid,
   HvTypography,
+  HvAccordion
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Info } from "@hitachivantara/uikit-react-icons";
-import PropTypes, { func } from "prop-types";
+import PropTypes from "prop-types";
 import useProjectGridView from "./useProjects";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { ACTIVE, IS_EXPANDED_PINNED, IS_EXPANDED_ALL, IS_EXPANDED_ASSIGNED, IS_EXPANDED_ALL_ARCHIVED } from "@core/constants";
 
 function Projects({
   initialDisplay,
@@ -27,7 +29,9 @@ function Projects({
   allProjectsRefetch
 }) {
   const { t } = useTranslation();
-  const { pinnedProjectsData, count, fetchMore, projectCardDisplay } =
+  const { handleExpandChange, assignedToYouSortedProjects,
+    sortedPinedProjects, filterStatus,
+    expanded, count, fetchMore, projectCardDisplay } =
     useProjectGridView({
       isPinnedClicked,
       setIsPinnedClicked,
@@ -43,10 +47,10 @@ function Projects({
       overflowY: "scroll",
     },
     textStyles: {
-      marginBottom: "20px",
+      marginBottom: "0px",
     },
     rulerStyles: {
-      margin: "20px 0px",
+      margin: "0px 0px 0px 0px",
       backgroundColor: theme.hv.palette.atmosphere.atmo4,
       height: "1px",
       border: "none",
@@ -54,14 +58,28 @@ function Projects({
     centerLoader: {
       height: "calc(100vh - 150px)",
     },
+    accodionStyle: {
+      marginTop: 6,
+      marginBottom: 12,
+      "& .HvAccordion-label.focus-visible": {
+        boxShadow: "unset",
+      },
+      "& .HvAccordion-label": {
+        flexDirection: "row-reverse",
+        justifyContent: "space-between",
+        paddingLeft: 2,
+      },
+      "& .HvAccordion-label:hover": {
+        borderRadius: 2,
+        background: 'none',
+      },
+      "& .HvAccordion-label:not(:hover)": {
+        borderRadius: 2,
+        background: 'none',
+      }
+    },
   }));
   const pageStyles = useStyles();
-
-  let sortedProjects =
-    pinnedProjectsData &&
-    [...pinnedProjectsData.pinned_project].sort(
-      (a, b) => new Date(b?.project?.updated_at) - new Date(a?.project?.updated_at)
-    );
   const breakPointsArray = [
     { minWidth: 1090, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
@@ -83,30 +101,63 @@ function Projects({
     }
   }
 
-  return (
-    <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-      {sortedProjects && sortedProjects?.length !== 0 ? (
-        <>
-          <HvTypography className={pageStyles.textStyles}>
-            {t("Pinned")}
-          </HvTypography>
-          <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-            {sortedProjects?.map((e, index) => {
-              if (e.project) {
-                return projectCardDisplay(e.project, index);
-              }
-              return null; // Skip rendering if project is null
-            })}
-          </HvSimpleGrid>
-          <hr className={pageStyles.rulerStyles} />
-          <HvTypography className={pageStyles.textStyles}>
-            {t("All")}
-          </HvTypography>
-        </>
-      ) : (
-        ""
-      )}
-      {initialDisplay && (
+  const getAssignedToYouAccordion = (assignedToYouSortedProjects) => {
+    return (
+      <HvAccordion
+        label={<HvTypography className={pageStyles.textStyles}>
+          {t("AssignedToYou")}{assignedToYouSortedProjects?.length && `${" "}(${assignedToYouSortedProjects?.length})`}
+        </HvTypography>}
+        headingLevel={3}
+        className={pageStyles.accodionStyle}
+        expanded={expanded.expandedAssigned}
+        onChange={() => handleExpandChange(IS_EXPANDED_ASSIGNED)}
+      >
+        <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
+          {assignedToYouSortedProjects?.map((e, index) => {
+            if (e.project) {
+              return projectCardDisplay(e.project, index);
+            }
+            return null; // Skip rendering if project is null
+          })}
+        </HvSimpleGrid>
+      </HvAccordion>
+    );
+  };
+
+  const getPinnedAccordion = (sortedPinedProjects) => {
+    return (
+      <HvAccordion
+        label={<HvTypography className={pageStyles.textStyles}>
+          {t("Pinned")}{sortedPinedProjects?.length && `${" "}(${sortedPinedProjects?.length})`}
+        </HvTypography>}
+        headingLevel={3}
+        className={pageStyles.accodionStyle}
+        expanded={expanded.expandedPinned}
+        onChange={() => handleExpandChange(IS_EXPANDED_PINNED)}
+      >
+        <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
+          {sortedPinedProjects?.map((e, index) => {
+            if (e.project) {
+              return projectCardDisplay(e.project, index);
+            }
+            return null; // Skip rendering if project is null
+          })}
+        </HvSimpleGrid>
+      </HvAccordion>
+    );
+  };
+
+  const getAllAccordion = () => {
+    return (
+      <HvAccordion
+        label={<HvTypography className={pageStyles.textStyles}>
+          {t("All")}{allProjectsData?.search_projects.length && `${" "}(${allProjectsData?.search_projects.length})`}
+        </HvTypography>}
+        headingLevel={3}
+        className={pageStyles.accodionStyle}
+        expanded={filterStatus === ACTIVE ? expanded.expandedAll : expanded.expandedAllArchived}
+        onChange={() => handleExpandChange(filterStatus === ACTIVE ? IS_EXPANDED_ALL : IS_EXPANDED_ALL_ARCHIVED)}
+      >
         <InfiniteScroll
           dataLength={count}
           loader={
@@ -141,7 +192,28 @@ function Projects({
             ""
           )}
         </InfiniteScroll>
+      </HvAccordion>
+    );
+  };
+
+  return (
+    <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
+      { sortedPinedProjects?.length !== 0 && filterStatus === ACTIVE && (
+        <>
+          {getPinnedAccordion(sortedPinedProjects)}
+          {<hr className={pageStyles.rulerStyles} />}
+        </>
       )}
+      {assignedToYouSortedProjects?.length !== 0 && filterStatus === ACTIVE && (
+        <>
+          {getAssignedToYouAccordion(assignedToYouSortedProjects)}
+          {<hr className={pageStyles.rulerStyles} />}
+        </>
+      )}
+      {initialDisplay && (
+        getAllAccordion()
+      )}
+      {<hr className={pageStyles.rulerStyles} />}
       {searchDisplay ? (
         allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
