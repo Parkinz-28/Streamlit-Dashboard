@@ -112,6 +112,9 @@ const useRequestToJoinProject = (props) => {
     };
 
     const closeDialog = () => {
+        if(isDirty){
+            dispatch(setIsMemberDialogDirty(false));
+        };
         setToggleJoinProjectDialog(false);
     };
     
