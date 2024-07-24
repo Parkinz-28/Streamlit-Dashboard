@@ -12,25 +12,30 @@ import {
     HvTextArea,
 } from "@hitachivantara/uikit-react-core";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles"; 
+import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 import useRequestToJoinProject from "./useRequestToJoinProject";
+import PropTypes from "prop-types";
 
 const RequestToJoinProject = (props) => {
     const { toggleJoinProjectDialog } = props;
     const { 
         t, 
         classes, 
-        control, 
+        control,
         containerCss,
         isViewerRole,
         formFieldNames,
         joinProjectDetails,
+        openConfirmationWindow,
         handleSubmit,
         parseStatus,
+        closeDialog,
         getAllAccessRoles,
         parseStatusMessage,
         onSubmitHandler,
         projectRoleChangeHandler,
+        setOpenConfirmationWindow,
         roleDescriptionChangeHandler,
         noteDescriptionChangeHandler,
         closeJoinProjectDialogHandler 
@@ -160,8 +165,20 @@ const RequestToJoinProject = (props) => {
                 </HvDialogContent>
                 {renderDialogAction()}
             </form>
+            {openConfirmationWindow && (
+                <ConfirmationDialogView
+                    onConfirmation={closeDialog}
+                    confirmationMsg={openConfirmationWindow}
+                    setConfirmationMsg={setOpenConfirmationWindow}
+                />
+            )}
         </HvDialog>
     );
+};
+
+RequestToJoinProject.propTypes = {
+    toggleJoinProjectDialog: PropTypes.bool,
+    setToggleJoinProjectDialog: PropTypes.func
 };
 
 export default React.memo(RequestToJoinProject);

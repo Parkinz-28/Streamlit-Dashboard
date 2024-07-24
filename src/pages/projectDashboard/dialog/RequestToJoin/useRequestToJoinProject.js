@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from "react-i18next";
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from "react-hook-form";
 import { useParams } from 'react-router-dom';
 import { useMutation } from "@apollo/client";
@@ -9,6 +9,7 @@ import useMediaQuery from '@material-ui/core/useMediaQuery';
 import { INVALID, VALID } from "@core/constants";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mutations";
+import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import * as yup from "yup";
 import useStyles from "../styles";
 
@@ -30,6 +31,7 @@ const useRequestToJoinProject = (props) => {
 
     const classes = useStyles();
     const { t } = useTranslation();
+    const dispatch = useDispatch();
     const { urlProjectId } = useParams();
     const mediaQuery = useMediaQuery('(min-width:800px)'); 
     const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -41,7 +43,7 @@ const useRequestToJoinProject = (props) => {
         [formFieldNames.NOTE_FOR_OWNER]: yup.string().max(500, t("NoteDescriptionErrorMsg"))
     };
     const schema = yup.object().shape(schemaDetails);
-    const { handleSubmit, formState: { errors }, control, setValue } = useForm({ resolver: yupResolver(schema) });
+    const { handleSubmit, formState: { errors }, reset, control, setValue } = useForm({ resolver: yupResolver(schema) });
 
     const roles = {
         viewerRole: t("Viewer"),
@@ -70,9 +72,11 @@ const useRequestToJoinProject = (props) => {
     //maintain all local states
     const [containerCss, setContainerCss] = useState(viewFrameDesktop);
     const [joinProjectDetails, setJoinProjectDetails] = useState(initialDetails);
+    const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
 
     const [requestToJoin] = useMutation(REQUEST_TO_JOIN_PROJECT);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+    const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
 
     useEffect(() => {
         if(isViewerRole) {
@@ -106,10 +110,19 @@ const useRequestToJoinProject = (props) => {
             })
         );
     };
-    
-    //handler declare to close the dialog.
-    const closeJoinProjectDialogHandler = () => {
+
+    const closeDialog = () => {
         setToggleJoinProjectDialog(false);
+    };
+    
+    //handler declare to close the dialog with dirty check.
+    const closeJoinProjectDialogHandler = () => {
+        if(isDirty){
+            setOpenConfirmationWindow(true);
+        }else{
+            closeDialog();
+        };
+        reset();
     };
 
     //handler declare to set the role description.
@@ -117,6 +130,7 @@ const useRequestToJoinProject = (props) => {
         const description = event.target.value;
         setValue(formFieldNames.ROLE_DESCRIPTION, description, { shouldValidate: true });
         setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.ROLE_DESCRIPTION]: description }));
+        dispatch(setIsMemberDialogDirty(true));
     };
 
     //handler declare to set the role.
@@ -124,6 +138,7 @@ const useRequestToJoinProject = (props) => {
         const role = node?.label;
         setValue(formFieldNames.PROJECT_ROLE, role, { shouldValidate: true });
         setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: role }));
+        dispatch(setIsMemberDialogDirty(true));
     };
 
     //handler declare to set the note description.
@@ -131,6 +146,7 @@ const useRequestToJoinProject = (props) => {
         const description = event.target.value;
         setValue(formFieldNames.NOTE_FOR_OWNER, description, { shouldValidate: true });
         setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.NOTE_FOR_OWNER]: description }));
+        dispatch(setIsMemberDialogDirty(true));
     };
 
     //call the api to make a request to join a project
@@ -165,11 +181,14 @@ const useRequestToJoinProject = (props) => {
         isViewerRole,
         formFieldNames,
         joinProjectDetails,
+        openConfirmationWindow,
         handleSubmit,
         parseStatus,
+        closeDialog,
         getAllAccessRoles,
         parseStatusMessage,
         onSubmitHandler,
+        setOpenConfirmationWindow,
         projectRoleChangeHandler,
         roleDescriptionChangeHandler,
         noteDescriptionChangeHandler,

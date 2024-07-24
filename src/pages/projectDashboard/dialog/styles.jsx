@@ -119,9 +119,8 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     loader: {
-        width: 700,
-        height: 200,
-        margin: "0px 0px 0px 100px"
+        width: "100%",
+        height: "200px"
     },
     roleDescInfo: {
         width: "32px",
