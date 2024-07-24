@@ -58,6 +58,7 @@ const useProjectMemberDialog = (props) => {
   const [openAddMember, setOpenAddMember] = useState(false);
   const [addMemberSuggestionList, setAddMemberSuggestionList] = useState();
   const [searchAllMember, setSearchAllMember] = useState("");
+  const [memberList, setMemberList] = useState([]);
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
   const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
@@ -69,7 +70,8 @@ const useProjectMemberDialog = (props) => {
 
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
   const accountId = instance?.getActiveAccount()?.localAccountId;
-  const isAddToJoinButtonShow = memberRoleDetails.find(member => {return member.user_id === accountId}) === undefined;
+  const isAddToJoinButtonShow = memberList.find(member => {return member.user_id === accountId && member.project_members_request_status === null}) === undefined;
+  const isAddToJoinReqPending = memberList.find(member => {return member.user_id === accountId && member.project_members_request_status === "PendingApproval"}) === undefined;
 
   let schemaDetails = {};
   originalMemberRoleDetails.forEach((element, index) => {
@@ -187,12 +189,14 @@ const useProjectMemberDialog = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      const memberRoles = res?.data?.member_project_role;
-      memberRoles.length && memberRoles.map((role, index) => {
+      const memberRoles = res?.data?.fn_get_all_project_members[0]?.project_member?.p_project?.members;
+      const getApprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === null);
+      getApprovedMembers.length && getApprovedMembers.map((role, index) => {
         setValue(("projectRole" + role?.user_id), role?.project_role, { shouldValidate: true })
       });
-      const sortingResult = getOrderedList(memberRoles)
-      setMemberRoleDetails(sortingResult);
+      const sortingResult = getOrderedList(getApprovedMembers);
+      setMemberList(memberRoles);
+      setMemberRoleDetails([...sortingResult]);
       setOriginalMemberRoleDetails(sortingResult);
       props?.setIsLoading(false)
     }).catch(() => {
@@ -331,6 +335,7 @@ const useProjectMemberDialog = (props) => {
     memberDialogCss,
     memberRoleDetails,
     isAddToJoinButtonShow,
+    isAddToJoinReqPending,
     openConfirmationWindow,
     setOpenConfirmationWindow,
     //Exporting Functions

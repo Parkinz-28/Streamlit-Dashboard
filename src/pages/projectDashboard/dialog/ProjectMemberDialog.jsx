@@ -45,6 +45,7 @@ const ProjectMemberDialog = (props) => {
         memberDialogCss,
         memberRoleDetails,
         isAddToJoinButtonShow,
+        isAddToJoinReqPending,
         openConfirmationWindow,
         setOpenConfirmationWindow,
         //Importing Functions
@@ -277,7 +278,7 @@ const ProjectMemberDialog = (props) => {
                     <HvButton
                         category="ghost"
                         className={classes.addToProjectButton}
-                        disabled={isAddProjectRequestSent}
+                        disabled={!isAddToJoinReqPending}
                         onClick={props?.openJoinProjectDialogHandler}
                     >
                         {t("RequestToJoin")}
@@ -343,11 +344,11 @@ const ProjectMemberDialog = (props) => {
                     </div>
                 </HvDialogActions>
                 {
-                    isAddProjectRequestSent && 
+                    !isAddToJoinReqPending && 
                     (
                         <div className={classes.pendingDisclaimerWrapper}>
                             <img alt="user-info" src={ICONS.INFO} />
-                            <HvTypography className={classes.pendingDisclaimerText}>Hello this is testing message.....</HvTypography>
+                            <HvTypography className={classes.pendingDisclaimerText}>{t("pendingOwnerApproval")}</HvTypography>
                         </div>
                     )
                 }

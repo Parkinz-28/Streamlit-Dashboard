@@ -61,9 +61,7 @@ const useStyles = makeStyles((theme) => ({
     },
     actionStyle: {
         "&.HvDialogActions-root": {
-            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-            padding: "15px",
-            margin: "0px 8px 0px 0px"
+            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`
         }
     },
     profilePicSearch: {
@@ -365,7 +363,8 @@ const useStyles = makeStyles((theme) => ({
             display: "none"
         },
         "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
-            padding: "1vh 0.7vw"
+            padding: "1vh 0.7vw",
+            border: "none"
         }
     },
     pendingDisclaimerWrapper: {

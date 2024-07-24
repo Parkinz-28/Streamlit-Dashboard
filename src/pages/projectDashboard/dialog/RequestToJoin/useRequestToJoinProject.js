@@ -164,7 +164,7 @@ const useRequestToJoinProject = (props) => {
                 }         
             }
         }).then(() => {
-            closeJoinProjectDialogHandler();
+            closeDialog();
             displaySuccessSnackBar(t('RequestSent'));
         }).catch(() => {
             displayErrorSnackBar(t('RequestFailed'));
