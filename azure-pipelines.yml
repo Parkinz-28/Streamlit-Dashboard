@@ -2,7 +2,7 @@ trigger:
   branches:
     include:
       - main
-      - dev
+      - deploy3.1-release
   tags:
     include:
       - v*
