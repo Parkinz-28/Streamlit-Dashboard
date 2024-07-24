@@ -177,8 +177,7 @@ const RequestToJoinProject = (props) => {
 };
 
 RequestToJoinProject.propTypes = {
-    toggleJoinProjectDialog: PropTypes.bool,
-    setToggleJoinProjectDialog: PropTypes.func
+    toggleJoinProjectDialog: PropTypes.bool
 };
 
 export default React.memo(RequestToJoinProject);

@@ -367,7 +367,8 @@ ProjectMemberDialog.propTypes = {
     closeMemberDialog: PropTypes.bool,
     openProjectMemberWindow: PropTypes.bool,
     isLoading: PropTypes.bool,
-    archived: PropTypes.string
+    archived: PropTypes.string,
+    openJoinProjectDialogHandler: PropTypes.func
 };
 
 export default ProjectMemberDialog;
