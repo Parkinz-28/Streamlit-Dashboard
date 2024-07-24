@@ -20,7 +20,6 @@ import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
 import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import { useDispatch, useSelector } from 'react-redux';
@@ -301,9 +300,6 @@ const WorkspaceHeaderView = (props) => {
     studyShortName,
     workSpaceSliceInfo,
     handleVersionChange,
-    openDeleteVersionConfirmationPopup,
-    setOpenDeleteVersionConfirmationPopup,
-    handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
@@ -698,16 +694,6 @@ const WorkspaceHeaderView = (props) => {
           setPanel={props.setPanel}
         />
       }    
-      {openDeleteVersionConfirmationPopup && (
-        <ConfirmationDialogView
-          defaultButton={false}
-          onConfirmation={handleDeleteVersion}
-          confirmationMsg={openDeleteVersionConfirmationPopup}
-          setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
-          messageId={t("DeleteVersionConfirmationMessage")}
-          reverseVarint={true}
-        />
-      )}
       {openSaveTemplatePopup && (
         <SaveTemplatePopup
           open={openSaveTemplatePopup}

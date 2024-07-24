@@ -5,6 +5,7 @@ import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
@@ -27,6 +28,7 @@ import jsonLogic from "json-logic-js-enhanced";
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [searchParams, setSearchParams] = useSearchParams();
   const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
@@ -118,10 +120,8 @@ const useComputingTaskControlPanel = (props) => {
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
-  const [openSaveConfirmation, setSaveConfirmation] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
@@ -548,8 +548,8 @@ useEffect(()=>{
     }
   }
 
-  const handleDraftBtnClick = () => {
-    setConfirmationDialog(true);
+  const onDiscardDraftClick = () => {
+    displayDefaultConfirmation({ message: "DiscardDraftWarningMsg", onSubmitCallBackFn: handleDiscardDraft })
   }
 
   const handleDiscardDraft = () => {
@@ -573,7 +573,7 @@ useEffect(()=>{
           let allAliasesData = Object.values(aliasesData || {});
           let allSourceNodeIdArray = []
           let foundNodes = []
-          dispatch(setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));
+          dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
           //props.setUpdatedAt((prevState) => prevState = res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
           allAliasesData?.map((data) => (
@@ -686,11 +686,11 @@ useEffect(()=>{
     isViewerRole,
     validateVectorGeneratorFlag,
     setModelData,
-    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, 
     showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,

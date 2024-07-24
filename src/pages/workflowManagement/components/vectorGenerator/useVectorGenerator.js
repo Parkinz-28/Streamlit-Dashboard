@@ -7,10 +7,12 @@ import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
 import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useVectorGenerator = (props) => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
+    const { displayDefaultConfirmation } = useConfirmationService();
     const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
     const executionStatusFailed = props.executionStatus === taskExecutionStatus.Failed;
     
@@ -22,7 +24,6 @@ const useVectorGenerator = (props) => {
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
-    const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
     
     const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
@@ -129,7 +130,10 @@ const useVectorGenerator = (props) => {
 
     const onCloseVectorGenerator = (flag) => {
         if (isFormDirty) {
-            setOpenConfirmationModal(true)
+            displayDefaultConfirmation({ 
+                message: "VectorGeneratoreDirtyWarningMsg", 
+                onSubmitCallBackFn:() => { handleDirtyCheckConfirmation();} 
+            });
         }
         else {
             props.handleShowHideVectorGenerator(flag);
@@ -526,8 +530,6 @@ const useVectorGenerator = (props) => {
         setIsFormDirty,
         updateAllInputsValidations,
         proptsInputParameterWithType,
-        openConfirmationModal,
-        setOpenConfirmationModal,
         handleDirtyCheckConfirmation,
         modelInput,
         isPublished,

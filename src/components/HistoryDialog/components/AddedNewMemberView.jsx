@@ -17,7 +17,8 @@ const useStyles = makeStyles((theme) => ({
     },
     stationContentStyle: {
         margin: "0px 0px 0px 16px",
-        lineHeight: "21px"
+        lineHeight: "21px",
+        wordWrap: "break-word",
     },
     stateStyle: {
         margin: "1px 0px 0px 5px",
@@ -50,6 +51,7 @@ const AddedNewMemberView = (props) => {
                                 {Member?.username}
                             </HvTypography>
                         </HvDialogContent>
+                        {Member?.role_desc?.length > 0 ?
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationContentStyle}>
                                 {t("RoleDescription")}
@@ -61,7 +63,7 @@ const AddedNewMemberView = (props) => {
                                     <HvTypography className={styling.oldTitleStyle}>{Member?.role_desc}</HvTypography>}
                                 </HvTooltip>
                             </HvTypography>
-                        </HvDialogContent>
+                        </HvDialogContent> : ""}
                         <HvDialogContent className={styling.projectNameStyle}>
                             <HvTypography className={styling.stationContentStyle}>
                                 {t("ProjectPermission")}

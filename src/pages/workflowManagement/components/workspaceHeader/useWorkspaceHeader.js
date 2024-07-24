@@ -15,6 +15,7 @@ import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceS
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -22,7 +23,7 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const [openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup] = useState(false);
+  const { displayOKDefaultConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -141,7 +142,10 @@ const useWorkspaceHeader = (props) => {
 
   //Below function is called on clicking Delete Version button 
   const onClickDeleteVersion = () => {
-    setOpenDeleteVersionConfirmationPopup(true);
+    displayOKDefaultConfirmation({ 
+      message: "DeleteVersionConfirmationMessage", 
+      onSubmitCallBackFn:() => { handleDeleteVersion() } 
+    });
   }
 
   //Below function is calling delete version api and displaying snackbar message
@@ -225,7 +229,11 @@ const useWorkspaceHeader = (props) => {
           setOpenSaveTemplatePopup(true);
         }
         break;
-      case DELETE_VERSIONS: setOpenDeleteVersionConfirmationPopup(true);
+      case DELETE_VERSIONS: 
+        displayOKDefaultConfirmation({ 
+          message: "DeleteVersionConfirmationMessage", 
+          onSubmitCallBackFn:() => { handleDeleteVersion() } 
+        });
         break;
       case EXPORT_CANVAS: if (!props.saveButton) {
         props.handleSaveClick();
@@ -332,8 +340,6 @@ const useWorkspaceHeader = (props) => {
     workSpaceSliceInfo,
     handleVersionChange,
     onClickDeleteVersion,
-    openDeleteVersionConfirmationPopup,
-    setOpenDeleteVersionConfirmationPopup,
     handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,

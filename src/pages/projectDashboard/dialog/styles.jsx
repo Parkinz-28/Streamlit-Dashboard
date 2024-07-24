@@ -20,9 +20,6 @@ const useStyles = makeStyles((theme) => ({
     },
     searchButton: {
         width: "200px",
-        "& .HvInput-adornmentsBox": {
-            display: "none"
-        }
     },
     searchAdd: {
         display: "flex",
@@ -49,8 +46,7 @@ const useStyles = makeStyles((theme) => ({
         padding: "30px 0px"
     },
     userIcon: {
-        margin: "0px 10px 0px 0px",
-        color: theme.hv.palette.atmosphere.atmo4
+        margin: "0px 0px 0px 4px"
     },
     addButton: {
         border: `1px solid ${theme.hv.palette.accent.acce1}`
@@ -132,10 +128,7 @@ const useStyles = makeStyles((theme) => ({
         height: "32px",
     },
     searchAddMember: {
-      width: "300px",
-      "& .HvInput-adornmentsBox": {
-            display: "none"
-        }
+      width: "300px"
     },
     accessMessage: {
         width: "300px"

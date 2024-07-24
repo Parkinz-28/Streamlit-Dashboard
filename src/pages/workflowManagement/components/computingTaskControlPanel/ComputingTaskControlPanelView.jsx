@@ -39,7 +39,6 @@ import { MinMaxDialogView } from "@components";
 import DataModelTable from "@components/dataModel/DataModelTable";
 import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 import PropTypes from "prop-types";
 import { updateToggleView } from "../store/workspaceSlice";
@@ -59,9 +58,7 @@ function ComputingTaskControlPanelView(props) {
     handleCloseCreepageVoltageSLD,
     creepageVoltageSLD,
     handleCreepageVoltageSLD,
-    handleDiscardDraft,
-    setConfirmationDialog,
-    handleDraftBtnClick,
+    onDiscardDraftClick,
     handleVectorResults,
     modelData,
     anchorEl,
@@ -88,10 +85,6 @@ function ComputingTaskControlPanelView(props) {
     showHideVectorGenerator,
     inputMetaData,
     setInputMetaData,
-    openConfirmationDialog,
-    handleSaveConfirmation,
-    openSaveConfirmation,
-    setSaveConfirmation,
     showOutputToggle,
     handleApiResponse,
     outputToggle,
@@ -684,7 +677,7 @@ function ComputingTaskControlPanelView(props) {
                       className={classes.discardBtn}
                       category="semantic"
                       onClick={() => {
-                        handleDraftBtnClick();
+                        onDiscardDraftClick();
                         if (outputToggle) {
                           setOutputToggle(false);
                         }
@@ -700,14 +693,6 @@ function ComputingTaskControlPanelView(props) {
                       </HvTypography>
                     </HvButton>
                   )}
-                {openConfirmationDialog && (
-                  <ConfirmationDialogView
-                    onConfirmation={handleDiscardDraft}
-                    confirmationMsg={openConfirmationDialog}
-                    setConfirmationMsg={setConfirmationDialog}
-                    messageId={t("DiscardDraftWarningMsg")}
-                  />
-                )}
                 {taskId ===
                   MCPCREEPAGE_ASYMMETRICAL_TASKID ||
                   MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (
@@ -789,15 +774,6 @@ function ComputingTaskControlPanelView(props) {
             />
           ) : renderInputOutputContainer()}
         </HvPanel>
-      )}
-      {openSaveConfirmation && (
-        <ConfirmationDialogView
-          defaultButton={true}
-          onConfirmation={handleSaveConfirmation}
-          confirmationMsg={openSaveConfirmation}
-          setConfirmationMsg={setSaveConfirmation}
-          messageId={t("UnSavedCanvas")}
-        />
       )}
       {openMinMaxDialog && (
         <MinMaxDialogView

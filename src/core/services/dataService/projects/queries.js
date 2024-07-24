@@ -66,6 +66,31 @@ query GetPinnedProjects($userid: uuid!, $status:  project_status_enum) {
 }
 `;
 
+export const GET_ASSIGNED_TO_YOU_PROJECTS = gql`
+query GetAssignedToYouProjects($userid: uuid!, $status:  project_status_enum) {
+  member_project_role(where: {_and: {user_id: {_eq: $userid}, 
+  project: {status: {_eq: $status}}}},
+  order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
+  distinct_on:project_id
+  )
+{
+  project{
+      project_id
+      project_name
+      short_name
+      status
+      updated_at
+      visibility
+      project_stage {
+        name
+        fore_color
+        background_color
+      }
+    }
+  }
+}
+`;
+
 export const SEARCH_PROJECTS = gql`
 query GetProjectByShortNameAndProjectName($projectName: String!, 
   $shortName: String!, $user_id: uuid,

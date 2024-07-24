@@ -229,7 +229,6 @@ const useWorkSpaceCanvas = (props) => {
     const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
-    const isLoggingOutInfo = useSelector((appSlice) => appSlice.appPrivileges.isLoggingOut)
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
@@ -563,7 +562,7 @@ const useWorkSpaceCanvas = (props) => {
             sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
             sessionStorage.removeItem(SAVE_EDGES_ARRAY)
         }
-        if (!isLoggingOutInfo && !outdatedPopup) {
+        if (!outdatedPopup) {
             if (isDirty || isAggregatorPanelDirty || !workSpaceSliceInfo.isWorkSpaceSavedOrNot) {
                 window.addEventListener("beforeunload", handleLeavePage);
             }
@@ -572,7 +571,7 @@ const useWorkSpaceCanvas = (props) => {
                 window.removeEventListener("beforeunload", handleLeavePage);
             };
         }
-    }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, isLoggingOutInfo, panel, outdatedPopup, isAggregatorPanelDirty]);
+    }, [isDirty, workSpaceSliceInfo.isWorkSpaceSavedOrNot, panel, outdatedPopup, isAggregatorPanelDirty]);
 
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {

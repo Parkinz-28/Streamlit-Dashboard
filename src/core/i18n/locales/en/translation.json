@@ -646,5 +646,6 @@
   "RemovedMember" : " Removed Member",
   "NoResultsFound": "no results",
   "RequestSent": "Request sent",
-  "RequestFailed": "Request failed"
+  "RequestFailed": "Request failed",
+  "AssignedToYou": "Assigned to you"
 }

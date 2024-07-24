@@ -6,14 +6,12 @@ import {
   HvHeaderActions
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ERROR_CODE_NO_ACCESS } from "@core/constants"
 
 const AppBarView = () => {
@@ -21,12 +19,9 @@ const AppBarView = () => {
     anchorEl,
     onHome,
     onProfile,
-    onLogout,
     setAnchorEl,
     userInfo,
-    openCloseConfirmationDialog,
-    setOpenCloseConfirmationDialog,
-    redirectToLogout,
+    redirectToLogout
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -88,8 +83,6 @@ const AppBarView = () => {
     },
   }));
   const classes = useStyles();
-  const { t } = useTranslation();
-
   return (
     <>
       <HvHeader
@@ -120,16 +113,6 @@ const AppBarView = () => {
         setAnchorEl={setAnchorEl}
         userInfo={userInfo}
       />
-      {openCloseConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openCloseConfirmationDialog}
-          setConfirmationMsg={setOpenCloseConfirmationDialog}
-          onConfirmation={() => {
-            onLogout();
-          }}
-          messageId={t("OnCancelConfimationMessage")}
-        />
-      )}
     </>
   );
 };

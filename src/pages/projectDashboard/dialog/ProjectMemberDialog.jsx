@@ -15,7 +15,7 @@ import {
     HvDropdown,
     HvLoading,
 } from "@hitachivantara/uikit-react-core";
-import { Add, User } from "@hitachivantara/uikit-react-icons";
+import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { projectStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
@@ -24,7 +24,6 @@ import ProfilePic from "@components/profilePic/ProfilePic";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
-import { onError } from "@apollo/client/link/error";
 
 
 const ProjectMemberDialog = (props) => {
@@ -126,8 +125,8 @@ const ProjectMemberDialog = (props) => {
                 placeholder={t("InviteGridStarUser")}
                 value={searchAllMember}
                 inputRef={inputRef}
-                onChange={searchValueChange}
-                onClick={() => { getMembersSuggestions() }}
+                onChange={(e, value) => searchValueChange(e, value)}
+                onClick={(event) => { getMembersSuggestions(event) }}
                 suggestionListCallback={(val) => handleAutoSuggestion(val)}
                 className={`${appStyles.inputDefaultStyle} ${classes.searchAddMember}`}
             ></HvInput>
@@ -151,28 +150,35 @@ const ProjectMemberDialog = (props) => {
         </div>
     }
 
+    const renderRoleDescInputValues = (role, name, index) => {
+        return (
+            <HvInput
+                key={role?.user_id}
+                className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
+                name={name}
+                readOnly={isProjectArchived}
+                status={parseStatus(name)}
+                statusMessage={parseStatusMessage(name)}
+                value={role?.role_desc}
+                onChange={(event) => {
+                    const value = event.target.value
+                    updateProjectRoleDes(value, index)
+                    setValue("roleDescription" + [role?.user_id], value, { shouldValidate: true });
+                }}
+            />)
+    };
+
     const renderRoleDesInput = (role, index) => {
         return (
             <Controller
                 name={"roleDescription" + [role?.user_id]}
                 control={control}
                 render={({ field: { name } }) => (
-                    <HvTooltip title={<HvTypography>{role?.role_desc}</HvTypography>}>
-                        <HvInput
-                            key={role?.user_id}
-                            className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
-                            name={name}
-                            readOnly={isProjectArchived}
-                            status={parseStatus(name)}
-                            statusMessage={parseStatusMessage(name)}
-                            value={role?.role_desc}
-                            onChange={(event) => {
-                                const value = event.target.value
-                                updateProjectRoleDes(value, index)
-                                setValue("roleDescription" + [role?.user_id], value, { shouldValidate: true });
-                            }}
-                        />
-                    </HvTooltip>
+                    role?.role_desc?.length > 0 ? (
+                        <HvTooltip title={<HvTypography>{role?.role_desc}</HvTypography>}>
+                            {renderRoleDescInputValues(role, name, index)}
+                        </HvTooltip>
+                    ) : renderRoleDescInputValues(role, name, index)
                 )}
             />
         );
@@ -208,7 +214,7 @@ const ProjectMemberDialog = (props) => {
         if (!memberRoleDetails || memberRoleDetails?.length <= 0) {
             return (
                 <div className={classes.noResultFound}>
-                    <User iconSize="M" />
+                    <img alt="user-member" src={ICONS.USERMEMBER} className={classes.userIcon}></img>
                     <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
                 </div>
             )
@@ -237,7 +243,7 @@ const ProjectMemberDialog = (props) => {
                         type="search"
                         placeholder={t("Search")}
                         inputRef={inputRef}
-                        onChange={(e) => searchValueMemberChange(e?.target?.value)}
+                        onChange={(e, value) => searchValueMemberChange(e, value)}
                         className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
                     />
                 </div>
