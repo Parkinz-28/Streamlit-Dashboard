@@ -54,7 +54,6 @@ const useProjectMemberDialog = (props) => {
   };
 
   const [expanded, setExpanded] = useState(false);
-  const [searchValue, setSearchValue] = useState(false);
   const [filteredResult, setFilteredResult] = useState();
   const [openAddMember, setOpenAddMember] = useState(false);
   const [addMemberSuggestionList, setAddMemberSuggestionList] = useState();
@@ -105,7 +104,7 @@ const useProjectMemberDialog = (props) => {
   const onError = (errors) => {
     const error = Object.keys(errors).length;
     if (error) {
-      searchValueMemberChange("")
+      searchValueMemberChange("", "")
     };
   };
 
@@ -222,13 +221,17 @@ const useProjectMemberDialog = (props) => {
     return displayMemberName;
   }
 
-  const getMembersSuggestions = () => {
+  const getMembersSuggestions = (event) => {
+    const input = event?.target?.value 
+    if(input){
     setExpanded(true);
+    }
+    setExpanded(false)
   }
 
-  const searchValueChange = (event) => {
-    const input = event.target.value
-    if (input !== "") {
+  const searchValueChange = (e, value) => {
+    const input = e?.target?.value
+    if (value !== "") {
       setExpanded(true)
       const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
       const newFilteredResults = getNewFilteredResult(addMemberSuggestionList?.data?.success, input)
@@ -238,18 +241,17 @@ const useProjectMemberDialog = (props) => {
     else {
       setExpanded(false)
     }
-    setSearchAllMember(input)
+    setSearchAllMember(value)
   }
 
-  const searchValueMemberChange = (input) => {
-    const trimmedInput = input?.trim().toLowerCase();
+  const searchValueMemberChange = (e,value) => {
+    const trimmedInput = value?.trim().toLowerCase();
     if (trimmedInput !== "") {
       const searchExistingMember = memberRoleDetails?.filter(user =>
         user?.app_user?.given_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.family_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.email_id?.toLowerCase().includes(trimmedInput?.toLowerCase()))
       setMemberRoleDetails(searchExistingMember)
-      setSearchValue(true)
     }
     else {
       setMemberRoleDetails(originalMemberRoleDetails)

@@ -134,6 +134,7 @@ import OutputIcon from "./OutputIcon.svg";
 import TSEIconHistory from "./TSEIconHistory.svg";
 import SaveTemplateDisable from "./SaveTemplateDisable.svg";
 import Members from "./Members.svg";
+import UserMember from "./UserMember.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -271,5 +272,6 @@ export const ICONS = {
   OUTPUTICON: OutputIcon,
   TSEICONHISTORY: TSEIconHistory,
   SAVETEMPLATEDISABLE: SaveTemplateDisable,
-  MEMBERS: Members
+  MEMBERS: Members,
+  USERMEMBER: UserMember
 };
