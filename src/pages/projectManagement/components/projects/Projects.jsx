@@ -29,13 +29,13 @@ function Projects({
   allProjectsRefetch
 }) {
   const { t } = useTranslation();
-  const { handleExpandChange, assignedToYouSortedProjects,
+  const { checkTheProjectsLength, handleExpandChange, assignedToYouSortedProjects,
     sortedPinedProjects, filterStatus,
     expanded, count, fetchMore, projectCardDisplay } =
     useProjectGridView({
       isPinnedClicked,
       setIsPinnedClicked,
-      allProjectsRefetch,
+      allProjectsRefetch
     });
   const useStyles = makeStyles((theme) => ({
     loadingStyles: {
@@ -105,7 +105,7 @@ function Projects({
     return (
       <HvAccordion
         label={<HvTypography className={pageStyles.textStyles}>
-          {t("AssignedToYou")}{assignedToYouSortedProjects?.length && `${" "}(${assignedToYouSortedProjects?.length})`}
+          {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -128,7 +128,7 @@ function Projects({
     return (
       <HvAccordion
         label={<HvTypography className={pageStyles.textStyles}>
-          {t("Pinned")}{sortedPinedProjects?.length && `${" "}(${sortedPinedProjects?.length})`}
+          {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -151,7 +151,7 @@ function Projects({
     return (
       <HvAccordion
         label={<HvTypography className={pageStyles.textStyles}>
-          {t("All")}{allProjectsData?.search_projects.length && `${" "}(${allProjectsData?.search_projects.length})`}
+          {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -195,25 +195,25 @@ function Projects({
       </HvAccordion>
     );
   };
-
+  
   return (
     <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-      { sortedPinedProjects?.length !== 0 && filterStatus === ACTIVE && (
+      {checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
         <>
           {getPinnedAccordion(sortedPinedProjects)}
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {assignedToYouSortedProjects?.length !== 0 && filterStatus === ACTIVE && (
+      {checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
         <>
           {getAssignedToYouAccordion(assignedToYouSortedProjects)}
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {initialDisplay && (
+      {initialDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&(
         getAllAccordion()
       )}
-      {<hr className={pageStyles.rulerStyles} />}
+      {checkTheProjectsLength(allProjectsData?.search_projects?.length) &&<hr className={pageStyles.rulerStyles} />}
       {searchDisplay ? (
         allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>

@@ -21,7 +21,7 @@ import {
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
-const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
+const useProjectCard = () => {
   /**
    * State displaying popper Menu,
   */
@@ -44,7 +44,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const [overflowActive, setOverflowActive] = useState(false);
   const projectTitleRef = useRef(null);
-  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
+  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus);
   const isOverflowActive = (event) => {
     return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
   }

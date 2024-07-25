@@ -81,6 +81,11 @@ query GetAssignedToYouProjects($userid: uuid!, $status:  project_status_enum) {
       status
       updated_at
       visibility
+      pinned_projects(where: {user_id: {_eq:$userid}}) {
+        project_id
+        pinned_at
+        user_id
+      }
       project_stage {
         name
         fore_color
