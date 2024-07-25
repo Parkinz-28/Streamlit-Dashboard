@@ -1,4 +1,4 @@
-import React, {useMemo} from "react";
+import React, {useMemo, useEffect, useState} from "react";
 import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
@@ -8,17 +8,33 @@ import { MODEL_KEYS } from "@core/constants";
 
 function Group(props) {
   const { groupKey, groupDetails } = props;
+  const [filteredParameter, setFilteredParameter] = useState([]);
+  // const parameters = useMemo(() => {
+  //   return Object.entries(groupDetails)
+  //     .filter(([itemKey, item]) => item.type === MODEL_KEYS.Parameter)
+  //     .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
+  // }, [groupDetails]);
 
-  const parameters = useMemo(() => {
-    return Object.entries(groupDetails)
-      .filter(([itemKey, item]) => item.type === MODEL_KEYS.Parameter)
-      .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
-  }, [groupDetails]);
+
+  useEffect(() => {
+    if (groupDetails && window.Worker) {
+      const newWorker = new Worker(new URL('./ParameterWorker.js', import.meta.url));
+      newWorker.postMessage({ type: MODEL_KEYS.Parameter, payload: groupDetails });
+
+      newWorker.onmessage = function (e) {
+        setFilteredParameter(e.data);
+      };
+
+      return () => {
+        newWorker.terminate();
+      };
+    }
+  }, [groupDetails]); 
 
   const styling = useStyles();
 
   const displayParametersByGroup = () => {
-    return parameters?.map(([parameterKey, parameter]) => {
+    return filteredParameter?.map(([parameterKey, parameter]) => {
       return (
         <Parameter
           key={parameterKey}
@@ -52,7 +68,7 @@ function Group(props) {
         </HvGrid>
       </AccordionSummary>
       <AccordionDetails className={styling.dataAccordionTable}>
-        {parameters && displayParametersByGroup()}
+        {filteredParameter && displayParametersByGroup()}
       </AccordionDetails>
     </Accordion>
   );

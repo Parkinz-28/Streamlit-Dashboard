@@ -1,0 +1,13 @@
+
+// self.onmessage = function (e) {
+//     const { type, payload } = e.data;
+//     self.postMessage(FilterAndSortObject(type, payload));
+// };
+
+// function FilterAndSortObject(type, payload) {
+//     if (payload) {
+//           return Object.entries(payload)
+//       .filter(([itemKey, item]) => item.type === type)
+//       .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
+//     }
+// };
