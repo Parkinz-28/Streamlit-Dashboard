@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from "react-hook-form";
-import { useParams } from 'react-router-dom';
 import { useMutation } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 import { INVALID, VALID } from "@core/constants";
 import useSnackBarService from '@core/utilities/useSnackBarService';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mutations";
-import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
+import { closeRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
 import useStyles from "../styles";
 
@@ -25,16 +25,13 @@ const initialDetails = {
     [formFieldNames.NOTE_FOR_OWNER]: null
 };
 
-const useRequestToJoinProject = (props) => {
-    //destructure the props
-    const { setToggleJoinProjectDialog } = props;
-
+const useRequestToJoinProject = () => {
     const classes = useStyles();
     const { t } = useTranslation();
     const dispatch = useDispatch();
-    const { urlProjectId } = useParams();
     const mediaQuery = useMediaQuery('(min-width:800px)'); 
     const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
+    const { displayDefaultConfirmation } = useConfirmationService();
     
     //This schema's to check the validity of each fields
     let schemaDetails = {
@@ -49,13 +46,7 @@ const useRequestToJoinProject = (props) => {
         viewerRole: t("Viewer"),
         editorRole: t("Editor"),
         ownerRole: t("Owner")
-    }
-
-    const memberAccessRoles = [
-        { label: roles.viewerRole, value: roles.viewerRole },
-        { label: roles.editorRole, value: roles.editorRole },
-        { label: roles.ownerRole,  value: roles.ownerRole }
-    ];
+    };
 
     //css for desktop mode view.
     const viewFrameDesktop = {
@@ -68,27 +59,35 @@ const useRequestToJoinProject = (props) => {
         container: classes.joinProjectContainerForMobile,
         input: classes.joinProjectInputMobile
     };
-    
-    //maintain all local states
-    const [containerCss, setContainerCss] = useState(viewFrameDesktop);
-    const [joinProjectDetails, setJoinProjectDetails] = useState(initialDetails);
-    const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
 
     const [requestToJoin] = useMutation(REQUEST_TO_JOIN_PROJECT);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-    const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
+    const { isOpenRequestToJoinDialog, projectId } = useSelector((state) => {
+        const details =  state.requestToJoinStore;
+        return {
+            isOpenRequestToJoinDialog: details.isOpenRequestToJoinDialog,
+            projectId: details.projectId
+        };
+    });
+    
+    //maintain all local states
+    const [joinProjectDetails, setJoinProjectDetails] = useState(initialDetails);
+    const [memberAccessRoles, setMemberAccessRoles] = useState([
+        { label: roles.ownerRole,  value: roles.ownerRole, selected: false },
+        { label: roles.editorRole, value: roles.editorRole, selected: false },
+        { label: roles.viewerRole, value: roles.viewerRole, selected: isViewerRole ? true : false }
+    ]);
+    const [isDirty, setIsDirty] = useState(false);
+
+    const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
+    const containerCss = contanerView;
 
     useEffect(() => {
         if(isViewerRole) {
             setValue(formFieldNames.PROJECT_ROLE, roles.viewerRole, { shouldValidate: true });
             setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: roles.viewerRole}));
         };
-    }, [isViewerRole]);
-
-    useEffect(() => {
-        const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
-        setContainerCss(contanerView);
-    }, [mediaQuery]);
+    }, []);
 
     const parseStatus = (name) => {
         return errors?.[name] ? INVALID : VALID;
@@ -100,32 +99,22 @@ const useRequestToJoinProject = (props) => {
         };
         return "";
     };
-    
-    const getAllAccessRoles = (role) => {
-        return memberAccessRoles.map(item =>
-            ({
-                label: item.label,
-                value: item.value,
-                selected: isViewerRole ? item.value === roles.viewerRole : item.value === role
-            })
-        );
-    };
 
     const closeDialog = () => {
         if(isDirty){
-            dispatch(setIsMemberDialogDirty(false));
+            setIsDirty(false);
         };
-        setToggleJoinProjectDialog(false);
+        dispatch(closeRequestTojoinDialog());
+        reset();
     };
     
     //handler declare to close the dialog with dirty check.
     const closeJoinProjectDialogHandler = () => {
         if(isDirty){
-            setOpenConfirmationWindow(true);
+            displayDefaultConfirmation({ onSubmitCallBackFn:() => { closeDialog()} })
         }else{
             closeDialog();
         };
-        reset();
     };
 
     //handler declare to set the role description.
@@ -133,15 +122,16 @@ const useRequestToJoinProject = (props) => {
         const description = event.target.value;
         setValue(formFieldNames.ROLE_DESCRIPTION, description, { shouldValidate: true });
         setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.ROLE_DESCRIPTION]: description }));
-        dispatch(setIsMemberDialogDirty(true));
+        setIsDirty(true);
     };
 
     //handler declare to set the role.
-    const projectRoleChangeHandler = (node) => {
-        const role = node?.label;
+    const projectRoleChangeHandler = (selectedNode) => {
+        const role = selectedNode?.label;
         setValue(formFieldNames.PROJECT_ROLE, role, { shouldValidate: true });
         setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.PROJECT_ROLE]: role }));
-        dispatch(setIsMemberDialogDirty(true));
+        setMemberAccessRoles(memberAccessRoles.map(memberRole => ({...memberRole, selected: memberRole.label === selectedNode.label})));
+        setIsDirty(true);
     };
 
     //handler declare to set the note description.
@@ -149,14 +139,14 @@ const useRequestToJoinProject = (props) => {
         const description = event.target.value;
         setValue(formFieldNames.NOTE_FOR_OWNER, description, { shouldValidate: true });
         setJoinProjectDetails((prevState) => ({...prevState, [formFieldNames.NOTE_FOR_OWNER]: description }));
-        dispatch(setIsMemberDialogDirty(true));
+        setIsDirty(true);
     };
 
     //call the api to make a request to join a project
     const userAddtoProjectRequest = () => {
         requestToJoin({
             variables: {
-                "projectid": urlProjectId,
+                "projectid": projectId,
                 "membership_request_details": {    
                   "project_role": joinProjectDetails?.[formFieldNames.PROJECT_ROLE],     
                   "role_description": joinProjectDetails?.[formFieldNames.ROLE_DESCRIPTION],
@@ -184,14 +174,12 @@ const useRequestToJoinProject = (props) => {
         isViewerRole,
         formFieldNames,
         joinProjectDetails,
-        openConfirmationWindow,
+        memberAccessRoles,
+        isOpenRequestToJoinDialog,
         handleSubmit,
         parseStatus,
-        closeDialog,
-        getAllAccessRoles,
         parseStatusMessage,
         onSubmitHandler,
-        setOpenConfirmationWindow,
         projectRoleChangeHandler,
         roleDescriptionChangeHandler,
         noteDescriptionChangeHandler,

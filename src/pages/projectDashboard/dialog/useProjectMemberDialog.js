@@ -15,6 +15,7 @@ import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mut
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
+import { openRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
 import useStyles from "./styles";
 
@@ -54,6 +55,7 @@ const useProjectMemberDialog = (props) => {
   };
 
   const [expanded, setExpanded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [filteredResult, setFilteredResult] = useState();
   const [openAddMember, setOpenAddMember] = useState(false);
   const [addMemberSuggestionList, setAddMemberSuggestionList] = useState();
@@ -182,6 +184,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getInitialMembersInProject = () => {
+    setIsLoading(true)
     getProjectMemberRole({
       variables: {
         projectid: urlProjectId
@@ -198,7 +201,7 @@ const useProjectMemberDialog = (props) => {
       setMemberList(memberRoles);
       setMemberRoleDetails([...sortingResult]);
       setOriginalMemberRoleDetails(sortingResult);
-      props?.setIsLoading(false)
+      setIsLoading(false);
     }).catch(() => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
     })
@@ -304,6 +307,11 @@ const useProjectMemberDialog = (props) => {
     reset();
   }
 
+  const openJoinProjectDialogHandler = () => {
+    props?.closeMemberDialog();
+    dispatch(openRequestTojoinDialog({projectId: urlProjectId}));
+  };
+
   const onAddMemberClick = () => {
     setOpenAddMember(true)
     handleSearch();
@@ -328,6 +336,7 @@ const useProjectMemberDialog = (props) => {
     parseStatusMessage,
     //Exporting states & variables
     expanded,
+    isLoading,
     setExpanded,
     openAddMember,
     filteredResult,
@@ -349,6 +358,7 @@ const useProjectMemberDialog = (props) => {
     getMembersSuggestions,
     searchValueMemberChange,
     closeProjectMemberDialog,
+    openJoinProjectDialogHandler
   };
 }
 

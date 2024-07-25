@@ -38,6 +38,7 @@ const ProjectMemberDialog = (props) => {
         parseStatusMessage,
         //Importing states & variables
         expanded,
+        isLoading,
         setExpanded,
         openAddMember,
         filteredResult,
@@ -58,13 +59,13 @@ const ProjectMemberDialog = (props) => {
         handleAutoSuggestion,
         getMembersSuggestions,
         searchValueMemberChange,
-        closeProjectMemberDialog
+        closeProjectMemberDialog,
+        openJoinProjectDialogHandler
     } = useProjectMemberDialog(props);
 
     const classes = useStyles();
     const appStyles = defaultAppStyles();
     const { t } = useTranslation();
-    const isAddProjectRequestSent = false;
 
     const isProjectArchived = props?.archived === projectStatus?.Archived.toUpperCase()
 
@@ -274,12 +275,12 @@ const ProjectMemberDialog = (props) => {
                 customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
             >
                 {t("ProjectMemberLabel")}
-                {!props?.isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
+                {!isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
                     <HvButton
                         category="ghost"
                         className={classes.addToProjectButton}
                         disabled={!isAddToJoinReqPending}
-                        onClick={props?.openJoinProjectDialogHandler}
+                        onClick={openJoinProjectDialogHandler}
                     >
                         {t("RequestToJoin")}
                     </HvButton>
@@ -288,7 +289,7 @@ const ProjectMemberDialog = (props) => {
             <form onSubmit={handleSubmit(onSubmit, onError)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>
                     {renderHeaderElements()}
-                    {props?.isLoading ?
+                    {isLoading ?
                         <HvLoading className={classes.loader} /> :
                         <div>
                             <div className={memberDialogCss.inputHeaderContainer}>
@@ -344,7 +345,7 @@ const ProjectMemberDialog = (props) => {
                     </div>
                 </HvDialogActions>
                 {
-                    !isAddToJoinReqPending && 
+                    !isLoading && !isAddToJoinReqPending && 
                     (
                         <div className={classes.pendingDisclaimerWrapper}>
                             <img alt="user-info" src={ICONS.INFO} />
@@ -367,9 +368,7 @@ const ProjectMemberDialog = (props) => {
 ProjectMemberDialog.propTypes = {
     closeMemberDialog: PropTypes.bool,
     openProjectMemberWindow: PropTypes.bool,
-    isLoading: PropTypes.bool,
-    archived: PropTypes.string,
-    openJoinProjectDialogHandler: PropTypes.func
+    archived: PropTypes.string
 };
 
 export default ProjectMemberDialog;

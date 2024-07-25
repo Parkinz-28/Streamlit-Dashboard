@@ -11,14 +11,12 @@ import {
     HvDropdown,
     HvTextArea,
 } from "@hitachivantara/uikit-react-core";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles"; 
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 import useRequestToJoinProject from "./useRequestToJoinProject";
 import PropTypes from "prop-types";
 
 const RequestToJoinProject = (props) => {
-    const { toggleJoinProjectDialog } = props;
     const { 
         t, 
         classes, 
@@ -27,15 +25,13 @@ const RequestToJoinProject = (props) => {
         isViewerRole,
         formFieldNames,
         joinProjectDetails,
-        openConfirmationWindow,
+        memberAccessRoles,
+        isOpenRequestToJoinDialog,
         handleSubmit,
         parseStatus,
-        closeDialog,
-        getAllAccessRoles,
         parseStatusMessage,
         onSubmitHandler,
         projectRoleChangeHandler,
-        setOpenConfirmationWindow,
         roleDescriptionChangeHandler,
         noteDescriptionChangeHandler,
         closeJoinProjectDialogHandler 
@@ -55,7 +51,7 @@ const RequestToJoinProject = (props) => {
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         placeholder={t("EnterDescripton")}
-                        onChange={(event) => roleDescriptionChangeHandler(event)}
+                        onBlur={(event) => roleDescriptionChangeHandler(event)}
                         className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
                     />
                 )}
@@ -75,9 +71,9 @@ const RequestToJoinProject = (props) => {
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         disabled={isViewerRole}
-                        values={getAllAccessRoles(joinProjectDetails?.[formFieldNames.PROJECT_ROLE])}
+                        values={memberAccessRoles}
                         value={joinProjectDetails?.[formFieldNames.PROJECT_ROLE]}
-                        onChange={(node) => projectRoleChangeHandler(node)}
+                        onChange={(selectedNode) => projectRoleChangeHandler(selectedNode)}
                         className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
                     />
                 )}
@@ -99,7 +95,7 @@ const RequestToJoinProject = (props) => {
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         placeholder={t("NoteDescription")}
-                        onChange={(event) => noteDescriptionChangeHandler(event)}
+                        onBlur={(event) => noteDescriptionChangeHandler(event)}
                         className={`${appStyles.inputDefaultStyle} ${classes.joinProjectTextarea}`}
                     />
                 )}
@@ -130,7 +126,7 @@ const RequestToJoinProject = (props) => {
     };
 
     return (
-        <HvDialog open={toggleJoinProjectDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
+        <HvDialog open={isOpenRequestToJoinDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
             <HvDialogTitle id="join-project-title" className={classes.dialogTitle}>{t("RequestToJoin")}</HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmitHandler)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>
@@ -165,13 +161,6 @@ const RequestToJoinProject = (props) => {
                 </HvDialogContent>
                 {renderDialogAction()}
             </form>
-            {openConfirmationWindow && (
-                <ConfirmationDialogView
-                    onConfirmation={closeDialog}
-                    confirmationMsg={openConfirmationWindow}
-                    setConfirmationMsg={setOpenConfirmationWindow}
-                />
-            )}
         </HvDialog>
     );
 };
