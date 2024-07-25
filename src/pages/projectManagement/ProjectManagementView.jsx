@@ -48,7 +48,8 @@ function ProjectManagementView(props) {
     roles,
     handleProjectTypeChange,
     selectProjectTypeOption,
-    getSortingOptionFromLocalStorage
+    getSortingOptionFromLocalStorage,
+    getAssignedToYouProjects
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -194,6 +195,7 @@ function ProjectManagementView(props) {
                 open={openCreateProjectDialog}
                 handleCreateProjectDialog={handleCreateProjectDialog}
                 allProjectsRefetch={allProjectsRefetch}
+                getAssignedToYouProjects={getAssignedToYouProjects}
               />
             )}
             <HvInput

@@ -51,7 +51,7 @@ function ProjectCard({
   isPinnedClicked,
   setIsPinnedClicked,
   allProjectsRefetch,
-  studiesData,
+  studiesData
 }) {
   const { t } = useTranslation();
   const {

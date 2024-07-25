@@ -605,6 +605,7 @@ const useCreateNewProject = (props) => {
         props.handleCreateProjectDialog(false, true);
         if(!checkProjectConfigClicked){ 
           props.allProjectsRefetch();
+          props.getAssignedToYouProjects();
         }
         getLazyPrivilege();
         dispatch(projectConfigClickHandle(false));
