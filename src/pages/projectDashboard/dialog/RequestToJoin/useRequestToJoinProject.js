@@ -75,7 +75,7 @@ const useRequestToJoinProject = () => {
     const [memberAccessRoles, setMemberAccessRoles] = useState([
         { label: roles.ownerRole,  value: roles.ownerRole, selected: false },
         { label: roles.editorRole, value: roles.editorRole, selected: false },
-        { label: roles.viewerRole, value: roles.viewerRole, selected: isViewerRole ? true : false }
+        { label: roles.viewerRole, value: roles.viewerRole, selected: isViewerRole }
     ]);
     const [isDirty, setIsDirty] = useState(false);
 

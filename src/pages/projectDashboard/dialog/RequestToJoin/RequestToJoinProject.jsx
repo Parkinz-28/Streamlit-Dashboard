@@ -14,7 +14,6 @@ import {
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 import useRequestToJoinProject from "./useRequestToJoinProject";
-import PropTypes from "prop-types";
 
 const RequestToJoinProject = (props) => {
     const { 
@@ -163,10 +162,6 @@ const RequestToJoinProject = (props) => {
             </form>
         </HvDialog>
     );
-};
-
-RequestToJoinProject.propTypes = {
-    toggleJoinProjectDialog: PropTypes.bool
 };
 
 export default React.memo(RequestToJoinProject);
