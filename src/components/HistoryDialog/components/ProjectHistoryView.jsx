@@ -72,7 +72,7 @@ const useStyles = makeStyles((theme) => ({
         lineHeight: "21px"
     },
     stateStyle: {
-        margin: "-15px 0px 20px 45px",
+        margin: "0px 0px 20px 45px",
     },
     memberLeftStyle: {
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
@@ -103,15 +103,12 @@ const ProjectHistoryView = (props) => {
                             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                             </HvTypography>
-                            {audit.action == MEMBER_LEFT && <HvTypography className={styling.stateStyle}>
-                                 { t("RemovedMember")}
-                                <span className={styling.memberLeftStyle}>
-                                    {audit.changed_by?.given_name} {audit.changed_by?.family_name}
-                                </span>
-                            </HvTypography>}
                             <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
                                 <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
                             </HvTypography>
+                            {audit.action == MEMBER_LEFT && <HvTypography className={styling.stateStyle}>
+                                 { t("MemberLeft")}
+                            </HvTypography>}               
                         </div>
                         {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
                             <TitleHistoryView
