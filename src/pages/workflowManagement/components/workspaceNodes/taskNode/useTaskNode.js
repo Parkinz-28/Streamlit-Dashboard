@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
-import { NODE_TEXT, DOT } from "@core/constants";
+import { NODE_TEXT, DOT,  NODE_IDS, NODE_NAME } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useTaskNode = (props) => {
@@ -82,6 +82,12 @@ const useTaskNode = (props) => {
       displayErrorSnackBar(t("NodeEmpty"))
       setText(initialText);
     }
+    //remove extra space between the node name
+    const removeExtraSpace = (text) => {
+      return text?.replace(/\s+/g, ' ').trim();
+    }
+    const trimmedText = removeExtraSpace(text)
+    setText(trimmedText);
     //if name is unique and not empty then set node name
     if (text !== "" && isDuplicate.length <= 0 && !isIntegratorDuplicateNode) {
       props?.data?.setTaskNodeText(text);
