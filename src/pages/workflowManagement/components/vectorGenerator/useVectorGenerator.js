@@ -177,13 +177,12 @@ const useVectorGenerator = (props) => {
             );
             workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
         }
-        let updatedInputMetaData = JSON.parse(JSON.stringify(props?.inputMetaData?.aliases));
-        vectorGeneratorSource[parameterName]?.values?.map((aliases) => {
-            if(typeof aliases === STRING && aliases.includes(ALIAS_START)){
-                delete updatedInputMetaData[aliases.replace(ALIAS_START, "").replace(ALIAS_END, "")];
+        vectorGeneratorSource[parameterName]?.values?.map((parameterValue) => {
+            if(typeof parameterValue === STRING && parameterValue.includes(ALIAS_START)){
+                setTempDeletebindings([...tempDeletebindings,parameterValue])
             }
         })
-        props.setInputMetaData({...props?.inputMetaData, aliases:updatedInputMetaData})
+        setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         setVectorGeneratorSource((prevState) => { delete prevState[parameterName]; return { ...prevState } })
         setIsFormDirty(true);
         validateForm();
@@ -479,7 +478,7 @@ const useVectorGenerator = (props) => {
         }
         let parameterValues = vectorGeneratorSource[parameterName];
         parameterValues.values[index] = '';
-        tempDeletebindings.push(parameterValue);
+        setTempDeletebindings([...tempDeletebindings,parameterValue])
         setVectorGeneratorSource((prevState) => { return { ...prevState, [parameterName]: parameterValues } })
         setIsFormDirty(true);
         validateForm();
