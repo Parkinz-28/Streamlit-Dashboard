@@ -16,7 +16,7 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED} from "@core/constants";
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
@@ -113,6 +113,7 @@ const useGatorTaskControlPanel = (props) => {
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
+  const taskInstanseID =searchParams?.get(ID);
 
   useEffect(() => {
     if (!loading && data) {
@@ -399,7 +400,7 @@ const useGatorTaskControlPanel = (props) => {
       setOpenExportDialog(true);
     }else{
       setOpenTaskHistoryDialog(true);
-      setSearchParams({expand: expandParamLabel, id: aggInstanceId, history: "1"})
+      setSearchParams({ expand: expandParamLabel, id: taskInstanseID, history: "1" })
     }
   }
 

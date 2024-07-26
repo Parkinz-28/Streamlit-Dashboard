@@ -173,7 +173,6 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handlePanelResponseData = (res, input) => {
-    props.setIsDirty(false);
     let responseData = null;
     let isInstanceData = false;
     setVersionNum(res?.data?.get_task_instance_data[0])
@@ -300,7 +299,6 @@ const useTSETaskControlPanel = (props) => {
           dispatch(setWorkSpaceStatus(false));
       }
       })
-      props.setIsDirty(false);
     }, 1000)
   }
 
