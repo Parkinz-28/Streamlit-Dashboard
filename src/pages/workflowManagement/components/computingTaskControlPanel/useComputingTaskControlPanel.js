@@ -534,7 +534,6 @@ useEffect(()=>{
       setPanelToggle(false);
       props.setPanel(false);
       setSearchParams({});
-      props.unSelectNode();
     }
     removeAllSelection()
   }

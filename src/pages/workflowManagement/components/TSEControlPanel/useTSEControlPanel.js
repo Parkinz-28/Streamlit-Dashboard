@@ -32,14 +32,16 @@ const useTSETaskControlPanel = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const { t } = useTranslation();  
-  const [isEdit, setIsEdit] = useState(props?.node?.execution_status === t("Success"));
+  const [isEdit, setIsEdit] = useState(selectedTaskNodeDetails?.nodeDetails?.execution_status === t("Success"));
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -55,18 +57,18 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     getTaskDetailsInOut();
-  }, [props.workspaceId, taskInstanceId, props.taskId]);
+  }, [workSpaceSliceInfo?.workSpaceId, taskInstanceId, props.taskId]);
 
   useEffect(() => {
-    if (props.node) {
-      if(!props.saveButton){
+    if (selectedTaskNodeDetails?.nodeDetails) {
+      if(!propssaveButton){
         props.handleSaveClick();
       }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
     }
-  }, [props.node]);
+  }, [selectedTaskNodeDetails?.nodeDetails]);
 
   const LastSeenData = async () => {
     try {
@@ -116,7 +118,7 @@ const useTSETaskControlPanel = (props) => {
     GET_NODE_STATUS_ID,
     {
       variables: {
-        workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
+        workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId),
         task_instance_id: parseInt(taskInstanceId)
       },
     }
@@ -141,12 +143,12 @@ const useTSETaskControlPanel = (props) => {
    */
   const getTaskDetailsInOut = () => {
     dispatch(resetSelectedNode());
-    const nodeCopiedFromId = props?.node?.data?.copiedFrom
+    const nodeCopiedFromId = selectedTaskNodeDetails?.nodeDetails?.data?.copiedFrom 
     setIsLoading(true);
     getTaskDetails({
       variables: {
         "objects": {
-          "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
+          "workspace_id": workSpaceSliceInfo?.workSpaceId,
           "task_instance_id": taskInstanceId,
           "task_id": props.taskId,
           "copy_from_task_instance_id": nodeCopiedFromId
@@ -250,7 +252,7 @@ const useTSETaskControlPanel = (props) => {
   };
  
   const handlePanelClose = () => {
-    if (props.isDirty === true && !outdatedPopup) {
+    if (isDirty === true && !outdatedPopup) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
@@ -259,7 +261,6 @@ const useTSETaskControlPanel = (props) => {
       setPanelToggle(false);
       props.setPanel(false);
       setSearchParams({})
-      props.unSelectNode();
     }
   }
 
@@ -304,9 +305,9 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
-    if (!props.saveButton && props.isDirty) {
+    if (!propssaveButton && isDirty) {
       props.handleSaveClick();
-    }else if(props.saveButton && props.isDirty){
+    }else if(propssaveButton && isDirty){
       dispatch(callSaveDraft());
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
@@ -384,7 +385,9 @@ const useTSETaskControlPanel = (props) => {
     taskResponse,
     searchParams,
     outdatedPopup,
-    isCanvasLocked
+    isCanvasLocked,
+    selectedTaskNodeDetails,
+    isDirty
   };
 };
 

@@ -63,7 +63,8 @@ function TSETaskControlPanelView(props) {
     taskResponse,
     searchParams,
     outdatedPopup,
-    isCanvasLocked
+    isCanvasLocked,
+    selectedTaskNodeDetails
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -123,7 +124,7 @@ function TSETaskControlPanelView(props) {
                   xxsTitle: classes.nodeTileStyle,
                 }}
               >
-                {props?.node?.data?.label}
+                {selectedTaskNodeDetails?.nodeDetails?.data?.label}
               </HvTypography>
               <HvButton
                 category="semantic"
@@ -155,11 +156,11 @@ function TSETaskControlPanelView(props) {
                   variant="highlightText"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}
+                  {t("DerivedFrom")}: {selectedTaskNodeDetails?.nodeDetails?.data?.taskName} {t("v")}
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
-                  {props?.node?.data?.description}
+                  {selectedTaskNodeDetails?.nodeDetails.data?.description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
@@ -193,9 +194,6 @@ function TSETaskControlPanelView(props) {
                 isEdit !== true && (
                   <SaveDraftView
                     handleSaveClick={props?.handleSaveClick}
-                    saveButtonStatus={props?.saveButton}
-                    isDirty={props?.isDirty}
-                    setIsDirty={props?.setIsDirty}
                     handleSaveDraftResponse={handleApiResponse}
                     updatedAt={props?.updatedAt}
                     setUpdatedAt={props?.setUpdatedAt}
@@ -293,7 +291,7 @@ function TSETaskControlPanelView(props) {
               closeTseExportDialog={closeTseExportDialog}
               taskId={props.taskId}
               taskInstanceId={props.taskInstanceId}
-              nodeName={props.node}
+              nodeName={selectedTaskNodeDetails?.nodeDetails}
             />
           )}
         </HvPanel>
@@ -318,17 +316,12 @@ function TSETaskControlPanelView(props) {
 TSETaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   handleSaveClick: PropTypes.func,
-  saveButton: PropTypes.bool,
-  isDirty: PropTypes.bool,
-  setIsDirty: PropTypes.func,
   updatedAt: PropTypes.string,
   setUpdatedAt: PropTypes.func,
   handleMarkAsCompleted: PropTypes.func
 };
 TSETaskControlPanelView.defaultProps = {
   isProjectArchived: false,
-  saveButton: false,
-  isDirty: false,
   updatedAt: "",
 };
 export default React.memo(TSETaskControlPanelView);

@@ -66,7 +66,6 @@ import {
     setWorkSpaceStatus,
     setWorkspaceId,
     setAllVersions,
-    setIsAggregatorPanelOpen,
     setControlPanelStatus,
     setWorkspaceUpdatedAt,
     setOutdatePopup,
@@ -731,7 +730,6 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
                 dispatch(confirmtionModalPopup(setConfirmationModalTrue));
-                dispatch(setIsAggregatorPanelOpen(false));
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -849,11 +847,10 @@ const useWorkSpaceCanvas = (props) => {
     const addTextNode = (event) => {
         removeAllSelection()
         event.preventDefault();
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
             setPanel(false);
-            dispatch(setIsAggregatorPanelOpen(false));
             setSearchParams({});
             dispatch(setSelectedNodeDetails({}));
             let nodeId = nextNodeId?.toString();
@@ -894,29 +891,15 @@ const useWorkSpaceCanvas = (props) => {
             setTextNodeId(nodeId);
         }
     };
-
-    const unSelectAllNodes = () => {
-        setSearchParams({});
-        dispatch(setSelectedNodeDetails({}));
-        reactFlowInstance.setNodes(
-            reactFlowInstance.getNodes().map((value, index) => {
-                value.selected = false;
-                return value;
-            })
-        );
-    };
-
     const handleOpenDrawer = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
                 isDrawerClicked: true,
             }));
         } else {
-            dispatch(setIsAggregatorPanelOpen(false));
             setOpenDrawer(true);
-            unSelectAllNodes();
             setPanel(false);
             setSearchParams({});
             handleNodeSelection(null);
@@ -936,7 +919,7 @@ const useWorkSpaceCanvas = (props) => {
 
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
-        if (!isDirty) {
+        if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         };
@@ -979,13 +962,11 @@ const useWorkSpaceCanvas = (props) => {
             } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
-                dispatch(setIsAggregatorPanelOpen(false));
                 return;
             } else {
                 event.preventDefault();
                 setOpenDrawer(false);
                 handleOpenPanel();
-                dispatch(setIsAggregatorPanelOpen(false));
             }
         }
         removeAllSelection()
@@ -1016,7 +997,7 @@ const useWorkSpaceCanvas = (props) => {
 
     const onNodeDrag = useCallback(
         (event, node) => {
-            if (isDirty === true || isAggregatorPanelDirty === true) {
+            if (isDirty || isAggregatorPanelDirty) {
                 setConfirmationDialog(true);
                 setWorkSpaceState(false)
             } else {
@@ -1330,7 +1311,7 @@ const useWorkSpaceCanvas = (props) => {
 
     //pan context or canvas context menu
     const paneContextHandler = (e) => {
-        if (showPaneContext === true &&  Object?.keys(copiedNodeDetails)?.length > 0) {
+        if (showPaneContext &&  Object?.keys(copiedNodeDetails)?.length > 0) {
             e.preventDefault();
             setDropDownOpen(true)
             setPosition({ x: e.clientX, y: e.clientY });
@@ -1776,13 +1757,11 @@ const useWorkSpaceCanvas = (props) => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
+        if (isDirty || isAggregatorPanelDirty || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             setConfirmationDialog(false);
             setPanel(false);
-            unSelectAllNodes();
             if (openDrawer === false && clicked.isDrawerClicked) {
-                dispatch(setIsAggregatorPanelOpen(false));
                 setOpenDrawer(true);
                 dispatch(setSelectedNodeDetails({}));
                 resetDefaults();
@@ -1796,10 +1775,8 @@ const useWorkSpaceCanvas = (props) => {
             } else if (clicked.isNodeClicked) {
                 if (navigationNode?.type === taskNodeTypes.text) {
                     setSearchParams({});
-                } else if (navigationNode?.type === taskNodeTypes.integrator) {
-                    dispatch(setIsAggregatorPanelOpen(false));
-                    //handleOpenIntregtorDrawer(navigationNode?.data);
-                } else {
+                } 
+                else {
                     if (navigationNode && navigationNode?.id) {
                         setIsSelectedNode(navigationNode.id);
                     }
@@ -1813,7 +1790,6 @@ const useWorkSpaceCanvas = (props) => {
                 }
                 resetDefaults();
             } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
-                dispatch(setIsAggregatorPanelOpen(false));
                 setSearchParams({
                     expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
                 });
@@ -1853,7 +1829,6 @@ const useWorkSpaceCanvas = (props) => {
             handleSaveClick();
             setSearchParams({});
             setPanel(false);
-            unSelectAllNodes();
             if (studyOrStageLabel === STUDY) {
                 setSelection(index);
                 handleStudyChange(study.study_id);
@@ -1880,7 +1855,6 @@ const useWorkSpaceCanvas = (props) => {
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)
-        dispatch(setIsAggregatorPanelOpen(false));
     };
 
     // handle cancel confirmation Dialog Close and refetch the workspace details
@@ -1928,7 +1902,7 @@ const useWorkSpaceCanvas = (props) => {
      * function to set confirmation modal to true when click of drawer
      */
     const displayConfirmationPopup = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty || isAggregatorPanelDirty ) {
             setConfirmationDialog(true);
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -2167,7 +2141,6 @@ const useWorkSpaceCanvas = (props) => {
         if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
-            dispatch(setIsAggregatorPanelOpen(false));
             setSearchParams({});
             setPanel(false)
         }
@@ -2205,7 +2178,6 @@ const useWorkSpaceCanvas = (props) => {
                 reactFlowInstance.setNodes(newData);
                 reactFlowInstance.setEdges(newEdges);
                 setPanel(false);
-                unSelectAllNodes();
                 displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
                 setWorkSpaceState(true);
             }
@@ -2325,7 +2297,6 @@ const useWorkSpaceCanvas = (props) => {
         handleOpenDrawer,
         onDragOver,
         onDrop,
-        unSelectAllNodes,
         handleSaveClick,
         keydownHandler,
         panel,

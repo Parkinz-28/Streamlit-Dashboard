@@ -11,7 +11,6 @@ const useNewDataDialog = (props) => {
     props.setPanel(false);
     props.setDisplayPanel(false);
     props.setPanelToggle(false);
-    props.unSelectNode();
   }
 
   const handleVersionCreation = () => {

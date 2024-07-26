@@ -61,7 +61,7 @@ function GatorDataModel(props) {
     gatorDataValues,
     hasBinding,
     inputMetaDataDetails,
-    setTempText,
+    setTempGatorDataValue,
     boundedPathValue,
     handleBindingRightClick,
     handleBindNavigation,
@@ -83,7 +83,7 @@ function GatorDataModel(props) {
     setOpenLargeView,
     saveGatorTableData,
     setSaveGatorTableData,
-    tempText,
+    tempGatorDataValue,
     onColumnClick,
     rowColAutoScroll,
     onDeleteRowData,
@@ -594,7 +594,7 @@ function GatorDataModel(props) {
     }
   };
   const update = (value, param, column) => {
-    setTempText((prevState) => {
+    setTempGatorDataValue((prevState) => {
       let v = prevState[`${column}-${param}`];
       return { ...v, value: value };
     });
@@ -1115,13 +1115,13 @@ function GatorDataModel(props) {
                             >
                               <HvInput
                                 value={
-                                  tempText !== null &&
-                                  hasBinding(tempText[cellData])
+                                  tempGatorDataValue !== null &&
+                                  hasBinding(tempGatorDataValue[cellData])
                                     ? resolvedValue === "null"
                                       ? ""
                                       : resolvedValue
-                                    : tempText !== null
-                                    ? tempText[cellData]?.value
+                                    : tempGatorDataValue !== null
+                                    ? tempGatorDataValue[cellData]?.value
                                     : ""
                                 }
                                 className={inputStyling(
@@ -1243,7 +1243,7 @@ function GatorDataModel(props) {
           openLargeView={openLargeView}
           setOpenLargeView={setOpenLargeView}
           saveGatorTableData={saveGatorTableData}
-          value={tempText}
+          value={tempGatorDataValue}
           tabelStatus={props.tabelStatus}
           nodeType={props.nodeType}
           inputMetaDataDetails={inputMetaDataDetails}

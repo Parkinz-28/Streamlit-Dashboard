@@ -14,12 +14,14 @@ import {
   FLOAT,
   OBJECT,
   STRING,
-  EMPTY_VALUE
+  EMPTY_VALUE,
+  Arrester_Table_First_Step,
+  Arrester_Table_Second_Step
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
-import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -30,7 +32,6 @@ import {
   setSelectedNodeDetails,
   showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
@@ -73,7 +74,6 @@ const useParameterInputDisplay = (props) => {
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-  const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
   const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction);
   const panelNavigationData = useSelector((store) => store.workspaceStore.canvas.selectedNode.panelNavigationData);
   
@@ -107,7 +107,6 @@ const useParameterInputDisplay = (props) => {
     sourceParamUnitValue,
     sourceNodeId,
     origin,
-    name,
     setButtonLoader
   ) => {
     if (!isVectorValidationRequired) {
@@ -124,15 +123,7 @@ const useParameterInputDisplay = (props) => {
       let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
       const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
-      let metaDataKey =
-        Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
-          ? "V1"
-          : `V${parseInt(
-            Object.keys(inputMetaDataDetails?.aliases)
-              ?.pop()
-              ?.replace("V", "")
-          ) + 1
-          }`;
+      let metaDataKey = getMetaDataKey(inputMetaDataDetails);
 
       if (allBindingKeys && editBindingKey) {
         allBindingKeys.forEach((data) => {
@@ -279,9 +270,6 @@ const useParameterInputDisplay = (props) => {
         dispatch(updateNavigationNodeDetails(selectedNodeData));
       }
     }else{
-      if(isAggregatorPanelOpen){
-        dispatch(setIsAggregatorPanelOpen(false));
-      }
       const selectedNodeData = sourceNodePathName(item);
       if(selectedNodeData === undefined){
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
@@ -336,9 +324,9 @@ const useParameterInputDisplay = (props) => {
 
   const handleArresterBtnClick = (page) => {
     dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObject))));
-    if (page === t("Arrester_Table_First_Step")) {
+    if (page === Arrester_Table_First_Step) {
       dispatch(setToggleTableArresterWindow(false));
-    } else if (page === t("Arrester_Table_Second_Step")) {
+    } else if (page === Arrester_Table_Second_Step) {
       if (
         initParamObject?.Uc?.value !== EMPTY_VALUE &&
         (initParamObject?.Uc?.isBinding &&
