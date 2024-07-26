@@ -27,6 +27,15 @@ const useStyles = makeStyles((theme) => ({
             border: theme.hv.palette.atmosphere.atmo3
         }
     },
+    addToProjectButtonWrapper: {
+        position: "absolute",
+        top: "20px",
+        right: "65px"
+    },
+    addToProjectButton: {
+        marginLeft: "auto",
+        border: `1px solid ${theme.hv.palette.accent.acce1}`
+    },
     noResultFound: {
        padding: "100px 400px"
     },
@@ -52,9 +61,7 @@ const useStyles = makeStyles((theme) => ({
     },
     actionStyle: {
         "&.HvDialogActions-root": {
-            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-            padding: "15px",
-            margin: "0px 8px 0px 0px"
+            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`
         }
     },
     profilePicSearch: {
@@ -110,9 +117,8 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     loader: {
-        width: 700,
-        height: 200,
-        margin: "0px 0px 0px 100px"
+        width: "100%",
+        height: "200px"
     },
     roleDescInfo: {
         width: "32px",
@@ -173,7 +179,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
  
-    //For desktop view
+    //For add project role desktop view
     memberProjectButtonContainer_ForDesktop: {
         width: "58vw",
         display: "flex",
@@ -256,7 +262,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
  
-    //For mobile view
+    //For add project role mobile view
     memberProjectInputContainer_ForMobile: {
         width: "58vw",
         display: "flex",
@@ -283,6 +289,97 @@ const useStyles = makeStyles((theme) => ({
     },
 
 
+    //css for join project dialog
+    joinProjectDialogPopUp: {
+        "& .HvDialog-paper": {
+            maxWidth: "52vw",
+            maxHeight: "610px",
+            borderRadius: 4,
+            overflow: "hidden"
+        },
+        "& .HvDialog-closeButton": {
+            minWidth: "auto ",
+        },
+        "& .HvDialogContent-root": {
+            padding: "0 1vw 20px"
+        },
+        "& .HvDialogTitle-root": {
+            padding: "20px 1.5vw"
+        },
+        "& .HvBaseDropdown-selection": {
+            height: "31.5px"
+        }
+    },
+    joinProjectContainerForDesktop: {
+        width: "50vw",
+        display: "flex",
+        flexDirection: "row",
+        "& .HvTextArea-inputResizable": {
+            width: "47.3vw",
+            maxWidth: "47.3vw"
+        }
+    },
+    joinProjectContainerForMobile: {
+        width: "50vw",
+        display: "flex",
+        flexDirection: "column",
+        "& .HvTextArea-inputResizable": {
+            width: "47.3vw",
+            maxWidth: "47.3vw"
+        }
+    },
+    joinProjectField: {
+        margin: "0px 0.5vw 12px",
+    },
+    joinProjectInputDesktop: {
+        margin: "7px 0",
+        width: "24vw",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        }
+    },
+    joinProjectInputMobile: {
+        margin: "7px 0",
+        width: "49vw",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        }
+    },
+    joinProjectTextarea: {
+        margin: "7px 0",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        },
+        "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+            padding: "1vh 0.7vw",
+            border: "none"
+        }
+    },
+    pendingDisclaimerWrapper: {
+        backgroundColor: "#D3E3F6", 
+        display: "flex", 
+        alignItems: "center", 
+        height: "32px"
+    },
+    pendingDisclaimerIcon: {
+        width: "32px",
+        height: "32px"
+    },
+    pendingDisclaimerText: {
+        marginLeft: "5px"
+    }
 }));
 
 export default useStyles;

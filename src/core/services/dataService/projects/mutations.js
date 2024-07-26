@@ -132,3 +132,11 @@ mutation addProjectMembers($p_project: jsonb!) {
   }
 }
 }`
+
+export const REQUEST_TO_JOIN_PROJECT = gql`
+mutation requestTojoinProject($membership_request_details: jsonb!, $projectid: Int!) {
+  fn_save_project_membership_request_details(args: {membership_request_details: $membership_request_details, projectid: $projectid}) {
+    project_id
+    project_role
+  }
+}`;

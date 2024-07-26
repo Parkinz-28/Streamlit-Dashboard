@@ -45,7 +45,7 @@ const useProjectDashboard = () => {
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' });
   const [openProjectMemberWindow, setOpenProjectMemberWindow] = useState(false);
-  const [isLoading, setIsLoading] = useState(false)
+
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
@@ -254,7 +254,6 @@ const useProjectDashboard = () => {
   };
 
   const handleProjectMember = () => {
-    setIsLoading(true)
     setOpenProjectMemberWindow(true)
   }
 
@@ -296,9 +295,7 @@ const useProjectDashboard = () => {
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    isLoading,
-    urlProjectId,
-    setIsLoading
+    urlProjectId
   };
 };
 

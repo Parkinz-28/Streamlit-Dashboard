@@ -15,6 +15,7 @@ import { ADD_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/mut
 import { getAllProjectRoles } from "@core/services/executionService/projectRolesRequest";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
+import { openRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
 import useStyles from "./styles";
 
@@ -54,10 +55,12 @@ const useProjectMemberDialog = (props) => {
   };
 
   const [expanded, setExpanded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [filteredResult, setFilteredResult] = useState();
   const [openAddMember, setOpenAddMember] = useState(false);
   const [addMemberSuggestionList, setAddMemberSuggestionList] = useState();
   const [searchAllMember, setSearchAllMember] = useState("");
+  const [memberList, setMemberList] = useState([]);
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
   const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
@@ -68,6 +71,9 @@ const useProjectMemberDialog = (props) => {
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
 
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
+  const accountId = instance?.getActiveAccount()?.localAccountId;
+  const isAddToJoinButtonShow = memberList.find(member => {return member.user_id === accountId && member.project_members_request_status === null}) === undefined;
+  const isAddToJoinReqPending = memberList.find(member => {return member.user_id === accountId && member.project_members_request_status === "PendingApproval"}) === undefined;
 
   let schemaDetails = {};
   originalMemberRoleDetails.forEach((element, index) => {
@@ -178,6 +184,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getInitialMembersInProject = () => {
+    setIsLoading(true)
     getProjectMemberRole({
       variables: {
         projectid: urlProjectId
@@ -185,14 +192,16 @@ const useProjectMemberDialog = (props) => {
     }, {
       fetchPolicy: 'network-only'
     }).then((res) => {
-      const memberRoles = res?.data?.member_project_role;
-      memberRoles.length && memberRoles.map((role, index) => {
+      const memberRoles = res?.data?.fn_get_all_project_members[0]?.project_member?.p_project?.members;
+      const getApprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === null);
+      getApprovedMembers.length && getApprovedMembers.map((role, index) => {
         setValue(("projectRole" + role?.user_id), role?.project_role, { shouldValidate: true })
       });
-      const sortingResult = getOrderedList(memberRoles)
-      setMemberRoleDetails(sortingResult);
+      const sortingResult = getOrderedList(getApprovedMembers);
+      setMemberList(memberRoles);
+      setMemberRoleDetails([...sortingResult]);
       setOriginalMemberRoleDetails(sortingResult);
-      props?.setIsLoading(false)
+      setIsLoading(false);
     }).catch(() => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
     })
@@ -298,6 +307,11 @@ const useProjectMemberDialog = (props) => {
     reset();
   }
 
+  const openJoinProjectDialogHandler = () => {
+    props?.closeMemberDialog();
+    dispatch(openRequestTojoinDialog({projectId: urlProjectId}));
+  };
+
   const onAddMemberClick = () => {
     setOpenAddMember(true)
     handleSearch();
@@ -322,12 +336,15 @@ const useProjectMemberDialog = (props) => {
     parseStatusMessage,
     //Exporting states & variables
     expanded,
+    isLoading,
     setExpanded,
     openAddMember,
     filteredResult,
     searchAllMember,
     memberDialogCss,
     memberRoleDetails,
+    isAddToJoinButtonShow,
+    isAddToJoinReqPending,
     openConfirmationWindow,
     setOpenConfirmationWindow,
     //Exporting Functions
@@ -341,6 +358,7 @@ const useProjectMemberDialog = (props) => {
     getMembersSuggestions,
     searchValueMemberChange,
     closeProjectMemberDialog,
+    openJoinProjectDialogHandler
   };
 }
 

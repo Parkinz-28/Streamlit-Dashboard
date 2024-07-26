@@ -641,5 +641,12 @@
   "MemberModified": "Member modified",
   "MemberLeft" : "Left the Project",
   "NoResultsFound": "no results",
-  "AssignedToYou": "Assigned to you"
+  "AssignedToYou": "Assigned to you",
+  "RequestToJoin": "Request to Join",
+  "NoteToProjectOwner": "Note to Project Owner",
+  "SendRequest": "Send Request", 
+  "RequestSent": "Request sent",
+  "RequestFailed": "Request failed",
+  "NoteDescriptionErrorMsg": "Description must be between 1 and 500 characters long.",
+  "pendingOwnerApproval": "An owner needs to approve your request to join the project."
 }

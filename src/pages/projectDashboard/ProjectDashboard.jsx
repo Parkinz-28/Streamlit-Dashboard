@@ -73,9 +73,7 @@ const ProjectDashboard = (props) => {
     handleLeaveProject,
     handleProjectMember,
     openProjectMemberWindow,
-    closeMemberDialog,
-    isLoading,
-    setIsLoading
+    closeMemberDialog
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -590,8 +588,6 @@ const ProjectDashboard = (props) => {
             <ProjectMemberDialog
               openProjectMemberWindow={openProjectMemberWindow}
               closeMemberDialog={closeMemberDialog}
-              isLoading={isLoading}
-              setIsLoading={setIsLoading}
               archived = {projectInfo?.projectStatus}
             />
           )}
