@@ -157,7 +157,7 @@ const ArresterTable = (props) => {
              setInputMetaData={props.setInputMetaData} 
              inputMetaData={props.inputMetaData} 
              workspaceId={workSpaceId} 
-             askID={taskId} />
+             taskID={taskId} />
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}

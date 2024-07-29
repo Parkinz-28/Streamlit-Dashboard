@@ -287,7 +287,7 @@ export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const AC_DC_ARRESTOR_TASKIDS = [
   7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-  27, 28,
+  27, 28, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
 ];
 export const currentSharingParamkeys = [
   "ArresterType",
@@ -297,6 +297,7 @@ export const currentSharingParamkeys = [
 ];
 export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
   9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24,
+  57, 58, 62, 63, 76, 75, 73, 74, 65, 68, 69, 66, 67, 64, 70, 71, 72,
 ];
 export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 29;
@@ -446,7 +447,7 @@ export const COMPONENT_NAME = "Component Name";
 export const UC = "Uc";
 export const CCOV = "CCOV";
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
-export const DISABLED_ARRESTORS = [11, 14, 15];
+export const DISABLED_ARRESTORS = [11, 14, 15, 59, 62, 63];
 export const DOT = ".";
 export const EVENTS = [
   "mousedown",
