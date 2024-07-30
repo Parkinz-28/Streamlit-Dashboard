@@ -9,7 +9,7 @@ import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard'
 import { ACTIVE, IS_EXPANDED } from "@core/constants";
 
-const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
+const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, getAssignedToYouProjects }) => {
   const { instance } = useMsal();
   const initialExpanded = {
     'expandedPinned': true,
@@ -71,8 +71,8 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
 
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
-  const projectCardDisplay = (data, index) => {
-    return <ProjectCard data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
+  const projectCardDisplay = (projectCardData, index) => {
+    return <ProjectCard getAssignedToYouProjects={getAssignedToYouProjects} data={projectCardData} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
   }
 
   const handleExpandChange = (expandedItem) => {

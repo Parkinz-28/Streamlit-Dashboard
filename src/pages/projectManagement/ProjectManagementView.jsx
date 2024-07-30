@@ -265,6 +265,7 @@ function ProjectManagementView(props) {
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
             filterStatusDetails={filterStatusDetails}
+            getAssignedToYouProjects={getAssignedToYouProjects}
           />
         ) : (
           ""

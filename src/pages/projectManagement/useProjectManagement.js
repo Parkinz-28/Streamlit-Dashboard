@@ -98,7 +98,7 @@ const useProjectManagement = (props) => {
     if (filterStatus === ACTIVE) {
       getAssignedToYouProjects();
     }
-  }, [filterStatus])
+  }, [filterStatus, isPinnedClicked])
 
   useEffect(() => {
     if(selectProjectTypeOption === t("Projects")){

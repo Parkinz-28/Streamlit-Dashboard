@@ -51,7 +51,8 @@ function ProjectCard({
   isPinnedClicked,
   setIsPinnedClicked,
   allProjectsRefetch,
-  studiesData
+  studiesData,
+  getAssignedToYouProjects
 }) {
   const { t } = useTranslation();
   const {
@@ -61,13 +62,9 @@ function ProjectCard({
     anchorEl,
     setAnchorEl,
     open,
-    closeMemberDialog,
-    openDialog,
     openConfirmationDialog,
     setConfirmationDialog,
     handleArchiveUpdate,
-    projectRoles,
-    applicationRoles,
     openEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
@@ -526,6 +523,7 @@ function ProjectCard({
           confirmationMsg={openDuplicateConfirmationDialog}
           setConfirmationMsg={setOpenDuplicateConfirmationDialog}
           allProjectsRefetch={allProjectsRefetch}
+          getAssignedToYouProjects={getAssignedToYouProjects}
         />
       )}
     </HvCard>

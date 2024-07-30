@@ -26,7 +26,8 @@ function Projects({
   allProjectsLoading,
   displayClearAll,
   allProjectsCalled,
-  allProjectsRefetch
+  allProjectsRefetch,
+  getAssignedToYouProjects
 }) {
   const { t } = useTranslation();
   const { checkTheProjectsLength, handleExpandChange, assignedToYouSortedProjects,
@@ -35,7 +36,8 @@ function Projects({
     useProjectGridView({
       isPinnedClicked,
       setIsPinnedClicked,
-      allProjectsRefetch
+      allProjectsRefetch,
+      getAssignedToYouProjects
     });
   const useStyles = makeStyles((theme) => ({
     loadingStyles: {
@@ -237,6 +239,7 @@ Projects.propTypes = {
   }),
   allProjectsRefetch: PropTypes.func,
   displayFilters:  PropTypes.bool,
+  getAssignedToYouProjects: PropTypes.func
 };
 
 Projects.defaultProps = {};
