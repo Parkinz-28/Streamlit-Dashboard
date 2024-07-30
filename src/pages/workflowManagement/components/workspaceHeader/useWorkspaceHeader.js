@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONSTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION } from "@core/constants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -15,6 +15,7 @@ import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceS
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
+import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useWorkspaceHeader = (props) => {
@@ -46,7 +47,7 @@ const useWorkspaceHeader = (props) => {
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+  
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -210,6 +211,7 @@ const useWorkspaceHeader = (props) => {
     }
   };
 
+
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
       case NEW_VERSION:
@@ -241,6 +243,9 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
       }
         break;
+      case TASK_UPGRADE:
+        dispatch(setOpenTaskUpgradeDialog(true))
+        break
       default: break;
     }
   }
@@ -367,7 +372,7 @@ const useWorkspaceHeader = (props) => {
     openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas
+    currWorkspaceIsEyeCanvas,
   };
 }
 export default useWorkspaceHeader;

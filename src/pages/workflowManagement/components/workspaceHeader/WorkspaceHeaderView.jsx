@@ -29,6 +29,7 @@ import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
 import HistoryDialogView from '@components/HistoryDialog/HistoryDialogView';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
+import TaskUpgrade from './dialog/TaskUpgrade';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -326,7 +327,7 @@ const WorkspaceHeaderView = (props) => {
     openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas,
+    currWorkspaceIsEyeCanvas
   } = useWorkspaceHeader(props);
 
   const { buttonLoader } = props;
@@ -511,6 +512,7 @@ const WorkspaceHeaderView = (props) => {
     if(item.short_name.length !== item.name.length) return item.short_name + " " + `(${item.name})`
     return item.name
   }
+  
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -707,6 +709,7 @@ const WorkspaceHeaderView = (props) => {
           studyID={props.studyId}
         />
       )}
+      <TaskUpgrade/>
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
