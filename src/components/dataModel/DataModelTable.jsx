@@ -1,17 +1,17 @@
 
-import React, { useMemo, useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Group from "./dataModelTable/Group";
 import { MODEL_KEYS } from "@core/constants";
 import { useSelector } from "react-redux";
 function DataModelTable(props) {
-  const { aggregatorPanel, displayFormulaDialogWindow, executionStatus } = props;
+  const { displayFormulaDialogWindow } = props;
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const [filteredGroups, setFilteredGroups] = useState([]);
 
   useEffect(() => {
     if (InputGroups && window.Worker) {
-      const newWorker = new Worker(new URL('./GroupWorker.js', import.meta.url));
+      const newWorker = new Worker(new URL('./worker/GroupWorker.js', import.meta.url));
       newWorker.postMessage({ type: MODEL_KEYS.Group, payload: InputGroups });
 
       newWorker.onmessage = function (e) {
@@ -32,10 +32,8 @@ function DataModelTable(props) {
             <Group
               key={groupKey} 
               groupKey={groupKey} 
-              groupDetails={group} 
-              aggregatorPanel={aggregatorPanel} 
+              groupDetails={group}
               displayFormulaDialogWindow={displayFormulaDialogWindow} 
-              executionStatus={executionStatus}
             />
           );
         });

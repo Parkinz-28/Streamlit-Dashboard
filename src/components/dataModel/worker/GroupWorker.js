@@ -1,11 +1,7 @@
 
-
 self.onmessage = function (e) {
     const { type, payload } = e.data;
-    if(type === "Group"){
-        self.postMessage(FilterAndSortObject(type, payload));
-    }
-    
+    self.postMessage(FilterAndSortObject(type, payload));
 };
 
 function FilterAndSortObject(type, payload) {
@@ -17,4 +13,3 @@ function FilterAndSortObject(type, payload) {
         return filteredObject;
     }
 }
-
