@@ -22,8 +22,6 @@ import {
   Fail
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
@@ -47,9 +45,6 @@ function GatorTaskControlPanelView(props) {
     handlePanelClose,
     handleClickInfoEnter,
     handleClickInfoLeave,
-    handleSaveConfirmation,
-    openSaveConfirmation,
-    setSaveConfirmation,
     isInputsHasAnyValidationErrors,
     isLoading,
     isReadyOnly,
@@ -776,15 +771,6 @@ function GatorTaskControlPanelView(props) {
             />
           )}
         </HvPanel>
-      )}
-      {openSaveConfirmation && (
-        <ConfirmationDialogView
-          defaultButton={true}
-          onConfirmation={handleSaveConfirmation}
-          confirmationMsg={openSaveConfirmation}
-          setConfirmationMsg={setSaveConfirmation}
-          messageId={t("UnSavedCanvas")}
-        />
       )}
       {openExportDialog && (
         <ExportGatorTableToExcel

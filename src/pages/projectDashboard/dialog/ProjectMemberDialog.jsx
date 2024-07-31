@@ -21,7 +21,6 @@ import { projectStatus } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 
@@ -47,8 +46,6 @@ const ProjectMemberDialog = (props) => {
         memberRoleDetails,
         isAddToJoinButtonShow,
         isAddToJoinReqPending,
-        openConfirmationWindow,
-        setOpenConfirmationWindow,
         //Importing Functions
         getAccess,
         onAddMemberClick,
@@ -354,19 +351,11 @@ const ProjectMemberDialog = (props) => {
                     )
                 }
             </form>
-            {openConfirmationWindow && (
-                <ConfirmationDialogView
-                    onConfirmation={props?.closeMemberDialog}
-                    confirmationMsg={openConfirmationWindow}
-                    setConfirmationMsg={setOpenConfirmationWindow}
-                />
-            )}
         </HvDialog >
     )
 }
 
 ProjectMemberDialog.propTypes = {
-    closeMemberDialog: PropTypes.bool,
     openProjectMemberWindow: PropTypes.bool,
     archived: PropTypes.string
 };

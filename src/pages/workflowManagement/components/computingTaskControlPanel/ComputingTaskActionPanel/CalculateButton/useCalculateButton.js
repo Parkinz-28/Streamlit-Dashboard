@@ -5,7 +5,6 @@ import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMsal } from "@azure/msal-react";
 import { useMutation, useLazyQuery } from "@apollo/client";
-
 import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND, HISTORY, ID } from "@core/constants";
 import { clearInputFlatJson } from "@core/utilities/clearInput";
@@ -18,7 +17,6 @@ import { utilityServiceApiRequest } from "@core/services/authService/authConfig"
 import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty, callSaveDraft, setOpenHistoryDialogView, setOpenTaskHistoryView } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
-
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
 
@@ -32,9 +30,7 @@ const useCalculateButton = (props) => {
   const [updateWorkSpace] = useMutation(REQUEST_CANCELLATION);
   const [NewCalculation] = useMutation(SAVE_DRAFT_NEW_CALCULATION);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
-  
   const [calculating, setCalculating] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(props?.executionStatus);
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const [selectOption, setSelectOption] = useState("");
@@ -45,21 +41,17 @@ const useCalculateButton = (props) => {
   const [taskResponse, setTaskResponse] = useState();
   const [taskInitialData, setTaskInitialData] = useState();
   const [taskLastSeen, setTaskLastSeen] = useState();
- 
-
   const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceOutdated);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const saveButton = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
-
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const inputJsonb = useSelector((state) =>state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
-  
   const {taskId, taskName, studyResourceGroupId} = useSelector((store) => {
     const nodeDetails = store.workspaceStore.canvas.selectedNode.nodeDetails;
     return {
@@ -68,14 +60,12 @@ const useCalculateButton = (props) => {
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id
     };
   });
-  
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const openTaskHistoryView = useSelector((state) => state.workspaceStore.openTaskHistoryView);
   const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
   const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-
   const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
@@ -295,7 +285,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, openConfirmationDialog, setConfirmationDialog, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, closeHistoryDialog, openTaskHistoryView, openHistoryDialogView,
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, closeHistoryDialog, openTaskHistoryView, openHistoryDialogView,
     numberOfFiles, taskId, taskName, isArchivedOrPublished, isDirty, studyResourceGroupId, taskData, taskResponse, taskInitialData, taskLastSeen
   };
 };

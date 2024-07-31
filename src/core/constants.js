@@ -707,3 +707,4 @@ export const IS_EXPANDED_PINNED = "expandedPinned";
 export const IS_EXPANDED_ALL = "expandedAll";
 export const IS_EXPANDED_ASSIGNED = "expandedAssigned";
 export const IS_EXPANDED_ALL_ARCHIVED = "expandedAllArchived";
+export const OK = "OK";

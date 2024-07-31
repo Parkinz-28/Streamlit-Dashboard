@@ -15,8 +15,6 @@ import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from "react-i18next";
 
 function FormulaVariable(props) {
   const {
@@ -43,16 +41,12 @@ function FormulaVariable(props) {
     bindedPathValue,
     displayEdit,
     handleBindNavigation,
-    openNavigationConfirmation,
-    setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup,
     isPublished,
   } = useFormulaVariable(props);
 
   const isNew = props.isNew;
-  const { t } = useTranslation();
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
@@ -276,14 +270,6 @@ function FormulaVariable(props) {
         onDelete={onDeleteBindingHandler}
         targetTaskId={taskId}
       />
-      {openNavigationConfirmation && (
-        <ConfirmationDialogView
-          confirmationMsg={openNavigationConfirmation}
-          setConfirmationMsg={setOpenNavigationConfirmation}
-          onConfirmation={closingFormulaPopup}
-          messageId={t("FormulaDialogClosingMessage")}
-        />
-      )}
     </>
   );
 }

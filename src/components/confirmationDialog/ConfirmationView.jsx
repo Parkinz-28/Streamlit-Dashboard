@@ -21,7 +21,7 @@ const ConfirmationView = () => {
     titleId,
     message,
     variant,
-    handleClose, handleClickOK } =
+    handleClose, handleClickOK, buttonText } =
     useConfirmation();
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
@@ -45,10 +45,25 @@ const ConfirmationView = () => {
       </HvButton>
       </>)
     }
+
+    if (variant === confirmationVariant.Alert) {
+      return (<>
+        <HvButton
+          id="confirmation-dialog-cancel"
+          onClick={handleClose}
+          category="ghost"
+        >
+          {t("cancelPopup")}
+        </HvButton>
+        <HvButton className={classes.deleteButton}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus category={"ghost"}>
+          {t(buttonText)}
+        </HvButton>
+      </>)
+    }
     
     return (<>
       <HvButton id="ok-confirmation" onClick={handleClickOK} category={"ghost"}>
-        {t("OK")}
+        {t(buttonText)}
       </HvButton>
       <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus category={""}>
         {t("cancelPopup")}

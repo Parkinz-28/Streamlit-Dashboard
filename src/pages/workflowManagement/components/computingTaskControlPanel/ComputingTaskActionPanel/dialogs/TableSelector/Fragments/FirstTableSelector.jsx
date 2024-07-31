@@ -29,7 +29,6 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
@@ -210,11 +209,11 @@ const FirstTableSelector = (props) => {
   const styling = useStyles();
   const dispatch = useDispatch();
 
-  const { displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+  const { displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, selectedTaskNodeDetails, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, selectedTaskNodeDetails, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
@@ -456,17 +455,6 @@ const FirstTableSelector = (props) => {
         taskLabel={selectedTaskNodeDetails?.data?.label}
         targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
-      {
-        openNavigateConfirmationDialog && (
-          <ConfirmationDialogView
-            confirmationMsg={openNavigateConfirmationDialog}
-            setConfirmationMsg={setNavigateOpenConfirmationDialog}
-            onConfirmation={() => {
-              closingBindingPopup('');
-            }}
-            messageId={t("FormulaDialogClosingMessage")}
-          />
-        )}
     </div>
   );
 }

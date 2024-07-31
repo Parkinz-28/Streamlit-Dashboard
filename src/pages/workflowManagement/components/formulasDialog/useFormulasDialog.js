@@ -69,8 +69,10 @@ import {
   resolveAliases,
   isSourceNodeAvailable
 } from "../vectorGenerator/vectorGeneratorUtil";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useFormulasDialog = (props) => {
+  const { displayDefaultConfirmation } = useConfirmationService();
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const { t } = useTranslation();
@@ -88,8 +90,6 @@ const useFormulasDialog = (props) => {
   const [getPredefinedVariables] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
 
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
-  const [openCloseConfirmationDialog, setOpenCloseConfirmationDialog] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState("");
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
@@ -442,7 +442,7 @@ const useFormulasDialog = (props) => {
   }
   const cancelClickHandler = () => {
     if (formulaDirtyPopup) {
-      setOpenCloseConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => {  closeFormulaDialog();} })
     } else {
       closeFormulaDialog();
     }
@@ -965,7 +965,7 @@ const useFormulasDialog = (props) => {
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || isDirty) {
-      setOpenConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup();} })
     } else {
       if (isSourceNodeUndefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
@@ -984,7 +984,6 @@ const useFormulasDialog = (props) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
     setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
-    props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);
     dispatch(resetFormulas())
@@ -1043,16 +1042,10 @@ const useFormulasDialog = (props) => {
     onDeleteBindingHandler,
     handleBindingRightClick,
     handleBindingNavigation,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    closingBindingPopup,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
     verifySiplExpressionError,
     verifyLiplExpressionError,
-    openCloseConfirmationDialog,
-    setOpenCloseConfirmationDialog,
-    closeFormulaDialog,
     isFormulaBinding,
     getVariableSuggestions,
     suggestedVariables,

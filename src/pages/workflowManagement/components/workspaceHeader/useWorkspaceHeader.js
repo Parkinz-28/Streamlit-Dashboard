@@ -256,6 +256,10 @@ const useWorkspaceHeader = (props) => {
   }
 
   const onNewTemplatePopupClose = () => {
+    if (props.editTemplate) {
+      props.closeEditTemplate(false);
+      props.setPreviousValueID(-1);
+    }
     setOpenSaveTemplatePopup(false);
   }
   const closeExporCanvasWindow = () => {

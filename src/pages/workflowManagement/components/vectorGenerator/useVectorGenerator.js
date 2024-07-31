@@ -131,7 +131,7 @@ const useVectorGenerator = (props) => {
     const onCloseVectorGenerator = (flag) => {
         if (isFormDirty) {
             displayDefaultConfirmation({ 
-                message: "VectorGeneratoreDirtyWarningMsg", 
+                message: "DirtyWarningMsg", 
                 onSubmitCallBackFn:() => { handleDirtyCheckConfirmation();} 
             });
         }

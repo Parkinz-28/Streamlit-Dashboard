@@ -15,16 +15,12 @@ import {
   MMT_TASKID
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import { makeStyles, useTheme } from "@mui/styles";
-
-
 import styled, { keyframes } from "styled-components";
 import useCalculateButton from "./useCalculateButton";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-
 
   const SpinnerAnimation = keyframes`
   to {
@@ -68,9 +64,6 @@ function CalculateButton(props) {
   const {
     handleCalculate,
     calculating,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleSaveConfirmation,
     executionStatus,
     isDownloadDialogOpened,
     onDownloadClick,
@@ -224,15 +217,6 @@ function CalculateButton(props) {
             </HvButton>
           )}
         </>
-      )}
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          defaultButton={true}
-          onConfirmation={handleSaveConfirmation}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          messageId={t("UnSavedCanvas")}
-        />
       )}
       {isDownloadDialogOpened && (
         <ExportToCSV

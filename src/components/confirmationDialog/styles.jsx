@@ -35,6 +35,7 @@ const useConfirmationStyles = makeStyles((theme) => ({
       padding: 16,
     },
     deleteButton: {
+      color: "white",
       backgroundColor: `${theme.hv.palette.accent.acce3}`,
       "&:hover": {
         backgroundColor: `${theme.hv.palette.accent.acce3}`,

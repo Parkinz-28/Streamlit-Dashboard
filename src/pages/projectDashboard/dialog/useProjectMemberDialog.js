@@ -16,10 +16,12 @@ import { getAllProjectRoles } from "@core/services/executionService/projectRoles
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import { openRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import * as yup from "yup";
 import useStyles from "./styles";
 
 const useProjectMemberDialog = (props) => {
+  const { displayDefaultConfirmation } = useConfirmationService();
   const inputRef = useRef(null);
   const { t } = useTranslation();
   const { instance } = useMsal();
@@ -63,7 +65,6 @@ const useProjectMemberDialog = (props) => {
   const [memberList, setMemberList] = useState([]);
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
-  const [openConfirmationWindow, setOpenConfirmationWindow] = useState(false);
   const [originalMemberRoleDetails, setOriginalMemberRoleDetails] = useState([]);
 
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -300,7 +301,7 @@ const useProjectMemberDialog = (props) => {
 
   const closeProjectMemberDialog = () => {
     if (isDirty) {
-      setOpenConfirmationWindow(true);
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.closeMemberDialog();} })
     } else {
       props?.closeMemberDialog();
     }
@@ -345,8 +346,6 @@ const useProjectMemberDialog = (props) => {
     memberRoleDetails,
     isAddToJoinButtonShow,
     isAddToJoinReqPending,
-    openConfirmationWindow,
-    setOpenConfirmationWindow,
     //Exporting Functions
     getAccess,
     onAddMemberClick,

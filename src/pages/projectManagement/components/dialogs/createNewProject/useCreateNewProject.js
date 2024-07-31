@@ -26,10 +26,11 @@ import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { checkPrivileges } from "@core/utilities/privileges";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useCreateNewProject = (props) => {
   const [open, setOpen] = useState(false);
-  
+  const { displayDefaultConfirmation } = useConfirmationService();
   const { displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [countryList, setCountryList] = useState([]);
@@ -45,7 +46,6 @@ const useCreateNewProject = (props) => {
   const countryData = useQuery(GET_COUNTRIES);
   const environmentData = useQuery(GET_ENVIRONMENTS);
   const configurationData = useQuery(GET_CONFIGURATIONS);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
   const [isConfigChange, setIsConfigChange] = useState(false);
   const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
@@ -625,7 +625,7 @@ const useCreateNewProject = (props) => {
       defaultValues.short_name != getValues(SHORT_NAME_SCHEMA) ||
       isDirty === true
     ) {
-      setConfirmationDialog(true);
+      displayDefaultConfirmation({ onSubmitCallBackFn:() => { props.handleCreateProjectDialog();} })
     } else {
       props.handleCreateProjectDialog(false);
       reset();
@@ -663,8 +663,6 @@ const useCreateNewProject = (props) => {
     environmentList,
     configurationList,
     setIsDirty,
-    openConfirmationDialog,
-    setConfirmationDialog,
     removeStation,
     addStationName,
     addStationCountry,

@@ -20,11 +20,13 @@ import {
 } from "@core/services/dataService/projects/queries";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useProjectCard = () => {
   /**
    * State displaying popper Menu,
   */
+  const { displayAlertConfirmation } = useConfirmationService();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const Navigate = useNavigate();
   const { t } = useTranslation();
@@ -33,7 +35,6 @@ const useProjectCard = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [openDialog, setOpenDialog] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [openDuplicateConfirmationDialog, setOpenDuplicateConfirmationDialog] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
@@ -120,7 +121,7 @@ const useProjectCard = () => {
       setOpenDuplicateConfirmationDialog(true);
     }
     if (item.id === ARCHIVE) {
-      setConfirmationDialog(true);
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", buttonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);} })
     }
     else {
       if (item.id === UNARCHIVE) {
@@ -144,7 +145,6 @@ const useProjectCard = () => {
       }
     }).then(() => {
       setIsPinnedClicked(!isPinnedClicked);
-      setConfirmationDialog(false);
     });
   }
 
@@ -309,9 +309,6 @@ const useProjectCard = () => {
     closeMemberDialog,
     tagEllipsis,
     isIconDisabled,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleArchiveUpdate,
     projectRoles,
     applicationRoles,
     openEditProject,

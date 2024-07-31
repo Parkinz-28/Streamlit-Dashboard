@@ -17,7 +17,10 @@ const useConfirmationService = () => {
         dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Custom }));
     }
 
-    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation }
+    const displayAlertConfirmation = (payload) => {
+        dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Alert }));
+    }
+    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation, displayAlertConfirmation }
 }
 
 export default useConfirmationService;

@@ -18,11 +18,12 @@ import {
   addDetailsToMetaData,
   isSourceNodeAvailable,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useFormulaVariable = (props) => {
+  const { displayDefaultConfirmation } = useConfirmationService();
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -34,7 +35,6 @@ const useFormulaVariable = (props) => {
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const [displayEdit, setDisplayEdit] = useState(true);
-  const [openNavigationConfirmation, setOpenNavigationConfirmation] = useState(false);
 
   const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
   const {label, taskId, nodeId} = useSelector((state) => {
@@ -249,8 +249,6 @@ const useFormulaVariable = (props) => {
     });
     setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     dispatch(setAggregatorPanelDirty(false));
-    dispatch(setSelectedNodeDetails(result));
-    setOpenNavigationConfirmation(false);
     props.removeTemporaryEdges();
   };
   const handleBindNavigation = () => {
@@ -260,7 +258,7 @@ const useFormulaVariable = (props) => {
       workSpaceNodes
     );
     if (isAggregatorDirty || props.isFormulaWindowDirty) {
-      setOpenNavigationConfirmation(true);
+      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
     } else if (isSourceNodeUndefined) {
       displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
     } else {
@@ -294,11 +292,8 @@ const useFormulaVariable = (props) => {
     bindedPathValue,
     displayEdit,
     handleBindNavigation,
-    openNavigationConfirmation,
-    setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup,
     isPublished
   };
 };

@@ -29,8 +29,6 @@ import {
   LogOut
 } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "@core/enums";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
 import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
@@ -53,9 +51,6 @@ const ProjectDashboard = (props) => {
     selectedProjectData,
     handleProjectConfig,
     openPanel,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleArchiveUpdate,
     roles,
     openHistoryDialog,
     closeHistoryDialog,
@@ -68,9 +63,6 @@ const ProjectDashboard = (props) => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    openLeaveProject,
-    setOpenLeaveProject,
-    handleLeaveProject,
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog
@@ -540,19 +532,6 @@ const ProjectDashboard = (props) => {
               isProjectConfigClick={true}
             />
           )}
-          {openConfirmationModal && (
-            <ConfirmationDialogView
-              isArchive={true}
-              onConfirmation={() => {
-                handleArchiveUpdate();
-              }}
-              confirmationMsg={openConfirmationModal}
-              setConfirmationMsg={setOpenConfirmationModal}
-              defaultButton={true}
-              titleId={"ArchiveConfirmationTitle"}
-              messageId={"ArchiveConfirmationMsg"}
-            />
-          )}
           {openHistoryDialog && (
             <HistoryDialogView
               openHistoryDialog={openHistoryDialog}
@@ -563,19 +542,6 @@ const ProjectDashboard = (props) => {
               auditLastSeen={auditLastSeen}
               auditInitialData={auditInitialData}
               auditResponse={auditResponse}
-            />
-          )}
-          {openLeaveProject && (
-            <ConfirmationDialogView 
-              confirmationMsg={openLeaveProject}
-              onConfirmation={() => {
-                handleLeaveProject();
-              }}
-              setConfirmationMsg={setOpenLeaveProject}
-              defaultButton={true}
-              showLeaveButton={true}
-              titleId={"LeaveProject"}
-              messageId={"LeaveProjectMsg"}
             />
           )}
           {openStageWindow && (

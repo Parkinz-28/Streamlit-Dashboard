@@ -19,7 +19,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ICONS } from "@assets/icons/icons";
 import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
 import usePredefinedTemplate from "./usePredefinedTemplate";

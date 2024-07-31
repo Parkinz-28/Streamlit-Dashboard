@@ -12,8 +12,10 @@ import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PR
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useProjectDashboard = () => {
+  const { displayAlertConfirmation } = useConfirmationService();
   const { urlProjectId } = useParams();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -24,13 +26,11 @@ const useProjectDashboard = () => {
   const [selectedStudies, setSelectedStudies] = useState();
   const [openEditProject, setOpenEditProject] = useState(false);
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const [openProjectHistory, setOpenProjectHistory] = useState(false);
-  const [openLeaveProject, setOpenLeaveProject] = useState(false);
   const [openStageWindow, setOpenStageWindow] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [LeaveProject] = useMutation(LEAVE_PROJECT);
@@ -184,10 +184,10 @@ const useProjectDashboard = () => {
       setSearchParams({ expand: item?.id.toLowerCase() });
     }
     if (item.id === EXIT_PROJECT) {
-      setOpenLeaveProject(true); 
+      displayAlertConfirmation({titleId: "LeaveProject", buttonText: "Leave", message:"LeaveProjectMsg", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
     if (item.id === ARCHIVE) {
-      setOpenConfirmationModal(true);
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", buttonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
     } else {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
@@ -213,7 +213,6 @@ const useProjectDashboard = () => {
         newStatus: ARCHIVED,
       }
     }).then((res) => {
-      setOpenConfirmationModal(false);
       setIsDetailsUpdated(true);
     });
   };
@@ -272,9 +271,6 @@ const useProjectDashboard = () => {
     handleProjectConfig,
     selectedProjectData,
     openPanel,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleArchiveUpdate,
     currentProjectStatus,
     roles,
     openHistoryDialog,
@@ -288,8 +284,6 @@ const useProjectDashboard = () => {
     auditInitialData,
     auditResponse,
     viewPublish,
-    openLeaveProject,
-    setOpenLeaveProject,
     redirectToAllProject,
     handleLeaveProject,  
     handleProjectMember,

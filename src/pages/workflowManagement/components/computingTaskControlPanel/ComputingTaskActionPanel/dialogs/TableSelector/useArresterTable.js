@@ -42,6 +42,7 @@ import {
   updateTempDataBinding,
   removeBindingValueInTempData,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -49,8 +50,7 @@ const useArresterTable = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const dispatch = useDispatch();
-
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -61,7 +61,6 @@ const useArresterTable = (props) => {
   const [bindingItemData, setBindingItemData] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
-  const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
   const [selectedSourceNodeId, setSelectedSourceNodeId] = useState();
 
@@ -217,7 +216,7 @@ const useArresterTable = (props) => {
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
     if (isDirtyArresterTable && !isArchivedOrPublished && !isViewerRole) {
-      setConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
@@ -375,7 +374,7 @@ const useArresterTable = (props) => {
       if (isSourceNodeUndefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       }else{
-        setNavigateOpenConfirmationDialog(true);
+        displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup('');} })
       }
     } else {
       if (isSourceNodeUndefined) {
@@ -511,9 +510,6 @@ const useArresterTable = (props) => {
     selectedNode,
     isViewerRole,
     displayEdit,
-    setNavigateOpenConfirmationDialog,
-    closingBindingPopup,
-    openNavigateConfirmationDialog,
     handleBindingNavigation,
     onDeleteBindingHandler,
     onEditBindingHandler,
@@ -540,9 +536,6 @@ const useArresterTable = (props) => {
     setShowArresterTable,
     updateValueForCurrentSharingParam,
     onCloseClick,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    onConfirmationClick,
     handleCurrentSharing,
     showCurrentSharing,
     handleCloseCurrentSharing,
