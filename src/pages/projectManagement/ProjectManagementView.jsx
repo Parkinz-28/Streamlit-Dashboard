@@ -18,6 +18,7 @@ import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { checkPrivileges } from "@core/utilities/privileges";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
 function ProjectManagementView(props) {
   const {
@@ -67,6 +68,8 @@ function ProjectManagementView(props) {
     },
     buttonMargin: {
       margin: "0px 10px",
+      width: "210px",
+      height: "32px"
     },
     containerStyling: {
       padding: "0",
@@ -139,6 +142,7 @@ function ProjectManagementView(props) {
   }));
 
   const styling = useStyles();
+  const appStyles = defaultAppStyles();
   const projectSortingDropdownOptions = [
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
@@ -205,7 +209,7 @@ function ProjectManagementView(props) {
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
-              className={styling.buttonMargin}
+              className={`${appStyles.inputDefaultStyle} ${styling.buttonMargin}`}
             />
             <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />
