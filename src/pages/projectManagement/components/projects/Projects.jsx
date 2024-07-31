@@ -48,8 +48,8 @@ function Projects({
       height: `calc(100vh - ${displayFilters ? "170px" : "120px"}) `,
       overflowY: "scroll",
     },
-    textStyles: {
-      marginBottom: "0px",
+    searchTextStyles: {
+      margin: "0px 0px 15px 2px"
     },
     rulerStyles: {
       margin: "0px 0px 0px 0px",
@@ -106,7 +106,7 @@ function Projects({
   const getAssignedToYouAccordion = (assignedToYouSortedProjects) => {
     return (
       <HvAccordion
-        label={<HvTypography className={pageStyles.textStyles}>
+        label={<HvTypography>
           {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
@@ -129,7 +129,7 @@ function Projects({
   const getPinnedAccordion = (sortedPinedProjects) => {
     return (
       <HvAccordion
-        label={<HvTypography className={pageStyles.textStyles}>
+        label={<HvTypography>
           {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
@@ -152,7 +152,7 @@ function Projects({
   const getAllAccordion = () => {
     return (
       <HvAccordion
-        label={<HvTypography className={pageStyles.textStyles}>
+        label={<HvTypography>
           {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
         </HvTypography>}
         headingLevel={3}
@@ -200,22 +200,22 @@ function Projects({
   
   return (
     <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-      {checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
+      {!searchDisplay && checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
         <>
           {getPinnedAccordion(sortedPinedProjects)}
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
+      {!searchDisplay && checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
         <>
           {getAssignedToYouAccordion(assignedToYouSortedProjects)}
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {initialDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&(
+      {!searchDisplay && initialDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&(
         getAllAccordion()
       )}
-      {checkTheProjectsLength(allProjectsData?.search_projects?.length) &&<hr className={pageStyles.rulerStyles} />}
+      {!searchDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&<hr className={pageStyles.rulerStyles} />}
       {searchDisplay ? (
         allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
@@ -225,7 +225,12 @@ function Projects({
             icon={<Info />}
           />
         ) : (
-          getProjectCards()
+          <>
+            <HvTypography className={pageStyles.searchTextStyles}>
+              {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
+            </HvTypography>
+            {getProjectCards()}
+          </>  
         )
       ) : (
         ""
