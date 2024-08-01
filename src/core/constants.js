@@ -690,4 +690,6 @@ export const NODE_NAME = "node_name";
 export const BANNER_VARIENT_MAP = { Info:'default',
   Danger:'error'
 }
+export const URL_PROJECT = '/project';
+
 

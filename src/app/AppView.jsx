@@ -11,15 +11,15 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import AppRoutes from "@routes/routes";
 import AppBarView from "@components/appBar/AppBarView";
 import { Login } from "@pages";
-import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
+import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION, BANNER_VARIENT_MAP, URL_PROJECT } from "@core/constants";
 import useApp from "./useApp";
 import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
+import BannerContent from '@hitachivantara/uikit-react-core/dist/Banner/BannerContent';
+import { Info } from "@hitachivantara/uikit-react-icons";
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
-
-
 const useStyles = makeStyles((theme) => ({
   header: {
     height: HEADER_FIXED_HEIGHT,
@@ -37,20 +37,50 @@ const useStyles = makeStyles((theme) => ({
     "& .SnackbarItem-message": {
       padding: "3px 0px",
     },
-    "& .HvSnackbarContentWrapper-root":{
+    "& .HvSnackbarContentWrapper-root": {
       width: "350px !important"
-      },
-      "& .HvSnackbarContentWrapper-messageText":{
-        width: "270px"
-        }
+    },
+    "& .HvSnackbarContentWrapper-messageText": {
+      width: "270px"
+    }
+  },
+  BannerContentStyle: {
+    display: "flex",
+    "& .HvBannerContent-default": {
+      height: "48px !important"
+    },
+    "& .HvActionContainer-actionContainer": {
+      height: "32px"
+    },
+    "& .HvMessageContainer-message": {
+      maxWidth: "100%",
+      height: "21px"
+    },
+    "& .HvActionContainer-actionContainer": {
+      display: "none"
+    },
+    "& HvBannerContent-message": {
+      padding: "8px"
+    }
+  },
+  variantTestStyle: {
+    "& .HvTypography-normalText": {
+      lineHeight: "21px !important"
+    }
+  },
+  bannerHadder: {
+    "& .HvHeader-root": {
+      top:  "48px !important"
+    }
   }
 }));
-
 function AppView() {
-  const { isNotAuthorised, loadMainPage, userDetails } = useApp();
+  const { isNotAuthorised, loadMainPage, userDetails, getBannerDetails } = useApp();
   const theme = useTheme();
-  const classes = useStyles();
+  const homePage = window.location.pathname === URL_PROJECT;
+  const bannerDetail = getBannerDetails?.banner[0];
 
+  const classes = useStyles();
   return (
     <AppInsightsContext.Provider value={reactPlugin}>
 
@@ -70,11 +100,19 @@ function AppView() {
       `}
       </style>
       <div className="App">
+        {(loadMainPage && homePage && bannerDetail?.is_active) && <div className={classes.BannerContentStyle}>
+          <BannerContent
+            classes={{ root: classes.variantTestStyle }}
+            customIcon={<Info />}
+            content={bannerDetail?.banner_text}
+            variant={BANNER_VARIENT_MAP[bannerDetail?.banner_type] || bannerDetail?.banner_type.toLowerCase()}
+          />
+        </div>}
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (
               <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
-                <header className={classes.header}>
+                <header className={`${classes.header} ${(bannerDetail?.is_active && homePage) && classes.bannerHadder}`}>
                   <AppBarView />
                 </header>
               </HvSnackbarProvider>
@@ -89,9 +127,9 @@ function AppView() {
               </AuthenticatedTemplate>
             ) : (
               window.location.pathname !== ERROR_CODE_NO_ACCESS ?
-              <HvLoading className={classes.centerLoading} />
-              :
-              <NoAccess />
+                <HvLoading className={classes.centerLoading} />
+                :
+                <NoAccess />
             )
           ) : (
             <></>
