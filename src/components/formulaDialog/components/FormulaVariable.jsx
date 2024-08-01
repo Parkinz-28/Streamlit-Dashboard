@@ -15,8 +15,6 @@ import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from "react-i18next";
 
 function FormulaVariable(props) {
   const {
@@ -29,9 +27,7 @@ function FormulaVariable(props) {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    selectedTaskNodeDetails,
-    availableNodesForBinding,
-    workSpaceId,
+    label, taskId,
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
@@ -45,16 +41,12 @@ function FormulaVariable(props) {
     bindedPathValue,
     displayEdit,
     handleBindNavigation,
-    openNavigationConfirmation,
-    setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup,
     isPublished,
   } = useFormulaVariable(props);
+
   const isNew = props.isNew;
-  
-  const { t } = useTranslation();
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
@@ -257,7 +249,7 @@ function FormulaVariable(props) {
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
           isMMT={false}
-          taskLabel={selectedTaskNodeDetails?.data?.label}
+          taskLabel={label}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.name ?? ""}
           valueType={FLOAT}
@@ -276,16 +268,8 @@ function FormulaVariable(props) {
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        targetTaskId={selectedTaskNodeDetails?.data?.taskId}
+        targetTaskId={taskId}
       />
-      {openNavigationConfirmation && (
-        <ConfirmationDialogView
-          confirmationMsg={openNavigationConfirmation}
-          setConfirmationMsg={setOpenNavigationConfirmation}
-          onConfirmation={closingFormulaPopup}
-          messageId={t("FormulaDialogClosingMessage")}
-        />
-      )}
     </>
   );
 }

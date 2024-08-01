@@ -328,16 +328,15 @@ export const GET_MAPPING_PARAMETERS = gql`query GetListMappingParameter($workspa
   }
 }`
 
-export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid: Int!, $taskinstanceid: Int!) {
-  fn_get_auto_bind_sources(args: {taskinstanceid: $taskinstanceid, workspaceid: $workspaceid}) {
-    source_current_status
+export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id: Int!, $p_target_node_id: Int!) {
+  fn_get_auto_bind_sources(
+    args: {p_target_node_id: $p_target_node_id, p_workspace_id: $p_workspace_id}
+  ) {
+    source_type
     source_node_name
-    source_task_id
-    source_task_instance_id
-    source_task_name
-    target_task_id
-    target_task_instance_id
-    workspace_id
+    source_node_id
+    source_current_status
+    columns
   }
 }`
 
@@ -443,6 +442,7 @@ export const GET_LAST_AGG_AUDIT_SEEN = gql`
     }
   }
 `;
+
 export const GET_LAST_CANVAS_SEEN = gql`
 query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {

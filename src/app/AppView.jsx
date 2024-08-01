@@ -17,6 +17,7 @@ import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
 import BannerContent from '@hitachivantara/uikit-react-core/dist/Banner/BannerContent';
 import { Info } from "@hitachivantara/uikit-react-icons";
+import DialogsComponent from '@components/appBar/DialogsComponent';
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
@@ -108,6 +109,7 @@ function AppView() {
             variant={BANNER_VARIENT_MAP[bannerDetail?.banner_type] || bannerDetail?.banner_type.toLowerCase()}
           />
         </div>}
+        <DialogsComponent />
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (

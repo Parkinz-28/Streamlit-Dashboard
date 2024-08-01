@@ -291,4 +291,4 @@ CanvasHistoryView.propTypes = {
     canvasResponse: PropTypes.bool
   };
 
-export default CanvasHistoryView;
+  export default React.memo(CanvasHistoryView);

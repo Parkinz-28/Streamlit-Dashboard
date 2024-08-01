@@ -14,7 +14,6 @@ import {
 import { Next } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
 
@@ -184,9 +183,6 @@ const SelectStageDialog = (props) => {
     control,
     parseStatus,
     parseStatusMessage,
-    openIsDirtyConfirmationWindow,
-    setOpenIsDirtyConfirmationWindow,
-    handleOKClick,
     setIsDirty,
     publishedStudyData,
     setNoteValue
@@ -359,15 +355,8 @@ const SelectStageDialog = (props) => {
           </HvDialogActions>
         </form>
       </HvDialog>
-      {openIsDirtyConfirmationWindow && (
-        <ConfirmationDialogView
-          onConfirmation={handleOKClick}
-          confirmationMsg={openIsDirtyConfirmationWindow}
-          setConfirmationMsg={setOpenIsDirtyConfirmationWindow}
-        />
-      )}
     </div>
   );
 };
 
-export default SelectStageDialog;
+export default React.memo(SelectStageDialog);

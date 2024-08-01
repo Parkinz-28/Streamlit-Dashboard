@@ -26,7 +26,7 @@ const AutoBindView = (props) => {
     isDataLoading,
     workSpaceId,
     TargetInstance,
-    open,
+    openAutobind,
     canAddSource,
     isSourcesLoading,
     appliedMappings,
@@ -38,7 +38,7 @@ const AutoBindView = (props) => {
   return (
     <HvDialog
       className={classes.dialog_style}
-      open={open}
+      open={openAutobind}
       onClose={() => { onCloseClickHandler() }}
       disableBackdropClick
       aria-labelledby="alert-dialog-title"
@@ -108,4 +108,4 @@ const AutoBindView = (props) => {
   );
 };
 
-export default AutoBindView;
+export default React.memo(AutoBindView);

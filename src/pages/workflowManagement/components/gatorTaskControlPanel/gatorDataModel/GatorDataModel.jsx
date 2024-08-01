@@ -55,14 +55,13 @@ function GatorDataModel(props) {
     setSourceNodeName,
     sourceNodeName,
     availableNodesForBinding,
-    workSpaceId,
     selectedTaskNodeDetails,
     boundDataCallBack,
     gatorData,
     gatorDataValues,
     hasBinding,
     inputMetaDataDetails,
-    setTempText,
+    setTempGatorDataValue,
     boundedPathValue,
     handleBindingRightClick,
     handleBindNavigation,
@@ -84,10 +83,11 @@ function GatorDataModel(props) {
     setOpenLargeView,
     saveGatorTableData,
     setSaveGatorTableData,
-    tempText,
+    tempGatorDataValue,
     onColumnClick,
     rowColAutoScroll,
-    onDeleteRowData
+    onDeleteRowData,
+    autoBindClickHandler
   } = useGatorDataModel(props);
 
   const dispatch = useDispatch();
@@ -511,6 +511,16 @@ function GatorDataModel(props) {
         padding: "0px",
       },
     },
+    typoText:{
+      flex:1
+    },
+    rightContents: {
+      display:'flex',
+      alignItems:'center'
+    },
+    autoBindIcon: {
+      cursor:'pointer'
+    }
   }));
   const classes = useStyles();
   const { t } = useTranslation();
@@ -584,7 +594,7 @@ function GatorDataModel(props) {
     }
   };
   const update = (value, param, column) => {
-    setTempText((prevState) => {
+    setTempGatorDataValue((prevState) => {
       let v = prevState[`${column}-${param}`];
       return { ...v, value: value };
     });
@@ -666,12 +676,29 @@ function GatorDataModel(props) {
               gatorData.columns.map((column, index) => (
                 <th key={column.id} className={classes.columnTr}>
                   <div className={classes.ColumnStyle}>
+                    <div className={classes.typoText}>
                     <HvTypography
                       className={classes.columnDisplayName}
                       id={`${column.key}${"_"}${"columnName"}`}
                     >
                       {column.sourceDisplayName}
                     </HvTypography>
+                    </div>
+                    <div className={classes.rightContents}>
+                    {nodeType !== taskNodeTypes.integrator && (
+                        <HvButton
+                          variant="ghost"
+                          onClick={() => autoBindClickHandler(column)}
+                          startIcon={
+                            <img
+                              alt=""
+                              src={ICONS.AUTOBIND}
+                              className={classes.autoBindIcon}
+                            />
+                          }
+                        />
+                      )}
+                    
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
                       !isDisabled &&
                       nodeType !== taskNodeTypes.integrator &&
@@ -703,6 +730,7 @@ function GatorDataModel(props) {
                           disabled ={gatorData?.columns?.length <=1}
                         />
                       )}
+                      </div>
                   </div>
                 </th>
               ))}
@@ -1086,14 +1114,14 @@ function GatorDataModel(props) {
                               }
                             >
                               <HvInput
-                                value={
-                                  tempText !== null &&
-                                  hasBinding(tempText[cellData])
+                                defaultValue={
+                                  tempGatorDataValue !== null &&
+                                  hasBinding(tempGatorDataValue[cellData])
                                     ? resolvedValue === "null"
                                       ? ""
                                       : resolvedValue
-                                    : tempText !== null
-                                    ? tempText[cellData]?.value
+                                    : tempGatorDataValue !== null
+                                    ? tempGatorDataValue[cellData]?.value
                                     : ""
                                 }
                                 className={inputStyling(
@@ -1216,7 +1244,7 @@ function GatorDataModel(props) {
           openLargeView={openLargeView}
           setOpenLargeView={setOpenLargeView}
           saveGatorTableData={saveGatorTableData}
-          value={tempText}
+          value={tempGatorDataValue}
           tabelStatus={props.tabelStatus}
           nodeType={props.nodeType}
           inputMetaDataDetails={inputMetaDataDetails}

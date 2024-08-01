@@ -95,6 +95,7 @@ const InputParametersContainer = (props) => {
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const [isFocus , setIsFocus] = useState(false);
+
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = Object.keys(formErrors).length > 0 ;
@@ -127,8 +128,6 @@ const InputParametersContainer = (props) => {
             <>
               <InputParameterValue
                 key={parameterName + index}
-                nodes={props.nodes}
-                workspaceId={props.workspaceId}
                 parameterValue={parameterValue}
                 displayValue={displayValue}
                 parameterValuseErrors={parameterValuseErrors}
@@ -144,7 +143,6 @@ const InputParametersContainer = (props) => {
                 deleteDataBinding={props.deleteDataBinding}
                 modelInput={props.modelInput}
                 modelData={props.modelData}
-                taskLabel={props?.taskLabel}
                 handleShowHideVectorGenerator={
                   props.handleShowHideVectorGenerator
                 }
@@ -264,7 +262,6 @@ InputParametersContainer.propTypes = {
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
   isPublished: PropTypes.bool,
-  inputMetaDataDetails: PropTypes.object
 };
 
 InputParametersContainer.defaultProps = {

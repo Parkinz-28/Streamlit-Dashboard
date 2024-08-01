@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import { removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
-import ROUTECONTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import ROUTECONSTANT from "@core/routeConstants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -15,14 +15,16 @@ import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceS
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
+import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
-  const { urlProjectId, studyShortName, projectStage } = useParams();
+  const { urlProjectId, studyShortName } = useParams();
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const [openDeleteVersionConfirmationPopup, setOpenDeleteVersionConfirmationPopup] = useState(false);
+  const { displayOKDefaultConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
@@ -45,12 +47,12 @@ const useWorkspaceHeader = (props) => {
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+  
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
 
-  const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+  const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
       variables: {
@@ -76,6 +78,9 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
+  const taskInstanceId = searchParams?.get(ID);
+  const historyParamId = searchParams?.get(HISTORY);
+
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
       props.selectedStudies?.study?.map((studyData, index) => {
@@ -94,7 +99,8 @@ const useWorkspaceHeader = (props) => {
   }
   }, [currWorkspaceIsEyeCanvas])
 
-  const handleStudyTabsChange = (e, data, index) => {
+  const handleStudyTabsChange = (data) => {
+    let index = data?.key;
     dispatch(updateIsPublished(false));
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
@@ -119,7 +125,6 @@ const useWorkspaceHeader = (props) => {
         props.setOpenDrawer(false);
         props.setPanel(false);
         props.setStudy(data);
-        dispatch(setIsAggregatorPanelOpen(false));
         if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === props.updatedAt) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
@@ -129,7 +134,7 @@ const useWorkspaceHeader = (props) => {
           sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
+          navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
         }
       }
     }
@@ -137,7 +142,10 @@ const useWorkspaceHeader = (props) => {
 
   //Below function is called on clicking Delete Version button 
   const onClickDeleteVersion = () => {
-    setOpenDeleteVersionConfirmationPopup(true);
+    displayOKDefaultConfirmation({ 
+      message: "DeleteVersionConfirmationMessage", 
+      onSubmitCallBackFn:() => { handleDeleteVersion() } 
+    });
   }
 
   //Below function is calling delete version api and displaying snackbar message
@@ -171,7 +179,6 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleVersionCreation = () => {
-    props.setOpenIntregtorDrawer(false)
     props.setOpenDrawer(false)
     props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
@@ -204,8 +211,12 @@ const useWorkspaceHeader = (props) => {
     }
   };
 
+
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
+      case NEW_VERSION:
+        handleVersionCreation();
+      break;
       case VERSION_HISTORY:
            setOpenHistoryDialog(true);
            setOpenCanvasHistoryView(true);
@@ -219,7 +230,11 @@ const useWorkspaceHeader = (props) => {
           setOpenSaveTemplatePopup(true);
         }
         break;
-      case DELETE_VERSIONS: setOpenDeleteVersionConfirmationPopup(true);
+      case DELETE_VERSIONS: 
+        displayOKDefaultConfirmation({ 
+          message: "DeleteVersionConfirmationMessage", 
+          onSubmitCallBackFn:() => { handleDeleteVersion() } 
+        });
         break;
       case EXPORT_CANVAS: if (!props.saveButton) {
         props.handleSaveClick();
@@ -228,6 +243,9 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
       }
         break;
+      case TASK_UPGRADE:
+        dispatch(setOpenTaskUpgradeDialog(true))
+        break
       default: break;
     }
   }
@@ -238,6 +256,10 @@ const useWorkspaceHeader = (props) => {
   }
 
   const onNewTemplatePopupClose = () => {
+    if (props.editTemplate) {
+      props.closeEditTemplate(false);
+      props.setPreviousValueID(-1);
+    }
     setOpenSaveTemplatePopup(false);
   }
   const closeExporCanvasWindow = () => {
@@ -271,7 +293,7 @@ const useWorkspaceHeader = (props) => {
         isDashboardButtonClicked: true
       }));
     } else {
-        navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
+        navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     }
   }
@@ -303,7 +325,7 @@ const useWorkspaceHeader = (props) => {
 
   useEffect(() => {
     const canvasResData = async () => {
-      if(searchParams?.get(HISTORY) && searchParams?.get(EXPAND) ===  null){
+      if(historyParamId && taskInstanceId ===  null){
         try {
           setCanvasResponse(true);
           setOpenHistoryDialog(true);
@@ -316,7 +338,7 @@ const useWorkspaceHeader = (props) => {
        } 
     };
     canvasResData();
-  }, [searchParams?.get(HISTORY)])
+  }, [historyParamId]);
 
   return {
     handleStudyTabsChange,
@@ -326,8 +348,6 @@ const useWorkspaceHeader = (props) => {
     workSpaceSliceInfo,
     handleVersionChange,
     onClickDeleteVersion,
-    openDeleteVersionConfirmationPopup,
-    setOpenDeleteVersionConfirmationPopup,
     handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
@@ -356,7 +376,7 @@ const useWorkspaceHeader = (props) => {
     openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas
+    currWorkspaceIsEyeCanvas,
   };
 }
 export default useWorkspaceHeader;

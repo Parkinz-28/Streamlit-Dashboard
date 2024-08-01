@@ -23,9 +23,8 @@ import {
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import { EXPAND, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
+import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
@@ -46,9 +45,6 @@ function TSETaskControlPanelView(props) {
     isLoading,
     handleApiResponse,
     executionStatus,
-    setOpenConfirmationDialog,
-    openConfirmationDialog,
-    handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
@@ -64,7 +60,11 @@ function TSETaskControlPanelView(props) {
     taskLastSeen,
     taskData,
     closeHistoryDialog,
-    taskResponse
+    taskResponse,
+    searchParams,
+    outdatedPopup,
+    isCanvasLocked,
+    selectedTaskNodeDetails
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -92,16 +92,16 @@ function TSETaskControlPanelView(props) {
       )
     }
   ]
-
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
-      {props.searchParams.get(EXPAND) && displayPanel && (
+      {searchParams.get(ID) && displayPanel && (
         <HvPanel
           width="100%"
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div
             className={
@@ -124,7 +124,7 @@ function TSETaskControlPanelView(props) {
                   xxsTitle: classes.nodeTileStyle,
                 }}
               >
-                {props?.node?.data?.label}
+                {selectedTaskNodeDetails?.nodeDetails?.data?.label}
               </HvTypography>
               <HvButton
                 category="semantic"
@@ -156,11 +156,11 @@ function TSETaskControlPanelView(props) {
                   variant="highlightText"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}
+                  {t("DerivedFrom")}: {selectedTaskNodeDetails?.nodeDetails?.data?.taskName} {t("v")}
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
-                  {props?.node?.data?.description}
+                  {selectedTaskNodeDetails?.nodeDetails.data?.description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
@@ -177,14 +177,6 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {openConfirmationDialog && (
-                <ConfirmationDialogView
-                  onConfirmation={handleDiscardDraft}
-                  confirmationMsg={openConfirmationDialog}
-                  setConfirmationMsg={setOpenConfirmationDialog}
-                  messageId={t("DiscardDraftWarningMsg")}
-                />
-              )}
               {isInputsHasAnyValidationErrors ? (
                 <HvButton
                   category="semantic"
@@ -202,9 +194,6 @@ function TSETaskControlPanelView(props) {
                 isEdit !== true && (
                   <SaveDraftView
                     handleSaveClick={props?.handleSaveClick}
-                    saveButtonStatus={props?.saveButton}
-                    isDirty={props?.isDirty}
-                    setIsDirty={props?.setIsDirty}
                     handleSaveDraftResponse={handleApiResponse}
                     updatedAt={props?.updatedAt}
                     setUpdatedAt={props?.setUpdatedAt}
@@ -302,7 +291,7 @@ function TSETaskControlPanelView(props) {
               closeTseExportDialog={closeTseExportDialog}
               taskId={props.taskId}
               taskInstanceId={props.taskInstanceId}
-              nodeName={props.node}
+              nodeName={selectedTaskNodeDetails?.nodeDetails}
             />
           )}
         </HvPanel>
@@ -327,17 +316,12 @@ function TSETaskControlPanelView(props) {
 TSETaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   handleSaveClick: PropTypes.func,
-  saveButton: PropTypes.bool,
-  isDirty: PropTypes.bool,
-  setIsDirty: PropTypes.func,
   updatedAt: PropTypes.string,
   setUpdatedAt: PropTypes.func,
-  handleMarkAsCompleted: PropTypes.func,
+  handleMarkAsCompleted: PropTypes.func
 };
 TSETaskControlPanelView.defaultProps = {
   isProjectArchived: false,
-  saveButton: false,
-  isDirty: false,
   updatedAt: "",
 };
 export default React.memo(TSETaskControlPanelView);
