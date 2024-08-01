@@ -14,6 +14,7 @@ import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { setLogOutState } from "@app/appSlice";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
+import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -96,6 +97,7 @@ const useAppBar = () => {
       setProjectNavColor(true);
     }
   }, [projectNavColor]);
+  useReduxSideEffects();
 
   const projectId = param[2]
   useEffect(() => {
