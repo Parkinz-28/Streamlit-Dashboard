@@ -613,5 +613,21 @@
   "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
   "MultipleTasksWithSameName": "There is already a node called {{nodeNames}} Please choose another one.",
   "MultipleTasksWithSameId": "There is already one node having similar ID {{nodeIds}} Please choose another one.",
-  "MultipleTasksWithSameNameandId": "There is already a node called {{nodeNames}} Please choose another one. and There is already one node having similar ID {{nodeIds}} Please choose another one."
+  "MultipleTasksWithSameNameandId": "There is already a node called {{nodeNames}} Please choose another one. and There is already one node having similar ID {{nodeIds}} Please choose another one.",
+  "BannerNotActivated": "BANNER NOT ACTIVATED" ,
+  "BannerSettings" : "Banner Settings",
+  "BannerText": "Banner Text",
+  "Start": "Start",
+  "End": "End",
+  "SettingsSaved": "Settings Saved",
+  "EnterBannerText": "Please enter banner text",
+  "BannerTextMsg":"Banner text must be 280 characters.",
+  "StartDateErrorMsg": "Start date must be before or equal to end date",
+  "CompareDate": "compare-dates",
+  "ActivateBanner": "Activate banner",
+  "StartTimeValidationMsg": "Start time must be before end time",
+  "EndTimeValidationMsg": "End time must be after start time",
+  "StartTimeTest": "start_time_test",
+  "EndTimeTest": "end_time_test"
+
 }

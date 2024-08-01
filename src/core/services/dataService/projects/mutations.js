@@ -108,3 +108,13 @@ mutation GetProjectAudit ($p_project_id:Int!){
     action
   }
 }`
+
+export const UPDATE_BANNER_SETTINGS = gql`
+mutation setBannerSettings($activeBanner: Boolean!, $bannerText: String!, $endDate: String!, $endTime: time!, $startDate: String!, $startTime: time!, $type: String!) {
+  fn_update_banner_details(args: {active_banner: $activeBanner, banner_texts: $bannerText, end_dates: $endDate, end_times: $endTime, start_dates: $startDate, start_times: $startTime, type: $type}) {
+    banner_text
+    is_active
+    banner_id
+    banner_type
+  }
+}`

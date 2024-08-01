@@ -8,7 +8,8 @@ const ROUTECONTANT = {
   LOGIN: "login",
   NOTFOUND: "404",
   NOACCESS: "401",
-  ProjectLanding: 'projectLanding'
+  ProjectLanding: 'projectLanding',
+  BannerSettings: "banner-settings"
 }
 
 export default ROUTECONTANT;
