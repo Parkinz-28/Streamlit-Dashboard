@@ -198,6 +198,7 @@ function CreateParameterDialogView(props) {
                 id="propertyNameInput"
                 name={name}
                 disableClear
+                inputProps={{ autoComplete: "off" }}
                 className={classes.hvInputlabelContainer}
                 label={t("PropertyName")}
                 placeholder={t("TextAreaPlaceHolder")}
@@ -220,6 +221,7 @@ function CreateParameterDialogView(props) {
                   id="optionsInput"
                   name={name}
                   disableClear
+                  inputProps={{ autoComplete: "off" }}
                   className={classes.hvInputlabelContainer}
                   label={
                     <HvTooltip placement="top-start" useSingle={false}>
@@ -276,6 +278,7 @@ function CreateParameterDialogView(props) {
                       id="displayNameInput"
                       name={name}
                       disableClear
+                      inputProps={{ autoComplete: "off" }}
                       label={t("DisplayName")}
                       placeholder={t("TextAreaPlaceHolder")}
                       className={appStyles.inputDefaultStyle}
@@ -298,6 +301,7 @@ function CreateParameterDialogView(props) {
                       id="systemNameInput"
                       name={name}
                       disableClear
+                      inputProps={{ autoComplete: "off" }}
                       label={t("SystemName")}
                       placeholder={t("TextAreaPlaceHolder")}
                       className={appStyles.inputDefaultStyle}

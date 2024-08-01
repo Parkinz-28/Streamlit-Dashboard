@@ -176,6 +176,7 @@ function ProjectManagementView(props) {
               onEnter={searchProjects}
               onChange={changeDetector}
               className={styling.buttonMargin}
+              inputProps={{ autoComplete: "off" }}
             />
             <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />

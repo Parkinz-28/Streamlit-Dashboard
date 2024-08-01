@@ -600,6 +600,7 @@ const SecondTableSelector = (props) => {
                   label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                   value={e[e?.groupKey]?.value}
                   disabled={true}
+                  inputProps={{ autoComplete: "off" }}
                   singleSelectionToggle={false}
                   onChange={(event) => {
                     let value = event?.label;
