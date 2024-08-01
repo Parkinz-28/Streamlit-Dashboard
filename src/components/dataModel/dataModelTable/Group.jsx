@@ -46,7 +46,7 @@ function Group(props) {
     <Accordion
       className={styling.accordionHeader}
       classes={{ root: styling.accordionRoot }}
-
+      defaultExpanded
     >
       <AccordionSummary
         expandIcon={<Down />}
