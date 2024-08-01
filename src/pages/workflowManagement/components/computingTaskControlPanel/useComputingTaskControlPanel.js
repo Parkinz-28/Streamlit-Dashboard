@@ -24,6 +24,7 @@ import { formulaEvaluationWrapperRequest } from "@core/services/executionService
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
 import jsonLogic from "json-logic-js-enhanced";
+import { createSelector } from "@reduxjs/toolkit";
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
@@ -39,15 +40,10 @@ const useComputingTaskControlPanel = (props) => {
   const discardDraftFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.discardDraftFunction);
   const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const {getNodes, getEdges} = useSelector((workspaceManagementSlice) => {
-  const reactFlowInstance = workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance;
 
-    return {
-      getNodes: reactFlowInstance?.getNodes,
-      getEdges: reactFlowInstance?.getEdges
-    };
-  });
-  
+  const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
+  const getEdges = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getEdges);
+
   const disableMMntAddParameterBtn = getNodes().length && getNodes().filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
   );
@@ -73,10 +69,7 @@ const useComputingTaskControlPanel = (props) => {
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
-  const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector((state) => {
-    const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
-
-    return {
+  const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
       label: nodeDetails.data?.label,
       description: nodeDetails.data?.description,
       taskId: nodeDetails.data?.taskId,
@@ -84,9 +77,9 @@ const useComputingTaskControlPanel = (props) => {
       copiedFrom: nodeDetails?.data?.copiedFrom,
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails
-    };
-  });
-  
+  }));
+ ;
+  const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
   const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);

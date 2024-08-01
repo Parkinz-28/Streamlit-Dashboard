@@ -158,8 +158,8 @@ const useFormulaVariable = (props) => {
     sourceParamUnitValue,
     sourceNodeId,
     origin,
-    name,
-    setButtonLoader
+    setButtonLoader,
+    name
   ) => {
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));

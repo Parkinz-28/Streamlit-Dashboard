@@ -176,7 +176,8 @@ const useGatorDataModel = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         origin,
-        setButtonLoader
+        setButtonLoader,
+        _name = ""
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {

@@ -56,9 +56,6 @@ const useStyles = makeStyles((theme) => ({
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     pointerEvents: "none",
   },
-  tableIconDisabledStyle: {
-    backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
   vectoroutputStyle: {
     "& .HvBaseInput-inputRoot": {
       height: "32px",

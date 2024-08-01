@@ -9,6 +9,7 @@ import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AG
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { createSelector } from "@reduxjs/toolkit";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
@@ -26,23 +27,21 @@ const useAutoBind = () => {
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
     const TargetColumns = useSelector((state) => state.gatorStore?.gatorRenderData?.columns);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
+    
+    const getAutoBindStoreDetails = createSelector((state)=>state.autoBindStore ,(store)=>({
+        isDataLoading: store.isDataLoading,
+        openAutobind: store.openAutobind,
+        sourceSuggestions: store.sourceSuggestions,
+        canAddSource: store.canAddSource,
+        selectedSourceNodes: store.selectedSourceNodes,
+        appliedMappings: store.mappings.appliedMappings || [],
+        includeAutoSaveDraft: store.includeAutoSaveDraft,
+        submitCallBackFunc: store.submitCallBackFunc,
+        targetColumnSuggestions: store.targetColumnSuggestions || []
+    }));
     const { isDataLoading, openAutobind, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc,
         targetColumnSuggestions
-     } = useSelector(
-        (state) => {
-            return {
-                isDataLoading: state.autoBindStore.isDataLoading,
-                openAutobind: state.autoBindStore.openAutobind,
-                sourceSuggestions: state.autoBindStore.sourceSuggestions,
-                canAddSource: state.autoBindStore.canAddSource,
-                selectedSourceNodes: state.autoBindStore.selectedSourceNodes,
-                appliedMappings: state.autoBindStore.mappings.appliedMappings || [],
-                includeAutoSaveDraft: state.autoBindStore.includeAutoSaveDraft,
-                submitCallBackFunc: state.autoBindStore.submitCallBackFunc,
-                targetColumnSuggestions: state.autoBindStore.targetColumnSuggestions || []
-            }
-        }
-    );
+     } = useSelector(getAutoBindStoreDetails);
 
     useEffect(() => {
         if(TargetColumns){

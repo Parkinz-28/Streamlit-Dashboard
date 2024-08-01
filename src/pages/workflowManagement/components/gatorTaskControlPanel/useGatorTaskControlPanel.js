@@ -20,6 +20,7 @@ import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID} from "@cor
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import { createSelector } from "@reduxjs/toolkit";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -55,19 +56,18 @@ const useGatorTaskControlPanel = (props) => {
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   
-  const {outdatedPopup, workSpaceId, saveButton, workspaceOutdated} = useSelector((state)=>{
-    const store = state.workSpaceSaveInfo;
-    return{
+  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo,(store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
       saveButton: store?.saveButton,
       workspaceOutdated: store?.workspaceOutdated
-    }
-  })
-  const { gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus } = useSelector(
-    (state) => {
-      const store = state.gatorStore;
-      return {
+    })
+  );
+
+  const {outdatedPopup, workSpaceId, saveButton, workspaceOutdated} = useSelector(getWorkSpaceSaveInfo)
+  
+  const getGatorStore = createSelector(
+    (state)=> state.gatorStore,(store) => ({
         gatorRenderData: store.gatorRenderData,
         gatorDataValues: store.gatorDataValues,
         InputMetadata: store.InputMetadata,
@@ -75,9 +75,10 @@ const useGatorTaskControlPanel = (props) => {
         pulledVersion: store.gatorPulledWorkspaceVersion,
         releaseStatus: store.releaseStatus,
         releaseNotes: store.releaseNotes
-      }
-    }
+    })
   );
+  const {gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus} = useSelector(getGatorStore);
+  
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);

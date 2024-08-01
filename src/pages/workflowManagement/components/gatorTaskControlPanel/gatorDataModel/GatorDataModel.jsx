@@ -1114,7 +1114,7 @@ function GatorDataModel(props) {
                               }
                             >
                               <HvInput
-                                value={
+                                defaultValue={
                                   tempGatorDataValue !== null &&
                                   hasBinding(tempGatorDataValue[cellData])
                                     ? resolvedValue === "null"

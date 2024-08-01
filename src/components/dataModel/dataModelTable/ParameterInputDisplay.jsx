@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   HvBadge,
   HvButton,
@@ -50,8 +50,8 @@ function ParameterInputDisplay(props) {
   const dispatch = useDispatch();
   const appStyles = defaultAppStyles();
   const {
-    tempText,
-    setTempText,
+    parameterInputVal,
+    setParameterInputVal,
     openDataBindingDialog,
     setOpenDataBindingDialog,
     unitValue,
@@ -91,45 +91,37 @@ function ParameterInputDisplay(props) {
     label,
     taskId,
     currentStatus,
-    studyResourceGroupId
+    studyResourceGroupId,
+    isViewerRole,
+    outdatedPopup
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPreliminaryApproved = currentStatus === publishType.Preliminary || currentStatus === publishType.Approved;
-  const isArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
-  const enableContextMenu = isPublished || currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed  || outdatedPopup || isArchived === ARCHIVED;
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const readOnlyMode= currentExecutingStatus || isPreliminaryApproved || isexcutionSuccessorFailed || isProjectArchived || workspaceOutdated === ARCHIVED || isPublished;
-  const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
-  isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
-
+ 
   const renderBindingButtonwithInput = () => {
+    const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
+    const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
+    isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
+    
   return  (
       <div
         tabIndex={-1}
         id="bindingInDataModel"
-        className={
-          (props?.groupKey === GENERAL_INPUTS || props?.parameterKey === ARRESTERTABLE) &&
-              AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)
-              ? styling.textboxDropdownArrester
-              : styling.bindingBtn
+        className={ parameterOrGroupkeyCheck 
+          ? styling.textboxDropdownArrester
+          : styling.bindingBtn
         }
       >
-        { (props?.parameterKey === ARRESTERTABLE ||
-          props?.groupKey === GENERAL_INPUTS) &&
-          AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) ? (
+        { parameterOrGroupkeyCheck ? (
           <HvButton
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             category="ghost"
             groupKey
-            className={`${!readOnlyMode
-              ? styling.tableIconStyle : readOnlyMode ? styling.readOnlyMode
-              : styling.tableIconDisabledStyle
-              }`}
-            readOnly = {readOnlyMode}
+            className={`${inputReadOnlyMode ? styling.readOnlyMode : styling.tableIconStyle}`}
+            readOnly = {inputReadOnlyMode}
             startIcon={<img alt="" src={ICONS.BLUEARRESTERTABLE} />}
             onClick={() => {
                 props?.groupKey === GENERAL_INPUTS
@@ -172,19 +164,19 @@ function ParameterInputDisplay(props) {
         <HvTooltip
           placement="right-start"
           title={
-            tempText?.toString()?.length >
+            parameterInputVal?.toString()?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (
                  initInputKeys?.value == null ||
                  initInputKeys?.value == "" ? (
                 ""
               ) : parameterDetails?.value?.value_type === OBJECT ? (
                 <HvTypography>
-                  {tempText}
+                  {parameterInputVal}
                 </HvTypography>
               ) : (
                 <div className={styling.tooltipStyling}>
                   <HvTypography>
-                    {tempText?.toString()}
+                    {parameterInputVal?.toString()}
                   </HvTypography>
                 </div>
               )
@@ -197,10 +189,10 @@ function ParameterInputDisplay(props) {
             <HvInput
               id={props.parameterKey + "-input1"}
               inputProps={{autoComplete: "off"}}
-              disabled={ ((props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) ? false : !parameterDetails?.value?.isEnabled}
+              disabled={ parameterOrGroupkeyCheck  ? false : !parameterDetails?.value?.isEnabled}
               value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
                 inputMetaDataDetails?.aliases,
-                true) : tempText}
+                true) : parameterInputVal}
               className={`${styling.modelInputStyle} 
               ${resolveAlias( initInputKeys?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys?.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
                ${ initInputKeys?.value === EMPTY_VAL && 
@@ -212,17 +204,14 @@ function ParameterInputDisplay(props) {
                     ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}`}
               disableClear={true}
               onChange={(e) => {
-                setTempText(e?.target?.value);
+                setParameterInputVal(e?.target?.value);
                 if(!outdatedPopup){
-                  dispatch(setControlPanelDirty(true));
+                  dispatch(setControlPanelDirty(true))
                 }
-
+                
               }}
               readOnly={
-                parameterDetails?.value?.isReadOnly ||
-                ((props?.groupKey === GENERAL_INPUTS ||
-                  props?.parameterKey === ARRESTERTABLE) &&
-                  AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId)) || inputReadOnlyMode
+                parameterDetails?.value?.isReadOnly || parameterOrGroupkeyCheck || inputReadOnlyMode
               }
               onBlur={(e) => {   
                 if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked && !isPublished) { 
@@ -231,7 +220,7 @@ function ParameterInputDisplay(props) {
                       parsedValue = parsedValue?.replaceAll(' ', '');
                   }
                   parsedValue = getParsedValues(parsedValue);
-                  setTempText (parsedValue);
+                  setParameterInputVal (parsedValue);
                   dispatch(
                     updateControlPanelValues({
                       groupKey: props.groupKey,
@@ -290,7 +279,7 @@ function ParameterInputDisplay(props) {
               variant="link"
               disabled={!parameterDetails?.value?.isEnabled}
               onContextMenu={(event) => {
-                if (!enableContextMenu && !isViewerRole && parameterDetails?.value?.isEnabled && !isCanvasLocked) {
+                if (!inputReadOnlyMode && parameterDetails?.value?.isEnabled ) {
                   handleBindingRightClick(event,initInputKeys, parameterDetails);
                 }
               }}
@@ -369,13 +358,13 @@ function ParameterInputDisplay(props) {
           title={
             resolveAlias(
               parameterDetails?.value?.value,
-              props.inputMetaData?.aliases,
+              inputMetaDataDetails?.aliases,
               true
             )?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? (
               <HvTypography>
                 {resolveAlias(
                   parameterDetails?.value?.value,
-                  props.inputMetaData?.aliases,
+                  inputMetaDataDetails?.aliases,
                   true
                 )}
               </HvTypography>
@@ -398,7 +387,7 @@ function ParameterInputDisplay(props) {
               }
               value={resolveAlias(
                 initInputKeys?.value,
-                props.inputMetaData?.aliases,
+                inputMetaDataDetails?.aliases,
                 true
               )}
               endAdornment={
@@ -485,10 +474,9 @@ function ParameterInputDisplay(props) {
           isProjectArchived={isProjectArchived}
           executionStatus={props.executionStatus}
           type={INPUT}
-          setTempText={setTempText}
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
-          value={tempText}
+          value={parameterInputVal}
           keyPath={props?.keyPath}
           displayName={parameterDetails?.displayName}
           isVectorGenerated={parameterDetails?.value?.isVectorGenerated || false}
@@ -508,7 +496,6 @@ function ParameterInputDisplay(props) {
         bindingItemData={bindingItemData}
         setOpenDataBindingDialog={setOpenDataBindingDialog}
         modelData={props.modelData}
-        inputMetaData={props.inputMetaData}
         setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
