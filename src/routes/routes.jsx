@@ -21,12 +21,12 @@ const AppRoutes = (props) => (
         props.isNotAuthorised ? (
           <NoAccess />
         ) : (
-          <Navigate to={`/${ROUTECONTANT.PROJECT}`} />
+          <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />
         )
       }
     />
     <Route
-      path={`/${ROUTECONTANT.PROJECT}`}
+      path={`/${ROUTECONSTANT.PROJECT}`}
       element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
     />
     <Route
@@ -34,16 +34,16 @@ const AppRoutes = (props) => (
       element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
     />
     <Route
-      path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`}
+      path={`/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`}
       element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />}
     />
     <Route
-      path={`/${ROUTECONTANT.ProjectLanding}/:urlProjectId`}
+      path={`/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`}
       element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
     />
     <Route
       exact
-      path={`/${ROUTECONTANT.BannerSettings}`}
+      path={`/${ROUTECONSTANT.BannerSettings}`}
       element={<BannerDashboardPage />}
     />
     <Route exact path="*" element={<NotFound />} />
