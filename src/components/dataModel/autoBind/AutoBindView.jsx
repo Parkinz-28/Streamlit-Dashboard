@@ -15,6 +15,7 @@ import useAutoBind from './useAutoBind';
 import useStyles from "./styles";
 import AutoBindParameterMappings from './components/AutoBindParameterMappings';
 import AutoBindTarget from './components/AutoBindTarget';
+import { INTEGRATOR } from '@core/constants';
 
 const AutoBindView = (props) => {
   const classes = useStyles();
@@ -34,7 +35,7 @@ const AutoBindView = (props) => {
     buttonLoader,
     setButtonLoader
   } = useAutoBind(props);
-  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null)
+  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && node?.sourceInstance.type !== INTEGRATOR[0])
   return (
     <HvDialog
       className={classes.dialog_style}

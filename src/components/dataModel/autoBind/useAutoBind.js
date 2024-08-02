@@ -5,7 +5,7 @@ import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLo
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AGGREGATOR } from "@core/constants";
+import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AGGREGATOR, INTEGRATOR } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -24,6 +24,7 @@ const useAutoBind = () => {
     const inputMetaDataDetails = useSelector(
         (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
     );
+    const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
     const TargetColumns = useSelector((state) => state.gatorStore?.gatorRenderData?.columns);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
@@ -89,9 +90,12 @@ const useAutoBind = () => {
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-        if ((hasAnyUnSelectedSource && selectedSourceNodes?.length === 1) || (targetColumnSuggestions?.type === AGGREGATOR[0] && targetValue !== true)) {
+        const hasAnyUnSelectedSourceColumn = selectedSourceNodes.find((node) => node.sourceInstance?.type === INTEGRATOR[0]);
+        const singleSourceValidation = hasAnyUnSelectedSource && selectedSourceNodes?.length === 1
+        const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.sourceInstance?.type === INTEGRATOR[0] && hasAnyUnSelectedSourceColumn?.sourceInstance?.selectedColumn === ''
+        if (singleSourceValidation || sourceColumnSuggestionValidation || targetNode?.nodeDetails?.type === AGGREGATOR[0] && targetValue !== true) {
             setButtonLoader(false);
-            dispatch(setErrorState({sourceSuggestionError: hasAnyUnSelectedSource && selectedSourceNodes?.length === 1, targetSuggestionError: targetValue === undefined}));
+            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation}));
             return;
         }
         setTimeout(() => {
@@ -106,7 +110,7 @@ const useAutoBind = () => {
                 applied = 0;
                 let defaultAliasKey = DEFAULT_ALIAS;
                 let tempBindingKeys = parseInt(
-                    Object.keys(inputMetaDataDetails?.aliases)
+                    Object.keys(inputMetaDataDetails?.aliases ?? {})
                         ?.pop()
                         ?.replace(ALIAS_PREFIX, "")
                 ) || 0;
@@ -117,8 +121,8 @@ const useAutoBind = () => {
                 let bindingsToBeRemoved = [];
                 appliedMappings.forEach((map) => {
                     const targetGroupKey = map.target_group;
-                    if (map.validdatabinding) {
-                        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+                    if (map?.validdatabinding) {
+                        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map?.target_param_key}.${VALUE}`);
                         const param = initParamObject[map.target_param_key];
                         if (property.ui_type === TEXTBOX) {
                             const value = param?.value;
@@ -133,7 +137,7 @@ const useAutoBind = () => {
                                     updateKey: VALUE,
                                     valueToBeDeleted: bindingKey,
                                 })
-                                deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+                                deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId?.toString()];
                             }
                         }
                         applied = applied + 1;
@@ -157,7 +161,7 @@ const useAutoBind = () => {
                             metaDataKey: metaDataKey,
                             aliasesData: {
                                 sourceNodeId: map?.sourcenodeid,
-                                path: map?.source_param_key,
+                                path: map?.source_param_path,
                                 sourceValue: convertBindingValueToString(map?.source_value) || null,
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
@@ -169,15 +173,15 @@ const useAutoBind = () => {
                         skipped = skipped + 1;
                     }
                 })
-                if (bindingsToBeProcessed.length > 0 || bindingsToBeRemoved.length > 0) {
+                if (bindingsToBeProcessed?.length > 0 || bindingsToBeRemoved?.length > 0) {
                     dispatch(processAutoBindings({ bindingsToBeProcessed, bindingsToBeRemoved }));
                 }
                 let deleteNodes = null;
                 if (deleteEdgeSourceNodeIds.length > 0) {
                     deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
                 }
-                if (sourceNodes.length > 0) {
-                    const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
+                if (sourceNodes?.length > 0) {
+                    const nodeIds = sourceNodes?.map((id) => { return { id: id?.toString() }  })
                     getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
                 }
                 dispatch(setWorkSpaceStatus(false));

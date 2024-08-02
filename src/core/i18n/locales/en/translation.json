@@ -660,5 +660,6 @@
   "RequestFailed": "Request failed",
   "NoteDescriptionErrorMsg": "Description must be between 1 and 500 characters long.",
   "pendingOwnerApproval": "An owner needs to approve your request to join the project.",
+  "NoSourcesColumnParameterMessage": "Select binding column",
   "Results": "Results"
 }

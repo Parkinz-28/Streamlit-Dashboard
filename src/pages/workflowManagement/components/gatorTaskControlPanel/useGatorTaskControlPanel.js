@@ -85,7 +85,6 @@ const useGatorTaskControlPanel = (props) => {
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [isLoading, setIsLoading] = useState(false);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
-  const openAutobind= useSelector((state) => state.autoBindStore.openAutobind);
 
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isProjectArchive = useSelector(
@@ -154,7 +153,7 @@ const useGatorTaskControlPanel = (props) => {
       setTableStatus(aggregatorPanelStatus.Draft);
     }
     dispatch(resetAggregatorErrors());
-  }, [selectedTaskNodeDetails, openAutobind]);
+  }, [selectedTaskNodeDetails]);
 
   const lastSeenData = async () => {
     try {
