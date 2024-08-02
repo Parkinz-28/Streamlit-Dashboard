@@ -4,7 +4,8 @@ const ROUTECONSTANT = {
   LOGIN: "login",
   NOTFOUND: "404",
   NOACCESS: "401",
-  ProjectLanding: 'project-landing',
+  ProjectLanding: 'projectLanding',
+  BannerSettings: "banner-settings",
   ARCHIVEDPROJECTS:'archived-projects'
 }
 

@@ -397,11 +397,11 @@ export const resolveAllParamValues = (source, aliases) => {
 
 export const deleteAlias = (aliasName, inputMetaData) => {
   const aliasesKey = aliasName?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
+  let aliasesCopy = JSON.parse(JSON.stringify(inputMetaData?.['aliases']));
   if (inputMetaData?.['aliases'].hasOwnProperty(aliasesKey)) {
-    let data = JSON.parse(JSON.stringify(inputMetaData?.['aliases']));
-    delete data?.[aliasesKey];
+    delete aliasesCopy?.[aliasesKey];
   }
-  return inputMetaData;
+  return {...inputMetaData, aliases: aliasesCopy};
 }
 
 export const sortParameterValues = (values) => {

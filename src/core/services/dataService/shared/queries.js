@@ -52,3 +52,24 @@ export const GET_CONFIGURATIONS = gql`
             configuration_name
         }
       }`
+      
+export const GET_BANNER_TYPE = gql`
+      query GetBannerType {
+          banner_type(order_by: {type: asc}) {
+            type
+          }
+        }`
+
+export const GET_BANNER =gql`
+        query GetBannerDetails {
+            banner {
+                  banner_id
+                  is_active
+                  banner_text
+                  banner_type
+                  start_date
+                  start_time
+                  end_date
+                  end_time
+              }
+            }`

@@ -399,6 +399,7 @@ function CreateNewProject(props) {
         disableClear
         className={styling.inputDefaultStyle}
         status={parseStatus(name)}
+        inputProps={{ autoComplete: "off" }}
         statusMessage={parseStatusMessage(name)}
         value={element?.stationName}
         onChange={(evt) => {
@@ -687,6 +688,7 @@ function CreateNewProject(props) {
           <HvInput
             name={name}
             onKeyDown={onKeyDownInput}
+            inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
             disableClear
             className={
@@ -760,6 +762,7 @@ function CreateNewProject(props) {
                             label={t("Title")}
                             disableClear
                             className={appStyles.inputDefaultStyle}
+                            inputProps={{ autoComplete: "off" }}
                             placeholder={t("DescriptionAreaPlaceHolder")}
                             defaultValue={
                               props?.selectedProjectData?.project_name

@@ -64,3 +64,12 @@ subscription GetWorkspaceOutdatedStatus($workspaceId: Int!) {
   }
 }
 `
+export const GET_UPDATED_BANNER_SETTINGS = gql`
+subscription GetBanner {
+  banner {
+    banner_id
+    banner_text
+    banner_type
+    is_active
+  }
+}`;

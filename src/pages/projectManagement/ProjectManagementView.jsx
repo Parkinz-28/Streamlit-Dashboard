@@ -209,6 +209,7 @@ function ProjectManagementView(props) {
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
+              inputProps={{ autoComplete: "off" }}
               className={`${appStyles.inputDefaultStyle} ${styling.buttonMargin}`}
             />
             <HvButton icon className={styling.filterIcon}>

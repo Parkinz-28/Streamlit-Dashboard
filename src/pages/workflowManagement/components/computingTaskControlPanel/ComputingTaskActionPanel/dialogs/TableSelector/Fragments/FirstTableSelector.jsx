@@ -287,6 +287,7 @@ const FirstTableSelector = (props) => {
                     className={styling.inputStyle}
                     value={initArresterInputData[item.groupKey].value}
                     disableClear={true}
+                    inputProps={{ autoComplete: "off" }}
                     readOnly={(isArchivedOrPublished && isViewerRole)|| item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
@@ -383,6 +384,7 @@ const FirstTableSelector = (props) => {
                             );
                           }}
                           disableClear={true}
+                          inputProps={{ autoComplete: "off" }}
                           onBlur={(e) => {
                             let parsedValue =  getParsedValues(e?.target?.value);
                             updateValuetoJSON(
