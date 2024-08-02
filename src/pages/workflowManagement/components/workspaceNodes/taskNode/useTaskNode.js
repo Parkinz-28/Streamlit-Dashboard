@@ -86,6 +86,12 @@ const useTaskNode = (props) => {
       displayErrorSnackBar(t("NodeEmpty"))
       setText(initialText);
     }
+    //remove extra space between the node name
+    const removeExtraSpace = (text) => {
+      return text?.replace(/\s+/g, ' ').trim();
+    }
+    const trimmedText = removeExtraSpace(text)
+    setText(trimmedText);
     //if name is unique and not empty then set node name
     if (text !== "" && isDuplicate.length <= 0 && !isIntegratorDuplicateNode) {
       props?.data?.setTaskNodeText(text);

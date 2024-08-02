@@ -455,18 +455,20 @@ const useArresterTable = (props) => {
               deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
             }
           }
-
+          const sourceVal = convertBindingValueToString(map?.source_value);
           const aliasesData = {
             sourceNodeId: parseInt(map?.sourcenodeid),
             path: map?.source_param_key,
-            sourceValue: convertBindingValueToString(map?.source_value),
+            sourceValue: sourceVal,
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
             valueType: map?.value_type || null,
             name: map?.source_param_key_displayname
           };
 
-
+          if (sourceVal != undefined && arrestInputJSON[map.target_param_key]?.errors) {
+            dispatch(setRemoveErrorMessage({ object: { groupKey: map.target_param_key } }));
+          }
           const newAliasNumber = tempBindingKeys + 1;
           let metaDataKey =
             tempBindingKeys?.length === 0

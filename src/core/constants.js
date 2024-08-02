@@ -37,7 +37,6 @@ export const MAX_DESCRIPTION_LIMIT = 500;
 export const MAX_NAME_LIMIT = 60;
 export const COMPUTING = "Computing";
 export const DATAMODEL = "Data Model";
-export const HEADER_FIXED_HEIGHT = "45px";
 export const MIN_TIMEOUT_LIMIT = 1;
 export const DEFAULT_TIMEOUT_VALUE = "100";
 export const MAX_TAGS = 3;
@@ -685,5 +684,11 @@ export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION= "0";
+export const NODE_IDS = "node_ids";
+export const NODE_NAME = "node_name";
+export const BANNER_VARIENT_MAP = { Info:'default',
+  Danger:'error'
+}
+export const URL_PROJECT = '/project';
 export const ID = "id";
 

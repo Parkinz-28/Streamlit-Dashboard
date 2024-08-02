@@ -93,6 +93,7 @@ import { checkCircularConnection } from "@core/utilities/checkCircularConnection
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import { extractValues, errorsOnSnackBar } from "@core/utilities/canvasUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 
 const nodeTypes = {
@@ -117,7 +118,7 @@ const useWorkSpaceCanvas = (props) => {
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
     const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED;  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const [studyId, setStudyId] = useState(null);
-    const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, {fetchPolicy: 'no-cache', refetchQueries: [{query: GET_USER_ROLE_PRIVILEGES}]});
+    const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache', refetchQueries: [{ query: GET_USER_ROLE_PRIVILEGES }] });
     const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
     const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
     const [searchParams, setSearchParams] = useSearchParams();
@@ -1313,8 +1314,12 @@ const useWorkSpaceCanvas = (props) => {
                   onSuccess();
                 }
             })
-            .catch(() => {
+            .catch((error) => {
                 setButtonLoader(false);
+                const {[NODE_IDS]: nodeIds, [NODE_NAME]: nodeNames} = extractValues(error.message, NODE_IDS, NODE_NAME);
+                if(nodeIds?.length > 0 || nodeNames?.length > 0){
+                displayErrorSnackBar(errorsOnSnackBar(nodeIds, nodeNames, t))
+                }
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 setWorkSpaceState(false);
             });

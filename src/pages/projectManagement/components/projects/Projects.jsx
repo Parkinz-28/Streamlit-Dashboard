@@ -29,7 +29,7 @@ function Projects({
   filterStatusDetails,
 }) {
   const { t } = useTranslation();
-  const { pinnedProjectsData, count, fetchMore, projectCardDisplay } =
+  const { pinnedProjectsData, count, fetchMore, projectCardDisplay, isBannerDetail } =
     useProjectGridView({
       isPinnedClicked,
       setIsPinnedClicked,
@@ -41,8 +41,8 @@ function Projects({
     },
     containerStyle: {
       padding: "0px 20px 0px 20px",
-      height: `calc(100vh - ${display ? "170px" : "120px"}) `,
-      overflowY: "scroll",
+      height: `calc(100vh - ${display || isBannerDetail?.is_active ? "170px" : "120px"}) `,
+      overflowY: allProjectsLoading ? "hidden" : "scroll",
     },
     textStyles: {
       marginBottom: "20px",

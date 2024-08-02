@@ -183,6 +183,7 @@ const ComputingTaskView = (props) => {
                         defaultValue={props.computingSelectedRowData.task_name}
                         className={appStyles.inputDefaultStyle}
                         placeholder={t("TextAreaPlaceHolder")}
+                        inputProps={{ autoComplete: "off" }}
                         disableClear
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
@@ -397,6 +398,7 @@ const ComputingTaskView = (props) => {
                           </HvTooltip>
                         }
                         className={appStyles.inputDefaultStyle}
+                        inputProps={{ autoComplete: "off" }}
                         disableClear
                         type="number"
                         defaultValue={
