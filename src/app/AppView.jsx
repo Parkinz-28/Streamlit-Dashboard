@@ -29,13 +29,13 @@ const useStyles = makeStyles((theme) => ({
     float: "left",
     "& .HvHeader-root": {
       position: "unset",
-      boxShadow: "0px 2px 12px rgba(65, 65, 65, 0.12)"
     }
   },
   mainContainer: {
     position: "relative",
     zIndex: "0",
     flex: 1,
+    paddingTop: "1px"
   },
   centerLoading: {
     height: "calc(100vh - 50px)",
