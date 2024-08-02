@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import FileDownload from 'react-file-download';
-
+import { ID } from "@core/constants";
 import postAssetListRequest from "@core/services/executionService/assetListRequest";
 import postDownloadAssetRequest from "@core/services/executionService/downloadAssetRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
@@ -18,10 +19,13 @@ const useDownloadAssetDialog = (props) => {
     const [isLoading, setIsLoading] = useState(false);
     const { instance } = useMsal();
     const { t } = useTranslation();
+    const [searchParams] = useSearchParams();
+
+    const taskInstanceId = searchParams?.get(ID);
 
     const payload = {
         workspaceId: props.workspaceId,
-        taskInstanceId: props.taskInstanceId,
+        taskInstanceId: taskInstanceId,
         fileNames: selectedAssets,
         nodeName: props.taskName
     };
@@ -33,7 +37,7 @@ const useDownloadAssetDialog = (props) => {
                     setAssetList(res?.data?.blobFiles);
                 })
         });
-    }, [props.workspaceId, props.taskInstanceId, props.fileNames, instance]);
+    }, [props.workspaceId, taskInstanceId, props.fileNames, instance]);
 
     const fileExport = (e, asset) => {
         if (e.target.checked) {

@@ -9,7 +9,7 @@ import { postQueueExecutionRequest } from "@core/services/executionService/queue
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { taskExecutionStatus } from "@core/enums";
-import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND } from "@core/constants";
+import { EXPORT_TO_CSV, DOWNLOAD_ASSETS, TASK_HISTORY, EXPAND, ID } from "@core/constants";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION } from "@core/services/dataService/workSpace/mutations";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -45,6 +45,9 @@ const useCalculateButton = (props) => {
 
   const openTaskHistoryView = useSelector((state) => state.workspaceStore.openTaskHistoryView);
   const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
+
+  const taskInstanceId = searchParams?.get(ID);
+  const expandParamLabel = searchParams?.get(EXPAND);
 
   useEffect(() => {
     if (props?.executionStatus == taskExecutionStatus.Success
@@ -113,7 +116,7 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId),
-        "taskInstanceId": parseInt(selectedTaskNodeDetails?.nodeDetails?.data?.id)
+        "taskInstanceId": parseInt(taskInstanceId)
       }
       formulaEvaluationWrapperRequest(token, payload)
     });
@@ -143,7 +146,7 @@ const useCalculateButton = (props) => {
     const vectorMaxValues = getMaxRowsAndColumns();
     const payload = {
       "workspaceId": workSpaceSliceInfo?.workSpaceId,
-      "taskInstanceId": selectedTaskNodeDetails?.nodeDetails?.data?.id,
+      "taskInstanceId": taskInstanceId,
       "executionInputJson": clearInput?.clearedInput,
       "InputMetadata": { ...clearInput?.metaData, vectorMaxValues },
       "ClientUpdatedAt": props.updatedAt
@@ -181,7 +184,7 @@ const useCalculateButton = (props) => {
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
     if (item.name == TASK_HISTORY) {
-      setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
+      setSearchParams({expand: expandParamLabel, id: taskInstanceId, history: "1"})
     }
     if (item.name == EXPORT_TO_CSV) {
       setIsDownloadDialogOpened(true);
@@ -194,7 +197,7 @@ const useCalculateButton = (props) => {
   const closeHistoryDialog = () => {
     dispatch(setOpenHistoryDialogView(false));
     dispatch(setOpenTaskHistoryView(false));
-    setSearchParams({expand : searchParams.get(EXPAND)})
+    setSearchParams({expand : searchParams.get(EXPAND), id: taskInstanceId})
   }
 
   const closeDownload = () => {
@@ -209,7 +212,7 @@ const useCalculateButton = (props) => {
     updateWorkSpace({
       variables: {
         "workspaceid": workSpaceSliceInfo?.workSpaceId,
-        "taskinstanceid": selectedTaskNodeDetails?.nodeDetails?.data?.id
+        "taskinstanceid": taskInstanceId
       },
     }).then(res => {
       if(res.data.fn_request_cancellation[0]?.execution_status){

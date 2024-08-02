@@ -51,7 +51,8 @@ import {
   CIRCULAR_CONNECTION,
   ORIGINS,
   SOURCENODEID,
-  PREFIX_OUTPUT
+  PREFIX_OUTPUT,
+  ID
 } from "@core/constants";
 import { taskExecutionStatus } from '@core/enums';
 import { useTranslation } from "react-i18next";
@@ -153,7 +154,8 @@ const useFormulasDialog = (props) => {
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const taskInstanceId = searchParams?.get(ID);
+  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== taskInstanceId);
   const defaultExpressions = {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
@@ -189,7 +191,7 @@ const useFormulasDialog = (props) => {
     getPredefinedVariables({
       variables: {
         "workspaceid": workSpaceSliceId || workSpaceId,
-        "taskinstanceid": selectedTaskNodeDetails?.id
+        "taskinstanceid": taskInstanceId
       }
     }, {
       fetchPolicy: 'network-only'
@@ -995,7 +997,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);

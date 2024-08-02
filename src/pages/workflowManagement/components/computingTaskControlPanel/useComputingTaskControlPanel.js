@@ -9,7 +9,7 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { taskExecutionStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, HISTORY, options } from "@core/constants";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, HISTORY, options, ID } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
@@ -98,6 +98,8 @@ const useComputingTaskControlPanel = (props) => {
   const [taskLastSeen, setTaskLastSeen] = useState();
   const [versionNum, setVersionNum] = useState(); 
 
+  const taskInstanceId = searchParams?.get(ID);
+
   let currentSharingFilterData = [];  
   let validateVectorGeneratorFlag = validateVectorGenerator(initValues, inputMetaDataDetails);
   const initialInputMetaData =   
@@ -147,12 +149,12 @@ const useComputingTaskControlPanel = (props) => {
   }, [currentStatus, controlPanelData]);
   
   useEffect(() => {
-    if(props.taskInstanceId == parseInt(selectedTaskNodeDetails?.id)){
+    if(taskInstanceId == parseInt(selectedTaskNodeDetails?.id)){
       getTaskDetailsInOut();
     }
     return () => {
     }
-  }, [props.workspaceId, props.taskInstanceId, selectedTaskNodeDetails?.id]);
+  }, [props.workspaceId, taskInstanceId, selectedTaskNodeDetails?.id]);
 
   useEffect(() => {
     if (props.node) {
@@ -170,14 +172,14 @@ const useComputingTaskControlPanel = (props) => {
     {
       variables: {
         workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        task_instance_id: parseInt(props.taskInstanceId)
+        task_instance_id: parseInt(taskInstanceId)
       },
     }
   );
 
   useEffect(() => {
     let isCalculatingStatus = selectedNodeStatus === taskExecutionStatus.Calculating;
-    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(props.taskInstanceId)) {
+    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
       setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
       if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
         if (isCalculatingStatus && Object.keys(modelData.input).length !== 0) {
@@ -192,7 +194,7 @@ const useComputingTaskControlPanel = (props) => {
       variables: {
         "objects": {
           "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
-          "task_instance_id": props.taskInstanceId,
+          "task_instance_id": taskInstanceId,
           "task_id": props.taskId,
           "copy_from_task_instance_id": nodeCopiedFromId
         }
@@ -219,7 +221,7 @@ const useComputingTaskControlPanel = (props) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        "taskInstanceId": parseInt(props.taskInstanceId)
+        "taskInstanceId": parseInt(taskInstanceId)
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
       res.then((data)=>{
@@ -241,7 +243,7 @@ const useComputingTaskControlPanel = (props) => {
       variables: {
         "objects": {
           "workspace_id": props.workspaceId,
-          "task_instance_id": props.taskInstanceId,
+          "task_instance_id": taskInstanceId,
           "task_id": props.taskId,
         }
       }
@@ -528,7 +530,7 @@ const useComputingTaskControlPanel = (props) => {
       discardDraftChanges({
         variables: {
           "workspace_id": workSpaceSliceInfo?.workSpaceId,
-          "task_instance_id": props.taskInstanceId,
+          "task_instance_id": taskInstanceId,
           "client_updated_at": props.updatedAt
         }
       }).then((res) => {
@@ -645,7 +647,7 @@ const useComputingTaskControlPanel = (props) => {
     try { 
       const res = await taskHistory({
       variables: {
-        task_instance_id: props.taskInstanceId,
+        task_instance_id: taskInstanceId,
         workspace_id : workSpaceSliceInfo?.workSpaceId
       },
       fetchPolicy: 'network-only'
@@ -659,7 +661,7 @@ const useComputingTaskControlPanel = (props) => {
       const res = await GetLastAuditSeen({
       variables: {
         workspaceId: workSpaceSliceInfo?.workSpaceId,
-        taskInstanceId: props.taskInstanceId
+        taskInstanceId: taskInstanceId
       },
       fetchPolicy: 'network-only'
     })

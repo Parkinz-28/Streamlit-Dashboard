@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, ID } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -76,6 +76,9 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
+  const taskInstanceId = searchParams?.get(ID);
+  const historyParamId = searchParams?.get(HISTORY);
+
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
       props.selectedStudies?.study?.map((studyData, index) => {
@@ -303,7 +306,7 @@ const useWorkspaceHeader = (props) => {
 
   useEffect(() => {
     const canvasResData = async () => {
-      if(searchParams?.get(HISTORY) && searchParams?.get(EXPAND) ===  null){
+      if(historyParamId && taskInstanceId ===  null){
         try {
           setCanvasResponse(true);
           setOpenHistoryDialog(true);
@@ -316,7 +319,7 @@ const useWorkspaceHeader = (props) => {
        } 
     };
     canvasResData();
-  }, [searchParams?.get(HISTORY)])
+  }, [historyParamId])
 
   return {
     handleStudyTabsChange,

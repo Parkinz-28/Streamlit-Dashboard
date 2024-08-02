@@ -16,7 +16,7 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND} from "@core/constants";
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
 
@@ -93,6 +93,11 @@ const useGatorTaskControlPanel = (props) => {
     { fetchPolicy: 'no-cache' }
   );
 
+  const historyParamId = searchParams?.get(HISTORY);
+  const expandParamLabel = searchParams?.get(EXPAND);
+  const taskInstanceId = searchParams?.get(ID);
+  const gatorInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
+
   useEffect(() => {
     if (!loading && data) {
       const { aggregator_instance } = data;
@@ -105,9 +110,9 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
       getModifiedStatus({
-        variables: { aggregatorInstanceId: props.taskInstanceId }
+        variables: { aggregatorInstanceId: gatorInstanceId }
       });
-  }, [props.taskInstanceId, tabelStatus]);
+  }, [gatorInstanceId, tabelStatus]);
 
   useEffect(() => {
     if (props.node) {
@@ -141,7 +146,7 @@ const useGatorTaskControlPanel = (props) => {
     try {
       const res = await GetLastAuditSeen({
       variables: {
-        aggregator_instance_id: props.taskInstanceId,
+        aggregator_instance_id: gatorInstanceId,
         workspaceId: workSpaceSliceInfo?.workSpaceId
       },
       fetchPolicy: 'network-only'
@@ -155,7 +160,7 @@ const useGatorTaskControlPanel = (props) => {
     try { 
       const res = await taskHistory({
       variables: {
-        aggregator_instance_id: props.taskInstanceId,
+        aggregator_instance_id: gatorInstanceId,
         workspace_id : workSpaceSliceInfo?.workSpaceId
       },
       fetchPolicy: 'network-only'
@@ -167,7 +172,7 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
 
     const taskResData = async () => {
-      if(searchParams?.get(HISTORY)){
+      if(historyParamId){
         try {
           setTaskResponse(true)
           setOpenTaskHistoryDialog(true);
@@ -180,7 +185,7 @@ const useGatorTaskControlPanel = (props) => {
        } 
     };
     taskResData();
-  }, [searchParams?.get(HISTORY)])
+  }, [historyParamId])
 
   const updateInitialValues = (resultObject) => {
     const aggregatorInstanceStatus = resultObject?.aggregator_instance_status;
@@ -233,7 +238,7 @@ const useGatorTaskControlPanel = (props) => {
       {
         variables: {
           workspaceid: props.workspaceId,
-          aggregatorinstanceid: props.taskInstanceId,
+          aggregatorinstanceid: gatorInstanceId,
           aggregatortableid: props.tableId,
           p_station_name: stationData
         },
@@ -344,7 +349,7 @@ const useGatorTaskControlPanel = (props) => {
           variables: {
             workspaceid: props.workspaceId,
             aggregatorinstancemetadata: InputMetadata,
-            aggregatorinstanceid: props.taskInstanceId,
+            aggregatorinstanceid: gatorInstanceId,
             aggregatorinstancedata: clearInput,
             aggregatorupdatedatamodel: isAddOrDeleteCol ? JSON.parse(JSON.stringify(gatorRenderData)) : null
           }
@@ -382,7 +387,7 @@ const useGatorTaskControlPanel = (props) => {
       setOpenExportDialog(true);
     }else{
       setOpenTaskHistoryDialog(true);
-      setSearchParams({expand: searchParams.get(EXPAND) , history: "1"})
+      setSearchParams({expand: expandParamLabel, id: taskInstanceId, history: "1"})
     }
   }
 
@@ -421,7 +426,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const  closeHistoryDialog = ()=>{
     setOpenTaskHistoryDialog(false);
-    setSearchParams({expand : searchParams.get(EXPAND)})
+    setSearchParams({expand : expandParamLabel, id: taskInstanceId})
   }
   
   return {
@@ -481,7 +486,8 @@ const useGatorTaskControlPanel = (props) => {
     taskInitialData,
     taskLastSeen,
     studyName,
-    taskResponse
+    taskResponse,
+    gatorInstanceId
   };
 };
 

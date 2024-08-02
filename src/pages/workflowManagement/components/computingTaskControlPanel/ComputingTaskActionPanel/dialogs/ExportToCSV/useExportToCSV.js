@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-
+import { useSearchParams } from 'react-router-dom';
 import { getExportToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
-import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS } from "@core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID } from "@core/constants";
 
 const useExportToCSV = (props) => {
     const { instance } = useMsal();
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [data, setData] = useState({});
+    const [searchParams] = useSearchParams();
     const [isLoading, setIsLoading] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const [inputData, setInputData] = useState([]);
@@ -57,6 +58,8 @@ const useExportToCSV = (props) => {
           checkAllCheckboxChecked(modifiedInputObject, modifiedObject);
           setIsError(false);
     }
+
+    const taskInstanceId = searchParams?.get(ID);
 
     //Below function is to change the checked value of Select All checkbox if any of the child checkbox value is changed
     const checkAllCheckboxChecked = (obj, obj2) => {
@@ -203,7 +206,7 @@ const useExportToCSV = (props) => {
         }else{
             let payload = {
                 "workspaceId": workspaceId,
-                "taskInstanceId": parseInt(props.taskInstanceId),
+                "taskInstanceId": parseInt(taskInstanceId),
                 "fileName": props.taskName,
                 "inputParamInfo": isSwitchClicked ? inputParams : [],
                 "paramInfo": paramValues

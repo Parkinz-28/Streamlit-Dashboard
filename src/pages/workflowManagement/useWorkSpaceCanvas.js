@@ -41,7 +41,8 @@ import {
     HISTORY,
     DELETE_MULTIPLE_TASK,
     SELECTED_VERSION,
-    NO_STORAGE_VERSION
+    NO_STORAGE_VERSION,
+    ID
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -271,6 +272,9 @@ const useWorkSpaceCanvas = (props) => {
       );
 
     const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
+    const historyParamId = searchParams?.get(HISTORY);
+    const expandParamLabel = searchParams?.get(EXPAND);
+    const taskInstanceId = searchParams?.get(ID);
 
       useEffect(() => {
         if(isContextOutdated) {
@@ -327,13 +331,7 @@ const useWorkSpaceCanvas = (props) => {
     }, [selectedStudies, currentWorkspace]);
 
     const expandWithNoSelectedNode = (data)=>{
-        const sourceStudyId =
-            data?.find((item) => {
-                    return (
-                        searchParams?.get("expand").toLowerCase().trim() ===
-                        item?.data?.label?.toLowerCase().trim()
-                    );
-                });
+        const sourceStudyId = data?.find((item) => taskInstanceId === item?.data?.id);
             if (sourceStudyId) {
                 dispatch(setSelectedNodeDetails(sourceStudyId));
                 setSelectedInegratorBtnData(sourceStudyId?.data);
@@ -453,15 +451,15 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(setSelectedDropdownVersion(""));
                 {
                     let searchParamExpand = '';
-                    if(searchParams?.get(EXPAND)){
-                        searchParamExpand = `expand=${searchParams?.get(EXPAND)}`
+                    if(expandParamLabel){
+                        searchParamExpand = `expand=${expandParamLabel}&id=${taskInstanceId}`
                         if(selectedNodeDetails?.nodeDetails?.id === undefined){
                             expandWithNoSelectedNode(res?.data?.get_specific_or_latest_workspace_version[0]?.workspace_jsonb?.nodes);
                         }
                     }
-                    if(searchParams?.get(HISTORY)){
+                    if(historyParamId){
                         const hasExistingParam = searchParamExpand === '' ? '' : `${searchParamExpand}&`
-                        searchParamExpand = `${hasExistingParam}history=${searchParams?.get(HISTORY)}`
+                        searchParamExpand = `${hasExistingParam}history=${historyParamId}`
                     }
                     
                     res?.data?.get_specific_or_latest_workspace_version[0]?.version_num && res?.data?.get_specific_or_latest_workspace_version[0]?.version_num !== undefined
@@ -639,19 +637,6 @@ const useWorkSpaceCanvas = (props) => {
     }, [projectId, urlProjectId]);
 
     useEffect(() => {
-        if (searchParams?.get("expand")) {
-            const sourceStudyId =
-            reactFlowInstance?.getNodes().find((item) => {
-                    return (
-                        searchParams?.get("expand").toLowerCase().trim() ===
-                        item?.data?.label?.toLowerCase().trim()
-                    );
-                });
-            if (sourceStudyId) {
-                dispatch(setSelectedNodeDetails(sourceStudyId));
-                setSelectedInegratorBtnData(sourceStudyId?.data);
-            }
-        }
         if (selectedStudies !== undefined) {
             const study = selectedStudies?.study.find(
                 (e) => studyShortName.toUpperCase() === e.short_name.toUpperCase()
@@ -669,8 +654,6 @@ const useWorkSpaceCanvas = (props) => {
     }, [
         selectedStudies,
         studyShortName,
-        searchParams.get("expand"),
-        currentWorkspace,
         selectedStudyIndex,
     ]);
 
@@ -680,33 +663,19 @@ const useWorkSpaceCanvas = (props) => {
                 ?.getNodes()
                 ?.find(
                     (e) =>
-                        e?.data?.label?.toLowerCase() ===
-                        searchParams?.get("expand")?.toLowerCase()
+                    parseInt(e?.data?.id) ===
+                    parseInt(taskInstanceId)
                 ) ||
             currentWorkspace?.workspace_jsonb?.nodes?.find(
                 (e) =>
-                    e?.data?.label?.toLowerCase()?.trim() ===
-                    searchParams?.get("expand")?.toLowerCase()
+                parseInt(e?.data?.id) ===
+                parseInt(taskInstanceId)
             );
-        let nodeHighlightArray =
-            reactFlowInstance
-                ?.getNodes()
-                ?.map((e) =>
-                    e?.data?.label?.toLowerCase() ===
-                        searchParams?.get("expand")?.toLowerCase()
-                        ? { ...e, selected: true }
-                        : { ...e, selected: false }
-                ) ||
-            currentWorkspace?.workspace_jsonb?.nodes?.map((e) =>
-                e?.data?.label?.toLowerCase()?.trim() ===
-                    searchParams?.get("expand")?.toLowerCase()
-                    ? { ...e, selected: true }
-                    : { ...e, selected: false }
-            );
+
         if (
             selectedNodeData === undefined &&
             currentWorkspace?.workspace_jsonb?.nodes.length > 0 &&
-            searchParams?.get(EXPAND)
+            taskInstanceId
         ) {
             setSearchParams({});
         }
@@ -714,7 +683,7 @@ const useWorkSpaceCanvas = (props) => {
             selectedNodeData != undefined &&
             (currentWorkspace?.workspace_jsonb?.nodes?.length > 0 || reactFlowInstance?.getNodes()?.length > 0)
         ) {
-            if(searchParams?.get("expand")){
+            if(taskInstanceId){
                 setPanel(true);
                 reactFlowInstance?.setViewport({
                     x: -selectedNodeData.position.x + window.innerWidth / 2,
@@ -722,13 +691,12 @@ const useWorkSpaceCanvas = (props) => {
                     zoom: 1,
                 });
             }
-            reactFlowInstance?.setNodes(nodeHighlightArray);
+            dispatch(setSelectedNodeDetails(selectedNodeData));
             handleNodeSelection(selectedNodeData);
         }
     }, [
         currentWorkspace,
-        searchParams.get("expand"),
-        selectedStudyIndex,
+        taskInstanceId
     ]);
 
     useEffect(() => {
@@ -812,17 +780,9 @@ const useWorkSpaceCanvas = (props) => {
             setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
 
-            let nodeHighlightArray = reactFlowInstance
-                ?.getNodes()
-                ?.map((e) => e?.data?.label?.toLowerCase() === searchParams?.get("expand")
-                    ? { ...e, selected: true }
-                    : { ...e, selected: false }
-                );
-            reactFlowInstance.setNodes(nodeHighlightArray);
         }
-        const expandStatusOnReload = searchParams?.get("expand")
 
-        if (!expandStatusOnReload) {
+        if (!taskInstanceId) {
             setPanel(false)
         }
 
@@ -995,11 +955,11 @@ const useWorkSpaceCanvas = (props) => {
                 ...initialClickedData,
                 isIntregtorClick: true,
             }));
-            setSearchParams({ expand: data?.label.toLowerCase() });
+            setSearchParams({ expand: data?.label.toLowerCase(), id: data?.id  });
         } else {
             setOpenIntregtorDrawer(false);
             unSelectAllNodes();
-            setSearchParams({ expand: data?.label.toLowerCase() });
+            setSearchParams({ expand: data?.label.toLowerCase(), id: data?.id  });
         }
     };
 
@@ -1020,15 +980,7 @@ const useWorkSpaceCanvas = (props) => {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         }
-        if (checkIfPanelIsDirty(node)) {
-            let nodeHighlightArray = reactFlowInstance
-                ?.getNodes()
-                ?.map((e) =>
-                    e?.data?.label?.toLowerCase() === searchParams?.get("expand")
-                        ? { ...e, selected: true }
-                        : { ...e, selected: false }
-                );
-            reactFlowInstance.setNodes(nodeHighlightArray);
+        if (checkIfPanelIsDirty(node) && taskInstanceId) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -1043,7 +995,7 @@ const useWorkSpaceCanvas = (props) => {
                 if (node?.id) {
                     setIsSelectedNode(node.id);
                 }
-                setSearchParams({ expand: node?.data?.label.toLowerCase() });
+                setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id  });
                 handleNodeSelection(node);
             }
             if (node?.type === taskNodeTypes?.text) {
@@ -1058,7 +1010,7 @@ const useWorkSpaceCanvas = (props) => {
                 if (node?.id) {
                     setIsSelectedNode(node.id);
                 }
-                setSearchParams({ expand: node?.data?.label.toLowerCase() });
+                setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id  });
                 handleNodeSelection(node);
                 dispatch(setGatorRenderData([]));
                 dispatch(setGatorValuesData([]));
@@ -1091,15 +1043,7 @@ const useWorkSpaceCanvas = (props) => {
             setPanel(false);
             dispatch(setSelectedNodeDetails({}));
         }
-        if (workSpaceSliceInfo.isControlPanelChangesSaved === true) {
-            let nodeHighlightArray = reactFlowInstance
-                ?.getNodes()
-                ?.map((e) =>
-                    e?.data?.label?.toLowerCase() === searchParams?.get("expand")
-                        ? { ...e, selected: true }
-                        : { ...e, selected: false }
-                );
-            reactFlowInstance.setNodes(nodeHighlightArray);
+        if (workSpaceSliceInfo.isControlPanelChangesSaved === true && taskInstanceId) {
             setConfirmationDialog(true);
         }
         if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
@@ -1907,7 +1851,7 @@ const useWorkSpaceCanvas = (props) => {
                         setIsSelectedNode(navigationNode.id);
                     }
                     setSearchParams({
-                        expand: navigationNode?.data?.label?.toLowerCase(),
+                        expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.data?.id 
                     });
                     handleOpenPanel();
                     dispatch(setSelectedNodeDetails(navigationNode));
@@ -1918,7 +1862,7 @@ const useWorkSpaceCanvas = (props) => {
             } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
                 dispatch(setIsAggregatorPanelOpen(false));
                 setSearchParams({
-                    expand: navigationNode?.data?.label?.toLowerCase(),
+                    expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.data?.id
                 });
                 resetDefaults();
                 dispatch(updateNavigationNodeDetails({}));
@@ -1940,7 +1884,7 @@ const useWorkSpaceCanvas = (props) => {
                 handleSaveClick();
             } else if (Object.keys(navigationNode).length > 0) {
                 setSearchParams({
-                    expand: navigationNode?.data?.label?.toLowerCase(),
+                    expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.data?.id
                 });
                 dispatch(setSelectedNodeDetails(navigationNode));
                 dispatch(updateNavigationNodeDetails({}));

@@ -137,7 +137,7 @@ const useGatorDataModel = (props) => {
         else {
             const selectedNodeData = sourceNodePathName(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
-            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()})
+            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id})
         }
     };
 

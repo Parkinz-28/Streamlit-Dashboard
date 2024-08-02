@@ -37,7 +37,8 @@ import {
   CTL_HARMONICS_TASKID,
   CTL_PRE_PROCESSING_TASKID,
   MAT_FILES,
-  DRAFT_NODE
+  DRAFT_NODE,
+  ID
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -404,7 +405,7 @@ function ComputingTaskControlPanelView(props) {
   
   return (
     <>
-      {searchParams?.get(EXPAND) && displayPanel && (
+      {searchParams?.get(ID) && displayPanel && (
         <HvPanel
           width="100%"
           classes={{
