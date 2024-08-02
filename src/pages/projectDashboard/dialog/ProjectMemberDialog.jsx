@@ -4,6 +4,7 @@ import { Controller } from "react-hook-form";
 import PropTypes from "prop-types";
 import {
     HvDialog,
+    HvPanel,
     HvDialogTitle,
     HvDialogContent,
     HvTypography,
@@ -16,7 +17,7 @@ import {
     HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
-import { Add, CloseXS } from "@hitachivantara/uikit-react-icons";
+import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
@@ -38,6 +39,7 @@ const ProjectMemberDialog = (props) => {
         expanded,
         isLoading,
         setExpanded,
+        errorMessage,
         searchBoxText,
         openAddMember,
         filteredResult,
@@ -246,14 +248,21 @@ const ProjectMemberDialog = (props) => {
 
     const getAllAddedMember = () => {
 
-        if (!memberRoleDetails || memberRoleDetails?.length <= 0) {
+        if (searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length <= 0)) {
             return (
                 <div className={classes.noResultFound}>
                     <img alt="user-member" src={ICONS.USERMEMBER} className={classes.userIcon}></img>
                     <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
                 </div>
             )
-        };
+        } else if(!searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length <= 0)){
+            return (
+                <div className={classes.noResultFound}>
+                    <img alt="user-member" src={ICONS.USERMEMBER} className={classes.noUserIcon}></img>
+                    <HvTypography className={classes.noResultFoundText}>{t("NoUsers").toUpperCase()}</HvTypography>
+                </div>
+            )
+        }
 
         return memberRoleDetails?.map((role, index) => (
             <div className={memberDialogCss.inputContainer} key={role?.user_id}>
@@ -375,6 +384,12 @@ const ProjectMemberDialog = (props) => {
                         </div>
                     }
                 </HvDialogContent>
+                {errorMessage && (
+                        <HvPanel className={classes.errorStyle}>
+                            <Fail className={classes.errorIconStyle} />
+                            <HvTypography>{t('MinimumOneOwner')}</HvTypography>
+                        </HvPanel>
+                    )}
                 {!checkReadOnlyMode() ?
                     (<HvDialogActions className={classes.actionStyle}>
                         <div>

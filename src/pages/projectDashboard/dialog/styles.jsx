@@ -168,6 +168,21 @@ const useStyles = makeStyles((theme) => ({
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
     },
+    errorStyle: {
+        display: "flex",
+        alignItems: "center",
+        padding: "0px",
+        backgroundColor: theme.hv.palette.semantic.sema9,
+        "& .color0": {
+          fill: theme.hv.palette.accent.acce3,
+        },
+    },
+    errorIconStyle: {
+        margin: "0px 8px 0px 0px"
+    },
+    noUserIcon: {
+        margin: "0px 0px 25px 0px"
+    },
 
     //css for members project dialog
     memberProjectDialogPopUp: {

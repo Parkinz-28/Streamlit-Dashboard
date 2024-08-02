@@ -84,17 +84,14 @@ const AddedDeletedMemberHistoryView = (props) => {
             })}
             {props?.auditTracingData?.updated_values?.DeletedMembers?.map((member, index) => {
                 return (
-                    <>
-                        <HvDialogContent className={styling.projectNameStyle}>
-                            <HvTypography className={styling.stationNameStyle}>
-                                {t("DeletedMember")}
-                            </HvTypography>
-                            <HvTypography className={styling.stateStyle}>
-                                {member?.username}
-                            </HvTypography>
-                        </HvDialogContent>
-                        {renderAddedDeletedHistory(member)}
-                    </>
+                    <HvDialogContent className={styling.projectNameStyle}>
+                        <HvTypography className={styling.stationNameStyle}>
+                            {t("DeletedMember")}
+                        </HvTypography>
+                        <HvTypography className={styling.stateStyle}>
+                            {member?.username}
+                        </HvTypography>
+                    </HvDialogContent>
                 )
             })}
         </>

@@ -69,6 +69,7 @@ const useProjectMemberDialog = (props) => {
   const [memberList, setMemberList] = useState([]);
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [isLastOwnerRemoved, setIsLastOwnerRemoved] = useState(false);
+  const [errorMessage, setErrorMessage] = useState();
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
   const [originalMemberRoleDetails, setOriginalMemberRoleDetails] = useState([]);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -200,8 +201,8 @@ const useProjectMemberDialog = (props) => {
       props?.closeMemberDialog();
       dispatch(setIsMemberDialogDirty(false))
     })
-      .catch(() => {
-        displayErrorSnackBar(t('MinimumOneOwner'))
+      .catch((error) => {
+        setErrorMessage(error?.message)
       });
   }
 
@@ -385,6 +386,7 @@ const useProjectMemberDialog = (props) => {
     expanded,
     isLoading,
     setExpanded,
+    errorMessage,
     searchBoxText,
     openAddMember,
     filteredResult,
