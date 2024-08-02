@@ -47,12 +47,7 @@ function DataModelTable(props) {
 }
 
 DataModelTable.propTypes = {
-  aggregatorPanel: PropTypes.bool,
-  displayFormulaDialogWindow: PropTypes.bool,
-  executionStatus: PropTypes.string
-};
-DataModelTable.defaultProps = {
-  aggregatorPanel: false,
+  displayFormulaDialogWindow: PropTypes.bool
 };
 
 export default React.memo(DataModelTable);
