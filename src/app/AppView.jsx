@@ -119,6 +119,7 @@ function AppView() {
       `}
       </style>
       <div className={`${"App"} ${classes.AppStyle}`}>
+      <DialogsComponent />
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (
