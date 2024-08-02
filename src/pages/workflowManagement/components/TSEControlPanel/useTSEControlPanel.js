@@ -118,13 +118,13 @@ const useTSETaskControlPanel = (props) => {
     {
       variables: {
         workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        task_instance_id: parseInt(taskInstanceId)
+        task_instance_id: taskInstanceId
       },
     }
   );
 
   useEffect(() => {
-    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
+    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === taskInstanceId) {
       setExecutionStatus(statusData?.task_instance_execution[0]?.execution_status);
     }
   }, [statusData, statusLoading]);

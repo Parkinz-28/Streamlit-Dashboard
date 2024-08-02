@@ -206,7 +206,7 @@ const useExportToCSV = (props) => {
         }else{
             let payload = {
                 "workspaceId": workspaceId,
-                "taskInstanceId": parseInt(taskInstanceId),
+                "taskInstanceId": taskInstanceId,
                 "fileName": props.taskName,
                 "inputParamInfo": isSwitchClicked ? inputParams : [],
                 "paramInfo": paramValues

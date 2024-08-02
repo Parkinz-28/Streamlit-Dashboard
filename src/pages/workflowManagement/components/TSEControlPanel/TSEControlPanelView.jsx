@@ -96,7 +96,7 @@ function TSETaskControlPanelView(props) {
 
   return (
     <>
-      {props.searchParams.get(ID) && displayPanel && (
+      {searchParams.get(ID) && displayPanel && (
         <HvPanel
           width="100%"
           classes={{

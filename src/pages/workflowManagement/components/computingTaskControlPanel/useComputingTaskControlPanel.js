@@ -172,14 +172,14 @@ const useComputingTaskControlPanel = (props) => {
     {
       variables: {
         workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        task_instance_id: parseInt(taskInstanceId)
+        task_instance_id: taskInstanceId
       },
     }
   );
 
   useEffect(() => {
     let isCalculatingStatus = selectedNodeStatus === taskExecutionStatus.Calculating;
-    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
+    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === taskInstanceId) {
       setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
       if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
         if (isCalculatingStatus && Object.keys(modelData.input).length !== 0) {
@@ -221,7 +221,7 @@ const useComputingTaskControlPanel = (props) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        "taskInstanceId": parseInt(taskInstanceId)
+        "taskInstanceId": taskInstanceId
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
       res.then((data)=>{

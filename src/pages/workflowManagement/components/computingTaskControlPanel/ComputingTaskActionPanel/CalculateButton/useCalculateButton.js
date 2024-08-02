@@ -116,7 +116,7 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       const payload = {
         "workspaceId": parseInt(workSpaceSliceInfo?.workSpaceId),
-        "taskInstanceId": parseInt(taskInstanceId)
+        "taskInstanceId": taskInstanceId
       }
       formulaEvaluationWrapperRequest(token, payload)
     });
