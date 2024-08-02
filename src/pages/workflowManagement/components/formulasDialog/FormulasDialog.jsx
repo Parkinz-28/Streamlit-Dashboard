@@ -361,6 +361,7 @@ const FormulasDialog = (props) => {
                       }}
                       suggestionListCallback={(val) => variableSuggestions(val)}
                       disableClear
+                      inputProps={{ autoComplete: "off" }}
                       onClick={(e, val) => getVariableSuggestions(val, index)}
                       readOnly={
                         isViewerRole ||
@@ -488,6 +489,7 @@ const FormulasDialog = (props) => {
                             updateVariableVal(e.target.value, index);
                           }}
                           disableClear
+                          inputProps={{ autoComplete: "off" }}
                           readOnly={
                             isViewerRole ||
                             isArchivedOrPublished ||
@@ -590,6 +592,7 @@ const FormulasDialog = (props) => {
                   }
                   onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
                   disableClear
+                  inputProps={{ autoComplete: "off" }}
                   readOnly={
                     isReadOnly
                   }

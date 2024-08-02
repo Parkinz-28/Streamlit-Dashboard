@@ -80,7 +80,7 @@ const ParameterOutputDisplay = (props) => {
 
         <div className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ''}`}>
           <HvTooltip title={renderTooltipContent(initOutputValue?.[parameterKey]?.guiunit)}>
-            {renderHvTypography(`${parameterKey}-guiunit`, !outputToggle ? 'disabledText' : '', styling.outputArea, initOutputValue?.[parameterKey]?.guiunit)}
+            {renderHvTypography(`${parameterKey}-guiunit`, !outputToggle ? 'disabledText' : '', styling.outputArea, (initOutputValue?.[parameterKey]?.value) ? initOutputValue?.[parameterKey]?.guiunit : '')}
           </HvTooltip>
         </div>
       </HvGrid>

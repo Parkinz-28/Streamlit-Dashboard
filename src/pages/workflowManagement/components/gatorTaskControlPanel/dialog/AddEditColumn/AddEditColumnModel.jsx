@@ -112,6 +112,7 @@ const AddEditColumnModel = (props) => {
                 type="text"
                 label={t("Name")}
                 placeholder={t("EnterColumnName")}
+                inputProps={{ autoComplete: "off" }}
               />
             )}
           />{" "}

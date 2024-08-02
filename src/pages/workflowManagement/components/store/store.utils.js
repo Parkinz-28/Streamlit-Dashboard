@@ -776,12 +776,23 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
     }
   }
 
+  const compareParamKeys = (parameterKey) => {
+    let result = ''
+    if(Array.isArray(parameterKey)) {
+      result = true
+    } else {
+      result = 
+      parameterKey === PARAMETER_KEY_MAX ||
+      parameterKey === PARAMETER_KEY_MIN ||
+      parameterKey === PARAMETER_KEY_STEP ||
+      parameterKey === PARAMETER_KEY_Q ||
+      parameterKey === PARAMETER_KEY_P
+    }
+    return result;
+  }
+
   if (
-    parameterKey === PARAMETER_KEY_MAX ||
-    parameterKey === PARAMETER_KEY_MIN ||
-    parameterKey === PARAMETER_KEY_STEP ||
-    parameterKey === PARAMETER_KEY_Q ||
-    parameterKey === PARAMETER_KEY_P
+    compareParamKeys(parameterKey)
   ) {
     const maxValue = getValueOrResolveValue(initValues[PARAMETER_KEY_MAX])
 

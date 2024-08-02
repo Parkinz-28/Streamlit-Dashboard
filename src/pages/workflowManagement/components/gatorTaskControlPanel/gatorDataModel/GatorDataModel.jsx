@@ -1130,6 +1130,7 @@ function GatorDataModel(props) {
                                   cellData
                                 )}
                                 disableClear={true}
+                                inputProps={{ autoComplete: "off" }}
                                 onChange={(e) => {
                                   if (
                                     tabelStatus !== aggregatorPanelStatus.Draft

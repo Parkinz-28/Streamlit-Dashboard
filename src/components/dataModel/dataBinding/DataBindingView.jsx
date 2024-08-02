@@ -813,6 +813,7 @@ const DataBindingView = (props) => {
                           value={taskData}
                           readOnly={true}
                           className={taskParamValueInputClass}
+                          inputProps={{ autoComplete: "off" }}
                         />
                       </div>
                     </HvTooltip>
@@ -840,6 +841,7 @@ const DataBindingView = (props) => {
                       value={props.title}
                       readOnly={true}
                       className={taskParamValueInputClass}
+                      inputProps={{ autoComplete: "off" }}
                     />
                     </div>
                     </HvTooltip>

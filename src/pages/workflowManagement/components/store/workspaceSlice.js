@@ -16,12 +16,20 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED, CTL_HARMONICS_TASKID } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+  CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
+ } from "@core/constants";
 import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
+const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
+const getOperatingPoint = (parameterKey)=>{
+  if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
+  return null;
+}
 const initialState = {
+  OperatingPoint: null,
   shouldTriggerCalculation: false,
   selectedProject: null,
   selectedStudy: null,
@@ -184,6 +192,9 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
+      if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
+        state.OperatingPoint = ctlOperatingPoint[0]
+      }
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
@@ -275,6 +286,7 @@ export const workspaceSlice = createSlice({
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
+        state.OperatingPoint = getOperatingPoint(parameterKey);
       }
 
       const taskId = selectedNode.nodeDetails?.data?.taskId;
@@ -358,6 +370,7 @@ export const workspaceSlice = createSlice({
           valueKey
         ];
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      state.OperatingPoint = getOperatingPoint(parameterKey);
       initParamObject[updateKey] = value.value;
       initParamObject["isBinding"] = true;
       initParamObject["isVectorGenerated"] = false;
@@ -391,6 +404,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
           valueKey
         ];
+      state.OperatingPoint = getOperatingPoint(parameterKey);
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
       initParamObject[updateKey] = "";
       initParamObject["isBinding"] = false;
@@ -440,6 +454,9 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
           aliasesData;
         state.canvas.selectedNode.Input.IsInputDirty = true;
+        if(state.OperatingPoint === null) {
+          state.OperatingPoint = getOperatingPoint(parameterKey);
+        }
       })
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
@@ -648,6 +665,14 @@ export const workspaceSlice = createSlice({
     },
     getStatusOfPublishBtnOnCanvasLoad: (state, action) => {
       state.isWorkspaceOutdated = action.payload
+    },
+    getFileEstimationOnCtrlPanelLoad: (state) => {
+      const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
+      const operatingPointsParamKey = [PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP]
+      const filteredKeysForFileEstimation = paramKey?.filter(key => operatingPointsParamKey.includes(key))
+      const getFileNumbers = isCTLModulationParameter(filteredKeysForFileEstimation, state.canvas.selectedNode?.Input?.initInputValues, state.canvas.selectedNode);
+      state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers;
+      state.OperatingPoint = null;
     }
   },
 });
@@ -700,6 +725,7 @@ export const {
   getPublishedButtonStatus,
   setAssetList,
   getStatusOfPublishBtnOnCanvasLoad,
+  getFileEstimationOnCtrlPanelLoad,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
