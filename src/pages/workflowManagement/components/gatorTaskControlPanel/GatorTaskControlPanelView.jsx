@@ -26,14 +26,13 @@ import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import PropTypes from "prop-types";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
-import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, AGGREGATOR } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 
 function GatorTaskControlPanelView(props) {
@@ -85,13 +84,7 @@ function GatorTaskControlPanelView(props) {
     setDataType,
     isPublishedOutdated,
     showVersion,
-    openTaskHistoryDialog,
-    closeHistoryDialog,
-    taskData,
-    taskInitialData,
-    taskLastSeen,
     studyName,
-    taskResponse,
     autoBindClickHandler,
     outdatedPopup,
     isCanvasLocked,
@@ -818,19 +811,6 @@ function GatorTaskControlPanelView(props) {
           />
       }
       <AddEditColumnModel />
-      {(openTaskHistoryDialog) && (
-        <HistoryDialogView
-            openHistoryDialogView={openTaskHistoryDialog}
-            openTaskHistoryView={true}
-            closeHistoryDialog={closeHistoryDialog}
-            title={t("AggHistory")}
-            taskData= {taskData}
-            taskInitialData={taskInitialData}
-            taskLastSeen={taskLastSeen}
-            taskComponentName = {AGGREGATOR[1]}
-            taskResponse = {taskResponse}
-          />
-      )}
       <AutoBindView />
     </>
   );

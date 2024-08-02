@@ -17,6 +17,7 @@ import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queri
 import { useSearchParams } from 'react-router-dom';
 import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -33,16 +34,10 @@ const useWorkspaceHeader = (props) => {
   const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
-  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
-  const [canvasData, setCanvasData] = useState();
-  const [canvasLastSeen, setCanvasLastSeen] = useState();
-  const [canvasInitialData, setCanvasInitialData] = useState();
-  const [canvasResponse, setCanvasResponse] = useState();
-  const [openCanvasHistoryView, setOpenCanvasHistoryView] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
@@ -218,8 +213,8 @@ const useWorkspaceHeader = (props) => {
         handleVersionCreation();
       break;
       case VERSION_HISTORY:
-           setOpenHistoryDialog(true);
-           setOpenCanvasHistoryView(true);
+           dispatch(openProjectHistoryDialog(true));
+           dispatch(setOpenCanvasHistoryView(true));
            setSearchParams({ history: "1" })
         break;
       case SAVE_TEMPLATE:
@@ -248,11 +243,6 @@ const useWorkspaceHeader = (props) => {
         break
       default: break;
     }
-  }
-
-  const closeHistoryDialog = () => {
-    setOpenHistoryDialog(false)
-    setSearchParams({});
   }
 
   const onNewTemplatePopupClose = () => {
@@ -306,7 +296,7 @@ const useWorkspaceHeader = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-    setCanvasData(res?.data?.fn_get_workspace_audit)
+    dispatch(setCanvasData(res?.data?.fn_get_workspace_audit))
     }catch(error){};
   }
 
@@ -318,22 +308,23 @@ const useWorkspaceHeader = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-      setCanvasInitialData(res?.data?.workspace_audit_seen?.length)
-      setCanvasLastSeen(res?.data?.workspace_audit_seen[0].last_audit_id_seen)
+      dispatch(setCanvasInitialData(res?.data?.workspace_audit_seen?.length));
+      dispatch(setCanvasLastSeen(res?.data?.workspace_audit_seen[0].last_audit_id_seen))
     }catch(error){};
   }
 
   useEffect(() => {
     const canvasResData = async () => {
-      if(historyParamId && taskInstanceId ===  null){
+      if(historyParamId && taskInstanceId === null){
         try {
-          setCanvasResponse(true);
-          setOpenHistoryDialog(true);
-          setOpenCanvasHistoryView(true)
+          dispatch(setCanvasResponse(true))
+          dispatch(openProjectHistoryDialog(true)); 
+          dispatch(setOpenCanvasHistoryView(true));
+          dispatch(setHistoryTitle(t("VersionHistoryLabel")))
           await LastSeenData();
           await canvasVersionHistory();
         }finally{
-          setCanvasResponse(false);
+          dispatch(setCanvasResponse(false))
         }
        } 
     };
@@ -362,18 +353,11 @@ const useWorkspaceHeader = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
-    openHistoryDialog,
-    closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
     isProjectArchived,
     isWorkspaceOutdated,
-    canvasData,
-    canvasInitialData,
-    canvasLastSeen,
-    canvasResponse,
-    openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
     currWorkspaceIsEyeCanvas,

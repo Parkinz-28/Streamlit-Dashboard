@@ -27,7 +27,6 @@ import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pag
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
-import HistoryDialogView from '@components/HistoryDialog/HistoryDialogView';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 import TaskUpgrade from './dialog/TaskUpgrade';
 
@@ -313,18 +312,11 @@ const WorkspaceHeaderView = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
-    openHistoryDialog,
-    closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
     isProjectArchived,
     isWorkspaceOutdated,
-    canvasData,
-    canvasInitialData,
-    canvasLastSeen,
-    canvasResponse,
-    openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
     currWorkspaceIsEyeCanvas
@@ -719,18 +711,6 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
       <LoaderView loader={loader} />
-      {openHistoryDialog && (
-        <HistoryDialogView
-          openHistoryDialog={openHistoryDialog}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("VersionHistoryLabel")}
-          canvasData={canvasData}
-          canvasInitialData={canvasInitialData}
-          canvasLastSeen={canvasLastSeen}
-          canvasResponse={canvasResponse}
-          openCanvasHistoryView={openCanvasHistoryView}
-        />
-      )}
     </>
   );
 };

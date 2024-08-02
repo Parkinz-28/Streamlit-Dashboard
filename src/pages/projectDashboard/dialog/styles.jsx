@@ -23,14 +23,19 @@ const useStyles = makeStyles((theme) => ({
     },
     searchAdd: {
         display: "flex",
-        ".HvButton-ghost.HvButton-ghostDisabled": {
-            border: theme.hv.palette.atmosphere.atmo3
+        "& .HvButton-ghost.HvButton-ghostDisabled.HvButton-ghost:hover": {
+           border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+           pointerEvents: "none"
         }
     },
     addToProjectButtonWrapper: {
         position: "absolute",
         top: "20px",
-        right: "65px"
+        right: "65px",
+        "& .HvButton-ghostDisabled": {
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+            pointerEvents: "none"
+        }
     },
     addToProjectButton: {
         marginLeft: "auto",
@@ -42,11 +47,10 @@ const useStyles = makeStyles((theme) => ({
     noResultFoundText: {
         fontWeight: "bold",
         fontSize: "10px",
-        color: theme.hv.palette.atmosphere.atmo5,
-        padding: "30px 0px"
+        color: theme.hv.palette.atmosphere.atmo5
     },
     userIcon: {
-        margin: "0px 0px 0px 4px"
+        margin: "0px 0px 20px 6px"
     },
     addButton: {
         border: `1px solid ${theme.hv.palette.accent.acce1}`
@@ -113,7 +117,8 @@ const useStyles = makeStyles((theme) => ({
         overflowY: "auto",
         overflow: "hidden",
         "& .HvButton-ghost.HvButton-ghostDisabled": {
-            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            pointerEvents: "none"
         }
     },
     loader: {
@@ -157,6 +162,11 @@ const useStyles = makeStyles((theme) => ({
     tooltipListStyle: {
         padding: "0px 20px",
         lineHeight: "21px"
+    },
+    restrictedUser: {
+        margin: "-2px 0px 0px 5px",
+        padding: "2px 4px 2px 4px",
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
     },
 
     //css for members project dialog
@@ -233,7 +243,7 @@ const useStyles = makeStyles((theme) => ({
     field_userProfile_ForDesktop: {
         display: "flex",
         width: "20vw",
-        height: "30px",
+        height: "32px",
         margin: "0 0.05vw",
         alignItems: "center"
     },
@@ -246,6 +256,7 @@ const useStyles = makeStyles((theme) => ({
     },
     field_userProfile_Name_ForDesktop: {
         flex: "1",
+        display: "flex",
         marginLeft: "2.5px",
         fontWeight: "bold",
         fontSize: "14px"
@@ -253,6 +264,9 @@ const useStyles = makeStyles((theme) => ({
     field_userRoleDescription_ForDesktop: {
         width: "20vw",
         margin: "0 0.25vw",
+        "& .HvBaseInput-inputRootDisabled" : {
+            background: "none"
+        }
     },
     field_userProjectRole_ForDesktop: {
         width: "15vw",
@@ -260,6 +274,15 @@ const useStyles = makeStyles((theme) => ({
         "& .HvBaseDropdown-selection" : {
             height: "32px"
         }
+    },
+    field_dropdownValues_readOnly: {
+        width: "15vw",
+        margin: "8px 0px 0 20px",
+    },
+    field_inputValues_readOnly: {
+        width: "20vw",
+        margin: "8px 0px 0 20px",
+        wordWrap: "break-word",
     },
  
     //For add project role mobile view

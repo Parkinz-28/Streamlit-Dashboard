@@ -33,7 +33,6 @@ import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
 import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 
@@ -52,16 +51,9 @@ const ProjectDashboard = (props) => {
     handleProjectConfig,
     openPanel,
     roles,
-    openHistoryDialog,
-    closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory,
-    auditData,
-    auditLastSeen,
-    auditInitialData,
-    auditResponse,
     viewPublish,
     handleProjectMember,
     openProjectMemberWindow,
@@ -530,18 +522,6 @@ const ProjectDashboard = (props) => {
               projectId={projectInfo?.projectId}
               openEditProject={openEditProject}
               isProjectConfigClick={true}
-            />
-          )}
-          {openHistoryDialog && (
-            <HistoryDialogView
-              openHistoryDialog={openHistoryDialog}
-              closeHistoryDialog={closeHistoryDialog}
-              title={t("ProjectHistoryLabel")}
-              openProjectHistory={openProjectHistory}
-              auditData={auditData}
-              auditLastSeen={auditLastSeen}
-              auditInitialData={auditInitialData}
-              auditResponse={auditResponse}
             />
           )}
           {openStageWindow && (

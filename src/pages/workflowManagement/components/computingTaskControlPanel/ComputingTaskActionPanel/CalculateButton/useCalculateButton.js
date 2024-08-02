@@ -14,8 +14,9 @@ import { getToken } from "@core/services/authService/authService";
 import { postQueueExecutionRequest } from "@core/services/executionService/queueExecutionRequest";
 import { REQUEST_CANCELLATION, SAVE_DRAFT_NEW_CALCULATION, TASK_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
-import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty, callSaveDraft, setOpenHistoryDialogView, setOpenTaskHistoryView } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { resetCalculationTrigger, setNodeExecutionStatus, setControlPanelDirty, callSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { formatInputMetaData } from "../../../vectorGenerator/vectorGeneratorUtil";
 import { GET_LAST_AUDIT_SEEN } from "@core/services/dataService/workSpace/queries";
@@ -37,10 +38,7 @@ const useCalculateButton = (props) => {
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [calculateClicked, setCalculateClicked] = useState(false);
-  const [taskData, setTaskData] = useState();
-  const [taskResponse, setTaskResponse] = useState();
-  const [taskInitialData, setTaskInitialData] = useState();
-  const [taskLastSeen, setTaskLastSeen] = useState();
+ 
   const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceOutdated);
@@ -109,7 +107,7 @@ const useCalculateButton = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-      setTaskData(res?.data?.fn_get_task_instance_audit)
+      dispatch(setTaskData(res?.data?.fn_get_task_instance_audit))
     }catch(error){} 
   };
   
@@ -122,8 +120,8 @@ const useCalculateButton = (props) => {
       },
       fetchPolicy: 'network-only'
     })
-      setTaskInitialData(res?.data?.task_instance_audit_seen?.length)
-      setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen)
+      dispatch(setTaskInitialData(res?.data?.task_instance_audit_seen?.length))
+      dispatch(setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen))
     }catch(error){ }
     };
 
@@ -131,13 +129,14 @@ const useCalculateButton = (props) => {
     const taskResData = async () => {
       if(historyParamId){
         try {
-          setTaskResponse(true);
-          dispatch(setOpenHistoryDialogView(true));
+          dispatch(setTaskResponse(true))
+          dispatch(openProjectHistoryDialog(true));
           dispatch(setOpenTaskHistoryView(true));
+          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
           await LastSeenData();
           await taskInstanceHistory();
         }finally{
-          setTaskResponse(false);
+          dispatch(setTaskResponse(false))
         }
        } 
     };
@@ -255,12 +254,6 @@ const useCalculateButton = (props) => {
     setIsMenuOpen(false);
   }
 
-  const closeHistoryDialog = () => {
-    dispatch(setOpenHistoryDialogView(false));
-    dispatch(setOpenTaskHistoryView(false));
-    setSearchParams({expand : expandParamLabel, id: taskInstanceId});
-  }
-
   const closeDownload = () => {
     setIsDownloadDialogOpened(false);
   }
@@ -285,8 +278,8 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, closeHistoryDialog, openTaskHistoryView, openHistoryDialogView,
-    numberOfFiles, taskId, taskName, isArchivedOrPublished, isDirty, studyResourceGroupId, taskData, taskResponse, taskInitialData, taskLastSeen
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, openTaskHistoryView, openHistoryDialogView,
+    numberOfFiles, taskId, taskName, isArchivedOrPublished, isDirty, studyResourceGroupId
   };
 };
 

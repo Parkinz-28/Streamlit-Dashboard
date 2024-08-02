@@ -109,8 +109,6 @@ const initialState = {
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
-  openTaskHistoryView: false,
-  openHistoryDialogView: false,
   isWorkspaceOutdated: false,
 };
 
@@ -645,12 +643,6 @@ export const workspaceSlice = createSlice({
     getPublishedButtonStatus: (state, action) => {
       state.isEyeCanvasPublished = action.payload
     },
-    setOpenTaskHistoryView: (state, action) => {
-      state.openTaskHistoryView = action.payload
-    },
-    setOpenHistoryDialogView: (state, action) => {
-      state.openHistoryDialogView = action.payload
-    },
     setAssetList: (state, action) => {
       state.assetList = action.payload
     },
@@ -707,8 +699,6 @@ export const {
   setOpenOutdatedContextPopup,
   getPublishedButtonStatus,
   setAssetList,
-  setOpenTaskHistoryView,
-  setOpenHistoryDialogView,
   getStatusOfPublishBtnOnCanvasLoad,
 } = workspaceSlice.actions;
 

@@ -9,6 +9,7 @@ import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
+import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
@@ -25,7 +26,6 @@ const useTSETaskControlPanel = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
-  const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
   const dispatch = useDispatch();
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
@@ -46,10 +46,6 @@ const useTSETaskControlPanel = (props) => {
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
-  const [taskInitialData, setTaskInitialData] = useState();
-  const [taskLastSeen, setTaskLastSeen] = useState();
-  const [taskData, setTaskData] = useState();
-  const [taskResponse, setTaskResponse] = useState();
 
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
@@ -79,13 +75,13 @@ const useTSETaskControlPanel = (props) => {
       },
       fetchPolicy: 'network-only'
     })
-      setTaskInitialData(res?.data?.task_instance_audit_seen?.length)
-      setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen)
+      dispatch( setTaskInitialData(res?.data?.task_instance_audit_seen?.length))
+      dispatch(setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen))
    }catch(error){}
     };
 
   const taskInstanceHistory = async() => {
-    try { 
+    try {
       const res = await taskHistory({
       variables: {
         task_instance_id: taskInstanceId,
@@ -93,21 +89,24 @@ const useTSETaskControlPanel = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-      setTaskData(res?.data?.fn_get_task_instance_audit)
+      dispatch(setTaskData(res?.data?.fn_get_task_instance_audit))
     }catch(error){} 
   };
 
   useEffect(() => {
     const taskResData = async () => {
+      debugger;
       if(historyParamId && taskInstanceId !==  null){
         try {
-          setTaskResponse(true);
-          setOpenTaskHistoryDialog(true);
+          dispatch(setTaskResponse(true))
+          dispatch(openProjectHistoryDialog(true)); 
+          dispatch(setOpenTaskHistoryView(true));
+          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
           await LastSeenData();
           await taskInstanceHistory();
         }catch(error){
         }finally{
-          setTaskResponse(false);
+          dispatch(setTaskResponse(false))
         }
        } 
     };
@@ -337,18 +336,13 @@ const useTSETaskControlPanel = (props) => {
     if(item?.name === EXPORT_TABLE_TO_EXCEL){
       setOpenTseExportDialog(true);
     }else{
-      setOpenTaskHistoryDialog(true);
+      dispatch(openProjectHistoryDialog(true));
       setSearchParams({expand: expandParamLabel, id: taskInstanceId, history: "1"})
     }
   }
   
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
-  }
-
-  const  closeHistoryDialog = ()=>{
-    setOpenTaskHistoryDialog(false);
-    setSearchParams({expand : expandParamLabel, id: taskInstanceId});
   }
 
   return {
@@ -375,12 +369,6 @@ const useTSETaskControlPanel = (props) => {
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
-    openTaskHistoryDialog,
-    taskInitialData,
-    taskLastSeen,
-    taskData,
-    closeHistoryDialog,
-    taskResponse,
     searchParams,
     outdatedPopup,
     isCanvasLocked,

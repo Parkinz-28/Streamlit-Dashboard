@@ -24,12 +24,11 @@ import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
-import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA } from "@core/constants";
+import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
 import ExportTseToExcel from "./dialog/ExportTseToExcel";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
 function TSETaskControlPanelView(props) {
   const {
@@ -55,12 +54,6 @@ function TSETaskControlPanelView(props) {
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
-    openTaskHistoryDialog,
-    taskInitialData,
-    taskLastSeen,
-    taskData,
-    closeHistoryDialog,
-    taskResponse,
     searchParams,
     outdatedPopup,
     isCanvasLocked,
@@ -295,19 +288,6 @@ function TSETaskControlPanelView(props) {
             />
           )}
         </HvPanel>
-      )}
-      {(openTaskHistoryDialog) && (
-        <HistoryDialogView
-          openHistoryDialogView={openTaskHistoryDialog}
-          openTaskHistoryView={true}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("TaskHistoryLabel")}
-          taskData= {taskData}
-          taskInitialData={taskInitialData}
-          taskLastSeen={taskLastSeen}
-          taskComponentName = {MCA}
-          taskResponse = {taskResponse}
-        />
       )}
     </>
   );

@@ -9,18 +9,18 @@ import { Tool, Add } from "@hitachivantara/uikit-react-icons";
 import StageHistoryView from "./StageHistoryView";
 import TitleHistoryView from "./TitleHistoryView";
 import AddedStationHistoryView from "./AddedStationHistoryView";
-import AddedNewMemberView from "./AddedNewMemberView";
+import AddedDeletedMemberHistoryView from "./AddedDeletedMemberHistoryView";
 import AddedStudiesHistoryView from "./AddedStudiesHistoryView";
 import StatusHistoryView from "./StatusHistoryView";
 import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
-import UpdatedMemberView from "./UpdatedMemberView";
+import UpdatedMemberHistoryView from "./UpdatedMemberHistoryView";
 import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED, MEMBER_LEFT } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
+import useHistoryDialog from "../useHistoryDialog";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -88,6 +88,13 @@ const useStyles = makeStyles((theme) => ({
 const ProjectHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+    const {
+        auditResponse,
+        auditData,
+        auditInitialData,
+        auditLastSeen,
+        nullUndefinedCheck
+    } = useHistoryDialog(props);
 
     const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => (
         (
@@ -110,12 +117,12 @@ const ProjectHistoryView = (props) => {
                                  { t("MemberLeft")}
                             </HvTypography>}               
                         </div>
-                        {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.project_name?.old, audit?.updated_values?.project_name?.old) && (
                             <TitleHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.short_name?.old !== null && audit?.updated_values?.short_name?.old !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.short_name?.old, audit?.updated_values?.short_name?.old) && (
                             <ShortNameHistoryView
                                 auditTracingData={audit}
                             />
@@ -125,42 +132,43 @@ const ProjectHistoryView = (props) => {
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.AddedStudies !== null && audit?.updated_values?.AddedStudies !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.AddedStudies, audit?.updated_values?.AddedStudies) && (
                             <AddedStudiesHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.AddedStation !== null && audit?.updated_values?.AddedStation !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.AddedStation , audit?.updated_values?.AddedStation) && (
                             <AddedStationHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && memberListUpdated && audit?.updated_values?.AddedMembers !== null && audit?.updated_values?.AddedMembers !== undefined && (
-                            <AddedNewMemberView
+                        {!projectCreate && memberListUpdated && (audit?.updated_values?.AddedMembers !== null || audit?.updated_values?.DeletedMembers !== null) &&
+                         (audit?.updated_values?.AddedMembers !== undefined || audit?.updated_values?.DeletedMembers !== undefined) && (
+                            <AddedDeletedMemberHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                         {!projectCreate && memberListUpdated && audit?.updated_values?.UpdatedMembers !== null && audit?.updated_values?.UpdatedMembers !== undefined && (
-                            <UpdatedMemberView
+                         {memberListUpdated && nullUndefinedCheck(projectCreate, audit?.updated_values?.UpdatedMembers, audit?.updated_values?.UpdatedMembers) && (
+                            <UpdatedMemberHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.DeletedStation, audit?.updated_values?.DeletedStation) && (
                             <DeletedStationHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.UpdatedStation !== null && audit?.updated_values?.UpdatedStation !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.UpdatedStation, audit?.updated_values?.UpdatedStation) && (
                             <UpdatedStationHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.status?.old !== null && audit?.updated_values?.status?.old !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.status?.old, audit?.updated_values?.status?.old) && (
                             <StatusHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && audit?.updated_values?.visibility?.old !== null && audit?.updated_values?.visibility?.old !== undefined && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.visibility?.old, audit?.updated_values?.visibility?.old) && (
                             <VisibilityHistoryView
                                 auditTracingData={audit}
                             />
@@ -176,16 +184,16 @@ const ProjectHistoryView = (props) => {
     )
 
     return (
-        <>
-            {props?.auditResponse &&
+        <>  
+            {auditResponse &&
                 <HvLoading className={styling.loader} />
             }
-            {props?.auditData?.length === 0 && !props?.auditResponse &&
+            {auditData?.length === 0 && !auditResponse &&
                 <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
-            {!props?.auditResponse && props?.auditInitialData > 0 &&
+            {!auditResponse && auditInitialData > 0 &&
                 <HvDialogContent>
-                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id)?.map((audit) => {
+                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
@@ -195,10 +203,10 @@ const ProjectHistoryView = (props) => {
                             </>
                         );
                     })}
-                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id).length > 0 && (
+                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id).length > 0 && (
                         <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                     )}
-                    {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
+                    {auditData?.filter(audit => auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
@@ -209,9 +217,9 @@ const ProjectHistoryView = (props) => {
                         );
                     })}
                 </HvDialogContent>}
-            {!props?.auditResponse && props?.auditInitialData === 0 &&
+            {!auditResponse && auditInitialData === 0 &&
                 <HvDialogContent>
-                    {props?.auditData?.map((audit) => {
+                    {auditData?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
@@ -225,13 +233,6 @@ const ProjectHistoryView = (props) => {
             }
         </>
     );
-};
-
-ProjectHistoryView.propTypes = {
-    auditResponse: PropTypes.bool,
-    auditData: PropTypes.object,
-    auditInitialData: PropTypes.number,
-    auditLastSeen: PropTypes.number
 };
 
   export default React.memo(ProjectHistoryView);

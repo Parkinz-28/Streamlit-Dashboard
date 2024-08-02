@@ -49,7 +49,7 @@ const RequestToJoinProject = (props) => {
                         name={name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
-                        placeholder={t("EnterDescripton")}
+                        placeholder={t("EnterMemberDescripton")}
                         onBlur={(event) => roleDescriptionChangeHandler(event)}
                         className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
                     />
@@ -134,7 +134,7 @@ const RequestToJoinProject = (props) => {
                             <HvTypography
                                 className={classes.columnTextFont}
                             >
-                                {t("RoleDescription")}
+                                {t("RoleDesc")}
                             </HvTypography>
                             {renderRoleDesInput()}
                         </div>
@@ -142,7 +142,7 @@ const RequestToJoinProject = (props) => {
                             <HvTypography
                                 className={classes.columnTextFont}
                             >
-                                {t("ProjectRole")}
+                                {t("ProjectMemberRole")}
                             </HvTypography>
                             {renderRoleDropdown()}
                         </div>

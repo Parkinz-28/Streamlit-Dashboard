@@ -13,6 +13,8 @@ import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
+import { openProjectHistoryDialog, setAuditData, setAuditResponse, setOpenProjectHistory, setAuditInitialData, setAuditLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 
 const useProjectDashboard = () => {
   const { displayAlertConfirmation } = useConfirmationService();
@@ -29,15 +31,9 @@ const useProjectDashboard = () => {
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
   const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
-  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
-  const [openProjectHistory, setOpenProjectHistory] = useState(false);
   const [openStageWindow, setOpenStageWindow] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [LeaveProject] = useMutation(LEAVE_PROJECT);
-  const [auditLastSeen, setAuditLastSeen] = useState();
-  const [auditInitialData, setAuditInitialData] = useState();
-  const [auditResponse, setAuditResponse] = useState();
-  const [auditData, setAuditData] = useState();
   const [viewPublish,setViewPublish] = useState('');
 
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
@@ -136,13 +132,14 @@ const useProjectDashboard = () => {
     const auditResData = async () => {
     if (expandParamLabel) {
       try {
-      setAuditResponse(true);
-      setOpenHistoryDialog(true);
-      setOpenProjectHistory(true);
+      dispatch(setAuditResponse(true));
+      dispatch(openProjectHistoryDialog(true));
+      dispatch(setOpenProjectHistory(true));
+      dispatch(setHistoryTitle(t("ProjectHistoryLabel")))
       await LastSeenData();
       await auditDataTracing();
     }finally{
-      setAuditResponse(false);
+      dispatch(setAuditResponse(false))
     }
    }
   };
@@ -157,7 +154,7 @@ const useProjectDashboard = () => {
       },
       fetchPolicy: 'network-only'
     });
-      setAuditData(res?.data?.fn_get_project_audit);
+      dispatch(setAuditData(res?.data?.fn_get_project_audit))
     }catch(error){};
   }
 
@@ -169,8 +166,8 @@ const useProjectDashboard = () => {
       },
       fetchPolicy: 'network-only'
     });
-      setAuditInitialData(res?.data?.project_audit_seen?.length)
-      setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
+      dispatch(setAuditInitialData(res?.data?.project_audit_seen?.length))
+      dispatch(setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen))
     }catch(error){};
   }
   const redirectToAllProject = () => {
@@ -179,8 +176,8 @@ const useProjectDashboard = () => {
 
   const openPanel = (item) => {
     if (item.id === PROJECT_HISTORY) {
-      setOpenHistoryDialog(true);
-      setOpenProjectHistory(true);
+      dispatch(openProjectHistoryDialog(true));
+      dispatch(setOpenProjectHistory(true));
       setSearchParams({ expand: item?.id.toLowerCase() });
     }
     if (item.id === EXIT_PROJECT) {
@@ -199,11 +196,6 @@ const useProjectDashboard = () => {
         setIsDetailsUpdated(true);
       }
     }
-  };
-
-  const closeHistoryDialog = () => {
-    setOpenHistoryDialog(false);
-    setSearchParams({});
   };
 
   const handleArchiveUpdate = () => {
@@ -258,6 +250,7 @@ const useProjectDashboard = () => {
 
   const closeMemberDialog = () => {
     setOpenProjectMemberWindow(false)
+    dispatch(setIsMemberDialogDirty(false))
   }
 
   return {
@@ -273,16 +266,9 @@ const useProjectDashboard = () => {
     openPanel,
     currentProjectStatus,
     roles,
-    openHistoryDialog,
-    closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory,
-    auditData,
-    auditLastSeen,
-    auditInitialData,
-    auditResponse,
     viewPublish,
     redirectToAllProject,
     handleLeaveProject,  

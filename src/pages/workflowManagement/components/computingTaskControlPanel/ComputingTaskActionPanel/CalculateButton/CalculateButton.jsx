@@ -15,7 +15,6 @@ import {
   MMT_TASKID
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import { makeStyles, useTheme } from "@mui/styles";
 import styled, { keyframes } from "styled-components";
 import useCalculateButton from "./useCalculateButton";
@@ -75,14 +74,10 @@ function CalculateButton(props) {
     enableInputControlPanel,
     calculateClicked,
     numberOfFiles,
-    closeHistoryDialog,
-    openTaskHistoryView,
-    openHistoryDialogView,
     taskId,
     taskName,
     isArchivedOrPublished,
     studyResourceGroupId,
-    taskData, taskResponse, taskInitialData, taskLastSeen
   } = useCalculateButton(props);
 
   const theme = useTheme();
@@ -230,18 +225,6 @@ function CalculateButton(props) {
           openDialog={isAssetDialogOpened}
           closeDialog={closeAsset}
           fileNames={props.fileNames}
-        />
-      )}
-      {(openHistoryDialogView) && (
-        <HistoryDialogView
-          openHistoryDialogView={openHistoryDialogView}
-          openTaskHistoryView={openTaskHistoryView}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("TaskHistoryLabel")}
-          taskData= {taskData}
-          taskInitialData={taskInitialData}
-          taskLastSeen={taskLastSeen}
-          taskResponse={taskResponse}
         />
       )}
     </>

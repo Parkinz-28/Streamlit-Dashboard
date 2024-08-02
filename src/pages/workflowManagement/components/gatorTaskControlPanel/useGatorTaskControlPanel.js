@@ -16,10 +16,11 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID} from "@core/constants";
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
 
 const useGatorTaskControlPanel = (props) => {
@@ -92,12 +93,7 @@ const useGatorTaskControlPanel = (props) => {
       state.workspaceStore.selectedProject?.projectStatus === ARCHIVED
   );
   const isProjectArchived = isProjectArchive || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  
-  const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [taskInitialData, setTaskInitialData] = useState();
-  const [taskLastSeen, setTaskLastSeen] = useState();
-  const [taskData, setTaskData] = useState();
-  const [taskResponse, setTaskResponse] = useState();
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
   const tableId = selectedTaskNodeDetails?.data?.tableId;
@@ -169,8 +165,8 @@ const useGatorTaskControlPanel = (props) => {
       },
       fetchPolicy: 'network-only'
     })
-      setTaskInitialData(res?.data?.aggregator_instance_audit_seen?.length)
-      setTaskLastSeen(res?.data?.aggregator_instance_audit_seen[0].last_audit_id_seen)
+      dispatch(setTaskInitialData(res?.data?.aggregator_instance_audit_seen?.length))
+      dispatch(setTaskLastSeen(res?.data?.aggregator_instance_audit_seen[0].last_audit_id_seen))
    }catch(error){}
     };
 
@@ -183,7 +179,7 @@ const useGatorTaskControlPanel = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-      setTaskData(res?.data?.fn_get_aggregator_instance_audit)
+      dispatch(setTaskData(res?.data?.fn_get_aggregator_instance_audit))
     }catch(error){} 
   };
 
@@ -192,13 +188,16 @@ const useGatorTaskControlPanel = (props) => {
     const taskResData = async () => {
       if(historyParamId){
         try {
+          dispatch(setTaskResponse(true))
+          dispatch(openProjectHistoryDialog(true)); 
+          dispatch(setOpenTaskHistoryView(true));
+          dispatch(setTaskComponentName(AGGREGATOR[1]))
+          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
           await lastSeenData();
           await taskInstanceHistory();
-          setTaskResponse(true)
-          setOpenTaskHistoryDialog(true);
         }catch(error){
         }finally{
-          setTaskResponse(false);
+          dispatch(setTaskResponse(false))
         }
        } 
     };
@@ -400,7 +399,7 @@ const useGatorTaskControlPanel = (props) => {
     if(item?.name === EXPORT_TABLE_TO_EXCEL){
       setOpenExportDialog(true);
     }else{
-      setOpenTaskHistoryDialog(true);
+      dispatch(setOpenTaskHistoryView(true));
       setSearchParams({ expand: expandParamLabel, id: taskInstanseID, history: "1" })
     }
   }
@@ -436,11 +435,6 @@ const useGatorTaskControlPanel = (props) => {
       setDataType(res);
     })
     .catch((err) => {});
-  }
-
-  const  closeHistoryDialog = ()=>{
-    setOpenTaskHistoryDialog(false);
-    setSearchParams({expand : expandParamLabel, id: aggInstanceId})
   }
 
   const autoBindClickHandler = () =>{
@@ -498,13 +492,7 @@ const useGatorTaskControlPanel = (props) => {
     updatedDataModel,
     isPublishedOutdated,
     showVersion,
-    openTaskHistoryDialog,
-    closeHistoryDialog,
-    taskData,
-    taskInitialData,
-    taskLastSeen,
     studyName,
-    taskResponse,
     autoBindClickHandler,
     outdatedPopup,
     isCanvasLocked,
