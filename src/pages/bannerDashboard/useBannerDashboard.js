@@ -1,8 +1,7 @@
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import { useEffect, useState } from "react";
-import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useDispatch, useSelector } from "react-redux";
@@ -39,7 +38,7 @@ const useBannerDashboard = () => {
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.projectIconClick
   );
   const [updatedTypes, setUpdatedTypes] = useState([]);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false)
 
   const loading = loadingDetails && loadingType;
@@ -74,7 +73,7 @@ const useBannerDashboard = () => {
 
   useEffect(() => {
     if (hvdcButtonClicked && projectIconClick) {
-      setConfirmationDialog(true);
+      setOpenConfirmationDialog(true);
     };
   }, [hvdcButtonClicked, projectIconClick]);
 
@@ -172,7 +171,7 @@ const useBannerDashboard = () => {
     const getType = Object.keys(BANNER_VARIENT_MAP).find(key => ((BANNER_VARIENT_MAP[key] === updatedBanner.type)));
     const timeCheck = isValidTime(updatedBanner.startTime, updatedBanner.endTime);
 
-    if (updatedBanner.bannerText !== '' && timeCheck) {
+    if (updatedBanner.bannerText !== '' && timeCheck || (!isDirty && updatedBanner.bannerText == '')) {
       getBannerResponse = bannerSetting({
         variables: {
           endDate: new Date(updatedBanner.endDate).toString(),
@@ -233,7 +232,7 @@ const useBannerDashboard = () => {
   };
 
   const closeConfirmation = () => {
-    setConfirmationDialog(false);
+    setOpenConfirmationDialog(false);
     dispatch(setProjectIconClick(false));
   };
 

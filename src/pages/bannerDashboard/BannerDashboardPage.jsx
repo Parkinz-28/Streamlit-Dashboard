@@ -15,14 +15,12 @@ import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
-import { Info } from "@hitachivantara/uikit-react-icons";
-import { Forwards } from "@hitachivantara/uikit-react-icons";
+import { Info, Forwards } from "@hitachivantara/uikit-react-icons";
 import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 import ConfimationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 
 const BannerDashboardPage = (props) => {
-  const theme = useTheme();
   const {
     control,
     handleTypeChange,
@@ -155,13 +153,11 @@ const BannerDashboardPage = (props) => {
         height: "48px !important"
       },
       "& .HvActionContainer-actionContainer": {
-        height: "32px"
+        height: "32px",
+        display: "none"
       },
       "& .HvMessageContainer-message": {
         maxWidth: "100%"
-      },
-      "& .HvActionContainer-actionContainer": {
-        display: "none"
       },
       "& HvBannerContent-message": {
         padding: "8px"
