@@ -17,6 +17,7 @@ import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
 import BannerContent from '@hitachivantara/uikit-react-core/dist/Banner/BannerContent';
 import { Info } from "@hitachivantara/uikit-react-icons";
+import DialogsComponent from '@components/appBar/DialogsComponent';
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
@@ -27,14 +28,14 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     float: "left",
     "& .HvHeader-root": {
-      position: "unset"
+      position: "unset",
+      boxShadow: "0px 2px 12px rgba(65, 65, 65, 0.12)"
     }
   },
   mainContainer: {
     position: "relative",
     zIndex: "0",
     flex: 1,
-    overflow: "auto",
   },
   centerLoading: {
     height: "calc(100vh - 50px)",

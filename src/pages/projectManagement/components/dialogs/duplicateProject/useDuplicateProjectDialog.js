@@ -25,8 +25,6 @@ const useDuplicateProjectDialog = (props) => {
             filter_status: null,
             filter_fromdate: null,
             filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: null,
@@ -72,6 +70,7 @@ const useDuplicateProjectDialog = (props) => {
     }).then((res) => {
       displaySuccessSnackBar(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
       props.allProjectsRefetch();
+      props.getAssignedToYouProjects();
       handleClose();
     },
       (err) => {

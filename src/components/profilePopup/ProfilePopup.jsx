@@ -1,3 +1,4 @@
+import React from "react";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
@@ -157,6 +158,7 @@ const ProfilePopup = (props) => {
                 id="profile"
                 customstyle={profileStyle}
                 value={props.userInfo?.value}
+                size={"240x240"}
                 bgColor={theme.hv.palette.base.base2}
               ></ProfilePic>
              </div>
@@ -203,4 +205,4 @@ const ProfilePopup = (props) => {
     </HvDialog>
   );
 };
-export default ProfilePopup;
+export default React.memo(ProfilePopup);

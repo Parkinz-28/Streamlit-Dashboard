@@ -489,4 +489,4 @@ const SLDSymWithLabels = () => {
         </svg>
     );
 }
-export default SLDSymWithLabels;
+export default React.memo(SLDSymWithLabels);

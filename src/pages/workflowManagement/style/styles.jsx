@@ -3,6 +3,7 @@ import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
       height: "calc(100vh - 50px)",
+      overflow:'hidden'
   },
   loaderContainerPostion: {
       position: "fixed",
@@ -48,6 +49,9 @@ const useStyles = makeStyles((theme) => ({
       flexGrow: 1,
       userSelect: "none",
       msUserSelect: "none",
+  },
+  bannerVisible:{
+    height: "calc(100vh - 152px)",
   },
   flowStyle: {
       flexGrow: 1,

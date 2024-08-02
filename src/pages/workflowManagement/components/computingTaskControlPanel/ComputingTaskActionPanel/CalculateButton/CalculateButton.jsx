@@ -1,16 +1,10 @@
 import React from "react";
-import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
-import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
-import { useSelector } from "react-redux";
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
-
-import useCalculateButton from "./useCalculateButton";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { ICONS } from "@assets/icons/icons.js";
 import { taskExecutionStatus } from "@core/enums";
 import {
   EXPORT_TO_CSV,
@@ -20,10 +14,12 @@ import {
   TASK_HISTORY,
   MMT_TASKID
 } from "@core/constants";
-import { ICONS } from "@assets/icons/icons.js";
+import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
+import { makeStyles, useTheme } from "@mui/styles";
+import styled, { keyframes } from "styled-components";
+import useCalculateButton from "./useCalculateButton";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 
   const SpinnerAnimation = keyframes`
   to {
@@ -67,9 +63,6 @@ function CalculateButton(props) {
   const {
     handleCalculate,
     calculating,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleSaveConfirmation,
     executionStatus,
     isDownloadDialogOpened,
     onDownloadClick,
@@ -81,12 +74,13 @@ function CalculateButton(props) {
     enableInputControlPanel,
     calculateClicked,
     numberOfFiles,
-    closeHistoryDialog,
-    openTaskHistoryView,
-    openHistoryDialogView
+    taskId,
+    taskName,
+    isArchivedOrPublished,
+    studyResourceGroupId,
   } = useCalculateButton(props);
+
   const theme = useTheme();
-  let taskName = props.selectedTaskNodeDetails?.data?.taskName;
   const useStyles = makeStyles((theme) => ({
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -95,6 +89,7 @@ function CalculateButton(props) {
       minWidth: 2,
     },
   }));
+
   const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
   const classes = useStyles();
   const getExecutionMessage = (executionStatus) => {
@@ -153,7 +148,7 @@ function CalculateButton(props) {
   ];
 
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const checkedForDisable = ((arresterTaskIdExists(props?.studyResourceGroupId) || MMT_TASKID?.includes(props.taskId)) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
+  const checkedForDisable = ((arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId)) && (executionStatus === "" || executionStatus === taskExecutionStatus.NotSaved)) || props.hasFormulaErrors || calculateClicked;
   const copyedCheck = checkedForDisable ||  (executionStatus === taskExecutionStatus.CopiedNotSaved && copiedNodeCurrentStatus === taskExecutionStatus.Uninitialized);
   const executionStatusCheck = copyedCheck || executionStatus === taskExecutionStatus.Uninitialized || executionStatus === taskExecutionStatus.PreparationNeeded;
   const checkAllStatus = executionStatusCheck || (taskName === MCA_OFF || taskName === MCA_ON) || numberOfFiles === 0
@@ -161,7 +156,7 @@ function CalculateButton(props) {
     <>
       {!calculating && (
         <>
-          {!isViewerRole && props.newCalculateButtonVisible && !props.isProjectArchived? (
+          {!isViewerRole && props.newCalculateButtonVisible && !isArchivedOrPublished? (
             <HvButton
               id="new_calculation"
               category="ghost"
@@ -171,7 +166,7 @@ function CalculateButton(props) {
             >
               {t("NewCalculation")}
             </HvButton>
-          ) : ( !props.isProjectArchived && !isViewerRole &&
+          ) : ( !isArchivedOrPublished && !isViewerRole &&
             <HvButton
               id="calculate"
               category="ghost"
@@ -205,7 +200,7 @@ function CalculateButton(props) {
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
-          {executionStatus === taskExecutionStatus.Calculating && !props.isProjectArchived && (
+          {executionStatus === taskExecutionStatus.Calculating && !isArchivedOrPublished && (
             <HvButton
               id="cancel"
               onClick={() => {
@@ -218,45 +213,18 @@ function CalculateButton(props) {
           )}
         </>
       )}
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          defaultButton={true}
-          onConfirmation={handleSaveConfirmation}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          messageId={t("UnSavedCanvas")}
-        />
-      )}
       {isDownloadDialogOpened && (
         <ExportToCSV
-          modelData={props.modelData}
-          taskName={props.taskName}
+          modelData={props.modelData} //TODO
           openDialog={isDownloadDialogOpened}
           closeDialog={closeDownload}
-          taskInstanceId={props.taskInstanceId}
-          taskId={props?.taskId}
         />
       )}
       {isAssetDialogOpened && (
         <DownloadAssetDialog
           openDialog={isAssetDialogOpened}
           closeDialog={closeAsset}
-          workspaceId={props.workspaceId}
-          taskInstanceId={props.taskInstanceId}
           fileNames={props.fileNames}
-          taskName={props.taskName}
-        />
-      )}
-      {(openHistoryDialogView) && (
-        <HistoryDialogView
-          openHistoryDialogView={openHistoryDialogView}
-          openTaskHistoryView={openTaskHistoryView}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("TaskHistoryLabel")}
-          taskData= {props?.taskData}
-          taskInitialData={props?.taskInitialData}
-          taskLastSeen={props?.taskLastSeen}
-          taskResponse={props?.taskResponse}
         />
       )}
     </>
@@ -264,14 +232,9 @@ function CalculateButton(props) {
 }
 
 CalculateButton.propTypes = {
-  isProjectArchived: PropTypes.bool,
   hasFormulaErrors: PropTypes.func,
   taskData: PropTypes.object,
-  taskInitialData: PropTypes.object,
-  studyResourceGroupId: PropTypes.number,
-  taskId: PropTypes.number
+  taskInitialData: PropTypes.object
 };
-CalculateButton.defaultProps = {
-  isProjectArchived: false,
-};
+
 export default React.memo(CalculateButton);

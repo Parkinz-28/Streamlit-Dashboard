@@ -1,20 +1,22 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { useSelector } from "react-redux";
 import { MODEL_KEYS } from "@core/constants";
-import useOutputDataModel from "./useOutputDataModel";
 import OutputGroup from "./dataModelTable/OutputGroup";
 
 function OutputDataModelTable(props) {
-  const {
-    OutputGroups,
-    initOutputValue
-  } = useOutputDataModel(props);
+  const OutputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
+  const initOutputValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initOutputValue);
+
+  const outputFilterGroup = useMemo(() => {
+    return OutputGroups && Object.entries(OutputGroups)
+    .filter(([itemKey, item]) => item.type === MODEL_KEYS.Group)
+    .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order);
+  }, [OutputGroups]);
+
 
   const getAccordion = () => {
     if (OutputGroups) {
-      return Object.entries(OutputGroups)
-      .filter(([itemKey, item]) => item.type === MODEL_KEYS.Group)
-      .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
-      .map(([groupKey, group]) => {
+      return outputFilterGroup.map(([groupKey, group]) => {
         return (
           <OutputGroup key={groupKey} groupKey={groupKey} groupDetails={group} initOutputValue={initOutputValue}  />
         );
@@ -24,9 +26,9 @@ function OutputDataModelTable(props) {
 
   return (
     <>
-      {getAccordion()}
+      {outputFilterGroup && getAccordion()}
     </>
   );
 }
 
-export default OutputDataModelTable;
+export default React.memo(OutputDataModelTable);
