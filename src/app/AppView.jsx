@@ -51,14 +51,12 @@ const useStyles = makeStyles((theme) => ({
       height: "48px !important"
     },
     "& .HvActionContainer-actionContainer": {
-      height: "32px"
+      height: "32px",
+      display: "none"
     },
     "& .HvMessageContainer-message": {
       maxWidth: "100%",
       height: "21px"
-    },
-    "& .HvActionContainer-actionContainer": {
-      display: "none"
     },
     "& HvBannerContent-message": {
       padding: "8px"

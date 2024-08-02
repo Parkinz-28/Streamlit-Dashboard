@@ -12,17 +12,15 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
-import { Info } from "@hitachivantara/uikit-react-icons";
-import { Forwards } from "@hitachivantara/uikit-react-icons";
+import { Forwards, Info } from "@hitachivantara/uikit-react-icons";
 import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 import ConfimationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 
 const BannerDashboardPage = (props) => {
-  const theme = useTheme();
   const {
     control,
     handleTypeChange,
