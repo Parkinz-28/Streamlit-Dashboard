@@ -277,7 +277,7 @@ const useStyles = makeStyles((theme) => ({
     },
     field_dropdownValues_readOnly: {
         width: "15vw",
-        margin: "8px 0px 0 20px",
+        margin: "8px 0px 0 20px !important",
     },
     field_inputValues_readOnly: {
         width: "20vw",

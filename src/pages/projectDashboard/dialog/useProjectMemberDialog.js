@@ -79,6 +79,7 @@ const useProjectMemberDialog = (props) => {
   const accountId = instance?.getActiveAccount()?.localAccountId;
   const isAddToJoinButtonShow = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === null }) === undefined;
   const isAddToJoinReqPending = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === "PendingApproval" }) === undefined;
+  const isArchivedProject = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === projectStatus?.Archived.toUpperCase());
 
   let schemaDetails = {};
   originalMemberRoleDetails.forEach((element, index) => {
@@ -119,7 +120,7 @@ const useProjectMemberDialog = (props) => {
     };
   };
 
-  const onSubmit = (data) => {
+  const onSubmit = () => {
     if (isDirty) {
       updateProjectMembers();
     };
@@ -143,7 +144,7 @@ const useProjectMemberDialog = (props) => {
     };
     const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || originalMemberRoleDetails?.find(member => member?.user_id === accountId)
     const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
-    return loggedInMember === VIEWER || loggedInMember === EDITOR || loggedInMember === null || props?.archived === projectStatus?.Archived.toUpperCase();
+    return loggedInMember === VIEWER || loggedInMember === EDITOR || loggedInMember === null || isArchivedProject;
   }
 
 
@@ -239,7 +240,7 @@ const useProjectMemberDialog = (props) => {
         family_name: memberDetails?.surname,
         email_id: memberDetails?.mail
       },
-      is_dropdown_disabled: restrictedRole
+      is_restricted_app_role: restrictedRole
     }
     return newMember;
   }
@@ -392,6 +393,7 @@ const useProjectMemberDialog = (props) => {
     memberRoleDetails,
     isAddToJoinButtonShow,
     isAddToJoinReqPending,
+    isArchivedProject,
     //Exporting Functions
     getAccess,
     onAddMemberClick,

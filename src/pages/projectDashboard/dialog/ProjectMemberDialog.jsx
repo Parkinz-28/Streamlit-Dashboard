@@ -46,6 +46,7 @@ const ProjectMemberDialog = (props) => {
         memberRoleDetails,
         isAddToJoinButtonShow,
         isAddToJoinReqPending,
+        isArchivedProject,
         //Importing Functions
         getAccess,
         onAddMemberClick,
@@ -158,7 +159,7 @@ const ProjectMemberDialog = (props) => {
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
                 value={role?.role_desc}
-                disabled={role?.is_dropdown_disabled}
+                disabled={role?.is_restricted_app_role}
                 onChange={(event) => {
                     const value = event.target.value
                     updateProjectRoleDes(value, index)
@@ -208,7 +209,7 @@ const ProjectMemberDialog = (props) => {
                             className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userRole}`}
                             values={getDropdownValues(role)}
                             singleSelectionToggle={false}
-                            disabled={role?.is_dropdown_disabled}
+                            disabled={role?.is_restricted_app_role}
                             onChange={(selection) => {
                                 const value = selection?.label;
                                 updateProjectRole(selection?.label, role, index);
@@ -260,7 +261,7 @@ const ProjectMemberDialog = (props) => {
                     <span className={memberDialogCss.userProfilePic}>
                         <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
                     </span>
-                    {!role?.is_dropdown_disabled ?
+                    {!role?.is_restricted_app_role ?
                         <HvTypography className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
                         :
                         <HvTypography className={memberDialogCss.userProfileName}>
@@ -305,6 +306,21 @@ const ProjectMemberDialog = (props) => {
         )
     };
 
+    const renderRequestToJoin = () => {
+        return (
+            !isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
+                <HvButton
+                    category="ghost"
+                    className={classes.addToProjectButton}
+                    disabled={!isAddToJoinReqPending}
+                    onClick={openJoinProjectDialogHandler}
+                >
+                    {t("RequestToJoin")}
+                </HvButton>
+            </div>)
+        )
+    }
+
     return (
         <HvDialog
             className={classes.memberProjectDialogPopUp}
@@ -317,16 +333,7 @@ const ProjectMemberDialog = (props) => {
                 customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
             >
                 {t("ProjectMemberLabel")}
-                {!isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
-                    <HvButton
-                        category="ghost"
-                        className={classes.addToProjectButton}
-                        disabled={!isAddToJoinReqPending}
-                        onClick={openJoinProjectDialogHandler}
-                    >
-                        {t("RequestToJoin")}
-                    </HvButton>
-                </div>)}
+                {!isArchivedProject ? renderRequestToJoin() : ""}
             </HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmit, onError)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>
