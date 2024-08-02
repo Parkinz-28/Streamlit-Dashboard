@@ -14,12 +14,14 @@ import {
   FLOAT,
   OBJECT,
   STRING,
-  EMPTY_VALUE
+  EMPTY_VALUE,
+  Arrester_Table_First_Step,
+  Arrester_Table_Second_Step
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
-import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -30,14 +32,13 @@ import {
   setSelectedNodeDetails,
   showVectorGenerator
 } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setIsAggregatorPanelOpen } from "@pages/workflowManagement/workspaceManagementSlice";
+import { createSelector } from "@reduxjs/toolkit";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
 
   const [sourceNodeId,setSourceNodeId] = useState("");
-  // States for Input
-  const [tempText, setTempText] = useState("");
+  const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
@@ -48,35 +49,66 @@ const useParameterInputDisplay = (props) => {
   const [openArrester, setOpenArrester] = useState(false);
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
-  
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);//need to remove
-  const general_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['general_inputs']);
-  const sipl_and_lipl_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb['sipl_and_lipl_inputs']);
-  const inputParamDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.Input_jsonb);
-  const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
-  const {label, taskType, taskId, currentStatus, studyResourceGroupId} = useSelector((state) => {
-    const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
-    return {
-      label: nodeDetails.data?.label,
-      taskType: nodeDetails.data?.taskType,
-      taskId: nodeDetails.data?.taskId,
-      currentStatus: nodeDetails.data?.current_status,
-      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
-    };
-  });
-  const inputMetaDataDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata);
-  const isDirty = useSelector((state) => state.workspaceStor?.canvas.selectedNode.Input?.IsInputDirty);
-  const confirmtionModalPopup = useSelector((state) => state.workspaceStore.confirmtionModalPopup);
-  const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
-  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const additional_configuration = useSelector((state) =>state.workspaceStore.canvas.selectedNode.additional_configuration);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-  const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
-  const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction);
-  const panelNavigationData = useSelector((store) => store.workspaceStore.canvas.selectedNode.panelNavigationData);
   
+  const getNodeInput = createSelector((state) => state.workspaceStore.canvas.selectedNode.Input , (nodeInput) => ({
+      general_inputs: nodeInput.Input_jsonb["general_inputs"],
+      sipl_and_lipl_inputs: nodeInput.Input_jsonb["sipl_and_lipl_inputs"],
+      inputParamDetails: nodeInput.Input_jsonb,
+      initParamObject: nodeInput.initInputValues,
+      isDirty: nodeInput.IsInputDirty,
+    })
+  );
+  const {general_inputs, sipl_and_lipl_inputs, inputParamDetails, initParamObject, isDirty} =  useSelector(getNodeInput);
+    
+  const getNodeDetails = createSelector(
+    (state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,
+    (nodeDetails) => ({
+      label: nodeDetails?.data?.label,
+      taskType: nodeDetails?.data?.taskType,
+      taskId: nodeDetails?.data?.taskId,
+      currentStatus: nodeDetails?.data?.current_status,
+      studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
+    })
+  );
+
+  const {label, taskType, taskId, currentStatus, studyResourceGroupId} = useSelector(getNodeDetails)
+  
+  const getSelectedNode = createSelector((state) => state.workspaceStore.canvas.selectedNode,(selectedNode)=>({
+      inputMetaDataDetails: selectedNode.InputMetadata,
+      additional_configuration: selectedNode.additional_configuration,
+      panelNavigationData: selectedNode.panelNavigationData
+    })
+  );
+
+  const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
+  
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+
+  const getWorkSpaceSaveInfo = createSelector(
+    (state) => state.workSpaceSaveInfo,
+    (workSpaceSaveInfo) => ({
+      saveEdgesInStorage: workSpaceSaveInfo.saveEdgesInStorage,
+      workspaceOutdated: workSpaceSaveInfo.workspaceOutdated,
+      deleteEdgesFunction: workSpaceSaveInfo.deleteEdgesFunction,
+      outdatedPopup: workSpaceSaveInfo.outdatedPopup,
+    })
+  );
+
+  const { saveEdgesInStorage, workspaceOutdated, deleteEdgesFunction, outdatedPopup} = useSelector(getWorkSpaceSaveInfo);
+
+  const getWorkSpaceStore = createSelector(
+    (state) => state.workspaceStore,
+    (workSpaceStore) => ({
+      isPublished: workSpaceStore.isPublished,
+      confirmtionModalPopup: workSpaceStore.confirmtionModalPopup,
+      isCanvasLocked: workSpaceStore.isCanvasLocked,
+    })
+  );
+
+  const {isPublished, confirmtionModalPopup, isCanvasLocked} = useSelector(getWorkSpaceStore);
+
   const dispatch = useDispatch();
   const [, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
@@ -86,7 +118,7 @@ const useParameterInputDisplay = (props) => {
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   useEffect(() => {
-    setTempText(
+    setParameterInputVal(
       typeof initInputKeys === OBJECT
         ? returnStringValue(initInputKeys?.value)
         : EMPTY_VALUE
@@ -107,8 +139,8 @@ const useParameterInputDisplay = (props) => {
     sourceParamUnitValue,
     sourceNodeId,
     origin,
-    name,
-    setButtonLoader
+    setButtonLoader,
+    _name = ""
   ) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
@@ -120,19 +152,11 @@ const useParameterInputDisplay = (props) => {
     }
 
     setTimeout(() => {
-      const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION)
+      const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
       let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
       const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
-      let metaDataKey =
-        Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
-          ? "V1"
-          : `V${parseInt(
-            Object.keys(inputMetaDataDetails?.aliases)
-              ?.pop()
-              ?.replace("V", "")
-          ) + 1
-          }`;
+      let metaDataKey = getMetaDataKey(inputMetaDataDetails);
 
       if (allBindingKeys && editBindingKey) {
         allBindingKeys.forEach((data) => {
@@ -204,7 +228,7 @@ const useParameterInputDisplay = (props) => {
     }
   };
 
-  const sourceNodePathName = (item) => {
+  const sourceNodeDetails = (item) => {
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const result = workSpaceNodes?.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
@@ -215,7 +239,7 @@ const useParameterInputDisplay = (props) => {
   const handleBindingRightClick = (event, item,paramDetails) => {
     event.preventDefault();
     const selectedUnitVal = item?.guiunit;
-    let result = sourceNodePathName(item);
+    let result = sourceNodeDetails(item);
     setSourceNodeName(result?.data?.label);
 
     paramDetails?.guiunit?.options.map((val, index) => {
@@ -229,7 +253,7 @@ const useParameterInputDisplay = (props) => {
     if(result === undefined){
       setDisplayEdit(false);
     }
-    setSourceNodeId(sourceNodePathName(item)?.id)
+    setSourceNodeId(sourceNodeDetails(item)?.id)
     const bindingItem = {
         value:item
     }
@@ -271,7 +295,7 @@ const useParameterInputDisplay = (props) => {
 
   const handleBindNavigation = (e, item) => {
     if(isDirty){
-      const selectedNodeData = sourceNodePathName(item);
+      const selectedNodeData = sourceNodeDetails(item);
       if(selectedNodeData === undefined){
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else{
@@ -279,10 +303,7 @@ const useParameterInputDisplay = (props) => {
         dispatch(updateNavigationNodeDetails(selectedNodeData));
       }
     }else{
-      if(isAggregatorPanelOpen){
-        dispatch(setIsAggregatorPanelOpen(false));
-      }
-      const selectedNodeData = sourceNodePathName(item);
+      const selectedNodeData = sourceNodeDetails(item);
       if(selectedNodeData === undefined){
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else{
@@ -324,7 +345,7 @@ const useParameterInputDisplay = (props) => {
 
   //get the completed bounded path
   const boundedPathValue = (item) => {
-    const result = sourceNodePathName(item);
+    const result = sourceNodeDetails(item);
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
     return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
@@ -336,9 +357,9 @@ const useParameterInputDisplay = (props) => {
 
   const handleArresterBtnClick = (page) => {
     dispatch(setInitArresterInputData(JSON.parse(JSON.stringify(initParamObject))));
-    if (page === t("Arrester_Table_First_Step")) {
+    if (page === Arrester_Table_First_Step) {
       dispatch(setToggleTableArresterWindow(false));
-    } else if (page === t("Arrester_Table_Second_Step")) {
+    } else if (page === Arrester_Table_Second_Step) {
       if (
         initParamObject?.Uc?.value !== EMPTY_VALUE &&
         (initParamObject?.Uc?.isBinding &&
@@ -372,8 +393,8 @@ const useParameterInputDisplay = (props) => {
   return {
     handleShowVectorGenerator,
     displayEdit,
-    tempText,
-    setTempText,
+    parameterInputVal,
+    setParameterInputVal,
     openDataBindingDialog,
     setOpenDataBindingDialog,
     unitValue,
@@ -413,7 +434,9 @@ const useParameterInputDisplay = (props) => {
     label,
     taskId,
     currentStatus,
-    studyResourceGroupId
+    studyResourceGroupId,
+    isViewerRole,
+    outdatedPopup
   };
 };
 export default useParameterInputDisplay;

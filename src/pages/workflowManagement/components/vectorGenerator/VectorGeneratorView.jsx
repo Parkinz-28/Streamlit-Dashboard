@@ -17,7 +17,6 @@ import {
 import { ICONS } from "@assets/icons/icons";
 import { EMPTY_VECTOR_VALUES , ADDPARAMSEC } from "@core/constants";
 import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useVectorGenerator from "./useVectorGenerator";
 import { getFilteredParameters, checkEnabledOptions } from "./vectorGeneratorUtil";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
@@ -146,9 +145,6 @@ const VectorGeneratorView = (props) => {
     setIsFormDirty,
     updateAllInputsValidations,
     proptsInputParameterWithType,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleDirtyCheckConfirmation,
     modelInput,
     isViewerRole,
     executionStatusFlag,
@@ -213,7 +209,6 @@ const VectorGeneratorView = (props) => {
   }
 
   return (
-    <>
       <HvDialog
         id="cross-btn"
         open={true}
@@ -334,15 +329,6 @@ const VectorGeneratorView = (props) => {
           />
         </HvDialogActions>}
       </HvDialog>
-      {openConfirmationModal && (
-        <ConfirmationDialogView
-          onConfirmation={handleDirtyCheckConfirmation}
-          confirmationMsg={openConfirmationModal}
-          setConfirmationMsg={setOpenConfirmationModal}
-          messageId={t("VectorGeneratoreDirtyWarningMsg")}
-        />
-      )}
-    </>
   );
 };
 VectorGeneratorView.propTypes = {

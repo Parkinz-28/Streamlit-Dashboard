@@ -41,7 +41,6 @@ import {
 } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import {
   replaceNulltoItalic
 } from "@core/utilities/dataModelUtilities";
@@ -83,14 +82,8 @@ const FormulasDialog = (props) => {
     onDeleteBindingHandler,
     handleBindingRightClick,
     handleBindingNavigation,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    closingBindingPopup,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
-    openCloseConfirmationDialog,
-    setOpenCloseConfirmationDialog,
-    closeFormulaDialog,
     isFormulaBinding,
     getVariableSuggestions,
     suggestedVariables,
@@ -863,26 +856,6 @@ const FormulasDialog = (props) => {
         onDelete={onDeleteBindingHandler}
         targetTaskId={taskId}
       />
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={() => {
-            closingBindingPopup();
-          }}
-          messageId={t("FormulaDialogClosingMessage")}
-        />
-      )}
-      {openCloseConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openCloseConfirmationDialog}
-          setConfirmationMsg={setOpenCloseConfirmationDialog}
-          onConfirmation={() => {
-            closeFormulaDialog();
-          }}
-          messageId={t("VectorGeneratoreDirtyWarningMsg")}
-        />
-      )}
     </>
   );
 };

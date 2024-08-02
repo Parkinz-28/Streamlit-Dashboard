@@ -228,7 +228,7 @@ export const resolveTooltipAliases = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesData = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
   const path = inputMetaData?.aliases?.[bindingKey]?.path;
   const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
@@ -240,7 +240,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
   const path = aliases?.[bindingKey]?.path;
   const value = aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;

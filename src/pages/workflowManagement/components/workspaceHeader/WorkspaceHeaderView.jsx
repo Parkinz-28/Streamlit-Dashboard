@@ -20,7 +20,6 @@ import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
 import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import { useDispatch, useSelector } from 'react-redux';
@@ -28,8 +27,8 @@ import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pag
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
-import HistoryDialogView from '@components/HistoryDialog/HistoryDialogView';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
+import TaskUpgrade from './dialog/TaskUpgrade';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -301,9 +300,6 @@ const WorkspaceHeaderView = (props) => {
     studyShortName,
     workSpaceSliceInfo,
     handleVersionChange,
-    openDeleteVersionConfirmationPopup,
-    setOpenDeleteVersionConfirmationPopup,
-    handleDeleteVersion,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
     onNewTemplatePopupClose,
@@ -316,21 +312,14 @@ const WorkspaceHeaderView = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
-    openHistoryDialog,
-    closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
     isProjectArchived,
     isWorkspaceOutdated,
-    canvasData,
-    canvasInitialData,
-    canvasLastSeen,
-    canvasResponse,
-    openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas,
+    currWorkspaceIsEyeCanvas
   } = useWorkspaceHeader(props);
 
   const { buttonLoader } = props;
@@ -515,6 +504,7 @@ const WorkspaceHeaderView = (props) => {
     if(item.short_name.length !== item.name.length) return item.short_name + " " + `(${item.name})`
     return item.name
   }
+  
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -690,24 +680,13 @@ const WorkspaceHeaderView = (props) => {
           }}
         />
       )}
-      {
+      { workSpaceSliceInfo?.showVersionPopup &&
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
-          unSelectNode={props.unSelectNode}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
           setPanel={props.setPanel}
         />
       }    
-      {openDeleteVersionConfirmationPopup && (
-        <ConfirmationDialogView
-          defaultButton={false}
-          onConfirmation={handleDeleteVersion}
-          confirmationMsg={openDeleteVersionConfirmationPopup}
-          setConfirmationMsg={setOpenDeleteVersionConfirmationPopup}
-          messageId={t("DeleteVersionConfirmationMessage")}
-          reverseVarint={true}
-        />
-      )}
       {openSaveTemplatePopup && (
         <SaveTemplatePopup
           open={openSaveTemplatePopup}
@@ -722,6 +701,7 @@ const WorkspaceHeaderView = (props) => {
           studyID={props.studyId}
         />
       )}
+      <TaskUpgrade/>
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
@@ -731,18 +711,6 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
       <LoaderView loader={loader} />
-      {openHistoryDialog && (
-        <HistoryDialogView
-          openHistoryDialog={openHistoryDialog}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("VersionHistoryLabel")}
-          canvasData={canvasData}
-          canvasInitialData={canvasInitialData}
-          canvasLastSeen={canvasLastSeen}
-          canvasResponse={canvasResponse}
-          openCanvasHistoryView={openCanvasHistoryView}
-        />
-      )}
     </>
   );
 };

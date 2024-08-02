@@ -39,7 +39,6 @@ import {
   PROJECT_INFO
 } from "@core/constants";
 import ProjectStatus from "./ProjectStatus";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
@@ -52,6 +51,7 @@ function ProjectCard({
   setIsPinnedClicked,
   allProjectsRefetch,
   studiesData,
+  getAssignedToYouProjects
 }) {
   const { t } = useTranslation();
   const {
@@ -61,13 +61,6 @@ function ProjectCard({
     anchorEl,
     setAnchorEl,
     open,
-    closeMemberDialog,
-    openDialog,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleArchiveUpdate,
-    projectRoles,
-    applicationRoles,
     openEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
@@ -507,25 +500,13 @@ function ProjectCard({
           /></div>
           </div>
       </HvActionBar>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          isArchive={true}
-          onConfirmation={() => {
-            handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);
-          }}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          defaultButton={true}
-          titleId={"ArchiveConfirmationTitle"}
-          messageId={"ArchiveConfirmationMsg"}
-        />
-      )}
       {openDuplicateConfirmationDialog && (
         <DuplicateProjectDialogView
           projectId={data.project_id}
           confirmationMsg={openDuplicateConfirmationDialog}
           setConfirmationMsg={setOpenDuplicateConfirmationDialog}
           allProjectsRefetch={allProjectsRefetch}
+          getAssignedToYouProjects={getAssignedToYouProjects}
         />
       )}
     </HvCard>

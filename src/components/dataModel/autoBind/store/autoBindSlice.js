@@ -1,5 +1,6 @@
 
 import { createSlice } from "@reduxjs/toolkit";
+import { NODE_TASK } from "@core/constants";
 const initialState = {
     isDataLoading: false,
     openAutobind: false,
@@ -106,7 +107,9 @@ export const autoBindSlice = createSlice({
                 }
             })
             state.canAddSource = hasAnySources(state);
+            if(selectedNode?.type === NODE_TASK) {
             state.shouldRefreshParameterMappings = true;
+            }
             state.hasError = false;
         },
         deleteSource: (state, action) => {
@@ -179,10 +182,11 @@ export const autoBindSlice = createSlice({
             }
         },
         setErrorState: (state, action) => {
-            const {sourceSuggestionError, targetSuggestionError } = action.payload
+            const {sourceSuggestionError, targetSuggestionError, columnSuggestionError } = action.payload
             state.hasError = {
                 sourceError: sourceSuggestionError,
-                targetError: targetSuggestionError
+                targetError: targetSuggestionError,
+                columnSourceError: columnSuggestionError
             };
         },
         resetAutoBind: (state) => {
@@ -204,7 +208,9 @@ export const autoBindSlice = createSlice({
             const selectedSource = state.selectedSourceNodes.find((column) => column?.sourceInstance?.nodeId === sourceNodeName?.nodeId && column?.precedence === precedence);
             if(selectedSource?.sourceInstance) {
             selectedSource.sourceInstance.selectedColumn = selectedSourceColumn
+            state.shouldRefreshParameterMappings = true;
             }
+            state.hasError = {};
         },
         updateTargetColumn:(state,action)=>{
             const columnLabel = action.payload;

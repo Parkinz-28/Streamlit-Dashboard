@@ -9,7 +9,7 @@ import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
-import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
 
 const useGatorDataModel = (props) => {
@@ -28,7 +28,7 @@ const useGatorDataModel = (props) => {
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const [, setSearchParams] = useSearchParams();
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-    const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
+    const openConfirmationDialogPopup = useSelector((state) => state.workspaceStore?.confirmtionModalPopup);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
@@ -36,7 +36,7 @@ const useGatorDataModel = (props) => {
     const [sourceNodeName, setSourceNodeName] = useState("");
     const [colAndRow, setColAndRow] = useState("");
     const [currentParam, setCurrentParam] = useState();
-    const [tempText, setTempText] = useState(gatorDataValues);
+    const [tempGatorDataValue, setTempGatorDataValue] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
     const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
     const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
@@ -50,7 +50,7 @@ const useGatorDataModel = (props) => {
     
 
     useEffect(() => {
-        setTempText(gatorDataValues)
+        setTempGatorDataValue(gatorDataValues)
     },[gatorDataValues])
 
     useEffect(()=>{
@@ -84,7 +84,7 @@ const useGatorDataModel = (props) => {
         return item?.isFormulaGenerated;
     };
     //get source node path 
-    const sourceNodePathName = (item) => {
+    const sourceNodeDetails = (item) => {
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const result = workSpaceNodes?.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
@@ -94,7 +94,7 @@ const useGatorDataModel = (props) => {
 
     //get the completed bounded path
     const boundedPathValue = (item) => {
-        const result = sourceNodePathName(item);
+        const result = sourceNodeDetails(item);
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const value = convertBindingValueToString(aliaseData?.sourceValue);
         return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${value === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
@@ -122,21 +122,21 @@ const useGatorDataModel = (props) => {
             { id: 0, label: selectedUnitVal, selected: true },
         ]);
         setAnchorEl(event.target.parentElement);
-        let result = sourceNodePathName(item);
+        let result = sourceNodeDetails(item);
         setSourceNodeName(result?.data?.label);
-        setSourceNodeId(sourceNodePathName(item)?.id)
+        setSourceNodeId(sourceNodeDetails(item)?.id)
         setBindingItemData({ "value": { ...item } });
     };
 
     //Handle binding navigation
     const handleBindNavigation = (e, item) => {
         if (isAggregatorPanelDirty) {
-            const selectedNodeData = sourceNodePathName(item);
-            workSpaceSliceInfo?.confirmtionModalPopup();
+            const selectedNodeData = sourceNodeDetails(item);
+            openConfirmationDialogPopup();
             dispatch(updateNavigationNodeDetails(selectedNodeData));
         }
         else {
-            const selectedNodeData = sourceNodePathName(item);
+            const selectedNodeData = sourceNodeDetails(item);
             dispatch(setSelectedNodeDetails(selectedNodeData));
             setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id})
         }
@@ -176,8 +176,8 @@ const useGatorDataModel = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         origin,
-        name,
-        setButtonLoader
+        setButtonLoader,
+        _name = ""
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {
@@ -188,16 +188,8 @@ const useGatorDataModel = (props) => {
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
         const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
-        let metaDataKey =
-            Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
-                ? "V1"
-                : `V${parseInt(
-                    Object.keys(inputMetaDataDetails?.aliases)
-                        ?.pop()
-                        ?.replace("V", "")
-                ) + 1
-                }`;
-
+        let metaDataKey = getMetaDataKey(inputMetaDataDetails);   
+         
         if (allBindingKeys && editBindingKey) {
             allBindingKeys.forEach((data) => {
                 if (data === editBindingKey) {
@@ -342,7 +334,7 @@ const useGatorDataModel = (props) => {
         gatorDataValues,
         hasBinding,
         inputMetaDataDetails,
-        tempText, setTempText,
+        tempGatorDataValue, setTempGatorDataValue,
         boundedPathValue,
         handleBindingRightClick,
         handleBindNavigation,

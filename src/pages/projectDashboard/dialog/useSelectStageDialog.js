@@ -12,11 +12,12 @@ import { UPDATE_PROJECT_STAGE } from "@core/services/dataService/projects/mutati
 import { loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useNavigate } from 'react-router-dom';
 import ROUTECONSTANT from "@core/routeConstants";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useSelectStageDialog = (props) => {
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [selectedDropdownValue, setSelectedDropdownValue] = useState('');
   const [isDirty, setIsDirty] = useState(false);
-  const [openIsDirtyConfirmationWindow, setOpenIsDirtyConfirmationWindow] = useState(false);
   const Navigate = useNavigate();
 
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
@@ -71,7 +72,7 @@ const useSelectStageDialog = (props) => {
 
     const handleCancelButton = () => {
       if(isDirty) {
-        setOpenIsDirtyConfirmationWindow(true);
+        displayDefaultConfirmation({ onSubmitCallBackFn:() => { handleOKClick();} })
       } else {
         props.setOpenStageWindow(false);
       }
@@ -146,9 +147,6 @@ const useSelectStageDialog = (props) => {
         control,
         parseStatus,
         parseStatusMessage,
-        openIsDirtyConfirmationWindow,
-        setOpenIsDirtyConfirmationWindow,
-        handleOKClick,
         setIsDirty,
         roles,
         publishedStudyData,

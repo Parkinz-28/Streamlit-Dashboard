@@ -252,8 +252,12 @@ const AutoBindSources = (props) => {
                         }
                     })
             }
-            {hasError?.sourceError &&
+            {   hasError?.sourceError &&
                 <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
+            }
+            {
+                hasError?.columnSourceError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesColumnParameterMessage")}</HvWarningText></div>
             }
             <div className={classes.addSourceButton}>
                 <HvButton

@@ -1,8 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { BIG, MID, SMALL, MAX_TEXT_LIMIT } from "@core/constants";
+import { MID, SMALL, MAX_TEXT_LIMIT,ARCHIVED } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
+import { useSelector } from "react-redux";
 
 const PlaneTextNode = (props) => {
 
@@ -20,6 +21,10 @@ const PlaneTextNode = (props) => {
 
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
 
   const minWidthMap = {
     small: "70px",
@@ -51,7 +56,6 @@ const PlaneTextNode = (props) => {
     lineHeight: lineHeightMap[textFontSize] || "18px", 
   }
 
-  const { data: { isProjectArchived, isPublished } } = props
 
   return (
     <React.Fragment>
@@ -60,9 +64,6 @@ const PlaneTextNode = (props) => {
         placeholder={t("AddText")}
         readOnly={
           editText
-          || isPublished
-          || isProjectArchived
-          || isCanvasLocked
         }
         rows={getRows()}
         style={dynamicCSSToTextArea}
@@ -78,7 +79,7 @@ const PlaneTextNode = (props) => {
         defaultValue={valueOfText ? props.data.textValue : ""}
         onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => onDoubleClickText()}
+        onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
         onClick={(e) => e.preventDefault()}
       />

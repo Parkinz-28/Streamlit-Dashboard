@@ -505,7 +505,8 @@ const useStyles = makeStyles((theme) => ({
     margin:'0 0 5px 0'
   },
   sourceWrapper: {
-    padding: '7px 0 0 5px'
+    padding: '7px 0 0 5px',
+    height:'30px'
   },
   sourcesDropdown: {
     width: '79%',

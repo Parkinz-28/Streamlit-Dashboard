@@ -4,7 +4,7 @@ import { projectListDisplayType } from "@core/enums";
 import ROUTECONSTANT from "@core/routeConstants";
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ARCHIVED_PROJECTS, PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE, ARCHIVED } from "@core/constants";
-import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
+import { GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "@core/services/dataService/tags/queries";
 import { useQuery, useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
+import { setAssignedToYouProjectsData, setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 
@@ -27,6 +27,7 @@ const useProjectManagement = (props) => {
     StudyTags: {}
   }
   const { displaySuccessSnackBar } = useSnackBarService();
+  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const isHomeButtonClicked = useSelector((state) => state?.workSpaceSaveInfo?.projectIconClick)
   const [projectDisplayType, setProjectDisplayType] = useState(projectListDisplayType?.Grid);
   const [listOfProjects, setListOfProjects] = useState([]);
@@ -56,6 +57,10 @@ const useProjectManagement = (props) => {
     return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
   };
   const [getAllProjects, { data: allProjectsData, loading: allProjectsLoading, refetch: allProjectsRefetch, called: allProjectsCalled }] = useLazyQuery(GET_ALL_PROJECTS,
+    { fetchPolicy: "no-cache" }
+  );
+
+  const [getAssignedToYouProjectsData] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
 
@@ -90,6 +95,12 @@ const useProjectManagement = (props) => {
   }, [applyFilterData])
 
   useEffect(() => {
+    if (filterStatus === ACTIVE) {
+      getAssignedToYouProjects();
+    }
+  }, [filterStatus, isPinnedClicked])
+
+  useEffect(() => {
     if(selectProjectTypeOption === t("Projects")){
       filterStatusDetails = `{${ACTIVE}}`;
       dispatch(setFilterStatus(ACTIVE));
@@ -116,8 +127,24 @@ const useProjectManagement = (props) => {
   const { data: initialStateData } = useQuery(GET_ALL_STATE);
   const { data: projectsTagData} = useQuery(GET_TAG_LIST);
 
-  const stateData = initialStateData?.project_status; 
+  const stateData = initialStateData?.project_status;
 
+  const getAssignedToYouProjects = () => {
+    getAssignedToYouProjectsData(
+      {
+        variables: {
+          status: filterStatus,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+        },
+      },
+      {
+        fetchPolicy: 'network-only',
+      }).then((res) => {
+        if (res) {
+          dispatch(setAssignedToYouProjectsData(res?.data));
+        }
+      });
+  }
   const getProjects = (options = {}) => {
     const {
       shortname = searchValue,
@@ -219,6 +246,7 @@ const useProjectManagement = (props) => {
   };
 
   return {
+    getAssignedToYouProjects,
     getSortingOptionFromLocalStorage,
     handleProjectTypeChange,
     selectProjectTypeOption,

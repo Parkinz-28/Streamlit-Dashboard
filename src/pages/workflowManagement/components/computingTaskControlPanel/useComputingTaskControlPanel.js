@@ -5,6 +5,7 @@ import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
@@ -23,10 +24,12 @@ import { formulaEvaluationWrapperRequest } from "@core/services/executionService
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
 import jsonLogic from "json-logic-js-enhanced";
+import { createSelector } from "@reduxjs/toolkit";
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [searchParams, setSearchParams] = useSearchParams();
   const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
@@ -37,15 +40,10 @@ const useComputingTaskControlPanel = (props) => {
   const discardDraftFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.discardDraftFunction);
   const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const {getNodes, getEdges} = useSelector((workspaceManagementSlice) => {
-  const reactFlowInstance = workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance;
 
-    return {
-      getNodes: reactFlowInstance?.getNodes,
-      getEdges: reactFlowInstance?.getEdges
-    };
-  });
-  
+  const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
+  const getEdges = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getEdges);
+
   const disableMMntAddParameterBtn = getNodes().length && getNodes().filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
   );
@@ -71,10 +69,7 @@ const useComputingTaskControlPanel = (props) => {
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
-  const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector((state) => {
-    const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
-
-    return {
+  const getNodeDetails = createSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails,(nodeDetails)=> ({
       label: nodeDetails.data?.label,
       description: nodeDetails.data?.description,
       taskId: nodeDetails.data?.taskId,
@@ -82,9 +77,9 @@ const useComputingTaskControlPanel = (props) => {
       copiedFrom: nodeDetails?.data?.copiedFrom,
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails
-    };
-  });
-  
+  }));
+ ;
+  const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
   const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
@@ -118,10 +113,8 @@ const useComputingTaskControlPanel = (props) => {
   const [openMinMaxDialog, setOpenMinMaxDialog] = useState(false);
   const [showArresterTable, setShowArresterTable] = useState(false);
   const [showFormulaDialog, setShowFormulaDialog] = useState(false);
-  const [openSaveConfirmation, setSaveConfirmation] = useState(false);
   const [creepageVoltageSLD, setCreepageVoltageSLD] = useState(false);
   const [formulaButtonClicked,setFormulaButtonClicked] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [requiredVariableDetails, setRequiredVariableDetails] = useState({});
   const [newCalculateButtonVisible, setNewCalculateButtonVisible] = useState(false);
   const [isVectorValidationRequired, setIsVectorValidationRequired] = useState(false);
@@ -534,7 +527,6 @@ useEffect(()=>{
       setPanelToggle(false);
       props.setPanel(false);
       setSearchParams({});
-      props.unSelectNode();
     }
     removeAllSelection()
   }
@@ -548,8 +540,8 @@ useEffect(()=>{
     }
   }
 
-  const handleDraftBtnClick = () => {
-    setConfirmationDialog(true);
+  const onDiscardDraftClick = () => {
+    displayDefaultConfirmation({ message: "DiscardDraftWarningMsg", onSubmitCallBackFn: handleDiscardDraft })
   }
 
   const handleDiscardDraft = () => {
@@ -573,7 +565,7 @@ useEffect(()=>{
           let allAliasesData = Object.values(aliasesData || {});
           let allSourceNodeIdArray = []
           let foundNodes = []
-          dispatch(setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));
+          dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
           //props.setUpdatedAt((prevState) => prevState = res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
           allAliasesData?.map((data) => (
@@ -686,11 +678,11 @@ useEffect(()=>{
     isViewerRole,
     validateVectorGeneratorFlag,
     setModelData,
-    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, handleDiscardDraft, openConfirmationDialog, setConfirmationDialog, handleDraftBtnClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
+    handleCloseCreepageVoltageSLD, handleCreepageVoltageSLD, creepageVoltageSLD, onDiscardDraftClick, handleVectorResults, modelData, anchorEl, open, panelToggle, displayPanel,
     handlePanelClose, handleExpandPanel, handleClickInfoEnter, handleClickInfoLeave,
     loadingInOut, loadingOut, executionStatus, checkIsValid,
     isVectorValidationRequired, showHideVectorGenerator, handleShowHideVectorGenerator, inputMetaData, setInputMetaData, newCalculateButtonVisible,
-    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, openSaveConfirmation, setSaveConfirmation,
+    setNewCalculateButtonVisible, handlePanelResponseData, isLoading, setIsLoading, onAddParameterClick, openMinMaxDialog, closeMinMaxDialog, handleSaveConfirmation, 
     showOutputToggle, handleApiResponse, outputToggle, setOutputToggle, outputUpdate, setOutputUpdate, setShowOutputToggle, showFormulaDialog, setShowFormulaDialog, showArresterTable, handleArresterTableDialogPopup, handleFormulaDialogResults, isOtherEquipmentsOrPhVoltageTask, formulaExpressions, showFormulaIcon, displayFormulaDialogWindow, requiredVariableDetails,nodeStatus,onGenerateTableClick,handleArresterTableDialog,
     loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
