@@ -6,6 +6,7 @@ const initialState = {
     projects: [],
     studies: [],
     isViewerRole: false,
+    isBannerDetail: {},
 }
 
 export const appSlice = createSlice({
@@ -28,10 +29,13 @@ export const appSlice = createSlice({
         },
         setViewerRole: (state, action) => {
             state.isViewerRole = action.payload
+        },
+        setBannerDetails: (state,action) => {
+            state.isBannerDetail = action.payload
         }
     },
 });
 
-export const { setViewerRole, setPrivileges } = appSlice.actions;
+export const { setViewerRole, setPrivileges, setLogOutState, setBannerDetails } = appSlice.actions;
 
 export default appSlice.reducer;

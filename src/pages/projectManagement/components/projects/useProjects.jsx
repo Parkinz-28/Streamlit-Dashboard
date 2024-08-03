@@ -6,7 +6,7 @@ import {
   GET_PINNED_PROJECTS, GET_ALL_STUDIES_IN_PROJECT
 } from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
-import ProjectCard from './projectCard/ProjectCard'
+import ProjectCard from './projectCard/ProjectCard';
 import { ACTIVE, IS_EXPANDED } from "@core/constants";
 
 const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, getAssignedToYouProjects }) => {
@@ -22,6 +22,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   };
   const [expanded, setExpanded] = useState(JSON.parse(getIsExpandedOptionsFromLocalStorage()));
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
+  const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail?.banner[0]);
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const assignedToYouProjectsData = useSelector((state) => state?.projectDetailsSaveInfo?.assignedToYouProjectsData)
   const [getPinnedProjectsData, { data: pinnedProjectsData, refetch: pinnedProjectRefetch }] = useLazyQuery(GET_PINNED_PROJECTS,
@@ -102,7 +103,8 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     pinnedProjectsData,
     count,
     fetchMore,
-    projectCardDisplay
+    projectCardDisplay,
+    isBannerDetail
   };
 };
 

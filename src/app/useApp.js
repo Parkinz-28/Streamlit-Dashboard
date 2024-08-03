@@ -7,7 +7,7 @@ import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { handleLogout } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
-import { setPrivileges, setViewerRole } from "./appSlice";
+import { setBannerDetails, setPrivileges, setViewerRole } from "./appSlice";
 import ROUTECONSTANT from "@core/routeConstants.js";
 import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION } from "@core/constants";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,7 @@ const useApp = () => {
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
   dispatch(setViewerRole(isViewerRole));
+  dispatch(setBannerDetails(getBannerDetails))
   let rolesArray = roleData?.map((str) => ({ role: str }));
   const userInfo = {
     email_id: userDetails?.username,

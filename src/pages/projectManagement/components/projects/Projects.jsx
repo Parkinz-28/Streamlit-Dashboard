@@ -32,21 +32,22 @@ function Projects({
   const { t } = useTranslation();
   const { checkTheProjectsLength, handleExpandChange, assignedToYouSortedProjects,
     sortedPinedProjects, filterStatus,
-    expanded, count, fetchMore, projectCardDisplay } =
+    expanded, count, fetchMore, projectCardDisplay, isBannerDetail } =
     useProjectGridView({
       isPinnedClicked,
       setIsPinnedClicked,
       allProjectsRefetch,
       getAssignedToYouProjects
     });
+    console.log(displayFilters,allProjectsCalled,allProjectsLoading,'displayFilters')
   const useStyles = makeStyles((theme) => ({
     loadingStyles: {
       padding: "10%",
     },
     containerStyle: {
       padding: "10px 20px 0px 20px",
-      height: `calc(100vh - ${displayFilters ? "170px" : "120px"}) `,
-      overflowY: "scroll",
+      height: `calc(100vh - ${displayFilters || isBannerDetail?.is_active ? "170px" : "120px"}) `,
+      overflowY: allProjectsLoading ? "hidden" : "scroll",
     },
     searchTextStyles: {
       margin: "0px 0px 15px 2px"

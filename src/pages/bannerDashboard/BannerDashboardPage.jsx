@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
-import { Forwards, Info } from "@hitachivantara/uikit-react-icons";
+import { Info, Forwards } from "@hitachivantara/uikit-react-icons";
 import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 import ConfimationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";

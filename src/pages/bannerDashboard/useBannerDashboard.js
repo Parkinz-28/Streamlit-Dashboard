@@ -171,7 +171,7 @@ const useBannerDashboard = () => {
     const getType = Object.keys(BANNER_VARIENT_MAP).find(key => ((BANNER_VARIENT_MAP[key] === updatedBanner.type)));
     const timeCheck = isValidTime(updatedBanner.startTime, updatedBanner.endTime);
 
-    if (updatedBanner.bannerText !== '' && timeCheck) {
+    if (updatedBanner.bannerText !== '' && timeCheck || (!isDirty && updatedBanner.bannerText == '')) {
       getBannerResponse = bannerSetting({
         variables: {
           endDate: new Date(updatedBanner.endDate).toString(),
