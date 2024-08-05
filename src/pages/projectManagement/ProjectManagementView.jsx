@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
 import {
   HvButton,
   HvContainer,
@@ -35,9 +34,6 @@ function ProjectManagementView(props) {
     applyFilterData,
     setApplyFilterData,
     searchValue,
-    usersData,
-    stateData,
-    projectsTagData,
     displayClearAll,
     isPinnedClicked,
     setIsPinnedClicked,
@@ -239,13 +235,9 @@ function ProjectManagementView(props) {
       >
         {displayFilters && (
           <TagFilters
-            users={usersData?.search_users_for_assigned_roles}
-            states={stateData}
-            projectTags={projectsTagData?.view_project_tags}
             applyFilterData={applyFilterData}
             setApplyFilterData={setApplyFilterData}
             displayClearAll={displayClearAll}
-            studyTags={props.studyTags}
           />
         )}
       </HvGrid>
@@ -281,11 +273,9 @@ function ProjectManagementView(props) {
 }
 
 ProjectManagementView.propTypes = {
-  studyTags: PropTypes.array,
 };
 
 ProjectManagementView.defaultProps = {
-  studyTags: [],
 };
 
 export default React.memo(ProjectManagementView);

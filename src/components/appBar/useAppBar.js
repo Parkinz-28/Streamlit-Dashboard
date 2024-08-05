@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
 import { useSelector,useDispatch } from 'react-redux';
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
-import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
+import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { IS_EXPANDED, SORTING_PREFERENCE, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
@@ -38,11 +38,6 @@ const useAppBar = () => {
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
-    variables: {
-      project_id: param[2]
-    }
-  });
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
@@ -106,17 +101,7 @@ const useAppBar = () => {
 
   const projectId = param[2]
   useEffect(() => {
-    setProjectDetail();
-    if (selectedStudies && !studiesLoading) {
-      const id = []
-      selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
-        selectedStudies?.study?.forEach((studyData, index) => {
-          if (data === studyData.study_id) {
-            id.push(studyData.study_id);
-          }
-        })
-      });
-
+    if (projectId !== undefined) {
       getProjectNameInWorkspace({
         variables: {
           project_id: projectId
@@ -131,7 +116,8 @@ const useAppBar = () => {
         });
     }
 
-  }, [studiesLoading, selectedStudies]);
+  }, [projectId]);
+  
   useEffect(() => {
     if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE ) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`

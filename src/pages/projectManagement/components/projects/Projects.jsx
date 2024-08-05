@@ -221,10 +221,15 @@ function Projects({
         allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
         ) : allProjectsData?.search_projects.length === 0 ? (
-          <HvEmptyState
-            title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
-            icon={<Info />}
-          />
+            <>
+              <HvTypography className={pageStyles.searchTextStyles}>
+                {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
+              </HvTypography>
+              <HvEmptyState
+                title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
+                icon={<Info />}
+              />
+            </>
         ) : (
           <>
             <HvTypography className={pageStyles.searchTextStyles}>

@@ -3,16 +3,15 @@ import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
 import ROUTECONSTANT from "@core/routeConstants";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ARCHIVED_PROJECTS, PROJECT_USERS, ROLE_PRIVILEGES, PROJECT_STATE_VERIFICATION, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE, ARCHIVED } from "@core/constants";
-import { GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
-import { GET_ALL_STATE, GET_ALL_USERS, GET_TAG_LIST } from "@core/services/dataService/tags/queries";
-import { useQuery, useLazyQuery } from "@apollo/client";
+import { ARCHIVED_PROJECTS, ROLE_PRIVILEGES, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE, ARCHIVED } from "@core/constants";
+import { GET_PINNED_PROJECTS, GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
+import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
 import { dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setAssignedToYouProjectsData, setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
+import { setPinnedProjectsData, setAssignedToYouProjectsData, setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 
@@ -20,11 +19,7 @@ const useProjectManagement = (props) => {
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const initialFilterState = {
-    users: [],
-    states: [],
-    date: {},
-    ProjectTags: {},
-    StudyTags: {}
+    date: {}
   }
   const { displaySuccessSnackBar } = useSnackBarService();
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
@@ -41,18 +36,12 @@ const useProjectManagement = (props) => {
   const [applicationRoles, setApplicationRoles] = useState("")
   const roles = useSelector((appSlice) => appSlice?.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
-  const [selectedTagName, setSelectedTagName] = useState("");
   const verifyingPrivileges = applicationRoles !== EMPTY_VALUE ? applicationRoles[0]?.privileges?.includes(ROLE_PRIVILEGES.EDIT_PROJECT) : null
   const [isPinnedClicked, setIsPinnedClicked] = useState(false);
-  const statusDetails = applyFilterData?.states?.filter((val) => (val.selected === true));
-  let filterStatusDetails = verifyingPrivileges || verifyingPrivileges == null ? (applyFilterData.states.length === 0 || statusDetails.length === 0) ? null : `{${statusDetails?.map((e) => (e.project_status)).join(",")}}` : (applyFilterData.states.length === 0 || statusDetails.length === 0) ? PROJECT_STATE_VERIFICATION : `{${statusDetails?.map((e) => (e.project_status)).join(",")}}`
+  let filterStatusDetails = (filterStatus === ACTIVE || filterStatus === "")  ? `{${ACTIVE}}` : `{${ARCHIVED}}`;
   const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
   const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : dateFormating(applyFilterData.date.endDate)
-  let tagValues = Object.entries(applyFilterData.ProjectTags).map(entry => { return { [entry[0]]: entry[1] } })
-  const projectTags = tagValues?.map((e) => Object.values(e)[0].filter((e) => e.selected === true).length > 0 ? `"${Object.keys(e)}": [${Object.values(e)[0].filter((e) => e.selected === true).map((e) => `"${e.label}"`)}]` : "");
-  const projectDetails = (applyFilterData.ProjectTags === null) ? null : JSON.parse(`{${projectTags.join(",")}}`);
-  const projectTagDetails = Object.keys(projectDetails).length > 0 ? projectDetails : null;
-  const displayClearAll = ((verifyingPrivileges ? filterStatusDetails !== null : filterStatusDetails !== PROJECT_STATE_VERIFICATION) || filterStartDateDetails !== null || filterEndDateDetails !== null || projectTagDetails !== null) ? true : false;
+  const displayClearAll =  (filterStartDateDetails !== null || filterEndDateDetails !== null);
   const getSortingOptionFromLocalStorage = () => {
     return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
   };
@@ -63,6 +52,33 @@ const useProjectManagement = (props) => {
   const [getAssignedToYouProjectsData] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
+  const [getPinnedProjectsData] = useLazyQuery(GET_PINNED_PROJECTS,
+    { fetchPolicy: "no-cache" }
+  );
+  
+  useEffect(() => {
+    if (filterStatus === ACTIVE) {
+      getPinnedProjects();
+      getAssignedToYouProjects();
+    }
+  },[filterStatus])
+
+  const getPinnedProjects = () => {
+    getPinnedProjectsData(
+      {
+        variables: {
+          status: filterStatus,
+          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+        },
+      },
+      {
+        fetchPolicy: 'network-only',
+      }).then((res) => {
+        if (res) {
+          dispatch(setPinnedProjectsData(res?.data));
+        }
+      });
+  }
 
   const Navigate = useNavigate();
   const location = useLocation();
@@ -96,9 +112,11 @@ const useProjectManagement = (props) => {
 
   useEffect(() => {
     if (filterStatus === ACTIVE) {
+      getPinnedProjects();
       getAssignedToYouProjects();
     }
-  }, [filterStatus, isPinnedClicked])
+    allProjectsRefetch();
+  }, [isPinnedClicked])
 
   useEffect(() => {
     if(selectProjectTypeOption === t("Projects")){
@@ -110,25 +128,7 @@ const useProjectManagement = (props) => {
     }
     getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
   }, [selectProjectTypeOption]);
-
-  useEffect(() => {
-    allProjectsRefetch();
-  }, [isPinnedClicked, openCreateProjectDialog])
-
-  const { data: usersData } = useQuery(GET_ALL_USERS, {
-    variables:
-    {
-      objects:
-      {
-        role_type: PROJECT_USERS
-      }
-    }
-  })
-  const { data: initialStateData } = useQuery(GET_ALL_STATE);
-  const { data: projectsTagData} = useQuery(GET_TAG_LIST);
-
-  const stateData = initialStateData?.project_status;
-
+  
   const getAssignedToYouProjects = () => {
     getAssignedToYouProjectsData(
       {
@@ -265,14 +265,9 @@ const useProjectManagement = (props) => {
     changeDetector,
     applyFilterData,
     setApplyFilterData,
-    selectedTagName,
-    setSelectedTagName,
     searchValue,
     projectRoles,
     applicationRoles,
-    usersData,
-    stateData,
-    projectsTagData,
     allProjectsLoading,
     displayClearAll,
     isPinnedClicked,

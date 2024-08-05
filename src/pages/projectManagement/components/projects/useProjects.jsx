@@ -1,16 +1,14 @@
 import { useState, useEffect } from "react";
-import { useLazyQuery, useQuery } from "@apollo/client";
-import { useMsal } from "@azure/msal-react";
 import { useSelector } from 'react-redux';
+import { useQuery } from "@apollo/client";
 import {
-  GET_PINNED_PROJECTS, GET_ALL_STUDIES_IN_PROJECT
+ GET_ALL_STUDIES_IN_PROJECT
 } from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard';
-import { ACTIVE, IS_EXPANDED } from "@core/constants";
+import { IS_EXPANDED } from "@core/constants";
 
-const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, getAssignedToYouProjects }) => {
-  const { instance } = useMsal();
+const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, getAssignedToYouProjects, getPinnedProjects }) => {
   const initialExpanded = {
     'expandedPinned': true,
     'expandedAll': true,
@@ -25,36 +23,11 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail?.banner[0]);
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const assignedToYouProjectsData = useSelector((state) => state?.projectDetailsSaveInfo?.assignedToYouProjectsData)
-  const [getPinnedProjectsData, { data: pinnedProjectsData, refetch: pinnedProjectRefetch }] = useLazyQuery(GET_PINNED_PROJECTS,
-    { fetchPolicy: "no-cache" }
-  );
+  const pinnedProjectsData = useSelector((state) => state?.projectDetailsSaveInfo?.pinnedProjectsData)
   
   useEffect(() => {
-    if (filterStatus === ACTIVE) {
-      getPinnedProjects();
-    }
     setCount(DISPLAY_PROJECTS_MAX);
   },[filterStatus])
-
-  useEffect(() => {
-    if (filterStatus === ACTIVE) {
-      pinnedProjectRefetch();
-    }
-  })
-
-  const getPinnedProjects = () => {
-    getPinnedProjectsData(
-      {
-        variables: {
-          status: filterStatus,
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        },
-      },
-      {
-        fetchPolicy: 'network-only',
-      }
-    )
-  }
 
   const sortProjects = (projects_info) => {
     let sortedInfo = projects_info &&

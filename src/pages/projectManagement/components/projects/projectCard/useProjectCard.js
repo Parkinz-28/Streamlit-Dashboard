@@ -13,10 +13,7 @@ import {
 import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
 import { CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
-  GET_ALL_PROJECTS,
-  GET_PINNED_PROJECTS,
-  GET_PROJECT_DETAILS,
-  SEARCH_PROJECTS
+  GET_PROJECT_DETAILS
 } from "@core/services/dataService/projects/queries";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -45,7 +42,6 @@ const useProjectCard = () => {
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const [overflowActive, setOverflowActive] = useState(false);
   const projectTitleRef = useRef(null);
-  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus);
   const isOverflowActive = (event) => {
     return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
   }
@@ -57,38 +53,7 @@ const useProjectCard = () => {
     setOverflowActive(false);
   }, [isOverflowActive]);
   
-  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-          status: filterStatus
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ]
-  })
+  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS)
 
   useEffect(() => {
     if (roles?.application.length > 0) {
@@ -156,71 +121,9 @@ const useProjectCard = () => {
     }
   };
 
-  const [pinProjects] = useMutation(PIN_PROJECTS, {
-    refetchQueries: [
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-          status: filterStatus
-        },
-      },
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ],
-  });
+  const [pinProjects] = useMutation(PIN_PROJECTS);
 
-  const [unPinProjects] = useMutation(UNPIN_PROJECT, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-          status: filterStatus
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ],
-  });
+  const [unPinProjects] = useMutation(UNPIN_PROJECT);
 
   /**
    * unpinning the Project
