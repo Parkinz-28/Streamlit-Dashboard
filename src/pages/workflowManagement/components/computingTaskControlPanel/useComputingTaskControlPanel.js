@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 import { useMsal } from "@azure/msal-react";
@@ -641,12 +641,12 @@ useEffect(()=>{
     dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))
   }
   
-  const displayFormulaDialogWindow = () => {
+  const displayFormulaDialogWindow = useCallback(() => {
     setFormulaButtonClicked(true);
     if(!saveButton){
       props.handleSaveClick();
     }
-  }
+  },[saveButton])
 
   const hasFormulaErrors = (inputMetaDataDetails) => {
     return (

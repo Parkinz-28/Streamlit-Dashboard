@@ -520,7 +520,6 @@ function ComputingTaskControlPanelView(props) {
           >
             {!loadingInOut && !isLoading ? (
               <DataModelTable
-                executionStatus={executionStatus}
                 displayFormulaDialogWindow={displayFormulaDialogWindow}
               />
             ) : (

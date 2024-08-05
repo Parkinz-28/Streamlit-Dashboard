@@ -422,10 +422,9 @@ function ParameterInputDisplay(props) {
             }
             onClick={() => props.displayFormulaDialogWindow()}
             disabled={
-              props.executionStatus === taskExecutionStatus.Calculating ||
               currentExecutingStatus || outdatedPopup
             }
-          ></HvButton>
+          />
         </HvTooltip>
         <HvTypography
           variant="link"
@@ -472,7 +471,6 @@ function ParameterInputDisplay(props) {
           setShowTextModel={setShowTextModel}
           setIsDirty={props.setIsDirty}
           isProjectArchived={isProjectArchived}
-          executionStatus={props.executionStatus}
           type={INPUT}
           groupKey={props.groupKey}
           parameterKey={props.parameterKey}
