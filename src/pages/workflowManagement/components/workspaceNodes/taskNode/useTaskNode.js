@@ -52,7 +52,7 @@ const useTaskNode = (props) => {
     }
   };
 
-  const onBlurhandler = (e) => {
+  const onBlurhandler = () => {
     setText(text.trim());
     //Get all edges data and compare labels of all node to text
     let isIntegratorDuplicateNode = false;

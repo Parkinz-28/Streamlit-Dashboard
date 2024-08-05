@@ -33,7 +33,7 @@ const useHarmonicsOutputDataModel = (props) => {
                     dispatch(setAssetList(res?.data?.blobFiles));
                     setIsLoading(false);
                 })
-        }).catch((error) => {
+        }).catch(() => {
             setIsLoading(false);
         })
     }, [props.workspaceId, taskInstanceId, instance]);

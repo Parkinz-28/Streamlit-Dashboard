@@ -11,7 +11,6 @@ import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID } from "@core/constants";
 const useExportToCSV = (props) => {
     const { instance } = useMsal();
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
-    const [data, setData] = useState({});
     const [searchParams] = useSearchParams();
     const [isLoading, setIsLoading] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
@@ -228,7 +227,7 @@ const useExportToCSV = (props) => {
                         document.body.removeChild(link);
                         setIsLoading(false);
                     }
-                }).catch((error) => {
+                }).catch(() => {
                     setIsError(true);
                     setIsLoading(false);
                 });
@@ -249,7 +248,6 @@ const useExportToCSV = (props) => {
       isSwitchClicked,
       handleSwitchClick,
       inputData,
-      data,
       isDownloadDialogOpened,
       setIsDownloadDialogOpened,
       onDownloadCloseClick,

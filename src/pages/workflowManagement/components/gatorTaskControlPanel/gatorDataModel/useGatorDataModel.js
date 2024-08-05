@@ -11,7 +11,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
-const useGatorDataModel = (props) => {
+const useGatorDataModel = () => {
     const dispatch = useDispatch();
     const rowColAutoScroll = useRef(null);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -25,7 +25,7 @@ const useGatorDataModel = (props) => {
     let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
     const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [, setSearchParams] = useSearchParams();
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
     const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
@@ -270,7 +270,7 @@ const useGatorDataModel = (props) => {
         result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
     }
 
-    const onColumnClick = (column, item) =>{
+    const onColumnClick = (column) =>{
         dispatch(deleteColumn({columnKey: column?.key, sourceName: column?.sourceDisplayName, description : column.description}));
         deleteColEdges(column);
     }

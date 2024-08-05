@@ -50,7 +50,7 @@ const useWorkspaceHeader = (props) => {
     fetchPolicy: 'no-cache'
   });
 
-  const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
+  const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
       variables: {
@@ -81,7 +81,7 @@ const useWorkspaceHeader = (props) => {
 
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
-      props.selectedStudies?.study?.map((studyData, index) => {
+      props.selectedStudies?.study?.map((studyData) => {
         if (data === studyData.study_id) {
           setSelectedStudyData(oldValue => [...oldValue, studyData]);
         }
@@ -144,7 +144,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   //Below function is calling delete version api and displaying snackbar message
-  const handleDeleteVersion = (item) => {
+  const handleDeleteVersion = () => {
     deleteVersion({
       variables: {
         "workspace_id": workSpaceSliceInfo.workSpaceId
@@ -164,7 +164,7 @@ const useWorkspaceHeader = (props) => {
             displayErrorSnackBar(t("DeleteVersion_Failed"));
           }
         }
-      }).catch((error) => {
+      }).catch(() => {
         displayErrorSnackBar(t("DeleteVersion_Failed"));
       });
   }

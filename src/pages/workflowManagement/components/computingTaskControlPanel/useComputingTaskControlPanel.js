@@ -66,7 +66,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [isDiscard, setIsDiscard] = useState(false);
+  const [, setIsDiscard] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isMMTSubmit, setIsMMTSubmit] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
@@ -130,7 +130,7 @@ const useComputingTaskControlPanel = (props) => {
             node?.data?.study_resource_group_id
           )
         ) {
-          const [value1,value2,...rest] = node && node?.data?.taskName?.split(SINGLE_SPACE)
+          const [value1,value2] = node && node?.data?.taskName?.split(SINGLE_SPACE)
           const taskName = AC_DC_ARRESTOR_GROUP_IDS.includes(
             node?.data?.study_resource_group_id
           ) ? `${value1}_${value2}` : node?.data?.taskName.replaceAll(SINGLE_SPACE, UNDER_SCORE)
@@ -203,7 +203,7 @@ const useComputingTaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
        handlePanelResponseData(res, null);
-    }).catch((err) => {
+    }).catch(() => {
       setModelData(initialData);
     });
   }
@@ -224,7 +224,7 @@ const useComputingTaskControlPanel = (props) => {
         "taskInstanceId": taskInstanceId
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
-      res.then((data)=>{
+      res.then(()=>{
         getTaskData(nodeCopiedFromId);
       })
     });
@@ -251,7 +251,7 @@ const useComputingTaskControlPanel = (props) => {
       fetchPolicy: 'network-only'
     }).then((res) => {
       handlePanelResponseData(res, input);
-    }).catch((err) => {
+    }).catch(() => {
       setModelData(initialData);
     });
   }
@@ -285,11 +285,11 @@ const useComputingTaskControlPanel = (props) => {
     const inputMetaData = JSON.parse(JSON.stringify(resultObject?.in_metadata)) ?? {};
     const resolvedValueObject = resolveInput(valuesObject, inputMetaData);
     if(updateObject?.in_data_model !== null ){
-     Object.entries(updateObject?.in_data_model).forEach(([gKey, gValue], gIndex) => {
+     Object.entries(updateObject?.in_data_model).forEach(([gKey, gValue]) => {
         if (gValue.type === MODEL_KEYS.Group) {
-          Object.entries(gValue).forEach(([pKey, pValue], pIndex) => {
+          Object.entries(gValue).forEach(([pKey, pValue]) => {
             if (pValue.type === MODEL_KEYS.Parameter) {
-              Object.entries(pValue).forEach(([propertyKey, propertyValue], propertyIndex) => {
+              Object.entries(pValue).forEach(([propertyKey, propertyValue]) => {
                 if (propertyValue.type === MODEL_KEYS.Property && propertyKey !== GUIUNIT) {
                   if(MODEL_KEYS.rules in propertyValue) {
                     propertyValue?.rules?.forEach((rule) => {
@@ -709,7 +709,7 @@ const useComputingTaskControlPanel = (props) => {
     workSpaceDetails, selectedTaskNodeDetails,loading,
     isInputsHasAnyValidationErrors, outputToggleValue, isFormulaGenerated,
     inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, versionNum,
-    inputMetaDataDetails, hasFormulaErrors, setIsDiscard, autoBindClickHandler, taskData, taskInitialData, taskLastSeen,
+    taskData, taskInitialData, taskLastSeen,
     taskResponse,
     closeAsset,
     isAssetDialogOpened,

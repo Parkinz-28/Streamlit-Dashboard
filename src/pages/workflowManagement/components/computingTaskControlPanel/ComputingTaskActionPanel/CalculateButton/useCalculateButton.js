@@ -136,7 +136,7 @@ const useCalculateButton = (props) => {
         props.setUpdatedAt(res?.data?.fn_new_calculation[0]?.updated_at);
         props.handlePanelResponseData(res, null);
       }
-    }).catch(error => {
+    }).catch(() => {
     });
   }
 
@@ -167,10 +167,10 @@ const useCalculateButton = (props) => {
           dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
           dispatch(setNodeExecutionStatus('Queued'));
-        }).catch(error => {
+        }).catch(() => {
           setCalculateFailedState();
         });
-    }).catch(error => {
+    }).catch(() => {
       setCalculateFailedState();
     });
     props.setIsDirty(false);
@@ -219,7 +219,7 @@ const useCalculateButton = (props) => {
         setCalculating(false);
         setCalculateClicked(false);
       }
-    }).catch(error => {
+    }).catch(() => {
     });
   };
 

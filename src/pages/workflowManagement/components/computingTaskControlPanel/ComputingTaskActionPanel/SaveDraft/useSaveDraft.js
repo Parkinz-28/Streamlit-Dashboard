@@ -82,7 +82,7 @@ const useSaveDraft = (props) => {
         setIsDirty(false);
         dispatch(setControlPanelDirty(false));
       }
-    }).catch(error => {
+    }).catch(() => {
       setButtonLoader(false);
       if(shouldDisplayToastMessage){
         displayErrorSnackBar(t("failedSaveDraftMessage"))

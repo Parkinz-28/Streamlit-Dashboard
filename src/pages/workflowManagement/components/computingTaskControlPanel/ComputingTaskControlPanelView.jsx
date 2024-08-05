@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "@assets/icons/icons";
@@ -27,7 +27,6 @@ import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/Calculat
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
   MCPCREEPAGE_SYMMETRICAL_TASKIDS,
-  EXPAND,
   MMT_TASKID,
   DEFAULTVECTORTABNAME,
   NODE_TEXT,

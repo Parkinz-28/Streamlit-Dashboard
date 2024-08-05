@@ -93,7 +93,6 @@ const WorkSpaceCanvas = (props) => {
         setDeleteNodeConfirmation,
         deletNodeConfirmation,
         deleteNodeConfirmationClose,
-        setTempStage,
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
@@ -245,7 +244,6 @@ const WorkSpaceCanvas = (props) => {
                             isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
                             handleConfirmationModal={handleConfirmationModal}
-                            setTempStage={setTempStage}
                             studyFlag={studyFlag}
                             setStudyFlag={setStudyFlag}
                             setStudy={setStudy}

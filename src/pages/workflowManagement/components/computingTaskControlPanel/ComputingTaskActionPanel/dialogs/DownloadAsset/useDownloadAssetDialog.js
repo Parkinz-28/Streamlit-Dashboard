@@ -71,7 +71,7 @@ const useDownloadAssetDialog = (props) => {
                         }
                     }
                 })
-                .catch((error) => {
+                .catch(() => {
                     displayErrorSnackBar(t("DownloadingFailed"))
                     setIsLoading(false);
                 });

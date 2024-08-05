@@ -50,7 +50,6 @@ import {
     setCanvasInstance,
     saveButton,
     removeUnsavedEdges,
-    setTaskNodeFunc,
     conformationPopUpState,
     setShowVersionPopup,
     setSelectedDropdownVersion,
@@ -106,7 +105,7 @@ const nodeTypes = {
 const edgeTypes = {
     customEdge: CustomEdge,
 };
-const useWorkSpaceCanvas = (props) => {
+const useWorkSpaceCanvas = () => {
     //mangement usestates start
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
@@ -118,9 +117,9 @@ const useWorkSpaceCanvas = (props) => {
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
     const propsisProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED;  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
     const [studyId, setStudyId] = useState(null);
-    const [getWorkspaceData, { data: workspaceDetail, loading: workspaceloading, error: workspaceError }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache', refetchQueries: [{ query: GET_USER_ROLE_PRIVILEGES }] });
+    const [getWorkspaceData, { loading: workspaceloading }] = useMutation(GET_WORKSPACE_DETAIL, { fetchPolicy: 'no-cache', refetchQueries: [{ query: GET_USER_ROLE_PRIVILEGES }] });
     const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' })
-    const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
+    const [getAllProjectId, { data: projectId }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
     const [searchParams, setSearchParams] = useSearchParams();
     const [createStudyVersionWorkSpace] = useMutation(CREATE_NEW_STUDY_VERSION);
     const selectedTemplateId = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedTemplateId);
@@ -193,7 +192,6 @@ const useWorkSpaceCanvas = (props) => {
     const [contextNode, setcontextNode] = useState();
     const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false);
     const [nextNodeId, setnextNodeId] = useState();
-    const [stageData, setTempStage] = useState();
     const [studyOrStageLabel, setStudyOrStageLabel] = useState();
     const [showPaneContext, setShowPaneContext] = useState(false);
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
@@ -517,7 +515,7 @@ const useWorkSpaceCanvas = (props) => {
                   );
                     setCurrentProjectStatus(res?.data?.project[0]?.status);
                 }
-            }).catch(error => {
+            }).catch(() => {
 
             });
     }, [urlProjectId, selectedStudies])
@@ -542,7 +540,7 @@ const useWorkSpaceCanvas = (props) => {
                     dispatch(setWorkspaceId(res.data.fn_create_new_study_version[0].workspace_id));
                     setCurrentWorkspace(workspace);
                     dispatch(resetTemplates());
-                }).catch(error => {
+                }).catch(() => {
                     dispatch(resetTemplates());
                 });
         }
@@ -877,8 +875,6 @@ const useWorkSpaceCanvas = (props) => {
             dispatch(setSelectedNodeDetails({}));
             let nodeId = nextNodeId?.toString();
 
-            const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-
             // check if the dropped element is valid
             const position = reactFlowInstance.screenToFlowPosition({
                 x: event.clientX,
@@ -1093,8 +1089,6 @@ const useWorkSpaceCanvas = (props) => {
 
         setnextNodeId(nextNodeId + 1);
         let nodeId = nextNodeId?.toString();
-
-        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
         const data = JSON.parse(
             event.dataTransfer.getData("application/reactflow")
@@ -1392,7 +1386,6 @@ const useWorkSpaceCanvas = (props) => {
     //Copy a task node from the context menu
     const copyNode = () => {
         let nodeId = nextNodeId?.toString();
-        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
 
         const nodePosition = reactFlowInstance.screenToFlowPosition({
             x: position.x,
@@ -1521,7 +1514,6 @@ const useWorkSpaceCanvas = (props) => {
     //Copy a text node from the context menu
     const copyTextNode = (event) => {
         let nodeId = nextNodeId?.toString();
-        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
         const position = reactFlowInstance.screenToFlowPosition({
             x: event.clientX,
             y: event.clientY,
@@ -1793,7 +1785,7 @@ const useWorkSpaceCanvas = (props) => {
         } else return;
     };
     //taks node text handler function
-    const textNodeHandler = (e, data) => {
+    const textNodeHandler = (e) => {
         if (
             !isViewerRole && !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP)
@@ -2411,7 +2403,6 @@ const useWorkSpaceCanvas = (props) => {
         deleteNodeConfirmation,
         deletNodeConfirmation,
         deleteNodeConfirmationClose,
-        setTempStage,
         copyNode,
         handleConfirmationModal,
         isDirty,

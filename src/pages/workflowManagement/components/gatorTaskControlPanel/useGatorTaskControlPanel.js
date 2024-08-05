@@ -288,7 +288,7 @@ const useGatorTaskControlPanel = (props) => {
         workspace_id: props.workspaceId,
         study_id: studyId
       }
-    }).then((res) => {
+    }).then(() => {
       dispatch(setUpdatePullClicked(true));
     })
   }
@@ -421,7 +421,7 @@ const useGatorTaskControlPanel = (props) => {
     .then((res) => {
       setDataType(res);
     })
-    .catch((err) => {});
+    .catch(() => {});
   }
 
   const  closeHistoryDialog = ()=>{

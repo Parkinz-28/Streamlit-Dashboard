@@ -115,7 +115,7 @@ const useMinMaxDialog = (props) => {
   /**
    * To handle Task Executable drop down change
    */
-  const handleTaskChange = (e, item) => {
+  const handleTaskChange = (e) => {
     if (e?.selected) {
       const selected = task.map((v) => {
         if (v.id === e.id) {
@@ -381,7 +381,7 @@ const useMinMaxDialog = (props) => {
       parameters: selectedParameters,
     },
   };
-  const handlePanel = async (data) => {
+  const handlePanel = async () => {
     props.setIsMMTSubmit(true);
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;
