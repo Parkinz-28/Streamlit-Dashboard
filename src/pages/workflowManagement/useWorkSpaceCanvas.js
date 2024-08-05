@@ -916,7 +916,7 @@ const useWorkSpaceCanvas = () => {
         setSearchParams({});
         dispatch(setSelectedNodeDetails({}));
         reactFlowInstance.setNodes(
-            reactFlowInstance.getNodes().map((value, index) => {
+            reactFlowInstance.getNodes().map((value) => {
                 value.selected = false;
                 return value;
             })
@@ -1017,8 +1017,9 @@ const useWorkSpaceCanvas = () => {
             } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
+                setSearchParams({ expand: node?.data?.label.toLowerCase(), id: node?.data?.id  });
+                setOpenDrawer(false);
                 dispatch(setIsAggregatorPanelOpen(false));
-                handleOpenIntregtorDrawer(node?.data);
                 return;
             } else {
                 event.preventDefault();
