@@ -666,7 +666,7 @@
   "Upgrade": "Upgrade",
   "TaskInstances": "task instances",
   "RemovedMember" : " Removed Member",
-  "MemberLeft" : "Left the Project",
+  "MemberLeft" : "Left the project",
   "NoResultsFound": "no results",
   "AssignedToYou": "Assigned to you",
   "MinimumOneOwner": "Ensure the project has at least one owner.",
