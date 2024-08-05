@@ -157,7 +157,10 @@ const AggIntNodes = (props) => {
   };
 
   const getNodeColor = (pulledStatus, isPublished) => {
-    let nodeColor;
+    let nodeColor = classes.notExecutedStyle;
+    if( pulledStatus === undefined || pulledStatus === integratorStatus.NotAvailable ){
+      return nodeColor;
+    }
     if (
       pulledStatus === integratorStatus.Outdated ||
       pulledStatus === integratorStatus.Available 
