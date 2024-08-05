@@ -46,7 +46,8 @@ const useProjectMemberDialog = (props) => {
     userRole: classes.field_userProjectRole_ForDesktop,
     searchAddMember: classes.searchAddMemberButton_ForDesktop,
     dropdownReadonly: classes.field_dropdownValues_readOnly,
-    inputValuesReadOnly: classes.field_inputValues_readOnly
+    inputValuesReadOnly: classes.field_inputValues_readOnly,
+    searchNoResultFound: classes.noResultFound
   };
 
   //css for mobile mode view.

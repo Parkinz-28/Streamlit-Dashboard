@@ -41,16 +41,16 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: "auto",
         border: `1px solid ${theme.hv.palette.accent.acce1}`
     },
-    noResultFound: {
-       padding: "100px 400px"
-    },
     noResultFoundText: {
         fontWeight: "bold",
         fontSize: "10px",
+        lineHeight: "60px",
         color: theme.hv.palette.atmosphere.atmo5
     },
     userIcon: {
-        margin: "0px 0px 20px 6px"
+        height: "48px",
+        width: "48px",
+        margin: "0px 5px"
     },
     addButton: {
         border: `1px solid ${theme.hv.palette.accent.acce1}`
@@ -181,7 +181,8 @@ const useStyles = makeStyles((theme) => ({
         margin: "0px 8px 0px 0px"
     },
     noUserIcon: {
-        margin: "0px 0px 25px 0px"
+        height: "48px",
+        width: "48px"
     },
 
     //css for members project dialog
@@ -298,6 +299,10 @@ const useStyles = makeStyles((theme) => ({
         width: "20vw",
         margin: "8px 0px 0 20px",
         wordWrap: "break-word",
+    },
+    noResultFound: {
+        width: "10vw",
+        margin: "7vw 27vw"
     },
  
     //For add project role mobile view

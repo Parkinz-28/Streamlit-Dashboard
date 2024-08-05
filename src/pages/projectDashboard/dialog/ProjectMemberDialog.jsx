@@ -250,15 +250,15 @@ const ProjectMemberDialog = (props) => {
 
         if (searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length <= 0)) {
             return (
-                <div className={classes.noResultFound}>
+                <div className={memberDialogCss.searchNoResultFound}>
                     <img alt="user-member" src={ICONS.USERMEMBER} className={classes.userIcon}></img>
                     <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
                 </div>
             )
         } else if(!searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length <= 0)){
             return (
-                <div className={classes.noResultFound}>
-                    <img alt="user-member" src={ICONS.USERMEMBER} className={classes.noUserIcon}></img>
+                <div className={memberDialogCss.searchNoResultFound}>
+                    <img alt="user-member" src={ICONS.USERS}  className={classes.noUserIcon}></img>
                     <HvTypography className={classes.noResultFoundText}>{t("NoUsers").toUpperCase()}</HvTypography>
                 </div>
             )

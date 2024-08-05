@@ -27,12 +27,11 @@ const useStyles = makeStyles((theme) => ({
     },
     oldTitleStyle: {
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-        padding: "0px 4px 2px 4px",
+        padding: "2px 4px 2px 4px",
         marginLeft: "5px",
-        color: `${theme.hv.palette.atmosphere.atmo5}`,
         textOverflow: "ellipsis",
         maxWidth: "200px"
-    },
+    }
 }));
 
 const AddedDeletedMemberHistoryView = (props) => {
