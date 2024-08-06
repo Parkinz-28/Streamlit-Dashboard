@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID} from "@core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID} from "@core/constants";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData } from '../vectorGeneratorUtil';
 import {
@@ -31,13 +31,15 @@ const useBinding = (props) => {
     const vectorGeneratorSource = props.vectorGeneratorSource;
     const inputMetaData = props.inputMetaData;
     const setInputMetaData = props.setInputMetaData;
-    const [, setSearchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
-    const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+    const taskInstanceId = searchParams?.get(ID);
+    const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== taskInstanceId);
+
     const onDataBindingIconClick = (evt, parameterName, index) => {
         resetBindingData();
         setDataBindingPopup(true)
@@ -82,7 +84,7 @@ const useBinding = (props) => {
         const result = props.nodes.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        setSearchParams({ expand: result?.data?.label.toLowerCase() })
+        setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id })
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
     }

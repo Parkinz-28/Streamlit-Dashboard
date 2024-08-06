@@ -690,5 +690,5 @@ export const BANNER_VARIENT_MAP = { Info:'default',
   Danger:'error'
 }
 export const URL_PROJECT = '/project';
-
+export const ID = "id";
 
