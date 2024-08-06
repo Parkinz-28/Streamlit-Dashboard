@@ -139,7 +139,6 @@ const AggIntNodes = (props) => {
 
   const checkPulledStatusApplyClass = (statusData) => {
     const isSelected = props?.data?.id === gatorId;
-    console.log("RG: isSelected: ", isSelected);
     if (isSelected) {
       if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
         return classes.outdatedSelectedNode
