@@ -9,14 +9,6 @@ import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard';
 import { useSelector } from "react-redux";
 
-// Every function must have comments
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
 
 const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
   const { instance } = useMsal();

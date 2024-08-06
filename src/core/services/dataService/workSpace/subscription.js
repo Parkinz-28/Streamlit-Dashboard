@@ -66,8 +66,7 @@ subscription GetWorkspaceOutdatedStatus($workspaceId: Int!) {
 `
 export const GET_UPDATED_BANNER_SETTINGS = gql`
 subscription GetBanner {
-  banner {
-    banner_id
+  banner(where: {end_datetime: {_gt: "NOW()"}, start_datetime: {_lt: "NOW()"}, is_active: {_eq: true}}) {
     banner_text
     banner_type
     is_active
