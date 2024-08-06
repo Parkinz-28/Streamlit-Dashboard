@@ -33,8 +33,6 @@ import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
-import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
-
 function GatorTaskControlPanelView(props) {
   const {
     anchorEl,
@@ -811,7 +809,6 @@ function GatorTaskControlPanelView(props) {
           />
       }
       <AddEditColumnModel />
-      <AutoBindView />
     </>
   );
 }

@@ -37,7 +37,6 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import { MinMaxDialogView } from "@components";
 import DataModelTable from "@components/dataModel/DataModelTable";
-import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 
 import PropTypes from "prop-types";
@@ -830,7 +829,7 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeAsset}
         />
       )}
-      <AutoBindView />       
+         
     </>
   );
 }
