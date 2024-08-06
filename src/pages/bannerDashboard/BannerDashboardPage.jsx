@@ -120,6 +120,9 @@ const BannerDashboardPage = (props) => {
           },
         },
       },
+      "& .HvWarningText-warningText": {
+        color: theme.hv.palette.accent.acce3,
+      }
     },
     typeStyle: {
       "& .HvBaseDropdown-header": {
