@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { makeStyles, useTheme } from "@mui/styles";
+import { makeStyles } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
 import { Info, Forwards } from "@hitachivantara/uikit-react-icons";
@@ -33,27 +33,17 @@ const BannerDashboardPage = (props) => {
     onConfirmation,
     closeConfirmation,
     datePickerChange,
-    dataPickerChangeFirst,
     updatedBanner,
     loading,
     updatedTypes,
-    handleEndTIme,
-    handleStartTime,
+    handleTimeChange,
     inputBlur,
     errors
   } = useBannerDashboard(props);
 
   const { t } = useTranslation();
-  const now = new Date()
-  const defaultCurrentTime = {
-    hours: now.getHours(),
-    minutes: now.getMinutes(),
-    seconds: now.getSeconds()
-  }
 
   const bannerActivate = updatedBanner?.bannerActivate === true;
-  const updatedStartTime = updatedBanner.startTime !== null ? updatedBanner.startTime : defaultCurrentTime;
-  const updatedEndTimes = updatedBanner?.endTime !== null ? updatedBanner?.endTime : defaultCurrentTime;
   const bannerText = updatedBanner?.bannerText || "";
   const useStyles = makeStyles((theme) => ({
     bannerWindow: {
@@ -63,11 +53,15 @@ const BannerDashboardPage = (props) => {
       borderTop: `2px solid ${theme.hv.palette.accent.acce9}`,
     },
     appBorder: {
+      borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+      height: "64px",
       alignItems: "center",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       maxWidth: "100%",
       padding: "16px",
+      zIndex: 1,
+      position: "relative",
     },
     displayBanner: {
       fontSize: "20px",
@@ -221,6 +215,9 @@ const BannerDashboardPage = (props) => {
       "& .HvTypography-normalText": {
         lineHeight: "21px !important"
       }
+    },
+    bannerContainer: {
+      paddingTop: "1px"
     }
   }));
   const classes = useStyles();
@@ -229,7 +226,7 @@ const BannerDashboardPage = (props) => {
       {loading ? (
         <HvLoading id="loading" className={classes.loadingStyle}></HvLoading>
       ) : (
-        <div>
+        <div className={classes.bannerContainer}>
           <form
             onSubmit={handleSubmit(onSubmit)}
             mode="onBlur"
@@ -313,7 +310,7 @@ const BannerDashboardPage = (props) => {
                         status={parseStatus(errors, name)}
                         disablePortal
                         statusMessage={parseStatusMessage(errors, name)}
-                        onChange={(date) => dataPickerChangeFirst(date)}
+                        onChange={(date) => datePickerChange(date, name)}
                       />)}
                   />
                   <Controller
@@ -322,9 +319,9 @@ const BannerDashboardPage = (props) => {
                     render={({ field: { name } }) => (
                       <HvTimePicker
                         id={"timePicker-first"}
-                        value={updatedStartTime}
+                        value={updatedBanner?.startTime}
                         disabled={!bannerActivate}
-                        onChange={(time) => handleStartTime(time)}
+                        onChange={(time) => handleTimeChange(time, name)}
                         status={parseStatus(errors, name)}
                         statusMessage={parseStatusMessage(errors, name)}
                         className={classes.timePickerStyle}
@@ -334,17 +331,23 @@ const BannerDashboardPage = (props) => {
                 </div>
                 <div className={`${classes.dateTimeContaner} ${classes.paddingStyleTime}`}>
                   <div>
-                    <HvDatePicker
-                      id={"datePicker-second"}
-                      disabled={!bannerActivate}
-                      label={t("End")}
-                      variant="highlightText"
-                      calendarProps={{ minimumDate: updatedBanner.startDate }}
-                      disablePortal
-                      endValue={updatedBanner.endDate}
-                      className={classes.datePickerStyle}
-                      value={updatedBanner.endDate}
-                      onChange={(date) => datePickerChange(date)}
+                    <Controller
+                      name={controlerName.endDate}
+                      control={control}
+                      render={({ field: { name } }) => (
+                        <HvDatePicker
+                          id={"datePicker-second"}
+                          disabled={!bannerActivate}
+                          label={t("End")}
+                          variant="highlightText"
+                          disablePortal
+                          endValue={updatedBanner.endDate}
+                          className={classes.datePickerStyle}
+                          status={parseStatus(errors, name)}
+                          statusMessage={parseStatusMessage(errors, name)}
+                          value={updatedBanner.endDate}
+                          onChange={(date) => datePickerChange(date, name)}
+                        />)}
                     />
                     <Controller
                       name={controlerName.endTime}
@@ -352,8 +355,8 @@ const BannerDashboardPage = (props) => {
                       render={({ field: { name } }) => (
                         <HvTimePicker
                           id={"timePicker-second"}
-                          value={updatedEndTimes}
-                          onChange={(time) => handleEndTIme(time)}
+                          value={updatedBanner?.endTime}
+                          onChange={(time) => handleTimeChange(time, name)}
                           disabled={!bannerActivate}
                           status={parseStatus(errors, name)}
                           statusMessage={parseStatusMessage(errors, name)}
