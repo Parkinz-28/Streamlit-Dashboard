@@ -662,7 +662,7 @@ stages:
     variables: 
      - group: hvdcgridstar-test
     displayName: "Webapp SIT build"
-    condition: eq(variables['build.sourceBranch'], 'refs/heads/release')  
+    condition: eq(variables['build.sourceBranch'], 'refs/heads/deploy3.1-release')  
     jobs:
       - job: Build
         displayName: "Build"
@@ -740,7 +740,7 @@ stages:
             
       - job: Deploy
         dependsOn: Build
-        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
+        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/deploy3.1-release'))
         steps:
           - task: replacetokens@6
             displayName: 'Replace values in yaml files'
