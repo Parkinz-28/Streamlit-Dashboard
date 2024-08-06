@@ -179,7 +179,7 @@ const useComputingTaskControlPanel = (props) => {
 
   useEffect(() => {
     let isCalculatingStatus = selectedNodeStatus === taskExecutionStatus.Calculating;
-    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === taskInstanceId) {
+    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
       setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
       if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
         if (isCalculatingStatus && Object.keys(modelData.input).length !== 0) {
