@@ -4,6 +4,8 @@ import PropTypes from "prop-types";
 import Group from "./dataModelTable/Group";
 import { MODEL_KEYS } from "@core/constants";
 import { useSelector } from "react-redux";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
+
 function DataModelTable(props) {
   const { displayFormulaDialogWindow } = props;
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -41,13 +43,13 @@ function DataModelTable(props) {
 
     return (
     <>
-      {filteredGroups?.length > 0 && getAccordion()}
+      {filteredGroups?.length > 0 ? getAccordion() : <HvLoading style={{height: "100%"}}/>}
     </>
   );
 }
 
 DataModelTable.propTypes = {
-  displayFormulaDialogWindow: PropTypes.bool
+  displayFormulaDialogWindow: PropTypes.func
 };
 
 export default React.memo(DataModelTable);

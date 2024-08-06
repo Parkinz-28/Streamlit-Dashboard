@@ -2,8 +2,9 @@ import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { MODEL_KEYS } from "@core/constants";
 import OutputGroup from "./dataModelTable/OutputGroup";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
 
-function OutputDataModelTable(props) {
+function OutputDataModelTable() {
   const OutputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode.Output);
   const initOutputValue = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initOutputValue);
   const [filteredGroups, setFilteredGroups] = useState([]);
@@ -34,7 +35,7 @@ function OutputDataModelTable(props) {
 
   return (
     <>
-      {filteredGroups && getAccordion()}
+      {filteredGroups.length > 0 ? getAccordion() : <HvLoading style={{height: "100%"}} />}
     </>
   );
 }
