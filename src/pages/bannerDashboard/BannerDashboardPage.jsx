@@ -19,6 +19,7 @@ import { Info, Forwards } from "@hitachivantara/uikit-react-icons";
 import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 import ConfimationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
+import { DEFAULT } from "@core/constants";
 
 const BannerDashboardPage = (props) => {
   const {
@@ -143,7 +144,7 @@ const BannerDashboardPage = (props) => {
     bannerContentStyle: {
       display: "flex",
       paddingTop: "8px",
-      "& .HvBannerContent-default": {
+      "& .HvBannerContent": {
         height: "48px !important"
       },
       "& .HvActionContainer-actionContainer": {
@@ -183,6 +184,9 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvWarningText-show": {
         marginTop: "-11px"
+      },
+      "& .HvWarningText-warningText": {
+        color: theme.hv.palette.accent.acce3,
       }
     },
     timePickerStyle: {
@@ -198,6 +202,9 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvBaseDropdown-inputExtensionOpen": {
         width: "0px !important"
+      },
+      "& .HvWarningText-warningText": {
+        color: theme.hv.palette.accent.acce3,
       }
     },
     typeStyleRoot: {
@@ -373,7 +380,8 @@ const BannerDashboardPage = (props) => {
                   {!bannerActivate ? <HvTypography className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
                     <BannerContent
                       classes={{ root: classes.variantTestStyle }}
-                      customIcon={<Info />}
+                      customIcon={updatedBanner.type === DEFAULT ? <Info />: ""}
+                      showIcon
                       content={bannerText}
                       variant={updatedBanner.type}
                     />}

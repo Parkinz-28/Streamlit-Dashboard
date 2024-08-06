@@ -19,7 +19,7 @@ export const convertYYYMMDDFormat = (dateString) => {
     if (updatedEndTime === null) {
       const now = new Date();
       const commanTime = ({
-        hours: now.getHours().toString().padStart(2, '0'),
+        hours: now.getHours(),
         minutes: parseInt(now.getMinutes().toString().padStart(2, '0'),10),
         seconds: parseInt(now.getMinutes().toString().padStart(2, '0'),10)
       })

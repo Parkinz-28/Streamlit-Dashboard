@@ -130,8 +130,8 @@ const useBannerDashboard = () => {
       }
       return updatedStartDate <= updatedEndDate;
     }),
-    endDate: yup.date().test(t("CompareDate"), t("EndDateErrorMsg"), (value) => {
-      let startDate = value ?? updatedBanner.startDate
+    endDate: yup.date().test(t("ComparesDate"), t("EndDateErrorMsg"), (value) => {
+      value = value ?? updatedBanner.endDate
       const updatedStartDate = `${convertYYYMMDDFormat(updatedBanner.startDate)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(value)}`;
       if (updatedStartDate <= updatedEndDate) {
@@ -168,7 +168,6 @@ const useBannerDashboard = () => {
   };
 
   const schema = yup.object().shape(schemaDetails);
-
   const {
     handleSubmit,
     formState: { errors },
