@@ -496,7 +496,7 @@ const FormulasDialog = (props) => {
                           value={e.value}
                           disabled={e.errors}
                           onChange={(e) => {
-                            updateVariableVal(e.target.value, index);
+                            updateVariableVal(e?.target?.value.trim(), index);
                           }}
                           disableClear
                           inputProps={{ autoComplete: "off" }}
@@ -668,7 +668,7 @@ const FormulasDialog = (props) => {
                 <></>
               ) : tempExpressions[key]?.errors?.length > 0 && tempExpressions[key]?.errors !== NULL_BINDING ? (
                 <img alt="" src={ICONS.ERRORICON} />
-              ) : Object.keys(tempExpressions[key]).length > 0 && tempExpressions[key]?.value !== null && tempExpressions[key]?.value &&(
+              ) : Object.keys(tempExpressions[key]).length > 0 && tempExpressions[key]?.value !== null && tempExpressions[key]?.value !== undefined &&(
                 <img alt="" src={ICONS.CORRECTICON} />
               ))}
           </HvGrid>
