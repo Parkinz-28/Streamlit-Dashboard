@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData } from "./store/gatorSlice";
+import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "./store/gatorSlice";
 import {
   GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS, GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
@@ -16,15 +16,21 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR} from "@core/constants";
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
+  ALIAS_END, ALIAS_START, EMPTY_VAL
+} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
-import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
+import { convertBindingValueToString } from "@core/utilities/misc";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  const {getDisplayMessage} = useDisplayMessage();
   const { instance } = useMsal();
   const [showNodeInfo, setShowNodeInfo] = useState(false);
   const [updatedDataModel, setUpdatedDataModel] = useState(null);
@@ -56,7 +62,10 @@ const useGatorTaskControlPanel = (props) => {
   const [studyName, setStudyName] = useState('');
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
-  
+  const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
+  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
+  const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
+
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo,(store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
@@ -120,6 +129,12 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
   }, [loading, data ]);
+
+  useEffect(() => {
+    if(gatorRenderData?.columns){
+        dispatch(loadTargetDetails(gatorRenderData?.columns));
+    }
+}, [gatorRenderData?.columns])
 
   useEffect(() => {
       getModifiedStatus({
@@ -436,8 +451,89 @@ const useGatorTaskControlPanel = (props) => {
     .catch((err) => {});
   }
 
+  const handleAutoBindResponse = (appliedMappings, targetColumnKey) => {
+    let [applied, skipped] = [0, 0];
+    if (appliedMappings?.length > 0) {
+      let defaultAliasKey = DEFAULT_ALIAS;
+      let existingAliases = parseInt(
+        Object.keys(InputMetadata?.aliases)
+          ?.pop()
+          ?.replace(ALIAS_PREFIX, "")
+      ) || 0;
+
+      let sourceNodes = [];
+      let deleteEdgeSourceNodeIds = [];
+      appliedMappings.forEach((map) => {
+        if (map?.validdatabinding) {
+            const paramValue = gatorDataValues[`${targetColumnKey}.${map.target_param_key}`]?.value;
+            const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+            if (isBinding) {
+              const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+              const binding = InputMetadata?.aliases[bindingKey]
+              dispatch(
+                removeBindingValueInControlPanel({
+                  groupKey: `${targetColumnKey}.${map.target_param_key}`,
+                  valueToBeDeleted: bindingKey,
+                })
+              );
+              deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+            }
+
+          const aliasesData = {
+            sourceNodeId: parseInt(map?.sourcenodeid),
+            path: map?.source_param_key,
+            sourceValue: convertBindingValueToString(map?.source_value),
+            origin: map?.source_type,
+            sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
+            valueType: map?.value_type || null
+          };
+
+          const newAliasNumber = existingAliases + 1;
+          let metaDataKey =
+          existingAliases?.length === 0
+              ? defaultAliasKey
+              : `V${newAliasNumber}`;
+
+          const newValue = {
+            "value": `[[${metaDataKey}]]`,
+            "isBinding": true,
+            "path": map.target_group
+          }
+          existingAliases = existingAliases + 1;
+          sourceNodes = [...sourceNodes, map.sourcenodeid];
+          applied = applied + 1;
+          dispatch(
+            updatedBindingValuesinAggIntTable({
+              groupKey: `${targetColumnKey}.${map.target_param_key}`,
+              param: gatorRenderData?.parameters,
+              value: newValue,
+              metaDataKey: metaDataKey,
+              aliasesData: aliasesData,
+              isVectorValidationRequired: isVectorValidationRequired
+            })
+          );
+          dispatch(setAggregatorPanelDirty(true));
+        }
+        else {
+            skipped = skipped + 1;
+        }
+      });
+      let deleteNodes = null;
+      if (deleteEdgeSourceNodeIds.length > 0) {
+        deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
+      }
+      if (sourceNodes.length > 0) {
+        const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
+        createEdgesFunction(nodeIds, null, deleteNodes);
+      }
+    }
+    dispatch(closeAutoBind());
+    const message = getDisplayMessage(applied, skipped);
+    displaySuccessSnackBar(message);
+  }
+
   const autoBindClickHandler = () =>{
-    dispatch(displayAutoBind({ includeAutoSaveDraft: true }));
+    dispatch(displayAutoBind({ includeAutoSaveDraft: false , callBackFunc: handleAutoBindResponse }));
   }
   
   return {
@@ -498,7 +594,8 @@ const useGatorTaskControlPanel = (props) => {
     tableId,
     selectedTaskNodeDetails,
     isProjectArchived,
-    aggInstanceId
+    aggInstanceId,
+    handleAutoBindResponse
   };
 };
 

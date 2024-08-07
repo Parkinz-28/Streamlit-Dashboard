@@ -10,10 +10,12 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { createSelector } from "@reduxjs/toolkit";
+import useDisplayMessage from "./autobind.utils";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
+    const {getDisplayMessage} = useDisplayMessage();
     const { displaySuccessSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
@@ -44,11 +46,6 @@ const useAutoBind = () => {
         targetColumnSuggestions
      } = useSelector(getAutoBindStoreDetails);
 
-    useEffect(() => {
-        if(TargetColumns){
-            dispatch(loadTargetDetails(TargetColumns));
-        }
-    }, [TargetColumns])
 
     useEffect(() => {
         if (openAutobind) {
@@ -83,7 +80,8 @@ const useAutoBind = () => {
     }
 
     const onSubmitClickHandler = () => {
-        const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.selected;
+        const targetValue = targetColumnSuggestions?.some(item => item.selected);
+        const targetColumnKey = targetColumnSuggestions?.find(item => item.selected === true)?.key;
         if (sourceSuggestions.length === 0) {
             setButtonLoader(false);
             dispatch(setErrorState({sourceSuggestionError: true}));
@@ -93,15 +91,15 @@ const useAutoBind = () => {
         const hasAnyUnSelectedSourceColumn = selectedSourceNodes.find((node) => node.sourceInstance?.type === INTEGRATOR[0]);
         const singleSourceValidation = hasAnyUnSelectedSource && selectedSourceNodes?.length === 1
         const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.sourceInstance?.type === INTEGRATOR[0] && hasAnyUnSelectedSourceColumn?.sourceInstance?.selectedColumn === ''
-        if (singleSourceValidation || sourceColumnSuggestionValidation || targetNode?.nodeDetails?.type === AGGREGATOR[0] && targetValue !== true) {
+        if (singleSourceValidation || sourceColumnSuggestionValidation || targetNode?.nodeDetails?.type === AGGREGATOR[0] && !targetValue) {
             setButtonLoader(false);
-            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation}));
+            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: !targetValue}));
             return;
         }
         setTimeout(() => {
             if (submitCallBackFunc) {
                 setButtonLoader(false);
-                submitCallBackFunc(appliedMappings);
+                submitCallBackFunc(appliedMappings, targetColumnKey);
                 dispatch(setWorkSpaceStatus(false));
                 return;
             }
@@ -196,16 +194,6 @@ const useAutoBind = () => {
         }, 10)
     }
 
-    const getDisplayMessage = (applied, skipped) => {
-        if (applied === 0) {
-            return `${t("No")} ${t("ParametersBoundedMessage")}`;
-        }
-        if (skipped === 0) {
-            return `${applied} ${t("ParametersBoundedMessage")}`;
-        }
-        return `${applied} ${t("ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
-
-    }
     const onAddSource = () => {
         dispatch(addNewSource())
     }

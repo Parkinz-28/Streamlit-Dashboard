@@ -89,7 +89,8 @@ function GatorTaskControlPanelView(props) {
     tableId,
     selectedTaskNodeDetails,
     isProjectArchived,
-    aggInstanceId
+    aggInstanceId,
+    handleAutoBindResponse
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -759,6 +760,7 @@ function GatorTaskControlPanelView(props) {
               isDisabled={isProjectArchived}
               pulledStatus={pulledStatus}
               nodeType={selectedTaskNodeDetails?.type}
+              handleAutoBindResponse={handleAutoBindResponse}
             />
           )}
         </HvPanel>

@@ -685,7 +685,7 @@ function GatorDataModel(props) {
                     </HvTypography>
                     </div>
                     <div className={classes.rightContents}>
-                    {nodeType !== taskNodeTypes.integrator && (
+                    {nodeType !== taskNodeTypes.integrator && tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && !isPublished &&  !isViewerRole && (
                         <HvButton
                           variant="ghost"
                           onClick={() => autoBindClickHandler(column)}

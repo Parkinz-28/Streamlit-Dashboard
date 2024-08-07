@@ -347,7 +347,7 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
-    },
+    }
   },
 });
 
