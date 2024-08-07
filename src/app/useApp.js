@@ -36,7 +36,7 @@ const useApp = () => {
     email_id: userDetails?.username,
     user_id: userDetails?.idTokenClaims?.oid,
     given_name: nameSplit?.length > 0 ? nameSplit[0] : "",
-    family_name: nameSplit?.length > 0 ? nameSplit[1] : "",
+    family_name: nameSplit?.length > 0 ? nameSplit.slice(1).join(' ') : "",
     my_roles: {
       data: rolesArray,
       on_conflict: {

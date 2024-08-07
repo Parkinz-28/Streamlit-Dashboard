@@ -39,7 +39,6 @@ function Projects({
       allProjectsRefetch,
       getAssignedToYouProjects
     });
-    console.log(displayFilters,allProjectsCalled,allProjectsLoading,'displayFilters')
   const useStyles = makeStyles((theme) => ({
     loadingStyles: {
       padding: "10%",

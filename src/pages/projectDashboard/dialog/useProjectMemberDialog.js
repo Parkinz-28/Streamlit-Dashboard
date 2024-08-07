@@ -72,7 +72,8 @@ const useProjectMemberDialog = (props) => {
   const [isLastOwnerRemoved, setIsLastOwnerRemoved] = useState(false);
   const [errorMessage, setErrorMessage] = useState();
   const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
-  const [originalMemberRoleDetails, setOriginalMemberRoleDetails] = useState([]);
+  const [addedMemberRoleDetails, setAddedMemberRoleDetails] = useState([]);
+  const [searchedMemberRoleDetails, setSearchedMemberRoleDetails] = useState([]);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
@@ -84,7 +85,7 @@ const useProjectMemberDialog = (props) => {
   const isArchivedProject = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === projectStatus?.Archived.toUpperCase());
 
   let schemaDetails = {};
-  originalMemberRoleDetails.forEach((element, index) => {
+  addedMemberRoleDetails.forEach((element) => {
     schemaDetails[PROJECTROLEDROPDOWN + element?.user_id] = yup
       .string()
       .required(t("SelectProjectRole"))
@@ -118,7 +119,7 @@ const useProjectMemberDialog = (props) => {
   const onError = (errors) => {
     const error = Object.keys(errors).length;
     if (error) {
-      searchValueMemberChange("", "")
+      searchValueMemberChange("")
     };
   };
 
@@ -144,7 +145,7 @@ const useProjectMemberDialog = (props) => {
     if(isLastOwnerRemoved){
       return false;
     };
-    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || originalMemberRoleDetails?.find(member => member?.user_id === accountId)
+    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
     const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
     return loggedInMember === VIEWER || loggedInMember === EDITOR || loggedInMember === null || isArchivedProject;
   }
@@ -152,7 +153,7 @@ const useProjectMemberDialog = (props) => {
 
   const updateProjectRole = (value, role, index) => {
     const checkOwnerCount = memberRoleDetails.filter(member => member?.project_role === OWNER).length;
-    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || originalMemberRoleDetails?.find(member => member?.user_id === accountId)
+    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
     const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
     if (role.project_role === OWNER && checkOwnerCount === 1 || loggedInMember === OWNER) {
       setIsLastOwnerRemoved(true);
@@ -194,7 +195,7 @@ const useProjectMemberDialog = (props) => {
       variables: {
         "p_project": {
           "project_id": urlProjectId,
-          "members": originalMemberRoleDetails
+          "members": addedMemberRoleDetails
         }
       }
     }).then(res => {
@@ -224,7 +225,7 @@ const useProjectMemberDialog = (props) => {
       const sortingResult = getOrderedList(getApprovedMembers);
       setMemberList(memberRoles);
       setMemberRoleDetails([...sortingResult]);
-      setOriginalMemberRoleDetails(sortingResult);
+      setAddedMemberRoleDetails(sortingResult);
       setIsLoading(false);
     }).catch(() => {
       displayErrorSnackBar(t('FailedToGetMemberDetails'))
@@ -273,7 +274,7 @@ const useProjectMemberDialog = (props) => {
     const input = e?.target?.value
     if (value !== "") {
       setExpanded(true)
-      const existingUsersIds = memberRoleDetails?.map(role => role.user_id)
+      const existingUsersIds = addedMemberRoleDetails?.map(role => role.user_id)
       const newFilteredResults = getNewFilteredResult(addMemberSuggestionList?.data?.success, input)
       const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
       setFilteredResult(seacrhedUserResult)
@@ -284,18 +285,19 @@ const useProjectMemberDialog = (props) => {
     setSearchAllMember(value)
   }
 
-  const searchValueMemberChange = (e, value) => {
+  const searchValueMemberChange = (value) => {
     const trimmedInput = value?.trim().toLowerCase();
     setSearchBoxText(value);
     if (trimmedInput !== "") {
-      const searchExistingMember = originalMemberRoleDetails?.filter(user =>
+      const searchExistingMember = addedMemberRoleDetails?.filter(user =>
         user?.app_user?.given_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.family_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.email_id?.toLowerCase().includes(trimmedInput?.toLowerCase()))
-      setMemberRoleDetails(searchExistingMember)
+      setSearchedMemberRoleDetails(searchExistingMember)
     }
     else {
-      setMemberRoleDetails(originalMemberRoleDetails)
+      setSearchedMemberRoleDetails([])
+      setMemberRoleDetails(addedMemberRoleDetails)
     }
   }
 
@@ -322,12 +324,13 @@ const useProjectMemberDialog = (props) => {
   }
 
   const handleSelectedValue = (val) => {
+    searchValueMemberChange("")
     setSearchAllMember("")
     const newValue = getNewAddedMemberList(val);
     setValue((PROJECTROLEDROPDOWN + newValue?.user_id), newValue?.project_role, { shouldValidate: false })
     const newFilteredResult = [newValue, ...memberRoleDetails];
     setMemberRoleDetails(newFilteredResult);
-    setOriginalMemberRoleDetails(newFilteredResult);
+    setAddedMemberRoleDetails(newFilteredResult);
     setExpanded(false)
     dispatch(setIsMemberDialogDirty(true))
   }
@@ -354,7 +357,7 @@ const useProjectMemberDialog = (props) => {
 
   const onRemoveMemberClick = (role) => {
     const checkOwnerCount = memberRoleDetails.filter(member => member?.project_role === OWNER).length;
-    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || originalMemberRoleDetails?.find(member => member?.user_id === accountId)
+    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
     const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
     if (role.project_role === OWNER && checkOwnerCount === 1 || loggedInMember === OWNER) {
       setIsLastOwnerRemoved(true);
@@ -362,7 +365,7 @@ const useProjectMemberDialog = (props) => {
     const removedMemberDetails = memberRoleDetails?.filter(user =>
       user?.user_id !== role?.user_id)
     setMemberRoleDetails(removedMemberDetails)
-    setOriginalMemberRoleDetails(removedMemberDetails)
+    setAddedMemberRoleDetails(removedMemberDetails)
     dispatch(setIsMemberDialogDirty(true))
   }
 
@@ -397,6 +400,7 @@ const useProjectMemberDialog = (props) => {
     isAddToJoinButtonShow,
     isAddToJoinReqPending,
     isArchivedProject,
+    searchedMemberRoleDetails,
     //Exporting Functions
     getAccess,
     onAddMemberClick,

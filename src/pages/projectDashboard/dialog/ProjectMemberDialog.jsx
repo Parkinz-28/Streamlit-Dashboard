@@ -49,6 +49,7 @@ const ProjectMemberDialog = (props) => {
         isAddToJoinButtonShow,
         isAddToJoinReqPending,
         isArchivedProject,
+        searchedMemberRoleDetails,
         //Importing Functions
         getAccess,
         onAddMemberClick,
@@ -246,44 +247,45 @@ const ProjectMemberDialog = (props) => {
         </div>
     };
 
-    const getAllAddedMember = () => {
+    const renderNoResults = (icon, text, noResultFoundIcon) =>
+    (
+        <div className={memberDialogCss.searchNoResultFound}>
+            <img alt="user-member" src={icon} className={noResultFoundIcon}>
+            </img> <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
+        </div>
+    );
 
-        if (searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length <= 0)) {
-            return (
-                <div className={memberDialogCss.searchNoResultFound}>
-                    <img alt="user-member" src={ICONS.USERMEMBER} className={classes.userIcon}></img>
-                    <HvTypography className={classes.noResultFoundText}>{t("NoResultsFound").toUpperCase()}</HvTypography>
-                </div>
-            )
-        } else if(!searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length <= 0)){
-            return (
-                <div className={memberDialogCss.searchNoResultFound}>
-                    <img alt="user-member" src={ICONS.USERS}  className={classes.noUserIcon}></img>
-                    <HvTypography className={classes.noResultFoundText}>{t("NoUsers").toUpperCase()}</HvTypography>
-                </div>
-            )
-        }
-
-        return memberRoleDetails?.map((role, index) => (
-            <div className={memberDialogCss.inputContainer} key={role?.user_id}>
-                <div className={memberDialogCss.userProfile}>
-                    <span className={memberDialogCss.userProfilePic}>
-                        <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
-                    </span>
-                    {!role?.is_restricted_app_role ?
-                        <HvTypography className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                        :
-                        <HvTypography className={memberDialogCss.userProfileName}>
-                            {getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}
-                            <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
-                        </HvTypography>
-                    }
-                </div>
-                {renderRoleDesInput(role, index)}
-                {renderRoleDropdown(role, index)}
-                {!checkReadOnlyMode() ? renderRoleRevoke(role, index) : ""}
+    const renderMember = (role, index) =>
+    (
+        <div className={memberDialogCss.inputContainer} key={role?.user_id}>
+            <div className={memberDialogCss.userProfile}>
+                <span className={memberDialogCss.userProfilePic}>
+                    <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
+                </span>
+                {!role?.is_restricted_app_role ?
+                    <HvTypography className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                    : <HvTypography className={memberDialogCss.userProfileName}>
+                        {getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}
+                        <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
+                    </HvTypography>}
             </div>
-        ));
+            {renderRoleDesInput(role, index)}
+            {renderRoleDropdown(role, index)}
+            {!checkReadOnlyMode() ? renderRoleRevoke(role, index) : ""}
+        </div>
+    );
+
+    const getAllAddedMember = () => {
+        if (searchBoxText?.length && (!searchedMemberRoleDetails || searchedMemberRoleDetails?.length === 0)) {
+            return renderNoResults(ICONS.USERMEMBER, t("NoResultsFound"), classes.userIcon);
+        }
+        else if (!searchBoxText?.length && (!memberRoleDetails || memberRoleDetails?.length === 0)) {
+            return renderNoResults(ICONS.USERS, t("NoUsers"), classes.noUserIcon);
+        }
+        else if (searchedMemberRoleDetails?.length) {
+            return searchedMemberRoleDetails?.map((role, index) => renderMember(role, index));
+        }
+        return memberRoleDetails?.map((role, index) => renderMember(role, index));
     };
 
     const renderHeaderElements = () => {
@@ -296,7 +298,7 @@ const ProjectMemberDialog = (props) => {
                         value={searchBoxText}
                         placeholder={t("Search")}
                         inputRef={inputRef}
-                        onChange={(e, value) => searchValueMemberChange(e, value)}
+                        onChange={(e, value) => searchValueMemberChange(value)}
                         className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
                     />
                 </div>
