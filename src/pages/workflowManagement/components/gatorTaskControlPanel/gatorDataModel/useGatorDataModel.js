@@ -312,7 +312,7 @@ const useGatorDataModel = (props) => {
     }
 
     const autoBindClickHandler = (column) => {
-        dispatch(displayAutoBind({ includeAutoSaveDraft: true, autoBindIconClicked: true, captureColumnOnIconClick: column?.sourceDisplayName }));
+        dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.sourceDisplayName, callBackFunc: props.handleAutoBindResponse }));
     }
 
     return {

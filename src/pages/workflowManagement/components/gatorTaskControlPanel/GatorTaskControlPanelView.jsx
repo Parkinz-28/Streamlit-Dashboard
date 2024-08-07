@@ -33,8 +33,6 @@ import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
-import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
-
 function GatorTaskControlPanelView(props) {
   const {
     anchorEl,
@@ -91,7 +89,8 @@ function GatorTaskControlPanelView(props) {
     tableId,
     selectedTaskNodeDetails,
     isProjectArchived,
-    aggInstanceId
+    aggInstanceId,
+    handleAutoBindResponse
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -761,6 +760,7 @@ function GatorTaskControlPanelView(props) {
               isDisabled={isProjectArchived}
               pulledStatus={pulledStatus}
               nodeType={selectedTaskNodeDetails?.type}
+              handleAutoBindResponse={handleAutoBindResponse}
             />
           )}
         </HvPanel>
@@ -811,7 +811,6 @@ function GatorTaskControlPanelView(props) {
           />
       }
       <AddEditColumnModel />
-      <AutoBindView />
     </>
   );
 }

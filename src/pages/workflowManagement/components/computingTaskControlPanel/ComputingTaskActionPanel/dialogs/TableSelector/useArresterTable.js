@@ -43,10 +43,12 @@ import {
   removeBindingValueInTempData,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const {getDisplayMessage} = useDisplayMessage();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const dispatch = useDispatch();
@@ -398,16 +400,6 @@ const useArresterTable = (props) => {
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
-
-  const getDisplayMessage = (applied, skipped) => {
-    if (applied === 0) {
-      return `${t("No")} ${t("ParametersBoundedMessage")}`;
-    }
-    if (skipped === 0) {
-      return `${applied} ${t("ParametersBoundedMessage")}`;
-    }
-    return `${applied} ${t("ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
-  }
 
   const handleAutoBindResponse = (appliedMappings) => {
     const getValueByPath = (model, path) => {

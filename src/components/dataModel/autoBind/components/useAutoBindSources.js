@@ -53,7 +53,7 @@ const useAutoBindSources = (props) => {
                         "workspaceid": workSpaceId,
                         "target": {
                             "node_id": TargetInstance.id,
-                            "column": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
+                            "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
                         },
                         "sources": sourceInstances
                     }
