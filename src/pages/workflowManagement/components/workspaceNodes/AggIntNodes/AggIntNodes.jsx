@@ -10,7 +10,7 @@ import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 
 
 const AggIntNodes = (props) => {
-  const { statusData } = useAggIntNodes(props);
+  const { statusData, gatorId } = useAggIntNodes(props);
 
 
   const useStyles = makeStyles((theme) => ({
@@ -138,9 +138,10 @@ const AggIntNodes = (props) => {
   }));
 
   const classes = useStyles();
-  let { selected } = props;
+  const isSelected = props?.data?.id === gatorId;
+
   const checkPulledStatusApplyClass = (statusData) => {
-    if (selected) {
+    if (isSelected) {
       if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
         return classes.outdatedSelectedNode
       } else {
@@ -187,7 +188,7 @@ const AggIntNodes = (props) => {
                   : ""
               }
               ${
-                 selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+                isSelected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
               }` 
             }
             >
@@ -245,7 +246,6 @@ const AggIntNodes = (props) => {
   );
 };
 AggIntNodes.propTypes = {
-  selected: PropTypes.bool,
   data: PropTypes.shape({
     isPublished: PropTypes.bool
   }),
