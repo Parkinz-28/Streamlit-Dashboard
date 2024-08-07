@@ -123,12 +123,9 @@ const WorkSpaceCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        updatedAt,
-        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique,
         saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
@@ -161,8 +158,6 @@ const WorkSpaceCanvas = (props) => {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
                     handleSaveClick={handleSaveClick}
-                    updatedAt = {updatedAt}
-                    setUpdatedAt={setUpdatedAt}
                     reactFlowInstance={reactFlowInstance}
                     handleConfirmationModal={handleConfirmationModal}
                     setPanel={setPanel}
@@ -187,8 +182,6 @@ const WorkSpaceCanvas = (props) => {
                         setPanel={setPanel}
                         handleSaveClick={handleSaveClick}
                         dataBindingNodes={dataBindingNodes}
-                        setUpdatedAt={setUpdatedAt}
-                        isAliasNameUnique = {isAliasNameUnique}
                     />
                 );
             default:
@@ -240,7 +233,6 @@ const WorkSpaceCanvas = (props) => {
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
                             setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                            updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             buttonLoader={buttonLoader}

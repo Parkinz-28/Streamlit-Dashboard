@@ -594,12 +594,12 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
   });
  }
 
-export const generateQuery = (selectedNode,allNodes,) => {
+export const generateQuery = (taskId, taskInstanceId, allNodes) => {
   let query = ""
   let arresterNodes = [];
-  if(AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)){
+  if(AC_DC_ARRESTOR_TASKIDS.includes(taskId)){
       arresterNodes = allNodes?.filter((node)=>{
-          if(node.type === "task" && node.data?.taskId === selectedNode?.data?.taskId && node.id !== selectedNode?.data?.id)
+          if(node.type === "task" && node.data?.taskId === taskId && node.id !== taskInstanceId)
           return node;
       });
   }

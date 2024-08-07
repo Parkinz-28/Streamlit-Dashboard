@@ -5,7 +5,6 @@ import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { useTheme } from "@mui/styles";
 
-import gql from "graphql-tag"
 import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
@@ -33,7 +32,6 @@ import {
     NEXT_NODEID,
     EXPAND,
     ID,
-    AC_DC_ARRESTOR_TASKIDS,
     MMT_TASKID,
     STATION_SELECTION,
     COPY_NODE,
@@ -90,7 +88,7 @@ import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedSt
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { generateQuery, removeAllSelection } from "./components/store/store.utils";
+import { removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { extractValues, errorsOnSnackBar } from "@core/utilities/canvasUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
@@ -104,7 +102,7 @@ const nodeTypes = {
 const edgeTypes = {
     customEdge: CustomEdge,
 };
-const useWorkSpaceCanvas = (props) => {
+const useWorkSpaceCanvas = () => {
    
     //mangement usestates start
     const { urlProjectId, studyShortName, versionNumber } = useParams();
@@ -2189,34 +2187,6 @@ const useWorkSpaceCanvas = (props) => {
         })
     };
 
-    const getArresterAliasNames = gql`
-        query getArresterAliasNames {
-          ${generateQuery(selectedNode, allNodes)}
-        }`;
-
-    const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
-
-    const isAliasNameUnique = async () => {
-        if (AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)) {
-            let aliasNames = [];
-            let selectedNodeAliasName = selectedNodeDetails?.Input?.initInputValues?.AliasName?.value?.toString().toLowerCase().trim();
-            aliasNames.push(selectedNodeAliasName);
-
-            const res = await arresterAliasName();
-            if (res.data) {
-                for (const key in res?.data) {
-                    const pkey = res.data[key];
-                    let aliasName = pkey[0]?.alias_name;
-                    aliasNames.push(aliasName?.toString().toLowerCase().trim());
-                }
-            }
-            if (aliasNames.filter(i => i === selectedNodeAliasName).length > 1)
-                return true;
-        }
-        return false;
-    };
-
-
     const setNewNodesWithStationTagged = (selected,stationData) => {
         let allNodes = reactFlowInstance.getNodes()
         allNodes.forEach(item => {
@@ -2372,12 +2342,9 @@ const useWorkSpaceCanvas = (props) => {
         reactFlowInstance,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        updatedAt,
-        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique,
         saveApiStatus,
         dropDownOpen,
         setDropDownOpen,

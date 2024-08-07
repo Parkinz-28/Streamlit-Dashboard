@@ -188,8 +188,6 @@ function TSETaskControlPanelView(props) {
                   <SaveDraftView
                     handleSaveClick={props?.handleSaveClick}
                     handleSaveDraftResponse={handleApiResponse}
-                    updatedAt={props?.updatedAt}
-                    setUpdatedAt={props?.setUpdatedAt}
                     setIsDiscard={() => {}}
                   ></SaveDraftView>
                 )}
@@ -296,12 +294,9 @@ function TSETaskControlPanelView(props) {
 TSETaskControlPanelView.propTypes = {
   isProjectArchived: PropTypes.bool,
   handleSaveClick: PropTypes.func,
-  updatedAt: PropTypes.string,
-  setUpdatedAt: PropTypes.func,
   handleMarkAsCompleted: PropTypes.func
 };
 TSETaskControlPanelView.defaultProps = {
-  isProjectArchived: false,
-  updatedAt: "",
+  isProjectArchived: false
 };
 export default React.memo(TSETaskControlPanelView);

@@ -5,16 +5,16 @@ import { useMsal } from "@azure/msal-react";
 import { useSearchParams } from 'react-router-dom';
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 
-import useConfirmationService from "@core/utilities/useConfirmationService";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, options, NODE_TASK, MINMAXTOLERANCES, ID } from "@core/constants";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, options, NODE_TASK, MINMAXTOLERANCES, ID, AC_DC_ARRESTOR_TASKIDS } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -22,9 +22,10 @@ import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
+import { generateQuery, removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
 import jsonLogic from "json-logic-js-enhanced";
 import { createSelector } from "@reduxjs/toolkit";
+import gql from "graphql-tag"
 
 const useComputingTaskControlPanel = (props) => {
   const { t } = useTranslation();
@@ -78,8 +79,9 @@ const useComputingTaskControlPanel = (props) => {
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails
   }));
- ;
+
   const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
+
   const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
@@ -123,6 +125,34 @@ const useComputingTaskControlPanel = (props) => {
   const [versionNum, setVersionNum] = useState(); 
 
   const taskInstanceId = searchParams?.get(ID);
+
+  const getArresterAliasNames = gql`
+        query getArresterAliasNames {
+          ${generateQuery(taskId, taskInstanceId, getNodes())}
+        }`;
+
+  const [arresterAliasName] = useLazyQuery(getArresterAliasNames, { fetchPolicy: 'no-cache' });
+
+  const isAliasNameUnique = async () => {
+      if (AC_DC_ARRESTOR_TASKIDS.includes(taskId)) {
+          let aliasNames = [];
+          let selectedNodeAliasName = initValues?.AliasName?.value?.toString().toLowerCase().trim();
+          aliasNames.push(selectedNodeAliasName);
+
+          const res = await arresterAliasName();
+          if (res.data) {
+              for (const key in res?.data) {
+                  const pkey = res.data[key];
+                  let aliasName = pkey[0]?.alias_name;
+                  aliasNames.push(aliasName?.toString().toLowerCase().trim());
+              }
+          }
+          if (aliasNames.filter(i => i === selectedNodeAliasName).length > 1)
+              return true;
+      }
+      return false;
+  };
+
   const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
   let currentSharingFilterData = [];  
   let validateVectorGeneratorFlag = validateVectorGenerator(initValues, inputMetaDataDetails);
@@ -512,7 +542,7 @@ useEffect(()=>{
   };
 
   const checkIsValid = async() => {
-    let aliasError = await props.isAliasNameUnique();
+    let aliasError = await isAliasNameUnique();
     dispatch(initiateCalculation(aliasError));
     return false;
   }
@@ -520,6 +550,7 @@ useEffect(()=>{
   const handlePanelClose = () => {
     if (isDirty === true && !outdatedPopup) {
       props.handleConfirmationModal();
+      //displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {} })
       setDisplayPanel(true);
     }
     else {
@@ -566,7 +597,6 @@ useEffect(()=>{
           let allSourceNodeIdArray = []
           let foundNodes = []
           dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
-          //props.setUpdatedAt((prevState) => prevState = res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
           allAliasesData?.map((data) => (
             allSourceNodeIdArray?.push(data.sourceNodeId)

@@ -42,6 +42,7 @@ const useWorkspaceHeader = (props) => {
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
+  const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -120,7 +121,7 @@ const useWorkspaceHeader = (props) => {
         props.setOpenDrawer(false);
         props.setPanel(false);
         props.setStudy(data);
-        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === props.updatedAt) {
+        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === updatedAt) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
             props.setIndex(index)

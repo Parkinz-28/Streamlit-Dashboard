@@ -835,7 +835,6 @@ function ComputingTaskControlPanelView(props) {
   );
 }
 ComputingTaskControlPanelView.propTypes = {
-  isAliasNameUnique: PropTypes.func,
   taskId : PropTypes.number
 };
 ComputingTaskControlPanelView.defaultProps = {
