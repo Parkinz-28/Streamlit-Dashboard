@@ -139,6 +139,7 @@ const AggIntNodes = (props) => {
 
   const classes = useStyles();
   const isSelected = props?.data?.id === gatorId;
+  const checkClassesIfPublished = props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode;
 
   const checkPulledStatusApplyClass = (statusData) => {
     if (isSelected) {
@@ -176,6 +177,7 @@ const AggIntNodes = (props) => {
     }
     return nodeColor;
   };
+
   return (
     <>
       <>
@@ -188,7 +190,7 @@ const AggIntNodes = (props) => {
                   : ""
               }
               ${
-                isSelected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+                isSelected ? checkClassesIfPublished : ""
               }` 
             }
             >
@@ -247,7 +249,8 @@ const AggIntNodes = (props) => {
 };
 AggIntNodes.propTypes = {
   data: PropTypes.shape({
-    isPublished: PropTypes.bool
+    isPublished: PropTypes.bool,
+    id: PropTypes.string
   }),
   type: PropTypes.string
 };
