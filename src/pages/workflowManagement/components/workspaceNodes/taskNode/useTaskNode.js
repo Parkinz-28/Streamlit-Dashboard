@@ -54,6 +54,12 @@ const useTaskNode = (props) => {
 
   const onBlurhandler = () => {
     setText(text.trim());
+    //remove extra space between the node name
+    const removeExtraSpace = (text) => {
+      return text?.replace(/\s+/g, ' ').trim();
+    }
+    const trimmedText = removeExtraSpace(text)
+    setText(trimmedText);
     //Get all edges data and compare labels of all node to text
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
@@ -86,12 +92,6 @@ const useTaskNode = (props) => {
       displayErrorSnackBar(t("NodeEmpty"))
       setText(initialText);
     }
-    //remove extra space between the node name
-    const removeExtraSpace = (text) => {
-      return text?.replace(/\s+/g, ' ').trim();
-    }
-    const trimmedText = removeExtraSpace(text)
-    setText(trimmedText);
     //if name is unique and not empty then set node name
     if (text !== "" && isDuplicate.length <= 0 && !isIntegratorDuplicateNode) {
       props?.data?.setTaskNodeText(text);
