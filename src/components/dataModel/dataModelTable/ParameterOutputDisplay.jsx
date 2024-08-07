@@ -21,7 +21,7 @@ const ParameterOutputDisplay = (props) => {
   const [showTextModel, setShowTextModel] = useState(false);
 
   const parameterDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.Output[groupKey][parameterKey]
+    (state) => state.workspaceStore.canvas.selectedNode?.Output[groupKey]?.[parameterKey]
   );
 
   const handleEditTextClick = () => {
@@ -73,7 +73,7 @@ const ParameterOutputDisplay = (props) => {
             }
           >
             <div>
-              {renderHvInput()}
+              {parameterDetails && renderHvInput()}
             </div>
           </HvTooltip>
         </div>
