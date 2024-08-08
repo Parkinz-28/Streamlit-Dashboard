@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
+import { getToken } from "@core/services/authService/authService";
+import { useMsal } from "@azure/msal-react";
+import { sasApiRequest } from "@core/services/authService/authConfig";
 
 import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
@@ -12,9 +15,11 @@ import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@p
 import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
+import { studyPublishRequest } from "@core/services/executionService/studyPublishRequest";
 
 const usePublishDialog = (props) => {
     const { t } = useTranslation();
+    const { instance } = useMsal();
     const [searchParams, setSearchParams] = useSearchParams();
     const [isDirty, setIsDirty] = useState(false);
     const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
@@ -88,30 +93,27 @@ const usePublishDialog = (props) => {
         return errors?.[name]?.message || "";
     };
     const publishApiCall = () => {
-        publishStudy(
-          {
-            variables: {
-              outputstatus: !publishApproveToggle ? PRELIMINARY : APPROVED,
-              releasenotes: releaseNote,
-              workspace_id: workSpaceId
-            },
-          },
-          {
-            fetchPolicy: "network-only",
-          }
-        )
+        getToken(instance, sasApiRequest).then((data) => {
+            const token = data?.accessToken;
+            const payload = {
+                outputstatus: !publishApproveToggle ? PRELIMINARY : APPROVED,
+                releasenotes: releaseNote,
+                workspaceId: workSpaceId,
+                userid: instance.getActiveAccount()?.idTokenClaims?.oid
+            }
+           studyPublishRequest(token, payload)
           .then((res) => {
             setReleaseNote("");
             displaySuccessSnackBar(t("dataPublished"))
             setTimeout(() => {
               props?.setLoader(false);
             }, 1000);
-            dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0]?.version_num));
+            dispatch(setSelectedDropdownVersion(res?.data?.version_num));
             setTimeout(() => {
                 dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
                 dispatch(
                     updateIsPublished(
-                        res?.data?.fn_publish_study[0]?.is_published
+                        res?.data?.is_published
                     )
                 );
             }, 1000);
@@ -120,6 +122,7 @@ const usePublishDialog = (props) => {
             setReleaseNote("");
             dispatch(setPublishDialog(false));
           });
+        });
       };
 
     const onPublishButtonClick = () => {
