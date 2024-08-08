@@ -690,7 +690,7 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingStyle: {
     textDecoration: "none",
-    paddingRight: 35,
+    paddingRight: "15px",
     fontSize: "small",
     textAlign: "right",
     width: 150

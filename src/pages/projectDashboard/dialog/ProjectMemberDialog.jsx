@@ -156,6 +156,7 @@ const ProjectMemberDialog = (props) => {
     const renderRoleDescInputValues = (role, name, index) => {
         return (
             <HvInput
+                id={"roleDescription_value"}
                 key={role?.user_id}
                 className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
                 name={name}
@@ -188,7 +189,7 @@ const ProjectMemberDialog = (props) => {
             return (
                 <div>
                     <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 20) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
-                        <HvTypography className={memberDialogCss.inputValuesReadOnly}>
+                        <HvTypography id={"roleDescription_value"} className={memberDialogCss.inputValuesReadOnly}>
                             {role?.role_desc}
                         </HvTypography>
                     </HvTooltip>
@@ -206,6 +207,7 @@ const ProjectMemberDialog = (props) => {
                     control={control}
                     render={({ field: { name } }) => (
                         <HvDropdown
+                            id={"projectRole_value"}
                             name={name}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
@@ -225,7 +227,7 @@ const ProjectMemberDialog = (props) => {
         } else {
             return (
                 <div>
-                    <HvTypography className={memberDialogCss.dropdownReadonly}>
+                    <HvTypography  id={"projectRole_value"} className={memberDialogCss.dropdownReadonly}>
                         {role?.project_role}
                     </HvTypography>
                 </div>
@@ -259,12 +261,12 @@ const ProjectMemberDialog = (props) => {
     (
         <div className={memberDialogCss.inputContainer} key={role?.user_id}>
             <div className={memberDialogCss.userProfile}>
-                <span className={memberDialogCss.userProfilePic}>
+                <span id={"profilePic"} className={memberDialogCss.userProfilePic}>
                     <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
                 </span>
                 {!role?.is_restricted_app_role ?
-                    <HvTypography className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
-                    : <HvTypography className={memberDialogCss.userProfileName}>
+                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                    : <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
                         {getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}
                         <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
                     </HvTypography>}
@@ -355,6 +357,7 @@ const ProjectMemberDialog = (props) => {
                             <div className={memberDialogCss.inputHeaderContainer}>
                                 <div className={`${memberDialogCss.userProfileHeader}`}>
                                     <HvTypography
+                                        id={"member"}
                                         className={classes.columnTextFont}
                                     >
                                         {t("Member")}
@@ -362,6 +365,7 @@ const ProjectMemberDialog = (props) => {
                                 </div>
                                 <div className={`${memberDialogCss.userRoleDescHeader}`}>
                                     <HvTypography
+                                        id={"roleDescription"}
                                         className={classes.columnTextFont}
                                     >
                                         {t("RoleDescription")}
@@ -372,6 +376,7 @@ const ProjectMemberDialog = (props) => {
                                 </div>
                                 <div className={`${memberDialogCss.userProjectRoleHeader}`}>
                                     <HvTypography
+                                         id={"projectRole"}
                                         className={classes.columnTextFont}
                                     >
                                         {t("ProjectRole")}

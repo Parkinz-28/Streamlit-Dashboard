@@ -79,7 +79,7 @@ const MmntArresterInitialButton = ({
     const isAddParameterButtonVisible = MMT_TASKID.includes(taskId) || modelData.input === null;
     const isGenerateTableButtonVisible = arresterTaskIdExists(studyResourceGroupId);
     const noTasksAvailable = !disableMMntAddParameterBtn.length;
-    const isProjectArchived = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
+    const isProjectArchived = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   
     const tableIconAlt = isProjectArchived ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
     const tableIconSrc = isProjectArchived ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;

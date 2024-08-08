@@ -235,7 +235,7 @@ const PredefinedTemplatesPopup = (props) => {
         top: 12
       },
       "& .HvDialog-background": {
-        top: 100
+        top: 108
       },
     },
     root: {

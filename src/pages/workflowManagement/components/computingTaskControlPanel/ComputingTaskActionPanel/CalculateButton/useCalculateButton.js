@@ -64,7 +64,7 @@ const useCalculateButton = (props) => {
   const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
   const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
+  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase()|| isPublished;
   const taskInstanceId = searchParams?.get(ID);
   const expandParamLabel = searchParams?.get(EXPAND);
   const historyParamId = searchParams?.get(HISTORY);
