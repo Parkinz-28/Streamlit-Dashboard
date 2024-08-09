@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useSearchParams } from 'react-router-dom';
 import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -9,14 +8,13 @@ import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR, ID } from "@core/constants";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR } from "@core/constants";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 
 const useMinMaxDialog = (props) => {
   const { nodes } = props;
-  const [searchParams] = useSearchParams();
   const [task, setTask] = useState([]);
   const [selectSubTask, setSelectSubTask] = useState([]);
   const [openSubTask, setOpenSubTask] = useState(false);
@@ -36,8 +34,6 @@ const useMinMaxDialog = (props) => {
   );
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const [tagsFocus, setTagsFocus] = useState(false);
-  const taskInstanceId = searchParams?.get(ID);
-  
   /**
    * Form Validation schema
    */
@@ -115,7 +111,7 @@ const useMinMaxDialog = (props) => {
   /**
    * To handle Task Executable drop down change
    */
-  const handleTaskChange = (e) => {
+  const handleTaskChange = (e, item) => {
     if (e?.selected) {
       const selected = task.map((v) => {
         if (v.id === e.id) {
@@ -373,7 +369,7 @@ const useMinMaxDialog = (props) => {
   const payload = {
     taskId: props.taskId,
     workspaceId: props.workspaceId,
-    taskInstanceId: taskInstanceId,
+    taskInstanceId: props.taskInstanceId,
     taskInfo: {
       taskInstances: selectSubTask
         .filter((item) => item.selected)
@@ -381,7 +377,7 @@ const useMinMaxDialog = (props) => {
       parameters: selectedParameters,
     },
   };
-  const handlePanel = async () => {
+  const handlePanel = async (data) => {
     props.setIsMMTSubmit(true);
     getToken(instance, sasApiRequest).then((data) => {
       const token = data?.accessToken;

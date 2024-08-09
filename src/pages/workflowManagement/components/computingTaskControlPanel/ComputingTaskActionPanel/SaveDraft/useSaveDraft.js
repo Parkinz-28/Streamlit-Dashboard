@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { useMutation } from "@apollo/client";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { cleanInput } from "@core/utilities/clearInput";
-import { TSE_TASK_IDS, ID } from "@core/constants";
+import { TSE_TASK_IDS } from "@core/constants";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -20,12 +19,11 @@ const useSaveDraft = (props) => {
   const [buttonLoader, setButtonLoader] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const [searchParams] = useSearchParams();
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
-  const taskInstanceId = searchParams?.get(ID);
+
 
   // useEffect to call saveDraft function on auto triggerSaveControl Panel 
   useEffect(() => {
@@ -52,7 +50,7 @@ const useSaveDraft = (props) => {
     const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
     updateDraftData({
       variables: {
-        task_instance_id: taskInstanceId,
+        task_instance_id: selectedTaskNodeDetails?.nodeDetails?.data?.id,
         workspace_id: workSpaceSliceInfo?.workSpaceId,
         inputjsonbui: selectedTaskNodeDetails.Input.initInputValues,
         updated_input_data_model:inputTSEDataModel,
@@ -82,7 +80,7 @@ const useSaveDraft = (props) => {
         setIsDirty(false);
         dispatch(setControlPanelDirty(false));
       }
-    }).catch(() => {
+    }).catch(error => {
       setButtonLoader(false);
       if(shouldDisplayToastMessage){
         displayErrorSnackBar(t("failedSaveDraftMessage"))

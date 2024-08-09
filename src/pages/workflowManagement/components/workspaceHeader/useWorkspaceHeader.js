@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, ID } from "@core/constants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, EXPAND, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -18,7 +18,7 @@ import { useSearchParams } from 'react-router-dom';
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
-  const { urlProjectId, studyShortName } = useParams();
+  const { urlProjectId, studyShortName, projectStage } = useParams();
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
@@ -50,7 +50,7 @@ const useWorkspaceHeader = (props) => {
     fetchPolicy: 'no-cache'
   });
 
-  const { data: latestUpdatedWorkspaceTime } = useSubscription(
+  const { data: latestUpdatedWorkspaceTime, loading:updateTimeLoading } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
     {
       variables: {
@@ -76,12 +76,9 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
-  const taskInstanceId = searchParams?.get(ID);
-  const historyParamId = searchParams?.get(HISTORY);
-
   useEffect(() => {
     props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
-      props.selectedStudies?.study?.map((studyData) => {
+      props.selectedStudies?.study?.map((studyData, index) => {
         if (data === studyData.study_id) {
           setSelectedStudyData(oldValue => [...oldValue, studyData]);
         }
@@ -144,7 +141,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   //Below function is calling delete version api and displaying snackbar message
-  const handleDeleteVersion = () => {
+  const handleDeleteVersion = (item) => {
     deleteVersion({
       variables: {
         "workspace_id": workSpaceSliceInfo.workSpaceId
@@ -164,7 +161,7 @@ const useWorkspaceHeader = (props) => {
             displayErrorSnackBar(t("DeleteVersion_Failed"));
           }
         }
-      }).catch(() => {
+      }).catch((error) => {
         displayErrorSnackBar(t("DeleteVersion_Failed"));
       });
   }
@@ -306,7 +303,7 @@ const useWorkspaceHeader = (props) => {
 
   useEffect(() => {
     const canvasResData = async () => {
-      if(historyParamId && taskInstanceId ===  null){
+      if(searchParams?.get(HISTORY) && searchParams?.get(EXPAND) ===  null){
         try {
           setCanvasResponse(true);
           setOpenHistoryDialog(true);
@@ -319,7 +316,7 @@ const useWorkspaceHeader = (props) => {
        } 
     };
     canvasResData();
-  }, [historyParamId])
+  }, [searchParams?.get(HISTORY)])
 
   return {
     handleStudyTabsChange,

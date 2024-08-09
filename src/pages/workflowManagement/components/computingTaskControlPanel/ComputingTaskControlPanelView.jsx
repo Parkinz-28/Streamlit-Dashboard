@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
+import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useComputingTaskControlPanel from "./useComputingTaskControlPanel";
 import { ICONS } from "@assets/icons/icons";
@@ -27,6 +27,7 @@ import CalculateButton from "./ComputingTaskActionPanel/CalculateButton/Calculat
 import {
   MCPCREEPAGE_ASYMMETRICAL_TASKID,
   MCPCREEPAGE_SYMMETRICAL_TASKIDS,
+  EXPAND,
   MMT_TASKID,
   DEFAULTVECTORTABNAME,
   NODE_TEXT,
@@ -36,8 +37,7 @@ import {
   CTL_HARMONICS_TASKID,
   CTL_PRE_PROCESSING_TASKID,
   MAT_FILES,
-  DRAFT_NODE,
-  ID
+  DRAFT_NODE
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { MinMaxDialogView } from "@components";
@@ -404,7 +404,7 @@ function ComputingTaskControlPanelView(props) {
   
   return (
     <>
-      {searchParams?.get(ID) && displayPanel && (
+      {searchParams?.get(EXPAND) && displayPanel && (
         <HvPanel
           width="100%"
           classes={{

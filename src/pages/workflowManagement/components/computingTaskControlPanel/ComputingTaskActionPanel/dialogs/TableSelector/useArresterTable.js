@@ -25,7 +25,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -98,8 +98,7 @@ const useArresterTable = (props) => {
   );
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
-  const taskInstanceId = searchParams?.get(ID);
-  const availableNodesForBinding = nodes.filter((e) => e?.id !== taskInstanceId);
+  const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
   const taskId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
@@ -398,7 +397,7 @@ const useArresterTable = (props) => {
     const result = nodes.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
+    setSearchParams({ expand: result?.data?.label.toLowerCase() });
     if (isDirtyArresterTable) {
       getCanvasDetails?.getEdgesFromStorage();
     }

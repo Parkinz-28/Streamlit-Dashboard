@@ -73,8 +73,7 @@ const TaskNode = (props) => {
     checkRightClick,
     showBorder,
     textareaRef,
-    selectedStudyId,
-    taskInstanceId
+    selectedStudyId
   } = useTaskNode(props);
   
   const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
@@ -270,7 +269,7 @@ const TaskNode = (props) => {
       statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.New:
       className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        props.selected ? classes.selectedNotExecutedNode : ""
       }`;
       break;
     case MMT_TASKID?.includes(props?.data?.taskId) &&
@@ -278,21 +277,21 @@ const TaskNode = (props) => {
         taskExecutionStatus.Uninitialized ||
         props?.data?.current_status === taskExecutionStatus.Uninitialized):
       className = `${classes.uninitializedStyle}  ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
+        props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
     case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status === undefined &&
       props?.data?.current_status === undefined:
       className = `${classes.uninitializedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
+        props.selected ? classes.selectedExecutedMinMaxNode : ""
       } ${classes.nodeWrapper}`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Draft &&
       arresterTaskIdExists(props?.data?.study_resource_group_id):
       className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        props.selected ? classes.selectedNotExecutedNode : ""
       }`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
@@ -304,12 +303,12 @@ const TaskNode = (props) => {
       statusData?.task_instance_execution[0]?.execution_status ===
         taskExecutionStatus.Failed:
       className = `${classes.executedStyle} ${classes.successfulNode} ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
+        props.selected ? classes.selectedExecutedNode : ""
       } `;
       break;
     default:
       className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        props.selected ? classes.selectedNotExecutedNode : ""
       }`;
   }
 
@@ -317,6 +316,7 @@ const TaskNode = (props) => {
     
       <div
         className={className}
+        selected={props.selected}
         onContextMenu={(e) => e.preventDefault()}
       >
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${statusData &&
@@ -430,7 +430,11 @@ const TaskNode = (props) => {
 };
 
 TaskNode.propTypes = {
+  selected: PropTypes.bool,
   data: PropTypes.object,
+};
+TaskNode.defaultProps = {
+  selected: false,
 };
 
 export default React.memo(TaskNode);

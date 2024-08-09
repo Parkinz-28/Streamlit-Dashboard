@@ -309,8 +309,9 @@ const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceMana
       if(selectedNodeData === undefined){
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else{
+        setSearchParams({});
         dispatch(setSelectedNodeDetails(selectedNodeData));
-        setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id});
+        setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase()});
       }
     }
   };

@@ -51,8 +51,7 @@ import {
   CIRCULAR_CONNECTION,
   ORIGINS,
   SOURCENODEID,
-  PREFIX_OUTPUT,
-  ID
+  PREFIX_OUTPUT
 } from "@core/constants";
 import { taskExecutionStatus } from '@core/enums';
 import { useTranslation } from "react-i18next";
@@ -90,11 +89,11 @@ const useFormulasDialog = (props) => {
       fetchPolicy: "network-only",
     });
   const [getTaskDetails] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
-  const [getPredefinedVariables] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
+  const [getPredefinedVariables, { loading }] = useLazyQuery(GET_PREDEFINED_VARIABLES, { fetchPolicy: 'no-cache' });
 
   const { formulaVariables, formulaExpressions, formulaDirtyPopup,
     validationIconDisplay,
-    suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
+    masterVariables, suggestedVariables, suggestedVariablesSource, aliasesData, isFormSubmitted } = useSelector(
       (state) => {
         const store = state.formulasStore;
         return {
@@ -154,8 +153,7 @@ const useFormulasDialog = (props) => {
   );
   const workSpaceDetails = useSelector((state) => state.workspaceStore.canvas.workSpace);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
-  const taskInstanceId = searchParams?.get(ID);
-  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== taskInstanceId);
+  const availableNodesForBinding = workSpaceNodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
   const defaultExpressions = {
     SIPL: SIPLANDLIPLINITIALSTATE,
     LIPL: SIPLANDLIPLINITIALSTATE,
@@ -191,7 +189,7 @@ const useFormulasDialog = (props) => {
     getPredefinedVariables({
       variables: {
         "workspaceid": workSpaceSliceId || workSpaceId,
-        "taskinstanceid": taskInstanceId
+        "taskinstanceid": selectedTaskNodeDetails?.id
       }
     }, {
       fetchPolicy: 'network-only'
@@ -286,12 +284,159 @@ const useFormulasDialog = (props) => {
                 setTempExpressions({});
               }
             })
-            .catch(() => {});
+            .catch((error) => { });
         })
-        .catch(() => {});
+        .catch((error) => { });
     }
   }, [isFormSubmitted]);
-
+  // After selecting the variable from the variable list the value for selected variable is updated automatically
+  const autoBindingForVariables = (variable, index) => {
+    if (variable.startsWith(SIPL) || variable.startsWith(LIPL)) {
+      const [variableName, nodeType] = variable.split(UNDER_SCORE); // A
+      if (props.requiredVariableDetails?.[nodeType + UNDER_SCORE + ARRESTER]?.length === 1) {
+        let value = props.requiredVariableDetails?.[nodeType + UNDER_SCORE + ARRESTER];
+        getTaskDetails({
+          variables: {
+            "objects": {
+              "workspace_id": workSpaceSliceId || workSpaceId,
+              "task_instance_id": value[0]?.data?.id,
+              "task_id": value[0]?.data?.taskId,
+            }
+          }
+        }, {
+          fetchPolicy: 'network-only'
+        })
+          .then((res) => {
+            Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.sipl_lipl_margins).forEach(([key, val]) => {
+              const currentStatus = res?.data?.get_task_instance_data[0]?.current_status;
+              const hasValidNode = currentStatus === taskExecutionStatus.Draft || currentStatus === taskExecutionStatus.Success || currentStatus === taskExecutionStatus.New
+              if (key === `output_${variableName}` && typeof val === "object" && hasValidNode) {
+                const newAliasesData = addDetailsToMetaData(aliasesData, `sipl_lipl_margins.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
+                dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+                dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
+                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+              }
+            });
+          })
+      }
+      return;
+    }
+    if (COMMON_CREEPAGE_PARAMETERS.includes(variable)) {
+      if (Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)) && Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE))) {
+        return
+      }
+      if (Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE))) {
+        if (props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)].length === 1) {
+          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)];
+          getTaskDetails({
+            variables: {
+              "objects": {
+                "workspace_id": workSpaceSliceId || workSpaceId,
+                "task_instance_id": value[0]?.data?.id,
+                "task_id": value[0]?.data?.taskId,
+              }
+            }
+          }, {
+            fetchPolicy: 'network-only'
+          })
+            .then((res) => {
+              Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
+                if (key === variable && typeof val === "object") {
+                  const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
+                  dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+                  dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
+                  getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                }
+              });
+            })
+        }
+        return;
+      }
+      if (Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE))) {
+        if (props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)].length === 1) {
+          let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)];
+          getTaskDetails({
+            variables: {
+              "objects": {
+                "workspace_id": workSpaceSliceId || workSpaceId,
+                "task_instance_id": value[0]?.data?.id,
+                "task_id": value[0]?.data?.taskId,
+              }
+            }
+          }, {
+            fetchPolicy: 'network-only'
+          })
+            .then((res) => {
+              Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
+                if (key === variable && typeof val === "object") {
+                  const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
+                  dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+                  dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
+                  getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+                }
+              });
+            })
+        }
+        return;
+      }
+    }
+    if (Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE))
+      && MCP_SYMMETRICAL_PARAMETERS.includes(variable)) {
+      if (props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)].length === 1) {
+        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_SYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)];
+        getTaskDetails({
+          variables: {
+            "objects": {
+              "workspace_id": workSpaceSliceId || workSpaceId,
+              "task_instance_id": value[0]?.data?.id,
+              "task_id": value[0]?.data?.taskId,
+            }
+          }
+        }, {
+          fetchPolicy: 'network-only'
+        })
+          .then((res) => {
+            Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
+              if (key === variable && typeof val === "object") {
+                const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
+                dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+                dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
+                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+              }
+            });
+          })
+        return;
+      }
+    }
+    if (Object.keys(props.requiredVariableDetails).includes(MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE))
+      && MCP_ASYMMETRICAL_PARAMETERS.includes(variable)) {
+      if (props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)].length === 1) {
+        let value = props.requiredVariableDetails?.[MCP_CREEPAGE_ASYMMETRICAL.replaceAll(SINGLE_SPACE, UNDER_SCORE)];
+        getTaskDetails({
+          variables: {
+            "objects": {
+              "workspace_id": workSpaceSliceId || workSpaceId,
+              "task_instance_id": value[0]?.data?.id,
+              "task_id": value[0]?.data?.taskId,
+            }
+          }
+        }, {
+          fetchPolicy: 'network-only'
+        })
+          .then((res) => {
+            Object.entries(res?.data?.get_task_instance_data[0]?.out_jsonb?.outputs).forEach(([key, val]) => {
+              if (key === variable && typeof val === "object") {
+                const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
+                dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+                dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
+                getCanvasDetails.createEdgesFunction(value[0]?.data?.id)
+              }
+            });
+          })
+        return;
+      }
+    }
+  }
   const cancelClickHandler = () => {
     if (formulaDirtyPopup) {
       setOpenCloseConfirmationDialog(true);
@@ -371,7 +516,7 @@ const useFormulasDialog = (props) => {
               );
               res.data?.success?.map((e) => {
                 if (e?.expression !== null) {
-                  setTempExpressions((prev) => {
+                  setTempExpressions((prev, curr) => {
                     return {
                       ...prev,
                       [e?.expression]: {
@@ -385,9 +530,9 @@ const useFormulasDialog = (props) => {
                 }
               });
             })
-            .catch(() => { });
+            .catch((error) => { });
         })
-        .catch(() => { });
+        .catch((error) => { });
     }
   };
 
@@ -850,7 +995,7 @@ const useFormulasDialog = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
+    setSearchParams({ expand: result?.data?.label.toLowerCase() });
     props.setIsDirty(false)
     props.setShowFormulaDialog(false);
     setEditOrDeleteIndex(-1);

@@ -98,8 +98,7 @@ function GatorTaskControlPanelView(props) {
     taskInitialData,
     taskLastSeen,
     studyName,
-    taskResponse,
-    gatorInstanceId
+    taskResponse
   } = useGatorTaskControlPanel(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -359,7 +358,7 @@ function GatorTaskControlPanelView(props) {
 
   const classes = useStyles();
   const { t } = useTranslation();
-  let { node, isProjectArchived, workspaceId, tableId} = props;
+  let { node, isProjectArchived, workspaceId, taskInstanceId, tableId} = props;
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
@@ -765,7 +764,7 @@ function GatorTaskControlPanelView(props) {
           openExportDialog={openExportDialog}
           closeExportDialog={closeDownload}
           workspaceId={workspaceId}
-          aggregatorTaskInstanceId={gatorInstanceId}
+          aggregatorTaskInstanceId={taskInstanceId}
           aggregatorTaskInstanceName={node?.data?.label}
           aggregatorTableId={tableId}
         />
@@ -829,6 +828,7 @@ GatorTaskControlPanelView.propTypes = {
   node: PropTypes.object,
   isProjectArchived: PropTypes.bool,
   workspaceId: PropTypes.number,
+  taskInstanceId: PropTypes.number,
   tableId: PropTypes.number,
   setPanel: PropTypes.func,
   unSelectNode: PropTypes.func

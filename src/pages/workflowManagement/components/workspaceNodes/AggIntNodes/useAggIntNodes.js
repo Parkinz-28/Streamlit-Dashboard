@@ -1,19 +1,16 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useSubscription } from "@apollo/client";
-import { ID } from "@core/constants";
+
 import { GET_INTEGRATOR_SUBSCRIPTION_DATA } from "@core/services/dataService/workSpace/subscription.js";
 import { setStudyStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useAggIntNodes = (props) => {
   const dispatch = useDispatch();
-  const [searchParam] = useSearchParams();
-
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  const { data: statusData } = useSubscription(
+  const { data: statusData, loading: statusLoading } = useSubscription(
     GET_INTEGRATOR_SUBSCRIPTION_DATA,
     {
       variables: {
@@ -25,7 +22,6 @@ const useAggIntNodes = (props) => {
       }
     }
   );
-  const gatorId = searchParam?.get(ID);
 
   useEffect(() => {
     if (
@@ -39,7 +35,8 @@ const useAggIntNodes = (props) => {
     }
   }, [statusData?.get_aggregator_table_instance_data[0]?.pulled_status]);
 
-  return { statusData, gatorId };
+  return { statusData, statusLoading };
 };
+
 
 export default useAggIntNodes;

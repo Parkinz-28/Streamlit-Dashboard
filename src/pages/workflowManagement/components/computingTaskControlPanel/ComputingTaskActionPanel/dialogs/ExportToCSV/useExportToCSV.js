@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
-import { useSearchParams } from 'react-router-dom';
+
 import { getExportToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getToken } from "@core/services/authService/authService";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
-import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS, ID } from "@core/constants";
+import { EXCLUDE_FROM_EXPORT, PARAMETER, ORIGINS } from "@core/constants";
 
 const useExportToCSV = (props) => {
     const { instance } = useMsal();
     const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
-    const [searchParams] = useSearchParams();
+    const [data, setData] = useState({});
     const [isLoading, setIsLoading] = useState(false);
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const [inputData, setInputData] = useState([]);
@@ -57,8 +57,6 @@ const useExportToCSV = (props) => {
           checkAllCheckboxChecked(modifiedInputObject, modifiedObject);
           setIsError(false);
     }
-
-    const taskInstanceId = searchParams?.get(ID);
 
     //Below function is to change the checked value of Select All checkbox if any of the child checkbox value is changed
     const checkAllCheckboxChecked = (obj, obj2) => {
@@ -205,7 +203,7 @@ const useExportToCSV = (props) => {
         }else{
             let payload = {
                 "workspaceId": workspaceId,
-                "taskInstanceId": taskInstanceId,
+                "taskInstanceId": parseInt(props.taskInstanceId),
                 "fileName": props.taskName,
                 "inputParamInfo": isSwitchClicked ? inputParams : [],
                 "paramInfo": paramValues
@@ -227,7 +225,7 @@ const useExportToCSV = (props) => {
                         document.body.removeChild(link);
                         setIsLoading(false);
                     }
-                }).catch(() => {
+                }).catch((error) => {
                     setIsError(true);
                     setIsLoading(false);
                 });
@@ -248,6 +246,7 @@ const useExportToCSV = (props) => {
       isSwitchClicked,
       handleSwitchClick,
       inputData,
+      data,
       isDownloadDialogOpened,
       setIsDownloadDialogOpened,
       onDownloadCloseClick,
