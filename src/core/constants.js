@@ -692,6 +692,8 @@ export const BANNER_VARIENT_MAP = { Info:'default',
   Danger:'error'
 }
 export const URL_PROJECT = '/project';
+export const DEFAULT = "default";
+export const INFO_TYPE = "Info";
 
 //Format
 export const ZIP_FORMAT = ".zip";

@@ -629,6 +629,7 @@
   "EndTimeValidationMsg": "End time must be after start time",
   "StartTimeTest": "start_time_test",
   "EndTimeTest": "end_time_test",
+  "EndDateErrorMsg": "End date must be after or equal to start date",
   "Select_Column": "Select column...",
   "SelectBindingColumn": "Select binding column",
   "LeaveProject": "Leave project?",

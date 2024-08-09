@@ -31,6 +31,7 @@ const useApp = () => {
   const isViewerRole = getViewerRole(roleData);
   dispatch(setViewerRole(isViewerRole));
   dispatch(setBannerDetails(getBannerDetails))
+
   let rolesArray = roleData?.map((str) => ({ role: str }));
   const userInfo = {
     email_id: userDetails?.username,

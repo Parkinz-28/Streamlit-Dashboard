@@ -11,7 +11,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import AppRoutes from "@routes/routes";
 import AppBarView from "@components/appBar/AppBarView";
 import { Login } from "@pages";
-import { ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION, BANNER_VARIENT_MAP, URL_PROJECT } from "@core/constants";
+import { ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION, BANNER_VARIENT_MAP, URL_PROJECT, INFO_TYPE } from "@core/constants";
 import useApp from "./useApp";
 import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     float: "left",
     width: "100%",
-    "& .HvBannerContent-default": {
+    "& .HvBannerContent": {
       height: "48px !important"
     },
     "& .HvActionContainer-actionContainer": {
@@ -128,7 +128,8 @@ function AppView() {
                   {(loadMainPage && homePage && bannerDetail?.is_active) && <div className={classes.BannerContentStyle}>
                     <BannerContent
                       classes={{ root: classes.variantTestStyle }}
-                      customIcon={<Info />}
+                      customIcon={bannerDetail.banner_type === INFO_TYPE ? <Info />: ""}
+                      showIcon
                       content={bannerDetail?.banner_text}
                       variant={BANNER_VARIENT_MAP[bannerDetail?.banner_type] || bannerDetail?.banner_type.toLowerCase()}
                     />
