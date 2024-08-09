@@ -143,7 +143,8 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader
+        buttonLoader,
+        selectedNodeDetails
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -283,7 +284,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if(!saveApiStatus){
+                                            if(!saveApiStatus && (node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
                                                 openControlPanelClick(event, node);
                                             }
                                         }}

@@ -2455,7 +2455,8 @@ const useWorkSpaceCanvas = () => {
         addText,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader
+        buttonLoader,
+        selectedNodeDetails
     };
 };
 
