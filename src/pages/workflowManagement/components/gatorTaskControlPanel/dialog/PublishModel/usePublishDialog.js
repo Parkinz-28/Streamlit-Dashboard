@@ -88,6 +88,19 @@ const usePublishDialog = (props) => {
         // Return the error message if it exists, or an empty string if there is no error.
         return errors?.[name]?.message || "";
     };
+
+    const publishApiResponse = (res) => {
+        const data = res?.data;
+        setReleaseNote("");
+        setTimeout(() => {
+          props?.setLoader(false);
+          dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
+          dispatch(updateIsPublished(data?.is_published));
+        }, 1000);
+        displaySuccessSnackBar(t("dataPublished"))
+        dispatch(setSelectedDropdownVersion(data?.version_num));
+    }
+
     const publishApiCall = () => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
@@ -99,14 +112,7 @@ const usePublishDialog = (props) => {
             }
            studyPublishRequest(token, payload)
           .then((res) => {
-            setReleaseNote("");
-            displaySuccessSnackBar(t("dataPublished"))
-            setTimeout(() => {
-              props?.setLoader(false);
-              dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
-              dispatch(updateIsPublished(res?.data?.is_published));
-            }, 1000);
-            dispatch(setSelectedDropdownVersion(res?.data?.version_num));
+            publishApiResponse(res)
            })
           .catch((error) => {
             setReleaseNote("");
