@@ -57,6 +57,7 @@ const useComputingTaskControlPanel = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
+  const taskId = selectedTaskNodeDetails?.data?.taskId;
 
   const initialData = { "input": {}, "output": {} };
   const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id);
@@ -195,7 +196,7 @@ const useComputingTaskControlPanel = (props) => {
         "objects": {
           "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
           "task_instance_id": taskInstanceId,
-          "task_id": props.taskId,
+          "task_id": taskId,
           "copy_from_task_instance_id": nodeCopiedFromId
         }
       }
@@ -244,7 +245,7 @@ const useComputingTaskControlPanel = (props) => {
         "objects": {
           "workspace_id": props.workspaceId,
           "task_instance_id": taskInstanceId,
-          "task_id": props.taskId,
+          "task_id": taskId,
         }
       }
     }, {
@@ -356,7 +357,7 @@ const useComputingTaskControlPanel = (props) => {
     ];
     const isUnintialized = unInitializedStates.includes(current_status);
 
-    const currentTaskId = props.taskId;
+    const currentTaskId = taskId;
     let defaultValues = null;
     let isVector = responseData.is_vector_validation;
     setIsVectorValidationRequired(isVector);
