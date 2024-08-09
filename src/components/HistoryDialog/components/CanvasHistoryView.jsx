@@ -7,7 +7,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { WORKSPACE_CREATED, WORKSPACE_EDITED, WORKSPACE_PUBLISHED, COPYVERSION, DUPLICATEPROJECT, TEMPLATE, APPROVED } from "@core/constants";
-import PropTypes from "prop-types";
+import useHistoryDialog from "../useHistoryDialog";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -122,7 +122,13 @@ const useStyles = makeStyles((theme) => ({
 const CanvasHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
-
+    const {
+        canvasData,
+        canvasResponse, 
+        canvasInitialData, 
+        canvasLastSeen
+    } = useHistoryDialog(props);
+ 
     const renderCanvasDate = (canvas) => {
         const canvasDate = canvas?.updated_at + "+00:00";
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
@@ -260,35 +266,29 @@ const CanvasHistoryView = (props) => {
     };
 
     return (
-        <>
-            {props?.canvasResponse &&
+        <> 
+            {(canvasResponse ||  !canvasData?.length)  &&
                 <HvLoading className={styling.loader} />
             }
-            {props?.canvasData?.length === 0 && !props?.canvasResponse  && 
+            {canvasData?.length === 0 && !canvasResponse  && 
              <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
-            {!props?.canvasResponse && props?.canvasInitialData > 0 &&
+            {!canvasResponse && canvasInitialData > 0 && canvasData?.length > 0 &&
                 <HvDialogContent>
-                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
-                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen < canvas?.audit_id).length > 0 && (
-                        <img alt="" src={ICONS.LASTSEEN}></img>
+                    {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
+                    {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id).length > 0 && (
+                        <img alt="" id={canvasLastSeen}  src={ICONS.LASTSEEN}></img>
                     )}
-                    {props?.canvasData?.filter(canvas => props?.canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
+                    {canvasData?.filter(canvas => canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>}
-            {!props?.canvasResponse && props?.canvasInitialData === 0 &&
+            {!canvasResponse && canvasInitialData === 0 &&
                 <HvDialogContent>
-                    {props?.canvasData?.map((canvas) => renderRespectiveTask(canvas))}
+                    {canvasData?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>
             }
         </>
     );
 };
 
-CanvasHistoryView.propTypes = {
-    canvasData: PropTypes.object,
-    canvasInitialData: PropTypes.number,
-    canvasLastSeen: PropTypes.number,
-    canvasResponse: PropTypes.bool
-  };
 
-export default CanvasHistoryView;
+  export default React.memo(CanvasHistoryView);

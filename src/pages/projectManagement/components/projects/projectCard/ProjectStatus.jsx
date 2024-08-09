@@ -7,10 +7,8 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { Pause, Archives } from "@hitachivantara/uikit-react-icons";
-
+import { Archives } from "@hitachivantara/uikit-react-icons";
 import StateIconView from "@components/StateIcon/StateIconView";
-import { ICONS } from "@assets/icons/icons";
 import { projectStatus } from "@core/enums";
 
 function ProjectStatus(props) {
@@ -22,8 +20,7 @@ function ProjectStatus(props) {
       borderRadius: "4px",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       padding: `${
-        props.data?.status === projectStatus.ON_HOLD ||
-        props.data?.status === projectStatus.ARCHIVED
+        props.data?.status.toUpperCase() === projectStatus.Archived.toUpperCase()
           ? "3px 10px 0px 2px"
           : "7.5px 1px"
       }`,
@@ -51,20 +48,7 @@ function ProjectStatus(props) {
 
   return (
     <>
-      {props.data?.status === projectStatus.DRAFT ? (
-        <HvGrid className={containerStyles.commonStyles}>
-          <HvBadge
-            icon={<StateIconView type={t("Draft")} />}
-            className={containerStyles.badgeStyles}
-          />
-          <HvTypography
-            id={"draft_" + [props.data?.project_name]}
-            className={containerStyles.draftTextStyles}
-          >
-            {t("Draft")}
-          </HvTypography>
-        </HvGrid>
-      ) : props.data.status === projectStatus.ACTIVE ? (
+      { props.data?.status.toUpperCase() === projectStatus.Active.toUpperCase() && (
         <HvGrid className={containerStyles.commonStyles}>
           <HvBadge
             icon={<StateIconView type={t("Active")} />}
@@ -77,20 +61,7 @@ function ProjectStatus(props) {
             {t("Active")}
           </HvTypography>
         </HvGrid>
-      ) : props.data.status === projectStatus.COMPLETED ? (
-        <HvGrid className={containerStyles.commonStyles}>
-          <HvBadge
-            icon={<img alt='' src={ICONS.COMPLETED} />}
-            className={containerStyles.badgeStyles}
-          />
-          <HvTypography
-            id={"completed_" + [props.data.project_name]}
-            className={containerStyles.completedTextStyles}
-          >
-            {t("Completed")}
-          </HvTypography>
-        </HvGrid>
-      ) : props.data.status === projectStatus.ARCHIVED ? (
+      )}{props.data.status.toUpperCase() === projectStatus.Archived.toUpperCase() && (
         <HvGrid className={containerStyles.commonStyles} onClick={props.handleGroupsCallBack}>
           <HvBadge icon={<Archives />} />
           <HvTypography
@@ -100,25 +71,15 @@ function ProjectStatus(props) {
             {t("ArchivedLabel")}
           </HvTypography>
         </HvGrid>
-      ) : props.data.status === projectStatus.ON_HOLD ? (
-        <HvGrid className={containerStyles.commonStyles}>
-          <HvBadge icon={<Pause />} />
-          <HvTypography
-            id={"onhold_" + [props.data.project_name]}
-            className={containerStyles.archiveLabel}
-          >
-            {" "}
-            {t("OnHold")}
-          </HvTypography>
-        </HvGrid>
-      ) : (
-        ""
       )}
     </>
   );
 }
 ProjectStatus.propTypes = {
   handleGroupsCallBack: PropTypes.func,
+  data: PropTypes.shape({
+    status: PropTypes.bool
+  })
 };
 
 export default React.memo(ProjectStatus);

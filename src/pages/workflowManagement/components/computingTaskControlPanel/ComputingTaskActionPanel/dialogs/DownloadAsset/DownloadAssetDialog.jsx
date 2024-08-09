@@ -5,7 +5,6 @@ import {
   HvButton,
   HvDialogTitle,
   HvTypography,
-  HvLoading,
   HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
@@ -107,7 +106,7 @@ const DownloadAssetDialog = (props) => {
           <HvButton
             id="download"
             category="primary"
-            disabled={selectedAssets.length == 0 ? true : false}
+            disabled={isLoading || selectedAssets.length == 0}
             onClick={() => {
               if (!isLoading && selectedAssets.length > 0) {
                 setIsLoading(true);

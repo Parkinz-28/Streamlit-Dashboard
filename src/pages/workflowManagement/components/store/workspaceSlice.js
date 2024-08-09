@@ -31,7 +31,6 @@ const getOperatingPoint = (parameterKey)=>{
 const initialState = {
   OperatingPoint: null,
   shouldTriggerCalculation: false,
-  reactFlowInstance: null,
   selectedProject: null,
   selectedStudy: null,
   selectedDropDownVersion: "",
@@ -118,9 +117,7 @@ const initialState = {
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
-  openTaskHistoryView: false,
-  openHistoryDialogView: false,
-  isWorkspaceOutdated: false
+  isWorkspaceOutdated: false,
 };
 
 PropTypes.checkPropTypes(
@@ -279,19 +276,29 @@ export const workspaceSlice = createSlice({
     updateControlPanelValues: (state, action) => {
       const { parameterKey, valueKey, value, eventType} =
         action.payload;  
-      const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
-      const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)
-      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      const selectedNode = state.canvas.selectedNode;
+      const inputValues = selectedNode.Input.initInputValues;
+      const parameterPath = inputValues?.[parameterKey]?.path;  
+      const paramObject = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
+      let initParamObject = inputValues?.[parameterKey];
       const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
+      
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
         state.OperatingPoint = getOperatingPoint(parameterKey);
       }
-      if(TSE_TASK_IDS.includes(state.canvas.selectedNode?.nodeDetails?.data?.taskId)){
-        const {model,initValues} = handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode?.Input?.initInputValues,parameterKey, valueKey,state.canvas.selectedNode?.Input?.default_Value);
-        state.canvas.selectedNode.Input.Input_jsonb=model;
-        state.canvas.selectedNode.Input.initInputValues=initValues;
+
+      const taskId = selectedNode.nodeDetails?.data?.taskId;
+
+      if( CTL_HARMONICS_TASKID.includes(taskId)) {
+        const getFileNumbers = isCTLModulationParameter(parameterKey, inputValues, selectedNode);
+        state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
+      }
+      if(TSE_TASK_IDS.includes(taskId)){
+        const {model,initValues} = handleTSERules(selectedNode.Input.Input_jsonb, inputValues, parameterKey, valueKey,selectedNode?.Input?.default_Value);
+        selectedNode.Input.Input_jsonb=model;
+        selectedNode.Input.initInputValues=initValues;
       }
       if ((paramObject[valueKey]?.validation_rules && (eventType === EventType.Blur || eventType === EventType.onChange)) || (eventType === EventType.Submit)) {
         handleErrors(
@@ -302,12 +309,12 @@ export const workspaceSlice = createSlice({
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
-        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
+        loopingOverRules(paramObject[valueKey]?.rules, selectedNode.Input.Input_jsonb, selectedNode?.InputMetadata, inputValues)
       }
       const hasAnyError = updateErrorsWhileDeletion(
-        state.canvas.selectedNode.Input.Input_jsonb,
+        selectedNode.Input.Input_jsonb,
       );
-      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+      selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
     updateArresterTableData: (state, action) => {
@@ -653,12 +660,6 @@ export const workspaceSlice = createSlice({
     getPublishedButtonStatus: (state, action) => {
       state.isEyeCanvasPublished = action.payload
     },
-    setOpenTaskHistoryView: (state, action) => {
-      state.openTaskHistoryView = action.payload
-    },
-    setOpenHistoryDialogView: (state, action) => {
-      state.openHistoryDialogView = action.payload
-    },
     setAssetList: (state, action) => {
       state.assetList = action.payload
     },
@@ -723,10 +724,8 @@ export const {
   setOpenOutdatedContextPopup,
   getPublishedButtonStatus,
   setAssetList,
-  setOpenTaskHistoryView,
-  setOpenHistoryDialogView,
   getStatusOfPublishBtnOnCanvasLoad,
-  getFileEstimationOnCtrlPanelLoad
+  getFileEstimationOnCtrlPanelLoad,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

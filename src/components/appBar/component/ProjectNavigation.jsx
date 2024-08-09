@@ -1,3 +1,4 @@
+import React from "react";
 import { useTheme } from "@mui/styles";
 
 const ProjectNavigation = (props) => {
@@ -21,4 +22,4 @@ const ProjectNavigation = (props) => {
   );
 };
 
-export default ProjectNavigation;
+export default React.memo(ProjectNavigation);

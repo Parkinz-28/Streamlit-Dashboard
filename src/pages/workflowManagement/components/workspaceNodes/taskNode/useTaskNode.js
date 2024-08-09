@@ -2,9 +2,10 @@ import { useEffect, useState,useRef } from "react";
 import { useSubscription } from "@apollo/client";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from 'react-router-dom';
 
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
-import { NODE_TEXT, DOT,  NODE_IDS, NODE_NAME } from "@core/constants";
+import { NODE_TEXT, DOT, ID } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 const useTaskNode = (props) => {
@@ -18,7 +19,7 @@ const useTaskNode = (props) => {
   const [checkRightClick, setCheckRightClick] = useState(false);
   const { t } = useTranslation();
   const textareaRef = useRef(null);
-
+  const [searchParams] = useSearchParams();
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -37,6 +38,7 @@ const useTaskNode = (props) => {
       },
     }
   );
+  const taskInstanceId = searchParams.get(ID);
 
   useEffect(() => {
     setInitialText(text);
@@ -168,7 +170,8 @@ const useTaskNode = (props) => {
     setCheckRightClick,
     checkRightClick,
     textareaRef,
-    selectedStudyId
+    selectedStudyId,
+    taskInstanceId
   };
 };
 

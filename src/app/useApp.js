@@ -8,7 +8,7 @@ import { handleLogout } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setBannerDetails, setPrivileges, setViewerRole } from "./appSlice";
-import ROUTECONTANT from "@core/routeConstants.js";
+import ROUTECONSTANT from "@core/routeConstants.js";
 import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
@@ -37,7 +37,7 @@ const useApp = () => {
     email_id: userDetails?.username,
     user_id: userDetails?.idTokenClaims?.oid,
     given_name: nameSplit?.length > 0 ? nameSplit[0] : "",
-    family_name: nameSplit?.length > 0 ? nameSplit[1] : "",
+    family_name: nameSplit?.length > 0 ? nameSplit.slice(1).join(' ') : "",
     my_roles: {
       data: rolesArray,
       on_conflict: {
@@ -73,7 +73,7 @@ const useApp = () => {
                 (error?.message?.includes(NO_ROLE_MESSAGE) !== -1 || error?.message?.includes(WAIT_FOR_INITLIZATION) === -1)) &&
               userInfo?.my_roles?.data !== undefined
             ) {
-              Navigate(`/${ROUTECONTANT.NOACCESS}`);
+              Navigate(`/${ROUTECONSTANT.NOACCESS}`);
             } else {
               setApiCalled(false); // Reset the flag in case of an error
             }

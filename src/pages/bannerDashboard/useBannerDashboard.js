@@ -11,7 +11,7 @@ import { UPDATE_BANNER_SETTINGS } from "@core/services/dataService/projects/muta
 import { GET_BANNER_TYPE, GET_BANNER } from "@core/services/dataService/shared/queries";
 import { setHomeButtonClicked, setWorkSpaceStatus, setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useNavigate } from "react-router-dom";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
 
 const useBannerDashboard = () => {
@@ -203,7 +203,7 @@ const useBannerDashboard = () => {
     );
     getBannerResponse?.then(
       (res) => {
-        Navigate(`/${ROUTECONTANT.PROJECT}`)
+        Navigate(`/${ROUTECONSTANT.PROJECT}`)
         displaySuccessSnackBar(t("SettingsSaved"))
       }).catch((error) => {
         displayErrorSnackBar(error)
@@ -241,7 +241,7 @@ const useBannerDashboard = () => {
   const onConfirmation = () => {
     dispatch(setWorkSpaceStatus(true));
     dispatch(setHomeButtonClicked(false));
-    Navigate(`/${ROUTECONTANT.PROJECT}`)
+    Navigate(`/${ROUTECONSTANT.PROJECT}`)
   };
 
   const closeConfirmation = () => {

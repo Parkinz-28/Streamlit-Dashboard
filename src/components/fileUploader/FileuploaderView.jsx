@@ -1,14 +1,14 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   HvFileUploader,
   HvPanel,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
 import { Fail } from "@hitachivantara/uikit-react-icons";
-
+import { makeStyles } from "@mui/styles";
+import { ZIP_FORMAT } from "@core/constants";
+import PropTypes from "prop-types";
 import useFileUploader from "./useFileUploader";
 
 const useStyles = makeStyles((theme) => ({
@@ -57,6 +57,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
 }));
+
 const FileUploaderView = (props) => {
   const [list, setList] = useState([]);
   const classes = useStyles();
@@ -105,7 +106,7 @@ FileUploaderView.propTypes = {
 
 FileUploaderView.defaultProps = {
   fileNumberLimit: 1,
-  fileExtensions: [".zip"],
+  fileExtensions: [ZIP_FORMAT],
   maxFileSize: 4, // size in MB
 };
-export default FileUploaderView;
+export default React.memo(FileUploaderView);

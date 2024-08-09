@@ -417,6 +417,7 @@ const DataBindingView = (props) => {
     isParameterDropdownOpen,
     buttonLoader
   } = useDataBinding(props);
+  
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
    const nodeExcutionStyle = `${(status === integratorStatus.Outdated || 
@@ -513,7 +514,6 @@ const DataBindingView = (props) => {
   };
 
   const suggestionData = (suggestionList) => {
-  
     return suggestionList.map((arr) => {
         let isDisabled =
           arr?.status === taskExecutionStatus.Uninitialized ||

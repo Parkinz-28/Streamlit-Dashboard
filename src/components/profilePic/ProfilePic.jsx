@@ -1,3 +1,4 @@
+import React from "react";
 import { HvAvatar, HvLoading } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
@@ -48,4 +49,4 @@ ProfilePic.defaultProps = {
   size: "SM",
   bgColor: "acce1",
 };
-export default ProfilePic;
+export default React.memo(ProfilePic);
