@@ -131,7 +131,6 @@ const useApp = () => {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
-    getBannerDetails,
     getBannerDetails
   };
 };
