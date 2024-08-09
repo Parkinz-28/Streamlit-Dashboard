@@ -1,4 +1,4 @@
-import { People, Alert, Settings } from "@hitachivantara/uikit-react-icons";
+import { People, Alert, Settings, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvHeader,
   HvButton,
@@ -8,7 +8,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import StudyLogo from "./component/StudyLogo";
@@ -18,7 +17,8 @@ import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { ERROR_CODE_NO_ACCESS } from "@core/constants"
+import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
+import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 
 const AppBarView = () => {
   const {
@@ -32,11 +32,11 @@ const AppBarView = () => {
     setAnchorEl,
     onRoleNavigate,
     userInfo,
-    projectDetail,
     openCloseConfirmationDialog,
     setOpenCloseConfirmationDialog,
     redirectToLogout,
-    projectInfo
+    projectInfo,
+    updatedBannerDetails
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -93,13 +93,49 @@ const AppBarView = () => {
         background: theme.hv.palette.atmosphere.atmos,
       },
     },
+    variantTestStyle: {
+      "& .HvTypography-normalText": {
+        lineHeight: "21px !important"
+      }
+    },
+    BannerContentStyle: {
+      display: "flex",
+      float: "left",
+      width: "100%",
+      "& .HvBannerContent": {
+        height: "48px !important"
+      },
+      "& .HvActionContainer-actionContainer": {
+        height: "32px",
+        display: "none"
+      },
+      "& .HvMessageContainer-message": {
+        maxWidth: "100%",
+        height: "21px"
+      },
+      "& HvBannerContent-message": {
+        padding: "8px"
+      },
+      "& .HvBannerContent-outContainer": {
+        float: "left"
+      }
+    },
   }));
   const classes = useStyles();
   const appStyles = defaultAppStyles();
   const { t } = useTranslation();
-
+  const homePage = window.location.pathname === URL_PROJECT;
   return (
     <>
+      {homePage && updatedBannerDetails?.is_active && <div className={classes.BannerContentStyle}>
+        <BannerContent
+          classes={{ root: classes.variantTestStyle }}
+          customIcon={updatedBannerDetails?.banner_type === INFO_TYPE ? <Info /> : ""}
+          showIcon
+          content={updatedBannerDetails?.banner_text}
+          variant={BANNER_VARIENT_MAP[updatedBannerDetails?.banner_type] || updatedBannerDetails?.banner_type.toLowerCase()}
+        />
+      </div>}
       <HvHeader
         position="fixed"
         className={classes.appBorder}

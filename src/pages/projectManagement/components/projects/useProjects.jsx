@@ -13,7 +13,7 @@ import { useSelector } from "react-redux";
 const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
   const { instance } = useMsal();
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
-  const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail?.banner[0]);
+  const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail);
 
   useEffect(() => pinnedProjectRefetch())
   /**
@@ -35,7 +35,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
   const projectCardDisplay = (data, index) => {
-    return <ProjectCard data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
+    return <ProjectCard data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key={index} />
   }
 
   return {
