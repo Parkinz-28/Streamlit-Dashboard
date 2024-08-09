@@ -24,7 +24,6 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import useMinMaxDialog from "./useMinMaxDialog";
 import { PARAMETER, COMPLEX, STRING } from "@core/constants";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -99,7 +98,7 @@ const useStyles = makeStyles((theme) => ({
     lineHeight: "20px",
     letterSpacing: "0.36px",
     margin: "10px 0 15px 0",
-    paddingLeft:"16px"
+    paddingLeft: "16px"
   },
   parameterEmpty: {
     fontSize: "10px",
@@ -122,11 +121,11 @@ const useStyles = makeStyles((theme) => ({
   tagsInput: {
     display: "block",
     height: "30px",
-    "& .HvTagsInput-singleLine":{
+    "& .HvTagsInput-singleLine": {
       overflowX: "auto",
       overflowY: "hidden",
     },
-    "& .HvTagsInput-singleLine::-webkit-scrollbar":{
+    "& .HvTagsInput-singleLine::-webkit-scrollbar": {
       display: "none",
     },
   },
@@ -190,9 +189,6 @@ const MinMaxDialogView = (props) => {
     taskSelected,
     parametercheckedChange,
     loading,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    onConfirmationClick,
     outdatedPopup,
     tagsFocus,
     setTagsFocus
@@ -270,181 +266,171 @@ const MinMaxDialogView = (props) => {
   };
 
   return (
-    <>
-      <HvDialog
-        disableBackdropClick
-        id="MinMaxDialog"
-        open={props.open}
-        className={styling.dialogPopUp}
-        onClose={onMinMaxCloseClick}
+    <HvDialog
+      disableBackdropClick
+      id="MinMaxDialog"
+      open={props.open}
+      className={styling.dialogPopUp}
+      onClose={onMinMaxCloseClick}
+    >
+      <HvDialogTitle
+        id="min-max-title"
+        className={styling.dialogTitle}
+        customIcon={<img alt='' src={ICONS.BINDTITLE} />}
+        onClick={handleCloseDropDown}
       >
-        <HvDialogTitle
-          id="min-max-title"
-          className={styling.dialogTitle}
-          customIcon={<img alt='' src={ICONS.BINDTITLE} />}
-          onClick={handleCloseDropDown}
-        >
-          {t("SelectParameters")}
-        </HvDialogTitle>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          mode="onBlur"
-          autoComplete="off"
-        >
-          <HvDialogContent className={styling.contentBox}>
-            <HvGrid container spacing={1} className={styling.dropDown}>
-              <HvGrid item xs={4} className={styling.dropDownContainer} onClick={handleCloseDropDown}>
-                <HvTypography
-                  variant={"xxsTitle"}
-                  className={styling.dialogSubTitle}
-                >
-                  {t("SourcesDatasetLabel")}
-                </HvTypography>
+        {t("SelectParameters")}
+      </HvDialogTitle>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        mode="onBlur"
+        autoComplete="off"
+      >
+        <HvDialogContent className={styling.contentBox}>
+          <HvGrid container spacing={1} className={styling.dropDown}>
+            <HvGrid item xs={4} className={styling.dropDownContainer} onClick={handleCloseDropDown}>
+              <HvTypography
+                variant={"xxsTitle"}
+                className={styling.dialogSubTitle}
+              >
+                {t("SourcesDatasetLabel")}
+              </HvTypography>
+              <Controller
+                name="taskField"
+                control={control}
+                render={({ field: { name } }) => (
+                  <HvDropdown
+                    name={name}
+                    id="dropdownOperator"
+                    aria-label="Single selection"
+                    hasTooltips={true}
+                    label={t("TaskExecutableLabel")}
+                    values={task}
+                    disablePortal={true}
+                    status={parseStatus(name)}
+                    statusMessage={parseStatusMessage(name)}
+                    onChange={(e, item) => {
+                      setValue(name, e ? e.id : "", { shouldValidate: true });
+                      handleTaskChange(e, item, name);
+                    }}
+                  />
+                )}
+              />
+            </HvGrid>
+            {taskSelected && (
+              <HvGrid item xs={8} className={styling.inputTagContainer}>
                 <Controller
-                  name="taskFiled"
+                  name="subTask"
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvDropdown
+                    <HvTagsInput
                       name={name}
-                      id="dropdownOperator"
-                      aria-label="Single selection"
-                      hasTooltips={true}
-                      label={t("TaskExecutableLabel")}
-                      values={task}
-                      disablePortal={true}
-                      status={parseStatus(name)}
-                      statusMessage={parseStatusMessage(name)}
-                      onChange={(e, item) => {
-                        setValue(name, e ? e.id : "", { shouldValidate: true });
-                        handleTaskChange(e, item, name);
+                      className={styling.tagsInput}
+                      autoComplete="off"
+                      id="SubTask-Selection"
+                      label={t("Tasks")}
+                      onFocus={() => {
+                        handleOpenDropDown();
+                        setTagsFocus(true);
                       }}
+                      onBlur={() => setTagsFocus(false)}
+                      onDelete={(e, value) => {
+                        handleSubTaskChange(value.label);
+                      }}
+                      classes={{
+                        suggestionsContainer: styling.suggestionsContainer,
+                      }}
+                      placeholder={t("SelectTaskLabel")}
+                      status={(!tagsFocus) ? parseStatus(name) : ""}
+                      statusMessage={(!tagsFocus) ? parseStatusMessage(name) : ""}
+                      value={selectSubTaskChecked}
                     />
                   )}
                 />
-              </HvGrid>
-              {taskSelected && (
-                <HvGrid item xs={8} className={styling.inputTagContainer}>
-                  <Controller
-                    name="subTask"
-                    control={control}
-                    render={({ field: { name } }) => (
-                      <HvTagsInput
-                        name={name}
-                        className={styling.tagsInput}
-                        autoComplete="off"
-                        id="SubTask-Selection"
-                        label={t("Tasks")}
-                        onFocus={()=>{
-                          handleOpenDropDown();
-                          setTagsFocus(true);
-                        }}
-                        onBlur={()=>setTagsFocus(false)}
-                        onDelete={(e, value) => {
-                          handleSubTaskChange(value.label);
-                        }}
-                        classes={{
-                          suggestionsContainer: styling.suggestionsContainer,
-                        }}
-                        placeholder={t("SelectTaskLabel")}
-                        status={(!tagsFocus)? parseStatus(name):""}
-                        statusMessage={(!tagsFocus)? parseStatusMessage(name):""}
-                        value={selectSubTaskChecked}
-                      />
-                    )}
-                  />
-                  {openSubTask && selectSubTask && selectSubTask.length > 0 && (
-                    <HvPanel classes={{ root: styling.panelRoot }}>
-                      <HvSelectionList
-                        classes={{ root: styling.selectionListRoot }}
-                        id="selectionList"
-                      >
-                        {selectSubTask &&
-                          selectSubTask?.sort((a, b) =>
+                {openSubTask && selectSubTask && selectSubTask.length > 0 && (
+                  <HvPanel classes={{ root: styling.panelRoot }}>
+                    <HvSelectionList
+                      classes={{ root: styling.selectionListRoot }}
+                      id="selectionList"
+                    >
+                      {selectSubTask &&
+                        selectSubTask?.sort((a, b) =>
                           a.label.localeCompare(b.label, "en", {
                             numeric: true,
                           })
                         ).map((item, i) => (
-                            <HvCheckBox
-                              key={i}
-                              label={
-                                <HvOverflowTooltip
-                                  data={item.label}
-                                  placement="top"
-                                />
-                              }
-                              value={item.label}
-                              checked={item.selected}
-                              className={styling.tagCheckBox}
-                              onChange={(_evt, checked) =>
-                                handleSubTaskChange(_evt.target.value)
-                              }
-                            />
-                          ))}
-                      </HvSelectionList>
-                    </HvPanel>
-                  )}
-                </HvGrid>
-              )}
-            </HvGrid>
-            <HvTypography
-              variant={"xxsTitle"}
-              className={styling.dialogTitlePara}
-              onClick={handleCloseDropDown}
-            >
-              {t("Parameters")}
-            </HvTypography>
-            <HvWarningText
-              isVisible={
-                parseStatusMessage("parameter") &&
+                          <HvCheckBox
+                            key={i}
+                            label={
+                              <HvOverflowTooltip
+                                data={item.label}
+                                placement="top"
+                              />
+                            }
+                            value={item.label}
+                            checked={item.selected}
+                            className={styling.tagCheckBox}
+                            onChange={(_evt, checked) =>
+                              handleSubTaskChange(_evt.target.value)
+                            }
+                          />
+                        ))}
+                    </HvSelectionList>
+                  </HvPanel>
+                )}
+              </HvGrid>
+            )}
+          </HvGrid>
+          <HvTypography
+            variant={"xxsTitle"}
+            className={styling.dialogTitlePara}
+            onClick={handleCloseDropDown}
+          >
+            {t("Parameters")}
+          </HvTypography>
+          <HvWarningText
+            isVisible={
+              parseStatusMessage("parameter") &&
                 selectSubTaskChecked.length > 0
-                  ? true
-                  : false
-              }
-            >
-              {parseStatusMessage("parameter")}
-            </HvWarningText>
-            {selectSubTaskChecked &&
+                ? true
+                : false
+            }
+          >
+            {parseStatusMessage("parameter")}
+          </HvWarningText>
+          {selectSubTaskChecked &&
             !loading &&
             selectSubTaskChecked.length > 0 ? (
-              getAccordion()
-            ) : (
-              <div className={styling.buttonsWrapper} onClick={handleCloseDropDown} role="button" tabIndex={0} onKeyDown={handleCloseDropDown}>
-                <img alt='' src={ICONS.LIST} />
-                <HvTypography
-                  variant={"sectionTitle"}
-                  component="p"
-                  className={styling.parameterEmpty}
-                >
-                  {t("AddSourcetoselectParameters")}
-                </HvTypography>
-              </div>
-            )}
-          </HvDialogContent>
-          <HvDialogActions onClick={handleCloseDropDown}>
-            <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
-              {t("Cancel")}
-            </HvButton>
-            <HvButton
-              id="Submit"
-              category="primary"
-              type="submit"
-              onClick={onSubmit}
-              disabled={outdatedPopup}
-            >
-              {t("SubmitBtnLabel")}
-            </HvButton>
-          </HvDialogActions>
-        </form>
-      </HvDialog>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={onConfirmationClick}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          messageId={t("OnCancelConfimationMessage")}
-        />
-      )}
-    </>
+            getAccordion()
+          ) : (
+            <div className={styling.buttonsWrapper} onClick={handleCloseDropDown} role="button" tabIndex={0} onKeyDown={handleCloseDropDown}>
+              <img alt='' src={ICONS.LIST} />
+              <HvTypography
+                variant={"sectionTitle"}
+                component="p"
+                className={styling.parameterEmpty}
+              >
+                {t("AddSourcetoselectParameters")}
+              </HvTypography>
+            </div>
+          )}
+        </HvDialogContent>
+        <HvDialogActions onClick={handleCloseDropDown}>
+          <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
+            {t("Cancel")}
+          </HvButton>
+          <HvButton
+            id="Submit"
+            category="primary"
+            type="submit"
+            onClick={onSubmit}
+            disabled={outdatedPopup}
+          >
+            {t("SubmitBtnLabel")}
+          </HvButton>
+        </HvDialogActions>
+      </form>
+    </HvDialog>
   );
 };
 

@@ -24,15 +24,15 @@ import {
   HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 
+import { ICONS } from "@assets/icons/icons";
+import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
+import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
+import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import {
   setIsDirtyArresterTable,
   updateSelectedArresterTableRecord,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
-import { ICONS } from "@assets/icons/icons";
-import { ENERGYFACTOR, ARRESTERTYPE } from "@core/constants";
-import { ORIGINAL, CELL, ENERGYCOL, AC_DC_ARRESTOR_GROUP_IDS, AC_ARRESTER_PARAMS, DC_ARRESTER_PARAMS } from "@core/constants.js"; 
-import { getParsedValues } from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -324,33 +324,30 @@ const useStyles = makeStyles((theme) => ({
 }));
 const SecondTableSelector = (props) => {
   const classes = useStyles();
-  const generateArresterData = useSelector(
-    (store) => store.arresterTableStore.generateArresterData
-  );
-  const currentSharingParam = useSelector(
-    (store) => store.arresterTableStore.currentSharingParam
-  );
-  const insertValueToggle = useSelector(
-    (store) => store.arresterTableStore.insertValueToggle
-  );
-  const getArresterTableData = generateArresterData?.Arrester_Table;
-  const [data, setData] = useState();
   const dispatch = useDispatch();
-  const [headerValues, setHeaderValues] = useState();
   const {
     updateValueForCurrentSharingParam,
     onGenerateClick,
     isLoading,
     validationCheckCurrentParams,
-    selectedNode
+    selectedNode,
+    isArchivedOrPublished,
+    currentSharingParam,
+    insertValueToggle,
+    generateArresterData
   } = useArresterTable();
+
+  const [data, setData] = useState();
+  const [headerValues, setHeaderValues] = useState();
   const [checkedIndex, setCheckedIndex] = useState(null);
   const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
+  
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
+  const getArresterTableData = generateArresterData?.Arrester_Table;
   let indexColumn = 0;
   let spliceHeader = [];
 
@@ -402,7 +399,7 @@ const SecondTableSelector = (props) => {
                     : cellData.cell.row.original.index === checkedIndex
                 }
                 className={classes.tableRadioButton}
-                readOnly={props.isProjectArchived|| props.isViewerRole}
+                readOnly={isArchivedOrPublished|| props.isViewerRole}
               />
             </>
           );
@@ -554,13 +551,13 @@ const SecondTableSelector = (props) => {
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     readOnly={
-                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || props.isProjectArchived ||  props.isViewerRole
+                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || isArchivedOrPublished ||  props.isViewerRole
                     }
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={ e?.value.value }
                     classes={{
                       label: `${classes.label}`,
-                      input: `${e.groupKey === ENERGYFACTOR || props.isProjectArchived ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
+                      input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,
                     }}
                     className={`${e.groupKey === ENERGYFACTOR ? classes.readonly : classes.inputStyle}`}
                     disableClear={true}
@@ -572,7 +569,7 @@ const SecondTableSelector = (props) => {
                       );
                     }}
                     onBlur={(event) => {
-                      if (!props.isProjectArchived && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
+                      if (!isArchivedOrPublished && !props.isViewerRole && !(e.groupKey === ARRESTERTYPE || e.groupKey === ENERGYFACTOR)) {
                         let parsedValue = getParsedValues(event?.target?.value)
                         updateValueForCurrentSharingParam(
                           e.groupKey,
@@ -607,7 +604,7 @@ const SecondTableSelector = (props) => {
                     let key = e?.groupKey;
                     updateValueForCurrentSharingParam(key, value, key);
                   }}
-                  readOnly={props.isProjectArchived || props.isViewerRole}
+                  readOnly={isArchivedOrPublished || props.isViewerRole}
                 ></HvInput>
               )}
             </div>
@@ -621,7 +618,7 @@ const SecondTableSelector = (props) => {
             props.handleCurrentSharing();
           }}
           disabled={
-            props.isProjectArchived || props.isViewerRole
+            isArchivedOrPublished || props.isViewerRole
           }
         >
           {t("CurrentSharing")}
@@ -719,7 +716,6 @@ const SecondTableSelector = (props) => {
   );
 };
 SecondTableSelector.propTypes = {
-  isProjectArchived: PropTypes.bool,
   isViewerRole: PropTypes.bool,
   groupId: PropTypes.number,
   isLoading: PropTypes.bool,
@@ -727,7 +723,6 @@ SecondTableSelector.propTypes = {
 };
 
 SecondTableSelector.defaultProps = {
-  isProjectArchived: false,
   isViewerRole: false
 }
 export default React.memo(SecondTableSelector);

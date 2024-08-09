@@ -1,46 +1,55 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Group from "./dataModelTable/Group";
 import { MODEL_KEYS } from "@core/constants";
 import { useSelector } from "react-redux";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
+
 function DataModelTable(props) {
+  const { displayFormulaDialogWindow } = props;
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
-  const { aggregatorPanel, displayFormulaDialogWindow, executionStatus } = props;
+  const [filteredGroups, setFilteredGroups] = useState([]);
+
+  useEffect(() => {
+    if (InputGroups && window.Worker) {
+      const newWorker = new Worker(new URL('./worker/GroupWorker.js', import.meta.url));
+      newWorker.postMessage({ type: MODEL_KEYS.Group, payload: InputGroups });
+
+      newWorker.onmessage = function (e) {
+        setFilteredGroups(e.data);
+      };
+
+      return () => {
+        newWorker.terminate();
+      };
+    }
+  }, [InputGroups]); 
+
+
   const getAccordion = () => {
-    if (InputGroups) {
-      return Object.entries(JSON.parse(JSON.stringify(InputGroups)))
-        .filter(([itemKey, item]) => item.type === MODEL_KEYS.Group)
-        .sort(([a,aitem], [b,bitem]) => aitem.order - bitem.order)
+      return filteredGroups
         .map(([groupKey, group]) => {
           return (
             <Group
               key={groupKey} 
               groupKey={groupKey} 
-              groupDetails={group} 
-              aggregatorPanel={aggregatorPanel} 
+              groupDetails={group}
               displayFormulaDialogWindow={displayFormulaDialogWindow} 
-              executionStatus={executionStatus}
             />
           );
         });
-    }
   };
 
     return (
     <>
-      {getAccordion()}
+      {filteredGroups?.length > 0 ? getAccordion() : <HvLoading style={{height: "100%"}}/>}
     </>
   );
 }
 
 DataModelTable.propTypes = {
-  aggregatorPanel: PropTypes.bool,
-  displayFormulaDialogWindow: PropTypes.bool,
-  executionStatus: PropTypes.string
-};
-DataModelTable.defaultProps = {
-  aggregatorPanel: false,
+  displayFormulaDialogWindow: PropTypes.func
 };
 
-export default DataModelTable;
+export default React.memo(DataModelTable);

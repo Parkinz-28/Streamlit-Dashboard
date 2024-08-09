@@ -8,8 +8,10 @@ import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
 import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 
+
 const AggIntNodes = (props) => {
   const { statusData, gatorId } = useAggIntNodes(props);
+
 
   const useStyles = makeStyles((theme) => ({
     notExecutedStyle: {
@@ -136,6 +138,8 @@ const AggIntNodes = (props) => {
   }));
 
   const classes = useStyles();
+  const isSelected = props?.data?.id === gatorId;
+  const checkClassesIfPublished = props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode;
 
   const checkPulledStatusApplyClass = (statusData) => {
     const isSelected = props?.data?.id === gatorId;
@@ -174,6 +178,7 @@ const AggIntNodes = (props) => {
     }
     return nodeColor;
   };
+
   return (
     <>
       <>
@@ -186,7 +191,7 @@ const AggIntNodes = (props) => {
                   : ""
               }
               ${
-                props?.data?.id === gatorId ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+                isSelected ? checkClassesIfPublished : ""
               }` 
             }
             >
@@ -244,9 +249,9 @@ const AggIntNodes = (props) => {
   );
 };
 AggIntNodes.propTypes = {
-  selected: PropTypes.bool,
   data: PropTypes.shape({
-    isPublished: PropTypes.bool
+    isPublished: PropTypes.bool,
+    id: PropTypes.string
   }),
   type: PropTypes.string
 };

@@ -1,6 +1,8 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
+import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvDropdown,
   HvInput,
@@ -10,11 +12,7 @@ import {
   HvTooltip,
   HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
-import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
-import { useTranslation } from "react-i18next";
 
-import useArresterTable from "../useArresterTable";
-import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import {
   CONFIG_TYPE,
   NAME,
@@ -28,11 +26,12 @@ import {
 } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
+import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import useArresterTable from "../useArresterTable";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
@@ -209,15 +208,15 @@ const FirstTableSelector = (props) => {
   const appStyles = defaultAppStyles();
   const styling = useStyles();
   const dispatch = useDispatch();
-  const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const {displayEdit, closingBindingPopup, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+
+  const { displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
-    setBindingItemData,
+    setBindingItemData, isViewerRole,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog, selectedTaskNodeDetails, isMMTNode, tempInputMetaData,initArresterInputData, autoBindClickHandler } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, selectedTaskNodeDetails, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
-  }
+  };
 
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
@@ -247,7 +246,7 @@ const FirstTableSelector = (props) => {
           onClick={() => {
             autoBindClickHandler();
           }}
-          disabled={props.isProjectArchived || isViewerRole}
+          disabled={isArchivedOrPublished || isViewerRole}
           startIcon={
             <img
               alt=""
@@ -289,7 +288,7 @@ const FirstTableSelector = (props) => {
                     value={initArresterInputData[item.groupKey].value}
                     disableClear={true}
                     inputProps={{ autoComplete: "off" }}
-                    readOnly={(props.isProjectArchived && isViewerRole)|| item.groupKey === CONFIG_TYPE}
+                    readOnly={(isArchivedOrPublished && isViewerRole)|| item.groupKey === CONFIG_TYPE}
                   ></HvInput>
                 </div>
                 ):
@@ -307,7 +306,7 @@ const FirstTableSelector = (props) => {
                         };
                       })
                     }
-                    readOnly={props.isProjectArchived || isViewerRole}
+                    readOnly={isArchivedOrPublished || isViewerRole}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -396,7 +395,7 @@ const FirstTableSelector = (props) => {
                             );
                             dispatch(setIsDirtyArresterTable(true));
                           }}
-                          readOnly={ props.isProjectArchived  || item.groupKey === NAME || isViewerRole}
+                          readOnly={isArchivedOrPublished || item.groupKey === NAME || isViewerRole}
                         ></HvInput>
                       </div>
                     )}
@@ -409,7 +408,7 @@ const FirstTableSelector = (props) => {
             </div>
           </div>
           <>
-            {!props.isProjectArchived && !isViewerRole && item?.errors && item?.errors.length > 0 && (
+            {!isArchivedOrPublished && !isViewerRole && item?.errors && item?.errors.length > 0 && (
               <div
                 className={styling.warningStyle}
                 data-length={item?.errors[0].length}
@@ -434,7 +433,6 @@ const FirstTableSelector = (props) => {
           setSourceNodeName={setSourceNodeName}
           title={bindingItemData?.groupKey}
           isAggrigator={false}
-          isMMT={isMMTNode}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data.taskId}
           boundDataCallBack={boundDataCallBack}
@@ -459,23 +457,11 @@ const FirstTableSelector = (props) => {
         taskLabel={selectedTaskNodeDetails?.data?.label}
         targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
-      {
-        openNavigateConfirmationDialog && (
-          <ConfirmationDialogView
-            confirmationMsg={openNavigateConfirmationDialog}
-            setConfirmationMsg={setNavigateOpenConfirmationDialog}
-            onConfirmation={() => {
-              closingBindingPopup('');
-            }}
-            messageId={t("FormulaDialogClosingMessage")}
-          />
-        )}
     </div>
   );
 }
 
 FirstTableSelector.propTypes={
-  isProjectArchived: PropTypes.bool,
   taskID: PropTypes.number
 }
 export default React.memo(FirstTableSelector);

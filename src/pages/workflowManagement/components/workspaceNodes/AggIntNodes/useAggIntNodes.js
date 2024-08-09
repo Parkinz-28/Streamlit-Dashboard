@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { useSubscription } from "@apollo/client";
 import { ID } from "@core/constants";
 import { GET_INTEGRATOR_SUBSCRIPTION_DATA } from "@core/services/dataService/workSpace/subscription.js";
@@ -9,7 +9,6 @@ import { setStudyStatus } from "@pages/workflowManagement/workspaceManagementSli
 const useAggIntNodes = (props) => {
   const dispatch = useDispatch();
   const [searchParam] = useSearchParams();
-
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );

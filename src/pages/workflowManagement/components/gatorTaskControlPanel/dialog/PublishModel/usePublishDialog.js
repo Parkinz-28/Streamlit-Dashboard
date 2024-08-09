@@ -9,20 +9,18 @@ import { sasApiRequest } from "@core/services/authService/authConfig";
 
 import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
-import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
 import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import { studyPublishRequest } from "@core/services/executionService/studyPublishRequest";
 
 const usePublishDialog = (props) => {
     const { t } = useTranslation();
-    const { instance } = useMsal();
+    const { displayDefaultConfirmation } = useConfirmationService();
     const [searchParams, setSearchParams] = useSearchParams();
     const [isDirty, setIsDirty] = useState(false);
-    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [publishApproveToggle, setPublishApproveToggle] = useState(false);
     const [releaseNote,setReleaseNote] = useState("");
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
@@ -33,9 +31,6 @@ const usePublishDialog = (props) => {
     const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
     const dispatch = useDispatch();
     const { displaySuccessSnackBar } = useSnackBarService();
-    const [publishStudy] = useMutation(PUBLISH_AGGREGATOR, {
-        fetchPolicy: "no-cache",
-      });
     /**
      * Form Validation schema
     */
@@ -55,7 +50,7 @@ const usePublishDialog = (props) => {
 
     const onPublishCloseClick = () => {
         if (isDirty === true) {
-            setOpenConfirmationDialog(true);
+            displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
         }
         else {
             props.closeDialog();
@@ -147,7 +142,7 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus,
+        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, publishApproveToggle, isPublished, releasedNotes,outputStatus,
         isEyeCanvasPublished
     };
 }

@@ -86,4 +86,4 @@ AddedStationHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default AddedStationHistoryView;
+export default React.memo(AddedStationHistoryView);

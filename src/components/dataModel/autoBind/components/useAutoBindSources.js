@@ -1,12 +1,12 @@
 import { useEffect,useState } from 'react';
-import { useLazyQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus } from '../store/autoBindSlice';
-import { GET_MAPPING_PARAMETERS } from "@core/services/dataService/workSpace/queries";
+import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { SKIPPED_PARAMS_REASON } from '@core/constants';
+import { SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR } from '@core/constants';
+import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
  
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
@@ -14,7 +14,7 @@ const useAutoBindSources = (props) => {
     const [anchorEl, setAnchorEl] = useState(null)
     const [hoveredRow, setHoveredRow] = useState([])
     const { workSpaceId, TargetInstance } = props;
-    const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS, { fetchPolicy: 'no-cache' });
+    const [getMappingParameters, { loading: parametersLoading  }] = useMutation(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
       );
@@ -22,7 +22,7 @@ const useAutoBindSources = (props) => {
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
     const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation();
-    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading } = useSelector(
+    const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading, targetColumnSuggestions } = useSelector(
         (state) => {
             const store = state.autoBindStore;
             return {
@@ -31,7 +31,8 @@ const useAutoBindSources = (props) => {
                 sourceSuggestions: store.sourceSuggestions || [],
                 selectedSourceNodes: store.selectedSourceNodes || [],
                 shouldRefreshParameterMappings: store.shouldRefreshParameterMappings || false,
-                appliedMappings: store.mappings.appliedMappings || []
+                appliedMappings: store.mappings.appliedMappings || [],
+                targetColumnSuggestions: store.targetColumnSuggestions || []
             }
         }
     );
@@ -42,21 +43,25 @@ const useAutoBindSources = (props) => {
             dispatch(updateLoadingDataStatus(true));
             const sourceInstances = selectedSourceNodes.map((node) => {
                 return {
-                    "instance_id": node?.sourceInstance?.nodeId,
-                    "precedence": node?.precedence  
+                    "node_id": node?.sourceInstance?.nodeId,
+                    "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumn : ''
                 }
             }) || [];
+            const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.label;
                 getMappingParameters({
                     variables: {
                         "workspaceid": workSpaceId,
-                        "taskinstanceid": TargetInstance.id,
-                        "sourcetaskinstances": sourceInstances
+                        "target": {
+                            "node_id": TargetInstance.id,
+                            "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
+                        },
+                        "sources": sourceInstances
                     }
                 }, {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
                     dispatch(updateLoadingDataStatus(false));
-                    const { mappings, non_applied_mappings } = res?.data?.fn_get_list_mapping_parameter?.[0];
+                    const { mappings, non_applied_mappings } = res.data.fn_get_node_parameter_list_mapping[0] ?? {};
                     dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
                 }).catch(()=>{
                     dispatch(updateLoadingDataStatus(false));
@@ -68,10 +73,10 @@ const useAutoBindSources = (props) => {
     }, [shouldRefreshParameterMappings])
 
     const onSourceChange = (selectedNode, precedence) => {
-        const sourceNodeId = selectedNode.id;
+        const sourceNodeId = selectedNode?.id;
         const reactFlowInstance = getCanvasDetails?.reactFlowInstance;
         const allNodes = reactFlowInstance?.getNodes();
-        const targetNode = allNodes?.find((node) => node.selected);
+        const targetNode = allNodes?.find((node) => node?.selected);
         if (!targetNode || !sourceNodeId) {
             return;
         };
@@ -99,11 +104,11 @@ const useAutoBindSources = (props) => {
     const onMoveDownPrecedency = (sourceInstance) => {
         dispatch(decreasePrecedence(sourceInstance));
     }
-    const getBindingsCount = (sourceNode) => {
+    const getBindingsCount = (sourceNode) => { 
         const nodeMappings = appliedMappings?.filter((node) => node.source_node_name === sourceNode.sourceInstance.label) || [];
         return nodeMappings.length
     }
-    const openPanel = (item) => {
+    const openPrecedenceMenu = (item) => {
         switch (item.name) {
             case "MOVE_UP":
                 onMoveUpPrecedency(item.source)
@@ -118,7 +123,7 @@ const useAutoBindSources = (props) => {
    * Event to display the node information on mouse over
    */
     const handleClickInfoEnter = (event, items) => {
-        let arr = items.invaliddatabindingreason.split(',')
+        let arr = items?.invaliddatabindingreason?.split(',')
         let reasonArray = [];
         arr?.map((item) => {
             if(!reasonArray.includes(SKIPPED_PARAMS_REASON[item]))
@@ -138,8 +143,29 @@ const useAutoBindSources = (props) => {
         setAnchorEl(event.currentTarget);
         setOpen(false);
     };
+
+    const columnSuggestionData = (sourceNode) => {
+        const sourceSelectedColumn = sourceNode.sourceInstance?.selectedColumn;
+        const existingSources = selectedSourceNodes.filter((node)=>{ return node.sourceInstance?.nodeId === sourceNode.sourceInstance.nodeId}) || [];
+        const existingColumns = existingSources?.map((node)=>{ return node?.sourceInstance?.selectedColumn}) || [];
+
+        const sourceAllColumns = sourceSuggestions.find((s)=>{ return s.id === sourceNode.sourceInstance.nodeId})?.columns || [];
+        const filteredColumns = sourceAllColumns.filter((al)=> !existingColumns.includes(al.sourceDisplayName)) || [];
+
+        return filteredColumns.map(item => {
+            return {
+                label: item?.sourceDisplayName,
+                selected: item?.sourceDisplayName === sourceSelectedColumn
+            }
+        })
+    }
+    const handleSourceColumnChange = (sourceColumn, precedence) => {
+        const sourceNodeName = selectedSourceNodes?.find(item => item?.sourceInstance?.label)
+        const selectedSourceColumn = sourceColumn?.label
+        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumn: selectedSourceColumn, precedence: precedence}));
+    }
     return {
-        openPanel,
+        openPrecedenceMenu,
         getBindingsCount,
         onDeleteSourceNode,
         onSourceChange,
@@ -154,7 +180,9 @@ const useAutoBindSources = (props) => {
         open,
         hoveredRow,
         isDataLoading,
-        parametersLoading
+        parametersLoading,
+        columnSuggestionData,
+        handleSourceColumnChange
     };
 };
 

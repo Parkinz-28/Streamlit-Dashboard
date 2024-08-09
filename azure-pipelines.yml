@@ -2,909 +2,262 @@ trigger:
   branches:
     include:
       - main
-      - deploy3.1-release
+      - dev
+
   tags:
     include:
       - v*
-  
-  
-parameters:
-- name: deployQA
-  displayName: Build & Deploy to QA
-  type: boolean
-  default: false
-
-- name: deployAPI
-  displayName: Build & Deploy to API
-  type: boolean
-  default: false
-
-- name: deploySIT
-  displayName: Build & Deploy to SIT
-  type: boolean
-  default: false
-
-- name: securityScan
-  displayName: SecurityScan
-  type: boolean
-  default: false
-
-- name: dockerScan
-  displayName: DockerScan
-  type: boolean
-  default: false
 
 pool:
   name: DevOps
   demands: env
-  
+
 variables: 
   - group: commonVariable-hvdcgridstar
 
+resources:
+  repositories:
+    - repository: Template
+      type: git
+      name: Gridstar.AzTemplate
+      ref: refs/heads/dev
+
+parameters:
+
+- name: deployQA
+  displayName: Build and Deploy to QA
+  type: boolean
+  default: false
+
+- name: deployAPI
+  displayName: Build and Deploy to API
+  type: boolean
+  default: false
+
+- name: deploySIT
+  displayName: Build and Deploy to SIT
+  type: boolean
+  default: false
+
+- name: securityScan
+  displayName: Security Scan
+  type: boolean
+  default: false
+
+- name: dockerScan
+  displayName: Docker Scan
+  type: boolean
+  default: false
+
+
 stages:
+#PR Build Stage
   - stage: PRBuild
-    variables: 
-     - group: hvdcgridstar-dev
-    displayName: "Webapp PR build"
+    displayName: "WebApp PR Build"
+    variables:
+      - group: hvdcgridstar-dev
     pool:
       vmImage: ubuntu-latest
-    condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['Build.Reason'], 'PullRequest'))
+    condition: and(ne('${{ parameters.deployQA }}', true), ne('${{ parameters.deployAPI }}', true), ne('${{ parameters.deploySIT }}', true), eq(variables['Build.Reason'], 'PullRequest'))
     jobs:
       - job: Build
-        displayName: "Build"
+        displayName: "PR Build"
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-                command: 'install'
-            displayName: "npm install"
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: "300"
+          - template: templates/include_npm_install.yaml@Template
+          - template: templates/include_sonar_prep.yaml@Template
 
+# Dev Build Stage
   - stage: DevBuild
-    variables: 
-     - group: hvdcgridstar-dev
-    displayName: "Webapp Dev build"
-    condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
+    displayName: "WebApp Dev Build"
+    variables:
+      - group: hvdcgridstar-dev
+    condition: and(ne('${{ parameters.deployQA }}', true), ne('${{ parameters.deployAPI }}', true), ne('${{ parameters.deploySIT }}', true), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
+# Dev Build
       - job: Build
         displayName: "Build"
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-              command: custom
-              workingDir: '$(Pipeline.Workspace)/s'
-              customCommand: 'install --force' 
-            displayName: "npm install"
+          - template: templates/include_npm_install.yaml@Template
+          - template: templates/include_sonar_prep.yaml@Template
+          - ${{ if ne(parameters.securityScan, true) }}:
+            - template: templates/include_build_image.yaml@Template
+              parameters:
+                dockerFile: 'Dockerfile'
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+          - ${{ if eq(parameters.dockerScan, true) }}:
+            - template: templates/include_pull_image.yaml@Template
+              parameters:
+                customCommand: 'pull $(acrLoginServer)/nginx:1.27.0-alpine-slim'
+          - ${{ if eq(parameters.securityScan, true) }}:
+            - template: templates/include_blackducksecurity_scan.yaml@Template
+          - ${{ if eq(parameters.dockerScan, true) }}:
+            - template: include_dockerimagescan.yaml@Template
+          - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+            - template: templates/include_push_image.yaml@Template
+              parameters:
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              workingDir: '$(Pipeline.Workspace)/s'
-              customCommand: 'run build'
-              
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: "300"
-
-          - task: Docker@0
-            condition: ne(${{ parameters.securityScan }}, true)
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
-              dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-          - task: Docker@0
-            condition: eq(${{ parameters.dockerScan }}, true)
-            displayName: 'Pull an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Run a Docker command'
-              customCommand: 'pull $(acrLoginServer)/nginx:stable'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.dockerScan }}, true)
-            displayName: 'Docker Security Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.project.name=GridStar_DockerImages
-                --detect.project.version.name=webapp-main
-                --detect.output.path="$(Pipeline.Workspace)/s"
-                --detect.tools=DOCKER
-                --detect.docker.image=$(acrLoginServer)/nginx:1.26.1-alpine-slim
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.securityScan }}, true)
-            displayName: 'App Security Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.blackduck.signature.scanner.copyright.search=true
-                --detect.blackduck.signature.scanner.license.search=true
-                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
-                --detect.blackduck.signature.scanner.upload.source.mode=true
-                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.bdio.file.name="GridStar-Main-bdio"
-                --detect.npm.dependency.types.excluded=DEV
-                --detect.project.name=GridStar
-                --detect.project.version.name=Main
-                --detect.source.path=$(Pipeline.Workspace)/s
-                --detect.acuracy.required=NPM
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.diagnostic=true
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.dockerScan }}, true)
-            displayName: 'Docker Security Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.project.name=GridStar_DockerImages
-                --detect.project.version.name=webapp-main
-                --detect.output.path="$(Pipeline.Workspace)/s"
-                --detect.tools=DOCKER
-                --detect.docker.image=$(acrLoginServer)/nginx:stable
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true),ne(${{ parameters.securityScan }}, true)) 
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-            
-      - job: Deploy
+#Dev Deploy        
+      - job: Deploy  
         dependsOn: Build
         condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
-        displayName: Deploy Job
+        displayName: Deploy Dev Job
         steps:
-          - task: replacetokens@6
-            displayName: 'Replace values in yaml files'
-            inputs:
+          - template: templates/include_yaml_deploy.yaml@Template
+            parameters:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-              encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: false
-    
-          - task: Kubernetes@1
-            displayName: 'Deploy on AKS'
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: '$(subscriptionName)'
-              azureResourceGroup: '$(rgName)'
-              kubernetesCluster: '$(clusterName)'
-              useClusterAdmin: true
-              command: 'apply'
-              useConfigurationFile: true
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-              secretType: 'dockerRegistry'
-              containerRegistryType: 'Azure Container Registry'
-              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false
 
-  - stage: newenvBuild
-    variables: 
-     - group: newenv
-    displayName: "Build newenv"
-    condition: |
-      and(ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }},true),eq(variables['build.sourceBranch'],'refs/heads/deploy3.1-release'))
-    jobs:
-      - job: Build
-        displayName: "Build"
-        steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-              command: custom
-              workingDir: '$(Pipeline.Workspace)/s'
-              customCommand: 'install --force' 
-            displayName: "npm install"
-
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              workingDir: '$(Pipeline.Workspace)/s'
-              customCommand: 'run build'
-              
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: "300"
-
-          - task: Docker@0
-            condition: ne(${{ parameters.securityScan }}, true)
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
-              dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-          - task: Docker@0
-            condition: eq(${{ parameters.dockerScan }}, true)
-            displayName: 'Pull an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Run a Docker command'
-              customCommand: 'pull $(acrLoginServer)/nginx:stable'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.dockerScan }}, true)
-            displayName: 'Docker Security Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.project.name=GridStar_DockerImages
-                --detect.project.version.name=webapp-main
-                --detect.output.path="$(Pipeline.Workspace)/s"
-                --detect.tools=DOCKER
-                --detect.docker.image=$(acrLoginServer)/nginx:1.26.1-alpine-slim
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.securityScan }}, true)
-            displayName: 'App Security Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.blackduck.signature.scanner.copyright.search=true
-                --detect.blackduck.signature.scanner.license.search=true
-                --detect.blackduck.signature.scanner.snippet.matching=SNIPPET_MATCHING
-                --detect.blackduck.signature.scanner.upload.source.mode=true
-                --detect.blackduck.signature.scanner.individual.file.matching=BINARY
-                --detect.bdio.file.name="GridStar-Main-bdio"
-                --detect.npm.dependency.types.excluded=DEV
-                --detect.project.name=GridStar
-                --detect.project.version.name=Main
-                --detect.source.path=$(Pipeline.Workspace)/s
-                --detect.acuracy.required=NPM
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.diagnostic=true
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: SynopsysDetectTask@9
-            condition: eq(${{ parameters.dockerScan }}, true)
-            displayName: 'Docker Security Scan'
-            inputs:
-              BlackDuckService: 'Gridstar-Blackduck'
-              DetectArguments: |
-                --detect.project.name=GridStar_DockerImages
-                --detect.project.version.name=webapp-main
-                --detect.output.path="$(Pipeline.Workspace)/s"
-                --detect.tools=DOCKER
-                --detect.docker.image=$(acrLoginServer)/nginx:stable
-                --logging.level.com.synopsys.integration=DEBUG
-                --detect.timeout=300
-              DetectVersion: 'latest'
-
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: and(succeeded(),ne(${{ parameters.securityScan }}, true),ne(${{ parameters.securityScan }}, true)) 
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-            
-      - job: Deploy
-        dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/deploy3.1-release'))
-        displayName: Deploy Job
-        steps:
-          - task: replacetokens@6
-            displayName: 'Replace values in yaml files'
-            inputs:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-              encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: false
-    
-          - task: Kubernetes@1
-            displayName: 'Deploy on AKS'
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: '$(subscriptionName)'
-              azureResourceGroup: '$(rgName)'
-              kubernetesCluster: '$(clusterName)'
-              useClusterAdmin: true
-              command: 'apply'
-              useConfigurationFile: true
-              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-              secretType: 'dockerRegistry'
-              containerRegistryType: 'Azure Container Registry'
-              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false
-
-
+# QA Build Stge
   - stage: QABuild
-    displayName: "Webapp QA  Build"
-    variables: 
-     - group: hvdcgridstar-qa
+    displayName: "WebApp QA Build"
+    variables:
+      - group: hvdcgridstar-qa
     condition: |
       and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+#QA Build
     jobs:
       - job: Build
         displayName: "Build"
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-                command: 'install'
-            displayName: "npm install"
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
-          
-          - task: Docker@0
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
+          - template: templates/include_npm_install.yaml@Template
+          - template: templates/include_build_image.yaml@Template
+            parameters:
               dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+          - template: templates/include_push_image.yaml@Template
+            parameters:
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: succeeded()
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-            
+# QA Deploy
       - job: Deploy
         dependsOn: Build
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
-          - task: replacetokens@6
-            displayName: 'Replace values in yaml files'
-            inputs:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-              encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: false
-    
-          - task: Kubernetes@1
-            displayName: 'Deploy on AKS'
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: '$(subscriptionName)'
-              azureResourceGroup: '$(rgName)'
-              kubernetesCluster: '$(clusterName)'
-              useClusterAdmin: true
-              command: 'apply'
-              useConfigurationFile: true
+          - template: templates/include_yaml_deploy.yaml@Template
+            parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-              secretType: 'dockerRegistry'
-              containerRegistryType: 'Azure Container Registry'
-              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false       
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
+#API Build Stage         
   - stage: APIBuild
-    displayName: "Webapp API  Build"
+    displayName: "Webapp API Build"
     variables: 
-     - group: hvdcgridstar-api
+      - group: hvdcgridstar-api
     condition: |
       and(eq(${{ parameters.deployAPI }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
     jobs:
+# API Build
       - job: Build
         displayName: "Build"
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-                command: 'install'
-            displayName: "npm install"
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
-          
-          - task: Docker@0
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
+          - template: templates/include_npm_install.yaml@Template
+          - template: templates/include_build_image.yaml@Template
+            parameters:
               dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+          - template: templates/include_push_image.yaml@Template
+            parameters:
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: succeeded()
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-            
-      - job: Deploy
+# Deploy API
+      - job: Deploy  
         dependsOn: Build
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                TagName='$(rgName)-$(Build.SourceVersion)'
-                echo "##vso[task.setvariable variable=TagName]$TagName"
-
-          - task: replacetokens@6
-            displayName: 'Replace values in yaml files'
-            inputs:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-              encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: false
-    
-          - task: Kubernetes@1
-            displayName: 'Deploy on AKS'
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: '$(subscriptionName)'
-              azureResourceGroup: '$(rgName)'
-              kubernetesCluster: '$(clusterName)'
-              useClusterAdmin: true
-              command: 'apply'
-              useConfigurationFile: true
+          - template: templates/include_tagnamegenscript.yaml@Template
+          - template: templates/include_yaml_deploy.yaml@Template
+            parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-              secretType: 'dockerRegistry'
-              containerRegistryType: 'Azure Container Registry'
-              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false           
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
+#SIT Build Stage
   - stage: SITBuild
-    variables: 
-     - group: hvdcgridstar-test
-    displayName: "Webapp SIT build"
-    condition: eq(variables['build.sourceBranch'], 'refs/heads/deploy3.1-release')  
+    variables:
+      - group: hvdcgridstar-test
+    displayName: "Webapp SIT Build"
+    condition: eq(variables['build.sourceBranch'], 'refs/heads/release')  
     jobs:
+# SIT Build
       - job: Build
         displayName: "Build"
-        steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-                command: 'install'
-            displayName: "npm install"
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-        
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
-
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: "300"
+        steps: 
+          - template: templates/include_npm_install.yaml@Template
+          - template: templates/include_sonar_prep.yaml@Template
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
               DetectVersion: "latest"
-        
-          - task: Docker@0
-            condition: ne(${{ parameters.securityScan }}, true)
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
-              dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+          - ${{ if ne(parameters.securityScan, true) }}:
+            - template: templates/include_build_image.yaml@Template
+              parameters:
+                dockerFile: 'Dockerfile'
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+            - template: templates/include_push_image.yaml@Template
+              parameters:
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: and(succeeded(), ne(${{ parameters.securityScan }}, true))
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-            
+#SIT Deploy      
       - job: Deploy
-        dependsOn: Build
-        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/deploy3.1-release'))
+        dependsOn: Build 
+        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
-          - task: replacetokens@6
-            displayName: 'Replace values in yaml files'
-            inputs:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-              encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: false
-    
-          - task: Kubernetes@1
-            displayName: 'Deploy on AKS'
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: '$(subscriptionName)'
-              azureResourceGroup: '$(rgName)'
-              kubernetesCluster: '$(clusterName)'
-              useClusterAdmin: true
-              command: 'apply'
-              useConfigurationFile: true
+          - template: templates/include_yaml_deploy.yaml@Template
+            parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-              secretType: 'dockerRegistry'
-              containerRegistryType: 'Azure Container Registry'
-              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
+# UAT Build Stage
   - stage: UATBuild
     variables: 
-     - group: hvdcgridstar-stage
-    displayName: "Webapp UAT build"
+      - group: hvdcgridstar-stage 
+    displayName: " Webapp UAT Build"
     condition: |
       and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
     jobs:
+# UAT Build
       - job: Build
         displayName: "Build"
         steps:
-          - task: NodeTool@0
-            inputs:
-              versionSpec: '18.x'
-            displayName: 'Install Node.js'  
-          - task: Npm@1
-            inputs:
-                command: 'install'
-            displayName: "npm install"
-          - task: replacetokens@6
-            inputs:
-              sources: |
-                **/*.env
-                **/nginx.conf
-              encoding: 'auto'
-              tokenPattern: 'default'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: true
-          - task: Npm@1
-            displayName: "npm run build"
-            inputs:
-              command: 'custom'
-              customCommand: 'run build'
-          - task: SonarCloudPrepare@1
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              SonarCloud: "Gridstar-SC"
-              organization: "hesc1"
-              scannerMode: "CLI"
-              configMode: "manual"
-              cliProjectKey: "GridStar"
-              cliProjectName: "GridStar"
-              cliSources: "."
-          - task: SonarCloudAnalyze@1
-            condition: eq(${{ parameters.securityScan }}, true)
-          - task: SonarCloudPublish@1
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              pollingTimeoutSec: "300"
+          - template: templates/include_npm_install.yaml@Template
+          - ${{ if eq(parameters.securityScan, true) }}:
+              - template: templates/include_sonar_prep.yaml@Template
           - task: SynopsysDetectTask@8
             condition: eq(${{ parameters.securityScan }}, true)
             inputs:
               BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"          
-          - task: Docker@0
-            displayName: 'Build an image'
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Build an image'
+              DetectVersion: "latest"  
+          - template: templates/include_build_image.yaml@Template
+            parameters:
               dockerFile: 'Dockerfile'
-              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+          - template: templates/include_push_image.yaml@Template
+            parameters:
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
 
-          - task: Docker@0
-            displayName: 'push an image'
-            condition: succeeded()
-            inputs:
-              containerregistrytype: 'Azure Container Registry'
-              azureSubscription: '$(subscriptionName)'
-              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-              action: 'Push an image'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-            
+# UAT Deploy
       - job: Deploy
         dependsOn: Build
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/main'))
         steps:
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                TagName='$(rgName)-$(Build.SourceVersion)'
-                echo "##vso[task.setvariable variable=TagName]$TagName"
-          - task: replacetokens@6
-            displayName: 'Replace values in yaml files'
-            inputs:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-              encoding: 'auto'
-              tokenPattern: 'azpipelines'
-              addBOM: true
-              missingVarAction: none
-              missingVarLog: 'warn'
-              ifNoFilesFound: 'ignore'
-              transforms: false
-              recursive: false
-              # useLegacyPattern: false
-              telemetryOptout: false
-    
-          - task: Kubernetes@1
-            displayName: 'Deploy on AKS'
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: '$(subscriptionName)'
-              azureResourceGroup: '$(rgName)'
-              kubernetesCluster: '$(clusterName)'
-              useClusterAdmin: true
-              command: 'apply'
-              useConfigurationFile: true
+          - template: templates/include_tagnamegenscript.yaml@Template
+          - template: templates/include_yaml_deploy.yaml@Template
+            parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-              secretType: 'dockerRegistry'
-              containerRegistryType: 'Azure Container Registry'
-              azureSubscriptionEndpointForSecrets: '$(subscriptionName)'
-              azureContainerRegistry: '$(acrLoginServer)'
-              forceUpdate: false
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
+
+#Prod Build Stage
   - stage: ProdBuild
     pool:
       name: "Gridstar Agent Pool"
       demands: 
        - Agent.ComputerName -equals HVDC-Agent
-    variables: 
-     - group: hvdcgridstar-prod
+    variables:
+      - group: hvdcgridstar-prod
     displayName: "Webapp Prod build"
     condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v')
     jobs:
@@ -932,7 +285,6 @@ stages:
               ifNoFilesFound: 'ignore'
               transforms: false
               recursive: false
-              # useLegacyPattern: false
               telemetryOptout: true
 
           - task: Npm@1

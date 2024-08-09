@@ -2,17 +2,18 @@ import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 import { returnExpressionError, returnExpressionValue, returnAliasesData, returnExpressionData, returnVariablesData } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useFormulasWindow = (props) => {
   const { instance } = useMsal();
   const dispatch = useDispatch();
-
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
   const [aliasesList, setAliasesList] = useState({});
@@ -20,7 +21,6 @@ const useFormulasWindow = (props) => {
   const [dropDownOptions, setDropDownOptions] = useState([]);
   const [showValidationIcons, setShowValidationIcons] = useState(false);
 
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
@@ -92,7 +92,7 @@ const useFormulasWindow = (props) => {
 
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
-      setOpenConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => { removeTemporaryEdges();} })
     } else {
       closeFormulaDialog();
     }
@@ -201,20 +201,16 @@ const useFormulasWindow = (props) => {
     }
   }
 
-  const deleteEdgesWhenFormulaAdded = (allaisisDataArray, expList) => {
+  const deleteEdgesWhenFormulaAdded = (allaisisDataArray, keyNameArray) => {
+    let matches = [];
+    allaisisDataArray?.forEach(obj => {
+      if (keyNameArray?.includes(obj.sourceDisplayName)) {
+        matches?.push(obj?.sourceNodeId);
+      }
+    });
 
-    let sourceNodeIds = []
-
-    const matchingElements = allaisisDataArray.filter(element1 =>
-      expList.some(element2 => element1.sourceDisplayName === element2.expressionPath)
-    );
-
-    matchingElements.forEach((data) => {
-      sourceNodeIds.push(data.sourceNodeId)
-    })
-
-    if (sourceNodeIds.length > 0) {
-      getCanvasDetails?.deleteEdgesFunction(sourceNodeIds)
+    if (matches.length > 0) {
+      getCanvasDetails?.deleteEdgesFunction(matches)
     }
   }
 
@@ -248,15 +244,17 @@ const useFormulasWindow = (props) => {
       variables: returnVariablesData(variablesList),
       expression: returnExpressionData(expressionList),
     };
-    getToken(instance, sasApiRequest)
+    getToken(instance, utilityServiceApiRequest)
       .then((data) => {
         const token = data?.accessToken;
         postFormulaEvaluationRequest(token, payload)
           .then((res) => {
             const keysToUpdate = [];
+            let keyNameArray = []
             validateAllVariables();
             let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
+              keyNameArray.push(value?.expressionName?.split('.').pop())
               keysToUpdate.push(value?.expressionPath);
             })
             const errorsList = updateErrorsList(updatedList);
@@ -278,7 +276,7 @@ const useFormulasWindow = (props) => {
               );
               closeFormulaDialog();
               let allaisisDataArray = Object.values(aliasesList)
-              deleteEdgesWhenFormulaAdded(allaisisDataArray, expressionList);
+              deleteEdgesWhenFormulaAdded(allaisisDataArray, keyNameArray);
             }
           })
           .catch((error) => {});
@@ -304,8 +302,6 @@ const useFormulasWindow = (props) => {
     aliasesList,
     setAliasesList,
     validateAllVariables,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
     closeFormulaDialog,
     isFormulaWindowDirty,
     isProjectArchived,
