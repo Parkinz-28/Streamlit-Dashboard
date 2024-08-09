@@ -2388,6 +2388,7 @@ const useWorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
+        selectedNodeDetails,
         redirectToHome
     };
 };
