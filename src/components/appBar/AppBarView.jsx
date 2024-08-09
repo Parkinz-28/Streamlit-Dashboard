@@ -102,7 +102,7 @@ const AppBarView = () => {
       display: "flex",
       float: "left",
       width: "100%",
-      "& .HvBannerContent": {
+      "& .HvBannerContent-error": {
         height: "48px !important"
       },
       "& .HvActionContainer-actionContainer": {
@@ -111,10 +111,12 @@ const AppBarView = () => {
       },
       "& .HvMessageContainer-message": {
         maxWidth: "100%",
-        height: "21px"
+        wordBreak: "break-word",
+        overflow: "unset",
+        padding: "13px 0px"
       },
-      "& HvBannerContent-message": {
-        padding: "8px"
+      "& .HvBannerContent-message": {
+        padding: "0px 8px"
       },
       "& .HvBannerContent-outContainer": {
         float: "left"

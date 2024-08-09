@@ -351,6 +351,7 @@ const BannerDashboardPage = (props) => {
                         id={"datePicker-first"}
                         label={t("Start")}
                         className={`${classes.datePickerStyle} ${classes.startDateTimeStyle}`}
+                        calendarProps={{minimumDate: new Date()}}
                         endValue={updatedBanner.startDate}
                         disabled={!bannerActivate}
                         value={updatedBanner.startDate}
