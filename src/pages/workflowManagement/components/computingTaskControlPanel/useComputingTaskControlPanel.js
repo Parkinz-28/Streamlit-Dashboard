@@ -57,7 +57,7 @@ const useComputingTaskControlPanel = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const selectedNodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
-  const taskId = useSelector((state)=> state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  const taskId = selectedTaskNodeDetails?.data?.taskId;
 
   const initialData = { "input": {}, "output": {} };
   const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(props?.node?.data?.study_resource_group_id);
