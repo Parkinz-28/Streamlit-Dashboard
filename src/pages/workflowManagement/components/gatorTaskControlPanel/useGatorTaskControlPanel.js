@@ -66,10 +66,10 @@ const useGatorTaskControlPanel = (props) => {
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
 
-  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo,(store)=>({
+  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
-      saveButton: store?.saveButton,
+      saveButton: store?.isWorkSpaceSavedOrNot,
       workspaceOutdated: store?.workspaceOutdated
     })
   );
@@ -357,7 +357,9 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const saveCanvasData = () => {
+    debugger;
     if (!saveButton && !isInputsHasAnyValidationErrors) {
+     
       props?.handleSaveClick(saveData);
       setSaveDraftFlag(true);
     }
