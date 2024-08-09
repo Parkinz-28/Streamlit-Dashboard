@@ -155,11 +155,11 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      saveButton && isAggregatorPanelDirty && !saveDraftFlag
+      saveButton && isAggregatorPanelDirty && !saveDraftFlag && isAddOrDeleteCol
     ) {
       saveData();
     }
-  }, [saveDraftStatus]);
+  }, [saveDraftStatus, isAddOrDeleteCol]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -386,6 +386,7 @@ const useGatorTaskControlPanel = (props) => {
             setTableStatus(aggregatorInstanceStatus);
             setReadyOnly(true);
             dispatch(setAggregatorPanelDirty(false));
+            dispatch(setIsAddOrDeleteCol(false));
             displaySuccessSnackBar(t("Aggregatordatasaved"));
           }
         }).catch((error) => {
