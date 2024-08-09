@@ -4,7 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
@@ -87,7 +87,7 @@ const usePublishDialog = (props) => {
         return errors?.[name]?.message || "";
     };
     const publishApiCall = () => {
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             const payload = {
                 outputstatus: !publishApproveToggle ? PRELIMINARY : APPROVED,

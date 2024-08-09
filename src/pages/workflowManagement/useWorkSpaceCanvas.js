@@ -42,8 +42,7 @@ import {
     HISTORY,
     DELETE_MULTIPLE_TASK,
     SELECTED_VERSION,
-    NO_STORAGE_VERSION,
-    ID
+    NO_STORAGE_VERSION
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
