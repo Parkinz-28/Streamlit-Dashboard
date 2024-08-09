@@ -678,5 +678,6 @@
   "pendingOwnerApproval": "An owner needs to approve your request to join the project.",
   "NoSourcesColumnParameterMessage": "Select binding column",
   "Results": "Results",
-  "NoUsers": "no users"
+  "NoUsers": "no users",
+  "FailedToPublish": "Failed to publish"
 }

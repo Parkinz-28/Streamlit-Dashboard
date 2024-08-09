@@ -164,7 +164,7 @@ const useAppBar = () => {
     setProjectNavColor(false);
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
-  return { redirectToLogout, openCloseConfirmationDialog, setOpenCloseConfirmationDialog, anchorEl, isWorkspacePage, projectNavColor, onHome, onStudy, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails }
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails }
 };
 
 export default useAppBar;

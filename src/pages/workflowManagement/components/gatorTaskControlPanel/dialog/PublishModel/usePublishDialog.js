@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
+import { useMsal } from "@azure/msal-react";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
@@ -16,6 +17,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { studyPublishRequest } from "@core/services/executionService/studyPublishRequest";
 
 const usePublishDialog = (props) => {
+    const { instance } = useMsal();
     const { t } = useTranslation();
     const { displayDefaultConfirmation } = useConfirmationService();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -29,7 +31,7 @@ const usePublishDialog = (props) => {
     const workSpaceSliceInfo = useSelector((store) => store.workSpaceSaveInfo);
     const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
     const dispatch = useDispatch();
-    const { displaySuccessSnackBar } = useSnackBarService();
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     /**
      * Form Validation schema
     */
@@ -101,19 +103,14 @@ const usePublishDialog = (props) => {
             displaySuccessSnackBar(t("dataPublished"))
             setTimeout(() => {
               props?.setLoader(false);
+              dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
+              dispatch(updateIsPublished(res?.data?.is_published));
             }, 1000);
             dispatch(setSelectedDropdownVersion(res?.data?.version_num));
-            setTimeout(() => {
-                dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
-                dispatch(
-                    updateIsPublished(
-                        res?.data?.is_published
-                    )
-                );
-            }, 1000);
            })
           .catch((error) => {
             setReleaseNote("");
+            displayErrorSnackBar(t("FailedToPublish"));
             dispatch(setPublishDialog(false));
           });
         });

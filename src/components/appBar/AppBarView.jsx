@@ -7,7 +7,6 @@ import {
   HvHeaderActions
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
@@ -113,7 +112,6 @@ const AppBarView = () => {
     },
   }));
   const classes = useStyles();
-  const { t } = useTranslation();
   const homePage = window.location.pathname === URL_PROJECT;
   return (
     <>
