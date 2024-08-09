@@ -42,9 +42,7 @@ import {
     HISTORY,
     DELETE_MULTIPLE_TASK,
     SELECTED_VERSION,
-    NO_STORAGE_VERSION,
-    NODE_NAME,
-    NODE_IDS
+    NO_STORAGE_VERSION
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -94,7 +92,6 @@ import { checkCircularConnection } from "@core/utilities/checkCircularConnection
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
-import { extractValues, errorsOnSnackBar } from "@core/utilities/canvasUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 const nodeTypes = {
     text: planeTextNode,
@@ -1254,10 +1251,6 @@ const useWorkSpaceCanvas = (props) => {
             })
             .catch((error) => {
                 setButtonLoader(false);
-                const {[NODE_IDS]: nodeIds, [NODE_NAME]: nodeNames} = extractValues(error.message, NODE_IDS, NODE_NAME);
-                if(nodeIds?.length > 0 || nodeNames?.length > 0){
-                displayErrorSnackBar(errorsOnSnackBar(nodeIds, nodeNames, t))
-                }
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 setWorkSpaceState(false);
             });

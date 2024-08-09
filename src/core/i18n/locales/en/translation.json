@@ -611,9 +611,6 @@
   "SingleFile": "file",
   "MoreFileFiles": "files",
   "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
-  "MultipleTasksWithSameName": "There is already a node called {{nodeNames}} Please choose another one.",
-  "MultipleTasksWithSameId": "There is already one node having similar ID {{nodeIds}} Please choose another one.",
-  "MultipleTasksWithSameNameandId": "There is already a node called {{nodeNames}} Please choose another one. and There is already one node having similar ID {{nodeIds}} Please choose another one.",
   "BannerNotActivated": "BANNER NOT ACTIVATED" ,
   "BannerSettings" : "Banner Settings",
   "BannerText": "Banner Text",
@@ -681,5 +678,6 @@
   "pendingOwnerApproval": "An owner needs to approve your request to join the project.",
   "NoSourcesColumnParameterMessage": "Select binding column",
   "Results": "Results",
-  "NoUsers": "no users"
+  "NoUsers": "no users",
+  "FailedToPublish": "Failed to publish"
 }

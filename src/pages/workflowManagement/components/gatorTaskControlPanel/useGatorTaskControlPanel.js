@@ -357,9 +357,7 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const saveCanvasData = () => {
-    debugger;
     if (!saveButton && !isInputsHasAnyValidationErrors) {
-     
       props?.handleSaveClick(saveData);
       setSaveDraftFlag(true);
     }

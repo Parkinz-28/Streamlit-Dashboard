@@ -686,8 +686,6 @@ export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION= "0";
-export const NODE_IDS = "node_ids";
-export const NODE_NAME = "node_name";
 export const BANNER_VARIENT_MAP = { Info:'default',
   Danger:'error'
 }

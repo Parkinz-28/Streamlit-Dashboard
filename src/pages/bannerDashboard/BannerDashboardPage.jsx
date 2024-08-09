@@ -94,27 +94,30 @@ const BannerDashboardPage = (props) => {
       minHeight: "56px",
       maxHeight: "64px",
       paddingRight: "16px",
+      "& .HvLabel-labelDisabled": {
+        color: theme.hv.palette.accent.acce1
+      },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
       },
       "& .HvBaseInput-inputRoot": {
         height: "32px",
-        border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        border: bannerActivate ? `1px solid ${theme.hv.palette.atmosphere.atmo4}` : "unset",
         "&:hover": {
           border: `1px solid ${theme.hv.palette.base.base2}`,
         },
       },
       "& .HvBaseInput-input": {
-        height: "18px",
         margin: bannerActivate && "0px",
-        paddingLeft: bannerActivate ? "10px" : "0px"
+        paddingLeft: bannerActivate ? "10px" : "1px",
+        lineHeight: "21px"
       },
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
       },
       "& .HvBaseInput-invalid": {
         "& .HvBaseInput-inputRoot": {
-          border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+         border: `1px solid ${theme.hv.palette.semantic.sema4}`,
           "&:hover": {
             border: `1px solid ${theme.hv.palette.semantic.sema4}`,
           },
@@ -122,27 +125,38 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvWarningText-warningText": {
         color: theme.hv.palette.accent.acce3,
+      },
+      "& .HvTypography-highlightText": {
+        lineHeight: "18px"
+      },
+      "& .HvBaseInput-inputRoot:hover": {
+        border: bannerActivate ? "": "unset !important"
       }
     },
     typeStyle: {
       "& .HvBaseDropdown-header": {
         width: "200px"
       },
+      "& .HvTypography-highlightText": {
+        lineHeight: "18px"
+      },
+      "& .HvBaseDropdown-selection": {
+        width: "148px"
+      },
+      "& .HvLabel-labelDisabled": {
+        color: theme.hv.palette.accent.acce1
+      },
     },
     timeStyle: {
       paddingTop: "16px",
-      display: "flex",
       maxWidth: "800px",
     },
-    dateTimeContaner: {
-      width: "392px !important",
+    startDateContaner: {
+      display: "flex",
       maxHeight: "125px",
       "& .HvDatePicker-dropdown": {
-        paddingBottom: "8px"
+        paddingBottom: "8px",
       }
-    },
-    paddingStyleTime: {
-      paddingLeft: "16px"
     },
     bannerContentStyle: {
       display: "flex",
@@ -166,13 +180,15 @@ const BannerDashboardPage = (props) => {
       paddingBottom: "16px",
       width: "135px",
       "& .HvTypography-normalText": {
-        padding: "7px 0px 0px 10px",
+        padding: "7px 0px 7px 10px",
         lineHeight: "18px"
       }
     },
     datePickerStyle: {
+      width: "392px",
       "& .HvTypography-normalText": {
-        color: bannerActivate ? theme.hv.palette.accent.acce1 : theme.hv.palette.atmosphere.atmo8
+        color: bannerActivate ? theme.hv.palette.accent.acce1 : theme.hv.palette.atmosphere.atmo8,
+        lineHeight: "18px",
       },
       "& .HvBaseDropdown-container": {
         width: "320px",
@@ -190,9 +206,19 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvWarningText-warningText": {
         color: theme.hv.palette.accent.acce3,
-      }
+      },
+      "& .HvTypography-highlightText": {
+        lineHeight: "18px"
+      },
+      "& .HvLabel-labelDisabled": {
+        color: theme.hv.palette.accent.acce1
+      },
+    },
+    startDateTimeStyle: {
+      paddingRight: "8px",
     },
     timePickerStyle: {
+      width: "392px",
       "& .HvBaseDropdown-panel": {
         width: "174px",
       },
@@ -201,14 +227,23 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvTypography-placeholderText": {
         color: bannerActivate ? theme.hv.palette.accent.acce1 : '',
-        lineHeight: "18px"
+        lineHeight: "18px",
       },
       "& .HvBaseDropdown-inputExtensionOpen": {
         width: "0px !important"
       },
       "& .HvWarningText-warningText": {
         color: theme.hv.palette.accent.acce3,
-      }
+      },
+      "& .HvTimePicker-formElementRoot": {
+        width: "392px !important"
+      },
+      "& .HvTypography-highlightText": {
+        lineHeight: "18px"
+      },
+      "& .HvLabel-labelDisabled": {
+        color: theme.hv.palette.accent.acce1
+      },
     },
     typeStyleRoot: {
       paddingTop: "16px",
@@ -216,7 +251,8 @@ const BannerDashboardPage = (props) => {
     },
     previewStyle: {
       paddingTop: "16px",
-      fontWeight: 600,
+      width: "49px",
+      lineHeight: "18px !important"
     },
     notActivate: {
       color: !bannerActivate ? theme.hv.palette.atmosphere.atmo5 : "",
@@ -234,21 +270,21 @@ const BannerDashboardPage = (props) => {
   return (
     <>
       {loading ? (
-        <HvLoading id="loading" className={classes.loadingStyle}></HvLoading>
+        <HvLoading id={"loading"} className={classes.loadingStyle}></HvLoading>
       ) : (
         <div className={classes.bannerContainer}>
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={updatedBanner?.bannerActivate && handleSubmit(onSubmit)}
             mode="onBlur"
           >
             <HvContainer className={classes.appBorder} disableGutters={true}>
-              <div id="header-bar" className={classes.headerBarContent}>
+              <div id={"header-bar"} className={classes.headerBarContent}>
                 <Breadcrumbs separator={<Forwards />} fontSize="small" aria-label="breadcrumb">
                   <div>
                     <HvTypography
                       className={classes.displayBanner}
                       variant="highlight"
-                      id="banner-settings"
+                      id={"banner-settings"}
                     >
                       {t("BannerSettings")}
                     </HvTypography>
@@ -256,8 +292,9 @@ const BannerDashboardPage = (props) => {
                 </Breadcrumbs>
                 <div>
                   <HvButton
-                    id="Submit"
+                    id={"Submit"}
                     type="submit"
+                    onClick={updatedBanner?.bannerActivate === false && onSubmit}
                     category="primary"
                   >{t("Save")}</HvButton>
                 </div>
@@ -277,7 +314,7 @@ const BannerDashboardPage = (props) => {
                 control={control}
                 render={({ field: { name } }) => (
                   <HvInput
-                    id="banner-Text"
+                    id={"banner-Text"}
                     name={name}
                     disabled={!bannerActivate}
                     label={t("BannerText")}
@@ -300,11 +337,12 @@ const BannerDashboardPage = (props) => {
                   className={classes.typeStyle}
                   disabled={!bannerActivate}
                   values={updatedTypes}
-                  onChange={(selecter) => handleTypeChange(selecter.label)}
+                  singleSelectionToggle={false}
+                  onChange={(selecter) => handleTypeChange(selecter?.label)}
                 />
               </div>
               <div className={classes.timeStyle}>
-                <div className={`${classes.dateTimeContaner}`}>
+                <div className={`${classes.startDateContaner}`}>
                   <Controller
                     name={controlerName.startDate}
                     control={control}
@@ -312,8 +350,7 @@ const BannerDashboardPage = (props) => {
                       <HvDatePicker
                         id={"datePicker-first"}
                         label={t("Start")}
-                        className={classes.datePickerStyle}
-                        calendarProps={{ minimumDate: new Date() }}
+                        className={`${classes.datePickerStyle} ${classes.startDateTimeStyle}`}
                         endValue={updatedBanner.startDate}
                         disabled={!bannerActivate}
                         value={updatedBanner.startDate}
@@ -323,6 +360,26 @@ const BannerDashboardPage = (props) => {
                         onChange={(date) => datePickerChange(date, name)}
                       />)}
                   />
+                  <Controller
+                    name={controlerName.endDate}
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvDatePicker
+                        id={"datePicker-second"}
+                        disabled={!bannerActivate}
+                        label={t("End")}
+                        variant="highlightText"
+                        disablePortal
+                        endValue={updatedBanner.endDate}
+                        className={classes.datePickerStyle}
+                        status={parseStatus(errors, name)}
+                        statusMessage={parseStatusMessage(errors, name)}
+                        value={updatedBanner.endDate}
+                        onChange={(date) => datePickerChange(date, name)}
+                      />)}
+                  />
+                </div>
+                <div style={{ display: "flex" }}>
                   <Controller
                     name={controlerName.startTime}
                     control={control}
@@ -334,56 +391,35 @@ const BannerDashboardPage = (props) => {
                         onChange={(time) => handleTimeChange(time, name)}
                         status={parseStatus(errors, name)}
                         statusMessage={parseStatusMessage(errors, name)}
+                        className={`${classes.timePickerStyle} ${classes.startDateTimeStyle}`}
+                        timeFormat={"24"}
+                      />)}
+                  />
+                  <Controller
+                    name={controlerName.endTime}
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvTimePicker
+                        id={"timePicker-second"}
+                        value={updatedBanner?.endTime}
+                        onChange={(time) => handleTimeChange(time, name)}
+                        disabled={!bannerActivate}
+                        status={parseStatus(errors, name)}
+                        statusMessage={parseStatusMessage(errors, name)}
                         className={classes.timePickerStyle}
                         timeFormat={"24"}
                       />)}
                   />
                 </div>
-                <div className={`${classes.dateTimeContaner} ${classes.paddingStyleTime}`}>
-                  <div>
-                    <Controller
-                      name={controlerName.endDate}
-                      control={control}
-                      render={({ field: { name } }) => (
-                        <HvDatePicker
-                          id={"datePicker-second"}
-                          disabled={!bannerActivate}
-                          label={t("End")}
-                          variant="highlightText"
-                          disablePortal
-                          endValue={updatedBanner.endDate}
-                          className={classes.datePickerStyle}
-                          status={parseStatus(errors, name)}
-                          statusMessage={parseStatusMessage(errors, name)}
-                          value={updatedBanner.endDate}
-                          onChange={(date) => datePickerChange(date, name)}
-                        />)}
-                    />
-                    <Controller
-                      name={controlerName.endTime}
-                      control={control}
-                      render={({ field: { name } }) => (
-                        <HvTimePicker
-                          id={"timePicker-second"}
-                          value={updatedBanner?.endTime}
-                          onChange={(time) => handleTimeChange(time, name)}
-                          disabled={!bannerActivate}
-                          status={parseStatus(errors, name)}
-                          statusMessage={parseStatusMessage(errors, name)}
-                          className={classes.timePickerStyle}
-                          timeFormat={"24"}
-                        />)}
-                    />
-                  </div>
-                </div>
               </div>
               <div>
-                <HvTypography variant="highlightText" className={classes.previewStyle}>{t("Preview")}</HvTypography>
+                <HvTypography id={"preview"} variant="highlightText" className={classes.previewStyle}>{t("Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
-                  {!bannerActivate ? <HvTypography className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
+                  {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
                     <BannerContent
+                      id={"bannerContent"}
                       classes={{ root: classes.variantTestStyle }}
-                      customIcon={updatedBanner.type === DEFAULT ? <Info />: ""}
+                      customIcon={updatedBanner.type === DEFAULT ? <Info /> : ""}
                       showIcon
                       content={bannerText}
                       variant={updatedBanner.type}

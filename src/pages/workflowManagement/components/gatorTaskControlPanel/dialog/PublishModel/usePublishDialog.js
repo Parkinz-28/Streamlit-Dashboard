@@ -3,18 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
+import { useMsal } from "@azure/msal-react";
+import { getToken } from "@core/services/authService/authService";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
-import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
 import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { studyPublishRequest } from "@core/services/executionService/studyPublishRequest";
 
 const usePublishDialog = (props) => {
+    const { instance } = useMsal();
     const { t } = useTranslation();
     const { displayDefaultConfirmation } = useConfirmationService();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -28,10 +31,7 @@ const usePublishDialog = (props) => {
     const workSpaceSliceInfo = useSelector((store) => store.workSpaceSaveInfo);
     const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
     const dispatch = useDispatch();
-    const { displaySuccessSnackBar } = useSnackBarService();
-    const [publishStudy] = useMutation(PUBLISH_AGGREGATOR, {
-        fetchPolicy: "no-cache",
-      });
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     /**
      * Form Validation schema
     */
@@ -88,39 +88,38 @@ const usePublishDialog = (props) => {
         // Return the error message if it exists, or an empty string if there is no error.
         return errors?.[name]?.message || "";
     };
+
+    const publishApiResponse = (res) => {
+        const data = res?.data;
+        setReleaseNote("");
+        setTimeout(() => {
+          props?.setLoader(false);
+          dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
+          dispatch(updateIsPublished(data?.is_published));
+        }, 1000);
+        displaySuccessSnackBar(t("dataPublished"))
+        dispatch(setSelectedDropdownVersion(data?.version_num));
+    }
+
     const publishApiCall = () => {
-        publishStudy(
-          {
-            variables: {
-              outputstatus: !publishApproveToggle ? PRELIMINARY : APPROVED,
-              releasenotes: releaseNote,
-              workspace_id: workSpaceId
-            },
-          },
-          {
-            fetchPolicy: "network-only",
-          }
-        )
+        getToken(instance, utilityServiceApiRequest).then((data) => {
+            const token = data?.accessToken;
+            const payload = {
+                outputstatus: !publishApproveToggle ? PRELIMINARY : APPROVED,
+                releasenotes: releaseNote,
+                workspaceId: workSpaceId,
+                userid: instance.getActiveAccount()?.idTokenClaims?.oid
+            }
+           studyPublishRequest(token, payload)
           .then((res) => {
-            setReleaseNote("");
-            displaySuccessSnackBar(t("dataPublished"))
-            setTimeout(() => {
-              props?.setLoader(false);
-            }, 1000);
-            dispatch(setSelectedDropdownVersion(res?.data?.fn_publish_study[0]?.version_num));
-            setTimeout(() => {
-                dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
-                dispatch(
-                    updateIsPublished(
-                        res?.data?.fn_publish_study[0]?.is_published
-                    )
-                );
-            }, 1000);
+            publishApiResponse(res)
            })
           .catch((error) => {
             setReleaseNote("");
+            displayErrorSnackBar(t("FailedToPublish"));
             dispatch(setPublishDialog(false));
           });
+        });
       };
 
     const onPublishButtonClick = () => {
