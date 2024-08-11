@@ -10,7 +10,7 @@ import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
-import { DELETE_NODE, UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
     COPIEDNOTSAVED,
     SIMPLE_POPPER,
@@ -93,6 +93,10 @@ import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from 
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
+import { getToken } from "@core/services/authService/authService";
+import { sasApiRequest } from "@core/services/authService/authConfig";
+import { deleteNodeRequest } from "@core/services/dataService/pyUtilityService.helper";
+import { useMsal } from "@azure/msal-react";
 
 const nodeTypes = {
     text: planeTextNode,
@@ -105,6 +109,7 @@ const edgeTypes = {
     customEdge: CustomEdge,
 };
 const useWorkSpaceCanvas = () => {
+    const { instance } = useMsal();
     //mangement usestates start
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
@@ -211,7 +216,6 @@ const useWorkSpaceCanvas = () => {
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
-    const [deleteNode] = useMutation(DELETE_NODE);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const initialClickedData = {
         isDrawerClicked: false,
@@ -2216,40 +2220,44 @@ const useWorkSpaceCanvas = () => {
 
     const deleteDependentNode = (nodeId) => {
         let nodeIdArrayToString = nodeId.join(',');
-        deleteNode({
-            variables: {
-                workspaceid: currentWorkspaceId,
-                nodeids: nodeIdArrayToString
-            }
-        }).then((res) => {
-            if (res?.data) {
-                let newEdges = res?.data.fn_delete_multi_node_with_binding[0]?.workspace_jsonb.edges
-                let newNodeData = res?.data.fn_delete_multi_node_with_binding[0]?.workspace_jsonb.nodes
-                const newData = newNodeData.map((element) => ({
-                    ...element,
-                    data: {
-                        ...element.data,
-                        textNodeHandler,
-                        reactFlowInstance,
-                        setTaskNodeText,
-                        setTaskNodeId,
-                        setSaveButton: setWorkSpaceState,
-                    },
-                }));
-                if (nodeId.length > 1) {
-                    displaySuccessSnackBar(t("tasksDeleted"));
-                }
-                else {
-                    displaySuccessSnackBar(t("taskDeleted"));
-                }
-                reactFlowInstance.setNodes(newData);
-                reactFlowInstance.setEdges(newEdges);
-                setPanel(false);
-                unSelectAllNodes();
-                displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                setWorkSpaceState(true);
-            }
-        })
+        const payload = {
+            workspaceid: currentWorkspaceId,
+            nodeids: nodeIdArrayToString,
+            userid: ""
+        }
+        getToken(instance, sasApiRequest).then((data) => {
+            const token = data?.accessToken;
+            deleteNodeRequest(token, payload)
+                .then((res) => {
+                    if (res?.data) {
+                        let newEdges = res?.data?.workspace_jsonb.edges
+                        let newNodeData = res?.data?.workspace_jsonb.nodes
+                        const newData = newNodeData.map((element) => ({
+                            ...element,
+                            data: {
+                                ...element.data,
+                                textNodeHandler,
+                                reactFlowInstance,
+                                setTaskNodeText,
+                                setTaskNodeId,
+                                setSaveButton: setWorkSpaceState,
+                            },
+                        }));
+                        if (nodeId.length > 1) {
+                            displaySuccessSnackBar(t("tasksDeleted"));
+                        }
+                        else {
+                            displaySuccessSnackBar(t("taskDeleted"));
+                        }
+                        reactFlowInstance.setNodes(newData);
+                        reactFlowInstance.setEdges(newEdges);
+                        setPanel(false);
+                        unSelectAllNodes();
+                        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                        setWorkSpaceState(true);
+                    }
+                })
+        });
     };
 
     const getArresterAliasNames = gql`

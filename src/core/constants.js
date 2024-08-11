@@ -691,3 +691,4 @@ export const URL_PROJECT = '/project';
 export const ID = "id";
 export const DEFAULT = "default";
 export const INFO_TYPE = "Info";
+export const DELETE_NODE_END_POINT = "/ExpressionEvaluationWrapper/DeleteMultiNodeWithBinding";
