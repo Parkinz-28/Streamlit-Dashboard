@@ -94,7 +94,7 @@ import { generateQuery, removeAllSelection } from "./components/store/store.util
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { deleteNodeRequest } from "@core/services/dataService/pyUtilityService.helper";
 import { useMsal } from "@azure/msal-react";
 
@@ -2158,7 +2158,7 @@ const useWorkSpaceCanvas = () => {
             nodeids: nodeIdArrayToString,
             userid: ""
         }
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             deleteNodeRequest(token, payload)
                 .then((res) => {
