@@ -27,7 +27,8 @@ const initialState = {
     },
     isAddOrDeleteCol: false,
     autoScrollBar: "",
-    additionalConfData: null
+    additionalConfData: null,
+    isOpenGatorPanel: false,
 };
 
 
@@ -347,6 +348,12 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
+    },
+    openGatorPanel: (state) => {
+      state.isOpenGatorPanel = true;
+    },
+    closeGatorPanel: (state) => {
+      state.isOpenGatorPanel = false;
     }
   },
 });
@@ -371,7 +378,9 @@ export const {
     setIsAddOrDeleteCol,
     setAutoScrollBar,
     createRow,
-    deleteRow
+    deleteRow,
+    openGatorPanel,
+    closeGatorPanel
 } = gatorSlice.actions;
 
 

@@ -87,7 +87,8 @@ import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS } from "@core/services/
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
-import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData, openGatorPanel } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { openControlPanel } from "@pages/workflowManagement/components/computingTaskControlPanel/store/controlPanelSlice";
 import { removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { extractValues, errorsOnSnackBar } from "@core/utilities/canvasUtilities";
@@ -239,6 +240,8 @@ const useWorkSpaceCanvas = () => {
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+    const isOpenControlPanel = useSelector((store) => store.controlPanelStore.isOpenControlPanel);
+    const isOpenGatorPanel = useSelector((state) => state.gatorStore.isOpenGatorPanel);
     
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -269,6 +272,16 @@ const useWorkSpaceCanvas = () => {
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
+
+    useEffect(() => {
+        if(taskInstanceId){
+            if(selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator){
+                dispatch(openGatorPanel());
+            }else{
+                dispatch(openControlPanel());
+            };
+        };
+    }, [taskInstanceId]);
 
     useEffect(() => {
         if(isContextOutdated) {
@@ -965,7 +978,7 @@ const useWorkSpaceCanvas = () => {
             } else {
                 event.preventDefault();
                 setOpenDrawer(false);
-                handleOpenPanel();
+                dispatch(openControlPanel());
             }
         }
         removeAllSelection()
@@ -1760,6 +1773,7 @@ const useWorkSpaceCanvas = () => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
+        debugger;
         if (isDirty || isAggregatorPanelDirty || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             setConfirmationDialog(false);
@@ -2360,7 +2374,9 @@ const useWorkSpaceCanvas = () => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
-        redirectToHome
+        redirectToHome,
+        isOpenControlPanel,
+        isOpenGatorPanel
     };
 };
 

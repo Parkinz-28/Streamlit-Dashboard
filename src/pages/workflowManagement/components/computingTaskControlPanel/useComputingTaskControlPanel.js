@@ -10,19 +10,21 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
-import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, options, NODE_TASK, MINMAXTOLERANCES, ID, AC_DC_ARRESTOR_TASKIDS } from "@core/constants";
+import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, options, NODE_TASK, MINMAXTOLERANCES, ID, AC_DC_ARRESTOR_TASKIDS, SELECTED_VERSION,
+  NO_STORAGE_VERSION } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
-import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
-import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt, setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
+import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { generateQuery, removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
+import { closeControlPanel } from "@pages/workflowManagement/components/computingTaskControlPanel/store/controlPanelSlice";
 import jsonLogic from "json-logic-js-enhanced";
 import { createSelector } from "@reduxjs/toolkit";
 import gql from "graphql-tag"
@@ -44,11 +46,13 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
   const getEdges = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getEdges);
+  const setEdges = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.setEdges);
 
   const disableMMntAddParameterBtn = getNodes().length && getNodes().filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
   );
 
+  const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
   const saveButton = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
   const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
@@ -214,7 +218,7 @@ useEffect(()=>{
   useEffect(() => {
     if (nodeDetails) {
       if(!saveButton){
-        props.handleSaveClick();
+        handleSaveFunc();
       }
       setDisplayPanel(true);
     } else {
@@ -504,7 +508,7 @@ useEffect(()=>{
   }
 
   const handleSaveConfirmation = () => {
-    props.handleSaveClick();
+    handleSaveFunc();
     if(arresterTaskIdExists(studyResourceGroupId)){
       setShowArresterTable(true);
     }else{
@@ -547,16 +551,30 @@ useEffect(()=>{
     return false;
   }
 
+  const undoUnsavedBindingConnections = () => {
+    setEdges(getInitialEdges || []);
+};
+
+  const clickOkConfirmation = () => {
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+    dispatch(setProjectIconClick(false));
+    dispatch(setControlPanelDirty(false));
+    dispatch(closeControlPanel());
+    setSearchParams({});
+    setTimeout(() => {
+      undoUnsavedBindingConnections();
+    }, 100)
+  };
+
   const handlePanelClose = () => {
     if (isDirty === true && !outdatedPopup) {
-      props.handleConfirmationModal();
-      //displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {} })
+      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: clickOkConfirmation });
       setDisplayPanel(true);
     }
     else {
       setDisplayPanel(false);
       setPanelToggle(false);
-      props.setPanel(false);
+      dispatch(closeControlPanel());
       setSearchParams({});
     }
     removeAllSelection()
@@ -572,7 +590,7 @@ useEffect(()=>{
   }
 
   const onDiscardDraftClick = () => {
-    displayDefaultConfirmation({ message: "DiscardDraftWarningMsg", onSubmitCallBackFn: handleDiscardDraft })
+    displayDefaultConfirmation({ message: "DiscardDraftWarningMsg", onSubmitCallBackFn: handleDiscardDraft });
   }
 
   const handleDiscardDraft = () => {
@@ -674,7 +692,7 @@ useEffect(()=>{
   const displayFormulaDialogWindow = useCallback(() => {
     setFormulaButtonClicked(true);
     if(!saveButton){
-      props.handleSaveClick();
+      handleSaveFunc();
     }
   },[saveButton])
 
@@ -733,7 +751,8 @@ useEffect(()=>{
     disableMMntAddParameterBtn,
     taskInstanceId,
     outdatedPopup,
-    isCanvasLocked
+    isCanvasLocked,
+    handleSaveFunc
   };
 };
 

@@ -140,7 +140,9 @@ const WorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
-        redirectToHome
+        redirectToHome,
+        isOpenControlPanel,
+        isOpenGatorPanel
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -151,7 +153,8 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
-    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
+    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty;
+    
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
@@ -167,22 +170,15 @@ const WorkSpaceCanvas = (props) => {
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
+            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null && isOpenGatorPanel:
                 return (
                     <GatorTaskControlPanelView
-                        handleConfirmationModal={handleConfirmationModal}
                         setPanel={setPanel}
-                        handleSaveClick={handleSaveClick}
                         />
                 );
-            case expandDescription !== null:
+            case expandDescription !== null && isOpenControlPanel:
                 return (
-                    <ComputingTaskControlPanelView
-                        handleConfirmationModal={handleConfirmationModal}
-                        setPanel={setPanel}
-                        handleSaveClick={handleSaveClick}
-                        dataBindingNodes={dataBindingNodes}
-                    />
+                    <ComputingTaskControlPanelView />
                 );
             default:
                 return <></>;
