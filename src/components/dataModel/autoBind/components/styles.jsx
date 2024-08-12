@@ -325,8 +325,7 @@ const useStyles = makeStyles((theme) => ({
   wrapper: {
     display: 'flex',
     width: '80%',
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    marginBottom: '5px'
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
   },
   targetValuesInput: {
     width: '40%',
@@ -499,7 +498,7 @@ const useStyles = makeStyles((theme) => ({
   },
   columndrodownBox: {
     width: "79%",
-    margin: "5px 0 0 16px",
+    margin: "0px 0 0 16px",
     "&.HvDropdown-selection":{
       maxWidth: "300 px",
       marginLeft: "20px"
