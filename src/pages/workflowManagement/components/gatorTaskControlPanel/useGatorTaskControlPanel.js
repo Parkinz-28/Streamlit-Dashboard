@@ -15,7 +15,7 @@ import { getToken } from "@core/services/authService/authService";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { sasApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
-import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID} from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
@@ -224,6 +224,7 @@ const useGatorTaskControlPanel = (props) => {
       const evalutionResponse = await postFormulaEvaluationRequest(data?.accessToken, payload);
       evalutionResponse?.data?.success?.forEach((value, index) => {
         outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
+        outputObject.aggregator_instance_metadata.formulas.parameters[index].error = returnExpressionError(value)
       });
       updateInitialValues(outputObject);
     } catch (error) {
