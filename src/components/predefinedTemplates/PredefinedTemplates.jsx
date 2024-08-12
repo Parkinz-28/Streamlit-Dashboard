@@ -19,7 +19,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ICONS } from "@assets/icons/icons";
 import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
 import usePredefinedTemplate from "./usePredefinedTemplate";
@@ -236,7 +235,7 @@ const PredefinedTemplatesPopup = (props) => {
         top: 12
       },
       "& .HvDialog-background": {
-        top: 100
+        top: 108
       },
     },
     root: {
@@ -477,7 +476,7 @@ const PredefinedTemplatesPopup = (props) => {
                           </div>
                           {
                             <HvDropDownMenu
-                              id={"item-dropDown" + [index]}
+                              id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}
                               disablePortal={true}

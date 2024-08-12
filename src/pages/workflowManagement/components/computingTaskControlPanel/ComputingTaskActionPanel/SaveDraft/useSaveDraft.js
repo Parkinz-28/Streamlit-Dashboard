@@ -1,30 +1,40 @@
 import { useState, useEffect } from "react";
-import { useMutation } from "@apollo/client";
+import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
-import { cleanInput } from "@core/utilities/clearInput";
+import { useMutation } from "@apollo/client";
 import { TSE_TASK_IDS, ID } from "@core/constants";
-import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
+import { cleanInput } from "@core/utilities/clearInput";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
+import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useSaveDraft = (props) => {
-  const { saveButtonStatus, isDirty, setIsDirty, handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick, updatedAt } = props;
+  const { handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick } = props;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const [searchParams] = useSearchParams();
+
   const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [buttonLoader, setButtonLoader] = useState(false);
+
+  const inputMetadata = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata);
+  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  const aliases = useSelector((state) => state.workspaceStore.canvas.selectedNode?.InputMetadata?.aliases);
+  const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input.initInputValues);
+  const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
+  const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
+  const getEdges = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getEdges);
+  const isWorkSpaceSavedOrNot = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
+  const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
+  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
+
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const [searchParams] = useSearchParams();
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
-  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
-  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
   const taskInstanceId = searchParams?.get(ID);
 
   // useEffect to call saveDraft function on auto triggerSaveControl Panel 
@@ -38,7 +48,7 @@ const useSaveDraft = (props) => {
 
   // useEffect to call saveDraft function on canvas save call 
   useEffect(() => {
-    if (workSpaceSliceInfo?.isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && updatedAt !== "") {
+    if (isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && updatedAt !== "") {
       saveApiHandler();
     }
   }, [saveDraftStatus]);
@@ -48,15 +58,15 @@ const useSaveDraft = (props) => {
   const saveApiHandler = (shouldDisplayToastMessage = true) => {
     setButtonLoader(true);
     props.setIsDiscard(false);
-    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
-    const inputTSEDataModel = TSE_TASK_IDS.includes(selectedTaskNodeDetails?.nodeDetails?.data?.taskId) ? cleanedInputData : null; 
+    let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, aliases);
+    const inputTSEDataModel = TSE_TASK_IDS.includes(taskId) ? cleanedInputData : null; 
     updateDraftData({
       variables: {
         task_instance_id: taskInstanceId,
-        workspace_id: workSpaceSliceInfo?.workSpaceId,
-        inputjsonbui: selectedTaskNodeDetails.Input.initInputValues,
-        updated_input_data_model:inputTSEDataModel,
-        input_metadata: selectedTaskNodeDetails?.InputMetadata || {},
+        workspace_id: workSpaceId,
+        inputjsonbui: initInputValues,
+        updated_input_data_model: inputTSEDataModel,
+        input_metadata: inputMetadata || {},
         client_updated_at: updatedAt
       }
     }).then(res => {
@@ -64,14 +74,14 @@ const useSaveDraft = (props) => {
       if (res?.data?.get_task_instance_data[0]?.is_outdated && shouldDisplayToastMessage) {
         displayErrorSnackBar(t("failedSaveDraftMessage"))
       } else {
-        props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
+        //props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
         dispatch(
           setWorkspaceUpdatedAt(
             res?.data?.get_task_instance_data[0]?.updated_at
           )
         );
         dispatch(
-          getInitialEdges(workSpaceSliceInfo?.reactFlowInstance?.getEdges())
+          getInitialEdges(getEdges())
         );
         setSaveDraftFlag(false);
         handleSaveDraftResponse(res);
@@ -79,10 +89,9 @@ const useSaveDraft = (props) => {
           displaySuccessSnackBar(t("SaveDraftMessage"));
         }
         dispatch(checkErrorOnSaveDraft(cleanedInputData));
-        setIsDirty(false);
         dispatch(setControlPanelDirty(false));
       }
-    }).catch(() => {
+    }).catch(error => {
       setButtonLoader(false);
       if(shouldDisplayToastMessage){
         displayErrorSnackBar(t("failedSaveDraftMessage"))
@@ -93,7 +102,7 @@ const useSaveDraft = (props) => {
 
   // Save draft data
   const handleSaveDraftClick = (shouldDisplayToastMessage = true) => {
-    if (!saveButtonStatus) {
+    if (!isWorkSpaceSavedOrNot) {
       handleSaveClick(saveApiHandler(shouldDisplayToastMessage), !triggerSaveControlPanel);
       setSaveDraftFlag(true);
     }
@@ -107,15 +116,8 @@ const useSaveDraft = (props) => {
     }
   };
 
-  // confirmation popup ok click 
-  const handleSaveConfirmation = async () => {
-    setSaveDraftFlag(true);
-    await handleSaveClick();
-    setTimeout(saveApiHandler(shouldDisplayToastMessage), 100);
-  }
-
   return {
-    handleSaveDraftClick, handleSaveConfirmation, openConfirmationDialog, setConfirmationDialog, selectedTaskNodeDetails, buttonLoader
+    handleSaveDraftClick, isDirty, buttonLoader
   }
 
 };

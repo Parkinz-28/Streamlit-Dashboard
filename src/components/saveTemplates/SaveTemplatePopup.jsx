@@ -264,4 +264,4 @@ const SaveTemplatePopup = (props) => {
   )
 }
 
-export default SaveTemplatePopup
+export default React.memo(SaveTemplatePopup);

@@ -39,7 +39,6 @@ import {
   PROJECT_INFO
 } from "@core/constants";
 import ProjectStatus from "./ProjectStatus";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
@@ -52,6 +51,7 @@ function ProjectCard({
   setIsPinnedClicked,
   allProjectsRefetch,
   studiesData,
+  getAssignedToYouProjects
 }) {
   const { t } = useTranslation();
   const {
@@ -61,13 +61,6 @@ function ProjectCard({
     anchorEl,
     setAnchorEl,
     open,
-    closeMemberDialog,
-    openDialog,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleArchiveUpdate,
-    projectRoles,
-    applicationRoles,
     openEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
@@ -113,9 +106,9 @@ function ProjectCard({
       textTransform: "uppercase",
     },
     textStyles: {
-      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data?.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
-      cursor: `${data?.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
+      opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
+      pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "auto" : 1}`,
+      cursor: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "default" :"pointer" }`,
       fontSize: '14px',
       fontStyle: 'normal',
       fontWeight: 600,
@@ -200,9 +193,9 @@ function ProjectCard({
       textTransform: "uppercase",
       fontSize: 12,
       letterSpacing: '0.36px',
-      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data?.status === projectStatus?.ARCHIVED ? "auto" : 1}`,
-      cursor: `${data?.status === projectStatus?.ARCHIVED ? "default" :"pointer" }`,
+      opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
+      pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "auto" : 1}`,
+      cursor: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "default" :"pointer" }`,
     },
     actionCardStyles: {
       borderTop: 'none',
@@ -224,8 +217,8 @@ function ProjectCard({
       },
     },
     avatarIcon: {
-      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
-      pointerEvents: `${data?.status === projectStatus?.ARCHIVED ? "none" : 1}`,
+      opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
+      pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "none" : 1}`,
       minWidth: "21px !important",
       height: "22px !important",
       padding: 4,
@@ -245,7 +238,7 @@ function ProjectCard({
       alignItems: 'flex-start'
     },
     fadedTags: {
-      opacity: `${data?.status === projectStatus?.ARCHIVED ? "0.4" : 1}`,
+      opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
     },
     descriptionListStyle: {
       maxWidth: "355px",
@@ -281,13 +274,13 @@ function ProjectCard({
     },
     {
       id: ARCHIVE,
-      label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+      label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} />,
       icon: <Archives />,
     }
   ]
 
-  const statusData = (status) => {
-    return status === projectStatus?.ARCHIVED
+  const projectStatusData = (status) => {
+    return status.toUpperCase() === projectStatus?.Archived.toUpperCase()
     ? {
         id: UNARCHIVE,
         label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
@@ -295,7 +288,7 @@ function ProjectCard({
       }
     : {
         id: ARCHIVE,
-        label: <HvOverflowTooltip data={t("ArchiveProjectLable")} />,
+        label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} />,
         icon: <Archives />,
       }
   }
@@ -308,26 +301,14 @@ function ProjectCard({
           icon: <Info />,
         },
       ]
-    : data?.status === projectStatus?.ARCHIVED
+    : data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase()
     ? [
-      {
-        id: PROJECT_INFO,
-        label: <HvOverflowTooltip data={"Project Info"} />,
-        icon: <Info />,
-      },
-      contextOptions[1],
-      statusData(data.status) 
-      ]
-    : data?.status === projectStatus?.COMPLETED
-    ? [
-      contextOptions[0],
-      contextOptions[1],
-      contextOptions[2],
+      projectStatusData(data.status) 
       ]
     : [
       contextOptions[0],
       contextOptions[1],
-      statusData(data.status) 
+      projectStatusData(data.status) 
       ];
 
   const displayTags = (tagData, maxTagNum) => {
@@ -407,7 +388,7 @@ function ProjectCard({
             </HvGrid>
             <HvGrid className={pageStyles.rightContainer}>
               <HvButton id={"pinnedIcon_" + [data?.project_name]} icon>
-                {dataPinnedProject(data) ? (
+                {data.status.toUpperCase() !== projectStatus?.Archived.toUpperCase() && dataPinnedProject(data) ? (
                   <Pin
                     onClick={() =>
                       pinningProject(
@@ -418,7 +399,7 @@ function ProjectCard({
                       )
                     }
                   />
-                ) : (
+                ) : data.status.toUpperCase() !== projectStatus?.Archived.toUpperCase() && (
                   <PinSelected
                     onClick={(event) =>
                       unPinnningProject(
@@ -510,7 +491,7 @@ function ProjectCard({
           />
         </HvGrid>
         <div className={pageStyles.archiveTagStyle}>
-        {data?.status !== projectStatus?.ACTIVE && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
+        {data?.status.toUpperCase() !== projectStatus?.Active.toUpperCase() && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
           <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
             onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
@@ -519,25 +500,13 @@ function ProjectCard({
           /></div>
           </div>
       </HvActionBar>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          isArchive={true}
-          onConfirmation={() => {
-            handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);
-          }}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          defaultButton={true}
-          titleId={"ArchiveConfirmationTitle"}
-          messageId={"ArchiveConfirmationMsg"}
-        />
-      )}
       {openDuplicateConfirmationDialog && (
         <DuplicateProjectDialogView
           projectId={data.project_id}
           confirmationMsg={openDuplicateConfirmationDialog}
           setConfirmationMsg={setOpenDuplicateConfirmationDialog}
           allProjectsRefetch={allProjectsRefetch}
+          getAssignedToYouProjects={getAssignedToYouProjects}
         />
       )}
     </HvCard>

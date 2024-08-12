@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   CIRCULAR_CONNECTION,
   EMPTY_VAL,
@@ -8,56 +12,45 @@ import {
   NAME_SCHEMA,
   BEFORE_UNLOAD
 } from "@core/constants";
+import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   addDetailsToMetaData,
   isSourceNodeAvailable,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { convertBindingValueToString } from "@core/utilities/misc";
-import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { useSearchParams } from "react-router-dom";
 import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { useTranslation } from "react-i18next";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useFormulaVariable = (props) => {
+  const { displayDefaultConfirmation } = useConfirmationService();
   const { displayErrorSnackBar } = useSnackBarService();
   const dispatch = useDispatch();
   const { t } = useTranslation();
-
-  const [searchParams, setSearchParams] = useSearchParams(); // NOSONAR
-
+  const [, setSearchParams] = useSearchParams(); // NOSONAR
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState(EMPTY_VALUE);
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
-
   const [anchorEl, setAnchorEl] = useState(null);
-
   const [displayEdit, setDisplayEdit] = useState(true);
-  const [openNavigationConfirmation, setOpenNavigationConfirmation] =
-    useState(false);
 
-  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const selectedTaskNodeDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.nodeDetails
-  );
-  const workSpaceNodes = useSelector(
-    (state) => state.workspaceStore.canvas.workSpace.Nodes
-  );
-  const availableNodesForBinding = workSpaceNodes?.filter(
-    (e) => e?.id !== selectedTaskNodeDetails?.id
-  );
-  const workSpaceId = useSelector(
-    (state) => state.workspaceStore.canvas.workSpace.workspaceId
-  );
-  const isAggregatorDirty = useSelector(
-    (state) => state.gatorStore?.IsAggreInputDirty
-  );
+  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
+  const {label, taskId, nodeId} = useSelector((state) => {
+    const nodeDetails = state.workspaceStore.canvas.selectedNode.nodeDetails;
+    return {
+      label: nodeDetails?.data?.label,
+      taskId: nodeDetails?.data?.taskId,
+      nodeId: nodeDetails?.id
+    };
+  });
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+  const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const isAggregatorDirty = useSelector((state) => state.gatorStore?.IsAggreInputDirty);
+
+  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== nodeId);
 
   useEffect(() => {
     if (props.isFormulaWindowDirty) {
@@ -66,7 +59,7 @@ const useFormulaVariable = (props) => {
     return () => {
         window.removeEventListener(BEFORE_UNLOAD, handleLeavePage);
     };
-}, [props.isFormulaWindowDirty]);
+  }, [props.isFormulaWindowDirty]);
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
@@ -135,7 +128,7 @@ const useFormulaVariable = (props) => {
     if (props.variableDetails?.isBinding) {
       let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      getCanvasDetails?.deleteEdgesFunction(deleteNodeID)        
+      deleteEdgesFunction(deleteNodeID)        
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
@@ -165,8 +158,8 @@ const useFormulaVariable = (props) => {
     sourceParamUnitValue,
     sourceNodeId,
     origin,
-    name,
-    setButtonLoader
+    setButtonLoader,
+    name
   ) => {
     if (isNaN(sourceParamValue) && (sourceParamValue !== EMPTY_VAL || sourceParamValue?.includes(",") || sourceParamValue?.includes(";"))) {
       displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
@@ -221,9 +214,6 @@ const useFormulaVariable = (props) => {
       value: {
         value: props.variableDetails?.value,
         isBinding: true,
-        unit_conversion: {
-          operand: 1,
-        },
       },
     };
     setBindingItemData({ ...parameterValues });
@@ -240,7 +230,7 @@ const useFormulaVariable = (props) => {
     let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId
     updateAliasesList({}, true);
     updateValue(null, props.index, VALUE, false);
-    getCanvasDetails?.deleteEdgesFunction(deleteNodeID);
+    deleteEdgesFunction(deleteNodeID);
   };
 
   const bindedPathValue = (value) => {
@@ -257,10 +247,8 @@ const useFormulaVariable = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     dispatch(setAggregatorPanelDirty(false));
-    dispatch(setSelectedNodeDetails(result));
-    setOpenNavigationConfirmation(false);
     props.removeTemporaryEdges();
   };
   const handleBindNavigation = () => {
@@ -270,7 +258,7 @@ const useFormulaVariable = (props) => {
       workSpaceNodes
     );
     if (isAggregatorDirty || props.isFormulaWindowDirty) {
-      setOpenNavigationConfirmation(true);
+      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => { closingFormulaPopup();} })
     } else if (isSourceNodeUndefined) {
       displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
     } else {
@@ -288,7 +276,7 @@ const useFormulaVariable = (props) => {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    selectedTaskNodeDetails,
+    label, taskId,
     availableNodesForBinding,
     workSpaceId,
     boundDataCallBack,
@@ -304,11 +292,8 @@ const useFormulaVariable = (props) => {
     bindedPathValue,
     displayEdit,
     handleBindNavigation,
-    openNavigationConfirmation,
-    setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup,
     isPublished
   };
 };

@@ -1,3 +1,4 @@
+import React from "react";
 import { makeStyles } from "@mui/styles";
 const Separator = (props) => {
   let useStyles = makeStyles((theme) => ({
@@ -19,4 +20,4 @@ const Separator = (props) => {
   );
 };
 
-export default Separator;
+export default React.memo(Separator);

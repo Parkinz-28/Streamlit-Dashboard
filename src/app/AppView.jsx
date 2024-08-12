@@ -15,6 +15,7 @@ import { ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constan
 import useApp from "./useApp";
 import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
+import DialogsComponent from '@components/appBar/DialogsComponent';
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
@@ -25,14 +26,14 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     float: "left",
     "& .HvHeader-root": {
-      position: "unset"
+      position: "unset",
     }
   },
   mainContainer: {
     position: "relative",
     zIndex: "0",
     flex: 1,
-    overflow: "auto",
+    paddingTop: "1px"
   },
   centerLoading: {
     height: "calc(100vh - 50px)",
@@ -81,6 +82,7 @@ function AppView() {
       `}
       </style>
       <div className={`${"App"} ${classes.AppStyle}`}>
+      <DialogsComponent />
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (

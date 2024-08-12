@@ -2,20 +2,20 @@ import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 
-import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
 import { INVALID_VECTORS, BINDING_UNIQUE_VECTOR_VALUE, UNDEFINED, VECTOR_VALUE_UNIQUE, INVALID_INPUT,INVALID_PARAMETER , INVALID_NUMBER, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, FLOAT, COMPLEX, EMPTY_VAL, NAME, NAMEWITHTYPE, RANGE_CHECK, MODEL_KEYS, VALUE, STRING } from '@core/constants';
-import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
+import { taskExecutionStatus, projectStatus } from "@core/enums";
 import { isFloatNumber, isValidComplexNumber, getParsedValues, getRangeCheckError } from "@core/utilities/dataModelUtilities";
-import { taskExecutionStatus } from "@core/enums";
+import { setControlPanelStatus } from "@pages/workflowManagement/workspaceManagementSlice";
+import { resolveAlias, getAliasesData, extractAliasKey, checkEmptyValidations, checkDuplicateValidations, getParameterVectors, getAllParametersNames, getNewParameters, isValidForm, getParameterErrorIfAny, removeFormError, resolveParamValues, dispalyNullIndicator, deleteAlias, sortVectorObject } from './vectorGeneratorUtil';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useVectorGenerator = (props) => {
-    const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
     const dispatch = useDispatch();
-    const proptsInputParameters = getAllParametersNames(modelInput, NAME);
-    const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
-    const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
-    const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata) || {};
-    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
+    const { t } = useTranslation();
+    const { displayDefaultConfirmation } = useConfirmationService();
+    const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
+    const executionStatusFailed = props.executionStatus === taskExecutionStatus.Failed;
+    
     const [isPreviewMode, setIsPreviewMode] = useState(false);
     const [vectorValues, setVectorValues] = useState([]);
     const [formErrors, setFormErrors] = useState({});
@@ -24,29 +24,36 @@ const useVectorGenerator = (props) => {
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
-    const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-    const { t } = useTranslation();
-    const executionStatusFailed = props.executionStatus === taskExecutionStatus.Failed;
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole) || executionStatusFailed;
+    
+    const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
+    const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
+    
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
     );
+    const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
     const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
-    const executionStatusFlag = props.executionStatus === taskExecutionStatus.Success;
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole) || executionStatusFailed;
+    const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
+    const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata) || {};
+    const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
+
+    const proptsInputParameters = getAllParametersNames(modelInput, NAME);
+    const proptsInputParameterWithType = getAllParametersNames(modelInput, NAMEWITHTYPE);
+    const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
+
     useEffect(() => {
         validateForm();
         if (isFormDirty) {
             window.addEventListener("beforeunload", handleLeavePage);
         }
-
         return () => { window.removeEventListener('beforeunload', handleLeavePage); }
-
-    }, [isFormDirty])
+    }, [isFormDirty]);
 
     useEffect(() => {
       validateForm();
-    }, [])
+    }, []);
     
     // function to check for dirty and display popup when user tries to refresh page
     const handleLeavePage = (e) => {
@@ -75,7 +82,6 @@ const useVectorGenerator = (props) => {
         }
     }
     const handleIsDirty = () => {
-        props.setIsDirty(true);
         dispatch(setControlPanelStatus(true));
     }
 
@@ -124,7 +130,10 @@ const useVectorGenerator = (props) => {
 
     const onCloseVectorGenerator = (flag) => {
         if (isFormDirty) {
-            setOpenConfirmationModal(true)
+            displayDefaultConfirmation({ 
+                message: "DirtyWarningMsg", 
+                onSubmitCallBackFn:() => { handleDirtyCheckConfirmation();} 
+            });
         }
         else {
             props.handleShowHideVectorGenerator(flag);
@@ -520,11 +529,10 @@ const useVectorGenerator = (props) => {
         setIsFormDirty,
         updateAllInputsValidations,
         proptsInputParameterWithType,
-        openConfirmationModal,
-        setOpenConfirmationModal,
         handleDirtyCheckConfirmation,
         modelInput,
-        isPublished
+        isPublished,
+        isArchivedOrPublished
     };
 };
 

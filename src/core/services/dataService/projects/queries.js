@@ -6,22 +6,11 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     project_id
     project_name
     short_name
-    created_at
     updated_at
     status
     visibility
-    selected_studies,
-    project_stations {
-      station_id
-      station_name  
-      country_name
-      environment_name
-      configuration_name
-    }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id
-      pinned_at
-      user_id
     }
     project_stage {
       name
@@ -33,8 +22,9 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
 `;
 
 export const GET_PINNED_PROJECTS = gql`
-query GetPinnedProjects($userid: uuid!) {
-  pinned_project(where: { user_id: { _eq: $userid } },   
+query GetPinnedProjects($userid: uuid!, $status:  project_status_enum) {
+  pinned_project(where: {_and: {user_id: {_eq: $userid}, 
+  project: {status: {_eq: $status}}}},
   order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
   distinct_on:project_id
   )
@@ -44,16 +34,35 @@ query GetPinnedProjects($userid: uuid!) {
       project_name
       short_name
       status
-      selected_studies
-      created_at
       updated_at
       visibility
-      project_stations {
-        station_id
-        station_name
-        country_name
-        environment_name
-        configuration_name
+      project_stage {
+        name
+        fore_color
+        background_color
+      }
+    }
+  }
+}
+`;
+
+export const GET_ASSIGNED_TO_YOU_PROJECTS = gql`
+query GetAssignedToYouProjects($userid: uuid!, $status:  project_status_enum) {
+  member_project_role(where: {_and: {user_id: {_eq: $userid}, 
+  project: {status: {_eq: $status}}}},
+  order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
+  distinct_on:project_id
+  )
+{
+  project{
+      project_id
+      project_name
+      short_name
+      status
+      updated_at
+      visibility
+      pinned_projects(where: {user_id: {_eq:$userid}}) {
+        project_id
       }
       project_stage {
         name
@@ -150,5 +159,10 @@ query CheckOutdatedCanvasPublished($projectId: Int!) {
   }
 }
 `
-
+export const GET_PROJECT_MEMBER_ROLE = gql`
+query GetAllProjectMember($projectid : Int!) {
+  fn_get_all_project_members(args: {projectid: $projectid}) {
+    project_member
+  }
+}`;
 

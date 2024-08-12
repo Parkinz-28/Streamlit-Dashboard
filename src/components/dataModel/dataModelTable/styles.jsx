@@ -56,9 +56,6 @@ const useStyles = makeStyles((theme) => ({
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     pointerEvents: "none",
   },
-  tableIconDisabledStyle: {
-    backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
   vectoroutputStyle: {
     "& .HvBaseInput-inputRoot": {
       height: "32px",
@@ -144,7 +141,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     width: 221,
     height: 31,
-    justifyContent: "right",
+    justifyContent: "center",
     background: theme.hv.palette.semantic.sema7,
   },
   disabledBindingBackground:{
@@ -225,7 +222,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   bodyTextStyles: {
-    color: theme.hv.palette.accent.acce3,
+    color: `${theme.hv.palette.accent.acce3} !important`,
     padding: "5px",
   },
   headerStyles: {
@@ -248,6 +245,15 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 5,
     position: "relative",
     top: 8,
+    nowrap: 'true'
+  },
+  outputAreaToolTip: {
+   width: 'fit-content'
+  },
+  outputAreaLabelWrapper: {
+    flex: "auto", 
+    paddingLeft: 23, 
+    "& .HvTypography-normalText": { width: 170}
   },
   dataAccordionTable: {
     padding: "0",
@@ -263,12 +269,19 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignContent: "center",
     flexWrap: "wrap",
-    paddingLeft: 23,
+    marginRight: "4px",
     fontSize: "large",
-    flex: "auto",
-    paddingRight: 23,
-    background: theme.hv.palette.semantic.sema7,
-    marginRight: 8
+    color: theme.hv.palette.accent.acce2,
+    minWidth: "1px",
+    "&:hover": {
+      backgroundColor: "unset"
+  }
+  },
+  bindedBtnStyle: {
+    padding: "0px",
+    "& .HvButton-root": {
+      width: "1px"
+    }
   },
   singleOutTextbox: {
     borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -677,7 +690,7 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingStyle: {
     textDecoration: "none",
-    paddingRight: 35,
+    paddingRight: "15px",
     fontSize: "small",
     textAlign: "right",
     width: 150
@@ -724,7 +737,8 @@ const useStyles = makeStyles((theme) => ({
   },
   wideInputBox:{
     width: 220,
-  }
+  },
+
 }));
 
 

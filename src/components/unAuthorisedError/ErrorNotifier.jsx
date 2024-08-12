@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ERROR, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
@@ -28,4 +28,4 @@ function ErrorNotifier({ children }) {
   );
 }
 
-export default ErrorNotifier;
+export default React.memo(ErrorNotifier);
