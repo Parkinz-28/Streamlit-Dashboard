@@ -93,6 +93,7 @@ import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from 
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 const nodeTypes = {
     text: planeTextNode,
     task: TaskNode,
@@ -106,6 +107,7 @@ const edgeTypes = {
 const useWorkSpaceCanvas = (props) => {
    
     //mangement usestates start
+    const { displayAlertConfirmation } = useConfirmationService();
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -188,7 +190,6 @@ const useWorkSpaceCanvas = (props) => {
     const [taskNodeText, setTaskNodeText] = useState("");
     const [taskNodeId, setTaskNodeId] = useState("");
     const [contextNode, setcontextNode] = useState();
-    const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false);
     const [nextNodeId, setnextNodeId] = useState();
     const [, setTempStage] = useState();
     const [studyOrStageLabel, setStudyOrStageLabel] = useState();
@@ -1598,7 +1599,13 @@ const useWorkSpaceCanvas = (props) => {
                         delete: true,
                     })
                 );
-                setDeleteNodeConfirmation(true);
+                displayAlertConfirmation({
+                    titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                        deletNodeConfirmation();
+                        setOpenContext(false);
+                        setAnchorEl(false);
+                    }
+                })
             } else {
                 dispatch(
                     conformationPopUpState({
@@ -1609,7 +1616,13 @@ const useWorkSpaceCanvas = (props) => {
                         delete: true
                     })
                 );
-                setDeleteNodeConfirmation(true);
+                displayAlertConfirmation({
+                    titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                        deletNodeConfirmation();
+                        setOpenContext(false);
+                        setAnchorEl(false);
+                    }
+                })
             }
             reactFlowWrapper.current.focus();
         }
@@ -1658,7 +1671,13 @@ const useWorkSpaceCanvas = (props) => {
                     })
                 );
             }
-            setDeleteNodeConfirmation(true);
+            displayAlertConfirmation({
+                titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                    deletNodeConfirmation();
+                    setOpenContext(false);
+                    setAnchorEl(false);
+                }
+            })
         }
     };
 
@@ -1687,13 +1706,9 @@ const useWorkSpaceCanvas = (props) => {
         } else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
             deleteNodes(contextNode?.id);
         }
-        setDeleteNodeConfirmation(false);
         setAllSelectedNodes([])
     };
-    //confirmation close popup for deleting node
-    const deleteNodeConfirmationClose = () => {
-        return;
-    };
+    
     //to detect movement in the pan or canvas
     const onPanMovement = () => {
         setOpenContext(false);
@@ -2329,10 +2344,6 @@ const useWorkSpaceCanvas = (props) => {
         useCloseIfOutsideWindow,
         paneContextHandler,
         contextNode,
-        setDeleteNodeConfirmation,
-        deleteNodeConfirmation,
-        deletNodeConfirmation,
-        deleteNodeConfirmationClose,
         setTempStage,
         copyNode,
         handleConfirmationModal,
