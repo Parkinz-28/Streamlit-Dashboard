@@ -222,7 +222,7 @@ const useBannerDashboard = () => {
         Navigate(`/${ROUTECONSTANT.PROJECT}`);
         displaySuccessSnackBar(t("SettingsSaved"));
       }).catch((error) => {
-        displayErrorSnackBar(error);
+        displayErrorSnackBar(t("ErrorMsgBanner"));
       })
   };
 

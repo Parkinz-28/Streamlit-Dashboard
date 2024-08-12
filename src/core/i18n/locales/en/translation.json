@@ -627,6 +627,7 @@
   "StartTimeTest": "start_time_test",
   "EndTimeTest": "end_time_test",
   "EndDateErrorMsg": "End date must be after or equal to start date",
+  "ErrorMsgBanner": "Failed to save banner settings, recheck the details.",
   "Select_Column": "Select column...",
   "SelectBindingColumn": "Select binding column",
   "LeaveProject": "Leave project?",
