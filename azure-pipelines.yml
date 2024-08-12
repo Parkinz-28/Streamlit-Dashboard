@@ -167,7 +167,13 @@ stages:
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
-          - template: templates/include_tagnamegenscript.yaml@Template
+          - task: Bash@3
+            inputs:
+              targetType: 'inline'
+              script: |
+                TagName='$(rgName)-$(Build.SourceVersion)'
+                echo "##vso[task.setvariable variable=TagName]$TagName"
+          # - template: templates/include_tagnamegenscript.yaml@Template
           - template: templates/include_yaml_deploy.yaml@Template
             parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
