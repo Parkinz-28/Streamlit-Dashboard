@@ -292,7 +292,7 @@ function ParameterInputDisplay(props) {
                   handleBindNavigation(e,   initInputKeys);
               }}
               >
-                  {AMPERSAND}
+                 <img alt="binded-value" src={ICONS.AMPERSAND} />
               </HvButton>
             </HvTypography>
           </HvTooltip>

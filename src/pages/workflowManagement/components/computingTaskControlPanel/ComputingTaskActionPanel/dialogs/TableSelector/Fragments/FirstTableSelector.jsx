@@ -188,7 +188,8 @@ const useStyles = makeStyles((theme) => ({
     paddingRight: "12px"
   },
   bindingFontStyle: {
-    fontStyle: "italic",
+    fontWeight: "bold",
+    color: theme.hv.palette.atmosphere.atmo5,
     textAlign: "right",
     paddingRight: 15
   },
@@ -339,7 +340,7 @@ const FirstTableSelector = (props) => {
                             handleBindingNavigation(initArresterInputData[item.groupKey]?.value);
                           }}
                         >
-                          {AMPERSAND}
+                          <img alt="binded-value" src={ICONS.AMPERSAND} />
                         </HvTypography>
                       </HvTooltip>
                     )

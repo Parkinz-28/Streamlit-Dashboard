@@ -696,7 +696,8 @@ const useStyles = makeStyles((theme) => ({
     width: 150
   },
   fontItalicStyle: {
-    fontStyle: "italic"
+    fontWeight: "bold",
+    color: theme.hv.palette.atmosphere.atmo5
   },
   fontAggItalicStyle: {
     fontStyle: "italic",

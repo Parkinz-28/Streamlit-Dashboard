@@ -176,7 +176,7 @@ function FormulaVariable(props) {
                   }
                 }}
               >
-                {AMPERSAND}
+                <img alt="binded-value" src={ICONS.AMPERSAND} />
               </HvTypography>
             </HvTooltip>
             <HvTooltip

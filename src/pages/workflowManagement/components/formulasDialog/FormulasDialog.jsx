@@ -214,7 +214,8 @@ const FormulasDialog = (props) => {
       paddingRight: "12px",
     },
     bindingFontStyle: {
-      fontStyle: "italic",
+      fontWeight: "bold",
+      color: theme.hv.palette.atmosphere.atmo5,
       paddingLeft: 20,
       textAlign: "center",
     },
@@ -422,7 +423,7 @@ const FormulasDialog = (props) => {
                         handleBindingNavigation(index, e);
                       }}
                     >
-                      {AMPERSAND}
+                      <img alt="binded-value" src={ICONS.AMPERSAND} />
                     </HvTypography>
                   </HvTooltip>
                 ) : (
