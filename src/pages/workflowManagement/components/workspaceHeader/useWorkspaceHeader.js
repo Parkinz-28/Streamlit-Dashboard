@@ -11,7 +11,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails } from "../store/workspaceSlice";
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
@@ -133,6 +133,7 @@ const useWorkspaceHeader = (props) => {
           props.setSelection(index)
           props.setStudyId(data.study_id);
           navigate(`/${ROUTECONTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
+          dispatch(setSelectedNodeDetails({}));
         }
       }
     }
@@ -160,6 +161,7 @@ const useWorkspaceHeader = (props) => {
             props.setPanel(false);
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
+            dispatch(setSelectedNodeDetails({}));
           } else {
             displayErrorSnackBar(t("DeleteVersion_Failed"));
           }
@@ -201,6 +203,7 @@ const useWorkspaceHeader = (props) => {
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
         dispatch(setMajorVersion(selectedVersion?.version));
+        dispatch(setSelectedNodeDetails({}));
         props.setPanel(false);
         setSearchParams({});
       }
@@ -210,9 +213,10 @@ const useWorkspaceHeader = (props) => {
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
       case VERSION_HISTORY:
-           setOpenHistoryDialog(true);
-           setOpenCanvasHistoryView(true);
-           setSearchParams({ history: "1" })
+        setOpenHistoryDialog(true);
+        setOpenCanvasHistoryView(true);
+        setSearchParams({ history: "1" });
+        dispatch(setSelectedNodeDetails({}));
         break;
       case SAVE_TEMPLATE:
         if (!props.saveButton) {
@@ -276,6 +280,7 @@ const useWorkspaceHeader = (props) => {
     } else {
         navigate(`/${ROUTECONTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+        dispatch(setSelectedNodeDetails({}));
     }
   }
 

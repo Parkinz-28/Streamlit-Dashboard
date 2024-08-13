@@ -12,7 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
-import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
 import { studyPublishRequest } from "@core/services/executionService/studyPublishRequest";
@@ -130,6 +130,7 @@ const usePublishDialog = (props) => {
         dispatch(setPublishDialog(false));
         publishApiCall();
         setSearchParams({});
+        dispatch(setSelectedNodeDetails({}));
     };
     /**
      * To Submit form data

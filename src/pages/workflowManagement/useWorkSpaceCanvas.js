@@ -941,6 +941,7 @@ const useWorkSpaceCanvas = () => {
             setOpenIntregtorDrawer(false);
             setSearchParams({});
             handleNodeSelection(null);
+            dispatch(setSelectedNodeDetails({}));
         }
     };
 
@@ -976,7 +977,7 @@ const useWorkSpaceCanvas = () => {
 
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
-        if (!isDirty) {
+        if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         }
