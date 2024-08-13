@@ -33,21 +33,31 @@ const useProjectMemberDialog = (props) => {
 
   //css for desktop mode view.
   const viewFrameDesktop = {
+    unApproveContainer: classes.unApprovedMemberContainer_ForDesktop,
     buttonContainer: classes.memberProjectButtonContainer_ForDesktop,
     inputContainer: classes.memberProjectInputContainer_ForDesktop,
+    inputContainerUapp: classes.memberProjectInputContainer_ForDesktop_Uapp,
+    buttonContainerUapp: classes.memberProjectButtonContainer_ForDesktop_Uapp,
     inputHeaderContainer: classes.memberProjectInputHeaderContainer_ForDesktop,
     userProfileHeader: classes.header_userProfile_ForDesktop,
     userRoleDescHeader: classes.header_userRoleDescription_ForDesktop,
     userProjectRoleHeader: classes.header_userProjectRole_ForDesktop,
     userProfile: classes.field_userProfile_ForDesktop,
+    userProfileUapp: classes.field_userProfile_ForDesktop_Uapp,
+    userNoteUapp: classes.field_userNote_ForDesktop_Uapp,
+    userButtonSection: classes.field_buttonSection_ForDesktop_Uapp,
     userProfilePic: classes.field_userProfile_icon_ForDesktop,
     userProfileName: classes.field_userProfile_Name_ForDesktop,
     userDescription: classes.field_userRoleDescription_ForDesktop,
+    userDescriptionUapp: classes.field_userRoleDescription_ForDesktop_Uapp,
     userRole: classes.field_userProjectRole_ForDesktop,
+    userRoleUapp: classes.field_userProjectRole_ForDesktop_Uapp,
     searchAddMember: classes.searchAddMemberButton_ForDesktop,
     dropdownReadonly: classes.field_dropdownValues_readOnly,
     inputValuesReadOnly: classes.field_inputValues_readOnly,
-    searchNoResultFound: classes.noResultFound
+    searchNoResultFound: classes.noResultFound,
+    approveButton: classes.approve_button_Uapp,
+    rejectButton: classes.reject_button_Uapp
   };
 
   //css for mobile mode view.
@@ -77,6 +87,7 @@ const useProjectMemberDialog = (props) => {
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
+  const [unapprovedMemberList, setUnapprovedMemberList] = useState([]);
 
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
   const accountId = instance?.getActiveAccount()?.localAccountId;
@@ -86,6 +97,15 @@ const useProjectMemberDialog = (props) => {
 
   let schemaDetails = {};
   addedMemberRoleDetails.forEach((element) => {
+    schemaDetails[PROJECTROLEDROPDOWN + element?.user_id] = yup
+      .string()
+      .required(t("SelectProjectRole"))
+    schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
+      .string()
+      .max(50, t("RoleDescriptionErrorMsg"));
+  });
+
+  unapprovedMemberList.forEach((element) => {
     schemaDetails[PROJECTROLEDROPDOWN + element?.user_id] = yup
       .string()
       .required(t("SelectProjectRole"))
@@ -113,8 +133,8 @@ const useProjectMemberDialog = (props) => {
 
   useEffect(() => {
     const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
-    setMemberDialogCss(contanerView);
-  }, [mediaQuery]);
+    setMemberDialogCss(viewFrameDesktop);
+  }, []);
 
   const onError = (errors) => {
     const error = Object.keys(errors).length;
@@ -208,6 +228,44 @@ const useProjectMemberDialog = (props) => {
       });
   }
 
+  const approvedRejectRequestHandler = (userId, status) => {
+    const memberList = [...unapprovedMemberList];
+    let updatedList = memberList.filter(role => role?.user_id !== userId);
+    setUnapprovedMemberList(updatedList);
+    const member = memberList.find(role => role?.user_id === userId);
+    let addedMemberList = [...addedMemberRoleDetails];
+    if(status === "approved"){
+      member["request_status"] = "approved";
+      addedMemberList.unshift(member);
+      setMemberRoleDetails([...addedMemberList]);
+    }else{
+      member["request_status"] = "rejected";
+      addedMemberList.push(member);
+    };
+    setAddedMemberRoleDetails(addedMemberList);
+    dispatch(setIsMemberDialogDirty(true));
+  };
+
+  const unapprovedRoleDescriptionChangeHandler = (value, index) => {
+    let updatedList = [...unapprovedMemberList];
+    updatedList[index].role_desc = value;
+    setUnapprovedMemberList(updatedList);
+    dispatch(setIsMemberDialogDirty(true));
+  };
+
+  const unapproveProjectRoleChangeHandler = (value, role, index) => {
+    const checkOwnerCount = unapprovedMemberList.filter(member => member?.project_role === OWNER).length;
+    const findProjectRole = unapprovedMemberList?.find(member => member?.user_id === accountId);
+    const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
+    if (role.project_role === OWNER && checkOwnerCount === 1 || loggedInMember === OWNER) {
+      setIsLastOwnerRemoved(true);
+    }
+    const updatedList = unapprovedMemberList;
+    updatedList[index].project_role = value;
+    setUnapprovedMemberList(updatedList);
+    dispatch(setIsMemberDialogDirty(true));
+  }
+
   const getInitialMembersInProject = () => {
     setIsLoading(true)
     getProjectMemberRole({
@@ -222,6 +280,11 @@ const useProjectMemberDialog = (props) => {
       getApprovedMembers?.length && getApprovedMembers?.map((role) => {
         setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false })
       });
+      const getUnapprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === "PendingApproval").map((role, index) => {
+        setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false });
+        return {...role, ["id"]: index};
+      });
+      setUnapprovedMemberList([...getUnapprovedMembers]);
       const sortingResult = getOrderedList(getApprovedMembers);
       setMemberList(memberRoles);
       setMemberRoleDetails([...sortingResult]);
@@ -356,6 +419,11 @@ const useProjectMemberDialog = (props) => {
 
 
   const onRemoveMemberClick = (role) => {
+    if(role?.project_members_request_status === "PendingApproval"){
+      const getUnapprovedMembers = [...unapprovedMemberList];
+      getUnapprovedMembers.splice(role.id, 0, role);
+      setUnapprovedMemberList([...getUnapprovedMembers]);
+    };
     const checkOwnerCount = memberRoleDetails.filter(member => member?.project_role === OWNER).length;
     const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
     const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
@@ -401,6 +469,7 @@ const useProjectMemberDialog = (props) => {
     isAddToJoinReqPending,
     isArchivedProject,
     searchedMemberRoleDetails,
+    unapprovedMemberList,
     //Exporting Functions
     getAccess,
     onAddMemberClick,
@@ -414,7 +483,10 @@ const useProjectMemberDialog = (props) => {
     searchValueMemberChange,
     closeProjectMemberDialog,
     onRemoveMemberClick,
-    openJoinProjectDialogHandler
+    openJoinProjectDialogHandler,
+    approvedRejectRequestHandler,
+    unapproveProjectRoleChangeHandler,
+    unapprovedRoleDescriptionChangeHandler
   };
 }
 
