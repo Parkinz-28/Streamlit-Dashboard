@@ -612,7 +612,7 @@ function GatorDataModel(props) {
   };
 
   const getBoundedGatorValues = (cellDataValue) => {
-    if (cellDataValue === EMPTY_VAL) {
+    if (cellDataValue === EMPTY_VAL || cellDataValue === null) {
       return classes.fontItalicStyle;
     }
     return "";
@@ -886,6 +886,8 @@ function GatorDataModel(props) {
                                   className={classes.overflowTool}
                                   data={
                                     bindedFormulaValue(cellData)
+                                      ?.expressionValue === null ? EMPTY_VAL :
+                                      bindedFormulaValue(cellData)
                                       ?.expressionValue
                                   }
                                 />
