@@ -13,7 +13,7 @@ import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS } from "@core/services/dataService/workSpace/subscription";
 import { setBannerDetails } from "@app/appSlice";
@@ -90,6 +90,7 @@ const useAppBar = () => {
       dispatch(setOutdatedPopupStatus(false));
       dispatch(updateIsPublished(false));
       dispatch(resetButtons());
+      dispatch(setSelectedNodeDetails({}));
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     }
     document.title = t('Gridstar');

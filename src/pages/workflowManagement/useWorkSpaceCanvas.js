@@ -908,6 +908,7 @@ const useWorkSpaceCanvas = () => {
             setPanel(false);
             setSearchParams({});
             handleNodeSelection(null);
+            dispatch(setSelectedNodeDetails({}));
         }
     };
 
