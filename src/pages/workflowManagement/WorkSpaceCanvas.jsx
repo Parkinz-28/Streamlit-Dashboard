@@ -19,7 +19,8 @@ import {
     AGGREGATOR,
     INTEGRATOR,
     GRIDSTAR_APP_INSIGHTS, 
-    TSE_TASK_IDS
+    TSE_TASK_IDS,
+    ID
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
@@ -92,7 +93,6 @@ const WorkSpaceCanvas = (props) => {
         setDeleteNodeConfirmation,
         deletNodeConfirmation,
         deleteNodeConfirmationClose,
-        setTempStage,
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
@@ -143,7 +143,8 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader
+        buttonLoader,
+        selectedNodeDetails
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -156,7 +157,7 @@ const WorkSpaceCanvas = (props) => {
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
     const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
     const displayControlPanel = () => {
-        const expandDescription = searchParams.get("expand");
+        const urlID = searchParams.get(ID);
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
@@ -178,7 +179,7 @@ const WorkSpaceCanvas = (props) => {
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
+            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && urlID !== null:
                 return (
                     <GatorTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
@@ -195,7 +196,7 @@ const WorkSpaceCanvas = (props) => {
                         openControlPanelClick={openControlPanelClick} 
                         tableId ={selectedNode?.data?.tableId} />
                 );
-            case expandDescription !== null:
+            case urlID !== null:
                 return (
                     <ComputingTaskControlPanelView
                         isDirty={isDirty && !outdatedPopup}
@@ -244,7 +245,6 @@ const WorkSpaceCanvas = (props) => {
                             isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
                             handleConfirmationModal={handleConfirmationModal}
-                            setTempStage={setTempStage}
                             studyFlag={studyFlag}
                             setStudyFlag={setStudyFlag}
                             setStudy={setStudy}
@@ -284,7 +284,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if(!saveApiStatus){
+                                            if(!saveApiStatus && (node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
                                                 openControlPanelClick(event, node);
                                             }
                                         }}

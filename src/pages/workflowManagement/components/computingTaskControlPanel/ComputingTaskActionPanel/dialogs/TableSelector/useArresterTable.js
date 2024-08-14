@@ -25,7 +25,7 @@ import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
 import { pythonUtilityApiRequest } from "@core/services/authService/authConfig";
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
-import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, MMT_TASKID, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
 import {
   flattenJSON,
   getFilterdData,
@@ -57,7 +57,7 @@ const useArresterTable = (props) => {
   const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
   const [selectedSourceNodeId, setSelectedSourceNodeId] = useState()
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   let filter = [];
   const workSpaceId = useSelector(
@@ -98,7 +98,8 @@ const useArresterTable = (props) => {
   );
   const selectedNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const nodes = useSelector((store)=> store.workspaceStore.canvas.workSpace.Nodes);
-  const availableNodesForBinding = nodes.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+  const taskInstanceId = searchParams?.get(ID);
+  const availableNodesForBinding = nodes.filter((e) => e?.id !== taskInstanceId);
   const isDirty = useSelector((store) => store.workspaceStore.canvas.selectedNode.Input.IsInputDirty)
   const taskId = useSelector((store) => store.workspaceStore.canvas.selectedNode.nodeDetails.data?.taskId);
   const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
@@ -397,7 +398,7 @@ const useArresterTable = (props) => {
     const result = nodes.find(
       (e) => e.data.id == aliaseData.sourceNodeId
     );
-    setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     if (isDirtyArresterTable) {
       getCanvasDetails?.getEdgesFromStorage();
     }
@@ -454,18 +455,20 @@ const useArresterTable = (props) => {
               deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
             }
           }
-
+          const sourceVal = convertBindingValueToString(map?.source_value);
           const aliasesData = {
             sourceNodeId: parseInt(map?.sourcenodeid),
             path: map?.source_param_key,
-            sourceValue: convertBindingValueToString(map?.source_value),
+            sourceValue: sourceVal,
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
             valueType: map?.value_type || null,
             name: map?.source_param_key_displayname
           };
 
-
+          if (sourceVal != undefined && arrestInputJSON[map.target_param_key]?.errors) {
+            dispatch(setRemoveErrorMessage({ object: { groupKey: map.target_param_key } }));
+          }
           const newAliasNumber = tempBindingKeys + 1;
           let metaDataKey =
             tempBindingKeys?.length === 0

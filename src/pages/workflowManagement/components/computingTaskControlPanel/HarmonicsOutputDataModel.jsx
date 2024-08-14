@@ -67,11 +67,7 @@ function HarmonicsOutputDataModel(props) {
   } = useHarmonicsOutputDataModel(props);
   const { t } = useTranslation();
 
-  const isCalculated = props.executionStatus === taskExecutionStatus.New || props.executionStatus === taskExecutionStatus.NotSaved || 
-  props.executionStatus === taskExecutionStatus.Uninitialized || props.executionStatus === taskExecutionStatus.Draft || 
-  props.executionStatus === taskExecutionStatus.CopiedNotSaved || props.executionStatus === taskExecutionStatus.Initiated || 
-  props.executionStatus === taskExecutionStatus.Queued || props.executionStatus === taskExecutionStatus.FailedToInitiate || 
-  props.executionStatus === taskExecutionStatus.Calculating || props.executionStatus === taskExecutionStatus.Cancelled
+  const isCalculated = Object.values(taskExecutionStatus).includes(props.executionStatus);
 
   const fileNames = assetList?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   const MultipleFiles = numberOfFiles === 0 ? t('SingleFile') :t('MoreFileFiles');
@@ -79,7 +75,7 @@ function HarmonicsOutputDataModel(props) {
   const calculateGenerateAssetText = t("CalculateToGenerateAssets");
   return (
     <>
-    {isCalculated ? ( 
+    {isCalculated && props.executionStatus !== taskExecutionStatus.Success ? ( 
       <div>
          <img alt="doc-img" className={`${props.panelToggle ? classes.panelstyle : classes.iconStyle}`} src={ICONS.DOC} />
          <HvTypography variant="disabledText" className={classes.contentStyle}>

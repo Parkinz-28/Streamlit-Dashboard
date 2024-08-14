@@ -20,6 +20,7 @@ const useApp = () => {
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
   );
+
   const dispatch = useDispatch();
   const [loadMainPage, setLoadMainPage] = useState(false);
   const [updateRole] = useMutation(ASSIGN_MEMBER);
@@ -28,6 +29,7 @@ const useApp = () => {
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
   dispatch(setViewerRole(isViewerRole));
+
   let rolesArray = roleData?.map((str) => ({ role: str }));
   const userInfo = {
     email_id: userDetails?.username,
@@ -100,7 +102,7 @@ const useApp = () => {
 
   useEffect(() => {
     const handleStorageChange = (event) => {
-      if(event.key === IS_LOGGED_IN && event.newValue === null) {
+      if (event.key === IS_LOGGED_IN && event.newValue === null) {
         handleLogout(instance);
       }
     }

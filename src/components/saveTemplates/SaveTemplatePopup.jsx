@@ -196,6 +196,7 @@ const SaveTemplatePopup = (props) => {
                 label={t("ResourceHeaderName")}
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
+                inputProps={{ autoComplete: "off" }}
                 onBlur={(e) =>{
                   setValue(NAME_SCHEMA, e.target.value, {
                     shouldValidate: true,

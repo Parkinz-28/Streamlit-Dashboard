@@ -6,20 +6,14 @@ import {
   GET_PINNED_PROJECTS, GET_ALL_STUDIES_IN_PROJECT
 } from "@core/services/dataService/projects/queries";
 import { DISPLAY_PROJECTS_MAX } from "@core/config";
-import ProjectCard from './projectCard/ProjectCard'
+import ProjectCard from './projectCard/ProjectCard';
+import { useSelector } from "react-redux";
 
-// Every function must have comments
-/**
- * <Function description>
- * @param   {<type>} param1 <description>
- * @param   {<type>} param2 <description>
- * @param   {<type>} param3 <description>
- * @return  {<type>}        <description>
- */
 
 const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }) => {
   const { instance } = useMsal();
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
+  const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail);
 
   useEffect(() => pinnedProjectRefetch())
   /**
@@ -41,14 +35,15 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch }
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
   const projectCardDisplay = (data, index) => {
-    return <ProjectCard data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} />
+    return <ProjectCard data={data} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key={index} />
   }
 
   return {
     pinnedProjectsData,
     count,
     fetchMore,
-    projectCardDisplay
+    projectCardDisplay,
+    isBannerDetail
   };
 };
 

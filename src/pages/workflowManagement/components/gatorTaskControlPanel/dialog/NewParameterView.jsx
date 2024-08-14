@@ -198,6 +198,7 @@ const NewParameterView = (props) => {
                   type="text"
                   label={t("Name")}
                   onChange={(event) => updateName(event)}
+                  inputProps={{ autoComplete: "off" }}
                   placeholder={t("EnterParaName")}
                   status={parseStatus(name)}
                   statusMessage={parseStatusMessage(name)}

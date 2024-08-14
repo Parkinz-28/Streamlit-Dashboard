@@ -75,6 +75,7 @@ function CreateGroupDialog(props) {
                       className={appStyles.inputDefaultStyle}
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
+                      inputProps={{ autoComplete: "off" }}
                       onBlur={(evt, value) =>
                         setValue(name, value, { shouldValidate: true })
                       }

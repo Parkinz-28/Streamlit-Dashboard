@@ -170,6 +170,9 @@ const useStyles = makeStyles((theme) => ({
   },
   stationGridStyle: {
     width: "169px",
+    "& .HvWarningText-root": {    
+      margin: "0px 0px 15px 0px",
+    },
   },
   configurationStyle:{
     width: "169px",
@@ -191,6 +194,9 @@ const useStyles = makeStyles((theme) => ({
     marginRight: "1px",
     "& .HvBaseDropdown-anchor":{
       cursor: 'not-allowed',
+    },
+    "& .HvWarningText-root": {
+      margin: "0px 1px 15px 1px",
     },
   },
   removeStationButtonStyle: {
@@ -221,6 +227,9 @@ const useStyles = makeStyles((theme) => ({
           border: `1px solid ${theme.hv.palette.semantic.sema4}`,
         },
       },
+    },
+    "& .HvWarningText-root": {    
+      margin: "auto",
     },
   },
   checkBox: {
@@ -437,6 +446,7 @@ function CreateNewProject(props) {
         disableClear
         className={styling.inputDefaultStyle}
         status={parseStatus(name)}
+        inputProps={{ autoComplete: "off" }}
         statusMessage={parseStatusMessage(name)}
         value={element?.stationName}
         onChange={(evt) => {
@@ -695,6 +705,7 @@ function CreateNewProject(props) {
           <HvInput
             name={name}
             onKeyDown={onKeyDownInput}
+            inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
             disableClear
             className={
@@ -772,6 +783,7 @@ function CreateNewProject(props) {
                               name={name}
                               label={t("Title")}
                               disableClear
+                              inputProps={{ autoComplete: "off" }}
                               className={appStyles.inputDefaultStyle}
                               placeholder={t("DescriptionAreaPlaceHolder")}
                               defaultValue={

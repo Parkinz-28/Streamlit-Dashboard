@@ -11,24 +11,28 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import AppRoutes from "@routes/routes";
 import AppBarView from "@components/appBar/AppBarView";
 import { Login } from "@pages";
-import { HEADER_FIXED_HEIGHT, ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
+import { ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
 import useApp from "./useApp";
 import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
-
-
 const useStyles = makeStyles((theme) => ({
   header: {
-    height: HEADER_FIXED_HEIGHT,
     position: "relative",
     zIndex: "1",
+    width: "100%",
+    float: "left",
+    "& .HvHeader-root": {
+      position: "unset"
+    }
   },
   mainContainer: {
     position: "relative",
     zIndex: "0",
+    flex: 1,
+    overflow: "auto",
   },
   centerLoading: {
     height: "calc(100vh - 50px)",
@@ -37,20 +41,27 @@ const useStyles = makeStyles((theme) => ({
     "& .SnackbarItem-message": {
       padding: "3px 0px",
     },
-    "& .HvSnackbarContentWrapper-root":{
+    "& .HvSnackbarContentWrapper-root": {
       width: "350px !important"
-      },
-      "& .HvSnackbarContentWrapper-messageText":{
-        width: "270px"
-        }
-  }
+    },
+    "& .HvSnackbarContentWrapper-messageText": {
+      width: "270px"
+    },
+  },
+  AppStyle: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100vh",
+    position: "relative",
+    float: "left",
+    width: "100%",
+    overflow: "hidden"
+  },
 }));
-
 function AppView() {
   const { isNotAuthorised, loadMainPage, userDetails } = useApp();
   const theme = useTheme();
   const classes = useStyles();
-
   return (
     <AppInsightsContext.Provider value={reactPlugin}>
 
@@ -69,12 +80,12 @@ function AppView() {
         }
       `}
       </style>
-      <div className="App">
+      <div className={`${"App"} ${classes.AppStyle}`}>
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
             {!isNotAuthorised && (
               <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
-                <header className={classes.header}>
+                <header className={`${classes.header}`}>
                   <AppBarView />
                 </header>
               </HvSnackbarProvider>
@@ -89,9 +100,9 @@ function AppView() {
               </AuthenticatedTemplate>
             ) : (
               window.location.pathname !== ERROR_CODE_NO_ACCESS ?
-              <HvLoading className={classes.centerLoading} />
-              :
-              <NoAccess />
+                <HvLoading className={classes.centerLoading} />
+                :
+                <NoAccess />
             )
           ) : (
             <></>

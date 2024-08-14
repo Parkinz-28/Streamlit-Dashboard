@@ -8,10 +8,8 @@ import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
 import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 
-
 const AggIntNodes = (props) => {
-  const { statusData } = useAggIntNodes(props);
-
+  const { statusData, gatorId } = useAggIntNodes(props);
 
   const useStyles = makeStyles((theme) => ({
     notExecutedStyle: {
@@ -138,9 +136,10 @@ const AggIntNodes = (props) => {
   }));
 
   const classes = useStyles();
-  let { selected } = props;
+
   const checkPulledStatusApplyClass = (statusData) => {
-    if (selected) {
+    const isSelected = props?.data?.id === gatorId;
+    if (isSelected) {
       if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
         return classes.outdatedSelectedNode
       } else {
@@ -157,7 +156,10 @@ const AggIntNodes = (props) => {
   };
 
   const getNodeColor = (pulledStatus, isPublished) => {
-    let nodeColor;
+    let nodeColor = classes.notExecutedStyle;
+    if( pulledStatus === undefined || pulledStatus === integratorStatus.NotAvailable ){
+      return nodeColor;
+    }
     if (
       pulledStatus === integratorStatus.Outdated ||
       pulledStatus === integratorStatus.Available 
@@ -184,7 +186,7 @@ const AggIntNodes = (props) => {
                   : ""
               }
               ${
-                 selected ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
+                props?.data?.id === gatorId ? props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode: ""
               }` 
             }
             >

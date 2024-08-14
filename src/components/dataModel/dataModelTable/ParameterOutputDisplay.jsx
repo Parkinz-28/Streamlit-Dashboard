@@ -83,6 +83,7 @@ function ParameterOutputDisplay(props) {
               <div>
                 <HvInput
                   id={parameterKey + "-output"}
+                  inputProps={{ autoComplete: "off" }}
                   value={handleOutputValues(initOutputValue?.[parameterKey]?.value)}
                   className={
                     `${!("guiunit" in parameterDetails)
@@ -119,13 +120,14 @@ function ParameterOutputDisplay(props) {
                 <HvTypography>{initOutputValue?.[parameterKey]?.guiunit}</HvTypography>
               }
             >
+              
               <HvTypography
                 id={parameterKey + "-guiunit"}
                 className={styling.outputArea}
                 nowrap={"true"}
                 variant={`${!props.outputToggle ? "disabledText" : ""}`}
               >
-                {initOutputValue?.[parameterKey]?.guiunit}
+                {initOutputValue?.[parameterKey]?.value ? initOutputValue?.[parameterKey]?.guiunit : ''}
               </HvTypography>
             </HvTooltip>
           </div>

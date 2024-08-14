@@ -150,6 +150,7 @@ const DataModelView = (props) => {
                       id={"datamodel_task_name"}
                       className={appStyles.inputDefaultStyle}
                       placeholder={"eg.Precalc"}
+                      inputProps={{ autoComplete: "off" }}
                       disableClear
                       status={parseStatus(name)}
                       statusMessage={parseStatusMessage(name)}
@@ -264,6 +265,7 @@ const DataModelView = (props) => {
                           style={{ width: "145px", height: "32px" }}
                           type="search"
                           placeholder="Search"
+                          inputProps={{ autoComplete: "off" }}
                         />
                       </HvGrid>
                     </HvGrid>

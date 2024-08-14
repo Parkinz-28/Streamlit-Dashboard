@@ -332,6 +332,7 @@ function StudyGroupsView(props) {
                             placeholder="Search"
                             onEnter={searchResources}
                             onChange={clearSearch}
+                            inputProps={{ autoComplete: "off" }}
                           />
                         </HvGrid>
                         <HvGrid

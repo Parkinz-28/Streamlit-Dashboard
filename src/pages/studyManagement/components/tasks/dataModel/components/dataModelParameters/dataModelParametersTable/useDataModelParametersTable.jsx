@@ -79,6 +79,7 @@ const useDataModelParametersTable = (props, classes) => {
                         disabled
                         disableClear
                         placeholder={t("TextAreaPlaceHolder")}
+                        inputProps={{ autoComplete: "off" }}
                       />
                     </div>
                   )}
