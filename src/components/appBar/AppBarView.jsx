@@ -102,7 +102,7 @@ const AppBarView = () => {
       display: "flex",
       float: "left",
       width: "100%",
-      "& .HvBannerContent-error": {
+      "& .HvBannerContent-baseVariant": {
         height: "48px !important"
       },
       "& .HvActionContainer-actionContainer": {
