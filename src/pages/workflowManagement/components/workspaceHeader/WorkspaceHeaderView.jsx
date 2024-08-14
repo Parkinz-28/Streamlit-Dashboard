@@ -40,6 +40,7 @@ const useStyles = makeStyles((theme) => ({
     maxWidth: "100%",
     position: "relative",
     padding: "16px",
+    zIndex: "10"
   },
   noBoxShadow: {
     boxShadow: "none",

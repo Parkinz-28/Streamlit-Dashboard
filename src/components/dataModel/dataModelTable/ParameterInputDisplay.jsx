@@ -13,7 +13,6 @@ import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
-  AMPERSAND,
   ARROWDOWN,
   ARROWUP,
   EMPTY_VAL,
@@ -293,7 +292,7 @@ function ParameterInputDisplay(props) {
                   handleBindNavigation(e,   initInputKeys);
               }}
               >
-                  {AMPERSAND}
+                 <img alt="binded-value" src={ICONS.AMPERSAND} />
               </HvButton>
             </HvTypography>
           </HvTooltip>

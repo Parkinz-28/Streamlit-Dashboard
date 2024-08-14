@@ -219,8 +219,9 @@ const ProjectDashboard = (props) => {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
+      borderRadius: "2px",
       "&:hover": {
-        background: theme.hv.palette.atmosphere.atmo3,
+        filter: "brightness(95%)"
       },
     },
     stageBtnArchived: {

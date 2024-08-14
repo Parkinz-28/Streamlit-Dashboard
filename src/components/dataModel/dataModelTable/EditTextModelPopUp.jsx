@@ -59,7 +59,8 @@ const useStyles = makeStyles((theme) => ({
     wordBreak: "break-all",
   },
   bindingFontStyle: {
-    fontStyle: "italic",
+    fontWeight: "bold",
+    color: theme.hv.palette.atmosphere.atmo5,
   },
 }));
 const EditTextModelPopUp = (props) => {
