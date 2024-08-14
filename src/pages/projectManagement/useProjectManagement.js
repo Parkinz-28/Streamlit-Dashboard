@@ -15,7 +15,7 @@ import { setPinnedProjectsData, setAssignedToYouProjectsData, setFilterStatus } 
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 
-const useProjectManagement = (props) => {
+const useProjectManagement = () => {
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const initialFilterState = {
@@ -189,18 +189,17 @@ const useProjectManagement = (props) => {
   };
 
   const searchProjects = (event, val) => {
-    const value = val.replace(RemoveDOMElement, "").replace(RemoveMetaChar, '')
-    if (value.length > 0) {
+    setSearchValue(val)
+    const value = val?.replace(RemoveDOMElement, "")?.replace(RemoveMetaChar, '')
+    if (value?.length > 0) {
       updateFilterStatusDetails();
-      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
+      getProjects({ shortname: value, projectname: value, itemLabel: getSortingOptionFromLocalStorage() });
       setIntialDisplay(false);
       setSearchDisplay(true);
-      setIsPinnedClicked(!isPinnedClicked)
     }
   };
 
   const changeDetector = (e, value) => {
-    setSearchValue(value)
     if (value === '' || value === null) {
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });

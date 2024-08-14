@@ -19,7 +19,7 @@ import Projects from "./components/projects/Projects";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
-function ProjectManagementView(props) {
+function ProjectManagementView() {
   const {
     projectDisplayType,
     openCreateProjectDialog,
@@ -203,7 +203,7 @@ function ProjectManagementView(props) {
             <HvInput
               id="search"
               type="search"
-              value={searchValue}
+              defaultValue={searchValue}
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
