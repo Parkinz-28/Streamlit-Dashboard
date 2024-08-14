@@ -216,8 +216,8 @@ const useWorkspaceHeader = (props) => {
         handleVersionCreation();
       break;
       case VERSION_HISTORY:
-        setOpenHistoryDialog(true);
-        setOpenCanvasHistoryView(true);
+        dispatch(openProjectHistoryDialog(true));
+        dispatch(setOpenCanvasHistoryView(true));
         setSearchParams({ history: "1" });
         dispatch(setSelectedNodeDetails({}));
         break;
