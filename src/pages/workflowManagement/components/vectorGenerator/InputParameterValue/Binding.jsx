@@ -8,7 +8,7 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 
-import { AMPERSAND, FLOAT } from "@core/constants";
+import { FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
@@ -29,10 +29,6 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
     height: "32px",
-  },
-  bindingIconButtonStyles: {
-    paddingLeft: 15,
-    minWidth: 30,
   },
   publishedStyle:{
     minWidth: 30,

@@ -20,7 +20,6 @@ import {
   DISABLED_ARRESTORS,
   EMPTY_VAL,
   BINDING_ICON_ARRESTER_GROUP_KEY,
-  AMPERSAND,
   FLOAT,
   DROPDOWN
 } from "@core/constants";

@@ -13,7 +13,6 @@ import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
-  AMPERSAND,
   ARROWDOWN,
   ARROWUP,
   EMPTY_VAL,
