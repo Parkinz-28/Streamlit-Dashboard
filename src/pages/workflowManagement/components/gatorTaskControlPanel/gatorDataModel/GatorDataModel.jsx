@@ -18,7 +18,6 @@ import { useDispatch } from "react-redux";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { updatevalues, setAggregatorPanelDirty } from "../store/gatorSlice";
 import {
-  AMPERSAND,
   MIN_CHAR_INPUT_LIMIT_DMT,
   EMPTY_VAL,
   SOURCENODEID,
@@ -341,7 +340,8 @@ function GatorDataModel(props) {
       background: !isPublished && theme.hv.palette.semantic.sema8,
     },
     fontItalicStyle: {
-      fontStyle: "italic",
+      fontWeight: "bold",
+      color: theme.hv.palette.atmosphere.atmo5,
     },
     fontAggItalicStyle: {
       fontStyle: "italic",
@@ -622,7 +622,7 @@ function GatorDataModel(props) {
   };
 
   const getBoundedGatorValues = (cellDataValue) => {
-    if (cellDataValue === EMPTY_VAL) {
+    if (cellDataValue === EMPTY_VAL || cellDataValue === null) {
       return classes.fontItalicStyle;
     }
     return "";
@@ -914,6 +914,8 @@ function GatorDataModel(props) {
                                   className={classes.overflowTool}
                                   data={
                                     bindedFormulaValue(cellData)
+                                      ?.expressionValue === null ? EMPTY_VAL :
+                                      bindedFormulaValue(cellData)
                                       ?.expressionValue
                                   }
                                 />
@@ -977,7 +979,7 @@ function GatorDataModel(props) {
                                     }
                                   }}
                                 >
-                                  {AMPERSAND}
+                                  <img alt="binded-value" src={ICONS.AMPERSAND} />
                                 </HvTypography>
                               </HvTooltip>
                             )}

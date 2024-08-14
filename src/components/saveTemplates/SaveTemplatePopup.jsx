@@ -239,7 +239,7 @@ const SaveTemplatePopup = (props) => {
                 rows={5}
               />
               <div>
-              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
+              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("Elevated"))}></HvSwitch>
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>

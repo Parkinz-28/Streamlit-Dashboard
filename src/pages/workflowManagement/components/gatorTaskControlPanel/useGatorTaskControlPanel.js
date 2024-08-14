@@ -15,7 +15,7 @@ import { getToken } from "@core/services/authService/authService";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
-import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
   ALIAS_END, ALIAS_START, EMPTY_VAL
 } from "@core/constants";
@@ -256,6 +256,7 @@ const useGatorTaskControlPanel = (props) => {
       const evalutionResponse = await postFormulaEvaluationRequest(data?.accessToken, payload);
       evalutionResponse?.data?.success?.forEach((value, index) => {
         outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
+        outputObject.aggregator_instance_metadata.formulas.parameters[index].error = returnExpressionError(value)
       });
       updateInitialValues(outputObject);
     } catch (error) {
@@ -457,6 +458,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const handleAutoBindResponse = (appliedMappings, targetColumnKey) => {
     let [applied, skipped] = [0, 0];
+    const gatorTableAvailableParameters = gatorRenderData?.parameters?.map(item => item?.sourceDisplayName)
     if (appliedMappings?.length > 0) {
       let defaultAliasKey = DEFAULT_ALIAS;
       let existingAliases = parseInt(
@@ -468,7 +470,7 @@ const useGatorTaskControlPanel = (props) => {
       let sourceNodes = [];
       let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
-        if (map?.validdatabinding) {
+        if (map?.validdatabinding && gatorTableAvailableParameters?.includes(map?.target_param_key_displayname)) {
             const paramValue = gatorDataValues[`${targetColumnKey}.${map.target_param_key}`]?.value;
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {

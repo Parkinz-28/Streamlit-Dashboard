@@ -10,7 +10,7 @@ import { utilityServiceApiRequest } from "@core/services/authService/authConfig"
 import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
-import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -127,6 +127,7 @@ const usePublishDialog = (props) => {
         dispatch(setPublishDialog(false));
         publishApiCall();
         setSearchParams({});
+        dispatch(setSelectedNodeDetails({}));
     };
     /**
      * To Submit form data

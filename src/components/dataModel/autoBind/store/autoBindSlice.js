@@ -167,7 +167,7 @@ export const autoBindSlice = createSlice({
         loadParameterMappings: (state, action) => {
             const { appliedMappings, deletedMappings } = action.payload;
             state.mappings.appliedMappings = appliedMappings || [];
-            state.mappings.deletedMappings = deletedMappings || [];
+            state.mappings.deletedMappings = deletedMappings.sort((a, b) => a?.precedence - b?.precedence) || [];
         },
         deleteParameter: (state, action) => {
             const deleteMapping = action.payload;

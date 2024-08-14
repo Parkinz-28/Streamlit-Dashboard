@@ -1,4 +1,4 @@
-import { PROJECT_ADMIN, ENGINEER, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL } from "../constants";
+import { ELEVATED, STANDARD, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, SUPER } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 
 export function createEnum(values) {
@@ -146,7 +146,7 @@ export const handleOutputValues = (input) => {
 };
 
 export const getViewerRole = (roleData) => {
-  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === PROJECT_ADMIN.toLowerCase() || element?.toLowerCase() === ENGINEER.toLowerCase());
+  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === ELEVATED.toLowerCase() || element?.toLowerCase() === STANDARD.toLowerCase() || element?.toLowerCase() === SUPER.toLowerCase());
   return isViewerRole;
 };
 

@@ -129,18 +129,18 @@ const CanvasHistoryView = (props) => {
         canvasLastSeen
     } = useHistoryDialog(props);
  
-    const renderCanvasDate = (canvas) => {
+    const renderCanvasDate = (canvas,id) => {
         const canvasDate = canvas?.updated_at + "+00:00";
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
             <HvTypography className={isDuplicateProject ? styling.timeStyleNoUser: styling.timeStyle} variant="vizTextDisabled">
-                <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} />
+                <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} id={id} />
             </HvTypography>
         );
     };
-    const renderUserName = (canvas) => {
+    const renderUserName = (canvas,id) => {
         return (
-            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled" id={id}>
                 {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
             </HvTypography>
         )
@@ -194,12 +194,10 @@ const CanvasHistoryView = (props) => {
                 <HvTypography className={isDuplicateProject ? styling.toolStyleNoUser : styling.toolStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.VERSIONFILE} />
                 </HvTypography>
-                { !isDuplicateProject && 
-                    <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                        {canvas?.changed_by?.given_name}  {canvas?.changed_by?.family_name}
-                    </HvTypography>
+                { !isDuplicateProject &&                
+                    renderUserName(canvas,"creator-name")
                 }
-                {renderCanvasDate(canvas)}
+                {renderCanvasDate(canvas ,"created-time")}
                 { canvas?.metadata?.from === COPYVERSION ?
                     <HvDialogContent className={styling.taskName}>
                         <HvTypography className={styling.taskCreated}>
@@ -231,8 +229,8 @@ const CanvasHistoryView = (props) => {
                 <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.EDITCANVAS} />
                 </HvTypography>
-                {renderUserName(canvas)}
-                {renderCanvasDate(canvas)}
+                {renderUserName(canvas,"editor-name")}
+                {renderCanvasDate(canvas,"edited-time")}
                 <HvDialogContent className={styling.taskName}>
                     <HvTypography className={styling.taskCreated}>
                         {t("EditedTheCanvas")}
@@ -248,7 +246,7 @@ const CanvasHistoryView = (props) => {
                 <HvTypography className={styling.toolComputingStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.COMPUTINGTASK} />
                 </HvTypography>
-                {renderUserName(canvas)}
+                {renderUserName(canvas ,"creator-name")}
                 {renderCanvasDate(canvas)}
                 {renderCanvasPublished(canvas)}
             </div>
@@ -277,7 +275,7 @@ const CanvasHistoryView = (props) => {
                 <HvDialogContent>
                     {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                     {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id).length > 0 && (
-                        <img alt="" id={canvasLastSeen}  src={ICONS.LASTSEEN}></img>
+                        <img alt="" id="canvas-sinceLastActive"  src={ICONS.LASTSEEN}></img>
                     )}
                     {canvasData?.filter(canvas => canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>}
