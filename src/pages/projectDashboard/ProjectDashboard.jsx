@@ -57,7 +57,8 @@ const ProjectDashboard = (props) => {
     viewPublish,
     handleProjectMember,
     openProjectMemberWindow,
-    closeMemberDialog
+    closeMemberDialog,
+    isProjectMember
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -315,15 +316,16 @@ const ProjectDashboard = (props) => {
     id: EXIT_PROJECT,
     label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
     icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
-  }
+  };
 
-  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
-  ? [
+  const isCheckPrivilegesSuccess = isProjectMember ? [
     projectHistoryButton,
     leaveProjectButton
-    ]
-    :
-  [
+  ] : [
+    projectHistoryButton
+  ];
+
+  const isCheckPrivilegesNotSuccess = isProjectMember ? [
     projectHistoryButton,
     projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
@@ -336,9 +338,14 @@ const ProjectDashboard = (props) => {
           label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
-     
-        leaveProjectButton,
+    leaveProjectButton,
+  ] : [
+    projectHistoryButton
   ];
+
+  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
+  ? isCheckPrivilegesSuccess
+  : isCheckPrivilegesNotSuccess;
 
   return (
     <>

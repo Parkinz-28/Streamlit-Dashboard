@@ -6,7 +6,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useLazyQuery } from "@apollo/client";
-import useMediaQuery from '@material-ui/core/useMediaQuery';
 import { projectStatus } from "@core/enums";
 import { INVALID, VALID, OWNER, EDITOR, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
@@ -29,7 +28,6 @@ const useProjectMemberDialog = (props) => {
   const dispatch = useDispatch();
   const { urlProjectId } = useParams();
   const classes = useStyles();
-  const mediaQuery = useMediaQuery('(min-width:800px)');
 
   //css for desktop mode view.
   const viewFrameDesktop = {
@@ -60,16 +58,6 @@ const useProjectMemberDialog = (props) => {
     rejectButton: classes.reject_button_Uapp
   };
 
-  //css for mobile mode view.
-  const viewFrameMobile = {
-    inputContainer: classes.memberProjectInputContainer_ForMobile,
-    userProfile: classes.field_userProfile_ForMobile,
-    userProfilePic: classes.field_userProfile_icon_ForMobile,
-    userProfileName: classes.field_userProfile_Name_ForMobile,
-    userDescription: classes.field_userRoleDescription_ForMobile,
-    userRole: classes.field_userProjectRole_ForMobile,
-  };
-
   const [expanded, setExpanded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [searchBoxText, setSearchBoxText] = useState("");
@@ -81,18 +69,18 @@ const useProjectMemberDialog = (props) => {
   const [memberRoleDetails, setMemberRoleDetails] = useState([]);
   const [isLastOwnerRemoved, setIsLastOwnerRemoved] = useState(false);
   const [errorMessage, setErrorMessage] = useState();
-  const [memberDialogCss, setMemberDialogCss] = useState(viewFrameDesktop);
   const [addedMemberRoleDetails, setAddedMemberRoleDetails] = useState([]);
   const [searchedMemberRoleDetails, setSearchedMemberRoleDetails] = useState([]);
+  const [unapprovedMemberList, setUnapprovedMemberList] = useState([]);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
-  const [unapprovedMemberList, setUnapprovedMemberList] = useState([]);
 
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
   const accountId = instance?.getActiveAccount()?.localAccountId;
   const isAddToJoinButtonShow = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === null }) === undefined;
   const isAddToJoinReqPending = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === "PendingApproval" }) === undefined;
+  const isProjectOwner = memberList.find(member => { return member.project_role === OWNER && member.project_members_request_status === null && member.user_id === accountId }) !== undefined;
   const isArchivedProject = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === projectStatus?.Archived.toUpperCase());
 
   let schemaDetails = {};
@@ -116,7 +104,7 @@ const useProjectMemberDialog = (props) => {
 
 
   const schema = yup.object().shape(schemaDetails);
-
+  const memberDialogCss = viewFrameDesktop;
   const {
     handleSubmit,
     formState: { errors },
@@ -129,11 +117,6 @@ const useProjectMemberDialog = (props) => {
 
   useEffect(() => {
     getInitialMembersInProject();
-  }, [])
-
-  useEffect(() => {
-    const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
-    setMemberDialogCss(viewFrameDesktop);
   }, []);
 
   const onError = (errors) => {
@@ -235,11 +218,11 @@ const useProjectMemberDialog = (props) => {
     const member = memberList.find(role => role?.user_id === userId);
     let addedMemberList = [...addedMemberRoleDetails];
     if(status === "approved"){
-      member["request_status"] = "approved";
+      member["project_request_status"] = "approved";
       addedMemberList.unshift(member);
       setMemberRoleDetails([...addedMemberList]);
     }else{
-      member["request_status"] = "rejected";
+      member["project_request_status"] = "rejected";
       addedMemberList.push(member);
     };
     setAddedMemberRoleDetails(addedMemberList);
@@ -465,6 +448,7 @@ const useProjectMemberDialog = (props) => {
     searchAllMember,
     memberDialogCss,
     memberRoleDetails,
+    isProjectOwner,
     isAddToJoinButtonShow,
     isAddToJoinReqPending,
     isArchivedProject,

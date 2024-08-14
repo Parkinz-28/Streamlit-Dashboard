@@ -680,5 +680,7 @@
   "NoSourcesColumnParameterMessage": "Select binding column",
   "Results": "Results",
   "NoUsers": "no users",
-  "FailedToPublish": "Failed to publish"
+  "FailedToPublish": "Failed to publish",
+  "Approve": "Approve",
+  "Reject": "Reject"
 }
