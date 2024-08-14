@@ -3,26 +3,25 @@ import { useTranslation } from 'react-i18next';
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { getToken } from "@core/services/authService/authService";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 import { INVALID, VALID, APPROVED, PRELIMINARY } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
-import { PUBLISH_AGGREGATOR } from "@core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
 import { setSelectedDropdownVersion, setIsPublished, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useSearchParams } from "react-router-dom";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 import { studyPublishRequest } from "@core/services/executionService/studyPublishRequest";
 
 const usePublishDialog = (props) => {
-    const { t } = useTranslation();
     const { instance } = useMsal();
+    const { t } = useTranslation();
+    const { displayDefaultConfirmation } = useConfirmationService();
     const [searchParams, setSearchParams] = useSearchParams();
     const [isDirty, setIsDirty] = useState(false);
-    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [publishApproveToggle, setPublishApproveToggle] = useState(false);
     const [releaseNote,setReleaseNote] = useState("");
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
@@ -32,10 +31,7 @@ const usePublishDialog = (props) => {
     const workSpaceSliceInfo = useSelector((store) => store.workSpaceSaveInfo);
     const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
     const dispatch = useDispatch();
-    const { displaySuccessSnackBar } = useSnackBarService();
-    const [publishStudy] = useMutation(PUBLISH_AGGREGATOR, {
-        fetchPolicy: "no-cache",
-      });
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     /**
      * Form Validation schema
     */
@@ -55,7 +51,7 @@ const usePublishDialog = (props) => {
 
     const onPublishCloseClick = () => {
         if (isDirty === true) {
-            setOpenConfirmationDialog(true);
+            displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
         }
         else {
             props.closeDialog();
@@ -92,8 +88,21 @@ const usePublishDialog = (props) => {
         // Return the error message if it exists, or an empty string if there is no error.
         return errors?.[name]?.message || "";
     };
+
+    const publishApiResponse = (res) => {
+        const data = res?.data;
+        setReleaseNote("");
+        setTimeout(() => {
+          props?.setLoader(false);
+          dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
+          dispatch(updateIsPublished(data?.is_published));
+        }, 1000);
+        displaySuccessSnackBar(t("dataPublished"))
+        dispatch(setSelectedDropdownVersion(data?.version_num));
+    }
+
     const publishApiCall = () => {
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             const payload = {
                 outputstatus: !publishApproveToggle ? PRELIMINARY : APPROVED,
@@ -103,23 +112,11 @@ const usePublishDialog = (props) => {
             }
            studyPublishRequest(token, payload)
           .then((res) => {
-            setReleaseNote("");
-            displaySuccessSnackBar(t("dataPublished"))
-            setTimeout(() => {
-              props?.setLoader(false);
-            }, 1000);
-            dispatch(setSelectedDropdownVersion(res?.data?.version_num));
-            setTimeout(() => {
-                dispatch(setIsPublished(!workSpaceSliceInfo?.isPublished));
-                dispatch(
-                    updateIsPublished(
-                        res?.data?.is_published
-                    )
-                );
-            }, 1000);
+            publishApiResponse(res)
            })
           .catch((error) => {
             setReleaseNote("");
+            displayErrorSnackBar(t("FailedToPublish"));
             dispatch(setPublishDialog(false));
           });
         });
@@ -148,7 +145,7 @@ const usePublishDialog = (props) => {
     }
 
     return {
-        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, openConfirmationDialog, setOpenConfirmationDialog, onConfirmationClick, publishApproveToggle, isPublished, releasedNotes,outputStatus,
+        onPublishCloseClick, handleSwitch, getReleaseNotes, control, onSubmit, parseStatusMessage, parseStatus, handleSubmit, publishApproveToggle, isPublished, releasedNotes,outputStatus,
         isEyeCanvasPublished
     };
 }

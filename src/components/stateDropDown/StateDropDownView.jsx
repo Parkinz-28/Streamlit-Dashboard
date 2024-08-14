@@ -1,8 +1,10 @@
+import React from "react";
 import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import StateIconView from "../StateIcon/StateIconView";
+
 const useStyles = makeStyles((theme) => ({
   root: {
     lineHeight: "32px",
@@ -65,4 +67,4 @@ StateDropDownView.propTypes = {
   setValue: PropTypes.func,
   stateValues: PropTypes.array,
 };
-export default StateDropDownView;
+export default React.memo(StateDropDownView);

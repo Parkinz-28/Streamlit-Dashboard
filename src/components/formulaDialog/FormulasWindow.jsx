@@ -17,7 +17,6 @@ import FormulaVariable from "./components/FormulaVariable";
 import FormulaExpression from "./components/FormulaExpression";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { aggregatorPanelStatus } from "@core/enums";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import EmptyComponent from "./components/EmptyComponent";
 import { EXPRESSION, VARIABLE } from "@core/constants";
 
@@ -41,8 +40,6 @@ function FormulasWindow(props) {
     aliasesList,
     setAliasesList,
     validateAllVariables,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
     isFormulaWindowDirty,
     isProjectArchived,
     isPublished,
@@ -138,156 +135,146 @@ function FormulasWindow(props) {
   const classes = useStyles();
 
   return (
-    <>
-      <HvDialog
-        open={props.formulaWindowDisplay}
-        className={classes.dialogStyle}
-        onClose={cancelClickHandler}
-        disableBackdropClick
-        id="formula-dialog"
+    <HvDialog
+      open={props.formulaWindowDisplay}
+      className={classes.dialogStyle}
+      onClose={cancelClickHandler}
+      disableBackdropClick
+      id="formula-dialog"
+    >
+      <HvDialogTitle
+        customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
+        className={classes.titleStyle}
       >
-        <HvDialogTitle
-          customIcon={<img alt="formulaIcon" src={ICONS.FORMULAICON} />}
-          className={classes.titleStyle}
-        >
-          {t("Formulas")}
-        </HvDialogTitle>
-        <HvDialogContent className={classes.contentStyle}>
-          <HvGrid container classes={{root: classes.containerStyle}}>
-            <HvGrid
-              item
-              className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.variableWidth} ${classes.variableSection}`}
-            >
-              <div>
-                <HvTypography
-                  className={classes.variableAndExpressionLabelStyles}
-                >
-                  {t("Variables")}
-                </HvTypography>
-                {variablesList?.length ? (
-                  variablesList.map((variable, index) => (
-                    <FormulaVariable
-                      key={variable?.order}
-                      index={index}
-                      variablesList={variablesList}
-                      setVariablesList={setVariablesList}
-                      variableDetails={variable}
-                      resetIconDisplay={resetIconDisplay}
-                      resetParameterValues={resetParameterValues}
-                      aliasesList={aliasesList}
-                      setAliasesList={setAliasesList}
-                      isNew={isNew}
-                      validateAllVariables={validateAllVariables}
-                      isFormulaWindowDirty={isFormulaWindowDirty}
-                      updateFormulaWindowDisplay={
-                        props.updateFormulaWindowDisplay
-                      }
-                      removeTemporaryEdges={removeTemporaryEdges}
-                      tabelStatus={props.tabelStatus}
-                    />
-                  ))
-                ) : (
-                  <EmptyComponent variant={VARIABLE}/>
-                )}
-                {outdatedPopup || isNew && (
-                  <div
-                    className={`${classes.flexDisplay} ${classes.variableButtonPosition}`}
-                  >
-                    <HvButton
-                      id="add-variable-btn"
-                      variant="secondary"
-                      startIcon={<Add />}
-                      onClick={addVariableClickHandler}
-                    >
-                      {t("AddVariable")}
-                    </HvButton>
-                  </div>
-                )}
-              </div>
-            </HvGrid>
-            <HvGrid
-              item
-              className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.expressionWidth}`}
-              classes={{root: classes.itemRootStyle}}
-            >
-              <div className={classes.flexDisplay}>
-                <HvTypography
-                  className={`${classes.variableAndExpressionLabelStyles}`}
-                >
-                  {t("Formulas")}
-                </HvTypography>
-              </div>
-              {expressionList?.length ? (
-                expressionList.map((expression, index) => (
-                  <FormulaExpression
-                    key={expression?.id}
+        {t("Formulas")}
+      </HvDialogTitle>
+      <HvDialogContent className={classes.contentStyle}>
+        <HvGrid container classes={{ root: classes.containerStyle }}>
+          <HvGrid
+            item
+            className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.variableWidth} ${classes.variableSection}`}
+          >
+            <div>
+              <HvTypography
+                className={classes.variableAndExpressionLabelStyles}
+              >
+                {t("Variables")}
+              </HvTypography>
+              {variablesList?.length ? (
+                variablesList.map((variable, index) => (
+                  <FormulaVariable
+                    key={variable?.order}
                     index={index}
-                    expressionList={expressionList}
-                    setExpressionList={setExpressionList}
-                    expressionDetails={expression}
-                    dropDownOptions={dropDownOptions}
-                    setDropDownOptions={setDropDownOptions}
-                    showValidationIcons={showValidationIcons}
-                    resetIconDisplay={resetIconDisplay}
-                    isNew={isNew}
                     variablesList={variablesList}
-                    selectedIndex={selectedIndex}
-                    setSelectedIndex={setSelectedIndex}
-                    addClicked={addClicked}
-                    setAddClicked={setAddClicked}
+                    setVariablesList={setVariablesList}
+                    variableDetails={variable}
+                    resetIconDisplay={resetIconDisplay}
+                    resetParameterValues={resetParameterValues}
+                    aliasesList={aliasesList}
+                    setAliasesList={setAliasesList}
+                    isNew={isNew}
+                    validateAllVariables={validateAllVariables}
+                    isFormulaWindowDirty={isFormulaWindowDirty}
+                    updateFormulaWindowDisplay={
+                      props.updateFormulaWindowDisplay
+                    }
+                    removeTemporaryEdges={removeTemporaryEdges}
+                    tabelStatus={props.tabelStatus}
                   />
                 ))
               ) : (
-                <EmptyComponent variant={EXPRESSION}/>
+                <EmptyComponent variant={VARIABLE} />
               )}
-              {outdatedPopup || isNew && expressionList.length < dropDownOptions.length && (
+              {outdatedPopup || isNew && (
                 <div
-                  className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
+                  className={`${classes.flexDisplay} ${classes.variableButtonPosition}`}
                 >
                   <HvButton
+                    id="add-variable-btn"
                     variant="secondary"
                     startIcon={<Add />}
-                    onClick={()=>{
-                      addParameterClickHandler();
-                      setAddClicked(true);
-                      }}
+                    onClick={addVariableClickHandler}
                   >
-                    {t("AddFormula")}
+                    {t("AddVariable")}
                   </HvButton>
                 </div>
               )}
-            </HvGrid>
+            </div>
           </HvGrid>
-        </HvDialogContent>
-        {isNew && (
-          <HvDialogActions className={classes.actionStyle}>
-            <HvButton onClick={cancelClickHandler} variant="secondary">
-              {t("CancelBtnLabel")}
-            </HvButton>
-            <HvButton
-              onClick={evaluateClickHandler}
-              className={classes.evaluateButtonStyles}
-              variant="outlined"
-            >
-              {t("EvaluateBtnLabel")}
-            </HvButton>
-            <HvButton
-              onClick={insetValuesClickHandler}
-            >
-              {t("InsertValuesBtnLabel")}
-            </HvButton>
-          </HvDialogActions>
-        )}
-      </HvDialog>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={removeTemporaryEdges}
-          messageId={t("VectorGeneratoreDirtyWarningMsg")}
-        />
+          <HvGrid
+            item
+            className={`${classes.topMargin} ${classes.variableAndExpressionHeight} ${classes.expressionWidth}`}
+            classes={{ root: classes.itemRootStyle }}
+          >
+            <div className={classes.flexDisplay}>
+              <HvTypography
+                className={`${classes.variableAndExpressionLabelStyles}`}
+              >
+                {t("Formulas")}
+              </HvTypography>
+            </div>
+            {expressionList?.length ? (
+              expressionList.map((expression, index) => (
+                <FormulaExpression
+                  key={expression?.id}
+                  index={index}
+                  expressionList={expressionList}
+                  setExpressionList={setExpressionList}
+                  expressionDetails={expression}
+                  dropDownOptions={dropDownOptions}
+                  setDropDownOptions={setDropDownOptions}
+                  showValidationIcons={showValidationIcons}
+                  resetIconDisplay={resetIconDisplay}
+                  isNew={isNew}
+                  variablesList={variablesList}
+                  selectedIndex={selectedIndex}
+                  setSelectedIndex={setSelectedIndex}
+                  addClicked={addClicked}
+                  setAddClicked={setAddClicked}
+                />
+              ))
+            ) : (
+              <EmptyComponent variant={EXPRESSION} />
+            )}
+            {outdatedPopup || isNew && expressionList.length < dropDownOptions.length && (
+              <div
+                className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
+              >
+                <HvButton
+                  variant="secondary"
+                  startIcon={<Add />}
+                  onClick={() => {
+                    addParameterClickHandler();
+                    setAddClicked(true);
+                  }}
+                >
+                  {t("AddFormula")}
+                </HvButton>
+              </div>
+            )}
+          </HvGrid>
+        </HvGrid>
+      </HvDialogContent>
+      {isNew && (
+        <HvDialogActions className={classes.actionStyle}>
+          <HvButton onClick={cancelClickHandler} variant="secondary">
+            {t("CancelBtnLabel")}
+          </HvButton>
+          <HvButton
+            onClick={evaluateClickHandler}
+            className={classes.evaluateButtonStyles}
+            variant="outlined"
+          >
+            {t("EvaluateBtnLabel")}
+          </HvButton>
+          <HvButton
+            onClick={insetValuesClickHandler}
+          >
+            {t("InsertValuesBtnLabel")}
+          </HvButton>
+        </HvDialogActions>
       )}
-    </>
+    </HvDialog>
   );
 }
 

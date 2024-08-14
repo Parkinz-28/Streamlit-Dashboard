@@ -2,7 +2,7 @@ import { useEffect, useState,useRef } from "react";
 import { useSubscription } from "@apollo/client";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from 'react-router-dom';
 
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { NODE_TEXT, DOT, ID } from "@core/constants";
@@ -21,7 +21,6 @@ const useTaskNode = (props) => {
   const textareaRef = useRef(null);
   const [searchParams] = useSearchParams();
 
-
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
@@ -39,7 +38,6 @@ const useTaskNode = (props) => {
       },
     }
   );
-
   const taskInstanceId = searchParams.get(ID);
 
   useEffect(() => {
@@ -52,7 +50,7 @@ const useTaskNode = (props) => {
     }
   };
 
-  const onBlurhandler = () => {
+  const onBlurhandler = (e) => {
     setText(text.trim());
     //Get all edges data and compare labels of all node to text
     let isIntegratorDuplicateNode = false;

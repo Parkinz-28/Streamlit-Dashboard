@@ -1,53 +1,60 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from "react-i18next";
-import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus } from './store/autoBindSlice';
+import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLoadingDataStatus, loadTargetDetails } from './store/autoBindSlice';
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX } from "@core/constants";
+import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AGGREGATOR, INTEGRATOR } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
+import { createSelector } from "@reduxjs/toolkit";
+import useDisplayMessage from "./autobind.utils";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
     const { t } = useTranslation();
+    const {getDisplayMessage} = useDisplayMessage();
     const { displaySuccessSnackBar } = useSnackBarService();
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
-    const [getAutoBindSourcesData] = useMutation(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
+    const [getAutoBindSourcesData] = useLazyQuery(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const TargetInstance = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails);
     const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
     const inputMetaDataDetails = useSelector(
         (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
     );
+    const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
+    const TargetColumns = useSelector((state) => state.gatorStore?.gatorRenderData?.columns);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
-    const { isDataLoading, open, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc } = useSelector(
-        (state) => {
-            return {
-                isDataLoading: state.autoBindStore.isDataLoading,
-                open: state.autoBindStore.open,
-                sourceSuggestions: state.autoBindStore.sourceSuggestions,
-                canAddSource: state.autoBindStore.canAddSource,
-                selectedSourceNodes: state.autoBindStore.selectedSourceNodes,
-                appliedMappings: state.autoBindStore.mappings.appliedMappings || [],
-                includeAutoSaveDraft: state.autoBindStore.includeAutoSaveDraft,
-                submitCallBackFunc: state.autoBindStore.submitCallBackFunc
-            }
-        }
-    );
+    
+    const getAutoBindStoreDetails = createSelector((state)=>state.autoBindStore ,(store)=>({
+        isDataLoading: store.isDataLoading,
+        openAutobind: store.openAutobind,
+        sourceSuggestions: store.sourceSuggestions,
+        canAddSource: store.canAddSource,
+        selectedSourceNodes: store.selectedSourceNodes,
+        appliedMappings: store.mappings.appliedMappings || [],
+        includeAutoSaveDraft: store.includeAutoSaveDraft,
+        submitCallBackFunc: store.submitCallBackFunc,
+        targetColumnSuggestions: store.targetColumnSuggestions || []
+    }));
+    const { isDataLoading, openAutobind, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc,
+        targetColumnSuggestions
+     } = useSelector(getAutoBindStoreDetails);
+
 
     useEffect(() => {
-        if (open) {
+        if (openAutobind) {
             setIsSourcesloading(true);
             dispatch(updateLoadingDataStatus(true));
             getAutoBindSourcesData({
                 variables: {
-                    workspaceid: workSpaceId,
-                    taskinstanceid: TargetInstance?.id
+                    p_workspace_id: workSpaceId,
+                    p_target_node_id: TargetInstance?.id
                 }
             },
                 {
@@ -62,7 +69,7 @@ const useAutoBind = () => {
                     dispatch(updateLoadingDataStatus(false));
                 })
         }
-    }, [open]);
+    }, [openAutobind]);
 
     const onCloseClickHandler = () => {
         dispatch(closeAutoBind());
@@ -71,22 +78,28 @@ const useAutoBind = () => {
         return path?.split('.')
             .reduce((acc, key) => (acc?.[key] !== undefined) ? acc[key] : undefined, model)
     }
+
     const onSubmitClickHandler = () => {
+        const targetValue = targetColumnSuggestions?.some(item => item.selected);
+        const targetColumnKey = targetColumnSuggestions?.find(item => item.selected === true)?.key;
         if (sourceSuggestions.length === 0) {
             setButtonLoader(false);
-            dispatch(setErrorState(true));
+            dispatch(setErrorState({sourceSuggestionError: true}));
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-        if (hasAnyUnSelectedSource && selectedSourceNodes?.length === 1) {
+        const hasAnyUnSelectedSourceColumn = selectedSourceNodes.find((node) => node.sourceInstance?.type === INTEGRATOR[0]);
+        const singleSourceValidation = hasAnyUnSelectedSource && selectedSourceNodes?.length === 1
+        const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.sourceInstance?.type === INTEGRATOR[0] && hasAnyUnSelectedSourceColumn?.sourceInstance?.selectedColumn === ''
+        if (singleSourceValidation || sourceColumnSuggestionValidation || targetNode?.nodeDetails?.type === AGGREGATOR[0] && !targetValue) {
             setButtonLoader(false);
-            dispatch(setErrorState(true));
+            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: !targetValue}));
             return;
         }
         setTimeout(() => {
             if (submitCallBackFunc) {
                 setButtonLoader(false);
-                submitCallBackFunc(appliedMappings);
+                submitCallBackFunc(appliedMappings, targetColumnKey);
                 dispatch(setWorkSpaceStatus(false));
                 return;
             }
@@ -95,7 +108,7 @@ const useAutoBind = () => {
                 applied = 0;
                 let defaultAliasKey = DEFAULT_ALIAS;
                 let tempBindingKeys = parseInt(
-                    Object.keys(inputMetaDataDetails?.aliases)
+                    Object.keys(inputMetaDataDetails?.aliases ?? {})
                         ?.pop()
                         ?.replace(ALIAS_PREFIX, "")
                 ) || 0;
@@ -106,8 +119,8 @@ const useAutoBind = () => {
                 let bindingsToBeRemoved = [];
                 appliedMappings.forEach((map) => {
                     const targetGroupKey = map.target_group;
-                    if (map.validdatabinding) {
-                        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
+                    if (map?.validdatabinding) {
+                        const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map?.target_param_key}.${VALUE}`);
                         const param = initParamObject[map.target_param_key];
                         if (property.ui_type === TEXTBOX) {
                             const value = param?.value;
@@ -122,7 +135,7 @@ const useAutoBind = () => {
                                     updateKey: VALUE,
                                     valueToBeDeleted: bindingKey,
                                 })
-                                deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
+                                deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId?.toString()];
                             }
                         }
                         applied = applied + 1;
@@ -146,12 +159,11 @@ const useAutoBind = () => {
                             metaDataKey: metaDataKey,
                             aliasesData: {
                                 sourceNodeId: map?.sourcenodeid,
-                                path: map?.source_param_key,
+                                path: map?.source_param_path,
                                 sourceValue: convertBindingValueToString(map?.source_value) || null,
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
-                                valueType: map?.value_type || null,
-                                name: map?.source_param_key_displayname,
+                                valueType: map?.value_type || null
                             },
                         })
                     }
@@ -159,15 +171,15 @@ const useAutoBind = () => {
                         skipped = skipped + 1;
                     }
                 })
-                if (bindingsToBeProcessed.length > 0 || bindingsToBeRemoved.length > 0) {
+                if (bindingsToBeProcessed?.length > 0 || bindingsToBeRemoved?.length > 0) {
                     dispatch(processAutoBindings({ bindingsToBeProcessed, bindingsToBeRemoved }));
                 }
                 let deleteNodes = null;
                 if (deleteEdgeSourceNodeIds.length > 0) {
                     deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
                 }
-                if (sourceNodes.length > 0) {
-                    const nodeIds = sourceNodes.map((id) => { return { id: id.toString() }  })
+                if (sourceNodes?.length > 0) {
+                    const nodeIds = sourceNodes?.map((id) => { return { id: id?.toString() }  })
                     getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
                 }
                 dispatch(setWorkSpaceStatus(false));
@@ -182,16 +194,6 @@ const useAutoBind = () => {
         }, 10)
     }
 
-    const getDisplayMessage = (applied, skipped) => {
-        if (applied === 0) {
-            return `${t("No")} ${t("ParametersBoundedMessage")}`;
-        }
-        if (skipped === 0) {
-            return `${applied} ${t("ParametersBoundedMessage")}`;
-        }
-        return `${applied} ${t("ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
-
-    }
     const onAddSource = () => {
         dispatch(addNewSource())
     }
@@ -203,7 +205,7 @@ const useAutoBind = () => {
         isDataLoading,
         workSpaceId,
         TargetInstance,
-        open,
+        openAutobind,
         canAddSource,
         isSourcesLoading,
         appliedMappings,

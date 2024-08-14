@@ -1,6 +1,6 @@
 import React from "react";
 import {
-     HvLoading, HvDialogContent, HvTypography
+    HvLoading, HvDialogContent, HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { makeStyles } from "@mui/styles";
@@ -9,16 +9,18 @@ import { Tool, Add } from "@hitachivantara/uikit-react-icons";
 import StageHistoryView from "./StageHistoryView";
 import TitleHistoryView from "./TitleHistoryView";
 import AddedStationHistoryView from "./AddedStationHistoryView";
+import AddedDeletedMemberHistoryView from "./AddedDeletedMemberHistoryView";
 import AddedStudiesHistoryView from "./AddedStudiesHistoryView";
 import StatusHistoryView from "./StatusHistoryView";
 import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
-import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED } from "@core/constants";
+import UpdatedMemberHistoryView from "./UpdatedMemberHistoryView";
+import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED, MEMBER_LEFT } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
+import useHistoryDialog from "../useHistoryDialog";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
@@ -65,246 +67,167 @@ const useStyles = makeStyles((theme) => ({
     deleteIcon: {
         margin: "0px 0px 0px 0px"
     },
-    emptyHistory:{
+    emptyHistory: {
         padding: "4px 20px 0px 20px",
         lineHeight: "21px"
+    },
+    stateStyle: {
+        margin: "0px 0px 20px 45px",
+    },
+    memberLeftStyle: {
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+        marginLeft: "5px"
+    },
+    memberIconStyle: {
+        width: "18px",
+        height: "22px" ,
+        marginLeft:"8px"
     }
 }));
 
 const ProjectHistoryView = (props) => {
     const styling = useStyles();
     const { t } = useTranslation();
+    const {
+        auditResponse,
+        auditData,
+        auditInitialData,
+        auditLastSeen,
+        nullUndefinedCheck
+    } = useHistoryDialog(props);
+
+    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => (
+        (
+            <>
+                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
+                    <>
+                        <div className={styling.sectionStyle}>
+                            <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                            {audit.action === MEMBER_LEFT 
+                                ? <img alt="user-info" className={styling.memberIconStyle} src={ICONS.MEMBERS} /> 
+                                : (projectCreate ? <Add /> : <Tool />)}
+                            </HvTypography>
+                            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
+                                {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
+                            </HvTypography>
+                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled" >
+                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} id="lastactive-time" />
+                            </HvTypography>
+                            {audit.action == MEMBER_LEFT && <HvTypography className={styling.stateStyle}>
+                                 { t("MemberLeft")}
+                            </HvTypography>}               
+                        </div>
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.project_name?.old, audit?.updated_values?.project_name?.old) && (
+                            <TitleHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.short_name?.old, audit?.updated_values?.short_name?.old) && (
+                            <ShortNameHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {!projectCreate && audit?.note !== null && (
+                            <StageHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.AddedStudies, audit?.updated_values?.AddedStudies) && (
+                            <AddedStudiesHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.AddedStation , audit?.updated_values?.AddedStation) && (
+                            <AddedStationHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {!projectCreate && memberListUpdated && (audit?.updated_values?.AddedMembers !== null || audit?.updated_values?.DeletedMembers !== null) &&
+                         (audit?.updated_values?.AddedMembers !== undefined || audit?.updated_values?.DeletedMembers !== undefined) && (
+                            <AddedDeletedMemberHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                         {memberListUpdated && nullUndefinedCheck(projectCreate, audit?.updated_values?.UpdatedMembers, audit?.updated_values?.UpdatedMembers) && (
+                            <UpdatedMemberHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.DeletedStation, audit?.updated_values?.DeletedStation) && (
+                            <DeletedStationHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.UpdatedStation, audit?.updated_values?.UpdatedStation) && (
+                            <UpdatedStationHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.status?.old, audit?.updated_values?.status?.old) && (
+                            <StatusHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.visibility?.old, audit?.updated_values?.visibility?.old) && (
+                            <VisibilityHistoryView
+                                auditTracingData={audit}
+                            />
+                        )}
+                        {projectCreate && audit?.updated_values?.project_name?.old === null && (
+                            <CreatedHistoryView
+                                auditTracingData={audit}
+                            />)}
+                    </>
+                }
+            </>
+        )
+    )
+
     return (
-        <> 
-            {props?.auditResponse &&
+        <>  
+            {auditResponse &&
                 <HvLoading className={styling.loader} />
             }
-            {props?.auditData?.length === 0  && !props?.auditResponse &&
-                    <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
+            {auditData?.length === 0 && !auditResponse &&
+                <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
-            {!props?.auditResponse && props?.auditInitialData > 0 && 
+            {!auditResponse && auditInitialData > 0 &&
                 <HvDialogContent>
-                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id)?.map((audit) => {
+                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
-                        return (
-                            <> 
-                                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
-                                    <>
-                                        <div className={styling.sectionStyle}>
-                                            <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                                {projectCreate ? <Add /> : <Tool />}
-                                            </HvTypography>
-                                            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                                {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
-                                            </HvTypography>
-                                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
-                                            </HvTypography>
-                                        </div>
-                                        {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
-                                            <TitleHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.short_name?.old !== null && audit?.updated_values?.short_name?.old !== undefined && (
-                                            <ShortNameHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.note !== null && (
-                                            <StageHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.AddedStudies !== null && audit?.updated_values?.AddedStudies !== undefined && (
-                                            <AddedStudiesHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.AddedStation !== null && audit?.updated_values?.AddedStation !== undefined && (
-                                            <AddedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
-                                            <DeletedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.UpdatedStation !== null && audit?.updated_values?.UpdatedStation !== undefined && (
-                                            <UpdatedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.status?.old !== null && audit?.updated_values?.status?.old !== undefined && (
-                                            <StatusHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.visibility?.old !== null && audit?.updated_values?.visibility?.old !== undefined && (
-                                            <VisibilityHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {projectCreate && audit?.updated_values?.project_name?.old === null && (
-                                            <CreatedHistoryView
-                                                auditTracingData={audit}
-                                            />)}
-                                    </>
-                                }
-                            </>
-                        )
-                    })}
-                    {props?.auditData?.filter(audit => props?.auditLastSeen < audit?.audit_id).length > 0 &&(
-                            <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
-                    )}
-                    {props?.auditData?.filter(audit => props?.auditLastSeen >= audit?.audit_id)?.map((audit) => {
-                        const auditDate = audit.updated_at + "+00:00";
-                        const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                        const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
                             <>
-                                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
-                                    <>
-                                        <div className={styling.sectionStyle}>
-                                            <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                                {projectCreate ? <Add /> : <Tool />}
-                                            </HvTypography>
-                                            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                                {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
-                                            </HvTypography>
-                                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
-                                            </HvTypography>
-                                        </div>
-                                        {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
-                                            <TitleHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.short_name?.old !== null && audit?.updated_values?.short_name?.old !== undefined && (
-                                            <ShortNameHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.note !== null && (
-                                            <StageHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.AddedStudies !== null && audit?.updated_values?.AddedStudies !== undefined && (
-                                            <AddedStudiesHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.AddedStation !== null && audit?.updated_values?.AddedStation !== undefined && (
-                                            <AddedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
-                                            <DeletedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.UpdatedStation !== null && audit?.updated_values?.UpdatedStation !== undefined && (
-                                            <UpdatedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.status?.old !== null && audit?.updated_values?.status?.old !== undefined && (
-                                            <StatusHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.visibility?.old !== null && audit?.updated_values?.visibility?.old !== undefined && (
-                                            <VisibilityHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {projectCreate && audit?.updated_values?.project_name?.old === null && (
-                                            <CreatedHistoryView
-                                                auditTracingData={audit}
-                                            />)}
-                                    </>
-                                }
+                               {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
                             </>
-                        )
+                        );
                     })}
-                </HvDialogContent>}
-            {!props?.auditResponse && props?.auditInitialData === 0 &&  
-                <HvDialogContent>
-                    {props?.auditData?.map((audit) => {
+                    {auditData?.filter(audit => auditLastSeen < audit?.audit_id).length > 0 && (
+                        <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
+                    )}
+                    {auditData?.filter(audit => auditLastSeen >= audit?.audit_id)?.map((audit) => {
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                        const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
                         return (
-                            <> 
-                                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
-                                    <>
-                                        <div className={styling.sectionStyle}>
-                                            <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
-                                                {projectCreate ? <Add /> : <Tool />}
-                                            </HvTypography>
-                                            <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
-                                                {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
-                                            </HvTypography>
-                                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
-                                            </HvTypography>
-                                        </div>
-                                        {!projectCreate && audit?.updated_values?.project_name?.old !== null && audit?.updated_values?.project_name?.old !== undefined && (
-                                            <TitleHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.short_name?.old !== null && audit?.updated_values?.short_name?.old !== undefined && (
-                                            <ShortNameHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.note !== null && (
-                                            <StageHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.AddedStudies !== null && audit?.updated_values?.AddedStudies !== undefined && (
-                                            <AddedStudiesHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.AddedStation !== null && audit?.updated_values?.AddedStation !== undefined && (
-                                            <AddedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.DeletedStation !== null && audit?.updated_values?.DeletedStation !== undefined && (
-                                            <DeletedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.UpdatedStation !== null && audit?.updated_values?.UpdatedStation !== undefined && (
-                                            <UpdatedStationHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.status?.old !== null && audit?.updated_values?.status?.old !== undefined && (
-                                            <StatusHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {!projectCreate && audit?.updated_values?.visibility?.old !== null && audit?.updated_values?.visibility?.old !== undefined && (
-                                            <VisibilityHistoryView
-                                                auditTracingData={audit}
-                                            />
-                                        )}
-                                        {projectCreate && audit?.updated_values?.project_name?.old === null && (
-                                            <CreatedHistoryView
-                                                auditTracingData={audit}
-                                            />)}
-                                    </>
-                                }
+                            <>
+                                {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
                             </>
-                        )
+                        );
+                    })}
+                </HvDialogContent>}
+            {!auditResponse && auditInitialData === 0 &&
+                <HvDialogContent>
+                    {auditData?.map((audit) => {
+                        const auditDate = audit.updated_at + "+00:00";
+                        const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
+                        const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
+                         return (
+                            <>
+                            {renderAuditContent(audit, auditDate, projectCreate, memberListUpdated)}
+                            </>
+                            );
                     })}
                 </HvDialogContent>
             }
@@ -312,11 +235,4 @@ const ProjectHistoryView = (props) => {
     );
 };
 
-ProjectHistoryView.propTypes = {
-    auditResponse: PropTypes.bool,
-    auditData: PropTypes.object,
-    auditInitialData: PropTypes.number,
-    auditLastSeen: PropTypes.number
-  };
-
-export default ProjectHistoryView;
+  export default React.memo(ProjectHistoryView);

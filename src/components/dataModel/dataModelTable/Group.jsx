@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
@@ -8,14 +8,27 @@ import { MODEL_KEYS } from "@core/constants";
 
 function Group(props) {
   const { groupKey, groupDetails } = props;
-  const parameters = Object.entries(groupDetails)
-    .filter(([itemKey, item]) => item.type === MODEL_KEYS.Parameter)
-    .sort(([a, aitem], [b, bitem]) => aitem.order - bitem.order);
+  const [filteredParameter, setFilteredParameter] = useState([]);
+
+  useEffect(() => {
+    if (groupDetails && window.Worker) {
+      const newWorker = new Worker(new URL('../worker/ParameterWorker.js', import.meta.url));
+      newWorker.postMessage({ type: MODEL_KEYS.Parameter, payload: groupDetails });
+
+      newWorker.onmessage = function (e) {
+        setFilteredParameter(e.data);
+      };
+
+      return () => {
+        newWorker.terminate();
+      };
+    }
+  }, [groupDetails]); 
 
   const styling = useStyles();
 
-  const displayParametersByGroup = (parameters) => {
-    return parameters?.map(([parameterKey, parameter]) => {
+  const displayParametersByGroup = () => {
+    return filteredParameter?.map(([parameterKey, parameter]) => {
       return (
         <Parameter
           key={parameterKey}
@@ -23,9 +36,7 @@ function Group(props) {
           parameterKey={parameterKey}
           parameterDetails={parameter}
           parentPaddingLeft={0}
-          aggregatorPanel={props.aggregatorPanel}
           displayFormulaDialogWindow={props.displayFormulaDialogWindow}
-          executionStatus={props.executionStatus}
         />
       );
     });
@@ -49,10 +60,10 @@ function Group(props) {
         </HvGrid>
       </AccordionSummary>
       <AccordionDetails className={styling.dataAccordionTable}>
-        {displayParametersByGroup(parameters)}
+        {filteredParameter && displayParametersByGroup()}
       </AccordionDetails>
     </Accordion>
   );
 }
 
-export default Group;
+export default React.memo(Group);

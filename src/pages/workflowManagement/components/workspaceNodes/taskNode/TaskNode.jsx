@@ -259,12 +259,13 @@ const TaskNode = (props) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+    (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
 
   const classes = useStyles();
-  let reactFlowInstance = workSpaceSliceInfo.reactFlowInstance
+  let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
+  
   switch (true) {
     case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status ===

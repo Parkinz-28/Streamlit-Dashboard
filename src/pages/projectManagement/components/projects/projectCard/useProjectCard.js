@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { useNavigate } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 import {
   PIN_PROJECTS,
@@ -13,19 +13,17 @@ import {
 import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
 import { CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
-  GET_ALL_PROJECTS,
-  GET_PINNED_PROJECTS,
-  GET_PROJECT_DETAILS,
-  SEARCH_PROJECTS
+  GET_PROJECT_DETAILS
 } from "@core/services/dataService/projects/queries";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { loadProjectDetails } from '@pages/workflowManagement/components/store/workspaceSlice';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
-const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
+const useProjectCard = () => {
   /**
    * State displaying popper Menu,
   */
+  const { displayAlertConfirmation } = useConfirmationService();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const Navigate = useNavigate();
   const { t } = useTranslation();
@@ -34,7 +32,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [openDialog, setOpenDialog] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [openDuplicateConfirmationDialog, setOpenDuplicateConfirmationDialog] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
@@ -43,10 +40,8 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [openProjectInfo, setOpenProjectInfo] = useState(false);
   const [getProjectDetails, { refetch }] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const dispatch = useDispatch();
   const [overflowActive, setOverflowActive] = useState(false);
   const projectTitleRef = useRef(null);
-
   const isOverflowActive = (event) => {
     return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
   }
@@ -58,39 +53,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     setOverflowActive(false);
   }, [isOverflowActive]);
   
-  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ]
-  })
+  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS)
 
   useEffect(() => {
     if (roles?.application.length > 0) {
@@ -123,7 +86,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       setOpenDuplicateConfirmationDialog(true);
     }
     if (item.id === ARCHIVE) {
-      setConfirmationDialog(true);
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);} })
     }
     else {
       if (item.id === UNARCHIVE) {
@@ -147,7 +110,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       }
     }).then(() => {
       setIsPinnedClicked(!isPinnedClicked);
-      setConfirmationDialog(false);
     });
   }
 
@@ -159,73 +121,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
   };
 
-  const [pinProjects] = useMutation(PIN_PROJECTS, {
-    refetchQueries: [
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        },
-      },
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ],
-  });
+  const [pinProjects] = useMutation(PIN_PROJECTS);
 
-  const [unPinProjects] = useMutation(UNPIN_PROJECT, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ],
-  });
+  const [unPinProjects] = useMutation(UNPIN_PROJECT);
 
   /**
    * unpinning the Project
@@ -247,15 +145,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * pinning the Project
    */
   const pinningProject = (projectData,pinnedProjectsData, isPinnedClicked, setIsPinnedClicked) => {
-    let sortedProjects = pinnedProjectsData && [
-      ...pinnedProjectsData.pinned_project,
-    ];
-    let sortedpinned = [];
-    sortedProjects?.forEach((e) => {
-      if (e.project) {
-        sortedpinned.push(e);
-      }
-    });
     setIsIconDisabled(true);
     const getPinProjectResponse = pinProjects({
       variables: {
@@ -286,23 +175,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
    * Displaying expert group popup
    */
   const handleGroups = (event, label, data) => {
-    event.preventDefault();
-    const selectedFirstStudy = studiesData?.study?.find((e) => (e.study_id === data?.selected_studies[0]));
-    const selectedGroup = label;
-    dispatch(
-      loadProjectDetails({
-        projectId: data?.project_id,
-        groupName: selectedGroup,
-        studyName: selectedFirstStudy?.short_name,
-        projectName: data?.project_name,
-        studies: studiesData?.study,
-        projectStatus: data?.status,
-        visibility: data?.visibility,
-        shortName: data?.short_name,
-        projectStage: data?.project_stage
-      })
-    );
-    Navigate(`/${ROUTECONTANT.ProjectLanding}/${data?.project_id}`);
+    Navigate(`/${ROUTECONSTANT.ProjectLanding}/${data?.project_id}`);
   };
 
 
@@ -339,9 +212,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     closeMemberDialog,
     tagEllipsis,
     isIconDisabled,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleArchiveUpdate,
     projectRoles,
     applicationRoles,
     openEditProject,

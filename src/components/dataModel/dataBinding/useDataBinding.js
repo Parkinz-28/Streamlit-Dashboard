@@ -1,15 +1,11 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useForm } from "react-hook-form";
+
 import { useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import {
-  GET_INTEGRATOR_DATA,
-  GET_EDIT_TASK_DETAILS,
-  WORKSPACE_BINDING_SOURCES
-} from "@core/services/dataService/workSpace/queries";
 import {
   VALID,
   INVALID,
@@ -24,12 +20,19 @@ import {
   ORIGINS,
   STRING,
   BINDING,
-  BOOLEAN
+  BOOLEAN,
+  MMT_TASKID
 } from "@core/constants";
-import { getAliasesData, getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import {
+  GET_INTEGRATOR_DATA,
+  GET_EDIT_TASK_DETAILS,
+  WORKSPACE_BINDING_SOURCES
+} from "@core/services/dataService/workSpace/queries";
+import { getAliasesData, getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -45,7 +48,7 @@ const useDataBinding = (props) => {
      fetchPolicy: "no-cache"
   });
   
-  const [name,setName] = useState("");
+  const [_name,setName] = useState("");
   const [buttonLoader, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
   const [origin, setOrigin] = useState();
@@ -84,10 +87,12 @@ const useDataBinding = (props) => {
   const nodeType = useSelector(
     (state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.type
   );
+  const taskId = useSelector(
+    (state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.taskId
+  );
   const getCanvasDetails = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
-  let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   const { suggestedVariables, suggestedVariablesSource } = useSelector(
       (state) => {
@@ -98,6 +103,9 @@ const useDataBinding = (props) => {
         }
       }
     );
+
+  const isMMTNode = MMT_TASKID?.includes(taskId);
+  let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
   
   const getNodeData = (nodes) => {
     const selectedData = suggestedVariablesSource.find((sv) => sv?.path === props?.title);
@@ -222,7 +230,7 @@ const useDataBinding = (props) => {
           const editParamValue = `${aliasesData?.path
             ?.split(".")
             .pop()} (${sourceVal} ${
-            !(props.isMMT || sourceVal === null) ? aliasesData?.sourceUnit : ""
+            !(isMMTNode || sourceVal === null) ? aliasesData?.sourceUnit : ""
           })`;
           const operatorValue =
             props?.bindingItemData?.value?.unit_conversion?.operator ||
@@ -593,7 +601,6 @@ const useDataBinding = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         origin,
-        name,
         setButtonLoader
       );
       
@@ -649,7 +656,8 @@ const useDataBinding = (props) => {
     isTaskDropdownOpen,
     isParameterDropdownOpen,
     toggleCheck,
-    buttonLoader
+    buttonLoader,
+    isMMTNode
   };
 };
 export default useDataBinding;

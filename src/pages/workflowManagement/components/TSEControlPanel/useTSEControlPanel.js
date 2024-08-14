@@ -9,6 +9,7 @@ import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
+import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
 import { useTranslation } from "react-i18next";
@@ -24,30 +25,27 @@ const useTSETaskControlPanel = (props) => {
   const [discardDraftChanges] = useMutation(DISCARD_DRAFT_CHANGES);
   const [isLoading, setIsLoading] = useState(false);
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted);
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [openTseExportDialog, setOpenTseExportDialog] = useState(false);
-  const [openTaskHistoryDialog, setOpenTaskHistoryDialog] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
   const dispatch = useDispatch();
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
   );
+  const propssaveButton = workSpaceSliceInfo.isWorkSpaceSavedOrNot;
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
+  const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
 
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
+  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const { t } = useTranslation();  
-  const [isEdit, setIsEdit] = useState(props?.node?.execution_status === t("Success"));
+  const [isEdit, setIsEdit] = useState(selectedTaskNodeDetails?.nodeDetails?.execution_status === t("Success"));
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
   const isInputsHasAnyValidationErrors = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.isInputsHasAnyValidationErrors);
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
-  const [taskInitialData, setTaskInitialData] = useState();
-  const [taskLastSeen, setTaskLastSeen] = useState();
-  const [taskData, setTaskData] = useState();
-  const [taskResponse, setTaskResponse] = useState();
 
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
@@ -55,18 +53,18 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     getTaskDetailsInOut();
-  }, [props.workspaceId, taskInstanceId, props.taskId]);
+  }, [workSpaceSliceInfo?.workSpaceId, taskInstanceId, props.taskId]);
 
   useEffect(() => {
-    if (props.node) {
-      if(!props.saveButton){
+    if (selectedTaskNodeDetails?.nodeDetails) {
+      if(!propssaveButton){
         props.handleSaveClick();
       }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
     }
-  }, [props.node]);
+  }, [selectedTaskNodeDetails?.nodeDetails]);
 
   const LastSeenData = async () => {
     try {
@@ -77,13 +75,13 @@ const useTSETaskControlPanel = (props) => {
       },
       fetchPolicy: 'network-only'
     })
-      setTaskInitialData(res?.data?.task_instance_audit_seen?.length)
-      setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen)
+      dispatch( setTaskInitialData(res?.data?.task_instance_audit_seen?.length))
+      dispatch(setTaskLastSeen(res?.data?.task_instance_audit_seen[0].last_audit_id_seen))
    }catch(error){}
     };
 
   const taskInstanceHistory = async() => {
-    try { 
+    try {
       const res = await taskHistory({
       variables: {
         task_instance_id: taskInstanceId,
@@ -91,22 +89,23 @@ const useTSETaskControlPanel = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-      setTaskData(res?.data?.fn_get_task_instance_audit)
+      dispatch(setTaskData(res?.data?.fn_get_task_instance_audit))
     }catch(error){} 
   };
 
   useEffect(() => {
-
     const taskResData = async () => {
       if(historyParamId && taskInstanceId !==  null){
         try {
-          setTaskResponse(true);
-          setOpenTaskHistoryDialog(true);
+          dispatch(setTaskResponse(true))
+          dispatch(openProjectHistoryDialog(true)); 
+          dispatch(setOpenTaskHistoryView(true));
+          dispatch(setHistoryTitle(t("TaskHistoryLabel")))
           await LastSeenData();
           await taskInstanceHistory();
         }catch(error){
         }finally{
-          setTaskResponse(false);
+          dispatch(setTaskResponse(false))
         }
        } 
     };
@@ -117,14 +116,14 @@ const useTSETaskControlPanel = (props) => {
     GET_NODE_STATUS_ID,
     {
       variables: {
-        workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId || props.workspaceId),
-        task_instance_id: taskInstanceId
+        workspace_id: parseInt(workSpaceSliceInfo?.workSpaceId),
+        task_instance_id: parseInt(taskInstanceId)
       },
     }
   );
 
   useEffect(() => {
-    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === taskInstanceId) {
+    if (!statusLoading && statusData && statusData?.task_instance_execution !== undefined && statusData?.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
       setExecutionStatus(statusData?.task_instance_execution[0]?.execution_status);
     }
   }, [statusData, statusLoading]);
@@ -142,12 +141,12 @@ const useTSETaskControlPanel = (props) => {
    */
   const getTaskDetailsInOut = () => {
     dispatch(resetSelectedNode());
-    const nodeCopiedFromId = props?.node?.data?.copiedFrom
+    const nodeCopiedFromId = selectedTaskNodeDetails?.nodeDetails?.data?.copiedFrom 
     setIsLoading(true);
     getTaskDetails({
       variables: {
         "objects": {
-          "workspace_id": workSpaceSliceInfo?.workSpaceId || props.workspaceId,
+          "workspace_id": workSpaceSliceInfo?.workSpaceId,
           "task_instance_id": taskInstanceId,
           "task_id": props.taskId,
           "copy_from_task_instance_id": nodeCopiedFromId
@@ -172,7 +171,6 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handlePanelResponseData = (res, input) => {
-    props.setIsDirty(false);
     let responseData = null;
     let isInstanceData = false;
     setVersionNum(res?.data?.get_task_instance_data[0])
@@ -251,7 +249,7 @@ const useTSETaskControlPanel = (props) => {
   };
  
   const handlePanelClose = () => {
-    if (props.isDirty === true && !outdatedPopup) {
+    if (isDirty === true && !outdatedPopup) {
       props.handleConfirmationModal();
       setDisplayPanel(true);
     }
@@ -260,7 +258,6 @@ const useTSETaskControlPanel = (props) => {
       setPanelToggle(false);
       props.setPanel(false);
       setSearchParams({})
-      props.unSelectNode();
     }
   }
 
@@ -300,14 +297,13 @@ const useTSETaskControlPanel = (props) => {
           dispatch(setWorkSpaceStatus(false));
       }
       })
-      props.setIsDirty(false);
     }, 1000)
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
-    if (!props.saveButton && props.isDirty) {
+    if (!propssaveButton && isDirty) {
       props.handleSaveClick();
-    }else if(props.saveButton && props.isDirty){
+    }else if(propssaveButton && isDirty){
       dispatch(callSaveDraft());
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(selectedTaskNodeDetails?.Input?.Input_jsonb)), false, selectedTaskNodeDetails?.InputMetadata?.aliases);
@@ -339,18 +335,13 @@ const useTSETaskControlPanel = (props) => {
     if(item?.name === EXPORT_TABLE_TO_EXCEL){
       setOpenTseExportDialog(true);
     }else{
-      setOpenTaskHistoryDialog(true);
+      dispatch(openProjectHistoryDialog(true));
       setSearchParams({expand: expandParamLabel, id: taskInstanceId, history: "1"})
     }
   }
   
   const closeTseExportDialog = () => {
     setOpenTseExportDialog(false);
-  }
-
-  const  closeHistoryDialog = ()=>{
-    setOpenTaskHistoryDialog(false);
-    setSearchParams({expand : expandParamLabel, id: taskInstanceId})
   }
 
   return {
@@ -367,8 +358,6 @@ const useTSETaskControlPanel = (props) => {
     isLoading,
     handleApiResponse,
     executionStatus,
-    setOpenConfirmationDialog,
-    openConfirmationDialog,
     handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,
@@ -379,13 +368,11 @@ const useTSETaskControlPanel = (props) => {
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
-    openTaskHistoryDialog,
-    taskInitialData,
-    taskLastSeen,
-    taskData,
-    closeHistoryDialog,
-    taskResponse,
-    searchParams
+    searchParams,
+    outdatedPopup,
+    isCanvasLocked,
+    selectedTaskNodeDetails,
+    isDirty
   };
 };
 

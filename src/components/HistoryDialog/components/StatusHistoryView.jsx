@@ -51,4 +51,4 @@ StatusHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default StatusHistoryView;
+export default React.memo(StatusHistoryView);

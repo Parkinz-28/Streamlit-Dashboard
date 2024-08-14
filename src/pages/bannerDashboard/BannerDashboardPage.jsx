@@ -279,7 +279,7 @@ const BannerDashboardPage = (props) => {
           >
             <HvContainer className={classes.appBorder} disableGutters={true}>
               <div id={"header-bar"} className={classes.headerBarContent}>
-                <Breadcrumbs separator={<Forwards />} fontSize="small" aria-label="breadcrumb">
+                <Breadcrumbs separator={<Forwards />} fontSize="small" aria-label="breadcrumb" id="breadcrumbs-forward">
                   <div>
                     <HvTypography
                       className={classes.displayBanner}

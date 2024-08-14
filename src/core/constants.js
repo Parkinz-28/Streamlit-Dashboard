@@ -75,8 +75,6 @@ export const RESUME = "resume";
 export const ARCHIVE = "Archive";
 export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
-export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
-export const STUDY_ENGINEER = "STUDY_ENGINEER";
 export const STUDY = "Study";
 export const BUTTON = "button";
 export const UPLOAD_SPEED = "200000";
@@ -246,6 +244,7 @@ export const MAX_TASK_DESCRIPTION_LENGTH = 35;
 export const MAX_TASK_NAME = 30;
 export const MAX_CHAR_BINDING_INPUT = 15;
 export const AMPERSAND = "@";
+export const ID = "id";
 export const EXPAND = "expand";
 export const PAN = "pan";
 export const TARGET_UNIT_DEFAULT_VALUE = 1;
@@ -285,7 +284,7 @@ export const SIPL = "SIPL";
 export const LIPL = "LIPL";
 export const AC_DC_ARRESTOR_TASKIDS = [
   7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-  27, 28,
+  27, 28, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
 ];
 export const currentSharingParamkeys = [
   "ArresterType",
@@ -295,6 +294,7 @@ export const currentSharingParamkeys = [
 ];
 export const SYMMETRICAL_ASYMMETRICAL_ARRESTER = [
   9, 10, 14, 15, 28, 27, 25, 26, 17, 20, 21, 18, 19, 16, 22, 23, 24,
+  57, 58, 62, 63, 76, 75, 73, 74, 65, 68, 69, 66, 67, 64, 70, 71, 72,
 ];
 export const VT_ASYMMETRICAL_ARRESTER = [22, 23];
 export const PREINSERTION_RESISTOR_TASKID = 29;
@@ -444,7 +444,7 @@ export const COMPONENT_NAME = "Component Name";
 export const UC = "Uc";
 export const CCOV = "CCOV";
 export const TEXT_NODE_FONT_SIZE = "textNodeFontSize";
-export const DISABLED_ARRESTORS = [11, 14, 15];
+export const DISABLED_ARRESTORS = [11, 14, 15, 59, 62, 63];
 export const DOT = ".";
 export const EVENTS = [
   "mousedown",
@@ -572,8 +572,9 @@ export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
-export const PROJECT_ADMIN = "Administrator";
-export const ENGINEER = "Engineer";
+export const ELEVATED = "Elevated";
+export const STANDARD = "Standard";
+export const SUPER = "Super";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
 export const DOUBLEDASH = "--";
@@ -591,7 +592,7 @@ export const FORMULA_SPLITTING_SYMBOL = {
   openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 };
-export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum'";
+export const NO_ROLE_MESSAGE = "expected one of the values ['Elevated', 'Super', 'Standard', 'Restricted'] for type 'role_enum'";
 export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
@@ -688,7 +689,34 @@ export const BANNER_VARIENT_MAP = { Info:'default',
   Danger:'error'
 }
 export const URL_PROJECT = '/project';
-export const ID = "id";
 export const DEFAULT = "default";
 export const INFO_TYPE = "Info";
 export const DELETE_NODE_END_POINT = "/ExpressionEvaluationWrapper/DeleteMultiNodeWithBinding";
+
+//Format
+export const ZIP_FORMAT = ".zip";
+export const NEW_VERSION = "newVersion";
+export const MSAL_LOCAL_STORAGE = "localStorage"
+export const ARCHIVED_PROJECTS= "Archived Projects";
+export const EXIT_PROJECT = "LeaveProject";
+export const OWNER_DESCRIPTION = "Owner has all the access of editor and can also edit project level elements such as configuration, members, stage etc.";
+export const EDITOR_DESCRIPTION = "Editor can edit study canvases, calculate, publish etc.";
+export const VIEWER_RESTRICTION = "Viewer can only view project and study canvases.";
+export const PROJECT_MEMBER_DESCRIPTION = "Describe the role the member has in this project.";
+export const GET_ALL_PROJECT_ROLES_SUGGESTION_ENDPOINT = "/GridstarUser/GetAllGridStarUsers";
+export const MEMBERS_LIST_UPDATED = "MEMBERS_LIST_UPDATED"
+export const MEMBER_LEFT = "MEMBER_LEFT";
+export const TASK_UPGRADE = "Task_Upgrade";
+export const IS_EXPANDED = "is_Expanded";
+export const IS_EXPANDED_PINNED = "expandedPinned";
+export const IS_EXPANDED_ALL = "expandedAll";
+export const IS_EXPANDED_ASSIGNED = "expandedAssigned";
+export const IS_EXPANDED_ALL_ARCHIVED = "expandedAllArchived";
+export const OWNER = "Owner";
+export const EDITOR = "Editor";
+export const VIEWER = "Viewer";
+export const ROLE_DESC = "role_desc";
+export const PROJECT_ROLE = "project_role";
+export const OK = "OK";
+export const PROJECTROLEDROPDOWN = "projectRole";
+export const ROLEDESCRIPTIONVALUE = "roleDescription";

@@ -115,10 +115,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - $(hostName)
+    - $(rgName).hvdcgridstar.hitachienergy.com
     secretName: tls-secret
   rules:
-  - host: $(hostName)
+  - host: $(rgName).hvdcgridstar.hitachienergy.com
     http:
       paths:
       - path: /(.*)

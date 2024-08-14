@@ -1,50 +1,52 @@
 import { useState, useEffect } from "react";
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from 'react-i18next';
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { useNavigate, useParams } from 'react-router-dom';
-import { useDispatch, useSelector } from "react-redux";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA} from "@core/services/dataService/projects/queries";
-import { UPDATE_PROJECT_STATUS, AUDIT_TRACING } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND } from "@core/constants";
+import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
+import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { useSearchParams } from 'react-router-dom';
+import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
+import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
+import { openProjectHistoryDialog, setAuditData, setAuditResponse, setOpenProjectHistory, setAuditInitialData, setAuditLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 
 const useProjectDashboard = () => {
+  const { displayAlertConfirmation } = useConfirmationService();
+  const { urlProjectId } = useParams();
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const Navigate = useNavigate();
+  const { displaySuccessSnackBar , displayErrorSnackBar } = useSnackBarService();
+
   const [loadingPage, setLoadingPage] = useState(false);
-  const { urlProjectId, projectStage } = useParams();
   const [selectedStudies, setSelectedStudies] = useState();
   const [openEditProject, setOpenEditProject] = useState(false);
   const [selectedProjectData, setSelectedProjectData] = useState({});
-  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const dispatch = useDispatch();
-  const { t } = useTranslation();
-  const { displaySuccessSnackBar } = useSnackBarService();
-  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
-  const projectInfo = useSelector(
-    (state) => state.workspaceStore.selectedProject
-  );
   const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
-  const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
-  const Navigate = useNavigate();
-  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
-  const [getAllProjectId, { data: projectId, loading: projectloading, error: projectError }] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
+  const [getAllProjectId] = useLazyQuery(GET_ALL_PROJECT_ID, { fetchPolicy: 'no-cache' });
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
-  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
-  const [openProjectHistory, setOpenProjectHistory] = useState(false)
   const [openStageWindow, setOpenStageWindow] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const roles = useSelector((appSlice) => appSlice.appPrivileges);
-  const [auditTracing] = useMutation(AUDIT_TRACING);
-  const [auditLastSeen, setAuditLastSeen] = useState();
-  const [auditInitialData, setAuditInitialData] = useState();
-  const [auditResponse, setAuditResponse] = useState();
-  const [auditData, setAuditData] = useState();
+  const [LeaveProject] = useMutation(LEAVE_PROJECT);
   const [viewPublish,setViewPublish] = useState('');
-  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
+
+  const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
+  const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
+  const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' });
+  const [openProjectMemberWindow, setOpenProjectMemberWindow] = useState(false);
+
+  const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
+  const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
+  const roles = useSelector((appSlice) => appSlice.appPrivileges);
+
+  const [auditTracing] = useMutation(AUDIT_TRACING);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
     refetchQueries: [
       {
@@ -52,7 +54,7 @@ const useProjectDashboard = () => {
       }
     ]
   });
-  const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' })
+  const expandParamLabel = searchParams?.get(EXPAND);
 
   useEffect(() => {
     setLoadingPage(true);
@@ -62,7 +64,7 @@ const useProjectDashboard = () => {
           return data?.project_id == urlProjectId && data?.project_id;
         });
       if(data?.length === 0){ 
-        Navigate(`/${ROUTECONTANT.NOTFOUND}`);
+        Navigate(`/${ROUTECONSTANT.NOTFOUND}`);
       }
       
      });
@@ -108,9 +110,9 @@ const useProjectDashboard = () => {
   }, [urlProjectId, isDetailsUpdated, workSpaceId])
 
   const handleStudyCardClick = (item) => {
-    const baseURL = `/${ROUTECONTANT.WORKSPACE}/${projectInfo?.projectId}`;
+    const baseURL = `/${ROUTECONSTANT.WORKSPACE}/${projectInfo?.projectId}`;
     Navigate({ pathname: `${baseURL}/${item?.short_name}` });
-  }
+  };
 
   const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
     setOpenEditProject(openEditProject);
@@ -118,30 +120,31 @@ const useProjectDashboard = () => {
       displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
       setIsDetailsUpdated(true);
     }
-  }
+  };
 
   const handleProjectConfig = () => {
     dispatch(projectConfigClickHandle(true));
     getProjectDetails({ variables: { projectid: urlProjectId } })
-      .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); })
-  }
+      .then(res => { setSelectedProjectData(res?.data?.project[0]); setOpenEditProject(true); });
+  };
 
   useEffect(() => {
     const auditResData = async () => {
-    if (searchParams?.get(EXPAND)) {
+    if (expandParamLabel) {
       try {
-      setAuditResponse(true);
-      setOpenHistoryDialog(true);
-      setOpenProjectHistory(true);
+      dispatch(setAuditResponse(true));
+      dispatch(openProjectHistoryDialog(true));
+      dispatch(setOpenProjectHistory(true));
+      dispatch(setHistoryTitle(t("ProjectHistoryLabel")))
       await LastSeenData();
       await auditDataTracing();
     }finally{
-      setAuditResponse(false);
+      dispatch(setAuditResponse(false))
     }
    }
   };
   auditResData();
-}, [searchParams?.get(EXPAND)])
+}, [expandParamLabel])
 
   const auditDataTracing = async() => {
     try { 
@@ -151,7 +154,7 @@ const useProjectDashboard = () => {
       },
       fetchPolicy: 'network-only'
     });
-      setAuditData(res?.data?.fn_get_project_audit);
+      dispatch(setAuditData(res?.data?.fn_get_project_audit))
     }catch(error){};
   }
 
@@ -163,19 +166,25 @@ const useProjectDashboard = () => {
       },
       fetchPolicy: 'network-only'
     });
-      setAuditInitialData(res?.data?.project_audit_seen?.length)
-      setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen)
+      dispatch(setAuditInitialData(res?.data?.project_audit_seen?.length))
+      dispatch(setAuditLastSeen(res?.data?.project_audit_seen[0].last_audit_id_seen))
     }catch(error){};
   }
+  const redirectToAllProject = () => {
+    dispatch(onHomeClicked(true));
+  };
 
   const openPanel = (item) => {
     if (item.id === PROJECT_HISTORY) {
-      setOpenHistoryDialog(true);
-      setOpenProjectHistory(true);
-      setSearchParams({ expand: item?.id.toLowerCase() })
+      dispatch(openProjectHistoryDialog(true));
+      dispatch(setOpenProjectHistory(true));
+      setSearchParams({ expand: item?.id.toLowerCase() });
+    }
+    if (item.id === EXIT_PROJECT) {
+      displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
     if (item.id === ARCHIVE) {
-      setOpenConfirmationModal(true);
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
     } else {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({
@@ -187,12 +196,7 @@ const useProjectDashboard = () => {
         setIsDetailsUpdated(true);
       }
     }
-  }
-
-  const closeHistoryDialog = () => {
-    setOpenHistoryDialog(false)
-    setSearchParams({});
-  }
+  };
 
   const handleArchiveUpdate = () => {
     updateProjectStatus({
@@ -201,14 +205,27 @@ const useProjectDashboard = () => {
         newStatus: ARCHIVED,
       }
     }).then((res) => {
-      setOpenConfirmationModal(false);
       setIsDetailsUpdated(true);
     });
-  }
+  };
+
+  const handleLeaveProject = async () => {
+    try {
+      await LeaveProject({
+        variables: {
+          projectId: urlProjectId
+        }
+      });
+      displaySuccessSnackBar(t("SuccessLeaveProjectMsg"));
+      Navigate(`/${ROUTECONSTANT.PROJECT}`)
+    } catch (error) {
+      displayErrorSnackBar(error?.graphQLErrors?.[0]?.message)
+    }
+  };
 
   const openStagePopUp = () => {
     setOpenStageWindow(true);
-  }
+  };
 
   const showObsoleteMarker = (projectId)=>{
     GetCanvasPublishData(
@@ -225,6 +242,15 @@ const useProjectDashboard = () => {
       setViewPublish(res?.data);
     })
     .catch((err) => {});
+  };
+
+  const handleProjectMember = () => {
+    setOpenProjectMemberWindow(true)
+  }
+
+  const closeMemberDialog = () => {
+    setOpenProjectMemberWindow(false)
+    dispatch(setIsMemberDialogDirty(false))
   }
 
   return {
@@ -238,23 +264,19 @@ const useProjectDashboard = () => {
     handleProjectConfig,
     selectedProjectData,
     openPanel,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleArchiveUpdate,
     currentProjectStatus,
     roles,
-    openHistoryDialog,
-    closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory,
-    auditData,
-    auditLastSeen,
-    auditInitialData,
-    auditResponse,
     viewPublish,
-  }
-}
+    redirectToAllProject,
+    handleLeaveProject,  
+    handleProjectMember,
+    openProjectMemberWindow,
+    closeMemberDialog,
+    urlProjectId
+  };
+};
 
 export default useProjectDashboard;
