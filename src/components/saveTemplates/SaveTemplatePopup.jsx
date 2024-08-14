@@ -2,14 +2,15 @@ import { useMutation } from '@apollo/client';
 import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvWarningText } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
-import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, TEMPLATE_PUBLIC_UNIQUENESS_CHECK, VALID } from '@core/constants';
+import PropTypes from "prop-types";
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -107,10 +108,10 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 const SaveTemplatePopup = (props) => {
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [saveCanvasApi] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
   const styling = useStyles();
   const [isFormDirty,setIsFormDirty] = useState(false);
-  const [openConfirmationDialog,setOpenConfirmationDialog] = useState(false);
   const [isPublicTemplate, setIsPublicTemplate] = useState(false);
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
@@ -141,7 +142,7 @@ const SaveTemplatePopup = (props) => {
 
   const handleCancelButton = () => {
     if(isFormDirty){
-      setOpenConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.onNewTemplatePopupClose ? props?.onNewTemplatePopupClose() :  props?.onClose() } })
     } else if (props?.enable) {
       props.onClose();
       props?.setEnable(false);
@@ -238,7 +239,7 @@ const SaveTemplatePopup = (props) => {
                 rows={5}
               />
               <div>
-              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
+              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("Elevated"))}></HvSwitch>
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
@@ -250,18 +251,14 @@ const SaveTemplatePopup = (props) => {
          : <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>}
         </HvDialogActions>
     </HvDialog>
-    {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={props.onNewTemplatePopupClose}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          editTemplate={props.enable}
-          closeEditTemplate = {props.setEnable}
-          setPreviousValueID={props.setPreviousValueID}
-        />
-      )}
     </div>
   )
 }
 
+SaveTemplatePopup.propTypes = {
+  onClose: PropTypes.func,
+  onNewTemplatePopupClose: PropTypes.func
+};
+
 export default React.memo(SaveTemplatePopup);
+

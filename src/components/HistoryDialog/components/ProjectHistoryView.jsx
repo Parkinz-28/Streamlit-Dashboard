@@ -110,8 +110,8 @@ const ProjectHistoryView = (props) => {
                             <HvTypography className={styling.toolIconStyle} variant="vizTextDisabled">
                                 {audit.changed_by?.given_name}  {audit.changed_by?.family_name}
                             </HvTypography>
-                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} />
+                            <HvTypography className={styling.timeStyle} variant="vizTextDisabled" >
+                                <HvTimeAgo className={styling.timeStamp} timestamp={auditDate} id="lastactive-time" />
                             </HvTypography>
                             {audit.action == MEMBER_LEFT && <HvTypography className={styling.stateStyle}>
                                  { t("MemberLeft")}

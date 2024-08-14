@@ -60,16 +60,17 @@ const useGatorTaskControlPanel = (props) => {
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
   const [showVersion, setShowVersion] = useState(false);
   const [studyName, setStudyName] = useState('');
+  const [autoSave, setAutoSave] = useState(false);
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
 
-  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo,(store)=>({
+  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
-      saveButton: store?.saveButton,
+      saveButton: store?.isWorkSpaceSavedOrNot,
       workspaceOutdated: store?.workspaceOutdated
     })
   );
@@ -155,11 +156,11 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      saveButton && isAggregatorPanelDirty && !saveDraftFlag
+      (saveButton && isAggregatorPanelDirty && !saveDraftFlag) || isAddOrDeleteCol || autoSave
     ) {
       saveData();
     }
-  }, [saveDraftStatus]);
+  }, [saveDraftStatus, isAddOrDeleteCol, autoSave]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -386,10 +387,13 @@ const useGatorTaskControlPanel = (props) => {
             setTableStatus(aggregatorInstanceStatus);
             setReadyOnly(true);
             dispatch(setAggregatorPanelDirty(false));
+            dispatch(setIsAddOrDeleteCol(false));
             displaySuccessSnackBar(t("Aggregatordatasaved"));
+            setAutoSave(false);
           }
         }).catch((error) => {
           displayErrorSnackBar(t("FailedToSaveData"));
+          setAutoSave(false);
         });
       }
     }
@@ -528,6 +532,9 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
     dispatch(closeAutoBind());
+    if(applied > 0) {
+      setAutoSave(true)
+    }
     const message = getDisplayMessage(applied, skipped);
     displaySuccessSnackBar(message);
   }

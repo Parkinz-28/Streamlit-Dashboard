@@ -159,10 +159,10 @@ const useAutoBindSources = (props) => {
             }
         })
     }
-    const handleSourceColumnChange = (sourceColumn, precedence) => {
-        const sourceNodeName = selectedSourceNodes?.find(item => item?.sourceInstance?.label)
+    const handleSourceColumnChange = (sourceColumn, sourceNode) => {
+        const sourceNodeName = selectedSourceNodes?.find(item => item?.sourceInstance?.label === sourceNode?.sourceInstance?.label)
         const selectedSourceColumn = sourceColumn?.label
-        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumn: selectedSourceColumn, precedence: precedence}));
+        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumn: selectedSourceColumn, precedence: sourceNode?.precedence}));
     }
     return {
         openPrecedenceMenu,

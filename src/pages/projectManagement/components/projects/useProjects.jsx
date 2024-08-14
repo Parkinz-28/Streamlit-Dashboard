@@ -20,7 +20,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   };
   const [expanded, setExpanded] = useState(JSON.parse(getIsExpandedOptionsFromLocalStorage()));
   const [count, setCount] = useState(DISPLAY_PROJECTS_MAX);
-  const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail?.banner[0]);
+  const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail);
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const assignedToYouProjectsData = useSelector((state) => state?.projectDetailsSaveInfo?.assignedToYouProjectsData)
   const pinnedProjectsData = useSelector((state) => state?.projectDetailsSaveInfo?.pinnedProjectsData)

@@ -142,6 +142,7 @@ const AggIntNodes = (props) => {
   const checkClassesIfPublished = props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode;
 
   const checkPulledStatusApplyClass = (statusData) => {
+    const isSelected = props?.data?.id === gatorId;
     if (isSelected) {
       if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
         return classes.outdatedSelectedNode

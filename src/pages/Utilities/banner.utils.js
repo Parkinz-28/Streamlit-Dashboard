@@ -20,8 +20,8 @@ export const convertYYYMMDDFormat = (dateString) => {
       const now = new Date();
       const commanTime = ({
         hours: now.getHours(),
-        minutes: now.getMinutes().toString().padStart(2, '0'),
-        seconds: now.getSeconds().toString().padStart(2, '0')
+        minutes: parseInt(now.getMinutes().toString().padStart(2, '0'),10),
+        seconds: parseInt(now.getMinutes().toString().padStart(2, '0'),10)
       })
       return commanTime;
     }

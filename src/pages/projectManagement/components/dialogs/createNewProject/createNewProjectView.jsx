@@ -168,6 +168,9 @@ const useStyles = makeStyles((theme) => ({
   },
   stationGridStyle: {
     width: "169px",
+    "& .HvWarningText-root": {    
+      margin: "0px 0px 15px 0px",
+    },
   },
   configurationStyle:{
     width: "169px",
@@ -189,6 +192,9 @@ const useStyles = makeStyles((theme) => ({
     marginRight: "1px",
     "& .HvBaseDropdown-anchor":{
       cursor: 'not-allowed',
+    },
+    "& .HvWarningText-root": {
+      margin: "0px 1px 15px 1px",
     },
   },
   removeStationButtonStyle: {
@@ -219,6 +225,9 @@ const useStyles = makeStyles((theme) => ({
           border: `1px solid ${theme.hv.palette.semantic.sema4}`,
         },
       },
+    },
+    "& .HvWarningText-root": {    
+      margin: "auto",
     },
   },
   checkBox: {
