@@ -257,7 +257,7 @@ const useFormulaVariable = (props) => {
     const result = workSpaceNodes.find((data) => {
       return data?.id == aliaseData?.sourceNodeId;
     });
-    setSearchParams({ expand: result?.data?.label.toLowerCase() });
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     dispatch(setAggregatorPanelDirty(false));
     dispatch(setSelectedNodeDetails(result));
     setOpenNavigationConfirmation(false);
