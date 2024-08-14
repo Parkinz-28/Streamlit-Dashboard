@@ -458,6 +458,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const handleAutoBindResponse = (appliedMappings, targetColumnKey) => {
     let [applied, skipped] = [0, 0];
+    const gatorTableAvailableParameters = gatorRenderData?.parameters?.map(item => item?.sourceDisplayName)
     if (appliedMappings?.length > 0) {
       let defaultAliasKey = DEFAULT_ALIAS;
       let existingAliases = parseInt(
@@ -469,7 +470,7 @@ const useGatorTaskControlPanel = (props) => {
       let sourceNodes = [];
       let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
-        if (map?.validdatabinding) {
+        if (map?.validdatabinding && gatorTableAvailableParameters?.includes(map?.target_param_key_displayname)) {
             const paramValue = gatorDataValues[`${targetColumnKey}.${map.target_param_key}`]?.value;
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {
