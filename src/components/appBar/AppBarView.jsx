@@ -13,6 +13,9 @@ import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { ERROR_CODE_NO_ACCESS } from "@core/constants"
+import { ICONS } from "@assets/icons/icons";
+import { useNavigate } from "react-router-dom";
+import ROUTECONSTANT from "@core/routeConstants.js";
 
 const AppBarView = () => {
   const {
@@ -83,6 +86,9 @@ const AppBarView = () => {
     },
   }));
   const classes = useStyles();
+
+  const Navigate = useNavigate();
+
   return (
     <>
       <HvHeader
@@ -101,6 +107,11 @@ const AppBarView = () => {
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         <HvHeaderActions>
+          <img
+            onClick={() =>Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)}
+            alt=""
+            src={ICONS.TEMPLATEIMAGE}
+          />
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>

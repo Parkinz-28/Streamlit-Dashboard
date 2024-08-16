@@ -5,7 +5,8 @@ const ROUTECONSTANT = {
   NOTFOUND: "404",
   NOACCESS: "401",
   ProjectLanding: 'project-landing',
-  ARCHIVEDPROJECTS:'archived-projects'
+  ARCHIVEDPROJECTS:'archived-projects',
+  TEMPLATEPAGE:"template-management"
 }
 
 export default ROUTECONSTANT;

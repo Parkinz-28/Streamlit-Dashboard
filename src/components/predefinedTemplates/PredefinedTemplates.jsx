@@ -91,7 +91,6 @@ const PredefinedTemplatesPopup = (props) => {
     cardStyle: {
       "& .HvCardContent-content:last-child":{
         padding: "24px 8px 8px 16px",
-
       },
       "& .HvCardHeader-root":{
         padding: 8,

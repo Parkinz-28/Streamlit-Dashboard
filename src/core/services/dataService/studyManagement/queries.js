@@ -71,3 +71,20 @@ query GetComputingTask($id : Int!) {
     computing_timeout_unit
   }
 }`;
+
+export const ALL_TEMPLATE_DATA = gql`
+  query GetPredefinedTemplate {
+    predefined_template(where: {is_deleted: { _eq: false}}){
+      template_id
+      template_name
+      template_desc
+      study_id
+      is_public_template
+    }
+    study {
+      study_id
+      short_name
+      name
+    }
+  }
+`;
