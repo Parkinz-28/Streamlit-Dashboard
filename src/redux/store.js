@@ -10,6 +10,9 @@ import confirmationReducer from "@components/confirmationDialog/store/confirmati
 import autoBindReducer from "@components/dataModel/autoBind/store/autoBindSlice";
 import predefinedTemplatesReducer from "@components/predefinedTemplates/store/predefinedTemplatesSlice";
 import gatorReducer from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
+import taskUpgradeReducer from "@pages/workflowManagement/components/workspaceHeader/store/taskUpgradeSlice";
+import requestToJoinReducer from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
+import projectHistoryReducer from "@components/HistoryDialog/store/projectHistorySlice";
 
 export const store = configureStore({
   reducer: {
@@ -23,7 +26,10 @@ export const store = configureStore({
     confirmationStore: confirmationReducer,
     predefinedTemplatesStore: predefinedTemplatesReducer,
     gatorStore: gatorReducer,
-    autoBindStore: autoBindReducer
+    autoBindStore: autoBindReducer,
+    taskUpgradeStore : taskUpgradeReducer,
+    requestToJoinStore: requestToJoinReducer,
+    projectHistoryStore: projectHistoryReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: (getDefaultMiddleware) =>

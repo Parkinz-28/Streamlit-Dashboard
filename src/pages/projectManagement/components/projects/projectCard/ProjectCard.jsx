@@ -39,7 +39,6 @@ import {
   PROJECT_INFO
 } from "@core/constants";
 import ProjectStatus from "./ProjectStatus";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
@@ -52,6 +51,7 @@ function ProjectCard({
   setIsPinnedClicked,
   allProjectsRefetch,
   studiesData,
+  getAssignedToYouProjects
 }) {
   const { t } = useTranslation();
   const {
@@ -61,13 +61,6 @@ function ProjectCard({
     anchorEl,
     setAnchorEl,
     open,
-    closeMemberDialog,
-    openDialog,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleArchiveUpdate,
-    projectRoles,
-    applicationRoles,
     openEditProject,
     selectedProjectData,
     handleCreateProjectDialog,
@@ -290,12 +283,12 @@ function ProjectCard({
     return status.toUpperCase() === projectStatus?.Archived.toUpperCase()
     ? {
         id: UNARCHIVE,
-        label: <HvOverflowTooltip data={t("UnarchiveLabel")} />,
+        label: <HvOverflowTooltip data={t("UnarchiveLabel")} id="unarchive-label" />,
         icon: <ArchiveDropUp />,
       }
     : {
         id: ARCHIVE,
-        label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} />,
+        label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} id="archive-label" />,
         icon: <Archives />,
       }
   }
@@ -364,18 +357,18 @@ function ProjectCard({
   return (
     <HvCard className={pageStyles.cardStyle}
       onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
-      onKeyDown={() =>{}}
+      onKeyDown={() =>{}} 
      >
       <HvGrid container spacing={0} className={pageStyles.topContainer}>
         <HvGrid item xs={12} className={pageStyles.topContainer}>
           <HvGrid className={pageStyles.container}  onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
-                  onKeyDown={() => {}}>
-            <HvGrid className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+                  onKeyDown={() => {}} >
+            <HvGrid className={pageStyles.containerZeroPadding} onClick={(event) => handleGroups(event, data?.project_stage?.name, data)} 
               onKeyDown={() => { }}>
               <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
                 onKeyDown={() => { }}
                 id={"projectName_" + [data?.project_name]}>
-                <div ref={projectTitleRef} className={pageStyles.descriptionListStyle}>
+                <div ref={projectTitleRef} className={pageStyles.descriptionListStyle} id="projectName-description">
                   <HvTooltip
                     placement="top-start"
                     title={overflowActive ?
@@ -396,7 +389,7 @@ function ProjectCard({
             <HvGrid className={pageStyles.rightContainer}>
               <HvButton id={"pinnedIcon_" + [data?.project_name]} icon>
                 {data.status.toUpperCase() !== projectStatus?.Archived.toUpperCase() && dataPinnedProject(data) ? (
-                  <Pin
+                  <Pin id="pinned-icon"
                     onClick={() =>
                       pinningProject(
                         data,
@@ -426,7 +419,7 @@ function ProjectCard({
                   id={data?.project_name}
                   placement="left"
                   onClick={(e, item) => {
-                    openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked);
+                    openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked)
                   }}
                   disablePortal={true}
                   keepOpened={false}
@@ -461,7 +454,7 @@ function ProjectCard({
             </HvGrid>
           </HvGrid>
           {SHOW_TAGS ? (
-            <HvGrid className={pageStyles.fadedTags}>
+            <HvGrid className={pageStyles.fadedTags} >
               {displayTags(data && data.tags, MAX_TAGS)}
             </HvGrid>
           ) : (
@@ -475,12 +468,12 @@ function ProjectCard({
       >
         {generateStatusButtons(data)}
       </HvCardContent>
-      <HvActionBar className={pageStyles.actionCardStyles}
+      <HvActionBar className={pageStyles.actionCardStyles} 
         onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name,data)}
         onKeyDown={() =>{}}
         >
-        <HvGrid className={pageStyles.bottomContainerLeft}>
-          <img alt="" src={ICONS.TIMEMINI}
+        <HvGrid className={pageStyles.bottomContainerLeft} >
+          <img alt="" src={ICONS.TIMEMINI} 
             onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
             onKeyDown={() =>{}}
           />
@@ -499,7 +492,7 @@ function ProjectCard({
         </HvGrid>
         <div className={pageStyles.archiveTagStyle}>
         {data?.status.toUpperCase() !== projectStatus?.Active.toUpperCase() && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
-          <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+          <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)} 
             onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
             disabled={data?.visibility === PRIVATE}
@@ -507,25 +500,13 @@ function ProjectCard({
           /></div>
           </div>
       </HvActionBar>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          isArchive={true}
-          onConfirmation={() => {
-            handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);
-          }}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          defaultButton={true}
-          titleId={"ArchiveConfirmationTitle"}
-          messageId={"ArchiveConfirmationMsg"}
-        />
-      )}
       {openDuplicateConfirmationDialog && (
         <DuplicateProjectDialogView
           projectId={data.project_id}
           confirmationMsg={openDuplicateConfirmationDialog}
           setConfirmationMsg={setOpenDuplicateConfirmationDialog}
           allProjectsRefetch={allProjectsRefetch}
+          getAssignedToYouProjects={getAssignedToYouProjects}
         />
       )}
     </HvCard>

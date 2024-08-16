@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { setShowVersionPopup , setSelectedDropdownVersionWorkspace} from "@pages/workflowManagement/workspaceManagementSlice";
 import { createBasedWorkspace } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
+import { setSelectedNodeDetails } from '../../store/workspaceSlice';
 
 const useNewDataDialog = (props) => {
   const dispatch = useDispatch();
@@ -11,7 +12,6 @@ const useNewDataDialog = (props) => {
     props.setPanel(false);
     props.setDisplayPanel(false);
     props.setPanelToggle(false);
-    props.unSelectNode();
   }
 
   const handleVersionCreation = () => {
@@ -25,6 +25,7 @@ const useNewDataDialog = (props) => {
 
     // Create version based on current
     const handleCreateVersion = () => {
+      dispatch(setSelectedNodeDetails({}));
       dispatch(setSelectedDropdownVersionWorkspace(currentWorkspaceId));
       dispatch(createBasedWorkspace(props.studyId));
       handleClose();

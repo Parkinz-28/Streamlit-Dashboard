@@ -1,14 +1,22 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-    filterStatus: "",
-    isMemberDialogDirty: false
+  filterStatus: "",
+  isMemberDialogDirty: false,
+  assignedToYouProjectsData: "",
+  pinnedProjectsData: null,
 };
 
 export const projectManagementSlice = createSlice({
   name: "projectDetailsSaveInfo",
   initialState,
   reducers: {
+    setPinnedProjectsData: (state,action) => {
+      state.pinnedProjectsData = action.payload;
+    },
+    setAssignedToYouProjectsData: (state,action) => {
+      state.assignedToYouProjectsData = action.payload;
+    },
     setFilterStatus: (state,action) => {
       state.filterStatus = action.payload;
     },
@@ -19,6 +27,10 @@ export const projectManagementSlice = createSlice({
 });
 
 export const {
+  setPinnedProjectsData,
+  pinnedProjectsData,
+  assignedToYouProjectsData,
+  setAssignedToYouProjectsData,
   filterStatus,
   setFilterStatus,
   setIsMemberDialogDirty

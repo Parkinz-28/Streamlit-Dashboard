@@ -1,7 +1,6 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
 import {
   HvButton,
   HvContainer,
@@ -18,8 +17,9 @@ import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { checkPrivileges } from "@core/utilities/privileges";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
-function ProjectManagementView(props) {
+function ProjectManagementView() {
   const {
     projectDisplayType,
     openCreateProjectDialog,
@@ -34,9 +34,6 @@ function ProjectManagementView(props) {
     applyFilterData,
     setApplyFilterData,
     searchValue,
-    usersData,
-    stateData,
-    projectsTagData,
     displayClearAll,
     isPinnedClicked,
     setIsPinnedClicked,
@@ -48,7 +45,8 @@ function ProjectManagementView(props) {
     roles,
     handleProjectTypeChange,
     selectProjectTypeOption,
-    getSortingOptionFromLocalStorage
+    getSortingOptionFromLocalStorage,
+    getAssignedToYouProjects
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -66,6 +64,8 @@ function ProjectManagementView(props) {
     },
     buttonMargin: {
       margin: "0px 10px",
+      width: "210px",
+      height: "32px"
     },
     containerStyling: {
       padding: "0",
@@ -138,13 +138,14 @@ function ProjectManagementView(props) {
   }));
 
   const styling = useStyles();
+  const appStyles = defaultAppStyles();
   const projectSortingDropdownOptions = [
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
   ];
   const projectDropdownValues = [
-    { label: t("Projects"), value: t("Projects") },
-    { label: t("Archived Projects"), value: t("Archived Projects") }
+    { id:"projects", label: t("Projects"), value: t("Projects") },
+    { id:"archived-projects",label: t("Archived Projects"), value: t("Archived Projects") }
   ];
 
   return (
@@ -155,6 +156,7 @@ function ProjectManagementView(props) {
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
                 <HvDropdown
+                  id="Project-type"
                    className={styling.filterDropDown}
                    classes={{
                      rootList: styling.dropdownListContainer,
@@ -162,6 +164,7 @@ function ProjectManagementView(props) {
                   hasTooltips={true}
                   values={projectDropdownValues.map(item =>
                   ({
+                    id:item.id,
                     label: item.label,
                     value: item.value,
                     selected: item.value === selectProjectTypeOption
@@ -194,16 +197,18 @@ function ProjectManagementView(props) {
                 open={openCreateProjectDialog}
                 handleCreateProjectDialog={handleCreateProjectDialog}
                 allProjectsRefetch={allProjectsRefetch}
+                getAssignedToYouProjects={getAssignedToYouProjects}
               />
             )}
             <HvInput
               id="search"
               type="search"
-              value={searchValue}
+              defaultValue={searchValue}
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
-              className={styling.buttonMargin}
+              inputProps={{ autoComplete: "off" }}
+              className={`${appStyles.inputDefaultStyle} ${styling.buttonMargin}`}
             />
             <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />
@@ -232,13 +237,9 @@ function ProjectManagementView(props) {
       >
         {displayFilters && (
           <TagFilters
-            users={usersData?.search_users_for_assigned_roles}
-            states={stateData}
-            projectTags={projectsTagData?.view_project_tags}
             applyFilterData={applyFilterData}
             setApplyFilterData={setApplyFilterData}
             displayClearAll={displayClearAll}
-            studyTags={props.studyTags}
           />
         )}
       </HvGrid>
@@ -263,6 +264,7 @@ function ProjectManagementView(props) {
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
             filterStatusDetails={filterStatusDetails}
+            getAssignedToYouProjects={getAssignedToYouProjects}
           />
         ) : (
           ""
@@ -273,11 +275,9 @@ function ProjectManagementView(props) {
 }
 
 ProjectManagementView.propTypes = {
-  studyTags: PropTypes.array,
 };
 
 ProjectManagementView.defaultProps = {
-  studyTags: [],
 };
 
 export default React.memo(ProjectManagementView);

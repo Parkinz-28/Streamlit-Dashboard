@@ -109,6 +109,16 @@ mutation GetProjectAudit ($p_project_id:Int!){
   }
 }`
 
+export const UPDATE_BANNER_SETTINGS = gql`
+mutation setBannerSettings($activeBanner: Boolean!, $bannerText: String!, $endDate: date!, $endTime: time!, $startDate: date!, $startTime: time!, $type: String!) {
+  fn_update_banner_details(args: {active_banner: $activeBanner, banner_texts: $bannerText, end_dates: $endDate, end_times: $endTime, start_dates: $startDate, start_times: $startTime, type: $type}) {
+    banner_text
+    is_active
+    banner_id
+    banner_type
+  }
+}`
+
 export const LEAVE_PROJECT = gql`
 mutation LeaveProject($projectId: Int!) {
 fn_leave_member(args: {p_project_id: $projectId}) {
@@ -132,3 +142,11 @@ mutation addProjectMembers($p_project: jsonb!) {
   }
 }
 }`
+
+export const REQUEST_TO_JOIN_PROJECT = gql`
+mutation requestTojoinProject($membership_request_details: jsonb!, $projectid: Int!) {
+  fn_save_project_membership_request_details(args: {membership_request_details: $membership_request_details, projectid: $projectid}) {
+    project_id
+    project_role
+  }
+}`;

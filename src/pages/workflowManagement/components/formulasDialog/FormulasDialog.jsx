@@ -32,7 +32,6 @@ import {
   FORMULA_VALUE_TOOLTIP,
   EMPTY_VAL,
   EMPTY_VALUE,
-  AMPERSAND,
   CUSTOM,
   PIPE,
   COMMA,
@@ -41,7 +40,6 @@ import {
 } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import {
   replaceNulltoItalic
 } from "@core/utilities/dataModelUtilities";
@@ -83,14 +81,8 @@ const FormulasDialog = (props) => {
     onDeleteBindingHandler,
     handleBindingRightClick,
     handleBindingNavigation,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    closingBindingPopup,
     evaluateClickHandler,
     loadingPredefinedLiplSipl,
-    openCloseConfirmationDialog,
-    setOpenCloseConfirmationDialog,
-    closeFormulaDialog,
     isFormulaBinding,
     getVariableSuggestions,
     suggestedVariables,
@@ -221,7 +213,8 @@ const FormulasDialog = (props) => {
       paddingRight: "12px",
     },
     bindingFontStyle: {
-      fontStyle: "italic",
+      fontWeight: "bold",
+      color: theme.hv.palette.atmosphere.atmo5,
       paddingLeft: 20,
       textAlign: "center",
     },
@@ -368,6 +361,7 @@ const FormulasDialog = (props) => {
                       }}
                       suggestionListCallback={(val) => variableSuggestions(val)}
                       disableClear
+                      inputProps={{ autoComplete: "off" }}
                       onClick={(e, val) => getVariableSuggestions(val, index)}
                       readOnly={
                         isViewerRole ||
@@ -428,7 +422,7 @@ const FormulasDialog = (props) => {
                         handleBindingNavigation(index, e);
                       }}
                     >
-                      {AMPERSAND}
+                      <img alt="binded-value" src={ICONS.AMPERSAND} />
                     </HvTypography>
                   </HvTooltip>
                 ) : (
@@ -492,9 +486,10 @@ const FormulasDialog = (props) => {
                           value={e.value}
                           disabled={e.errors}
                           onChange={(e) => {
-                            updateVariableVal(e.target.value, index);
+                            updateVariableVal(e?.target?.value.trim(), index);
                           }}
                           disableClear
+                          inputProps={{ autoComplete: "off" }}
                           readOnly={
                             isViewerRole ||
                             isArchivedOrPublished ||
@@ -597,6 +592,7 @@ const FormulasDialog = (props) => {
                   }
                   onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
                   disableClear
+                  inputProps={{ autoComplete: "off" }}
                   readOnly={
                     isReadOnly
                   }
@@ -662,7 +658,7 @@ const FormulasDialog = (props) => {
                 <></>
               ) : tempExpressions[key]?.errors?.length > 0 && tempExpressions[key]?.errors !== NULL_BINDING ? (
                 <img alt="" src={ICONS.ERRORICON} />
-              ) : Object.keys(tempExpressions[key]).length > 0 && tempExpressions[key]?.value !== null && tempExpressions[key]?.value &&(
+              ) : Object.keys(tempExpressions[key]).length > 0 && tempExpressions[key]?.value !== null && tempExpressions[key]?.value !== undefined &&(
                 <img alt="" src={ICONS.CORRECTICON} />
               ))}
           </HvGrid>
@@ -863,26 +859,6 @@ const FormulasDialog = (props) => {
         onDelete={onDeleteBindingHandler}
         targetTaskId={taskId}
       />
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={() => {
-            closingBindingPopup();
-          }}
-          messageId={t("FormulaDialogClosingMessage")}
-        />
-      )}
-      {openCloseConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openCloseConfirmationDialog}
-          setConfirmationMsg={setOpenCloseConfirmationDialog}
-          onConfirmation={() => {
-            closeFormulaDialog();
-          }}
-          messageId={t("VectorGeneratoreDirtyWarningMsg")}
-        />
-      )}
     </>
   );
 };

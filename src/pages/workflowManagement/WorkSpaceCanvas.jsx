@@ -58,7 +58,6 @@ const WorkSpaceCanvas = (props) => {
         setOpenIntregtorDrawer,
         onDragOver,
         onDrop,
-        unSelectAllNodes,
         handleSaveClick,
         onNodeDrag,
         panel,
@@ -117,7 +116,6 @@ const WorkSpaceCanvas = (props) => {
         selectedStudyIndex,
         initialClickedData,
         setSearchParams,
-        currentWorkspace,
         searchParams,
         selectedNode,
         setWorkSpaceState,
@@ -145,6 +143,7 @@ const WorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
+        selectedNodeDetails,
         redirectToHome
     } = useWorkSpaceCanvas(props);
 
@@ -165,15 +164,9 @@ const WorkSpaceCanvas = (props) => {
                     handleSaveClick={handleSaveClick}
                     updatedAt = {updatedAt}
                     setUpdatedAt={setUpdatedAt}
-                    saveButton={propssaveButton}
-                    isDirty={isDirty && !outdatedPopup}
-                    setIsDirty={() => { }}
                     reactFlowInstance={reactFlowInstance}
                     handleConfirmationModal={handleConfirmationModal}
-                    node={selectedNode}
                     setPanel={setPanel}
-                    unSelectNode={unSelectAllNodes}
-                    workspaceId={currentWorkspace?.workspaceId}
                     taskInstanceId={selectedNode?.data?.id}
                     taskId={selectedNode?.data?.taskId}
                     searchParams={searchParams}
@@ -183,18 +176,9 @@ const WorkSpaceCanvas = (props) => {
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
-                        isDirty={isDirty && !outdatedPopup}
                         handleConfirmationModal={handleConfirmationModal}
-                        node={selectedNode}
                         setPanel={setPanel}
-                        unSelectNode={unSelectAllNodes}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        taskInstanceId={selectedNode?.data?.aggregator_instance_id}
                         handleSaveClick={handleSaveClick}
-                        saveButton={propssaveButton}
-                        nodes={reactFlowInstance?.getNodes()}
-                        isProjectArchived={propsisProjectArchived}
-                        openControlPanelClick={openControlPanelClick} 
                         />
                 );
             case expandDescription !== null:
@@ -202,10 +186,8 @@ const WorkSpaceCanvas = (props) => {
                     <ComputingTaskControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
                         setPanel={setPanel}
-                        unSelectNode={unSelectAllNodes}
                         handleSaveClick={handleSaveClick}
                         dataBindingNodes={dataBindingNodes}
-                        openControlPanelClick={openControlPanelClick}
                         setUpdatedAt={setUpdatedAt}
                         isAliasNameUnique = {isAliasNameUnique}
                     />
@@ -255,7 +237,6 @@ const WorkSpaceCanvas = (props) => {
                             isProjectArchived={propsisProjectArchived}
                             initialClickedData={initialClickedData}
                             closAggregatorPanel={closAggregatorPanel}
-                            unSelectNode={unSelectAllNodes}
                             setSearchParams={setSearchParams}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
@@ -275,7 +256,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if(!saveApiStatus){
+                                            if(!saveApiStatus && (node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
                                                 openControlPanelClick(event, node);
                                             }
                                         }}

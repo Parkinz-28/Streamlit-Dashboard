@@ -155,7 +155,6 @@ const NewVersionPopup = (props) => {
   const { t } = useTranslation();
   const { 
     handleClose, 
-    workSpaceSliceInfo, 
     showTemplatePopup, 
     handleVersionChange, 
     versionValue ,
@@ -164,7 +163,7 @@ const NewVersionPopup = (props) => {
     versionNotes, setVersionNotes,
     selectedOption,
     isWorkspaceOutdated,
-    charCount, setCharCount
+    charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   } = useNewVersionPopup(props);
 
   const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
@@ -198,7 +197,7 @@ const NewVersionPopup = (props) => {
   return (
     <HvDialog
       className={classes.dialogStyle}
-      open={workSpaceSliceInfo?.showVersionPopup}
+      open={showVersionPopup}
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
@@ -247,7 +246,7 @@ const NewVersionPopup = (props) => {
               classes={{ rootList: classes.dropdownListContainer }}
               singleSelectionToggle={false}
               onChange={handleVersionChange}
-              values={workSpaceSliceInfo?.allVersions?.map((data) => ({
+              values={workspaceAllVersionDetails?.map((data) => ({
                 label: (
                   <div className={classes.versionDropDownRoot}>
                     <HvTypography

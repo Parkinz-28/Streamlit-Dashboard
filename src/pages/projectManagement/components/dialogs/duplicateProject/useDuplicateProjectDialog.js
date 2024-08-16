@@ -70,6 +70,7 @@ const useDuplicateProjectDialog = (props) => {
     }).then((res) => {
       displaySuccessSnackBar(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
       props.allProjectsRefetch();
+      props.getAssignedToYouProjects();
       handleClose();
     },
       (err) => {

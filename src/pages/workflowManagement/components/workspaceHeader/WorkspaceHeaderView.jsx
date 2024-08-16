@@ -27,8 +27,8 @@ import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pag
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
-import HistoryDialogView from '@components/HistoryDialog/HistoryDialogView';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
+import TaskUpgrade from './dialog/TaskUpgrade';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -40,6 +40,7 @@ const useStyles = makeStyles((theme) => ({
     maxWidth: "100%",
     position: "relative",
     padding: "16px",
+    zIndex: "10"
   },
   noBoxShadow: {
     boxShadow: "none",
@@ -312,21 +313,14 @@ const WorkspaceHeaderView = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
-    openHistoryDialog,
-    closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
     isProjectArchived,
     isWorkspaceOutdated,
-    canvasData,
-    canvasInitialData,
-    canvasLastSeen,
-    canvasResponse,
-    openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas,
+    currWorkspaceIsEyeCanvas
   } = useWorkspaceHeader(props);
 
   const { buttonLoader } = props;
@@ -404,13 +398,13 @@ const WorkspaceHeaderView = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const dropdownList = [
     {
-      label: <HvTypography>{t("newVersion")}</HvTypography>,
+      label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
       name: NEW_VERSION,
     },
     {
-      label: <HvTypography>{t("VersionHistoryLabel")}</HvTypography>,
+      label: <HvTypography id="version-history-label">{t("VersionHistoryLabel")}</HvTypography>,
       id: "version-history-label",
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -454,7 +448,7 @@ const WorkspaceHeaderView = (props) => {
       name: SAVE_TEMPLATE,
     },
     {
-      label: t("ExportCanvas"),
+      label:<p> {t("ExportCanvas")}</p>,
       id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS,
@@ -511,18 +505,20 @@ const WorkspaceHeaderView = (props) => {
     if(item.short_name.length !== item.name.length) return item.short_name + " " + `(${item.name})`
     return item.name
   }
+  
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
         <HvGrid container>
           <HvGrid item xs={12} md={6} lg={6} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
-              <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs}>
-                <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="ghost" startIcon={<Home />} />
-                <HvButton className={classes.titleMaxWidth} onClick={() => navigateToLandingPage()} variant="ghost" >
-                  <HvOverflowTooltip variant='sTitle' className={classes.buttonStyle} data = {projectName} placement= "top"></HvOverflowTooltip>
+              <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs} >
+                <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="ghost" startIcon={<Home />} id="home-icon"/>
+                <HvButton className={classes.titleMaxWidth} onClick={() => navigateToLandingPage()} variant="ghost" id="projectCanvas-name" >
+                  <HvOverflowTooltip variant='sTitle' className={classes.buttonStyle} data = {projectName} placement= "top" id="projectCanvas-name"></HvOverflowTooltip>
                 </HvButton>
                 <HvDropdown
+                id="study-dropdown"
                   className={classes.filterDropDown}
                   hasTooltips={true}
                   variableWidth
@@ -686,10 +682,9 @@ const WorkspaceHeaderView = (props) => {
           }}
         />
       )}
-      {
+      { workSpaceSliceInfo?.showVersionPopup &&
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
-          unSelectNode={props.unSelectNode}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
           setPanel={props.setPanel}
         />
@@ -708,6 +703,7 @@ const WorkspaceHeaderView = (props) => {
           studyID={props.studyId}
         />
       )}
+      <TaskUpgrade/>
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
@@ -717,18 +713,6 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
       <LoaderView loader={loader} />
-      {openHistoryDialog && (
-        <HistoryDialogView
-          openHistoryDialog={openHistoryDialog}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("VersionHistoryLabel")}
-          canvasData={canvasData}
-          canvasInitialData={canvasInitialData}
-          canvasLastSeen={canvasLastSeen}
-          canvasResponse={canvasResponse}
-          openCanvasHistoryView={openCanvasHistoryView}
-        />
-      )}
     </>
   );
 };

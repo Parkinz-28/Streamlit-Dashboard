@@ -14,9 +14,7 @@ import { Deploy } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
-
 import usePublishDialog from "./usePublishDialog";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -94,9 +92,6 @@ const PublishDialogView = (props) => {
     parseStatusMessage,
     parseStatus,
     handleSubmit,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    onConfirmationClick,
     publishApproveToggle,
     isPublished,
     releasedNotes,
@@ -107,64 +102,63 @@ const PublishDialogView = (props) => {
   const { t } = useTranslation();
 
   return (
-    <>
-      <HvDialog
-        disableBackdropClick
-        id="publishDialog"
-        open={props.openPublishDialog}
-        className={styling.dialogPopUp}
-        onClose={onPublishCloseClick}
+    <HvDialog
+      disableBackdropClick
+      id="publishDialog"
+      open={props.openPublishDialog}
+      className={styling.dialogPopUp}
+      onClose={onPublishCloseClick}
+    >
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        mode="onBlur"
+        autoComplete="off"
       >
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          mode="onBlur"
-          autoComplete="off"
-        >
-          <HvDialogTitle>
-            <div id={"publish-dialog"} className={styling.dialogStyles}>
-              <Deploy />
-              { !isPublished ?  t("Publish") : t("Published") }
-            </div>
-          </HvDialogTitle>
+        <HvDialogTitle>
+          <div id={"publish-dialog"} className={styling.dialogStyles}>
+            <Deploy />
+            {!isPublished ? t("Publish") : t("Published")}
+          </div>
+        </HvDialogTitle>
 
-          <Divider className={styling.divider}></Divider>
-          <HvDialogContent>
-            { !isPublished || (isEyeCanvasPublished === true) ?
-              <div className={styling.toggleStyle}>
+        <Divider className={styling.divider}></Divider>
+        <HvDialogContent>
+          {!isPublished || (isEyeCanvasPublished === true) ?
+            <div className={styling.toggleStyle}>
               <HvSwitch
-                id= {"result-switchToggel"}
+                id={"result-switchToggel"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
               />
               <HvTypography id={"result-approved"}>{t("ResultApprove")}</HvTypography>
             </div> :
             <div className={styling.outputStatus}>
-              <HvTypography id={"output-status"} classes={{root: styling.outputStatusTextColor}}>{t("Result") +" " + outputStatus}</HvTypography>
+              <HvTypography id={"output-status"} classes={{ root: styling.outputStatusTextColor }}>{t("Result") + " " + outputStatus}</HvTypography>
             </div>
-            }
-            <Controller
-              name={"releaseNotes"}
-              control={control}
-              render={({ field: { name } }) => (
-                <HvTextArea
-                  hideCounter
-                  blockMax
-                  className={styling.textArea}
-                  defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes}
-                  onBlur={(e) => getReleaseNotes(e)}
-                  readOnly = {isPublished && isEyeCanvasPublished !== true}
-                  label={t("ReleaseNotes")}
-                  status={parseStatus(name)}
-                  statusMessage={parseStatusMessage(name)}
-                  placeholder={t("DescriptionAreaPlaceHolder")}
-                  rows={4}
-                />
-              )}
-            />
-          </HvDialogContent>
-          <Divider className={styling.divider}></Divider>
-          { !isPublished || (isEyeCanvasPublished === true) ?
-            <HvDialogActions className={styling.dialogActions}>
+          }
+          <Controller
+            name={"releaseNotes"}
+            control={control}
+            render={({ field: { name } }) => (
+              <HvTextArea
+                hideCounter
+                blockMax
+                className={styling.textArea}
+                defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes}
+                onBlur={(e) => getReleaseNotes(e)}
+                readOnly={isPublished && isEyeCanvasPublished !== true}
+                label={t("ReleaseNotes")}
+                status={parseStatus(name)}
+                statusMessage={parseStatusMessage(name)}
+                placeholder={t("DescriptionAreaPlaceHolder")}
+                rows={4}
+              />
+            )}
+          />
+        </HvDialogContent>
+        <Divider className={styling.divider}></Divider>
+        {!isPublished || (isEyeCanvasPublished === true) ?
+          <HvDialogActions className={styling.dialogActions}>
             <HvButton
               id="cancel"
               category="ghost"
@@ -185,18 +179,9 @@ const PublishDialogView = (props) => {
             </HvButton>
           </HvDialogActions>
           : ''
-          }
-        </form>
-      </HvDialog>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={onConfirmationClick}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          messageId={t("OnCancelConfimationMessage")}
-        />
-      )}
-    </>
+        }
+      </form>
+    </HvDialog>
   );
 };
 

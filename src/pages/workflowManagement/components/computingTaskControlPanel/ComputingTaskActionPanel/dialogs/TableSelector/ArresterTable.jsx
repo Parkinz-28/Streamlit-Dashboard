@@ -10,7 +10,6 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
 import useArresterTable from "./useArresterTable";
@@ -110,9 +109,6 @@ const ArresterTable = (props) => {
     handleCurrentSharing,
     onGenerateClick,
     onCloseClick,
-    setConfirmationDialog,
-    openConfirmationDialog,
-    onConfirmationClick,
     setEnergyFactor,
     energyFactor,
     onInsertValuesClick,
@@ -157,7 +153,7 @@ const ArresterTable = (props) => {
              setInputMetaData={props.setInputMetaData} 
              inputMetaData={props.inputMetaData} 
              workspaceId={workSpaceId} 
-             askID={taskId} />
+             taskID={taskId} />
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}
@@ -216,14 +212,6 @@ const ArresterTable = (props) => {
           )}
         </HvDialogActions>
       </HvDialog>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={onConfirmationClick}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          messageId={t("OnCancelConfimationMessage")}
-        />
-      )}
     </div>
   );
 };

@@ -133,6 +133,7 @@ export const gatorSlice = createSlice({
       state.addEditColumn.columnName = sourceName;
       state.addEditColumn.description = description;
       state.addEditColumn.isEdit = action.payload !== "";
+      state.isAddOrDeleteCol = false;
     },
 
     closeAddEditColumn: (state, action) => {
@@ -347,7 +348,7 @@ export const gatorSlice = createSlice({
       });
       state.IsAggreInputDirty = true;
       state.isAddOrDeleteCol = true;
-    },
+    }
   },
 });
 

@@ -21,7 +21,7 @@ const ParameterOutputDisplay = (props) => {
   const [showTextModel, setShowTextModel] = useState(false);
 
   const parameterDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.Output[groupKey][parameterKey]
+    (state) => state.workspaceStore.canvas.selectedNode?.Output[groupKey]?.[parameterKey]
   );
 
   const handleEditTextClick = () => {
@@ -73,14 +73,14 @@ const ParameterOutputDisplay = (props) => {
             }
           >
             <div>
-              {renderHvInput()}
+              {parameterDetails && renderHvInput()}
             </div>
           </HvTooltip>
         </div>
 
         <div className={`${styling.textboxUnit} ${isIntregrator ? styling.textboxUnitAgg : ''}`}>
           <HvTooltip title={renderTooltipContent(initOutputValue?.[parameterKey]?.guiunit)}>
-            {renderHvTypography(`${parameterKey}-guiunit`, !outputToggle ? 'disabledText' : '', styling.outputArea, initOutputValue?.[parameterKey]?.guiunit)}
+            {renderHvTypography(`${parameterKey}-guiunit`, !outputToggle ? 'disabledText' : '', styling.outputArea, (initOutputValue?.[parameterKey]?.value) ? initOutputValue?.[parameterKey]?.guiunit : '')}
           </HvTooltip>
         </div>
       </HvGrid>

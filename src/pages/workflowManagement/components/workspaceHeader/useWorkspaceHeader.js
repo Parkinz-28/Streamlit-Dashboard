@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setIsAggregatorPanelOpen, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import { removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONSTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION } from "@core/constants";
+import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, updateIsPublished } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails } from "../store/workspaceSlice";
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
+import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -32,21 +34,15 @@ const useWorkspaceHeader = (props) => {
   const openPublishDialog= workSpaceSliceInfo.openPublishDialog;
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const [loader,setLoader] = useState(false);
-  const [openHistoryDialog, setOpenHistoryDialog] = useState(false);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
-  const [canvasData, setCanvasData] = useState();
-  const [canvasLastSeen, setCanvasLastSeen] = useState();
-  const [canvasInitialData, setCanvasInitialData] = useState();
-  const [canvasResponse, setCanvasResponse] = useState();
-  const [openCanvasHistoryView, setOpenCanvasHistoryView] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [GetLastCanvasSeen] = useLazyQuery(GET_LAST_CANVAS_SEEN, { fetchPolicy: 'no-cache' })
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-
+  
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
   });
@@ -124,7 +120,6 @@ const useWorkspaceHeader = (props) => {
         props.setOpenDrawer(false);
         props.setPanel(false);
         props.setStudy(data);
-        dispatch(setIsAggregatorPanelOpen(false));
         if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === props.updatedAt) {
           if (data?.study_id !== props.studyId) {
             props.headerChangeHandler(STUDY);
@@ -134,7 +129,8 @@ const useWorkspaceHeader = (props) => {
           sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
           props.setSelection(index)
           props.setStudyId(data.study_id);
-          navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`)
+          dispatch(setSelectedNodeDetails({}));
+          navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${workSpaceSliceInfo?.majorVersion}`);
         }
       }
     }
@@ -165,6 +161,7 @@ const useWorkspaceHeader = (props) => {
             props.setPanel(false);
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
+            dispatch(setSelectedNodeDetails({}));
           } else {
             displayErrorSnackBar(t("DeleteVersion_Failed"));
           }
@@ -205,11 +202,13 @@ const useWorkspaceHeader = (props) => {
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
         dispatch(setMajorVersion(selectedVersion?.version));
+        dispatch(setSelectedNodeDetails({}));
         props.setPanel(false);
         setSearchParams({});
       }
     }
   };
+
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
@@ -217,9 +216,10 @@ const useWorkspaceHeader = (props) => {
         handleVersionCreation();
       break;
       case VERSION_HISTORY:
-           setOpenHistoryDialog(true);
-           setOpenCanvasHistoryView(true);
-           setSearchParams({ history: "1" })
+        dispatch(openProjectHistoryDialog(true));
+        dispatch(setOpenCanvasHistoryView(true));
+        setSearchParams({ history: "1" });
+        dispatch(setSelectedNodeDetails({}));
         break;
       case SAVE_TEMPLATE:
         if (!props.saveButton) {
@@ -242,16 +242,17 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
       }
         break;
+      case TASK_UPGRADE:
+        dispatch(setOpenTaskUpgradeDialog(true))
+        break
       default: break;
     }
   }
 
-  const closeHistoryDialog = () => {
-    setOpenHistoryDialog(false)
-    setSearchParams({});
-  }
-
   const onNewTemplatePopupClose = () => {
+    if (props.editTemplate) {
+      props.setPreviousValueID(-1);
+    }
     setOpenSaveTemplatePopup(false);
   }
   const closeExporCanvasWindow = () => {
@@ -287,6 +288,7 @@ const useWorkspaceHeader = (props) => {
     } else {
         navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+        dispatch(setSelectedNodeDetails({}));
     }
   }
 
@@ -298,7 +300,7 @@ const useWorkspaceHeader = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-    setCanvasData(res?.data?.fn_get_workspace_audit)
+    dispatch(setCanvasData(res?.data?.fn_get_workspace_audit))
     }catch(error){};
   }
 
@@ -310,22 +312,23 @@ const useWorkspaceHeader = (props) => {
       },
       fetchPolicy: 'network-only'
     });
-      setCanvasInitialData(res?.data?.workspace_audit_seen?.length)
-      setCanvasLastSeen(res?.data?.workspace_audit_seen[0].last_audit_id_seen)
+      dispatch(setCanvasInitialData(res?.data?.workspace_audit_seen?.length));
+      dispatch(setCanvasLastSeen(res?.data?.workspace_audit_seen[0].last_audit_id_seen))
     }catch(error){};
   }
 
   useEffect(() => {
     const canvasResData = async () => {
-      if(historyParamId && taskInstanceId ===  null){
+      if(historyParamId && taskInstanceId === null){
         try {
-          setCanvasResponse(true);
-          setOpenHistoryDialog(true);
-          setOpenCanvasHistoryView(true)
+          dispatch(setCanvasResponse(true))
+          dispatch(openProjectHistoryDialog(true)); 
+          dispatch(setOpenCanvasHistoryView(true));
+          dispatch(setHistoryTitle(t("VersionHistoryLabel")))
           await LastSeenData();
           await canvasVersionHistory();
         }finally{
-          setCanvasResponse(false);
+          dispatch(setCanvasResponse(false))
         }
        } 
     };
@@ -354,21 +357,14 @@ const useWorkspaceHeader = (props) => {
     loader,
     setLoader,
     navigateToLandingPage,
-    openHistoryDialog,
-    closeHistoryDialog,
     isCanvasLocked,
     isContextOutdated,
     isEyeCanvasPublished,
     isProjectArchived,
     isWorkspaceOutdated,
-    canvasData,
-    canvasInitialData,
-    canvasLastSeen,
-    canvasResponse,
-    openCanvasHistoryView,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas
+    currWorkspaceIsEyeCanvas,
   };
 }
 export default useWorkspaceHeader;

@@ -4,15 +4,23 @@ import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspa
 import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { setSelectedNodeDetails } from '../store/workspaceSlice';
 
 const useNewVersionPopup = (props) => {
   const showTemplatePopup = useSelector(
     (appStore) => appStore.predefinedTemplatesStore.showTemplatePopup
   );
-  const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.majorVersion);
+  const {currentWorkspaceId, workspaceAllVersionDetails, showVersionPopup} = useSelector((state)=>{
+    const store = state.workSpaceSaveInfo;
+    return {
+      currentWorkspaceId: store?.majorVersion,
+      workspaceAllVersionDetails: store?.allVersions,
+      showVersionPopup: store?.showVersionPopup
+    }
+  })
+
   const dispatch = useDispatch();
-  const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [_searchParams, setSearchParams] = useSearchParams();
   const [versionValue, setVersionValue] = useState(currentWorkspaceId);
   const [versionNotes, setVersionNotes] = useState("");
   const [selectedOption, setSelectedOption] = useState(COPY);
@@ -43,19 +51,16 @@ const useNewVersionPopup = (props) => {
     setSelectedOption(COPY)
     setVersionValue(currentWorkspaceId)
   };
-  const allWorkspaceId = workSpaceSliceInfo.allVersions;
-  const matchingWorkspace = allWorkspaceId.find(workspace => workspace.version_num === versionValue);
+  const matchingWorkspace = workspaceAllVersionDetails.find(workspace => workspace.version_num === versionValue);
   const closeAggregatorPanel = (isEmptyVersion) => {
     if (isEmptyVersion) {
       props.closAggregatorPanel();
-      setTimeout(() => {
-        props.unSelectNode();
-      }, 10);
     }
   }
   // Create version based on parameter
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
+    dispatch(setSelectedNodeDetails({}));
     props.setPanel(false);
     sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     if (isEmptyVersion) {
@@ -86,7 +91,6 @@ const useNewVersionPopup = (props) => {
   return {
     handleClose,
     handleCreateVersion,
-    workSpaceSliceInfo,
     showTemplatePopup,
     handleVersionChange,
     versionValue,
@@ -98,7 +102,7 @@ const useNewVersionPopup = (props) => {
     selectedOption, setSelectedOption,
     currentWorkspaceId,
     isWorkspaceOutdated,
-    charCount, setCharCount
+    charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   };
 };
 

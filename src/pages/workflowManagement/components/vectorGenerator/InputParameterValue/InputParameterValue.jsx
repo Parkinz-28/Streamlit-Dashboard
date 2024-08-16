@@ -181,6 +181,7 @@ const InputParameterValue = (props) => {
               disableClear={true}
               readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}
               endAdornment={!props.isViewerRole && !props.isProjectArchived && <div></div>}
+              inputProps={{ autoComplete: "off" }}
             ></HvInput>
           ) : (
             <HvInput
@@ -204,6 +205,7 @@ const InputParameterValue = (props) => {
                 : "",
               }}
               value={displayValue}
+              inputProps={{ autoComplete: "off" }}
               className={`${appStyles.inputDefaultStyle} ${classes.modelInputStyle} ${displayValue === EMPTY_VAL && isBinding ? classes.modelInputFontStyle : ""}`}
               disableClear={true}
               readOnly={isBinding || props.isViewerRole || props.executionStatusFlag || props.isProjectArchived}

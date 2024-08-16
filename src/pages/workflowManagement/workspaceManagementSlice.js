@@ -168,9 +168,6 @@ export const workspaceManagementSlice = createSlice({
       state.majorVersion = filteredList[0]?.version_num;
       state.isWorkSpaceSavedOrNot = true;
     },
-    setIsAggregatorPanelOpen: (state, action) => {
-      state.isAggregatorPanelOpen = action.payload
-    },
     setHomeButtonClicked: (state, action) => {
       state.homeButtonClicked = action.payload
     },
@@ -251,7 +248,6 @@ export const {
   getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
-  setIsAggregatorPanelOpen,
   setHomeButtonClicked,
   setOutdatePopup,
   setWorkspaceUpdatedAt,

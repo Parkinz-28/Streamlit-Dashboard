@@ -15,8 +15,16 @@ const useExportGatorTableToExcel = (props) => {
     const [showAlertMsg, setShowAlertMsg] = useState(false);
     const [isIndeterminate, setIsIndeterminate] = useState(false);
     const { instance } = useMsal();
-    const gatorType = useSelector( (state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.type);
-    
+    const {gatorType, aggregatorTaskInstanceName} = useSelector((state)=>{
+      const store = state.workspaceStore.canvas.selectedNode?.nodeDetails;
+      return {
+        gatorType: store.type,
+        aggregatorTaskInstanceName: store.data?.aggregator_instance_id
+      }
+    })
+
+    const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.workSpaceId);
+
     const { gatorRenderData } = useSelector(
       (state) => {
         const store = state.gatorStore;
@@ -31,7 +39,6 @@ const useExportGatorTableToExcel = (props) => {
     }
 
     const handleSelectAll = (val) => {
-        setIsCheckAll(!isCheckAll);
         if(!isCheckAll){
           const selectBoxAll = selectedItems.map(item => {if(item?.key !== null){
             return {...item,selectedItem: true}}})
@@ -41,6 +48,7 @@ const useExportGatorTableToExcel = (props) => {
             return {...item,selectedItem: false}}})
             setSelectedItems(diSelectAll);
         }
+        setIsCheckAll(!isCheckAll);
         setShowAlertMsg(false);
         setIsIndeterminate(false);
     }
@@ -54,10 +62,10 @@ const useExportGatorTableToExcel = (props) => {
         setShowAlertMsg(true);
     } else {
         let payload = {
-          workspaceId: props.workspaceId,
+          workspaceId: workSpaceId,
           aggregatorTaskInstanceId: props.aggregatorTaskInstanceId,
           aggregatorTableId: props.aggregatorTableId,
-          aggregatorTaskInstanceName: props.aggregatorTaskInstanceName,
+          aggregatorTaskInstanceName: aggregatorTaskInstanceName,
           isTransposeChecked: isTransposeChecked,
           columns:selectedTrueItem,
           gatorType : gatorType
@@ -72,7 +80,7 @@ const useExportGatorTableToExcel = (props) => {
                     const link = document.createElement("a");
                     const url = URL.createObjectURL(blob);
                     link.setAttribute("href", url);
-                    link.setAttribute(DOWNLOAD_TEXT, `${props.aggregatorTaskInstanceName}_${getTimeandDate()}.xlsx`);
+                    link.setAttribute(DOWNLOAD_TEXT, `${aggregatorTaskInstanceName}_${getTimeandDate()}.xlsx`);
                     link.style.visibility = HIDDEN_TEXT;
                     document.body.appendChild(link);
                     link.click();

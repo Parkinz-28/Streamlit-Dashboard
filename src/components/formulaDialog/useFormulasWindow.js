@@ -8,11 +8,12 @@ import { useMsal } from "@azure/msal-react";
 import { updateFormulaValuesInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import { validateVariableName } from "@core/utilities/formulaDialogUtilitis";
 import { returnExpressionError, returnExpressionValue, returnAliasesData, returnExpressionData, returnVariablesData } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gator.utils";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useFormulasWindow = (props) => {
   const { instance } = useMsal();
   const dispatch = useDispatch();
-
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [variablesList, setVariablesList] = useState([]);
   const [expressionList, setExpressionList] = useState([]);
   const [aliasesList, setAliasesList] = useState({});
@@ -20,7 +21,6 @@ const useFormulasWindow = (props) => {
   const [dropDownOptions, setDropDownOptions] = useState([]);
   const [showValidationIcons, setShowValidationIcons] = useState(false);
 
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
@@ -92,7 +92,7 @@ const useFormulasWindow = (props) => {
 
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
-      setOpenConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => { removeTemporaryEdges();} })
     } else {
       closeFormulaDialog();
     }
@@ -302,8 +302,6 @@ const useFormulasWindow = (props) => {
     aliasesList,
     setAliasesList,
     validateAllVariables,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
     closeFormulaDialog,
     isFormulaWindowDirty,
     isProjectArchived,

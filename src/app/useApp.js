@@ -3,12 +3,11 @@ import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
 import { useLazyQuery, useMutation } from "@apollo/client";
-
+import ROUTECONSTANT from "@core/routeConstants.js";
 import { handleLogout } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
-import ROUTECONSTANT from "@core/routeConstants.js";
 import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
@@ -20,6 +19,7 @@ const useApp = () => {
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
   );
+
   const dispatch = useDispatch();
   const [loadMainPage, setLoadMainPage] = useState(false);
   const [updateRole] = useMutation(ASSIGN_MEMBER);
@@ -28,12 +28,13 @@ const useApp = () => {
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
   dispatch(setViewerRole(isViewerRole));
+
   let rolesArray = roleData?.map((str) => ({ role: str }));
   const userInfo = {
     email_id: userDetails?.username,
     user_id: userDetails?.idTokenClaims?.oid,
     given_name: nameSplit?.length > 0 ? nameSplit[0] : "",
-    family_name: nameSplit?.length > 0 ? nameSplit[1] : "",
+    family_name: nameSplit?.length > 0 ? nameSplit.slice(1).join(' ') : "",
     my_roles: {
       data: rolesArray,
       on_conflict: {
@@ -100,7 +101,7 @@ const useApp = () => {
 
   useEffect(() => {
     const handleStorageChange = (event) => {
-      if(event.key === IS_LOGGED_IN && event.newValue === null) {
+      if (event.key === IS_LOGGED_IN && event.newValue === null) {
         handleLogout(instance);
       }
     }
@@ -126,7 +127,7 @@ const useApp = () => {
   return {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
-    userDetails,
+    userDetails
   };
 };
 

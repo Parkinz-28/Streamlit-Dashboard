@@ -21,11 +21,9 @@ import {
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
 import { Info } from "@hitachivantara/uikit-react-icons";
-
 import { TagsView } from "@components";
 import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -170,6 +168,9 @@ const useStyles = makeStyles((theme) => ({
   },
   stationGridStyle: {
     width: "169px",
+    "& .HvWarningText-root": {    
+      margin: "0px 0px 15px 0px",
+    },
   },
   configurationStyle:{
     width: "169px",
@@ -191,6 +192,9 @@ const useStyles = makeStyles((theme) => ({
     marginRight: "1px",
     "& .HvBaseDropdown-anchor":{
       cursor: 'not-allowed',
+    },
+    "& .HvWarningText-root": {
+      margin: "0px 1px 15px 1px",
     },
   },
   removeStationButtonStyle: {
@@ -221,6 +225,9 @@ const useStyles = makeStyles((theme) => ({
           border: `1px solid ${theme.hv.palette.semantic.sema4}`,
         },
       },
+    },
+    "& .HvWarningText-root": {    
+      margin: "auto",
     },
   },
   checkBox: {
@@ -337,8 +344,6 @@ function CreateNewProject(props) {
     environmentList,
     configurationList,
     setIsDirty,
-    openConfirmationDialog,
-    setConfirmationDialog,
     removeStation,
     addStationName,
     addStationCountry,
@@ -403,6 +408,7 @@ function CreateNewProject(props) {
         disableClear
         className={styling.inputDefaultStyle}
         status={parseStatus(name)}
+        inputProps={{ autoComplete: "off" }}
         statusMessage={parseStatusMessage(name)}
         value={element?.stationName}
         onChange={(evt) => {
@@ -691,6 +697,7 @@ function CreateNewProject(props) {
           <HvInput
             name={name}
             onKeyDown={onKeyDownInput}
+            inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
             disableClear
             className={
@@ -727,77 +734,77 @@ function CreateNewProject(props) {
   };
  
   return (
-    <>
-      <HvDialog
-        disableBackdropClick
-        id="projectDialog"
-        open={props.open || props.openEditProject || props.openProjectInfo}
-        onClose={handleCancelDialog}
-        firstFocusable="projectName"
-        className={styling.dialogPopUp}
-      >
-        <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
-          {
-            checkProjectConfigClicked ? 
+    <HvDialog
+      disableBackdropClick
+      id="projectDialog"
+      open={props.open || props.openEditProject || props.openProjectInfo}
+      onClose={handleCancelDialog}
+      firstFocusable="projectName"
+      className={styling.dialogPopUp}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+        {
+          checkProjectConfigClicked ?
             <HvDialogTitle id="config-title" customIcon={<Tool />}>{t('ProjectConfiguration')}</HvDialogTitle> :
             renderDialogTitle()
-          }
-          <div className={styling.dialogHeaderBorder}></div>
-          <HvDialogContent className={styling.contentScrollStyle}>
-            <div className={styling.nameInputs}>
-              <HvGrid container spacing={2}>
-                <HvGrid
-                  item
-                  md={!isNewProject ? 9 : 7}
-                >
-                  {
-                    ifEditPriviliges ?
-                      (
-                        <Controller
-                          name="name"
-                          control={control}
-                          render={({ field: { name } }) => (
-                            <HvInput
-                              id="projectName"
-                              minCharQuantity={3}
-                              onKeyDown={onKeyDownInput}
-                              name={name}
-                              label={t("Title")}
-                              disableClear
-                              className={appStyles.inputDefaultStyle}
-                              placeholder={t("DescriptionAreaPlaceHolder")}
-                              defaultValue={
-                                props?.selectedProjectData?.project_name
-                              }
-                              status={parseStatus(name)}
-                              statusMessage={parseStatusMessage(name)}
-                              onBlur={(evt, value) =>
-                                setValue(name, value.trim(), {
-                                  shouldValidate: true,
-                                })
-                              }
-                              onChange={(event, value) => {
-                                setValue(name, value.trim());
-                                setIsDirty(true);
-                              }}
-                            />
-                          )}
-                        />
-                      ) : (
-                        <div className={styling.viewOnly}>
-                          <HvTypography variant="highlightText">{t("Title")}</HvTypography>
-                          <HvTypography>
-                            {props?.selectedProjectData?.project_name}
-                          </HvTypography>
-                        </div>
-                      )
-                  }
-                  <br />
-                </HvGrid>
-                <HvGrid item md={3} classes={{root: styling.shortNameInput}}>
-                  {
-                    !isNewProject ? 
-                    renderProjectShortName() : 
+        }
+        <div className={styling.dialogHeaderBorder}></div>
+        <HvDialogContent className={styling.contentScrollStyle}>
+          <div className={styling.nameInputs}>
+            <HvGrid container spacing={2}>
+              <HvGrid
+                item
+                md={!isNewProject ? 9 : 7}
+              >
+                {
+                  ifEditPriviliges ?
+                    (
+                      <Controller
+                        name="name"
+                        control={control}
+                        render={({ field: { name } }) => (
+                          <HvInput
+                            id="projectName"
+                            minCharQuantity={3}
+                            onKeyDown={onKeyDownInput}
+                            name={name}
+                            label={t("Title")}
+                            disableClear
+                            className={appStyles.inputDefaultStyle}
+                            inputProps={{ autoComplete: "off" }}
+                            placeholder={t("DescriptionAreaPlaceHolder")}
+                            defaultValue={
+                              props?.selectedProjectData?.project_name
+                            }
+                            status={parseStatus(name)}
+                            statusMessage={parseStatusMessage(name)}
+                            onBlur={(evt, value) =>
+                              setValue(name, value.trim(), {
+                                shouldValidate: true,
+                              })
+                            }
+                            onChange={(event, value) => {
+                              setValue(name, value.trim());
+                              setIsDirty(true);
+                            }}
+                          />
+                        )}
+                      />
+                    ) : (
+                      <div className={styling.viewOnly}>
+                        <HvTypography variant="highlightText">{t("Title")}</HvTypography>
+                        <HvTypography>
+                          {props?.selectedProjectData?.project_name}
+                        </HvTypography>
+                      </div>
+                    )
+                }
+                <br />
+              </HvGrid>
+              <HvGrid item md={3} classes={{ root: styling.shortNameInput }}>
+                {
+                  !isNewProject ?
+                    renderProjectShortName() :
                     (
                       <HvPanel className={styling.panelStyle}>
                         <HvTypography className={styling.dialogTextStyle}>
@@ -816,18 +823,18 @@ function CreateNewProject(props) {
                         </HvGrid>
                       </HvPanel>
                     )
-                  }
-                  <br />
-                </HvGrid>
-                <HvGrid
-                  item
-                  className={!isNewProject ? styling.shortNameDisplay : null}
-                >
-                  <br />
-                </HvGrid>
+                }
+                <br />
               </HvGrid>
-            </div>
-           { isProjectNotArchived ?
+              <HvGrid
+                item
+                className={!isNewProject ? styling.shortNameDisplay : null}
+              >
+                <br />
+              </HvGrid>
+            </HvGrid>
+          </div>
+          {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitch
                 id={"new-project-public-template-switch"}
@@ -837,7 +844,7 @@ function CreateNewProject(props) {
                   label: styling.toggleLable,
                 }}
                 onChange={handlePublicSwitch}
-                disabled={!checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0 )}
+                disabled={!checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0)}
                 checked={isPublicProject}
               ></HvSwitch>
               <HvTypography
@@ -850,7 +857,7 @@ function CreateNewProject(props) {
             </div>
             :
             <div id={"public_project"}>
-              
+
               <HvSwitch
                 id={"new-project-public-template-switch"}
                 label={t("PublicProject")}
@@ -870,103 +877,95 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>}
-            {SHOW_TAGS ? (
-              <>
-                <HvLabel
-                  className={styling.tagText}
-                  id="projectDialogBase"
-                  label={t("Tags")}
+          {SHOW_TAGS ? (
+            <>
+              <HvLabel
+                className={styling.tagText}
+                id="projectDialogBase"
+                label={t("Tags")}
+              />
+              <div className={styling.addButton}>
+                <TagsView
+                  listOfTags={listOfTags}
+                  onAddTagCallback={onAddTag}
+                  onDeleteTagCallback={onDeleteTag}
                 />
-                <div className={styling.addButton}>
-                  <TagsView
-                    listOfTags={listOfTags}
-                    onAddTagCallback={onAddTag}
-                    onDeleteTagCallback={onDeleteTag}
-                  />
-                </div>
-              </>
-            ) : (
-              <></>
-            )}
-            <HvDialogTitle className={styling.dialogStudiesBorder}>
-              {t("StudiesLabel")}
-            </HvDialogTitle>
-            <div className={styling.studiesStyle}>
-              {renderEditStudiesData()}
-              {studyCount < 1 ? (
-                <HvPanel className={styling.errorStyle}>
-                  <Fail></Fail>
-                  <HvTypography>{t("NoStudySelectedMsg")}</HvTypography>
-                </HvPanel>
-              ) : (
-                ""
-              )}
-            </div>
-            <HvDialogTitle className={styling.dialogBorder}>
-              {t("StationSettings")}
-            </HvDialogTitle>
-            <div className={styling.stationModifyMsg}></div>
-            <HvDialogContent className={styling.stationSettings}>
-              {displayStation()}
-            </HvDialogContent>
-            {ifEditPriviliges && (
-              <HvButton
-                id="AddStation"
-                category="ghost"
-                startIcon={<Add />}
-                className={styling.addStationBtn}
-                onClick={() => {
-                  addStation();
-                }}
-              >
-                {t("AddStation")}
-              </HvButton>
-             
-            )}
-            {stationCount < 1 && (
+              </div>
+            </>
+          ) : (
+            <></>
+          )}
+          <HvDialogTitle className={styling.dialogStudiesBorder}>
+            {t("StudiesLabel")}
+          </HvDialogTitle>
+          <div className={styling.studiesStyle}>
+            {renderEditStudiesData()}
+            {studyCount < 1 ? (
               <HvPanel className={styling.errorStyle}>
                 <Fail></Fail>
-                <HvTypography>{t("MinStationRequiredMsg")}</HvTypography>
+                <HvTypography>{t("NoStudySelectedMsg")}</HvTypography>
               </HvPanel>
+            ) : (
+              ""
             )}
+          </div>
+          <HvDialogTitle className={styling.dialogBorder}>
+            {t("StationSettings")}
+          </HvDialogTitle>
+          <div className={styling.stationModifyMsg}></div>
+          <HvDialogContent className={styling.stationSettings}>
+            {displayStation()}
           </HvDialogContent>
-          {isConfigChange && (
-            <div className= {styling.settingWarningStyle}>
-              <img alt="warning-icon" src={ICONS.WARNING} />
-              <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
-            </div>
-          )}
           {ifEditPriviliges && (
-            <HvDialogActions>
-              <HvButton
-                id="cancel"
-                category="ghost"
-                onClick={handleCancelDialog}
-              >
-                {t("Cancel")}
-              </HvButton>
-              <HvButton
-                id="apply"
-                onClick={(e) => {
-                  handleStationCheck();
-                }}
-                category="primary"
-                type="submit"
-              >
-                {!isNewProject ? t("Done") : t("CreateProject")}
-              </HvButton>
-            </HvDialogActions>
+            <HvButton
+              id="AddStation"
+              category="ghost"
+              startIcon={<Add />}
+              className={styling.addStationBtn}
+              onClick={() => {
+                addStation();
+              }}
+            >
+              {t("AddStation")}
+            </HvButton>
+
           )}
-        </form>
-      </HvDialog>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={props.handleCreateProjectDialog}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-        />
-      )}
-    </>
+          {stationCount < 1 && (
+            <HvPanel className={styling.errorStyle}>
+              <Fail></Fail>
+              <HvTypography>{t("MinStationRequiredMsg")}</HvTypography>
+            </HvPanel>
+          )}
+        </HvDialogContent>
+        {isConfigChange && (
+          <div className={styling.settingWarningStyle}>
+            <img alt="warning-icon" src={ICONS.WARNING} />
+            <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
+          </div>
+        )}
+        {ifEditPriviliges && (
+          <HvDialogActions>
+            <HvButton
+              id="cancel"
+              category="ghost"
+              onClick={handleCancelDialog}
+            >
+              {t("Cancel")}
+            </HvButton>
+            <HvButton
+              id="apply"
+              onClick={(e) => {
+                handleStationCheck();
+              }}
+              category="primary"
+              type="submit"
+            >
+              {!isNewProject ? t("Done") : t("CreateProject")}
+            </HvButton>
+          </HvDialogActions>
+        )}
+      </form>
+    </HvDialog>
   );
 }
  

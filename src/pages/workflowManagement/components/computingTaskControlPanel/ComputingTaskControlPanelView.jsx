@@ -37,7 +37,6 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 
 import { MinMaxDialogView } from "@components";
 import DataModelTable from "@components/dataModel/DataModelTable";
-import AutoBindView from "@components/dataModel/autoBind/AutoBindView";
 import OutputDataModelTable from "@components/dataModel/OutputDataModelTable";
 
 import PropTypes from "prop-types";
@@ -193,7 +192,7 @@ function ComputingTaskControlPanelView(props) {
       alignItems: "center",
     },
     expanded: {
-      height: "calc(100vh - 111px)",
+      height: "calc(100vh - 109px)",
       "@media (max-width: 900px)":{
         height: "calc(100vh - 159px)",
       },
@@ -520,7 +519,6 @@ function ComputingTaskControlPanelView(props) {
           >
             {!loadingInOut && !isLoading ? (
               <DataModelTable
-                executionStatus={executionStatus}
                 displayFormulaDialogWindow={displayFormulaDialogWindow}
               />
             ) : (
@@ -831,7 +829,7 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeAsset}
         />
       )}
-      <AutoBindView />       
+         
     </>
   );
 }

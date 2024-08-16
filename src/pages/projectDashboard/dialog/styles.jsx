@@ -16,28 +16,41 @@ const useStyles = makeStyles((theme) => ({
         paddingTop: "20px",
         marginBottom: "15px",
         fontSize: "16px",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     },
     searchButton: {
         width: "200px",
     },
     searchAdd: {
         display: "flex",
-        ".HvButton-ghost.HvButton-ghostDisabled": {
-            border: theme.hv.palette.atmosphere.atmo3
+        "& .HvButton-ghost.HvButton-ghostDisabled.HvButton-ghost:hover": {
+           border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+           pointerEvents: "none"
         }
     },
-    noResultFound: {
-       padding: "100px 400px"
+    addToProjectButtonWrapper: {
+        position: "absolute",
+        top: "20px",
+        right: "65px",
+        "& .HvButton-ghostDisabled": {
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+            pointerEvents: "none"
+        }
+    },
+    addToProjectButton: {
+        marginLeft: "auto",
+        border: `1px solid ${theme.hv.palette.accent.acce1}`
     },
     noResultFoundText: {
         fontWeight: "bold",
         fontSize: "10px",
-        color: theme.hv.palette.atmosphere.atmo5,
-        padding: "30px 0px"
+        lineHeight: "60px",
+        color: theme.hv.palette.atmosphere.atmo5
     },
     userIcon: {
-        margin: "0px 0px 0px 4px"
+        height: "48px",
+        width: "48px",
+        margin: "0px 5px"
     },
     addButton: {
         border: `1px solid ${theme.hv.palette.accent.acce1}`
@@ -52,9 +65,7 @@ const useStyles = makeStyles((theme) => ({
     },
     actionStyle: {
         "&.HvDialogActions-root": {
-            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-            padding: "15px",
-            margin: "0px 8px 0px 0px"
+            borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`
         }
     },
     profilePicSearch: {
@@ -106,13 +117,13 @@ const useStyles = makeStyles((theme) => ({
         overflowY: "auto",
         overflow: "hidden",
         "& .HvButton-ghost.HvButton-ghostDisabled": {
-            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+            border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+            pointerEvents: "none"
         }
     },
     loader: {
-        width: 700,
-        height: 200,
-        margin: "0px 0px 0px 100px"
+        width: "100%",
+        height: "200px"
     },
     roleDescInfo: {
         width: "32px",
@@ -152,6 +163,27 @@ const useStyles = makeStyles((theme) => ({
         padding: "0px 20px",
         lineHeight: "21px"
     },
+    restrictedUser: {
+        margin: "-2px 0px 0px 5px",
+        padding: "2px 4px 2px 4px",
+        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+    },
+    errorStyle: {
+        display: "flex",
+        alignItems: "center",
+        padding: "0px",
+        backgroundColor: theme.hv.palette.semantic.sema9,
+        "& .color0": {
+          fill: theme.hv.palette.accent.acce3,
+        },
+    },
+    errorIconStyle: {
+        margin: "0px 8px 0px 0px"
+    },
+    noUserIcon: {
+        height: "48px",
+        width: "48px"
+    },
 
     //css for members project dialog
     memberProjectDialogPopUp: {
@@ -173,7 +205,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
  
-    //For desktop view
+    //For add project role desktop view
     memberProjectButtonContainer_ForDesktop: {
         width: "58vw",
         display: "flex",
@@ -227,7 +259,7 @@ const useStyles = makeStyles((theme) => ({
     field_userProfile_ForDesktop: {
         display: "flex",
         width: "20vw",
-        height: "30px",
+        height: "32px",
         margin: "0 0.05vw",
         alignItems: "center"
     },
@@ -240,6 +272,7 @@ const useStyles = makeStyles((theme) => ({
     },
     field_userProfile_Name_ForDesktop: {
         flex: "1",
+        display: "flex",
         marginLeft: "2.5px",
         fontWeight: "bold",
         fontSize: "14px"
@@ -247,6 +280,9 @@ const useStyles = makeStyles((theme) => ({
     field_userRoleDescription_ForDesktop: {
         width: "20vw",
         margin: "0 0.25vw",
+        "& .HvBaseInput-inputRootDisabled" : {
+            background: "none"
+        }
     },
     field_userProjectRole_ForDesktop: {
         width: "15vw",
@@ -255,8 +291,21 @@ const useStyles = makeStyles((theme) => ({
             height: "32px"
         }
     },
+    field_dropdownValues_readOnly: {
+        width: "15vw",
+        margin: "8px 0px 0 20px !important",
+    },
+    field_inputValues_readOnly: {
+        width: "20vw",
+        margin: "8px 0px 0 20px",
+        wordWrap: "break-word",
+    },
+    noResultFound: {
+        width: "10vw",
+        margin: "7vw 27vw"
+    },
  
-    //For mobile view
+    //For add project role mobile view
     memberProjectInputContainer_ForMobile: {
         width: "58vw",
         display: "flex",
@@ -283,6 +332,83 @@ const useStyles = makeStyles((theme) => ({
     },
 
 
+    //css for join project dialog
+    joinProjectDialogPopUp: {
+        "& .HvDialog-paper": {
+            width: "600px",
+            height: "400px",
+            borderRadius: 4,
+            overflow: "hidden"
+        },
+        "& .HvDialog-closeButton": {
+            minWidth: "auto ",
+            top: "16px",
+            right: "16px",
+        },
+        "& .HvDialogContent-root": {
+            padding: "0 11px 16px"
+        },
+        "& .HvDialogTitle-root": {
+            padding: "16px"
+        },
+        "& .HvBaseDropdown-selection": {
+            height: "32px"
+        },
+        "& .HvDialogActions-root": {
+            marginBottom: "0",
+            padding: "16px",
+            position: "absolute",
+            width: "100%",
+            bottom: "0"
+        }
+    },
+    joinProjectContainerForDesktop: {
+        width: "100%",
+        display: "flex",
+        flexDirection: "row",
+    },
+    joinProjectField: {
+        margin: "0px 5px 5px",
+        width: "100%"
+    },
+    joinProjectInputDesktop: {
+        margin: "8px 0",
+        width: "100%",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        }
+    },
+    joinProjectTextarea: {
+        margin: "8px 0",
+        borderRadius: "2px",
+        "& .HvInput-inputBorderContainer": {
+            display: "contents"
+        },
+        "& .HvInput-adornmentsBox": {
+            display: "none"
+        },
+        "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+            padding: "1vh 0.7vw",
+            border: "none"
+        }
+    },
+    pendingDisclaimerWrapper: {
+        backgroundColor: "#D3E3F6", 
+        display: "flex", 
+        alignItems: "center", 
+        height: "32px"
+    },
+    pendingDisclaimerIcon: {
+        width: "32px",
+        height: "32px"
+    },
+    pendingDisclaimerText: {
+        marginLeft: "5px"
+    }
 }));
 
 export default useStyles;

@@ -42,15 +42,17 @@ import {
   updateTempDataBinding,
   removeBindingValueInTempData,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
+import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const {getDisplayMessage} = useDisplayMessage();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const dispatch = useDispatch();
-
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [showCurrentSharing, setShowCurrentSharing] = useState(false);
   const [energyFactor, setEnergyFactor] = useState("");
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -61,7 +63,6 @@ const useArresterTable = (props) => {
   const [bindingItemData, setBindingItemData] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
-  const [openNavigateConfirmationDialog, setNavigateOpenConfirmationDialog] = useState(false);
   const [bindingItem, setBindingItem] = useState(null);
   const [selectedSourceNodeId, setSelectedSourceNodeId] = useState();
 
@@ -102,7 +103,7 @@ const useArresterTable = (props) => {
   
   const taskInstanceId = searchParams?.get(ID);
   const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
+  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];
@@ -217,7 +218,7 @@ const useArresterTable = (props) => {
   //Confirmation pop when form is dirty
   const onCloseClick = () => {
     if (isDirtyArresterTable && !isArchivedOrPublished && !isViewerRole) {
-      setConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       dispatch(setToggleTableArresterWindow(false));
       props.handleArresterTableDialogPopup();
@@ -242,7 +243,7 @@ const useArresterTable = (props) => {
     setBindingItemData(item);
   };
 
-  const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId, origin, name, setButtonLoader) => {
+  const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId, origin, setButtonLoader, name="") => {
     setOpenDataBindingPopup(false);
     setButtonLoader(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
@@ -375,7 +376,7 @@ const useArresterTable = (props) => {
       if (isSourceNodeUndefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       }else{
-        setNavigateOpenConfirmationDialog(true);
+        displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup('');} })
       }
     } else {
       if (isSourceNodeUndefined) {
@@ -399,16 +400,6 @@ const useArresterTable = (props) => {
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
   };
-
-  const getDisplayMessage = (applied, skipped) => {
-    if (applied === 0) {
-      return `${t("No")} ${t("ParametersBoundedMessage")}`;
-    }
-    if (skipped === 0) {
-      return `${applied} ${t("ParametersBoundedMessage")}`;
-    }
-    return `${applied} ${t("ParametersBoundedMessage")}, ${skipped} ${t("Skipped")}`;
-  }
 
   const handleAutoBindResponse = (appliedMappings) => {
     const getValueByPath = (model, path) => {
@@ -448,16 +439,18 @@ const useArresterTable = (props) => {
               deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
             }
           }
-
+          const sourceVal = convertBindingValueToString(map?.source_value);
           const aliasesData = {
             sourceNodeId: parseInt(map?.sourcenodeid),
             path: map?.source_param_key,
-            sourceValue: convertBindingValueToString(map?.source_value),
+            sourceValue: sourceVal,
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
             valueType: map?.value_type || null
           };
-
+          if (sourceVal != undefined && arrestInputJSON[map.target_param_key]?.errors) {
+            dispatch(setRemoveErrorMessage({ object: { groupKey: map.target_param_key } }));
+          }
           const newAliasNumber = tempBindingKeys + 1;
           let metaDataKey =
             tempBindingKeys?.length === 0
@@ -511,9 +504,6 @@ const useArresterTable = (props) => {
     selectedNode,
     isViewerRole,
     displayEdit,
-    setNavigateOpenConfirmationDialog,
-    closingBindingPopup,
-    openNavigateConfirmationDialog,
     handleBindingNavigation,
     onDeleteBindingHandler,
     onEditBindingHandler,
@@ -540,9 +530,6 @@ const useArresterTable = (props) => {
     setShowArresterTable,
     updateValueForCurrentSharingParam,
     onCloseClick,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    onConfirmationClick,
     handleCurrentSharing,
     showCurrentSharing,
     handleCloseCurrentSharing,

@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMsal } from "@azure/msal-react";
-import { useSelector,useDispatch } from 'react-redux';
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useSelector, useDispatch } from 'react-redux';
+import { useLazyQuery, useSubscription } from "@apollo/client";
 import { useTranslation } from "react-i18next";
 
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
-import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { IS_EXPANDED, SORTING_PREFERENCE, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
+import { IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import useReduxSideEffects from "@core/utilities/reduxSideEffects";
+import { GET_UPDATED_BANNER_SETTINGS } from "@core/services/dataService/workSpace/subscription";
+import { setBannerDetails } from "@app/appSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -29,6 +32,8 @@ const useAppBar = () => {
   const userInfo = { 'value': value, 'name': userDetails?.name, 'userName': userDetails?.username }
   const [anchorEl, setAnchorEl] = useState(null);
   const [projectNavColor, setProjectNavColor] = useState(false);
+  const [updatedBannerDetails, setUpdatedBannerDetails] = useState()
+
   const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   let param = location.pathname.split('/');
   const isWorkspacePage = param[1] === ROUTECONSTANT.WORKSPACE ? true : false
@@ -37,15 +42,17 @@ const useAppBar = () => {
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const { data: selectedStudies, loading: studiesLoading } = useQuery(GET_PROJECT_SELECTED_STUDIES, {
-    variables: {
-      project_id: param[2]
-    }
-  });
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
+
+  useSubscription(GET_UPDATED_BANNER_SETTINGS, {
+    onData: (result) => {
+      setUpdatedBannerDetails(result?.data?.data?.banner[0]);
+      dispatch(setBannerDetails(result?.data?.data?.banner[0]))
+    }
+  });
 
   let currentTime = new Date();
   let logOutTimer = currentTime;
@@ -83,6 +90,7 @@ const useAppBar = () => {
       dispatch(setOutdatedPopupStatus(false));
       dispatch(updateIsPublished(false));
       dispatch(resetButtons());
+      dispatch(setSelectedNodeDetails({}));
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     }
     document.title = t('Gridstar');
@@ -101,20 +109,11 @@ const useAppBar = () => {
       setProjectNavColor(true);
     }
   }, [projectNavColor]);
+  useReduxSideEffects();
 
   const projectId = param[2]
   useEffect(() => {
-    setProjectDetail();
-    if (selectedStudies && !studiesLoading) {
-      const id = []
-      selectedStudies?.project[0]?.selected_studies?.forEach((data) => {
-        selectedStudies?.study?.forEach((studyData, index) => {
-          if (data === studyData.study_id) {
-            id.push(studyData.study_id);
-          }
-        })
-      });
-
+    if (projectId !== undefined) {
       getProjectNameInWorkspace({
         variables: {
           project_id: projectId
@@ -129,9 +128,10 @@ const useAppBar = () => {
         });
     }
 
-  }, [studiesLoading, selectedStudies]);
+  }, [projectId]);
+  
   useEffect(() => {
-    if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE ) {
+    if (projectDetail?.project_name || param[1] === ROUTECONSTANT.WORKSPACE) {
       document.title = `${t('Gridstar')} - ${projectDetail?.project_name}`
     }
     dispatch(setWorkspaceUsedBy(value));
@@ -151,7 +151,6 @@ const useAppBar = () => {
     handleLogout(instance);
     Navigate(`/${ROUTECONSTANT.LOGIN}`);
     localStorage.removeItem(IS_LOGGED_IN);
-    localStorage.removeItem(SORTING_PREFERENCE);
     localStorage.removeItem(IS_EXPANDED);
   }
 
@@ -159,7 +158,14 @@ const useAppBar = () => {
     setAnchorEl(event.currentTarget);
   };
 
-  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, userInfo, projectInfo }
+  /**
+   * Redirect to Role Management page
+   */
+  const onRoleNavigate = () => {
+    setProjectNavColor(false);
+    Navigate(`/${ROUTECONSTANT.ROLE}`)
+  };
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails }
 };
 
 export default useAppBar;

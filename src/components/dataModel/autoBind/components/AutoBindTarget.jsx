@@ -30,8 +30,8 @@ const AutoBindTarget = (props) => {
                 ? classes.NotAvailableStyle
                 : classes.notExecutedNode}`;
 
-    const handleDropdownSelection = (columnLabel) => {
-        dispatch(updateTargetColumn(columnLabel)); 
+    const handleDropdownSelection = (selectedTargetColumn) => {
+        dispatch(updateTargetColumn(selectedTargetColumn)); 
     }
 
     return (<>
@@ -59,7 +59,7 @@ const AutoBindTarget = (props) => {
                             className={classes.dropdownColumn}
                             id={"target-column"}
                             values={targetColumnSuggestions}
-                            onChange={(selection) => handleDropdownSelection(selection?.label)}
+                            onChange={(selection) => handleDropdownSelection(selection)}
                         />
                     </div>
                 }

@@ -10,7 +10,7 @@ import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
-import { DELETE_NODE, UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
     COPIEDNOTSAVED,
     SIMPLE_POPPER,
@@ -66,7 +66,6 @@ import {
     setWorkSpaceStatus,
     setWorkspaceId,
     setAllVersions,
-    setIsAggregatorPanelOpen,
     setControlPanelStatus,
     setWorkspaceUpdatedAt,
     setOutdatePopup,
@@ -94,6 +93,12 @@ import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from 
 import { generateQuery, removeAllSelection } from "./components/store/store.utils";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
+import { getToken } from "@core/services/authService/authService";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import { deleteNodeRequest } from "@core/services/dataService/pyUtilityService.helper";
+import { useMsal } from "@azure/msal-react";
+
+import useConfirmationService from "@core/utilities/useConfirmationService";
 const nodeTypes = {
     text: planeTextNode,
     task: TaskNode,
@@ -104,9 +109,10 @@ const nodeTypes = {
 const edgeTypes = {
     customEdge: CustomEdge,
 };
-const useWorkSpaceCanvas = (props) => {
-   
+const useWorkSpaceCanvas = () => {
+    const { instance } = useMsal();
     //mangement usestates start
+    const { displayAlertConfirmation } = useConfirmationService();
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -189,7 +195,6 @@ const useWorkSpaceCanvas = (props) => {
     const [taskNodeText, setTaskNodeText] = useState("");
     const [taskNodeId, setTaskNodeId] = useState("");
     const [contextNode, setcontextNode] = useState();
-    const [deleteNodeConfirmation, setDeleteNodeConfirmation] = useState(false);
     const [nextNodeId, setnextNodeId] = useState();
     const [, setTempStage] = useState();
     const [studyOrStageLabel, setStudyOrStageLabel] = useState();
@@ -212,7 +217,6 @@ const useWorkSpaceCanvas = (props) => {
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
-    const [deleteNode] = useMutation(DELETE_NODE);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const initialClickedData = {
         isDrawerClicked: false,
@@ -731,7 +735,6 @@ const useWorkSpaceCanvas = (props) => {
                 dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
                 dispatch(confirmtionModalPopup(setConfirmationModalTrue));
-                dispatch(setIsAggregatorPanelOpen(false));
             });
 
             setnextNodeId(allTaskNodes.nextNodeId);
@@ -849,11 +852,10 @@ const useWorkSpaceCanvas = (props) => {
     const addTextNode = (event) => {
         removeAllSelection()
         event.preventDefault();
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
             setPanel(false);
-            dispatch(setIsAggregatorPanelOpen(false));
             setSearchParams({});
             dispatch(setSelectedNodeDetails({}));
             let nodeId = nextNodeId?.toString();
@@ -894,32 +896,19 @@ const useWorkSpaceCanvas = (props) => {
             setTextNodeId(nodeId);
         }
     };
-
-    const unSelectAllNodes = () => {
-        setSearchParams({});
-        dispatch(setSelectedNodeDetails({}));
-        reactFlowInstance.setNodes(
-            reactFlowInstance.getNodes().map((value, index) => {
-                value.selected = false;
-                return value;
-            })
-        );
-    };
-
     const handleOpenDrawer = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
                 isDrawerClicked: true,
             }));
         } else {
-            dispatch(setIsAggregatorPanelOpen(false));
             setOpenDrawer(true);
-            unSelectAllNodes();
             setPanel(false);
             setSearchParams({});
             handleNodeSelection(null);
+            dispatch(setSelectedNodeDetails({}));
         }
     };
 
@@ -936,7 +925,7 @@ const useWorkSpaceCanvas = (props) => {
 
     const openControlPanelClick = (event, node) => {
         event.stopPropagation();
-        if (!isDirty) {
+        if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
         };
@@ -979,13 +968,11 @@ const useWorkSpaceCanvas = (props) => {
             } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
-                dispatch(setIsAggregatorPanelOpen(false));
                 return;
             } else {
                 event.preventDefault();
                 setOpenDrawer(false);
                 handleOpenPanel();
-                dispatch(setIsAggregatorPanelOpen(false));
             }
         }
         removeAllSelection()
@@ -1016,7 +1003,7 @@ const useWorkSpaceCanvas = (props) => {
 
     const onNodeDrag = useCallback(
         (event, node) => {
-            if (isDirty === true || isAggregatorPanelDirty === true) {
+            if (isDirty || isAggregatorPanelDirty) {
                 setConfirmationDialog(true);
                 setWorkSpaceState(false)
             } else {
@@ -1268,7 +1255,7 @@ const useWorkSpaceCanvas = (props) => {
                   onSuccess();
                 }
             })
-            .catch(() => {
+            .catch((error) => {
                 setButtonLoader(false);
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 setWorkSpaceState(false);
@@ -1330,7 +1317,7 @@ const useWorkSpaceCanvas = (props) => {
 
     //pan context or canvas context menu
     const paneContextHandler = (e) => {
-        if (showPaneContext === true &&  Object?.keys(copiedNodeDetails)?.length > 0) {
+        if (showPaneContext &&  Object?.keys(copiedNodeDetails)?.length > 0) {
             e.preventDefault();
             setDropDownOpen(true)
             setPosition({ x: e.clientX, y: e.clientY });
@@ -1617,7 +1604,13 @@ const useWorkSpaceCanvas = (props) => {
                         delete: true,
                     })
                 );
-                setDeleteNodeConfirmation(true);
+                displayAlertConfirmation({
+                    titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                        deletNodeConfirmation();
+                        setOpenContext(false);
+                        setAnchorEl(false);
+                    }
+                })
             } else {
                 dispatch(
                     conformationPopUpState({
@@ -1628,7 +1621,13 @@ const useWorkSpaceCanvas = (props) => {
                         delete: true
                     })
                 );
-                setDeleteNodeConfirmation(true);
+                displayAlertConfirmation({
+                    titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                        deletNodeConfirmation();
+                        setOpenContext(false);
+                        setAnchorEl(false);
+                    }
+                })
             }
             reactFlowWrapper.current.focus();
         }
@@ -1677,7 +1676,13 @@ const useWorkSpaceCanvas = (props) => {
                     })
                 );
             }
-            setDeleteNodeConfirmation(true);
+            displayAlertConfirmation({
+                titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                    deletNodeConfirmation();
+                    setOpenContext(false);
+                    setAnchorEl(false);
+                }
+            })
         }
     };
 
@@ -1706,13 +1711,9 @@ const useWorkSpaceCanvas = (props) => {
         } else if (contextNode && contextNode?.id && allSelectedNodes.length == 0) {
             deleteNodes(contextNode?.id);
         }
-        setDeleteNodeConfirmation(false);
         setAllSelectedNodes([])
     };
-    //confirmation close popup for deleting node
-    const deleteNodeConfirmationClose = () => {
-        return;
-    };
+    
     //to detect movement in the pan or canvas
     const onPanMovement = () => {
         setOpenContext(false);
@@ -1776,13 +1777,11 @@ const useWorkSpaceCanvas = (props) => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
+        if (isDirty || isAggregatorPanelDirty || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             setConfirmationDialog(false);
             setPanel(false);
-            unSelectAllNodes();
             if (openDrawer === false && clicked.isDrawerClicked) {
-                dispatch(setIsAggregatorPanelOpen(false));
                 setOpenDrawer(true);
                 dispatch(setSelectedNodeDetails({}));
                 resetDefaults();
@@ -1796,10 +1795,8 @@ const useWorkSpaceCanvas = (props) => {
             } else if (clicked.isNodeClicked) {
                 if (navigationNode?.type === taskNodeTypes.text) {
                     setSearchParams({});
-                } else if (navigationNode?.type === taskNodeTypes.integrator) {
-                    dispatch(setIsAggregatorPanelOpen(false));
-                    //handleOpenIntregtorDrawer(navigationNode?.data);
-                } else {
+                } 
+                else {
                     if (navigationNode && navigationNode?.id) {
                         setIsSelectedNode(navigationNode.id);
                     }
@@ -1813,7 +1810,6 @@ const useWorkSpaceCanvas = (props) => {
                 }
                 resetDefaults();
             } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
-                dispatch(setIsAggregatorPanelOpen(false));
                 setSearchParams({
                     expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
                 });
@@ -1853,7 +1849,6 @@ const useWorkSpaceCanvas = (props) => {
             handleSaveClick();
             setSearchParams({});
             setPanel(false);
-            unSelectAllNodes();
             if (studyOrStageLabel === STUDY) {
                 setSelection(index);
                 handleStudyChange(study.study_id);
@@ -1880,7 +1875,6 @@ const useWorkSpaceCanvas = (props) => {
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)
-        dispatch(setIsAggregatorPanelOpen(false));
     };
 
     // handle cancel confirmation Dialog Close and refetch the workspace details
@@ -1928,7 +1922,7 @@ const useWorkSpaceCanvas = (props) => {
      * function to set confirmation modal to true when click of drawer
      */
     const displayConfirmationPopup = () => {
-        if (isDirty === true || isAggregatorPanelDirty === true) {
+        if (isDirty || isAggregatorPanelDirty ) {
             setConfirmationDialog(true);
             setClicked((prevState) => ({
                 ...initialClickedData,
@@ -2167,7 +2161,6 @@ const useWorkSpaceCanvas = (props) => {
         if (isDirty || isAggregatorPanelDirty) {
             setConfirmationModalTrue();
         } else {
-            dispatch(setIsAggregatorPanelOpen(false));
             setSearchParams({});
             setPanel(false)
         }
@@ -2176,40 +2169,44 @@ const useWorkSpaceCanvas = (props) => {
 
     const deleteDependentNode = (nodeId) => {
         let nodeIdArrayToString = nodeId.join(',');
-        deleteNode({
-            variables: {
-                workspaceid: currentWorkspaceId,
-                nodeids: nodeIdArrayToString
-            }
-        }).then((res) => {
-            if (res?.data) {
-                let newEdges = res?.data.fn_delete_multi_node_with_binding[0]?.workspace_jsonb.edges
-                let newNodeData = res?.data.fn_delete_multi_node_with_binding[0]?.workspace_jsonb.nodes
-                const newData = newNodeData.map((element) => ({
-                    ...element,
-                    data: {
-                        ...element.data,
-                        textNodeHandler,
-                        reactFlowInstance,
-                        setTaskNodeText,
-                        setTaskNodeId,
-                        setSaveButton: setWorkSpaceState,
-                    },
-                }));
-                if (nodeId.length > 1) {
-                    displaySuccessSnackBar(t("tasksDeleted"));
-                }
-                else {
-                    displaySuccessSnackBar(t("taskDeleted"));
-                }
-                reactFlowInstance.setNodes(newData);
-                reactFlowInstance.setEdges(newEdges);
-                setPanel(false);
-                unSelectAllNodes();
-                displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                setWorkSpaceState(true);
-            }
-        })
+        const payload = {
+            workspaceid: currentWorkspaceId,
+            nodeids: nodeIdArrayToString,
+            userid: ""
+        }
+        getToken(instance, utilityServiceApiRequest).then((data) => {
+            const token = data?.accessToken;
+            deleteNodeRequest(token, payload)
+                .then((res) => {
+                    if (res?.data) {
+                        let newEdges = res?.data?.workspace_jsonb.edges
+                        let newNodeData = res?.data?.workspace_jsonb.nodes
+                        const newData = newNodeData.map((element) => ({
+                            ...element,
+                            data: {
+                                ...element.data,
+                                textNodeHandler,
+                                reactFlowInstance,
+                                setTaskNodeText,
+                                setTaskNodeId,
+                                setSaveButton: setWorkSpaceState,
+                            },
+                        }));
+                        if (nodeId.length > 1) {
+                            displaySuccessSnackBar(t("tasksDeleted"));
+                        }
+                        else {
+                            displaySuccessSnackBar(t("taskDeleted"));
+                        }
+                        reactFlowInstance.setNodes(newData);
+                        reactFlowInstance.setEdges(newEdges);
+                        setPanel(false);
+                        unSelectAllNodes();
+                        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
+                        setWorkSpaceState(true);
+                    }
+                })
+        });
     };
 
     const getArresterAliasNames = gql`
@@ -2325,7 +2322,6 @@ const useWorkSpaceCanvas = (props) => {
         handleOpenDrawer,
         onDragOver,
         onDrop,
-        unSelectAllNodes,
         handleSaveClick,
         keydownHandler,
         panel,
@@ -2358,10 +2354,6 @@ const useWorkSpaceCanvas = (props) => {
         useCloseIfOutsideWindow,
         paneContextHandler,
         contextNode,
-        setDeleteNodeConfirmation,
-        deleteNodeConfirmation,
-        deletNodeConfirmation,
-        deleteNodeConfirmationClose,
         setTempStage,
         copyNode,
         handleConfirmationModal,
@@ -2417,6 +2409,7 @@ const useWorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
+        selectedNodeDetails,
         redirectToHome
     };
 };

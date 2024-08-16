@@ -31,9 +31,7 @@ import {
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
 } from "@core/constants";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 const ContextMenu = (props) => {
-  
   const {
     contextNode,
     popperId,
@@ -46,10 +44,6 @@ const ContextMenu = (props) => {
     setOpenContext,
     openContext,
     handleDropdownClick,
-    deleteNodeConfirmation,
-    setDeleteNodeConfirmation,
-    deletNodeConfirmation,
-    deleteNodeConfirmationClose,
     useCloseIfOutsideWindow,
     dropDownOpen,
     tagStationToNodes,
@@ -129,11 +123,7 @@ const ContextMenu = (props) => {
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   const element = document.getElementById("dropMenu");
-
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
-
+  
   useCloseIfOutsideWindow(wrapperRef);
   const stationData = useSelector((store) => store.workspaceStore.stationData);
 
@@ -231,7 +221,7 @@ const ContextMenu = (props) => {
         selected={allSelectedNodes?.length <= 1 ? (contextNode?.data?.station===undefined && data?.station_shortname === NO_TAG) || data?.station_shortname === contextNode?.data?.station || singleNodeSelectionRubberband?.data?.station === data?.station_shortname :false }
       >
         <span className={classes.textMargin}>{data?.station_shortname}</span>
-        {data.station_shortname !== data.station_name  ? (
+        {!(data?.station_shortname === data.station_name && data.station_name === NO_TAG) ? (
           <div className={classes.stationTooltip}>
             <HvOverflowTooltip
               data={`(${data?.station_name})`}
@@ -299,27 +289,6 @@ const ContextMenu = (props) => {
           }}
         />}
         {isNodeTask || NODE_TEXT ? commonPopper : ""}
-        <ConfirmationDialogView
-          confirmationMsg={deleteNodeConfirmation}
-          reactFlowInstance={props.reactFlowInstance}
-          setConfirmationMsg={setDeleteNodeConfirmation}
-          displaySuccessSnackBar={props.displaySuccessSnackBar}
-          messageId={workSpaceSliceInfo?.conformationPopUpState?.popupMessage}
-          onConfirmation={() => {
-            deletNodeConfirmation();
-            setOpenContext(false);
-            setAnchorEl(false);
-          }}
-          confirmationDialogClose={deleteNodeConfirmationClose}
-          titleId={workSpaceSliceInfo?.conformationPopUpState?.popupTitle}
-          delete={workSpaceSliceInfo?.conformationPopUpState?.delete}
-          defaultButton={
-            workSpaceSliceInfo?.conformationPopUpState?.defaultButton
-          }
-          showCancelButton={
-            workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
-          }
-        />
       </div>
     </>
   );

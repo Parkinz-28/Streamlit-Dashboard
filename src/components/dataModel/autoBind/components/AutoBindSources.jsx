@@ -243,7 +243,7 @@ const AutoBindSources = (props) => {
                                 id={"column-selection"}
                                 classes={{ rootList: classes.rootDropdown }}
                                 values={columnSuggestionData(sourceNode)}
-                                onChange={(node) => handleSourceColumnChange(node, sourceNode.precedence)}
+                                onChange={(node) => handleSourceColumnChange(node, sourceNode)}
                                 />
                                 }
                                 
@@ -252,8 +252,12 @@ const AutoBindSources = (props) => {
                         }
                     })
             }
-            {hasError?.sourceError &&
+            {   hasError?.sourceError &&
                 <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
+            }
+            {
+                hasError?.columnSourceError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesColumnParameterMessage")}</HvWarningText></div>
             }
             <div className={classes.addSourceButton}>
                 <HvButton

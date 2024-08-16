@@ -1,0 +1,166 @@
+import React from "react";
+import { Controller } from "react-hook-form";
+import {
+    HvDialog,
+    HvDialogTitle,
+    HvDialogContent,
+    HvTypography,
+    HvInput,
+    HvDialogActions,
+    HvButton,
+    HvDropdown,
+    HvTextArea,
+} from "@hitachivantara/uikit-react-core";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+
+import useRequestToJoinProject from "./useRequestToJoinProject";
+
+const RequestToJoinProject = (props) => {
+    const { 
+        t, 
+        classes, 
+        control,
+        containerCss,
+        isViewerRole,
+        formFieldNames,
+        joinProjectDetails,
+        memberAccessRoles,
+        isOpenRequestToJoinDialog,
+        handleSubmit,
+        parseStatus,
+        parseStatusMessage,
+        onSubmitHandler,
+        projectRoleChangeHandler,
+        roleDescriptionChangeHandler,
+        noteDescriptionChangeHandler,
+        closeJoinProjectDialogHandler 
+    } = useRequestToJoinProject(props);
+
+    const appStyles = defaultAppStyles();
+
+    //To render role description input field.
+    const renderRoleDesInput = () => {
+        return (
+            <Controller
+                name={formFieldNames.ROLE_DESCRIPTION}
+                control={control}
+                render={({ field: { name } }) => (
+                    <HvInput
+                        name={name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        placeholder={t("EnterMemberDescripton")}
+                        onBlur={(event) => roleDescriptionChangeHandler(event)}
+                        className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
+                    />
+                )}
+            />
+        );
+    };
+
+    //To render user role selection dropdown field.
+    const renderRoleDropdown = () => {
+        return (
+            <Controller
+                name={formFieldNames.PROJECT_ROLE}
+                control={control}
+                render={({ field: { name } }) => (
+                    <HvDropdown
+                        name={name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        disabled={isViewerRole}
+                        values={memberAccessRoles}
+                        value={joinProjectDetails?.[formFieldNames.PROJECT_ROLE]}
+                        onChange={(selectedNode) => projectRoleChangeHandler(selectedNode)}
+                        className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}
+                    />
+                )}
+            />
+        );
+    };
+
+    //To render text area field to fill the description note.
+    const renderNoteTextArea = () => {
+        return (
+            <Controller
+                name={formFieldNames.NOTE_FOR_OWNER}
+                control={control}
+                render={({ field: { name } }) => (
+                    <HvTextArea
+                        name={name}
+                        rows={5}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        placeholder={t("NoteDescription")}
+                        onBlur={(event) => noteDescriptionChangeHandler(event)}
+                        className={`${appStyles.inputDefaultStyle} ${classes.joinProjectTextarea}`}
+                    />
+                )}
+            />
+        );
+    };
+
+    //To render the footer action of dialog.
+    const renderDialogAction = () => {
+        return (
+            <HvDialogActions className={classes.actionStyle}>
+                <HvButton
+                    id="cancel"
+                    category="ghost"
+                    onClick={closeJoinProjectDialogHandler}
+                >
+                    {t("Cancel")}
+                </HvButton>
+                <HvButton
+                    id="submit-btn"
+                    type="submit"
+                    category="primary"
+                >
+                    {t("SendRequest")}
+                </HvButton>
+            </HvDialogActions>
+        );
+    };
+
+    return (
+        <HvDialog open={isOpenRequestToJoinDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
+            <HvDialogTitle id="join-project-title" className={classes.dialogTitle}>{t("RequestToJoin")}</HvDialogTitle>
+            <form onSubmit={handleSubmit(onSubmitHandler)} autoComplete="off">
+                <HvDialogContent className={classes.contentScrollStyle}>
+                    <div className={containerCss.container}>
+                        <div className={classes.joinProjectField}>
+                            <HvTypography
+                                className={classes.columnTextFont}
+                            >
+                                {t("RoleDesc")}
+                            </HvTypography>
+                            {renderRoleDesInput()}
+                        </div>
+                        <div className={classes.joinProjectField}>
+                            <HvTypography
+                                className={classes.columnTextFont}
+                            >
+                                {t("ProjectMemberRole")}
+                            </HvTypography>
+                            {renderRoleDropdown()}
+                        </div>
+                    </div>
+                    <div className={containerCss.container}>
+                        <div className={classes.joinProjectField}>
+                            <HvTypography
+                                className={classes.columnTextFont}
+                            >
+                                {t("NoteToProjectOwner")}
+                            </HvTypography>
+                            {renderNoteTextArea()}
+                        </div>
+                    </div>
+                </HvDialogContent>
+                {renderDialogAction()}
+            </form>
+        </HvDialog>
+    );
+};
+
+export default React.memo(RequestToJoinProject);

@@ -1,12 +1,12 @@
 import { useDispatch } from "react-redux";
-import { displayConfirmation } from "@components/confirmationDialog/store/confirmationSlice";
+import { closeConfirmation, displayConfirmation } from "@components/confirmationDialog/store/confirmationSlice";
 import { confirmationVariant } from "@core/enums";
 
 const useConfirmationService = () => {
     const dispatch = useDispatch();
 
     const displayDefaultConfirmation = (payload) => {
-        dispatch(displayConfirmation({ message: payload.message, onSubmitCallBackFn: payload.onSubmitCallBackFn }));
+        dispatch(displayConfirmation({ message: payload.message, onSubmitCallBackFn: payload.onSubmitCallBackFn, onCloseCallBackFn: payload.onCloseCallBackFn }));
     }
 
     const displayOKDefaultConfirmation = (payload) => {
@@ -17,7 +17,15 @@ const useConfirmationService = () => {
         dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Custom }));
     }
 
-    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation }
+    const displayAlertConfirmation = (payload) => {
+        dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Alert }));
+    }
+
+    const closeConfirmationPopUp = () => {
+        dispatch(closeConfirmation());
+    }
+
+    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation, displayAlertConfirmation, closeConfirmationPopUp }
 }
 
 export default useConfirmationService;

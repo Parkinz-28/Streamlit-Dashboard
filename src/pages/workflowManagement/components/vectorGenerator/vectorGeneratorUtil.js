@@ -228,7 +228,7 @@ export const resolveTooltipAliases = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesData = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
   const path = inputMetaData?.aliases?.[bindingKey]?.path;
   const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
@@ -240,7 +240,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
   const path = aliases?.[bindingKey]?.path;
   const value = aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
@@ -397,11 +397,11 @@ export const resolveAllParamValues = (source, aliases) => {
 
 export const deleteAlias = (aliasName, inputMetaData) => {
   const aliasesKey = aliasName?.toString()?.replace(ALIAS_START, "")?.replace(ALIAS_END, "");
+  let aliasesCopy = JSON.parse(JSON.stringify(inputMetaData?.['aliases']));
   if (inputMetaData?.['aliases'].hasOwnProperty(aliasesKey)) {
-    let data = JSON.parse(JSON.stringify(inputMetaData?.['aliases']));
-    delete data?.[aliasesKey];
+    delete aliasesCopy?.[aliasesKey];
   }
-  return inputMetaData;
+  return {...inputMetaData, aliases: aliasesCopy};
 }
 
 export const sortParameterValues = (values) => {

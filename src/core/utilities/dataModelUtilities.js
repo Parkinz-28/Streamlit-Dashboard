@@ -689,3 +689,13 @@ export const objectFilteringAndSorting = (obj) => {
   });
   return orderedResult;
 };
+
+export const getMetaDataKey = (inputMetaDataDetails) => {
+  return Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
+    ? "V1"
+    : `V${
+        parseInt(
+          Object.keys(inputMetaDataDetails?.aliases)?.pop()?.replace("V", "")
+        ) + 1
+      }`;
+};

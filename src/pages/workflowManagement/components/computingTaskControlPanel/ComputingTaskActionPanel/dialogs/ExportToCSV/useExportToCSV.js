@@ -227,7 +227,7 @@ const useExportToCSV = (props) => {
                 getExportToCSV(token, payload)
                 .then((response) => {
                     if(response?.data){
-                        const blob = new Blob([response.data], { type: "text/csv" });
+                        const blob = new Blob([response.data], { type: "text/csv;charset=utf-16le" });
                         const link = document.createElement("a");
                         const url = URL.createObjectURL(blob);
                         link.setAttribute("href", url);

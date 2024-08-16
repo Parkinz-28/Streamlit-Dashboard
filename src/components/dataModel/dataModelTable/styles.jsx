@@ -56,9 +56,6 @@ const useStyles = makeStyles((theme) => ({
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     pointerEvents: "none",
   },
-  tableIconDisabledStyle: {
-    backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
   vectoroutputStyle: {
     "& .HvBaseInput-inputRoot": {
       height: "32px",
@@ -693,13 +690,14 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingStyle: {
     textDecoration: "none",
-    paddingRight: 35,
+    paddingRight: "15px",
     fontSize: "small",
     textAlign: "right",
     width: 150
   },
   fontItalicStyle: {
-    fontStyle: "italic"
+    fontWeight: "bold",
+    color: theme.hv.palette.atmosphere.atmo5
   },
   fontAggItalicStyle: {
     fontStyle: "italic",

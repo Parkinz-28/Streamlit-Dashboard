@@ -6,22 +6,11 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     project_id
     project_name
     short_name
-    created_at
     updated_at
     status
     visibility
-    selected_studies,
-    project_stations {
-      station_id
-      station_name  
-      country_name
-      environment_name
-      configuration_name
-    }
     pinned_projects(where: {user_id: {_eq: $user_id}}) {
       project_id
-      pinned_at
-      user_id
     }
     project_stage {
       name
@@ -45,17 +34,8 @@ query GetPinnedProjects($userid: uuid!, $status:  project_status_enum) {
       project_name
       short_name
       status
-      selected_studies
-      created_at
       updated_at
       visibility
-      project_stations {
-        station_id
-        station_name
-        country_name
-        environment_name
-        configuration_name
-      }
       project_stage {
         name
         fore_color
@@ -81,6 +61,9 @@ query GetAssignedToYouProjects($userid: uuid!, $status:  project_status_enum) {
       status
       updated_at
       visibility
+      pinned_projects(where: {user_id: {_eq:$userid}}) {
+        project_id
+      }
       project_stage {
         name
         fore_color
@@ -177,16 +160,9 @@ query CheckOutdatedCanvasPublished($projectId: Int!) {
 }
 `
 export const GET_PROJECT_MEMBER_ROLE = gql`
-query GetProjectMembers($projectid: Int!) {
-  member_project_role(where:{project_id:{_eq:$projectid}}){
-    user_id
-    project_role
-    role_desc
-    app_user{
-    given_name
-    family_name
-    email_id
+query GetAllProjectMember($projectid : Int!) {
+  fn_get_all_project_members(args: {projectid: $projectid}) {
+    project_member
   }
-  }
-}`
+}`;
 

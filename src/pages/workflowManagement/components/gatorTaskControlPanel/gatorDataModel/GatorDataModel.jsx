@@ -18,7 +18,6 @@ import { useDispatch } from "react-redux";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { updatevalues, setAggregatorPanelDirty } from "../store/gatorSlice";
 import {
-  AMPERSAND,
   MIN_CHAR_INPUT_LIMIT_DMT,
   EMPTY_VAL,
   SOURCENODEID,
@@ -61,7 +60,7 @@ function GatorDataModel(props) {
     gatorDataValues,
     hasBinding,
     inputMetaDataDetails,
-    setTempText,
+    setTempGatorDataValue,
     boundedPathValue,
     handleBindingRightClick,
     handleBindNavigation,
@@ -83,7 +82,7 @@ function GatorDataModel(props) {
     setOpenLargeView,
     saveGatorTableData,
     setSaveGatorTableData,
-    tempText,
+    tempGatorDataValue,
     onColumnClick,
     rowColAutoScroll,
     onDeleteRowData,
@@ -341,7 +340,8 @@ function GatorDataModel(props) {
       background: !isPublished && theme.hv.palette.semantic.sema8,
     },
     fontItalicStyle: {
-      fontStyle: "italic",
+      fontWeight: "bold",
+      color: theme.hv.palette.atmosphere.atmo5,
     },
     fontAggItalicStyle: {
       fontStyle: "italic",
@@ -594,7 +594,7 @@ function GatorDataModel(props) {
     }
   };
   const update = (value, param, column) => {
-    setTempText((prevState) => {
+    setTempGatorDataValue((prevState) => {
       let v = prevState[`${column}-${param}`];
       return { ...v, value: value };
     });
@@ -622,7 +622,7 @@ function GatorDataModel(props) {
   };
 
   const getBoundedGatorValues = (cellDataValue) => {
-    if (cellDataValue === EMPTY_VAL) {
+    if (cellDataValue === EMPTY_VAL || cellDataValue === null) {
       return classes.fontItalicStyle;
     }
     return "";
@@ -685,7 +685,7 @@ function GatorDataModel(props) {
                     </HvTypography>
                     </div>
                     <div className={classes.rightContents}>
-                    {nodeType !== taskNodeTypes.integrator && (
+                    {nodeType !== taskNodeTypes.integrator && tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && !isPublished &&  !isViewerRole && (
                         <HvButton
                           variant="ghost"
                           onClick={() => autoBindClickHandler(column)}
@@ -914,6 +914,8 @@ function GatorDataModel(props) {
                                   className={classes.overflowTool}
                                   data={
                                     bindedFormulaValue(cellData)
+                                      ?.expressionValue === null ? EMPTY_VAL :
+                                      bindedFormulaValue(cellData)
                                       ?.expressionValue
                                   }
                                 />
@@ -977,7 +979,7 @@ function GatorDataModel(props) {
                                     }
                                   }}
                                 >
-                                  {AMPERSAND}
+                                  <img alt="binded-value" src={ICONS.AMPERSAND} />
                                 </HvTypography>
                               </HvTooltip>
                             )}
@@ -1114,14 +1116,14 @@ function GatorDataModel(props) {
                               }
                             >
                               <HvInput
-                                value={
-                                  tempText !== null &&
-                                  hasBinding(tempText[cellData])
+                                defaultValue={
+                                  tempGatorDataValue !== null &&
+                                  hasBinding(tempGatorDataValue[cellData])
                                     ? resolvedValue === "null"
                                       ? ""
                                       : resolvedValue
-                                    : tempText !== null
-                                    ? tempText[cellData]?.value
+                                    : tempGatorDataValue !== null
+                                    ? tempGatorDataValue[cellData]?.value
                                     : ""
                                 }
                                 className={inputStyling(
@@ -1130,6 +1132,7 @@ function GatorDataModel(props) {
                                   cellData
                                 )}
                                 disableClear={true}
+                                inputProps={{ autoComplete: "off" }}
                                 onChange={(e) => {
                                   if (
                                     tabelStatus !== aggregatorPanelStatus.Draft
@@ -1243,7 +1246,7 @@ function GatorDataModel(props) {
           openLargeView={openLargeView}
           setOpenLargeView={setOpenLargeView}
           saveGatorTableData={saveGatorTableData}
-          value={tempText}
+          value={tempGatorDataValue}
           tabelStatus={props.tabelStatus}
           nodeType={props.nodeType}
           inputMetaDataDetails={inputMetaDataDetails}

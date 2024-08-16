@@ -20,7 +20,6 @@ const useConfirmationDialog = (props) => {
   const handleClickOK = () => {
     if (props.editTemplate) {
       props.setConfirmationMsg(false);
-      props.closeEditTemplate(false);
       props.setPreviousValueID(-1);
     }
     dispatch(setControlPanelStatus(false));

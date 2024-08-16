@@ -13,18 +13,17 @@ import {
 import { EDIT_PROJECT, PROJECT_INFO, MEMBER, DUPLICATE_PROJECT, ACTIVE, ARCHIVED, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES } from "@core/constants";
 import { CARD_TAG_MAX_LENGTH } from "@core/config";
 import {
-  GET_ALL_PROJECTS,
-  GET_PINNED_PROJECTS,
-  GET_PROJECT_DETAILS,
-  SEARCH_PROJECTS
+  GET_PROJECT_DETAILS
 } from "@core/services/dataService/projects/queries";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
-const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
+const useProjectCard = () => {
   /**
    * State displaying popper Menu,
   */
+  const { displayAlertConfirmation } = useConfirmationService();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const Navigate = useNavigate();
   const { t } = useTranslation();
@@ -33,7 +32,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [openDialog, setOpenDialog] = useState(false);
   const [isIconDisabled, setIsIconDisabled] = useState(false);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const [openDuplicateConfirmationDialog, setOpenDuplicateConfirmationDialog] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
@@ -44,7 +42,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
   const [selectedProjectData, setSelectedProjectData] = useState({});
   const [overflowActive, setOverflowActive] = useState(false);
   const projectTitleRef = useRef(null);
-  const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const isOverflowActive = (event) => {
     return event.offsetHeight < event.scrollHeight || event.offsetWidth < event.scrollWidth;
   }
@@ -56,38 +53,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     setOverflowActive(false);
   }, [isOverflowActive]);
   
-  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-          status: filterStatus
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ]
-  })
+  const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS)
 
   useEffect(() => {
     if (roles?.application.length > 0) {
@@ -120,7 +86,7 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       setOpenDuplicateConfirmationDialog(true);
     }
     if (item.id === ARCHIVE) {
-      setConfirmationDialog(true);
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);} })
     }
     else {
       if (item.id === UNARCHIVE) {
@@ -144,7 +110,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
       }
     }).then(() => {
       setIsPinnedClicked(!isPinnedClicked);
-      setConfirmationDialog(false);
     });
   }
 
@@ -156,71 +121,9 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     }
   };
 
-  const [pinProjects] = useMutation(PIN_PROJECTS, {
-    refetchQueries: [
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-          status: filterStatus
-        },
-      },
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null,
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ],
-  });
+  const [pinProjects] = useMutation(PIN_PROJECTS);
 
-  const [unPinProjects] = useMutation(UNPIN_PROJECT, {
-    refetchQueries: [
-      {
-        query: GET_ALL_PROJECTS,
-        variables: {
-          objects: {
-            filter_status: null,
-            filter_fromdate: null,
-            filter_todate: null
-          },
-          filter_limit: null,
-          filter_offset: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        },
-      },
-      {
-        query: GET_PINNED_PROJECTS,
-        variables: {
-          userid: instance.getActiveAccount()?.idTokenClaims?.oid,
-          status: filterStatus
-        },
-      },
-      {
-        query: SEARCH_PROJECTS,
-        variables: {
-          shortName: null,
-          projectName: null,
-          user_id: instance.getActiveAccount()?.idTokenClaims?.oid
-        }
-      }
-    ],
-  });
+  const [unPinProjects] = useMutation(UNPIN_PROJECT);
 
   /**
    * unpinning the Project
@@ -309,9 +212,6 @@ const useProjectCard = ({ allProjectsRefetch, studiesData }) => {
     closeMemberDialog,
     tagEllipsis,
     isIconDisabled,
-    openConfirmationDialog,
-    setConfirmationDialog,
-    handleArchiveUpdate,
     projectRoles,
     applicationRoles,
     openEditProject,

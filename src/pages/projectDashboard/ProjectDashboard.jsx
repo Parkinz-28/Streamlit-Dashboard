@@ -29,13 +29,10 @@ import {
   LogOut
 } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "@core/enums";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
 import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 
@@ -53,29 +50,14 @@ const ProjectDashboard = (props) => {
     selectedProjectData,
     handleProjectConfig,
     openPanel,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleArchiveUpdate,
     roles,
-    openHistoryDialog,
-    closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory,
-    auditData,
-    auditLastSeen,
-    auditInitialData,
-    auditResponse,
     viewPublish,
-    openLeaveProject,
-    setOpenLeaveProject,
-    handleLeaveProject,
     handleProjectMember,
     openProjectMemberWindow,
-    closeMemberDialog,
-    isLoading,
-    setIsLoading
+    closeMemberDialog
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -237,8 +219,9 @@ const ProjectDashboard = (props) => {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
+      borderRadius: "2px",
       "&:hover": {
-        background: theme.hv.palette.atmosphere.atmo3,
+        filter: "brightness(95%)"
       },
     },
     stageBtnArchived: {
@@ -346,12 +329,12 @@ const ProjectDashboard = (props) => {
     projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
           id: UNARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
+          label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
         }
       : {
           id: ARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
+          label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
      
@@ -366,8 +349,8 @@ const ProjectDashboard = (props) => {
         <>
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
-              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb">
-                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} />
+              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb" id="breadCrumbs-forward">
+                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} id="home-icon" />
                 <div>
                 <HvTypography
                   className={classes.displayProjectName}
@@ -402,7 +385,7 @@ const ProjectDashboard = (props) => {
                   variant="ghost"
                   startIcon={<img alt="users" src={ICONS.MEMBERS} className={classes.projectMember} />}
                   onClick={() => handleProjectMember()}
-                  id="config-button"
+                  id="member-button"
                 >
                   {t("UsersFilter")}
                 </HvButton>
@@ -542,44 +525,6 @@ const ProjectDashboard = (props) => {
               isProjectConfigClick={true}
             />
           )}
-          {openConfirmationModal && (
-            <ConfirmationDialogView
-              isArchive={true}
-              onConfirmation={() => {
-                handleArchiveUpdate();
-              }}
-              confirmationMsg={openConfirmationModal}
-              setConfirmationMsg={setOpenConfirmationModal}
-              defaultButton={true}
-              titleId={"ArchiveConfirmationTitle"}
-              messageId={"ArchiveConfirmationMsg"}
-            />
-          )}
-          {openHistoryDialog && (
-            <HistoryDialogView
-              openHistoryDialog={openHistoryDialog}
-              closeHistoryDialog={closeHistoryDialog}
-              title={t("ProjectHistoryLabel")}
-              openProjectHistory={openProjectHistory}
-              auditData={auditData}
-              auditLastSeen={auditLastSeen}
-              auditInitialData={auditInitialData}
-              auditResponse={auditResponse}
-            />
-          )}
-          {openLeaveProject && (
-            <ConfirmationDialogView 
-              confirmationMsg={openLeaveProject}
-              onConfirmation={() => {
-                handleLeaveProject();
-              }}
-              setConfirmationMsg={setOpenLeaveProject}
-              defaultButton={true}
-              showLeaveButton={true}
-              titleId={"LeaveProject"}
-              messageId={"LeaveProjectMsg"}
-            />
-          )}
           {openStageWindow && (
             <SelectStageDialog
               openStageWindow={openStageWindow}
@@ -590,8 +535,6 @@ const ProjectDashboard = (props) => {
             <ProjectMemberDialog
               openProjectMemberWindow={openProjectMemberWindow}
               closeMemberDialog={closeMemberDialog}
-              isLoading={isLoading}
-              setIsLoading={setIsLoading}
               archived = {projectInfo?.projectStatus}
             />
           )}

@@ -16,13 +16,20 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED } from "@core/constants";
+import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+  CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
+ } from "@core/constants";
 import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
-import { CTL_HARMONICS_TASKID } from "@core/constants";
 
+const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
+const getOperatingPoint = (parameterKey)=>{
+  if(ctlOperatingPoint.includes(parameterKey)) return parameterKey;
+  return null;
+}
 const initialState = {
+  OperatingPoint: null,
   shouldTriggerCalculation: false,
   selectedProject: null,
   selectedStudy: null,
@@ -110,8 +117,6 @@ const initialState = {
   openOutdatedContextPopup: false,
   isEyeCanvasPublished: false,
   assetList: [],
-  openTaskHistoryView: false,
-  openHistoryDialogView: false,
   isWorkspaceOutdated: false,
 };
 
@@ -187,6 +192,9 @@ export const workspaceSlice = createSlice({
       // if (shouldDisable) {
       //   newInputPayload = DisableAllParameters(action.payload.in_data_model);
       // }
+      if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
+        state.OperatingPoint = ctlOperatingPoint[0]
+      }
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
       state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
@@ -268,22 +276,29 @@ export const workspaceSlice = createSlice({
     updateControlPanelValues: (state, action) => {
       const { parameterKey, valueKey, value, eventType} =
         action.payload;  
-      const parameterPath = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]?.path;  
-      const paramObject = getValueByPath(state.canvas.selectedNode.Input.Input_jsonb, parameterPath)
-      let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      const selectedNode = state.canvas.selectedNode;
+      const inputValues = selectedNode.Input.initInputValues;
+      const parameterPath = inputValues?.[parameterKey]?.path;  
+      const paramObject = getValueByPath(selectedNode.Input.Input_jsonb, parameterPath);
+      let initParamObject = inputValues?.[parameterKey];
       const inputString = Array.isArray(initParamObject[valueKey]) ? convertBindingValueToString(initParamObject[valueKey]) : initParamObject[valueKey]
+      
       if (!isSame(inputString, value)) {
         state.canvas.selectedNode.Input.IsInputDirty = true;
         initParamObject[valueKey] = value;
+        state.OperatingPoint = getOperatingPoint(parameterKey);
       }
-      if( CTL_HARMONICS_TASKID.includes((state.canvas.selectedNode?.nodeDetails?.data?.taskId))) {
-        const getFileNumbers = isCTLModulationParameter(parameterKey, state.canvas.selectedNode?.Input?.initInputValues, state.canvas.selectedNode);
+
+      const taskId = selectedNode.nodeDetails?.data?.taskId;
+
+      if( CTL_HARMONICS_TASKID.includes(taskId)) {
+        const getFileNumbers = isCTLModulationParameter(parameterKey, inputValues, selectedNode);
         state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers
       }
-      if(TSE_TASK_IDS.includes(state.canvas.selectedNode?.nodeDetails?.data?.taskId)){
-        const {model,initValues} = handleTSERules(state.canvas.selectedNode.Input.Input_jsonb,state.canvas.selectedNode?.Input?.initInputValues,parameterKey, valueKey,state.canvas.selectedNode?.Input?.default_Value);
-        state.canvas.selectedNode.Input.Input_jsonb=model;
-        state.canvas.selectedNode.Input.initInputValues=initValues;
+      if(TSE_TASK_IDS.includes(taskId)){
+        const {model,initValues} = handleTSERules(selectedNode.Input.Input_jsonb, inputValues, parameterKey, valueKey,selectedNode?.Input?.default_Value);
+        selectedNode.Input.Input_jsonb=model;
+        selectedNode.Input.initInputValues=initValues;
       }
       if ((paramObject[valueKey]?.validation_rules && (eventType === EventType.Blur || eventType === EventType.onChange)) || (eventType === EventType.Submit)) {
         handleErrors(
@@ -294,12 +309,12 @@ export const workspaceSlice = createSlice({
         );
       }
       if (paramObject[valueKey]?.rules?.length) {
-        loopingOverRules(paramObject[valueKey]?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
+        loopingOverRules(paramObject[valueKey]?.rules, selectedNode.Input.Input_jsonb, selectedNode?.InputMetadata, inputValues)
       }
       const hasAnyError = updateErrorsWhileDeletion(
-        state.canvas.selectedNode.Input.Input_jsonb,
+        selectedNode.Input.Input_jsonb,
       );
-      state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
+      selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
     },
     updateArresterTableData: (state, action) => {
@@ -355,6 +370,7 @@ export const workspaceSlice = createSlice({
           valueKey
         ];
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
+      state.OperatingPoint = getOperatingPoint(parameterKey);
       initParamObject[updateKey] = value.value;
       initParamObject["isBinding"] = true;
       initParamObject["isVectorGenerated"] = false;
@@ -388,6 +404,7 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey][
           valueKey
         ];
+      state.OperatingPoint = getOperatingPoint(parameterKey);
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey]
       initParamObject[updateKey] = "";
       initParamObject["isBinding"] = false;
@@ -437,6 +454,9 @@ export const workspaceSlice = createSlice({
         state.canvas.selectedNode.InputMetadata.aliases[metaDataKey] =
           aliasesData;
         state.canvas.selectedNode.Input.IsInputDirty = true;
+        if(state.OperatingPoint === null) {
+          state.OperatingPoint = getOperatingPoint(parameterKey);
+        }
       })
     },
     updateFormulaVariablesInControlPanel: (state, action) => {
@@ -640,17 +660,19 @@ export const workspaceSlice = createSlice({
     getPublishedButtonStatus: (state, action) => {
       state.isEyeCanvasPublished = action.payload
     },
-    setOpenTaskHistoryView: (state, action) => {
-      state.openTaskHistoryView = action.payload
-    },
-    setOpenHistoryDialogView: (state, action) => {
-      state.openHistoryDialogView = action.payload
-    },
     setAssetList: (state, action) => {
       state.assetList = action.payload
     },
     getStatusOfPublishBtnOnCanvasLoad: (state, action) => {
       state.isWorkspaceOutdated = action.payload
+    },
+    getFileEstimationOnCtrlPanelLoad: (state) => {
+      const paramKey = Object.keys(state?.canvas?.selectedNode?.Input?.Input_jsonb?.operating_points);
+      const operatingPointsParamKey = [PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP]
+      const filteredKeysForFileEstimation = paramKey?.filter(key => operatingPointsParamKey.includes(key))
+      const getFileNumbers = isCTLModulationParameter(filteredKeysForFileEstimation, state.canvas.selectedNode?.Input?.initInputValues, state.canvas.selectedNode);
+      state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers;
+      state.OperatingPoint = null;
     }
   },
 });
@@ -702,9 +724,8 @@ export const {
   setOpenOutdatedContextPopup,
   getPublishedButtonStatus,
   setAssetList,
-  setOpenTaskHistoryView,
-  setOpenHistoryDialogView,
   getStatusOfPublishBtnOnCanvasLoad,
+  getFileEstimationOnCtrlPanelLoad,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

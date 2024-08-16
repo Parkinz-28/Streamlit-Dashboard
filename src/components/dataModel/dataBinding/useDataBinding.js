@@ -48,7 +48,7 @@ const useDataBinding = (props) => {
      fetchPolicy: "no-cache"
   });
   
-  const [name,setName] = useState("");
+  const [_name,setName] = useState("");
   const [buttonLoader, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
   const [origin, setOrigin] = useState();
@@ -601,7 +601,6 @@ const useDataBinding = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         origin,
-        name,
         setButtonLoader
       );
       

@@ -3,19 +3,24 @@ import { closeConfirmation } from './store/confirmationSlice';
 
 const useConfirmation = () => {
   const dispatch = useDispatch();
-  const { openConfirmation, titleId, message, onSubmitCallBackFn, variant } = useSelector(
+  const { openConfirmation, titleId, message, onSubmitCallBackFn, variant, submitButtonText } = useSelector(
     (state) => {
       return {
         openConfirmation: state.confirmationStore.openConfirmation,
         titleId: state.confirmationStore.titleId,
         message: state.confirmationStore.message,
         onSubmitCallBackFn: state.confirmationStore.onSubmitCallBackFn,
-        variant: state.confirmationStore.variant
+        onCloseCallBackFn: state.confirmationStore.onCloseCallBackFn,
+        variant: state.confirmationStore.variant,
+        submitButtonText: state.confirmationStore.submitButtonText,
       }
     }
   );
 
   const handleClose = () => {
+    if (typeof onCloseCallBackFn === 'function') {
+      onCloseCallBackFn();
+    }
     dispatch(closeConfirmation());
   };
 
@@ -32,7 +37,8 @@ const useConfirmation = () => {
     message,
     variant,
     handleClose,
-    handleClickOK
+    handleClickOK,
+    submitButtonText
   };
 }
 

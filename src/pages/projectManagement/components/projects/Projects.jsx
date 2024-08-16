@@ -26,16 +26,18 @@ function Projects({
   allProjectsLoading,
   displayClearAll,
   allProjectsCalled,
-  allProjectsRefetch
+  allProjectsRefetch,
+  getAssignedToYouProjects
 }) {
   const { t } = useTranslation();
-  const { handleExpandChange, assignedToYouSortedProjects,
+  const { checkTheProjectsLength, handleExpandChange, assignedToYouSortedProjects,
     sortedPinedProjects, filterStatus,
-    expanded, count, fetchMore, projectCardDisplay } =
+    expanded, count, fetchMore, projectCardDisplay, isBannerDetail } =
     useProjectGridView({
       isPinnedClicked,
       setIsPinnedClicked,
       allProjectsRefetch,
+      getAssignedToYouProjects
     });
   const useStyles = makeStyles((theme) => ({
     loadingStyles: {
@@ -43,11 +45,11 @@ function Projects({
     },
     containerStyle: {
       padding: "10px 20px 0px 20px",
-      height: `calc(100vh - ${displayFilters ? "170px" : "120px"}) `,
-      overflowY: "scroll",
+      height: `calc(100vh - ${displayFilters || isBannerDetail?.is_active ? "170px" : "120px"}) `,
+      overflowY: allProjectsLoading ? "hidden" : "scroll",
     },
-    textStyles: {
-      marginBottom: "0px",
+    searchTextStyles: {
+      margin: "0px 0px 15px 2px"
     },
     rulerStyles: {
       margin: "0px 0px 0px 0px",
@@ -104,8 +106,8 @@ function Projects({
   const getAssignedToYouAccordion = (assignedToYouSortedProjects) => {
     return (
       <HvAccordion
-        label={<HvTypography className={pageStyles.textStyles}>
-          {t("AssignedToYou")}{assignedToYouSortedProjects?.length && `${" "}(${assignedToYouSortedProjects?.length})`}
+        label={<HvTypography id="assigneToYou-Projects">
+          {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -127,8 +129,8 @@ function Projects({
   const getPinnedAccordion = (sortedPinedProjects) => {
     return (
       <HvAccordion
-        label={<HvTypography className={pageStyles.textStyles}>
-          {t("Pinned")}{sortedPinedProjects?.length && `${" "}(${sortedPinedProjects?.length})`}
+        label={<HvTypography id="pinned-icon">
+          {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -150,8 +152,8 @@ function Projects({
   const getAllAccordion = () => {
     return (
       <HvAccordion
-        label={<HvTypography className={pageStyles.textStyles}>
-          {t("All")}{allProjectsData?.search_projects.length && `${" "}(${allProjectsData?.search_projects.length})`}
+        label={<HvTypography id="allProject-count">
+          {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
         </HvTypography>}
         headingLevel={3}
         className={pageStyles.accodionStyle}
@@ -195,35 +197,45 @@ function Projects({
       </HvAccordion>
     );
   };
-
+  
   return (
     <HvContainer className={pageStyles.containerStyle} id="scrollableDiv">
-      { sortedPinedProjects?.length !== 0 && filterStatus === ACTIVE && (
+      {!searchDisplay && checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
         <>
           {getPinnedAccordion(sortedPinedProjects)}
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {assignedToYouSortedProjects?.length !== 0 && filterStatus === ACTIVE && (
+      {!searchDisplay && checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
         <>
           {getAssignedToYouAccordion(assignedToYouSortedProjects)}
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {initialDisplay && (
+      {!searchDisplay && initialDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&(
         getAllAccordion()
       )}
-      {<hr className={pageStyles.rulerStyles} />}
+      {!searchDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&<hr className={pageStyles.rulerStyles} />}
       {searchDisplay ? (
         allProjectsLoading ? (
           <HvLoading className={pageStyles.centerLoader}></HvLoading>
         ) : allProjectsData?.search_projects.length === 0 ? (
-          <HvEmptyState
-            title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
-            icon={<Info />}
-          />
+            <>
+              <HvTypography className={pageStyles.searchTextStyles}>
+                {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
+              </HvTypography>
+              <HvEmptyState
+                title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
+                icon={<Info />}
+              />
+            </>
         ) : (
-          getProjectCards()
+          <>
+            <HvTypography className={pageStyles.searchTextStyles}>
+              {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
+            </HvTypography>
+            {getProjectCards()}
+          </>  
         )
       ) : (
         ""
@@ -237,6 +249,7 @@ Projects.propTypes = {
   }),
   allProjectsRefetch: PropTypes.func,
   displayFilters:  PropTypes.bool,
+  getAssignedToYouProjects: PropTypes.func
 };
 
 Projects.defaultProps = {};

@@ -6,7 +6,10 @@ const ROUTECONSTANT = {
   NOACCESS: "401",
   ProjectLanding: 'project-landing',
   ARCHIVEDPROJECTS:'archived-projects',
-  TEMPLATEPAGE:"template-management"
+  TEMPLATEPAGE:"template-management",
+  ProjectLanding: 'projectLanding',
+  BannerSettings: "banner-settings",
+  ARCHIVEDPROJECTS:'archived-projects'
 }
 
 export default ROUTECONSTANT;

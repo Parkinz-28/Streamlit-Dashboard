@@ -195,14 +195,7 @@ mutation Save_Canvas_As_Template ($workspaceid: Int!, $templatename: String!, $t
   }
 }
 `
-export const DELETE_NODE=gql`mutation DeleteMultiNodeWithBinding($workspaceid: Int!, $nodeids: String!) {
-  fn_delete_multi_node_with_binding(args: {workspaceid: $workspaceid, ids: $nodeids}) {
-  workspace_id
-  workspace_jsonb
-  __typename
-  }
-}`
-  
+
 export const UPDATE_TIMESTAMP = gql`mutation UpdateWorkspaceTimestamp($workspaceid:Int!) {
   update_workspace(where: {workspace_id: {_eq: $workspaceid}}, _set: {updated_at: "NOW()"}) {
     returning {
@@ -351,3 +344,15 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
     }
   }
 }`
+
+export const GET_MAPPING_PARAMETERS_LIST = gql `
+mutation GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!) {
+  fn_get_node_parameter_list_mapping(
+    args: {workspaceid: $workspaceid, sources_json: $sources, target: $target}
+  ) {
+    mappings
+    non_applied_mappings
+    target_task_instance_id
+    workspace_id
+  }
+}`;

@@ -1,76 +1,11 @@
 import { useState } from "react"
-
 import { VALID, INVALID } from '@core/constants';
 import { DEFAULT_DAY } from '@core/config';
 
 function useFilterDisplay(props) {
-
-    const [userPlaceHolder, setUserPlaceHolder] = useState(props.data.users);
-    const [statePlaceHolder, setStatePlaceHolder] = useState(props.data.states);
     const [startDatePlaceHolder, setStartDatePlaceHolder] = useState(props.data.date?.startDate);
     const [endDatePlaceHolder, setEndDatePlaceHolder] = useState(props.data.date?.endDate);
-    const [tagPlaceHolder, setTagPlaceHolder] = useState([]);
-    const [currentFilterState, setCurrentFilterState] = useState([]);
     const [dateError, setDateError] = useState(VALID);
-    const [tagIndex, setTagIndex] = useState();
-
-
-    const filterChangeHandler = (event) => {
-        setCurrentFilterState([...event]);
-        setStatePlaceHolder([...event]);
-    }
-
-    const onUserCancelHandler = () => {
-        props.setApplyFilterData({
-            ...props.applyFilterData, users: props.applyFilterData.users.map((e) => ({ ...e, selected: false }))
-        });
-        props.setFilterGroupOpen(false);
-    }
-
-    const onUserClearHandler = () => {
-        const users = props.data.users.map((e) => ({ ...e, selected: false }));
-        setUserPlaceHolder([...users]);
-        filterChangeHandler([...users]);
-    }
-
-    const onUserApplyHandler = () => {
-        if (currentFilterState.length === 0) {
-            props.setApplyFilterData({ ...props.applyFilterData });
-            props.setFilterGroupOpen(false);
-        } else {
-            props.setApplyFilterData({ ...props.applyFilterData, users: currentFilterState });
-            props.setFilterGroupOpen(false);
-            setCurrentFilterState([]);
-        }
-    }
-
-    const onStateCancelHandler = () => {
-        props.setApplyFilterData({
-			users: [],
-			states: [],
-			date: {},
-			ProjectTags: {},
-			StudyTags: {}
-		});
-        props.setFilterGroupOpen(false);
-    }
-
-    const onStateClearHandler = () => {
-        const states = props?.data?.states?.map((e) => ({ ...e, selected: false}));
-        setStatePlaceHolder([...states]);
-        filterChangeHandler([...states]);
-    }
-
-    const onStateApplyHandler = () => {
-        if (currentFilterState.length === 0) {
-            props.setApplyFilterData({ ...props.applyFilterData });
-            props.setFilterGroupOpen(false);
-        } else {
-            props.setApplyFilterData({ ...props.applyFilterData, states: currentFilterState });
-            props.setFilterGroupOpen(false);
-            setCurrentFilterState([])
-        }
-    }
 
     const formatData = (value) => {
         let date = new Date(value);
@@ -112,65 +47,25 @@ function useFilterDisplay(props) {
         }
     }
 
-    const handleToggle = (evt, open, key, index) => {
-        setTagIndex(index);
+    const handleToggle = (evt, open, key) => {
         props.setSelectedFilter(key);
-        setUserPlaceHolder(props.data.users);
-        setStatePlaceHolder(props.data.states);
         setStartDatePlaceHolder(props.data.date?.startDate);
         setEndDatePlaceHolder(props.data.date?.endDate);
-        setTagPlaceHolder(props.data.ProjectTags?.[key])
         if (evt === null) return;
         props.setFilterGroupOpen(open);
-        if (!open) { props.setFilterGroupOpen(false); setTagIndex(); props.setSelectedFilter() }
-    }
-
-    const onTagCancelHandler = (keyValue) => {
-        delete props.applyFilterData.ProjectTags[keyValue];
-        props.setApplyFilterData({ ...props.applyFilterData })
-    }
-
-    const onTagClearHandler = (keyValue) => {
-        const tags = props.applyFilterData.ProjectTags[keyValue].map((e) => ({ ...e, selected: false }));
-        setTagPlaceHolder([...tags]);
-        setCurrentFilterState([...tags]);
-    }
-
-    const onTagApplyHandler = (keyValue) => {
-        if (currentFilterState.length === 0) {
-            props.setApplyFilterData({ ...props.applyFilterData });
-            props.setFilterGroupOpen(false);
-        } else {
-            props.setApplyFilterData({ ...props.applyFilterData, ProjectTags: { ...props.applyFilterData.ProjectTags, [`${keyValue}`]: currentFilterState } })
-            props.setFilterGroupOpen(false);
-            setCurrentFilterState([]);
-        }
+        if (!open) { props.setFilterGroupOpen(false);props.setSelectedFilter() }
     }
 
     return {
-        userPlaceHolder,
-        statePlaceHolder,
         startDatePlaceHolder,
         endDatePlaceHolder,
-        tagPlaceHolder,
         handleToggle,
-        filterChangeHandler,
-        onUserClearHandler,
-        onUserApplyHandler,
-        onUserCancelHandler,
-        onStateClearHandler,
-        onStateApplyHandler,
-        onStateCancelHandler,
         formatData,
         onDateCancelHandler,
         dateChange,
         dateError,
         onDateClearHandler,
-        onDateApplyHandler,
-        onTagCancelHandler,
-        tagIndex,
-        onTagClearHandler,
-        onTagApplyHandler,
+        onDateApplyHandler
     };
 }
 

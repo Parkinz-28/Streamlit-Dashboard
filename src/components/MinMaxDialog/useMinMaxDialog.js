@@ -13,19 +13,19 @@ import { getToken } from "@core/services/authService/authService";
 import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useMinMaxDialog = (props) => {
   const { t } = useTranslation();
   const { instance } = useMsal();
   const [searchParams] = useSearchParams();
-
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [task, setTask] = useState([]);
   const [selectSubTask, setSelectSubTask] = useState([]);
   const [openSubTask, setOpenSubTask] = useState(false);
   const [taskSelected, setTaskSelected] = useState(false);
   const [parameter, setParameter] = useState([]);
   const [selectSubTaskChecked, setSelectSubTaskChecked] = useState([]);
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [tagsFocus, setTagsFocus] = useState(false);
   
@@ -331,7 +331,7 @@ const useMinMaxDialog = (props) => {
    */
   const onMinMaxCloseClick = () => {
     if (isDirty && !outdatedPopup) {
-      setOpenConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onConfirmationClick();} })
     } else {
       props.closeDialog();
     }
@@ -414,10 +414,7 @@ const useMinMaxDialog = (props) => {
     taskSelected,
     parametercheckedChange,
     loading,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
     setIsDirty,
-    onConfirmationClick,
     outdatedPopup,
     tagsFocus,
     setTagsFocus
