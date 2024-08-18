@@ -1,11 +1,14 @@
 import React from 'react';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
+import { Info } from "@hitachivantara/uikit-react-icons";
 import { Delete, Edit } from "@hitachivantara/uikit-react-icons";
 import {
+    HvContainer,
     HvDropDownMenu,
     HvTooltip,
-    HvTypography
+    HvTypography,
+    HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
 
@@ -15,32 +18,32 @@ const nodeDataList = [
 ];
 
 const useStyles = makeStyles((theme) => ({
-    container: {
+     container: {
         display: "grid",
         gap: "12px",
         padding: "8px",
         justifyItems: "center",
-        maxHeight: "calc(100vh - 40px)",
-        overflowY: "auto",
+        overflowY: "auto", // Ensure this is set
+        maxHeight: "80vh",
         flex: 1,
         gridAutoRows: "min-content",
         alignContent: "start",
         gridTemplateColumns: "repeat(5, 1fr)", // Default for large screens
 
         // Media queries for responsiveness
-        '@media (max-width: 1440px)': { // Extra large screens (e.g., desktops)
+        '@media (max-width: 1440px)': {
             gridTemplateColumns: "repeat(4, 1fr)",
         },
-        '@media (max-width: 1200px)': { // Large screens (e.g., MacBook)
+        '@media (max-width: 1200px)': {
             gridTemplateColumns: "repeat(4, 1fr)",
         },
-        '@media (max-width: 992px)': { // Medium screens (e.g., tablets)
+        '@media (max-width: 992px)': {
             gridTemplateColumns: "repeat(3, 1fr)",
         },
-        '@media (max-width: 768px)': { // Small screens (e.g., small tablets)
+        '@media (max-width: 768px)': {
             gridTemplateColumns: "repeat(2, 1fr)",
         },
-        '@media (max-width: 576px)': { // Extra small screens (e.g., phones)
+        '@media (max-width: 576px)': {
             gridTemplateColumns: "repeat(1, 1fr)",
         },
     },
@@ -57,6 +60,7 @@ const useStyles = makeStyles((theme) => ({
     },
     templateIcon: {
         width: "90px",
+        marginBottom: "50px"
     },
     privateFlag: {
         position: "absolute",
@@ -77,9 +81,9 @@ const useStyles = makeStyles((theme) => ({
     templateNameContainer: {
         display: "flex",
         flexDirection: "column",
-        justifyContent: "flex-start", 
+        justifyContent: "flex-start",
         flexGrow: 1,
-        width: "180px", 
+        width: "180px",
     },
     templateName: {
         wordBreak: "break-word",
@@ -87,7 +91,7 @@ const useStyles = makeStyles((theme) => ({
         fontWeight: "400",
         fontSize: "14px",
         lineHeight: "21px",
-        marginTop: "4px", 
+        marginTop: "4px",
     },
     partlyCompatible: {
         color: theme.hv.palette.accent.acce11,
@@ -95,21 +99,21 @@ const useStyles = makeStyles((theme) => ({
         fontSize: "10px",
         lineHeight: "13.62px",
         fontWeight: "600",
-        marginBottom: "2px", 
+        marginBottom: "2px",
     },
     root: {
-        position:"relative",
-        top:"5px",
+        position: "relative",
+        top: "5px",
         "& .HvPanel-root": {
             width: "131px",
-            paddingTop:"20px"
+            paddingTop: "20px"
         },
     },
     tooltipValue: {
         maxHeight: "250px",
         overflow: "auto",
-        position:"relative",
-        top:"5px"
+        position: "relative",
+        top: "5px"
     },
     bottomSection: {
         display: "flex",
@@ -122,57 +126,71 @@ const useStyles = makeStyles((theme) => ({
     },
 }));
 
-const TemplateCard = ({ templateData }) => {
+const TemplateCard = ({ templateData,search }) => {
     const classes = useStyles();
 
     return (
-        <div className={classes.container}>
-            {templateData?.map((data) => (
-                <div key={data?.id} className={classes.templateMain}>
-                    <HvTypography className={
-                        data.is_public_template === false
-                            ? classes.privateFlag
-                            : classes.publicFlag
-                        }>
-                        {data.is_public_template === false
-                            ? t("Private")
-                            : t("Public")}
-                    </HvTypography>
-                    <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
-                    <div className={classes.bottomSection}>
-                        <div className={classes.templateNameContainer}>
-                            {!data?.is_compatible && (
-                                <HvTypography
-                                    variant="highlightText"
-                                    className={classes.partlyCompatible}
-                                >
-                                    {t("PartialyCompatible")}
+        <>
+            {
+                templateData?.length > 0
+                    ?
+                    <HvContainer className={classes.container}>
+                        {templateData?.map((data) => (
+                            <HvContainer key={data?.id} className={classes.templateMain}>
+                                <HvTypography className={
+                                    data.is_public_template === false
+                                        ? classes.privateFlag
+                                        : classes.publicFlag
+                                }>
+                                    {data.is_public_template === false
+                                        ? t("Private")
+                                        : t("Public")}
                                 </HvTypography>
-                            )}
-                            <HvTypography
-                                variant="highlightText"
-                                className={classes.templateName}
-                            >
-                                {data?.template_name}
-                            </HvTypography>
-                        </div>
-                        <HvTooltip
-                            placement="right"
-                            className={classes.tooltipValue}
-                            title={<HvTypography>{data?.template_desc}</HvTypography>}
-                        >
-                            <img alt="" src={ICONS.INFO} />
-                        </HvTooltip>
-                        <HvDropDownMenu
-                            placement="left"
-                            classes={{ root: classes.root }}
-                            disablePortal
-                            dataList={nodeDataList}
-                        />
-                    </div>
-                </div>
-            ))}
-        </div>
+                                <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
+                                <div className={classes.bottomSection}>
+                                    <div className={classes.templateNameContainer}>
+                                        {!data?.is_compatible && (
+                                            <HvTypography
+                                                variant="highlightText"
+                                                className={classes.partlyCompatible}
+                                            >
+                                                {t("PartialyCompatible")}
+                                            </HvTypography>
+                                        )}
+                                        <HvTypography
+                                            variant="highlightText"
+                                            className={classes.templateName}
+                                        >
+                                            {data?.template_name}
+                                        </HvTypography>
+                                    </div>
+                                    <HvTooltip
+                                        placement="right"
+                                        className={classes.tooltipValue}
+                                        title={<HvTypography>{data?.template_desc}</HvTypography>}
+                                    >
+                                        <img alt="" src={ICONS.INFO} />
+                                    </HvTooltip>
+                                    <HvDropDownMenu
+                                        placement="left"
+                                        classes={{ root: classes.root }}
+                                        disablePortal
+                                        dataList={nodeDataList}
+                                    />
+                                </div>
+                            </HvContainer>
+                        ))}
+                    </HvContainer>
+                    :
+                    search !== "" ?
+                        <HvEmptyState
+                            title={`${t("YourSearch")} ${t("NotMatch")} `}
+                            icon={<Info />}
+                        /> : ""
+            }
+
+        </>
+
     );
 };
 

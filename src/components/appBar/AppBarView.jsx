@@ -12,7 +12,6 @@ import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { ERROR_CODE_NO_ACCESS } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { useNavigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants.js";

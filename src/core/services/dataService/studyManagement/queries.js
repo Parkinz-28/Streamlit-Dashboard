@@ -80,6 +80,7 @@ export const ALL_TEMPLATE_DATA = gql`
       template_desc
       study_id
       is_public_template
+      updated_at
     }
     study {
       study_id

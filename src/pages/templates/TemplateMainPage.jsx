@@ -1,17 +1,16 @@
-import React from 'react'
+import React from 'react';
 import TemplateNavigation from './TemplateNavigation';
-import TemplateCard from "./TemplateCard"
-import useTemplateMain from "./useTemplateMain"
+import TemplateCard from './TemplateCard';
+import useTemplateMain from './useTemplateMain';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import DeleteConfirmatioView from '@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView';
-import { t } from "i18next";
-import { Info } from "@hitachivantara/uikit-react-icons";
+import { t } from 'i18next';
+import { Info } from '@hitachivantara/uikit-react-icons';
 import PropTypes from 'prop-types';
 import TemplateHeader from './TemplateHeader';
-import SortSearchTeamplate from './SortSearchTeamplate';
+import SortSearchTemplate from './SortSearchTeamplate';
 
 function TemplateMainPage() {
-
   const {
     navValue,
     onChangeStudies,
@@ -37,12 +36,22 @@ function TemplateMainPage() {
     enable,
     setEnable,
     handleDelete,
-    setSelectedTemplate
-  } = useTemplateMain()
+    setSelectedTemplate,
+    handleSearchChange,
+    search,
+    handleSortChange,
+    handleDropDownChange,
+    selectedSortOption
+  } = useTemplateMain();
 
   const styles = {
     flexContainer: {
       display: 'flex',
+    },
+    contentContainer: {
+      display: 'flex',
+      flexDirection: 'column',
+      flex: 1,
     },
   };
 
@@ -50,25 +59,39 @@ function TemplateMainPage() {
     <>
       <TemplateHeader />
       <div style={styles.flexContainer}>
+
         <TemplateNavigation
           navValue={navValue}
           onChangeStudies={onChangeStudies}
-          templatesNames={allStudies} />
-
-        <TemplateCard
-          editTemplatePopup={editTemplatePopup}
-          templateData={allTemplates}
-          handleClose={handleClose}
-          displayTemplateError={displayTemplateError}
-          setDisplayTemplateError={setDisplayTemplateError}
-          canCancel={canCancel}
-          onCancelClick={onCancelClick}
-          handleClick={handleClick}
-          previousValueID={previousValueID}
-          handleToggle={handleToggle}
-          disabled={disabled}
-          setSelectedTemplate={setSelectedTemplate}
+          templatesNames={allStudies}
         />
+
+        <div style={styles.contentContainer}>
+          <SortSearchTemplate
+            handleSearchChange={handleSearchChange}
+            handleSortChange={handleSortChange}
+            handleDropDownChange={handleDropDownChange}
+            selectedSortOption={selectedSortOption}
+            search={search}
+          />
+
+          <TemplateCard
+            editTemplatePopup={editTemplatePopup}
+            templateData={allTemplates}
+            handleClose={handleClose}
+            displayTemplateError={displayTemplateError}
+            setDisplayTemplateError={setDisplayTemplateError}
+            canCancel={canCancel}
+            onCancelClick={onCancelClick}
+            handleClick={handleClick}
+            previousValueID={previousValueID}
+            handleToggle={handleToggle}
+            disabled={disabled}
+            setSelectedTemplate={setSelectedTemplate}
+            search={search}
+          />
+        </div>
+
         {editTemplatePopup && (
           <SaveTemplatePopup
             open={editTemplatePopup}
@@ -83,21 +106,22 @@ function TemplateMainPage() {
             etPreviousValueID={setPreviousValueID}
           />
         )}
+
         <DeleteConfirmatioView
           openDeleteConfirmationModal={enable}
-          headingMessage={t("ConfirmDelete")}
-          message={t("ConfirmDeleteMsg")}
+          headingMessage={t('ConfirmDelete')}
+          message={t('ConfirmDeleteMsg')}
           setOpenDeleteConfirmationModal={setEnable}
           onDelete={handleDelete}
           customIcon={<Info />}
           onClose={() => handleClose()}
           onCancelButtonClick={() => handleClose()}
         />
+
       </div>
     </>
-  )
+  );
 }
-
 
 TemplateMainPage.propTypes = {
   navValue: PropTypes.number.isRequired,
@@ -124,7 +148,12 @@ TemplateMainPage.propTypes = {
   enable: PropTypes.bool.isRequired,
   setEnable: PropTypes.func.isRequired,
   handleDelete: PropTypes.func.isRequired,
-  setSelectedTemplate: PropTypes.func.isRequired
+  setSelectedTemplate: PropTypes.func.isRequired,
+  handleSearchChange: PropTypes.func.isRequired,
+  search: PropTypes.string.isRequired,
+  handleSortChange: PropTypes.func.isRequired,
+  handleDropDownChange: PropTypes.func.isRequired,
+  selectedSortOption: PropTypes.array.isRequired
 };
 
-export default TemplateMainPage
+export default TemplateMainPage;

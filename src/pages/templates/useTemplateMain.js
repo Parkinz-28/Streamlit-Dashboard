@@ -2,12 +2,18 @@ import { useEffect, useState, useCallback } from "react";
 import { ALL_TEMPLATE_DATA } from "@core/services/dataService/studyManagement/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { DELETE_EDIT_PUBLIC_TEMPLATE } from '@core/constants';
+import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL } from '@core/constants';
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from "i18next";
 
 function useTemplateMain() {
+
+  const templateSortingDropdownOptions = [
+    { label: t("Recent"), value: "Recent", selected: true },
+    { label: t("Alphabetical"), value: "Alphabetical", selected: false }
+  ];
+
   const [state, setState] = useState({
     navValue: 4,
     userSelectedNav: undefined,
@@ -25,7 +31,9 @@ function useTemplateMain() {
     selectedTemplate: null,
     isDelete: false,
     isEdit: false,
-    isLoading: false
+    isLoading: false,
+    search: "",
+    selectedSortOption: templateSortingDropdownOptions
   });
 
   const getPrivilegesData = useSelector((appSlice) => appSlice?.appPrivileges);
@@ -46,12 +54,18 @@ function useTemplateMain() {
         const res = await fetchTemplateData({ fetchPolicy: "network-only" });
         if (res?.data) {
           const filterStudyId = state.userSelectedNav ?? res.data.study[0]?.study_id;
+
+          // Create a copy of the array and sort it by updated_at, newest first
+          const sortedTemplates = [...res.data.predefined_template]?.sort((a, b) =>
+            new Date(b.updated_at) - new Date(a.updated_at)
+          );
+
           setState(prevState => ({
             ...prevState,
             allStudies: res?.data?.study,
-            initialLoadTemplates: res?.data?.predefined_template,
-            allTemplates: res?.data.predefined_template?.filter(data => data?.study_id === filterStudyId),
-            isLoading: false
+            initialLoadTemplates: sortedTemplates,
+            allTemplates: sortedTemplates?.filter(data => data?.study_id === filterStudyId),
+            isLoading: false,
           }));
         }
       } catch (error) {
@@ -65,15 +79,22 @@ function useTemplateMain() {
     }
   }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData, state.editTemplatePopup]);
 
+
+
   // Handle study change
   const onChangeStudies = useCallback((studyId) => {
-    const specificStudyData = state?.initialLoadTemplates?.filter(data => data?.study_id === studyId);
+    const specificStudyData = state?.initialLoadTemplates
+      ?.filter(data => data?.study_id === studyId)
+      ?.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)); // Sort by newest first
+
     setState(prevState => ({
       ...prevState,
       allTemplates: specificStudyData,
-      navValue: studyId
+      navValue: studyId,
+      selectedSortOption: templateSortingDropdownOptions, // Ensure this is properly set
+      search: "",
     }));
-  }, [state.initialLoadTemplates]);
+  }, [state.initialLoadTemplates, templateSortingDropdownOptions]);
 
   // Handle delete template
   const handleDelete = useCallback(async () => {
@@ -155,6 +176,73 @@ function useTemplateMain() {
     }
   }, [editTemplate, state.inputChanged, state.desChanged, state.isPublicChanged, state.showData, displaySuccessSnackBar, displayErrorSnackBar]);
 
+
+  const handleSearchChange = useCallback((searchTerm) => {
+    const studyId = state.userSelectedNav ?? state.navValue;
+
+    const filteredTemplates = state.initialLoadTemplates.filter(template =>
+      template.study_id === studyId &&
+      template.template_name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    setState(prevState => ({
+      ...prevState,
+      search: searchTerm,
+      allTemplates: filteredTemplates // Update allTemplates only with the filtered results
+    }));
+  }, [state.initialLoadTemplates, state.userSelectedNav, state.navValue]);
+
+
+  const handleSortChange = useCallback((selectedOption) => {
+    if (!selectedOption || !selectedOption.value) {
+      return;
+    }
+
+    const sortBy = selectedOption.value;
+    let sortedTemplates = [...state.allTemplates];
+
+    if (sortBy == ALPHABATICAL) {
+      sortedTemplates.sort((a, b) => a.template_name.localeCompare(b.template_name));
+    } else if (sortBy == RECENT) {
+      sortedTemplates.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+    }
+
+    setState(prevState => ({
+      ...prevState,
+      allTemplates: sortedTemplates
+    }));
+  }, [state.allTemplates]);
+
+  const handleSlectedValue = (selectedOption) => {
+    let newArr = []
+    state.selectedSortOption?.map(option => {
+      if (option?.value === selectedOption?.value) {
+        newArr?.push({ ...option, selected: true })
+      } else {
+        newArr.push({ ...option, selected: false });
+      }
+    });
+    setState(prevState => ({
+      ...prevState,
+      selectedSortOption: newArr
+    }));
+  };
+
+  const handleDropDownChange = (selectedOption) => {
+    if (selectedOption) {
+      handleSortChange(selectedOption)
+      handleSlectedValue(selectedOption)
+    } else {
+      let previousValues = state.selectedSortOption
+      setState(prevState => ({
+        ...prevState,
+        selectedSortOption: previousValues
+      }));
+      state.selectedSortOption
+    }
+  }
+
+
   return {
     navValue: state.navValue,
     onChangeStudies,
@@ -180,7 +268,12 @@ function useTemplateMain() {
     setInputChanged: (value) => setState(prevState => ({ ...prevState, inputChanged: value })),
     setIsPublicChanged: (value) => setState(prevState => ({ ...prevState, isPublicChanged: value })),
     setDesChanged: (value) => setState(prevState => ({ ...prevState, desChanged: value })),
-    setSelectedTemplate: (value) => setState(prevState => ({ ...prevState, selectedTemplate: value }))
+    setSelectedTemplate: (value) => setState(prevState => ({ ...prevState, selectedTemplate: value })),
+    handleSearchChange,
+    search: state.search,
+    handleSortChange,
+    handleDropDownChange,
+    selectedSortOption: state.selectedSortOption
   };
 }
 
