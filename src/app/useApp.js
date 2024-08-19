@@ -127,7 +127,8 @@ const useApp = () => {
   return {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
-    userDetails
+    userDetails,
+    rolesArray
   };
 };
 

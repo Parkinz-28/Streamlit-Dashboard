@@ -44,7 +44,7 @@ const AppRoutes = (props) => (
     <Route
       exact
       path={`/${ROUTECONSTANT.BannerSettings}`}
-      element={<BannerDashboardPage />}
+      element={ props.rolesArray?.role?.includes(ROUTECONSTANT.STANDARD) ? <BannerDashboardPage /> : <NoAccess />}
     />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
