@@ -1,6 +1,7 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
+import { STANDARD } from "@core/constants";
 
 import {
   ProjectManagement,
@@ -44,7 +45,7 @@ const AppRoutes = (props) => (
     <Route
       exact
       path={`/${ROUTECONSTANT.BannerSettings}`}
-      element={ props.rolesArray?.includes(ROUTECONSTANT.STANDARD) ? <BannerDashboardPage /> : <NoAccess />}
+      element={ props.rolesArray?.includes(STANDARD) ? <BannerDashboardPage /> : <NoAccess />}
     />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />

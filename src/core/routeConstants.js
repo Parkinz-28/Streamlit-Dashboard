@@ -7,7 +7,6 @@ const ROUTECONSTANT = {
   ProjectLanding: 'projectLanding',
   BannerSettings: "banner-settings",
   ARCHIVEDPROJECTS:'archived-projects',
-  STANDARD: 'Standard'
 }
 
 export default ROUTECONSTANT;
