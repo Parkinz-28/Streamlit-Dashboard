@@ -1,5 +1,4 @@
 import { makeStyles } from "@mui/styles";
-import { maxHeight } from "@mui/system";
 
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {

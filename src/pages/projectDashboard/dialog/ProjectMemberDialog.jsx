@@ -277,7 +277,7 @@ const ProjectMemberDialog = (props) => {
             </div>
             {renderRoleDesInput(role, index)}
             {renderRoleDropdown(role, index)}
-            {!checkReadOnlyMode() ? renderRoleRevoke(role, index) : ""}
+            {!checkReadOnlyMode() ? renderRoleRevoke(role) : ""}
         </div>
     );
 
@@ -394,8 +394,8 @@ const ProjectMemberDialog = (props) => {
     const renderApproveRejectRequest = () => {
         return unapprovedMemberList?.map((role, index) => {
             return (
-                <div className={memberDialogCss.unApproveContainer}>
-                    <div className={memberDialogCss.inputContainerUapp} key={role?.user_id}>
+                <div className={memberDialogCss.unApproveContainer} key={role?.user_id}>
+                    <div className={memberDialogCss.inputContainerUapp}>
                         <div className={memberDialogCss.userProfileUapp}>
                             <span id={"profilePic"} className={memberDialogCss.userProfilePic}>
                                 <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
