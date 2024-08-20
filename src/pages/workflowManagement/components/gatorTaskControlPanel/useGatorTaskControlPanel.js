@@ -156,11 +156,11 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      (saveButton && isAggregatorPanelDirty && !saveDraftFlag) || isAddOrDeleteCol || autoSave
+      (saveButton && isAggregatorPanelDirty && !saveDraftFlag) || autoSave
     ) {
       saveData();
     }
-  }, [saveDraftStatus, isAddOrDeleteCol, autoSave]);
+  }, [saveDraftStatus, autoSave]);
 
   useEffect(() => {
     setIsLoading(true);
