@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
-import { Download, Play, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
+import { Download, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons.js";
 import { taskExecutionStatus } from "@core/enums";
 import {
@@ -88,6 +88,9 @@ function CalculateButton(props) {
       padding: 0,
       minWidth: 2,
     },
+    playButton: {
+      marginRight: "10px"
+    }
   }));
 
   const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
@@ -169,12 +172,12 @@ function CalculateButton(props) {
           ) : ( !isArchivedOrPublished && !isViewerRole &&
             <HvButton
               id="calculate"
-              category="ghost"
-              startIcon={<Play />}
+              category="primary"
               aria-label={t("Play")}
               onClick={handleCalculate}
               disabled={checkAllStatus}
             >
+              <img alt="" src={ICONS.PLAY} className={classes.playButton}></img>
               {t("Calculate")}
             </HvButton>
           )}
