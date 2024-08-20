@@ -19,7 +19,7 @@ import Projects from "./components/projects/Projects";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 
-function ProjectManagementView(props) {
+function ProjectManagementView() {
   const {
     projectDisplayType,
     openCreateProjectDialog,
@@ -144,8 +144,8 @@ function ProjectManagementView(props) {
     { label: t("Alphabetical"), value: t("Alphabetical") }
   ];
   const projectDropdownValues = [
-    { label: t("Projects"), value: t("Projects") },
-    { label: t("Archived Projects"), value: t("Archived Projects") }
+    { id:"projects", label: t("Projects"), value: t("Projects") },
+    { id:"archived-projects",label: t("Archived Projects"), value: t("Archived Projects") }
   ];
 
   return (
@@ -156,6 +156,7 @@ function ProjectManagementView(props) {
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
                 <HvDropdown
+                  id="Project-type"
                    className={styling.filterDropDown}
                    classes={{
                      rootList: styling.dropdownListContainer,
@@ -163,6 +164,7 @@ function ProjectManagementView(props) {
                   hasTooltips={true}
                   values={projectDropdownValues.map(item =>
                   ({
+                    id:item.id,
                     label: item.label,
                     value: item.value,
                     selected: item.value === selectProjectTypeOption
@@ -201,7 +203,7 @@ function ProjectManagementView(props) {
             <HvInput
               id="search"
               type="search"
-              value={searchValue}
+              defaultValue={searchValue}
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}

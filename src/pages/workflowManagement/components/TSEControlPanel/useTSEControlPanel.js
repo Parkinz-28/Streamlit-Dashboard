@@ -95,7 +95,6 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     const taskResData = async () => {
-      debugger;
       if(historyParamId && taskInstanceId !==  null){
         try {
           dispatch(setTaskResponse(true))

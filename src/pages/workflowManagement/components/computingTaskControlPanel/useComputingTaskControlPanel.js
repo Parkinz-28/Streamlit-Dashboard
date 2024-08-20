@@ -157,7 +157,7 @@ const useComputingTaskControlPanel = (props) => {
       return false;
   };
 
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
+  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   let currentSharingFilterData = [];  
   let validateVectorGeneratorFlag = validateVectorGenerator(initValues, inputMetaDataDetails);
   const initialInputMetaData =   

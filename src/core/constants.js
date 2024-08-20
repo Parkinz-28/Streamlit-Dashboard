@@ -75,8 +75,6 @@ export const RESUME = "resume";
 export const ARCHIVE = "Archive";
 export const UNARCHIVE = "unarchive";
 export const DROPDOWN = "Dropdown";
-export const STUDY_ADMINISTRATOR = "STUDY_ADMINISTRATOR";
-export const STUDY_ENGINEER = "STUDY_ENGINEER";
 export const STUDY = "Study";
 export const BUTTON = "button";
 export const UPLOAD_SPEED = "200000";
@@ -245,7 +243,6 @@ export const IS_ERROR_MESSAGE = "isErrorMessages";
 export const MAX_TASK_DESCRIPTION_LENGTH = 35;
 export const MAX_TASK_NAME = 30;
 export const MAX_CHAR_BINDING_INPUT = 15;
-export const AMPERSAND = "@";
 export const ID = "id";
 export const EXPAND = "expand";
 export const PAN = "pan";
@@ -574,8 +571,9 @@ export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
-export const PROJECT_ADMIN = "Administrator";
-export const ENGINEER = "Engineer";
+export const ELEVATED = "Elevated";
+export const STANDARD = "Standard";
+export const SUPER = "Super";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
 export const DOUBLEDASH = "--";
@@ -593,7 +591,7 @@ export const FORMULA_SPLITTING_SYMBOL = {
   openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 };
-export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Emperor', 'Engineer', 'Viewer'] for type 'role_enum'";
+export const NO_ROLE_MESSAGE = "expected one of the values ['Elevated', 'Super', 'Standard', 'Restricted'] for type 'role_enum'";
 export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
@@ -686,12 +684,13 @@ export const MCA = "MCA";
 export const PREFIX_OUTPUT = "output_";
 export const SELECTED_VERSION = "selectedVersion";
 export const NO_STORAGE_VERSION= "0";
-export const NODE_IDS = "node_ids";
-export const NODE_NAME = "node_name";
 export const BANNER_VARIENT_MAP = { Info:'default',
   Danger:'error'
 }
 export const URL_PROJECT = '/project';
+export const DEFAULT = "default";
+export const INFO_TYPE = "Info";
+export const DELETE_NODE_END_POINT = "/ExpressionEvaluationWrapper/DeleteMultiNodeWithBinding";
 
 //Format
 export const ZIP_FORMAT = ".zip";

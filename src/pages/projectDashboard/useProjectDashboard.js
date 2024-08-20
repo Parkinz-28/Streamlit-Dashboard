@@ -181,10 +181,10 @@ const useProjectDashboard = () => {
       setSearchParams({ expand: item?.id.toLowerCase() });
     }
     if (item.id === EXIT_PROJECT) {
-      displayAlertConfirmation({titleId: "LeaveProject", buttonText: "Leave", message:"LeaveProjectMsg", onSubmitCallBackFn:() => { handleLeaveProject();} })
+      displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
     if (item.id === ARCHIVE) {
-      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", buttonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
     } else {
       if (item.id === UNARCHIVE) {
         updateProjectStatus({

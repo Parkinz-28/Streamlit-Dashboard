@@ -39,7 +39,6 @@ function Projects({
       allProjectsRefetch,
       getAssignedToYouProjects
     });
-    console.log(displayFilters,allProjectsCalled,allProjectsLoading,'displayFilters')
   const useStyles = makeStyles((theme) => ({
     loadingStyles: {
       padding: "10%",
@@ -107,7 +106,7 @@ function Projects({
   const getAssignedToYouAccordion = (assignedToYouSortedProjects) => {
     return (
       <HvAccordion
-        label={<HvTypography>
+        label={<HvTypography id="assigneToYou-Projects">
           {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
@@ -130,7 +129,7 @@ function Projects({
   const getPinnedAccordion = (sortedPinedProjects) => {
     return (
       <HvAccordion
-        label={<HvTypography>
+        label={<HvTypography id="pinned-icon">
           {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
         headingLevel={3}
@@ -153,7 +152,7 @@ function Projects({
   const getAllAccordion = () => {
     return (
       <HvAccordion
-        label={<HvTypography>
+        label={<HvTypography id="allProject-count">
           {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
         </HvTypography>}
         headingLevel={3}

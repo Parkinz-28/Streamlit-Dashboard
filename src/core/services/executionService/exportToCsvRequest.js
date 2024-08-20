@@ -10,6 +10,7 @@ export const getExportToCSV = (token, payload) => {
     }
     const instance = axios.post(url, payload, {
         headers: headers,
+        responseType: 'blob'
     });
 
     return instance.then(res => res);

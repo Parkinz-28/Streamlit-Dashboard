@@ -16,7 +16,7 @@ const useStyles = makeStyles((theme) => ({
         paddingTop: "20px",
         marginBottom: "15px",
         fontSize: "16px",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     },
     searchButton: {
         width: "200px",
@@ -335,59 +335,45 @@ const useStyles = makeStyles((theme) => ({
     //css for join project dialog
     joinProjectDialogPopUp: {
         "& .HvDialog-paper": {
-            maxWidth: "52vw",
-            maxHeight: "610px",
+            width: "600px",
+            height: "400px",
             borderRadius: 4,
             overflow: "hidden"
         },
         "& .HvDialog-closeButton": {
             minWidth: "auto ",
+            top: "16px",
+            right: "16px",
         },
         "& .HvDialogContent-root": {
-            padding: "0 1vw 20px"
+            padding: "0 11px 16px"
         },
         "& .HvDialogTitle-root": {
-            padding: "20px 1.5vw"
+            padding: "16px"
         },
         "& .HvBaseDropdown-selection": {
-            height: "31.5px"
+            height: "32px"
+        },
+        "& .HvDialogActions-root": {
+            marginBottom: "0",
+            padding: "16px",
+            position: "absolute",
+            width: "100%",
+            bottom: "0"
         }
     },
     joinProjectContainerForDesktop: {
-        width: "50vw",
+        width: "100%",
         display: "flex",
         flexDirection: "row",
-        "& .HvTextArea-inputResizable": {
-            width: "47.3vw",
-            maxWidth: "47.3vw"
-        }
-    },
-    joinProjectContainerForMobile: {
-        width: "50vw",
-        display: "flex",
-        flexDirection: "column",
-        "& .HvTextArea-inputResizable": {
-            width: "47.3vw",
-            maxWidth: "47.3vw"
-        }
     },
     joinProjectField: {
-        margin: "0px 0.5vw 12px",
+        margin: "0px 5px 5px",
+        width: "100%"
     },
     joinProjectInputDesktop: {
-        margin: "7px 0",
-        width: "24vw",
-        borderRadius: "2px",
-        "& .HvInput-inputBorderContainer": {
-            display: "contents"
-        },
-        "& .HvInput-adornmentsBox": {
-            display: "none"
-        }
-    },
-    joinProjectInputMobile: {
-        margin: "7px 0",
-        width: "49vw",
+        margin: "8px 0",
+        width: "100%",
         borderRadius: "2px",
         "& .HvInput-inputBorderContainer": {
             display: "contents"
@@ -397,7 +383,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     joinProjectTextarea: {
-        margin: "7px 0",
+        margin: "8px 0",
         borderRadius: "2px",
         "& .HvInput-inputBorderContainer": {
             display: "contents"

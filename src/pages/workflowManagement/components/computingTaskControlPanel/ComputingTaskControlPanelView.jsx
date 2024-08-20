@@ -193,7 +193,7 @@ function ComputingTaskControlPanelView(props) {
       alignItems: "center",
     },
     expanded: {
-      height: "calc(100vh - 111px)",
+      height: "calc(100vh - 109px)",
       "@media (max-width: 900px)":{
         height: "calc(100vh - 159px)",
       },

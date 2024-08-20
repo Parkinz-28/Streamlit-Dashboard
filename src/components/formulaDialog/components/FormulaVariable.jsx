@@ -13,7 +13,7 @@ import { ICONS } from "@assets/icons/icons";
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
+import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 
 function FormulaVariable(props) {
@@ -176,7 +176,7 @@ function FormulaVariable(props) {
                   }
                 }}
               >
-                {AMPERSAND}
+                <img alt="binded-value" src={ICONS.AMPERSAND} />
               </HvTypography>
             </HvTooltip>
             <HvTooltip

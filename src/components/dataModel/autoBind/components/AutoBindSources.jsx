@@ -243,7 +243,7 @@ const AutoBindSources = (props) => {
                                 id={"column-selection"}
                                 classes={{ rootList: classes.rootDropdown }}
                                 values={columnSuggestionData(sourceNode)}
-                                onChange={(node) => handleSourceColumnChange(node, sourceNode.precedence)}
+                                onChange={(node) => handleSourceColumnChange(node, sourceNode)}
                                 />
                                 }
                                 

@@ -219,8 +219,9 @@ const ProjectDashboard = (props) => {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
+      borderRadius: "2px",
       "&:hover": {
-        background: theme.hv.palette.atmosphere.atmo3,
+        filter: "brightness(95%)"
       },
     },
     stageBtnArchived: {
@@ -328,12 +329,12 @@ const ProjectDashboard = (props) => {
     projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
           id: UNARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
+          label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
         }
       : {
           id: ARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
+          label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
      
@@ -348,8 +349,8 @@ const ProjectDashboard = (props) => {
         <>
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
-              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb">
-                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} />
+              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb" id="breadCrumbs-forward">
+                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} id="home-icon" />
                 <div>
                 <HvTypography
                   className={classes.displayProjectName}
@@ -384,7 +385,7 @@ const ProjectDashboard = (props) => {
                   variant="ghost"
                   startIcon={<img alt="users" src={ICONS.MEMBERS} className={classes.projectMember} />}
                   onClick={() => handleProjectMember()}
-                  id="config-button"
+                  id="member-button"
                 >
                   {t("UsersFilter")}
                 </HvButton>

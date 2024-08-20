@@ -90,7 +90,6 @@ const RequestToJoinProject = (props) => {
                     <HvTextArea
                         name={name}
                         rows={5}
-                        resizable={true}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
                         placeholder={t("NoteDescription")}

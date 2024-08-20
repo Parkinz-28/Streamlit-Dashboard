@@ -690,13 +690,14 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingStyle: {
     textDecoration: "none",
-    paddingRight: 35,
+    paddingRight: "15px",
     fontSize: "small",
     textAlign: "right",
     width: 150
   },
   fontItalicStyle: {
-    fontStyle: "italic"
+    fontWeight: "bold",
+    color: theme.hv.palette.atmosphere.atmo5
   },
   fontAggItalicStyle: {
     fontStyle: "italic",

@@ -140,6 +140,7 @@ const WorkSpaceCanvas = (props) => {
         isContextOutdated,
         isWorkspaceOutdated,
         buttonLoader,
+        selectedNodeDetails,
         redirectToHome,
         isOpenControlPanel,
         isOpenGatorPanel
@@ -243,7 +244,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if(!saveApiStatus){
+                                            if(!saveApiStatus && (node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
                                                 openControlPanelClick(event, node);
                                             }
                                         }}

@@ -106,7 +106,7 @@ const TaskHistoryView = (props) => {
         const taskDate = task?.updated_at + "+00:00";
         return (
             <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} id="time-date"/>
             </HvTypography>
         );
     };

@@ -86,7 +86,7 @@ const useProjectCard = () => {
       setOpenDuplicateConfirmationDialog(true);
     }
     if (item.id === ARCHIVE) {
-      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", buttonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);} })
+      displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message:"ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate(data, isPinnedClicked, setIsPinnedClicked);} })
     }
     else {
       if (item.id === UNARCHIVE) {

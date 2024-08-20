@@ -12,6 +12,7 @@ import { ICONS } from "@assets/icons/icons";
 import useConfirmation from "./useConfirmation";
 import useStyles from "./styles";
 import { confirmationVariant } from "@core/enums";
+import { OK } from "@core/constants";
 
 const ConfirmationView = () => {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ const ConfirmationView = () => {
     titleId,
     message,
     variant,
-    handleClose, handleClickOK, buttonText } =
+    handleClose, handleClickOK, submitButtonText } =
     useConfirmation();
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
@@ -55,15 +56,15 @@ const ConfirmationView = () => {
         >
           {t("cancelPopup")}
         </HvButton>
-        <HvButton className={classes.deleteButton}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus category={"ghost"}>
-          {t(buttonText)}
+        <HvButton className={submitButtonText !== OK && classes.deleteButton}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus category={"ghost"}>
+          {t(submitButtonText)}
         </HvButton>
       </>)
     }
     
     return (<>
       <HvButton id="ok-confirmation" onClick={handleClickOK} category={"ghost"}>
-        {t(buttonText)}
+        {t(submitButtonText)}
       </HvButton>
       <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus category={""}>
         {t("cancelPopup")}

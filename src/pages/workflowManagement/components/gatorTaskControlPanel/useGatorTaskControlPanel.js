@@ -15,7 +15,7 @@ import { getToken } from "@core/services/authService/authService";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { useMsal } from "@azure/msal-react";
-import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable } from "./store/gator.utils";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
   ALIAS_END, ALIAS_START, EMPTY_VAL, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { integratorStatus } from "@core/enums";
@@ -61,6 +61,7 @@ const useGatorTaskControlPanel = (props) => {
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
   const [showVersion, setShowVersion] = useState(false);
   const [studyName, setStudyName] = useState('');
+  const [autoSave, setAutoSave] = useState(false);
   const { t } = useTranslation();
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
@@ -69,10 +70,10 @@ const useGatorTaskControlPanel = (props) => {
   const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
   const getInitialEdges = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.getInitialEdges);
 
-  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo,(store)=>({
+  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
-      saveButton: store?.saveButton,
+      saveButton: store?.isWorkSpaceSavedOrNot,
       workspaceOutdated: store?.workspaceOutdated
     })
   );
@@ -158,11 +159,11 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      saveButton && isAggregatorPanelDirty && !saveDraftFlag
+      (saveButton && isAggregatorPanelDirty && !saveDraftFlag) || autoSave
     ) {
       saveData();
     }
-  }, [saveDraftStatus]);
+  }, [saveDraftStatus, autoSave]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -258,6 +259,7 @@ const useGatorTaskControlPanel = (props) => {
       const evalutionResponse = await postFormulaEvaluationRequest(data?.accessToken, payload);
       evalutionResponse?.data?.success?.forEach((value, index) => {
         outputObject.aggregator_instance_metadata.formulas.parameters[index].expressionValue = returnExpressionValue(value)
+        outputObject.aggregator_instance_metadata.formulas.parameters[index].error = returnExpressionError(value)
       });
       updateInitialValues(outputObject);
     } catch (error) {
@@ -404,10 +406,13 @@ const useGatorTaskControlPanel = (props) => {
             setTableStatus(aggregatorInstanceStatus);
             setReadyOnly(true);
             dispatch(setAggregatorPanelDirty(false));
+            dispatch(setIsAddOrDeleteCol(false));
             displaySuccessSnackBar(t("Aggregatordatasaved"));
+            setAutoSave(false);
           }
         }).catch((error) => {
           displayErrorSnackBar(t("FailedToSaveData"));
+          setAutoSave(false);
         });
       }
     }
@@ -471,6 +476,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const handleAutoBindResponse = (appliedMappings, targetColumnKey) => {
     let [applied, skipped] = [0, 0];
+    const gatorTableAvailableParameters = gatorRenderData?.parameters?.map(item => item?.sourceDisplayName)
     if (appliedMappings?.length > 0) {
       let defaultAliasKey = DEFAULT_ALIAS;
       let existingAliases = parseInt(
@@ -482,7 +488,7 @@ const useGatorTaskControlPanel = (props) => {
       let sourceNodes = [];
       let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
-        if (map?.validdatabinding) {
+        if (map?.validdatabinding && gatorTableAvailableParameters?.includes(map?.target_param_key_displayname)) {
             const paramValue = gatorDataValues[`${targetColumnKey}.${map.target_param_key}`]?.value;
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {
@@ -546,6 +552,9 @@ const useGatorTaskControlPanel = (props) => {
       }
     }
     dispatch(closeAutoBind());
+    if(applied > 0) {
+      setAutoSave(true)
+    }
     const message = getDisplayMessage(applied, skipped);
     displaySuccessSnackBar(message);
   }

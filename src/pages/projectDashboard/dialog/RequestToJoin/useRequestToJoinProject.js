@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from "react-hook-form";
 import { useMutation } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
-import useMediaQuery from '@material-ui/core/useMediaQuery';
 import { INVALID, VALID } from "@core/constants";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -29,7 +28,6 @@ const useRequestToJoinProject = () => {
     const classes = useStyles();
     const { t } = useTranslation();
     const dispatch = useDispatch();
-    const mediaQuery = useMediaQuery('(min-width:800px)'); 
     const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
     const { displayDefaultConfirmation } = useConfirmationService();
     
@@ -54,12 +52,6 @@ const useRequestToJoinProject = () => {
         input: classes.joinProjectInputDesktop
     };
 
-    //css for mobile mode view.
-    const viewFrameMobile = {
-        container: classes.joinProjectContainerForMobile,
-        input: classes.joinProjectInputMobile
-    };
-
     const [requestToJoin] = useMutation(REQUEST_TO_JOIN_PROJECT);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const { isOpenRequestToJoinDialog, projectId } = useSelector((state) => {
@@ -79,8 +71,7 @@ const useRequestToJoinProject = () => {
     ]);
     const [isDirty, setIsDirty] = useState(false);
 
-    const contanerView = mediaQuery ? viewFrameDesktop : viewFrameMobile;
-    const containerCss = contanerView;
+    const containerCss = viewFrameDesktop;
 
     useEffect(() => {
         if(isViewerRole) {

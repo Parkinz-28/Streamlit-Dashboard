@@ -76,16 +76,18 @@ export const autoBindSlice = createSlice({
             state.sourceSuggestions = action.payload;
         },
         loadSourceDetails: (state, action) => {
-            const suggestions = action.payload || [];
+            const {suggestions, selectedNode} = action.payload || [];
             state.sourceSuggestions = [];
             suggestions?.forEach((node) => {
-                state.sourceSuggestions.push({
-                    type: node?.source_type,
-                    id: node?.source_node_id,
-                    label: node?.source_node_name,
-                    status: node?.source_current_status,
-                    columns: node?.columns
-                });
+                if(node?.source_node_name !== selectedNode?.nodeDetails?.data?.label) {
+                    state.sourceSuggestions.push({
+                        type: node?.source_type,
+                        id: node?.source_node_id,
+                        label: node?.source_node_name,
+                        status: node?.source_current_status,
+                        columns: node?.columns
+                    });
+                }
             });
             if (suggestions.length > 0) {
                 state.selectedSourceNodes = [{
@@ -167,7 +169,7 @@ export const autoBindSlice = createSlice({
         loadParameterMappings: (state, action) => {
             const { appliedMappings, deletedMappings } = action.payload;
             state.mappings.appliedMappings = appliedMappings || [];
-            state.mappings.deletedMappings = deletedMappings || [];
+            state.mappings.deletedMappings = deletedMappings?.sort((a, b) => a?.precedence - b?.precedence) || [];
         },
         deleteParameter: (state, action) => {
             const deleteMapping = action.payload;

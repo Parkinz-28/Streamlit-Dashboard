@@ -63,7 +63,7 @@ const useAutoBind = () => {
                     dispatch(updateLoadingDataStatus(false));
                     setIsSourcesloading(false);
                     if (res?.data) {
-                        dispatch(loadSourceDetails(res?.data?.fn_get_auto_bind_sources))
+                        dispatch(loadSourceDetails({suggestions: res?.data?.fn_get_auto_bind_sources, selectedNode: targetNode}))
                     }
                 }).catch(()=>{
                     dispatch(updateLoadingDataStatus(false));

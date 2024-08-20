@@ -103,7 +103,7 @@ const useArresterTable = (props) => {
   
   const taskInstanceId = searchParams?.get(ID);
   const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
-  const isArchivedOrPublished = currentProjectStatus === projectStatus.ARCHIVED || workspaceOutdated === projectStatus.ARCHIVED || isPublished;
+  const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];

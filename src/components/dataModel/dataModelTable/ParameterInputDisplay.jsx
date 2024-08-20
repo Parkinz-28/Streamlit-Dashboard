@@ -13,7 +13,6 @@ import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
-  AMPERSAND,
   ARROWDOWN,
   ARROWUP,
   EMPTY_VAL,
@@ -99,11 +98,12 @@ function ParameterInputDisplay(props) {
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
   const currentExecutingStatus = props.nodeStatus === taskExecutionStatus.Initiated || props.nodeStatus === taskExecutionStatus.Queued || props.nodeStatus === taskExecutionStatus.Calculating;
   const isPreliminaryApproved = currentStatus === publishType.Preliminary || currentStatus === publishType.Approved;
- 
+  const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
+  isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
+
   const renderBindingButtonwithInput = () => {
     const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
-    const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
-    isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
+    
     
   return  (
       <div
@@ -292,7 +292,7 @@ function ParameterInputDisplay(props) {
                   handleBindNavigation(e,   initInputKeys);
               }}
               >
-                  {AMPERSAND}
+                 <img alt="binded-value" src={ICONS.AMPERSAND} />
               </HvButton>
             </HvTypography>
           </HvTooltip>
