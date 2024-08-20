@@ -172,6 +172,9 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
         alignItems: "center",
         padding: "0px",
+        position: "absolute",
+        bottom: "65px",
+        width: "100%",
         backgroundColor: theme.hv.palette.semantic.sema9,
         "& .color0": {
           fill: theme.hv.palette.accent.acce3,
@@ -368,33 +371,6 @@ const useStyles = makeStyles((theme) => ({
         width: "10vw",
         margin: "7vw 27vw"
     },
- 
-    //For add project role mobile view
-    memberProjectInputContainer_ForMobile: {
-        width: "58vw",
-        display: "flex",
-        flexDirection: "column",
-        marginBottom: "12px"
-    },
-    field_userProfile_ForMobile: {
-        display: "flex",
-        margin: "0 0.25vw 7px",
-        alignItems: "center"
-    },
-    field_userProfile_icon_ForMobile: {
-        width: "40px"
-    },
-    field_userProfile_Name_ForMobile: {
-        flex: "1",
-        marginLeft: "2.5px"
-    },
-    field_userRoleDescription_ForMobile: {
-        marginBottom: "7px"
-    },
-    field_userProjectRole_ForMobile: {
-        marginBottom: "7px"
-    },
-
 
     //css for join project dialog
     joinProjectDialogPopUp: {

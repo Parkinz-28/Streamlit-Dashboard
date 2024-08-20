@@ -19,7 +19,7 @@ import {
 import { ICONS } from "@assets/icons/icons";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE } from "@core/constants";
+import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, APPROVED, REJECTED } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
@@ -413,11 +413,11 @@ const ProjectMemberDialog = (props) => {
                     <div className={memberDialogCss.buttonContainerUapp}>
                         <HvTypography className={memberDialogCss.userNoteUapp}>{role?.note}</HvTypography>
                         <div className={memberDialogCss.userButtonSection}>
-                            <HvButton id={`approve_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, "approved")} className={memberDialogCss.approveButton} >
+                            <HvButton id={`approve_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, APPROVED)} className={memberDialogCss.approveButton} >
                                 <img alt="user-info" src={ICONS.TICK_ICON}></img>
                                 {t("Approve")}
                             </HvButton>
-                            <HvButton id={`reject_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, "rejected")} className={memberDialogCss.rejectButton} >
+                            <HvButton id={`reject_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, REJECTED)} className={memberDialogCss.rejectButton} >
                                 <img alt="user-info" src={ICONS.CROSS_ICON}></img>
                                 {t("Reject")}
                             </HvButton>

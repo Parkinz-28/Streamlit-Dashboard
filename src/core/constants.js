@@ -719,3 +719,5 @@ export const PROJECT_ROLE = "project_role";
 export const OK = "OK";
 export const PROJECTROLEDROPDOWN = "projectRole";
 export const ROLEDESCRIPTIONVALUE = "roleDescription";
+export const ONE_OWNER_ERROR = "Ensure the project has at least one owner";
+export const REJECTED = "Rejected";

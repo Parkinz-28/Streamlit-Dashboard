@@ -680,5 +680,6 @@
   "NoUsers": "no users",
   "FailedToPublish": "Failed to publish",
   "Approve": "Approve",
-  "Reject": "Reject"
+  "Reject": "Reject",
+  "somethingWentWrong": "Something went wrong."
 }
