@@ -199,9 +199,6 @@ const useWorkSpaceCanvas = () => {
     const [studyOrStageLabel, setStudyOrStageLabel] = useState();
     const [showPaneContext, setShowPaneContext] = useState(false);
     const [copiedNodeDetails, setCopiedNodeDetails] = useState({});
-    const [dataBindingNodes, setDataBindingNodes] = useState(
-        currentWorkspace?.workspace_jsonb?.nodes
-    );
     const [selectedStudyIndex, setSelectedStudyIndex] = useState(-1);
     const [versionValue, setVersionValue] = useState();
     const [allSelectedNodes,setAllSelectedNodes] = useState([])
@@ -235,7 +232,6 @@ const useWorkSpaceCanvas = () => {
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
     const theme = useTheme();
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
-    const allNodes = useSelector((state) => state.workspaceStore.canvas?.workSpace?.Nodes);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
@@ -774,8 +770,6 @@ const useWorkSpaceCanvas = () => {
                 workspaceId: allTaskNodes.workspaceId,
                 nextNodeId: allTaskNodes.nextNodeId,
             };
-
-            setDataBindingNodes(addCustom);
             onRestore(newWorkSpaceObj);
         }
 
@@ -1788,7 +1782,6 @@ const useWorkSpaceCanvas = () => {
 
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
-        debugger;
         if (isDirty || isAggregatorPanelDirty || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
             setConfirmationDialog(false);
@@ -2343,8 +2336,6 @@ const useWorkSpaceCanvas = () => {
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
-        dataBindingNodes,
-        setDataBindingNodes,
         setShowPaneContext,
         setClicked,
         setContextEvent,

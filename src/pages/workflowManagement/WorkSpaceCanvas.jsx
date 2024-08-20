@@ -96,7 +96,6 @@ const WorkSpaceCanvas = (props) => {
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
-        dataBindingNodes,
         setShowPaneContext,
         setClicked,
         setContextEvent,
@@ -295,8 +294,8 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={panel ? classes.controlPosition : ""}
-                                                    position={panel ? "top-right" : "bottom-right"}
+                                                    className={isOpenControlPanel || isOpenGatorPanel ? classes.controlPosition : ""}
+                                                    position={isOpenControlPanel || isOpenGatorPanel ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
