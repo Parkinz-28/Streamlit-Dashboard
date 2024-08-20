@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { projectStatus } from "@core/enums";
-import { INVALID, VALID, OWNER, EDITOR, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, ONE_OWNER_ERROR, APPROVED, REJECTED } from "@core/constants";
+import { INVALID, VALID, OWNER, EDITOR, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, ONE_OWNER_ERROR, APPROVED, REJECTED, PROJECT_REQUEST_STATUS, PENDING_APPROVAL } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/queries";
@@ -79,7 +79,7 @@ const useProjectMemberDialog = (props) => {
   const isDirty = useSelector((state) => state?.projectDetailsSaveInfo?.isMemberDialogDirty);
   const accountId = instance?.getActiveAccount()?.localAccountId;
   const isAddToJoinButtonShow = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === null }) === undefined;
-  const isAddToJoinReqPending = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === "PendingApproval" }) === undefined;
+  const isAddToJoinReqPending = memberList.find(member => { return member.user_id === accountId && member.project_members_request_status === PENDING_APPROVAL }) === undefined;
   const isProjectOwner = memberList.find(member => { return member.project_role === OWNER && member.project_members_request_status === null && member.user_id === accountId }) !== undefined;
   const isArchivedProject = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === projectStatus?.Archived.toUpperCase());
 
@@ -226,11 +226,11 @@ const useProjectMemberDialog = (props) => {
     const member = memberList.find(role => role?.user_id === userId);
     let addedMemberList = [...addedMemberRoleDetails];
     if(status === APPROVED){
-      member["project_request_status"] = APPROVED;
+      member[PROJECT_REQUEST_STATUS] = APPROVED;
       addedMemberList.unshift(member);
       setMemberRoleDetails([...addedMemberList]);
     }else{
-      member["project_request_status"] = REJECTED;
+      member[PROJECT_REQUEST_STATUS] = REJECTED;
       addedMemberList.push(member);
     };
     setAddedMemberRoleDetails(addedMemberList);
@@ -271,7 +271,7 @@ const useProjectMemberDialog = (props) => {
       getApprovedMembers?.length && getApprovedMembers?.map((role) => {
         setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false })
       });
-      const getUnapprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === "PendingApproval")?.map((role, index) => {
+      const getUnapprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === PENDING_APPROVAL)?.map((role, index) => {
         setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false });
         return role;
       });
@@ -322,8 +322,8 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getRestrictedUsers = (memberDetails) => {
-    return memberDetails?.roles?.length === 1 && memberDetails?.roles?.includes("Viewer")
-  }
+    return memberDetails?.roles?.length === 1 && memberDetails?.roles?.includes(VIEWER);
+  };
 
 
   const searchValueChange = (e, value) => {
@@ -413,7 +413,7 @@ const useProjectMemberDialog = (props) => {
 
 
   const onRemoveMemberClick = (role) => {
-    if(role?.project_members_request_status === "PendingApproval"){
+    if(role?.project_members_request_status === PENDING_APPROVAL){
       const getUnapprovedMembers = [...unapprovedMemberList];
       getUnapprovedMembers.push(role);
       getUnapprovedMembers.sort(sortByDate);
