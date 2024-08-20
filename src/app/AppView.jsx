@@ -60,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 function AppView() {
-  const { isNotAuthorised, loadMainPage, userDetails } = useApp();
+  const { isNotAuthorised, loadMainPage, userDetails, rolesArray } = useApp();
   const theme = useTheme();
   const classes = useStyles();
   return (
@@ -98,7 +98,7 @@ function AppView() {
           {userDetails !== null ? (
             loadMainPage ? (
               <AuthenticatedTemplate>
-                <AppRoutes isNotAuthorised={isNotAuthorised} />
+                <AppRoutes isNotAuthorised={isNotAuthorised} rolesArray={rolesArray[0]?.role} />
               </AuthenticatedTemplate>
             ) : (
               window.location.pathname !== ERROR_CODE_NO_ACCESS ?

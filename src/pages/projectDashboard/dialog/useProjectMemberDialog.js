@@ -296,7 +296,8 @@ const useProjectMemberDialog = (props) => {
       app_user: {
         given_name: memberDetails?.givenName,
         family_name: memberDetails?.surname,
-        email_id: memberDetails?.mail
+        email_id: memberDetails?.mail,
+        user_name: memberDetails?.displayName
       },
       is_restricted_app_role: restrictedRole
     }
@@ -345,6 +346,7 @@ const useProjectMemberDialog = (props) => {
     setSearchBoxText(value);
     if (trimmedInput !== "") {
       const searchExistingMember = addedMemberRoleDetails?.filter(user =>
+        user?.app_user?.user_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.given_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.family_name?.toLowerCase().includes(trimmedInput?.toLowerCase()) ||
         user?.app_user?.email_id?.toLowerCase().includes(trimmedInput?.toLowerCase()))

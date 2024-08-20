@@ -117,6 +117,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvListItem-root": {
       paddingLeft: 4,
+      marginBottom: 4
     },
     "& .inputBorderContainer": {
       backgroundColor: "none",

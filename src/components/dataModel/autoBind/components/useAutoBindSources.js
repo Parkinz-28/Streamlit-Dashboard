@@ -61,7 +61,7 @@ const useAutoBindSources = (props) => {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
                     dispatch(updateLoadingDataStatus(false));
-                    const { mappings, non_applied_mappings } = res.data.fn_get_node_parameter_list_mapping[0] ?? {};
+                    const { mappings, non_applied_mappings } = res?.data?.fn_get_node_parameter_list_mapping[0] ?? [];
                     dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
                 }).catch(()=>{
                     dispatch(updateLoadingDataStatus(false));
@@ -120,15 +120,13 @@ const useAutoBindSources = (props) => {
     /**
    *
    * @param {*} event
-   * Event to display the node information on mouse over
+   * Event to display the error message on mouse hover
    */
-    const handleClickInfoEnter = (event, items) => {
-        let arr = items?.invaliddatabindingreason?.split(',')
+    const onMouseHover = (event, items) => {
+        let arr = items?.invaliddatabindingreason?.join('')
         let reasonArray = [];
-        arr?.map((item) => {
-            if(!reasonArray.includes(SKIPPED_PARAMS_REASON[item]))
-                reasonArray.push(SKIPPED_PARAMS_REASON[item])
-        });
+            if(!reasonArray.includes(SKIPPED_PARAMS_REASON[arr]))
+                reasonArray.push(SKIPPED_PARAMS_REASON[arr])
         setHoveredRow(reasonArray)
         setAnchorEl(event.currentTarget);
         setOpen(true);
@@ -137,9 +135,9 @@ const useAutoBindSources = (props) => {
   /**
    *
    * @param {*} event
-   * Event to hide the node information on mouse exit
+   * Event to hide the error message on mouse hover exit
    */
-    const handleClickInfoLeave = (event) => {
+    const onMouseHoverExit = (event) => {
         setAnchorEl(event.currentTarget);
         setOpen(false);
     };
@@ -174,8 +172,8 @@ const useAutoBindSources = (props) => {
         selectedSourceNodes,
         getCanvasDetails,
         targetStation,
-        handleClickInfoEnter,
-        handleClickInfoLeave,
+        onMouseHover,
+        onMouseHoverExit,
         anchorEl,
         open,
         hoveredRow,
