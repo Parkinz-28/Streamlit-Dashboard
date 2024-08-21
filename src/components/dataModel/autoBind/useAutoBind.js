@@ -28,7 +28,6 @@ const useAutoBind = () => {
     );
     const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
-    const TargetColumns = useSelector((state) => state.gatorStore?.gatorRenderData?.columns);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
     
     const getAutoBindStoreDetails = createSelector((state)=>state.autoBindStore ,(store)=>({
@@ -84,7 +83,7 @@ const useAutoBind = () => {
         const targetColumnKey = targetColumnSuggestions?.find(item => item.selected === true)?.key;
         if (sourceSuggestions.length === 0) {
             setButtonLoader(false);
-            dispatch(setErrorState({sourceSuggestionError: true}));
+            dispatch(setErrorState({sourceSuggestionError: true, targetSuggestionError: true}));
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;

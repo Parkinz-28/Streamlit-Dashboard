@@ -166,7 +166,7 @@ const AutoBindSources = (props) => {
                 <HvDropdown className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} disabled />
                 {prepareRightArrow({ sourceInstance: null }, 0)}
             </div>}
-            {selectedSourceNodes?.length > 0 &&
+            {selectedSourceNodes?.length > 0 && sourceSuggestions?.length > 0 &&
                 [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)
                     .map((sourceNode, index) => {
                         const noOfSourceNodesIsOne = sourceNode?.precedence?.toString().length;

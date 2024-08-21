@@ -20,6 +20,7 @@ const AutoBindTarget = (props) => {
     const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
     const targetColumnSuggestions = useSelector((state) => state.autoBindStore.targetColumnSuggestions);
     const hasError = useSelector((state) => state.autoBindStore.hasError);
+    const sourceSuggestions = useSelector((state) => state.autoBindStore.sourceSuggestions);
     const Status = targetNode?.nodeDetails?.execution_status;
     const nodeExcutionStyle = `${(Status === integratorStatus.Outdated ||
         Status === integratorStatus.Available)
@@ -60,6 +61,7 @@ const AutoBindTarget = (props) => {
                             id={"target-column"}
                             values={targetColumnSuggestions}
                             onChange={(selection) => handleDropdownSelection(selection)}
+                            disabled={sourceSuggestions.length === 0}
                         />
                     </div>
                 }

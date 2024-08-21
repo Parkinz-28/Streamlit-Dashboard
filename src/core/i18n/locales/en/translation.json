@@ -438,7 +438,7 @@
   "LAST_SAVED": "LAST SAVED ",
   "INPUT": "Input",
   "OUTPUT": "Output",
-  "Elevated": "Elevated",
+  "Administrator": "Administrator",
   "Role": "roles",
   "Viewer": "Viewer",
   "SourceIsMissingErrorMsg": "Data binding source is not found - it may have been deleted",

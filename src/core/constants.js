@@ -571,7 +571,7 @@ export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
-export const ELEVATED = "Elevated";
+export const ADMINISTRATOR = "Administrator";
 export const STANDARD = "Standard";
 export const SUPER = "Super";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
@@ -591,7 +591,7 @@ export const FORMULA_SPLITTING_SYMBOL = {
   openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 };
-export const NO_ROLE_MESSAGE = "expected one of the values ['Elevated', 'Super', 'Standard', 'Restricted'] for type 'role_enum'";
+export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Super', 'Standard', 'Restricted'] for type 'role_enum'";
 export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
