@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import { removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setIsStudyClicked, setIsPublishButtonClicked, setIsDashboardButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
@@ -106,11 +106,7 @@ const useWorkspaceHeader = (props) => {
       dispatch(displayTemplates(false));
     }
     if (props.isDirty === true || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isStudyClicked: true
-      }));
+      dispatch(setIsStudyClicked(true));
       if (data?.study_id !== props.studyId) {
         props.setStudy(data);
       }
@@ -264,11 +260,7 @@ const useWorkspaceHeader = (props) => {
       props.handleSaveClick();
     } 
     if((isAggregatorPanelDirty || props?.isDirty) && workSpaceSliceInfo.isWorkSpaceSavedOrNot){
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isPublishButtonClicked: true
-      }));
-      props.handleConfirmationModal();
+      dispatch(setIsPublishButtonClicked(true))
     }else{
       dispatch(setPublishDialog(!openPublishDialog));
     }
@@ -280,11 +272,7 @@ const useWorkspaceHeader = (props) => {
       dispatch(displayTemplates(false));
     }
     if (props?.isDirty === true || workSpaceSliceInfo?.isWorkSpaceSavedOrNot === false) {
-      props.handleConfirmationModal();
-      props.setClicked(prevState => ({
-        ...props.initialClickedData,
-        isDashboardButtonClicked: true
-      }));
+      dispatch(setIsDashboardButtonClicked(true));
     } else {
         navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);

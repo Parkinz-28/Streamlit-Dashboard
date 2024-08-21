@@ -33,6 +33,7 @@ export const confirmationSlice = createSlice({
         closeConfirmation: (state) => {
             state.openConfirmation = false;
             state.onSubmitCallBackFn = null;
+            state.onCloseCallBackFn = null;
         },
     },
 });

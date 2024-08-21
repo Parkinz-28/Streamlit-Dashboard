@@ -75,7 +75,10 @@ import {
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
     setPublishDialog,
-    onHomeClicked
+    onHomeClicked,
+    setIsStudyClicked,
+    setIsPublishButtonClicked,
+    setIsDashboardButtonClicked,
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from "react-i18next";
 import ROUTECONSTANT from "@core/routeConstants";
@@ -112,7 +115,8 @@ const edgeTypes = {
 const useWorkSpaceCanvas = () => {
     const { instance } = useMsal();
     //mangement usestates start
-    const { displayAlertConfirmation } = useConfirmationService();
+    const { displayAlertConfirmation, displayDefaultConfirmation, closeConfirmationPopUp } = useConfirmationService();
+    const openConfirmation = useSelector((state) => state.confirmationStore.openConfirmation);
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -169,7 +173,6 @@ const useWorkSpaceCanvas = () => {
 
     const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const reactFlowWrapper = useRef(null);
-    const [openConfirmationDialog, setConfirmationDialog] = useState(false);
     const [study, setStudy] = useState();
     const [nodes, setNodes, onNodesChange] = useNodesState(
         currentWorkspace.nodes
@@ -223,12 +226,9 @@ const useWorkSpaceCanvas = () => {
         isTextLabelClicked: false,
         isStageClicked: false,
         isNodeClicked: false,
-        isStudyClicked: false,
         isNodeRightClicked: false,
         isIntregtorClick: false,
         isAggregatorPanel: false,
-        isPublishButtonClicked: false,
-        isDashboardButtonClicked: false
     };
     const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
@@ -245,6 +245,9 @@ const useWorkSpaceCanvas = () => {
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
+
+    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
+    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
     
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -590,7 +593,9 @@ const useWorkSpaceCanvas = () => {
             (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || workSpaceSliceInfo.isControlPanelChangesSaved) &&
             !outdatedPopup
         ) {
-            setConfirmationDialog(true);
+
+            displayDefaultConfirmation({ message: "UnSavedCanvas", onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
+
         }
     }, [
         workSpaceSliceInfo.projectIconClick,
@@ -607,9 +612,9 @@ const useWorkSpaceCanvas = () => {
         event.preventDefault();
         reactFlowWrapper.current.focus();
     
-        if (openConfirmationDialog) {
+        if (openConfirmation) {
             handleSaveConfirmation();
-            setConfirmationDialog(false);
+            closeConfirmationPopUp();
         }else  if (shouldSave) {
             setTimeout(() => {
                 workSpaceSliceInfo.saveDraftFunction();
@@ -706,9 +711,15 @@ const useWorkSpaceCanvas = () => {
      * function to set modal and panel to true when isDirty is true
      */
     const setConfirmationModalTrue = () => {
-        setConfirmationDialog(true);
+        handleConfirmationModal();
         handleOpenPanel();
     };
+
+    useEffect(() => {
+        if (clicked.isDrawerClicked || clicked.isNodeClicked) {
+          setConfirmationModalTrue();
+        }
+    }, [clicked.isDrawerClicked,clicked.isNodeClicked]);
 
     useEffect(() => {
         if (!isDirty) {
@@ -898,7 +909,6 @@ const useWorkSpaceCanvas = () => {
     };
     const handleOpenDrawer = () => {
         if (isDirty || isAggregatorPanelDirty) {
-            setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
                 isDrawerClicked: true,
@@ -930,7 +940,6 @@ const useWorkSpaceCanvas = () => {
             dispatch(setArresterError(false));
         };
         if (checkIfPanelIsDirty(node) && taskInstanceId) {
-            setConfirmationModalTrue();
             setClicked((prevState) => ({
                 ...initialClickedData,
                 isNodeClicked: true,
@@ -987,9 +996,6 @@ const useWorkSpaceCanvas = () => {
             setPanel(false);
             dispatch(setSelectedNodeDetails({}));
         }
-        if (workSpaceSliceInfo.isControlPanelChangesSaved === true && taskInstanceId) {
-            setConfirmationDialog(true);
-        }
         if (workSpaceSliceInfo.isControlPanelChangesSaved === false) {
             setSearchParams({});
         }
@@ -1004,7 +1010,7 @@ const useWorkSpaceCanvas = () => {
     const onNodeDrag = useCallback(
         (event, node) => {
             if (isDirty || isAggregatorPanelDirty) {
-                setConfirmationDialog(true);
+                displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }});
                 setWorkSpaceState(false)
             } else {
                 event.preventDefault();
@@ -1217,6 +1223,10 @@ const useWorkSpaceCanvas = () => {
         })
         .then((res) => {
                 setButtonLoader(false);
+                dispatch(setIsDashboardButtonClicked(false));
+                dispatch(setIsPublishButtonClicked(false));
+                dispatch(setIsStudyClicked(false));
+                setStudyOrStageLabel("");
                 if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
                     displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 } else {
@@ -1756,9 +1766,9 @@ const useWorkSpaceCanvas = () => {
             }
         }
     };
+    
     const headerChangeHandler = (label, val = "") => {
-        setStudyOrStageLabel(label);
-        setConfirmationDialog(true);
+       setStudyOrStageLabel(label);
         if (val !== "") {
             setVersionValue(val);
             sessionStorage.setItem(SELECTED_VERSION, val) 
@@ -1779,7 +1789,7 @@ const useWorkSpaceCanvas = () => {
     const handleSaveConfirmation = () => {
         if (isDirty || isAggregatorPanelDirty || workSpaceSliceInfo.isWorkSpaceSavedOrNot === false) {
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-            setConfirmationDialog(false);
+            closeConfirmationPopUp();
             setPanel(false);
             if (openDrawer === false && clicked.isDrawerClicked) {
                 setOpenDrawer(true);
@@ -1815,7 +1825,7 @@ const useWorkSpaceCanvas = () => {
                 });
                 resetDefaults();
                 dispatch(updateNavigationNodeDetails({}));
-            } else if (clicked.isStudyClicked) {
+            } else if (workSpaceSliceInfo.isStudyClicked) {
                 let changeStudy = true
                 undoUnsavedBindingConnections(changeStudy)
                 setOpenDrawer(false);
@@ -1837,13 +1847,16 @@ const useWorkSpaceCanvas = () => {
                 });
                 dispatch(setSelectedNodeDetails(navigationNode));
                 dispatch(updateNavigationNodeDetails({}));
-            } else if (clicked.isPublishButtonClicked && publishButtonClicked === false) {
+            } else if (workSpaceSliceInfo.isPublishButtonClicked && publishButtonClicked === false) {
                 dispatch(setPublishDialog(true));
-            } else if(clicked.isDashboardButtonClicked) {
+            } else if(workSpaceSliceInfo.isDashboardButtonClicked) {
                 setWorkSpaceState(true);
                 Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
                 handleSaveClick();
                 resetDefaults();
+            } else if(workSpaceSliceInfo.projectIconClick){
+                Navigate(`/${ROUTECONSTANT.PROJECT}`)
+                handleSaveClick();
             }
         } else {
             handleSaveClick();
@@ -1880,8 +1893,13 @@ const useWorkSpaceCanvas = () => {
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
         setNewNodesFromResponse(false)
-        setConfirmationDialog(false);
-        dispatch(setProjectIconClick(false));
+        if (workSpaceSliceInfo.projectIconClick) {
+            dispatch(setProjectIconClick(false));
+        }
+        dispatch(setIsDashboardButtonClicked(false));
+        dispatch(setIsPublishButtonClicked(false));
+        dispatch(setIsStudyClicked(false));
+        setStudyOrStageLabel("");
         resetDefaults();
     };
 
@@ -1910,12 +1928,16 @@ const useWorkSpaceCanvas = () => {
             };
         }, [ref, addText]);
     }
-
+    useEffect(() => {
+        if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isPublishButtonClicked || workSpaceSliceInfo.isDashboardButtonClicked || workSpaceSliceInfo.isStudyClicked)) {
+            handleConfirmationModal()
+        }
+    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isPublishButtonClicked, workSpaceSliceInfo.isDashboardButtonClicked, workSpaceSliceInfo.isStudyClicked]);
     /**
      * function to set confirmation modal to true
      */
     const handleConfirmationModal = () => {
-        setConfirmationDialog(true);
+       displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
     };
 
     /**
@@ -1923,7 +1945,6 @@ const useWorkSpaceCanvas = () => {
      */
     const displayConfirmationPopup = () => {
         if (isDirty || isAggregatorPanelDirty ) {
-            setConfirmationDialog(true);
             setClicked((prevState) => ({
                 ...initialClickedData,
                 isTextLabelClicked: !clicked.isTextLabelClicked,
@@ -2343,10 +2364,6 @@ const useWorkSpaceCanvas = () => {
         openTextNode,
         textNodeHandler,
         headerChangeHandler,
-        openConfirmationDialog,
-        setConfirmationDialog,
-        handleSaveConfirmation,
-        confirmationDialogClose,
         setStudy,
         selection,
         setSelection,
