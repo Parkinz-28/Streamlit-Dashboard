@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { projectStatus } from "@core/enums";
-import { INVALID, VALID, OWNER, EDITOR, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, ONE_OWNER_ERROR, APPROVED, REJECTED, PROJECT_REQUEST_STATUS, PENDING_APPROVAL } from "@core/constants";
+import { INVALID, VALID, OWNER, EDITOR, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, ONE_OWNER_ERROR, PROJECT_REQUEST_STATUS, PENDING_APPROVAL } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/queries";
@@ -182,8 +182,8 @@ const useProjectMemberDialog = (props) => {
       user?.displayName?.toLowerCase().includes(input?.toLowerCase()) || user?.mail?.toLowerCase().includes(input?.toLowerCase()))
   }
 
-  const getSearchedUserResult = (newFilteredResults, existingUsersIds) => {
-    return newFilteredResults?.filter(user => !existingUsersIds?.includes(user.id))
+  const getSearchedUserResult = (newFilteredResults, existingUsersIds, pendingApprovalUserIds) => {
+    return newFilteredResults?.filter(user => !(existingUsersIds?.includes(user.id) || pendingApprovalUserIds?.includes(user?.id)));
   }
 
   const handleSearch = () => {
@@ -215,7 +215,7 @@ const useProjectMemberDialog = (props) => {
         if(error?.message === ONE_OWNER_ERROR){
           setErrorMessage(error?.message);
         } else{
-          displayErrorSnackBar(t("somethingWentWrong"));
+          displayErrorSnackBar(t("FailedToSaveMembers"));
         };
       });
   }
@@ -230,12 +230,12 @@ const useProjectMemberDialog = (props) => {
     setUnapprovedMemberList(updatedList);
     const member = memberList.find(role => role?.user_id === userId);
     let addedMemberList = [...addedMemberRoleDetails];
-    if(status === APPROVED){
-      member[PROJECT_REQUEST_STATUS] = APPROVED;
+    if(status === projectStatus?.Approved){
+      member[PROJECT_REQUEST_STATUS] = projectStatus?.Approved;
       addedMemberList.unshift(member);
       setMemberRoleDetails([...addedMemberList]);
     }else{
-      member[PROJECT_REQUEST_STATUS] = REJECTED;
+      member[PROJECT_REQUEST_STATUS] = projectStatus?.Rejected;
       addedMemberList.push(member);
     };
     setAddedMemberRoleDetails(addedMemberList);
@@ -335,10 +335,12 @@ const useProjectMemberDialog = (props) => {
     const input = e?.target?.value
     if (value !== "") {
       setExpanded(true)
-      const existingUsersIds = addedMemberRoleDetails?.map(role => role.user_id)
+      const existingUsersIds = addedMemberRoleDetails?.map(role => role.user_id);
+      const pendingApprovalUserIds = unapprovedMemberList?.map(role => role.user_id);
       const newFilteredResults = getNewFilteredResult(addMemberSuggestionList?.data?.success, input)
-      const seacrhedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds)
-      setFilteredResult(seacrhedUserResult)
+      const searchedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds, pendingApprovalUserIds);
+
+      setFilteredResult(searchedUserResult)
     }
     else {
       setExpanded(false)

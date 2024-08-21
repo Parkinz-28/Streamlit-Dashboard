@@ -681,5 +681,5 @@
   "FailedToPublish": "Failed to publish",
   "Approve": "Approve",
   "Reject": "Reject",
-  "somethingWentWrong": "Something went wrong."
+  "FailedToSaveMembers": "Failed to save project members."
 }
