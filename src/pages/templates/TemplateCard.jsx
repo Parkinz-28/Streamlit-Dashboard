@@ -18,7 +18,7 @@ const nodeDataList = [
 ];
 
 const useStyles = makeStyles((theme) => ({
-     container: {
+    container: {
         display: "grid",
         gap: "12px",
         padding: "8px",
@@ -126,7 +126,7 @@ const useStyles = makeStyles((theme) => ({
     },
 }));
 
-const TemplateCard = ({ templateData,search }) => {
+const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggle, editTemplatePopup, previousValueID }) => {
     const classes = useStyles();
 
     return (
@@ -135,7 +135,7 @@ const TemplateCard = ({ templateData,search }) => {
                 templateData?.length > 0
                     ?
                     <HvContainer className={classes.container}>
-                        {templateData?.map((data) => (
+                        {templateData?.map((data,index) => (
                             <HvContainer key={data?.id} className={classes.templateMain}>
                                 <HvTypography className={
                                     data.is_public_template === false
@@ -176,6 +176,15 @@ const TemplateCard = ({ templateData,search }) => {
                                         classes={{ root: classes.root }}
                                         disablePortal
                                         dataList={nodeDataList}
+                                        disabled={!disabled && data.is_public_template}
+                                        expanded={
+                                            editTemplatePopup === false &&
+                                            previousValueID === index
+                                        }
+                                        onClick={(e, item) => {
+                                            handleClick(e, item, data);
+                                        }}
+                                        onToggle={(e) => handleToggle(e, index)}
                                     />
                                 </div>
                             </HvContainer>
