@@ -78,7 +78,7 @@ const useComputingTaskControlPanel = (props) => {
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails
   }));
- ;
+  
   const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
   const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
@@ -566,7 +566,6 @@ useEffect(()=>{
           let allSourceNodeIdArray = []
           let foundNodes = []
           dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
-          //props.setUpdatedAt((prevState) => prevState = res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
           allAliasesData?.map((data) => (
             allSourceNodeIdArray?.push(data.sourceNodeId)
