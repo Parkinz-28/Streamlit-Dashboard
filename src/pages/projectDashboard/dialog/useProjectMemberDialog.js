@@ -72,6 +72,7 @@ const useProjectMemberDialog = (props) => {
   const [addedMemberRoleDetails, setAddedMemberRoleDetails] = useState([]);
   const [searchedMemberRoleDetails, setSearchedMemberRoleDetails] = useState([]);
   const [unapprovedMemberList, setUnapprovedMemberList] = useState([]);
+  const [toShowUpdatedMemberToaster, setToShowUpdatedMemberToaster] = useState(false);
   const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();
   const [addProjectMember] = useMutation(ADD_PROJECT_MEMBER_ROLE)
   const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
@@ -164,6 +165,7 @@ const useProjectMemberDialog = (props) => {
     const updatedList = memberRoleDetails;
     updatedList[index].project_role = value
     setMemberRoleDetails(updatedList);
+    setToShowUpdatedMemberToaster(true);
     dispatch(setIsMemberDialogDirty(true))
   }
 
@@ -171,6 +173,7 @@ const useProjectMemberDialog = (props) => {
     let updatedList = [...memberRoleDetails];
     updatedList[index].role_desc = value;
     setMemberRoleDetails(updatedList);
+    setToShowUpdatedMemberToaster(true);
     dispatch(setIsMemberDialogDirty(true))
   }
 
@@ -202,7 +205,9 @@ const useProjectMemberDialog = (props) => {
         }
       }
     }).then(res => {
-      displaySuccessSnackBar(t('ProjectRoleAdded'));
+      if(toShowUpdatedMemberToaster){
+        displaySuccessSnackBar(t('ProjectRoleAdded'));
+      };
       props?.closeMemberDialog();
       dispatch(setIsMemberDialogDirty(false))
     })
@@ -388,6 +393,7 @@ const useProjectMemberDialog = (props) => {
     const newFilteredResult = [newValue, ...memberRoleDetails];
     setMemberRoleDetails(newFilteredResult);
     setAddedMemberRoleDetails(newFilteredResult);
+    setToShowUpdatedMemberToaster(true);
     setExpanded(false)
     dispatch(setIsMemberDialogDirty(true))
   }
