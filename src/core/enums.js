@@ -1,5 +1,5 @@
 import { createEnum } from "./utilities/misc";
-export const projectStatus = createEnum(['Active', 'Archived']);
+export const projectStatus = createEnum(['Active', 'Archived', 'Approved', 'Rejected']);
 export const projectListDisplayType = createEnum(['Grid', 'List']);
 export const shortNameIconType = createEnum(['Dark', 'Light', 'DarkSmall']);
 export const entityType = createEnum(['STUDY']);

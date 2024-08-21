@@ -3,7 +3,6 @@ import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
     dialogPopUp: {
         "& .HvDialog-paper": {
-            maxWidth: "800px",
             maxHeight: "610px",
             borderRadius: 4,
             overflow: "hidden"
@@ -61,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
         fontWeight: "bold"
     },
     infoText: {
-        margin: "8px 0px 0px 0px"
+        margin: "10px 0px 0px 0px"
     },
     actionStyle: {
         "&.HvDialogActions-root": {
@@ -172,6 +171,9 @@ const useStyles = makeStyles((theme) => ({
         display: "flex",
         alignItems: "center",
         padding: "0px",
+        position: "absolute",
+        bottom: "65px",
+        width: "100%",
         backgroundColor: theme.hv.palette.semantic.sema9,
         "& .color0": {
           fill: theme.hv.palette.accent.acce3,
@@ -188,33 +190,42 @@ const useStyles = makeStyles((theme) => ({
     //css for members project dialog
     memberProjectDialogPopUp: {
         "& .HvDialog-paper": {
-            maxWidth: "60vw",
-            width: "60vw",
-            maxHeight: "610px",
+            width: "1000px",
+            height: "500px",
             borderRadius: 4,
-            overflow: "hidden"
+            overflow: "hidden",
+            maxWidth: "1000px"
+        },
+        "& .HvDialogTitle-root": {
+            padding: "16px"
         },
         "& .HvDialog-closeButton": {
             minWidth: "auto ",
+            top: "16px",
+            right: "16px",
         },
         "& .HvDialogContent-root": {
-            padding: "0 1vw 20px"
+            padding: "0 16px 20px"
         },
-        "& .HvDialogTitle-root": {
-            padding: "20px 1.5vw"
+        "& .HvDialogActions-root": {
+            marginBottom: "0",
+            padding: "16px",
+            position: "absolute",
+            width: "100%",
+            bottom: "0"
         }
     },
  
     //For add project role desktop view
     memberProjectButtonContainer_ForDesktop: {
-        width: "58vw",
+        width: "100%",
         display: "flex",
         flexDirection: "row",
         marginBottom: "15px",
         justifyContent: "space-between"
     },
     memberProjectInputHeaderContainer_ForDesktop: {
-        width: "58vw",
+        width: "100%",
         display: "flex",
         flexDirection: "row",
         margin: "8px 0",
@@ -223,34 +234,49 @@ const useStyles = makeStyles((theme) => ({
         top: "0",
         backgroundColor: theme.hv.palette.atmosphere.atmo1
     },
+    unApprovedMemberContainer_ForDesktop: { 
+        backgroundColor: "#F4F5F5", 
+        padding: "8px", 
+        width: "97%",
+        marginBottom: "8px" 
+    },
+    memberProjectInputContainer_ForDesktop_Uapp: {
+        width: "100%",
+        display: "flex",
+        flexDirection: "row",
+        marginBottom: "5px"
+    },
+    memberProjectButtonContainer_ForDesktop_Uapp: {
+        width: "100%",
+        display: "flex",
+        flexDirection: "row",
+        padding: "5px 0 5px 5px"
+    },
     memberProjectInputContainer_ForDesktop: {
-        width: "58vw",
+        width: "100%",
         display: "flex",
         flexDirection: "row",
         margin: "18px 0"
     },
     searchAddMemberButton_ForDesktop: {
-        width: "58vw",
+        width: "100%",
         display: "flex",
         flexDirection: "row",
         marginBottom: "15px"
     },
     header_userProfile_ForDesktop: {
         display: "flex",
-        width: "20vw",
-        margin: "0 0.25vw",
+        width: "47%",
         alignItems: "center"
     },
     header_userRoleDescription_ForDesktop: {
         display: "flex",
-        width: "20vw",
-        margin: "0 0.25vw",
+        width: "30%",
         alignItems: "center"
     },
     header_userProjectRole_ForDesktop: {
         display: "flex",
-        width: "15vw",
-        margin: "0 0.25vw",
+        width: "20%",
         alignItems: "center",
         "& .HvBaseDropdown-selection" : {
             height: "32px"
@@ -258,10 +284,37 @@ const useStyles = makeStyles((theme) => ({
     },
     field_userProfile_ForDesktop: {
         display: "flex",
-        width: "20vw",
+        width: "47%",
         height: "32px",
-        margin: "0 0.05vw",
+        paddingRight: "7px",
         alignItems: "center"
+    },
+    field_userProfile_ForDesktop_Uapp: {
+        display: "flex",
+        width: "48.3%",
+        height: "32px",
+        paddingRight: "7px",
+        alignItems: "center"
+    },
+    field_userNote_ForDesktop_Uapp: { 
+        display: "flex", 
+        alignItems: "center", 
+        width: "70%"
+    },
+    field_buttonSection_ForDesktop_Uapp: {
+        marginLeft: "auto",
+        "& .HvButton-root": {
+            padding: "0 10px 0 0"
+        }
+    },
+    approve_button_Uapp: {
+        color: "#3C840D", 
+        border: "1px solid #3C840D"
+    },
+    reject_button_Uapp: {
+        color: "#C62828", 
+        border: "1px solid #C62828", 
+        marginLeft: "5px"
     },
     field_userProfile_icon_ForDesktop: {
         margin: "2px 5px 0px 0px",
@@ -278,21 +331,34 @@ const useStyles = makeStyles((theme) => ({
         fontSize: "14px"
     },
     field_userRoleDescription_ForDesktop: {
-        width: "20vw",
-        margin: "0 0.25vw",
+        width: "30%",
+        paddingRight: "7px",
+        "& .HvBaseInput-inputRootDisabled" : {
+            background: "none"
+        }
+    },
+    field_userRoleDescription_ForDesktop_Uapp: {
+        width: "31.3%",
+        paddingRight: "7px",
         "& .HvBaseInput-inputRootDisabled" : {
             background: "none"
         }
     },
     field_userProjectRole_ForDesktop: {
-        width: "15vw",
-        margin: "0 0.25vw",
+        width: "20%",
+        paddingRight: "7px",
+        "& .HvBaseDropdown-selection" : {
+            height: "32px"
+        }
+    },
+    field_userProjectRole_ForDesktop_Uapp: {
+        width: "20.3%",
         "& .HvBaseDropdown-selection" : {
             height: "32px"
         }
     },
     field_dropdownValues_readOnly: {
-        width: "15vw",
+        width: "20%",
         margin: "8px 0px 0 20px !important",
     },
     field_inputValues_readOnly: {
@@ -304,33 +370,6 @@ const useStyles = makeStyles((theme) => ({
         width: "10vw",
         margin: "7vw 27vw"
     },
- 
-    //For add project role mobile view
-    memberProjectInputContainer_ForMobile: {
-        width: "58vw",
-        display: "flex",
-        flexDirection: "column",
-        marginBottom: "12px"
-    },
-    field_userProfile_ForMobile: {
-        display: "flex",
-        margin: "0 0.25vw 7px",
-        alignItems: "center"
-    },
-    field_userProfile_icon_ForMobile: {
-        width: "40px"
-    },
-    field_userProfile_Name_ForMobile: {
-        flex: "1",
-        marginLeft: "2.5px"
-    },
-    field_userRoleDescription_ForMobile: {
-        marginBottom: "7px"
-    },
-    field_userProjectRole_ForMobile: {
-        marginBottom: "7px"
-    },
-
 
     //css for join project dialog
     joinProjectDialogPopUp: {
@@ -400,7 +439,10 @@ const useStyles = makeStyles((theme) => ({
         backgroundColor: "#D3E3F6", 
         display: "flex", 
         alignItems: "center", 
-        height: "32px"
+        height: "32px",
+        position: "absolute",
+        bottom: "0",
+        width: "100%"
     },
     pendingDisclaimerIcon: {
         width: "32px",

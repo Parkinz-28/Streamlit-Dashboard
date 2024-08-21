@@ -137,6 +137,8 @@ import Members from "./Members.svg";
 import TaskUpgrads from "./TaskUpgrade.svg";
 import UserMember from "./UserMember.svg";
 import Users from "./Users.svg";
+import RejectButtonIcon from "./RejectButtonIcon.svg";
+import ApproveButtonIcon from "./ApproveButtonIcon.svg";
 import Ampersand from "./Ampersand.svg";
 import Play from "./Play.svg"
 
@@ -281,5 +283,7 @@ export const ICONS = {
   USERMEMBER: UserMember,
   USERS: Users,
   AMPERSAND: Ampersand,
-  PLAY: Play
+  PLAY: Play,
+  CROSS_ICON: RejectButtonIcon,
+  TICK_ICON: ApproveButtonIcon
 };
