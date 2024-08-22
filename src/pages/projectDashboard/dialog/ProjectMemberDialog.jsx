@@ -482,7 +482,7 @@ const ProjectMemberDialog = (props) => {
                                 </div>
                             </div>
                             {openAddMember && getSearchAddMemberBox()}
-                            {isProjectOwner && renderApproveRejectRequest()}
+                            {!isArchivedProject && isProjectOwner && renderApproveRejectRequest()}
                             {getAllAddedMember()}
                         </div>
                     }

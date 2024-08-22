@@ -54,7 +54,7 @@ const AddedDeletedMemberHistoryView = (props) => {
                     </HvDialogContent> : ""}
                 <HvDialogContent className={styling.projectNameStyle}>
                     <HvTypography className={styling.stationContentStyle}>
-                        {t("ProjectPermission")}
+                        {t("ProjectAccessRole")}
                     </HvTypography>
                     <HvTypography className={styling.stateStyle}>
                         {member?.project_role}

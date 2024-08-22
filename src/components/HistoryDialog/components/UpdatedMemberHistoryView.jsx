@@ -125,7 +125,7 @@ const UpdatedMemberHistoryView = (props) => {
                             {member?.attribute === PROJECT_ROLE ? (
                                 <>
                                     <HvTypography className={styling.stationFieldStyle}>
-                                        {t("ProjectPermission")}
+                                        {t("ProjectAccessRole")}
                                     </HvTypography>
                                     <HvTypography className={styling.resourceOldNameStyle}>
                                         {member?.old}
