@@ -682,5 +682,7 @@
   "LastSaved": "Last-saved",
   "Approve": "Approve",
   "Reject": "Reject",
-  "FailedToSaveMembers": "Failed to save project members."
+  "FailedToSaveMembers": "Failed to save project members.",
+  "NoTargetColumnAvailable": "No target column available",
+  "SelectSourceTask": "Select source task"
 }

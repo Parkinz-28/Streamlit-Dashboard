@@ -68,8 +68,12 @@ const AutoBindTarget = (props) => {
             </div>
         }
         {
-            hasError?.targetError &&
+            sourceSuggestions?.length > 0 && hasError?.targetError &&
             <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('SelectBindingColumn')}</HvWarningText></div>
+        }
+        {
+            sourceSuggestions?.length === 0 && hasError?.targetError &&
+            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('NoTargetColumnAvailable')}</HvWarningText></div>
         }
 
     </>)

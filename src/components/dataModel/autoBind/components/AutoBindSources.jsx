@@ -256,7 +256,10 @@ const AutoBindSources = (props) => {
                         }
                     })
             }
-            {   hasError?.sourceError &&
+            {   sourceSuggestions?.length > 0 && hasError?.sourceError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("SelectSourceTask")}</HvWarningText></div>
+            }
+            {   sourceSuggestions?.length === 0 && hasError?.sourceError &&
                 <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
             }
             {
