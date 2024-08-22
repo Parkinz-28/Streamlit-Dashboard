@@ -7,7 +7,6 @@ import {
   HvContainer,
   HvTypography,
   HvDropDownMenu,
-  HvLoading,
   HvBanner,
   HvGrid
 } from "@hitachivantara/uikit-react-core";
@@ -343,8 +342,6 @@ const WorkspaceHeaderView = (props) => {
     showVersionPopup,
     autoUpdateTime
   } = useWorkspaceHeader(props);
-
-  const { buttonLoader } = props;
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -581,11 +578,6 @@ const WorkspaceHeaderView = (props) => {
                   <HvButton
                     id={"save-Button"}
                     startIcon={
-                      buttonLoader ? (
-                        <HvLoading
-                          small
-                          className={classes.loaderDisplay}
-                        ></HvLoading>) :
                         <CompletedStep color={"atmo1"} />
                     }
                     disabled={props.saveButton && !saveDraftAggregator}
@@ -594,7 +586,7 @@ const WorkspaceHeaderView = (props) => {
                       props.handleSaveClick();
                     }}
                   >
-                    {!buttonLoader && t("Save")}
+                    {t("Save")}
                   </HvButton>
                 </div>
                 </>

@@ -150,7 +150,7 @@ const useWorkSpaceCanvas = () => {
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
-    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode } = useAutoSave();
+    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging } = useAutoSave();
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -217,7 +217,6 @@ const useWorkSpaceCanvas = () => {
     const { t } = useTranslation();
     const dispatch = useDispatch();
     const [initialPosition, setInitialPosition] = useState(null);
-    const [buttonLoader, setButtonLoader] = useState(false);
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
@@ -762,7 +761,7 @@ const useWorkSpaceCanvas = () => {
                     isProjectArchived: propsisProjectArchived,
                     isPublished: isPublished,
                     setOpenContext,
-                    setAnchorEl
+                    setAnchorEl,
                 },
             }));
             const newWorkSpaceObj = {
@@ -899,11 +898,7 @@ const useWorkSpaceCanvas = () => {
                 setFontSize("");
                 setnextNodeId(nextNodeId + 1);
                 setAddText(false);
-                if (!outdatedPopup) {
-                    setWorkSpaceState(false);
-                }
-
-
+                autoSaveCanvasTextNode(nodeId, position?.x , position?.y);
             }
             setTextNodeId(nodeId);
         }
@@ -1217,7 +1212,6 @@ const useWorkSpaceCanvas = () => {
         onSuccess,
         shouldDisplayToastMessage = true
     ) => {
-        setButtonLoader(true);
       await updateWorkSpace({
             variables: {
                 workspaceid: workSpaceId,
@@ -1234,7 +1228,6 @@ const useWorkSpaceCanvas = () => {
             },
         })
         .then((res) => {
-                setButtonLoader(false);
                 dispatch(setIsDashboardButtonClicked(false));
                 dispatch(setIsPublishButtonClicked(false));
                 dispatch(setIsStudyClicked(false));
@@ -1278,7 +1271,6 @@ const useWorkSpaceCanvas = () => {
                 }
             })
             .catch((error) => {
-                setButtonLoader(false);
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
                 setWorkSpaceState(false);
             });
@@ -1495,7 +1487,7 @@ const useWorkSpaceCanvas = () => {
                 textNodeHandler,
                 reactFlowInstance,
                 fontSize: copiedNodeDetails.data.fontSize,
-                setFontSize,
+                setFontSize
             },
         };
 
@@ -1504,10 +1496,8 @@ const useWorkSpaceCanvas = () => {
             setnextNodeId(nextNodeId + 1);
             setAddText(false);
             setTextNodeId(nodeId);
-            if (!outdatedPopup) {
-                setWorkSpaceState(false);
-            }
-            setShowPaneContext(false)
+            setShowPaneContext(false);
+            autoSaveCanvasTextNode(nodeId, position?.x , position?.y, copiedNodeDetails.data.textValue, copiedNodeDetails.data.fontSize);
     };
     
 
@@ -1769,9 +1759,6 @@ const useWorkSpaceCanvas = () => {
             !isViewerRole && !propsisProjectArchived &&
             !(isPublished && studyShortName === STUDY_MCP)
         ) {
-            if (!outdatedPopup) {
-                setWorkSpaceState(false);
-            }
             let val = e.target.value.length;
             if (val < MAX_TEXT_LIMIT) {
                 setNodeText(e.target.value.trim());
@@ -2223,7 +2210,7 @@ const useWorkSpaceCanvas = () => {
                                 reactFlowInstance,
                                 setTaskNodeText,
                                 setTaskNodeId,
-                                setSaveButton: setWorkSpaceState,
+                                setSaveButton: setWorkSpaceState
                             },
                         }));
                         if (nodeId.length > 1) {
@@ -2285,9 +2272,8 @@ const useWorkSpaceCanvas = () => {
         setSingleNodeSelectionRubberband([])
         setAnchorEl(null)
         reactFlowInstance.setNodes(allNodes)
-        setTimeout(() => {
-            handleSaveClick()
-        }, 100);
+        const taskInstanceIds = `{${selected?.map(Number).join(',')}}`
+        autoSaveCanvasStationTagging(stationData?.station_shortname, taskInstanceIds);
     }
 
 
@@ -2438,7 +2424,6 @@ const useWorkSpaceCanvas = () => {
         addText,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader,
         selectedNodeDetails,
         redirectToHome,
         onNodeDragStop,

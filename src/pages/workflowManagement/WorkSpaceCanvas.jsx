@@ -137,7 +137,6 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader,
         onNodeDragStop,
         selectedNodeDetails,
         redirectToHome,
@@ -238,7 +237,6 @@ const WorkSpaceCanvas = (props) => {
                             updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
-                            buttonLoader={buttonLoader}
                             onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>

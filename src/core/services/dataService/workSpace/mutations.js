@@ -357,6 +357,26 @@ mutation GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: 
   }
 }`;
 
+export const AUTO_SAVE_TEXT_NODE_TO_CANVAS = gql`
+mutation ManageNodeTextToCanvas($workspaceid:Int,$node_id : Int,$height:Int,$node_text:String,$position_x:String,$position_y:String,$width:Int,$fontsize:String)
+{
+  fn_manage_text_node(args: {height: $height, node_id: $node_id, node_text: $node_text, position_x: $position_x, position_y: $position_y, 
+                        width: $width, workspaceid: $workspaceid,fontsize:$fontsize})
+  {
+    workspace_id,
+    updated_at,
+    updated_by
+  }
+}
+`;  
+
+export const AUTO_SAVE_STATION_TAGGING = gql`
+mutation MyMutation($newstation:String!,$taskinstanceids:_int4!,$workspaceid: Int! ) {
+  fn_change_station_tag_for_nodes(args: {workspaceid: $workspaceid,taskinstanceids: $taskinstanceids, newstation: $newstation} ) {
+    is_context_outdated
+  }
+}
+`;
 export const SAVE_DROPPED_NODE = gql`
 mutation Auto_Save_node($workspaceid: Int!, $taskinstanceid: Int!, $nodejsonb: jsonb!) {
   fn_add_task_node(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid, nodejsonb: $nodejsonb}) {
