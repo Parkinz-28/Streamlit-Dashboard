@@ -98,7 +98,7 @@ function AppView() {
           {userDetails !== null ? (
             loadMainPage ? (
               <AuthenticatedTemplate>
-                <AppRoutes isNotAuthorised={isNotAuthorised} isBannerRole={isBannerRole} />
+                <AppRoutes isNotAuthorised={isNotAuthorised} isBannerRole={isBannerRole} loadMainPage={loadMainPage} />
               </AuthenticatedTemplate>
             ) : (
               window.location.pathname !== ERROR_CODE_NO_ACCESS ?

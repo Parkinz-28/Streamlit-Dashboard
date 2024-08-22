@@ -27,7 +27,7 @@ const useApp = () => {
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
   dispatch(setViewerRole(isViewerRole));
-  const isBannerRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS)
+  const isBannerRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
   let rolesArray = roleData?.map((str) => ({ role: str }));
   const userInfo = {
     email_id: userDetails?.username,
@@ -57,8 +57,7 @@ const useApp = () => {
         })
           .then((res) => {
             if (res) {
-              getLazyPrivilege();
-              setLoadMainPage(true);
+              getLazyPrivilege().then(()=> setLoadMainPage(true));
               localStorage.setItem(IS_LOGGED_IN, true);
               setApiCalled(true);
             }
@@ -122,18 +121,11 @@ const useApp = () => {
       (roleData !== undefined || roleData !== null)
     );
   };
-  const checkSuper = ()=>{
-    if(isBannerRole === undefined){
-      setLoadMainPage(true)
-    } else {
-      setLoadMainPage(false)
-    }
-  };
   return {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
-    isBannerRole: checkSuper
+    isBannerRole
   };
 };
 
