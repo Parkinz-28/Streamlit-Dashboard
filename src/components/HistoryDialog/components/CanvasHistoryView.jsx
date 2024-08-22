@@ -257,7 +257,7 @@ const CanvasHistoryView = (props) => {
         return (
             <>
                 {canvas?.action === WORKSPACE_CREATED && renderWorkSpaceCreated(canvas)}
-                {canvas?.action === WORKSPACE_EDITED && renderWorkSpaceEdited(canvas)}
+                {WORKSPACE_EDITED.includes(canvas?.action) && renderWorkSpaceEdited(canvas)}
                 {canvas?.action === WORKSPACE_PUBLISHED && renderWorkSpacePublished(canvas)}
             </>
         );

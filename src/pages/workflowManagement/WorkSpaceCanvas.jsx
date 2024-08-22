@@ -12,7 +12,6 @@ import ComputingTaskControlPanelView from "./components/computingTaskControlPane
 import GatorTaskControlPanelView from "./components/gatorTaskControlPanel/GatorTaskControlPanelView";
 import TSEControlPanelView from "./components/TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "./components/workspaceHeader/WorkspaceHeaderView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "./components/ContextMenu/ContextMenu";
 
 import {
@@ -77,10 +76,6 @@ const WorkSpaceCanvas = (props) => {
         onPanMovement,
         openTextNode,
         headerChangeHandler,
-        openConfirmationDialog,
-        setConfirmationDialog,
-        handleSaveConfirmation,
-        confirmationDialogClose,
         setStudy,
         selection,
         setSelection,
@@ -142,9 +137,10 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader,
+        onNodeDragStop,
         selectedNodeDetails,
-        redirectToHome
+        redirectToHome,
+        onNodeDragStart
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -154,8 +150,6 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
-    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
@@ -215,7 +209,6 @@ const WorkSpaceCanvas = (props) => {
                             setShowPaneContext={setShowPaneContext}
                             isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
-                            handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
                             studyFlag={studyFlag}
                             setStudyFlag={setStudyFlag}
@@ -244,7 +237,6 @@ const WorkSpaceCanvas = (props) => {
                             updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
-                            buttonLoader={buttonLoader}
                             onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>
@@ -271,6 +263,8 @@ const WorkSpaceCanvas = (props) => {
                                         onInit={setReactFlowInstance}
                                         attributionPosition="top-right"
                                         onDragOver={onDragOver}
+                                        onNodeDragStop={onNodeDragStop}
+                                        onNodeDragStart={onNodeDragStart}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
                                             if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {
@@ -351,15 +345,6 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
-                        {openConfirmationDialog && (
-                            <ConfirmationDialogView
-                                onConfirmation={() => handleSaveConfirmation(true)}
-                                confirmationMsg={openConfirmationDialog}
-                                setConfirmationMsg={setConfirmationDialog}
-                                messageId={checkToDisplayConfMessage}
-                                confirmationDialogClose={confirmationDialogClose}
-                            />
-                        )}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu

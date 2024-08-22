@@ -30,8 +30,8 @@ const AutoBindParameterMappings = (props) => {
     }
   );
   const {
-    handleClickInfoEnter,
-    handleClickInfoLeave,
+    onMouseHover,
+    onMouseHoverExit,
     anchorEl,
     open,
     hoveredRow,
@@ -75,16 +75,16 @@ const AutoBindParameterMappings = (props) => {
         </AccordionSummary>
         <AccordionDetails className={classes.dataAccordionTable}>
           {mappings && mappings?.appliedMappings?.length > 0 &&
-            [...mappings.appliedMappings]?.sort((a, b) => {
+            [...mappings?.appliedMappings]?.sort((a, b) => {
               if (a?.target_group_order !== b?.target_group_order) {
-                return a.target_group_order - b.target_group_order;
+                return a?.target_group_order - b?.target_group_order;
               }
               return a?.target_param_order - b?.target_param_order
             })
             .filter((a) => a?.validdatabinding === true)
               .map((mapping, index) => {
                 const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === true);
-                const lastMapping = filteredMapping.length - 1;
+                const lastMapping = filteredMapping?.length - 1;
                 let sourceborderStyle = classes.sourceInputDefaultStyle;
                 let borderStyle = classes.targetInputDefaultStyle;
                 if (filteredMapping.length > 1) {
@@ -94,12 +94,12 @@ const AutoBindParameterMappings = (props) => {
                 return <div className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-                    <span className={classes.mappingText}>{mapping.source_node_name + "." + mapping.source_param_key_displayname}</span>
+                    <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.source_param_key_displayname}</span>
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
                   <div className={borderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
-                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping.target_param_key_displayname}</span>
+                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping?.target_param_key_displayname}</span>
                   </div>
                   <HvButton category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButton>
                 </div>
@@ -116,16 +116,16 @@ const AutoBindParameterMappings = (props) => {
             </HvGrid>
           }
           {mappings && mappings?.appliedMappings?.length > 0 &&
-              [...mappings.appliedMappings]?.sort((a, b) => {
+              [...mappings?.appliedMappings]?.sort((a, b) => {
                 if (a?.target_group_order !== b?.target_group_order) {
-                  return a.target_group_order - b.target_group_order;
+                  return a?.target_group_order - b?.target_group_order;
                 }
                 return a?.target_param_order - b?.target_param_order
               })
               .filter((a) => a?.validdatabinding === false)
               .map((mapping, index) => {
                 const filteredMapping = mappings?.appliedMappings?.filter((a) => a?.validdatabinding === false);
-                const lastMapping = filteredMapping.length - 1;
+                const lastMapping = filteredMapping?.length - 1;
                 let sourceborderStyle = classes.sourceInputDefaultStyle;
                 let borderStyle = classes.targetInputDefaultStyle;
                 if (filteredMapping.length > 1) {
@@ -135,15 +135,15 @@ const AutoBindParameterMappings = (props) => {
                 return <div key={`incompatible_${uid}`} className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-                    <span className={classes.mappingText}>{mapping.source_node_name + "." + getDisplayName(mapping.source_param_key_displayname,mapping.source_param_key)}</span>
+                    <span className={classes.mappingText}>{mapping?.source_node_name + "." + getDisplayName(mapping?.source_param_key_displayname,mapping?.source_param_key)}</span>
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW_DISABLED} /></span>
                   <div className={[borderStyle, classes.incompatibleDefaultStyle].join(" ")}>
                     <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
-                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + getDisplayName(mapping.target_param_key_displayname,mapping.target_param_key)}</span>
+                    <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + getDisplayName(mapping?.target_param_key_displayname,mapping?.target_param_key)}</span>
                   </div>
                   <HvButton id={index} category="ghost" icon className={classes.closeButton}
-                    onMouseOver={(e) => handleClickInfoEnter(e, mapping)} onMouseLeave={handleClickInfoLeave} ><img id={index} className={classes.infoIcon} alt='' src={ICONS.DANGER} /></HvButton>
+                    onMouseOver={(e) => onMouseHover(e, mapping)} onMouseLeave={onMouseHoverExit} ><img id={index} className={classes.infoIcon} alt='' src={ICONS.DANGER} /></HvButton>
                 </div>
               })
           }

@@ -3,7 +3,7 @@ import { closeConfirmation } from './store/confirmationSlice';
 
 const useConfirmation = () => {
   const dispatch = useDispatch();
-  const { openConfirmation, titleId, message, onSubmitCallBackFn, variant, submitButtonText } = useSelector(
+  const { openConfirmation, titleId, message, onSubmitCallBackFn, variant, submitButtonText, onCloseCallBackFn } = useSelector(
     (state) => {
       return {
         openConfirmation: state.confirmationStore.openConfirmation,

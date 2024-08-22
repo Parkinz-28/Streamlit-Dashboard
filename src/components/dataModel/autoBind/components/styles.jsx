@@ -117,6 +117,7 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvListItem-root": {
       paddingLeft: 4,
+      marginBottom: 4
     },
     "& .inputBorderContainer": {
       backgroundColor: "none",
@@ -368,9 +369,10 @@ const useStyles = makeStyles((theme) => ({
   },
   excutedNode: {
     borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
-    paddingLeft: 5,
+    marginLeft: 3,
     display: "flex",
-    height: "31px",
+    height: "20px",
+    marginTop:'6px'
   },
   outdatedStyle: {
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
@@ -420,7 +422,8 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   closeBtn: {
-    width: "30px",
+    width: "15px",
+    paddingRight:'3px',
     "& .HvIconBase-s":{
       width: 13,
       height: 13

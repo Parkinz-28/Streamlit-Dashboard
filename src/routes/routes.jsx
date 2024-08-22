@@ -49,9 +49,8 @@ const AppRoutes = (props) => (
       element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
     />
     <Route
-      exact
       path={`/${ROUTECONSTANT.BannerSettings}`}
-      element={<BannerDashboardPage />}
+      element={props.isBannerRole && props.loadMainPage ? <BannerDashboardPage /> :  <NoAccess /> }
     />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
@@ -60,7 +59,9 @@ const AppRoutes = (props) => (
 );
 
 AppRoutes.propTypes = {
-  isNotAuthorised: PropTypes.bool
+  isNotAuthorised: PropTypes.bool,
+  isBannerRole: PropTypes.bool,
+  loadMainPage: PropTypes.bool
 };
 
 export default React.memo(AppRoutes);

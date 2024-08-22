@@ -17,6 +17,7 @@ import {
     HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
+import { projectStatus } from "@core/enums";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE } from "@core/constants";
@@ -46,10 +47,12 @@ const ProjectMemberDialog = (props) => {
         searchAllMember,
         memberDialogCss,
         memberRoleDetails,
+        isProjectOwner,
         isAddToJoinButtonShow,
         isAddToJoinReqPending,
         isArchivedProject,
         searchedMemberRoleDetails,
+        unapprovedMemberList,
         //Importing Functions
         getAccess,
         onAddMemberClick,
@@ -63,7 +66,10 @@ const ProjectMemberDialog = (props) => {
         getMembersSuggestions,
         searchValueMemberChange,
         closeProjectMemberDialog,
-        openJoinProjectDialogHandler
+        openJoinProjectDialogHandler,
+        approvedRejectRequestHandler,
+        unapproveProjectRoleChangeHandler,
+        unapprovedRoleDescriptionChangeHandler
     } = useProjectMemberDialog(props);
 
     const classes = useStyles();
@@ -198,7 +204,6 @@ const ProjectMemberDialog = (props) => {
         }
     };
 
-
     const renderRoleDropdown = (role, index) => {
         if (!checkReadOnlyMode()) {
             return (
@@ -235,7 +240,7 @@ const ProjectMemberDialog = (props) => {
         }
     };
 
-    const renderRoleRevoke = (role, index) => {
+    const renderRoleRevoke = (role) => {
         return <div>
             <HvButton
                 category="ghost"
@@ -273,7 +278,7 @@ const ProjectMemberDialog = (props) => {
             </div>
             {renderRoleDesInput(role, index)}
             {renderRoleDropdown(role, index)}
-            {!checkReadOnlyMode() ? renderRoleRevoke(role, index) : ""}
+            {!checkReadOnlyMode() ? renderRoleRevoke(role) : ""}
         </div>
     );
 
@@ -332,7 +337,97 @@ const ProjectMemberDialog = (props) => {
                 </HvButton>
             </div>)
         )
-    }
+    };
+
+    const renderRoleDesInputPendingApproval = (role, index) => {
+        return (
+            <Controller
+                name={ROLEDESCRIPTIONVALUE + [role?.user_id]}
+                control={control}
+                render={({ field: { name } }) => (
+                    <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 30) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
+                        <HvInput
+                            id={"roleDescription_value"}
+                            key={role?.user_id}
+                            className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescriptionUapp}`}
+                            name={name}
+                            status={parseStatus(name)}
+                            statusMessage={parseStatusMessage(name)}
+                            value={role?.role_desc}
+                            disabled={role?.is_restricted_app_role}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                unapprovedRoleDescriptionChangeHandler(value, index);
+                                setValue(name, value, { shouldValidate: true });
+                            }}
+                        />
+                    </HvTooltip>
+                )}
+            />
+        );
+    };
+
+    const renderRoleDropdownPendingApproval = (role, index) => {
+        return (
+            <Controller
+                name={PROJECTROLEDROPDOWN + [role?.user_id]}
+                control={control}
+                render={({ field: { name } }) => (
+                    <HvDropdown
+                        id={"projectRole_value"}
+                        name={name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userRoleUapp}`}
+                        values={getDropdownValues(role)}
+                        singleSelectionToggle={false}
+                        disabled={role?.is_restricted_app_role}
+                        onChange={(selection) => {
+                            const value = selection?.label;
+                            unapproveProjectRoleChangeHandler(value, role, index);
+                        }}
+                    />
+                )}
+            />
+        );
+    };
+
+    const renderApproveRejectRequest = () => {
+        return unapprovedMemberList?.map((role, index) => {
+            return (
+                <div className={memberDialogCss.unApproveContainer} key={role?.user_id}>
+                    <div className={memberDialogCss.inputContainerUapp}>
+                        <div className={memberDialogCss.userProfileUapp}>
+                            <span id={"profilePic"} className={memberDialogCss.userProfilePic}>
+                                <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
+                            </span>
+                            {!role?.is_restricted_app_role ?
+                                <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                                : <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
+                                    {getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}
+                                    <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
+                                </HvTypography>}
+                        </div>
+                        {renderRoleDesInputPendingApproval(role, index)}
+                        {renderRoleDropdownPendingApproval(role, index)}
+                    </div>
+                    <div className={memberDialogCss.buttonContainerUapp}>
+                        <HvTypography className={memberDialogCss.userNoteUapp}>{role?.note}</HvTypography>
+                        <div className={memberDialogCss.userButtonSection}>
+                            <HvButton id={`approve_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Approved)} className={memberDialogCss.approveButton} >
+                                <img alt="user-info" src={ICONS.TICK_ICON}></img>
+                                {t("Approve")}
+                            </HvButton>
+                            <HvButton id={`reject_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Rejected)} className={memberDialogCss.rejectButton} >
+                                <img alt="user-info" src={ICONS.CROSS_ICON}></img>
+                                {t("Reject")}
+                            </HvButton>
+                        </div>
+                    </div>
+                </div>
+            );
+        });
+    };
 
     return (
         <HvDialog
@@ -387,6 +482,7 @@ const ProjectMemberDialog = (props) => {
                                 </div>
                             </div>
                             {openAddMember && getSearchAddMemberBox()}
+                            {!isArchivedProject && isProjectOwner && renderApproveRejectRequest()}
                             {getAllAddedMember()}
                         </div>
                     }

@@ -23,7 +23,6 @@ resources:
       ref: refs/heads/dev
 
 parameters:
-
 - name: deployQA
   displayName: Build and Deploy to QA
   type: boolean
@@ -48,7 +47,6 @@ parameters:
   displayName: Docker Scan
   type: boolean
   default: false
-
 
 stages:
 #PR Build Stage
@@ -91,7 +89,7 @@ stages:
           - ${{ if eq(parameters.securityScan, true) }}:
             - template: templates/include_blackducksecurity_scan.yaml@Template
           - ${{ if eq(parameters.dockerScan, true) }}:
-            - template: include_dockerimagescan.yaml@Template
+            - template: templates/include_dockerimagescan.yaml@Template
           - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
             - template: templates/include_push_image.yaml@Template
               parameters:
@@ -103,9 +101,12 @@ stages:
         condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
         displayName: Deploy Dev Job
         steps:
-          - template: templates/include_yaml_deploy.yaml@Template
+          - template: templates/include_replacetoken.yaml@Template
             parameters:
               root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+              sources: '**/*.yaml'
+          - template: templates/include_yaml_deploy.yaml@Template
+            parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
 # QA Build Stge
@@ -135,10 +136,13 @@ stages:
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
         displayName: Deploy Job
         steps:
+          - template: templates/include_replacetoken.yaml@Template
+            parameters:
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+              sources: '**/*.yaml'
           - template: templates/include_yaml_deploy.yaml@Template
             parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
 #API Build Stage         
   - stage: APIBuild
@@ -171,13 +175,15 @@ stages:
             inputs:
               targetType: 'inline'
               script: |
-                TagName='$(rgName)-$(Build.SourceVersion)'
+                TagName: '$(rgName)-$(Build.SourceVersion)'
                 echo "##vso[task.setvariable variable=TagName]$TagName"
-          # - template: templates/include_tagnamegenscript.yaml@Template
+          - template: templates/include_replacetoken.yaml@Template
+            parameters:
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+              sources: '**/*.yaml'
           - template: templates/include_yaml_deploy.yaml@Template
             parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
 #SIT Build Stage
   - stage: SITBuild
@@ -211,10 +217,13 @@ stages:
         dependsOn: Build 
         condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
         steps:
+          - template: templates/include_replacetoken.yaml@Template
+            parameters:
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+              sources: '**/*.yaml'
           - template: templates/include_yaml_deploy.yaml@Template
             parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
 # UAT Build Stage
   - stage: UATBuild
@@ -249,11 +258,19 @@ stages:
         dependsOn: Build
         condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/main'))
         steps:
-          - template: templates/include_tagnamegenscript.yaml@Template
+          - task: Bash@3
+            inputs:
+              targetType: 'inline'
+              script: |
+                TagName: '$(rgName)-$(Build.SourceVersion)'
+                echo "##vso[task.setvariable variable=TagName]$TagName"
+          - template: templates/include_replacetoken.yaml@Template
+            parameters:
+              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+              sources: '**/*.yaml'
           - template: templates/include_yaml_deploy.yaml@Template
             parameters:
               configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
 
 
 #Prod Build Stage

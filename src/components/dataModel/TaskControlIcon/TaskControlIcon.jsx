@@ -42,14 +42,18 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             margin: "6px 4px"
         },
         notExecutedNode: {
-            paddingLeft: 5,
+            paddingLeft: 3,
             display: "flex",
-            height: "31px",
+            height: "20px",
+            borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+            margin: "6px 0 0 3px"
         },
         excutedNode: {
-            paddingLeft: 5,
+            paddingLeft: 3,
             display: "flex",
-            height: "31px",
+            height: "20px",
+            borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+            margin: "6px 0 0 3px"
         },
         disablingText: {
             opacity: 0.4,
@@ -66,6 +70,8 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
             padding: "10px 0px 5px 5px",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
+            width:'300px',
+            overflow:'hidden'
         },
         inputIcon: {
             marginTop: '1px',
