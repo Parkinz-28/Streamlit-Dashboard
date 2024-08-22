@@ -571,7 +571,7 @@ export const DELETE_NODE = "DeleteNodeTitle";
 export const ARRESTERTYPE = "ArresterType";
 export const GETEXPORTGATORTABLE_END_POINT =
   "/ExportGatorTablesToExcel/ExportGatorTablesToExcel";
-export const ELEVATED = "Elevated";
+export const ADMINISTRATOR = "Administrator";
 export const STANDARD = "Standard";
 export const SUPER = "Super";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
@@ -591,7 +591,7 @@ export const FORMULA_SPLITTING_SYMBOL = {
   openingCurlyBracket: "(",
   closingCurlyBracket: ")"
 };
-export const NO_ROLE_MESSAGE = "expected one of the values ['Elevated', 'Super', 'Standard', 'Restricted'] for type 'role_enum'";
+export const NO_ROLE_MESSAGE = "expected one of the values ['Administrator', 'Super', 'Standard', 'Restricted'] for type 'role_enum'";
 export const WAIT_FOR_INITLIZATION = "uninitialized_public_client_application: You must call and await the initialize function before attempting to call any other MSAL API";
 export const ADDPARAMSEC = "AddParamSec";
 export const GET_TSE_TABLE_END_POINT = "/ExportMCANodesToExcel/ExportMCANodesToExcel";
@@ -666,7 +666,7 @@ export const WORKSPACE = "WORKSPACE";
 export const DELETE_MULTIPLE_TASK = "deleteMultipleTask";
 export const WORKSPACE_PUBLISHED = "WORKSPACE_PUBLISHED";
 export const WORKSPACE_CREATED = "WORKSPACE_CREATED";
-export const WORKSPACE_EDITED = "WORKSPACE_EDITED"
+export const WORKSPACE_EDITED = ["WORKSPACE_EDITED", "RENAME_NODE", "CHANGED_NODE_POSITION", "ADD_TASK_NODE", "CHANGED_NODE_STATION_TAG"];
 export const MARK_COMPLETED = "MARK_AS_COMPLETED";
 export const BLANKCANVAS = "BLANK";
 export const COPYVERSION = "COPY_VERSION";
@@ -719,3 +719,7 @@ export const PROJECT_ROLE = "project_role";
 export const OK = "OK";
 export const PROJECTROLEDROPDOWN = "projectRole";
 export const ROLEDESCRIPTIONVALUE = "roleDescription";
+export const ONE_OWNER_ERROR = "Ensure the project has at least one owner";
+export const PROJECT_REQUEST_STATUS = "project_request_status";
+export const PENDING_APPROVAL = "PendingApproval";
+export const EDIT_BANNER_SETTINGS = 'EDIT_BANNER_SETTINGS';

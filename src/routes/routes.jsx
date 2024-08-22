@@ -1,7 +1,6 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
-import { SUPER } from "@core/constants";
 
 import {
   ProjectManagement,
@@ -43,9 +42,8 @@ const AppRoutes = (props) => (
       element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
     />
     <Route
-      exact
       path={`/${ROUTECONSTANT.BannerSettings}`}
-      element={ props.rolesArray?.includes(SUPER) ? <BannerDashboardPage /> : <NoAccess />}
+      element={props.isBannerRole && props.loadMainPage ? <BannerDashboardPage /> :  <NoAccess /> }
     />
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
@@ -55,7 +53,8 @@ const AppRoutes = (props) => (
 
 AppRoutes.propTypes = {
   isNotAuthorised: PropTypes.bool,
-  rolesArray: PropTypes.string
+  isBannerRole: PropTypes.bool,
+  loadMainPage: PropTypes.bool
 };
 
 export default React.memo(AppRoutes);

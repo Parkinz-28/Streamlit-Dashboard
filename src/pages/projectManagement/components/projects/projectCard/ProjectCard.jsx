@@ -9,7 +9,6 @@ import {
   HvActionBar,
   HvCardContent,
   HvGrid,
-  HvOverflowTooltip,
   HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import {
@@ -17,8 +16,7 @@ import {
   PinSelected,
   Archives,
   ArchiveDropUp,
-  Edit,
-  Info,
+  Edit
 } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -36,7 +34,6 @@ import {
   DUPLICATE_PROJECT,
   PRIVATE,
   ROLE_PRIVILEGES,
-  PROJECT_INFO
 } from "@core/constants";
 import ProjectStatus from "./ProjectStatus";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
@@ -235,7 +232,10 @@ function ProjectCard({
       justifyContent: "flex-end",
       marginTop: '5px',
       display: "flex",
-      alignItems: 'flex-start'
+      alignItems: 'flex-start',
+      "& .HvBaseDropdown-container": {
+        width: "150px !important"
+      }
     },
     fadedTags: {
       opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
@@ -274,7 +274,7 @@ function ProjectCard({
     },
     {
       id: ARCHIVE,
-      label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} />,
+      label: t("ArchiveProjectLabel"),
       icon: <Archives />,
     }
   ]
@@ -283,25 +283,18 @@ function ProjectCard({
     return status.toUpperCase() === projectStatus?.Archived.toUpperCase()
     ? {
         id: UNARCHIVE,
-        label: <HvOverflowTooltip data={t("UnarchiveLabel")} id="unarchive-label" />,
+        label: t("UnarchiveLabel"),
         icon: <ArchiveDropUp />,
       }
     : {
         id: ARCHIVE,
-        label: <HvOverflowTooltip data={t("ArchiveProjectLabel")} id="archive-label" />,
+        label: t("Archive"),
         icon: <Archives />,
       }
   }
 
-  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
-    ? [
-        {
-          id: PROJECT_INFO,
-          label: <HvOverflowTooltip data={"Project Info"} />,
-          icon: <Info />,
-        },
-      ]
-    : data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase()
+  const dropDownMenus = checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT) &&
+  data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase()
     ? [
       projectStatusData(data.status) 
       ]

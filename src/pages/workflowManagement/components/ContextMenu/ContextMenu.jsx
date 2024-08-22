@@ -201,7 +201,6 @@ const ContextMenu = (props) => {
             onPointerDown={(e) => {
               setFontSize(data.fontSize);
               setDropDownOpen(false)
-              setSaveButton(false);
             }}
             className={data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL}
           >

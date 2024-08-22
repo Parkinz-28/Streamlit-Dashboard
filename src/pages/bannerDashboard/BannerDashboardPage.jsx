@@ -161,7 +161,7 @@ const BannerDashboardPage = (props) => {
     bannerContentStyle: {
       display: "flex",
       paddingTop: "8px",
-      "& .HvBannerContent": {
+      "& .HvBannerContent-baseVariant": {
         height: "48px !important"
       },
       "& .HvActionContainer-actionContainer": {

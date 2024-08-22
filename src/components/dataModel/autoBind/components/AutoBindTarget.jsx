@@ -20,6 +20,7 @@ const AutoBindTarget = (props) => {
     const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
     const targetColumnSuggestions = useSelector((state) => state.autoBindStore.targetColumnSuggestions);
     const hasError = useSelector((state) => state.autoBindStore.hasError);
+    const sourceSuggestions = useSelector((state) => state.autoBindStore.sourceSuggestions);
     const Status = targetNode?.nodeDetails?.execution_status;
     const nodeExcutionStyle = `${(Status === integratorStatus.Outdated ||
         Status === integratorStatus.Available)
@@ -60,14 +61,19 @@ const AutoBindTarget = (props) => {
                             id={"target-column"}
                             values={targetColumnSuggestions}
                             onChange={(selection) => handleDropdownSelection(selection)}
+                            disabled={sourceSuggestions.length === 0}
                         />
                     </div>
                 }
             </div>
         }
         {
-            hasError?.targetError &&
+            sourceSuggestions?.length > 0 && hasError?.targetError &&
             <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('SelectBindingColumn')}</HvWarningText></div>
+        }
+        {
+            sourceSuggestions?.length === 0 && hasError?.targetError &&
+            <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t('NoTargetColumnAvailable')}</HvWarningText></div>
         }
 
     </>)

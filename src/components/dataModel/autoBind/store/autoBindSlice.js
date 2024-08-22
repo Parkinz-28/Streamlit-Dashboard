@@ -1,6 +1,6 @@
 
 import { createSlice } from "@reduxjs/toolkit";
-import { NODE_TASK } from "@core/constants";
+import { NODE_TASK, INTEGRATOR } from "@core/constants";
 const initialState = {
     isDataLoading: false,
     openAutobind: false,
@@ -21,9 +21,29 @@ const initialState = {
     selectedTargetColumn: null
 };
 const hasAnySources = (state) => {
-    const suggestions = [...state.sourceSuggestions]
-        .filter((node) => !state.selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label)) || []
-    return suggestions.length > 0
+    // checking the if the node type is task and has suggestions
+    const hasTaskSuggestions = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === NODE_TASK)
+        .filter((task) => !state.selectedSourceNodes?.some((item) => item?.sourceInstance?.label === task?.label)) || []
+
+    let AllintegratorsColumnCount = 0;
+    let AllselectedintegratorsColumnCount = 0;
+
+    // checking node type is integrator
+    const Allintegrators = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === INTEGRATOR[0])
+    if (Allintegrators?.length > 0) {
+        AllintegratorsColumnCount = Allintegrators?.reduce((acc, item) => acc + item?.columns?.length, 0) // getting the total number of columns count
+    }
+
+    //checking the selected column count of type integrator
+    const Allselectedintegrators = [...state.selectedSourceNodes]?.filter((suggestion) => suggestion?.sourceInstance?.type === INTEGRATOR[0])
+    if (Allselectedintegrators?.length) {
+        AllselectedintegratorsColumnCount = Allselectedintegrators?.filter((item) => item?.selectedColumn !== '')?.length // getting the count of the selected column from dropdown
+    }
+    // if AllintegratorsColumnCount > AllselectedintegratorsColumnCount means Add Source button is enabled
+    // meaning there are still some columns to be selected if user wants to
+    const hasAnyPendingColumns = AllintegratorsColumnCount > AllselectedintegratorsColumnCount;
+
+    return hasTaskSuggestions?.length > 0 || hasAnyPendingColumns
 };
 const hasAnyEmptySource = (state) => {
     const emptySource = state.selectedSourceNodes.find((node)=> node.sourceInstance === null);
@@ -120,9 +140,9 @@ export const autoBindSlice = createSlice({
                     }
                 }
             })
-            state.canAddSource = hasAnySources(state);
             if(selectedNode?.type === NODE_TASK) {
             state.shouldRefreshParameterMappings = true;
+            state.canAddSource = hasAnySources(state);
             }
             state.hasError = false;
         },
@@ -226,16 +246,19 @@ export const autoBindSlice = createSlice({
             state.shouldRefreshParameterMappings = true;
             }
             state.hasError = {};
+            state.canAddSource = hasAnySources(state)
         },
         updateTargetColumn:(state,action)=>{
             const targetColumn = action.payload;
-           const prevSelection = state.targetColumnSuggestions.find((column)=> column.selected === true); 
+           const prevSelection = state.targetColumnSuggestions?.find((column)=> column?.selected === true); 
            if(prevSelection){
                prevSelection.selected = false;
            }
-            const selectedColumn = state.targetColumnSuggestions.find((column)=> column.label === targetColumn.label);
+           if(targetColumn) {
+            const selectedColumn = state.targetColumnSuggestions?.find((column)=> column?.label === targetColumn?.label);
             selectedColumn.selected = true;
            state.shouldRefreshParameterMappings = true;
+           }
            state.hasError = {};
         },
     }

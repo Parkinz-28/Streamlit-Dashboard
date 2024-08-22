@@ -12,7 +12,6 @@ import ComputingTaskControlPanelView from "./components/computingTaskControlPane
 import GatorTaskControlPanelView from "./components/gatorTaskControlPanel/GatorTaskControlPanelView";
 import TSEControlPanelView from "./components/TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "./components/workspaceHeader/WorkspaceHeaderView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "./components/ContextMenu/ContextMenu";
 
 import {
@@ -77,10 +76,6 @@ const WorkSpaceCanvas = (props) => {
         onPanMovement,
         openTextNode,
         headerChangeHandler,
-        openConfirmationDialog,
-        setConfirmationDialog,
-        handleSaveConfirmation,
-        confirmationDialogClose,
         setStudy,
         selection,
         setSelection,
@@ -138,11 +133,12 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader,
+        onNodeDragStop,
         selectedNodeDetails,
         redirectToHome,
         isOpenControlPanel,
-        isOpenGatorPanel
+        isOpenGatorPanel,
+        onNodeDragStart
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -203,7 +199,6 @@ const WorkSpaceCanvas = (props) => {
                             setShowPaneContext={setShowPaneContext}
                             isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
-                            handleConfirmationModal={handleConfirmationModal}
                             setTempStage={setTempStage}
                             studyFlag={studyFlag}
                             setStudyFlag={setStudyFlag}
@@ -231,7 +226,6 @@ const WorkSpaceCanvas = (props) => {
                             setOpenIntregtorDrawer={setOpenIntregtorDrawer}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
-                            buttonLoader={buttonLoader}
                             onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>
@@ -258,6 +252,8 @@ const WorkSpaceCanvas = (props) => {
                                         onInit={setReactFlowInstance}
                                         attributionPosition="top-right"
                                         onDragOver={onDragOver}
+                                        onNodeDragStop={onNodeDragStop}
+                                        onNodeDragStart={onNodeDragStart}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
                                             if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {
@@ -338,15 +334,6 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
-                        {openConfirmationDialog && (
-                            <ConfirmationDialogView
-                                onConfirmation={() => handleSaveConfirmation(true)}
-                                confirmationMsg={openConfirmationDialog}
-                                setConfirmationMsg={setConfirmationDialog}
-                                messageId={checkToDisplayConfMessage}
-                                confirmationDialogClose={confirmationDialogClose}
-                            />
-                        )}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu

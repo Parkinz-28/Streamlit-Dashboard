@@ -51,13 +51,25 @@ const initialState = {
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
-  isHomeButtonClicked:false
+  isHomeButtonClicked:false,
+  isDashboardButtonClicked: false,
+  isPublishButtonClicked: false,
+  isStudyClicked: false
 };
 
 export const workspaceManagementSlice = createSlice({
   name: "workSpaceSaveInfo",
   initialState,
   reducers: {
+    setIsStudyClicked: (state,action) => {
+      state.isStudyClicked = action.payload;
+    },
+    setIsPublishButtonClicked: (state,action) => {
+      state.isPublishButtonClicked = action.payload;
+    },
+    setIsDashboardButtonClicked: (state,action) => {
+      state.isDashboardButtonClicked = action.payload;
+    },
     setWorkspaceUsedBy: (state,action) => {
       state.workspaceUsedBy_UUID = action.payload;
     },
@@ -215,6 +227,12 @@ export const workspaceManagementSlice = createSlice({
 });
 
 export const {
+  isStudyClicked,
+  setIsStudyClicked,
+  setIsPublishButtonClicked,
+  isPublishButtonClicked,
+  isDashboardButtonClicked,
+  setIsDashboardButtonClicked,
   setProjectIconClick,
   setWorkSpaceStatus,
   setControlPanelStatus,

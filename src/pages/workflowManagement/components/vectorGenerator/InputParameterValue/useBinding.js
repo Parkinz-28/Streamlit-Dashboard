@@ -8,8 +8,10 @@ import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData, getAliasesData, resolveAliases, isSourceNodeAvailable } from '../vectorGeneratorUtil';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useBinding = (props) => {
+    const { displayDefaultConfirmation } = useConfirmationService();
     const { displayErrorSnackBar } = useSnackBarService();
     const { t } = useTranslation()
     const [displayEdit, setDisplayEdit] = useState(true);
@@ -20,7 +22,6 @@ const useBinding = (props) => {
     const [sourceNodeName, setSourceNodeName] = useState("");
     const [sourceNodeId, setSourceNodeId] = useState("");
     const [bindingItemData, setBindingItemData] = useState(null);
-    const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null);
     const [boundedPath, setBoundedPath] = useState({});
     const vectorGeneratorSource = props.vectorGeneratorSource;
@@ -38,7 +39,7 @@ const useBinding = (props) => {
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
     const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-    
+    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const taskInstanceId = searchParams?.get(ID);
     const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
     const onDataBindingIconClick = (evt, parameterName, index) => {
@@ -52,7 +53,7 @@ const useBinding = (props) => {
         displayErrorSnackBar(errorMessage)
     }
 
-    const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, name, setButtonLoader) => {
+    const boundDataCallBack = (path, sourceParamValue, sourceParamUnitValue, sourceNodeId,  origin, setButtonLoader, name = "") => {
         if (isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL) {
             displayErrorToast(t("BindingDataTypeErrorMsg"));
             setButtonLoader(false);
@@ -88,6 +89,7 @@ const useBinding = (props) => {
         setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
+        getCanvasDetails.reactFlowInstance.setEdges(getCanvasDetails.getInitialEdges)
     }
 
     const boundedVectorValue = (parameterValue) => {
@@ -107,7 +109,7 @@ const useBinding = (props) => {
             if (isSourceNodeUndefined) {
                displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
             }else{
-               setOpenConfirmationDialog(true);
+               displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { closingBindingPopup(parameterValue); }});
             }
         } else {
             if (isSourceNodeUndefined) {
@@ -184,9 +186,6 @@ const useBinding = (props) => {
         boundedPath,
         onEditBindingHandler,
         onDeleteBindingHandler,
-        openConfirmationDialog,
-        setOpenConfirmationDialog,
-        closingBindingPopup,
         boundedVectorValue,
         displayErrorToast,
         availableNodesForBinding,

@@ -28,7 +28,6 @@ const useAutoBind = () => {
     );
     const targetNode = useSelector((state) => state.workspaceStore.canvas.selectedNode);
     const targetInputModel = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.Input?.Input_jsonb);
-    const TargetColumns = useSelector((state) => state.gatorStore?.gatorRenderData?.columns);
     const initParamObject = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
     
     const getAutoBindStoreDetails = createSelector((state)=>state.autoBindStore ,(store)=>({
@@ -82,18 +81,19 @@ const useAutoBind = () => {
     const onSubmitClickHandler = () => {
         const targetValue = targetColumnSuggestions?.some(item => item.selected);
         const targetColumnKey = targetColumnSuggestions?.find(item => item.selected === true)?.key;
+        const targetColumnValidation = targetNode?.nodeDetails?.type === AGGREGATOR[0] && !targetValue;
         if (sourceSuggestions.length === 0) {
             setButtonLoader(false);
-            dispatch(setErrorState({sourceSuggestionError: true}));
+            dispatch(setErrorState({sourceSuggestionError: true, targetSuggestionError: targetColumnValidation}));
             return;
         }
         const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
         const hasAnyUnSelectedSourceColumn = selectedSourceNodes.find((node) => node.sourceInstance?.type === INTEGRATOR[0]);
         const singleSourceValidation = hasAnyUnSelectedSource && selectedSourceNodes?.length === 1
         const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.sourceInstance?.type === INTEGRATOR[0] && hasAnyUnSelectedSourceColumn?.sourceInstance?.selectedColumn === ''
-        if (singleSourceValidation || sourceColumnSuggestionValidation || targetNode?.nodeDetails?.type === AGGREGATOR[0] && !targetValue) {
+        if (singleSourceValidation || sourceColumnSuggestionValidation || targetColumnValidation) {
             setButtonLoader(false);
-            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: !targetValue}));
+            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: targetColumnValidation}));
             return;
         }
         setTimeout(() => {

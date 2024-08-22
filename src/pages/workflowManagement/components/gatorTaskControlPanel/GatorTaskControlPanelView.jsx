@@ -238,7 +238,7 @@ function GatorTaskControlPanelView(props) {
     },
     formulaButtonStyle: {
       color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
-      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.accent.acce1}`,
       backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : "",
     },
     formulaIconStyle: {
@@ -334,7 +334,7 @@ function GatorTaskControlPanelView(props) {
     controlPanelButtonStyle:{
       marginLeft: "5px",
       marginRight: "5px",
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      border: `1px solid ${theme.hv.palette.accent.acce1}`,
       "&:first-child": {
         marginRight: "5px"
       },
