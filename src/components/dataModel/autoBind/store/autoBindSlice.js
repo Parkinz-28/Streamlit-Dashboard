@@ -250,13 +250,15 @@ export const autoBindSlice = createSlice({
         },
         updateTargetColumn:(state,action)=>{
             const targetColumn = action.payload;
-           const prevSelection = state.targetColumnSuggestions.find((column)=> column.selected === true); 
+           const prevSelection = state.targetColumnSuggestions?.find((column)=> column?.selected === true); 
            if(prevSelection){
                prevSelection.selected = false;
            }
-            const selectedColumn = state.targetColumnSuggestions.find((column)=> column.label === targetColumn.label);
+           if(targetColumn) {
+            const selectedColumn = state.targetColumnSuggestions?.find((column)=> column?.label === targetColumn?.label);
             selectedColumn.selected = true;
            state.shouldRefreshParameterMappings = true;
+           }
            state.hasError = {};
         },
     }
