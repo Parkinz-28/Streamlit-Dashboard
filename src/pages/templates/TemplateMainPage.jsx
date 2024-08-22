@@ -41,7 +41,8 @@ function TemplateMainPage() {
     search,
     handleSortChange,
     handleDropDownChange,
-    selectedSortOption
+    selectedSortOption,
+    containerRef
   } = useTemplateMain();
 
   const styles = {
@@ -89,6 +90,7 @@ function TemplateMainPage() {
             disabled={disabled}
             setSelectedTemplate={setSelectedTemplate}
             search={search}
+            containerRef={containerRef}
           />
         </div>
 
@@ -153,7 +155,8 @@ TemplateMainPage.propTypes = {
   search: PropTypes.string.isRequired,
   handleSortChange: PropTypes.func.isRequired,
   handleDropDownChange: PropTypes.func.isRequired,
-  selectedSortOption: PropTypes.array.isRequired
+  selectedSortOption: PropTypes.array.isRequired,
+  containerRef:PropTypes.object.isRequired,
 };
 
 export default TemplateMainPage;

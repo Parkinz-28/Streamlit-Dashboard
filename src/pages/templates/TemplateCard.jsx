@@ -3,6 +3,7 @@ import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { Delete, Edit } from "@hitachivantara/uikit-react-icons";
+import PropTypes from 'prop-types';
 import {
     HvContainer,
     HvDropDownMenu,
@@ -126,7 +127,7 @@ const useStyles = makeStyles((theme) => ({
     },
 }));
 
-const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggle, editTemplatePopup, previousValueID }) => {
+const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggle, editTemplatePopup, previousValueID, containerRef }) => {
     const classes = useStyles();
 
     return (
@@ -134,8 +135,8 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
             {
                 templateData?.length > 0
                     ?
-                    <HvContainer className={classes.container}>
-                        {templateData?.map((data,index) => (
+                    <HvContainer ref={containerRef} className={classes.container}>
+                        {templateData?.map((data, index) => (
                             <HvContainer key={data?.id} className={classes.templateMain}>
                                 <HvTypography className={
                                     data.is_public_template === false
@@ -201,6 +202,26 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
         </>
 
     );
+};
+
+TemplateCard.propTypes = {
+    templateData: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.number.isRequired,
+        is_public_template: PropTypes.bool.isRequired,
+        is_compatible: PropTypes.bool,
+        template_name: PropTypes.string.isRequired,
+        template_desc: PropTypes.string
+    })).isRequired,
+    search: PropTypes.string.isRequired,
+    disabled: PropTypes.bool,
+    handleClick: PropTypes.func.isRequired,
+    handleToggle: PropTypes.func.isRequired,
+    editTemplatePopup: PropTypes.bool.isRequired,
+    previousValueID: PropTypes.number,
+    containerRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.instanceOf(Element) })
+    ])
 };
 
 export default TemplateCard;

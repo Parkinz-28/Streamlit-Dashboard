@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { ALL_TEMPLATE_DATA } from "@core/services/dataService/studyManagement/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,6 +41,7 @@ function useTemplateMain() {
   const dispatch = useDispatch();
   const disabled = getPrivilegesData?.application[0]?.privileges?.includes(DELETE_EDIT_PUBLIC_TEMPLATE);
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  const containerRef = useRef(null);
 
   const [editTemplate] = useMutation(EDIT_TEMPLATE);
   const [deleteTemplate] = useMutation(DELETE_TEMP);
@@ -79,6 +80,12 @@ function useTemplateMain() {
     }
   }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData, state.editTemplatePopup]);
 
+  useEffect(() => {
+      // Scroll the container to the top when templateData changes
+      if (containerRef.current) {
+          containerRef.current.scrollTop = 0;
+      }
+  }, [state.allTemplates]);
 
 
   // Handle study change
@@ -91,7 +98,7 @@ function useTemplateMain() {
       ...prevState,
       allTemplates: specificStudyData,
       navValue: studyId,
-      selectedSortOption: templateSortingDropdownOptions, // Ensure this is properly set
+      selectedSortOption: templateSortingDropdownOptions,
       search: "",
     }));
   }, [state.initialLoadTemplates, templateSortingDropdownOptions]);
@@ -273,7 +280,8 @@ function useTemplateMain() {
     search: state.search,
     handleSortChange,
     handleDropDownChange,
-    selectedSortOption: state.selectedSortOption
+    selectedSortOption: state.selectedSortOption,
+    containerRef
   };
 }
 

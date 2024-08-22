@@ -1,4 +1,5 @@
-import React from 'react'
+import React from 'react';
+import PropTypes from 'prop-types';
 import {
     HvVerticalNavigation,
     HvVerticalNavigationTree
@@ -7,11 +8,11 @@ import { makeStyles } from "@mui/styles";
 
 const TamplateNavigation = (props) => {
 
-    let newStudyArray = []
+    let newStudyArray = [];
 
-    props?.templatesNames?.map((data, i) => {
-        newStudyArray.push({ id: data.study_id, label: data.short_name })
-    })
+    props?.templatesNames?.map((data) => {
+        newStudyArray.push({ id: data.study_id, label: data.short_name });
+    });
 
     const useStyles = makeStyles((theme) => ({
         navigationWidth: {
@@ -20,7 +21,7 @@ const TamplateNavigation = (props) => {
             gap: "24px",
             minHeight: "100vh"
         }
-    }))
+    }));
 
     const classes = useStyles();
 
@@ -33,7 +34,16 @@ const TamplateNavigation = (props) => {
                 data={newStudyArray}
             />
         </HvVerticalNavigation>
-    )
-}
+    );
+};
 
-export default TamplateNavigation
+TamplateNavigation.propTypes = {
+    templatesNames: PropTypes.arrayOf(PropTypes.shape({
+        study_id: PropTypes.number.isRequired,
+        short_name: PropTypes.string.isRequired,
+    })).isRequired,
+    navValue: PropTypes.number.isRequired,
+    onChangeStudies: PropTypes.func.isRequired
+};
+
+export default TamplateNavigation;

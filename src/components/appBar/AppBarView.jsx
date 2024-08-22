@@ -113,8 +113,11 @@ const AppBarView = () => {
       },
       "& .HvBannerContent-outContainer": {
         float: "left"
-      }
+      },
     },
+    templateImg:{
+      cursor:"pointer"
+    }
   }));
   const classes = useStyles();
 
@@ -152,6 +155,7 @@ const AppBarView = () => {
             onClick={() =>Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)}
             alt=""
             src={ICONS.TEMPLATEIMAGE}
+            className={classes.templateImg}
           />
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>

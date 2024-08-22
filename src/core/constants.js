@@ -721,3 +721,5 @@ export const PROJECTROLEDROPDOWN = "projectRole";
 export const ROLEDESCRIPTIONVALUE = "roleDescription";
 export const ALPHABATICAL = "Alphabetical";
 export const RECENT = "Recent"
+export const ADMIN_ROLE ="Administrator";
+export const SUPER_ROLE="Super"
