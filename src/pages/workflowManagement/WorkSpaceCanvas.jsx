@@ -155,17 +155,7 @@ const WorkSpaceCanvas = (props) => {
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
-                    handleSaveClick={handleSaveClick}
-                    updatedAt = {updatedAt}
-                    setUpdatedAt={setUpdatedAt}
-                    reactFlowInstance={reactFlowInstance}
                     handleConfirmationModal={handleConfirmationModal}
-                    setPanel={setPanel}
-                    taskInstanceId={selectedNode?.data?.id}
-                    taskId={selectedNode?.data?.taskId}
-                    searchParams={searchParams}
-                    setSearchParams={setSearchParams}
-                    isProjectArchived={propsisProjectArchived || isPublished}
                 />)
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
