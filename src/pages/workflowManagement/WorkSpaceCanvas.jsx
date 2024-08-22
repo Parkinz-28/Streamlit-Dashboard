@@ -136,8 +136,6 @@ const WorkSpaceCanvas = (props) => {
         onNodeDragStop,
         selectedNodeDetails,
         redirectToHome,
-        isOpenControlPanel,
-        isOpenGatorPanel,
         onNodeDragStart
     } = useWorkSpaceCanvas(props);
 
@@ -166,15 +164,18 @@ const WorkSpaceCanvas = (props) => {
                     setSearchParams={setSearchParams}
                     isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null && isOpenGatorPanel:
+            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
                         setPanel={setPanel}
-                        />
+                        handleConfirmationModal={handleConfirmationModal}
+                    />
                 );
-            case expandDescription !== null && isOpenControlPanel:
+            case expandDescription !== null:
                 return (
-                    <ComputingTaskControlPanelView />
+                    <ComputingTaskControlPanelView
+                        handleConfirmationModal={handleConfirmationModal}
+                    />
                 );
             default:
                 return <></>;
@@ -290,8 +291,8 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={isOpenControlPanel || isOpenGatorPanel ? classes.controlPosition : ""}
-                                                    position={isOpenControlPanel || isOpenGatorPanel ? "top-right" : "bottom-right"}
+                                                    className={false ? classes.controlPosition : ""}
+                                                    position={false ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>

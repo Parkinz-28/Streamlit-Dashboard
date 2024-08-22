@@ -13,7 +13,6 @@ import gatorReducer from "@pages/workflowManagement/components/gatorTaskControlP
 import taskUpgradeReducer from "@pages/workflowManagement/components/workspaceHeader/store/taskUpgradeSlice";
 import requestToJoinReducer from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import projectHistoryReducer from "@components/HistoryDialog/store/projectHistorySlice";
-import controlPanelReducer from "@pages/workflowManagement/components/computingTaskControlPanel/store/controlPanelSlice";
 
 export const store = configureStore({
   reducer: {
@@ -30,8 +29,7 @@ export const store = configureStore({
     autoBindStore: autoBindReducer,
     taskUpgradeStore : taskUpgradeReducer,
     requestToJoinStore: requestToJoinReducer,
-    projectHistoryStore: projectHistoryReducer,
-    controlPanelStore: controlPanelReducer
+    projectHistoryStore: projectHistoryReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: (getDefaultMiddleware) =>

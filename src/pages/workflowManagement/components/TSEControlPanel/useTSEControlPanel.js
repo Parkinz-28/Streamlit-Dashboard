@@ -8,7 +8,7 @@ import { taskExecutionStatus } from "@core/enums";
 import { DEFAULTVECTORTABNAME, MARK_SUCCESS, TSE_TASK_IDS, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ID } from "@core/constants";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setWorkSpaceStatus, setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { cleanInput } from "@core/utilities/clearInput";
@@ -36,7 +36,6 @@ const useTSETaskControlPanel = (props) => {
   const [taskHistory] = useMutation(TASK_INSTANCE_HISTORY);
   const [markAsCompleted] = useMutation(MARK_AS_COMPLETED);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-  const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
@@ -270,7 +269,7 @@ const useTSETaskControlPanel = (props) => {
         variables: {
           "workspace_id": workSpaceSliceInfo?.workSpaceId,
           "task_instance_id": taskInstanceId,
-          "client_updated_at": updatedAt
+          "client_updated_at": props.updatedAt
         }
       }).then((res) => {
         if(res?.data?.get_task_instance_data[0]?.is_outdated){
@@ -282,7 +281,7 @@ const useTSETaskControlPanel = (props) => {
           let allSourceNodeIdArray = []
           let allNodes = props.reactFlowInstance.getNodes()
           let foundNodes = []
-          dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
+          props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
           allAliasesData?.map((data) => (
             allSourceNodeIdArray?.push(data.sourceNodeId)

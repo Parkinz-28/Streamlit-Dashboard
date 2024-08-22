@@ -8,7 +8,7 @@ import {
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol, closeGatorPanel } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus, projectStatus } from "@core/enums";
-import { setUpdatePullClicked, setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { getToken } from "@core/services/authService/authService";
@@ -17,7 +17,7 @@ import { utilityServiceApiRequest } from "@core/services/authService/authConfig"
 import { useMsal } from "@azure/msal-react";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
-  ALIAS_END, ALIAS_START, EMPTY_VAL, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+  ALIAS_END, ALIAS_START, EMPTY_VAL } from "@core/constants";
 import { integratorStatus } from "@core/enums";
 import { useSearchParams } from 'react-router-dom';
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
@@ -32,7 +32,6 @@ const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const {getDisplayMessage} = useDisplayMessage();
   const { instance } = useMsal();
-  const { displayDefaultConfirmation } = useConfirmationService();
   const [showNodeInfo, setShowNodeInfo] = useState(false);
   const [updatedDataModel, setUpdatedDataModel] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -68,7 +67,6 @@ const useGatorTaskControlPanel = (props) => {
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
   const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
-  const getInitialEdges = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.getInitialEdges);
 
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
@@ -202,7 +200,6 @@ const useGatorTaskControlPanel = (props) => {
   };
 
   useEffect(() => {
-
     const taskResData = async () => {
       if(historyParamId){
         try {
@@ -347,24 +344,9 @@ const useGatorTaskControlPanel = (props) => {
     setShowNodeInfo(false);
   };
 
-  const undoUnsavedBindingConnections = () => {
-    setEdges(getInitialEdges || []);
-};
-
-  const clickOkConfirmation = () => {
-    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-    dispatch(setProjectIconClick(false));
-    dispatch(setAggregatorPanelDirty(false));
-    dispatch(closeGatorPanel());
-    setSearchParams({});
-    setTimeout(() => {
-      undoUnsavedBindingConnections();
-    }, 100)
-  };
-
   const handlePanelClose = () => {
     if (isAggregatorPanelDirty === true && !outdatedPopup) {
-      displayDefaultConfirmation({ message: "AggregatorDirtyWarningMsg", onSubmitCallBackFn: clickOkConfirmation });
+      props.handleConfirmationModal();
       setDisplayPanel(true);
       dispatch(setIsAddOrDeleteCol(false));
     }
