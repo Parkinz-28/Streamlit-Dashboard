@@ -100,7 +100,7 @@ import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { deleteNodeRequest } from "@core/services/dataService/pyUtilityService.helper";
 import { useMsal } from "@azure/msal-react";
-
+import useAutoSave from "./useAutoSave";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 const nodeTypes = {
     text: planeTextNode,
@@ -150,6 +150,7 @@ const useWorkSpaceCanvas = () => {
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
+    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode } = useAutoSave();
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -215,7 +216,7 @@ const useWorkSpaceCanvas = () => {
     const popperId = openPopper ? SIMPLE_POPPER : undefined;
     const { t } = useTranslation();
     const dispatch = useDispatch();
-
+    const [initialPosition, setInitialPosition] = useState(null);
     const [buttonLoader, setButtonLoader] = useState(false);
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
@@ -1001,6 +1002,23 @@ const useWorkSpaceCanvas = () => {
         }
     };
 
+    const onNodeDragStart = useCallback((event, node) => {
+        setInitialPosition({x: node?.position?.x, y: node?.position?.y});
+    }, [reactFlowInstance]);
+
+    const onNodeDragStop = useCallback((event, node) => {
+        if(!initialPosition) return;
+
+        const {x, y} = node.position || {};
+        const dragThreshold = 5;
+        const distance = Math.sqrt(Math.pow(x - initialPosition.x, 2) + Math.pow(y - initialPosition.y, 2));
+        if(distance > dragThreshold) {
+            autoSaveRepositionNode(node?.id, x, y);
+        }
+
+        setInitialPosition(null);
+    }, [reactFlowInstance, initialPosition]);
+
     const onDragOver = useCallback((event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = DROP_EFFECT;
@@ -1011,15 +1029,11 @@ const useWorkSpaceCanvas = () => {
         (event, node) => {
             if (isDirty || isAggregatorPanelDirty) {
                 displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }});
-                setWorkSpaceState(false)
             } else {
                 event.preventDefault();
                 setOpenContext(false);
                 setAnchorEl(null);
                 handlePanelMovement();
-                if (!outdatedPopup) {
-                    setWorkSpaceState(false);
-                }
             }
         },
         [workSpaceSliceInfo.isControlPanelChangesSaved, reactFlowInstance, isDirty, isAggregatorPanelDirty]
@@ -1141,9 +1155,7 @@ const useWorkSpaceCanvas = () => {
 
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
-            if (!outdatedPopup) {
-                setWorkSpaceState(false);
-            }
+            autoSaveDroppedNodeDetails(nodeId, newNode);
     };
 
 
@@ -2427,7 +2439,9 @@ const useWorkSpaceCanvas = () => {
         isWorkspaceOutdated,
         buttonLoader,
         selectedNodeDetails,
-        redirectToHome
+        redirectToHome,
+        onNodeDragStop,
+        onNodeDragStart
     };
 };
 
