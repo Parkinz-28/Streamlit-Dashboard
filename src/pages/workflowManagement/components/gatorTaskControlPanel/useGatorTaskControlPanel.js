@@ -6,7 +6,7 @@ import {
   GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS, GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol, closeGatorPanel } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { aggregatorPanelStatus, projectStatus } from "@core/enums";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -26,7 +26,6 @@ import { createSelector } from "@reduxjs/toolkit";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
-import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useGatorTaskControlPanel = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
@@ -353,7 +352,6 @@ const useGatorTaskControlPanel = (props) => {
     else {
       setDisplayPanel(false);
       setPanelToggle(false);
-      dispatch(closeGatorPanel());
       setSearchParams({})
     }   
   }

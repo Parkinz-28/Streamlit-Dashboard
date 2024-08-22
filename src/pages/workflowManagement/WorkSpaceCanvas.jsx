@@ -117,6 +117,8 @@ const WorkSpaceCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
+        updatedAt,
+        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
@@ -146,8 +148,6 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
-    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty;
     
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
@@ -155,6 +155,8 @@ const WorkSpaceCanvas = (props) => {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
                     handleSaveClick={handleSaveClick}
+                    updatedAt = {updatedAt}
+                    setUpdatedAt={setUpdatedAt}
                     reactFlowInstance={reactFlowInstance}
                     handleConfirmationModal={handleConfirmationModal}
                     setPanel={setPanel}
@@ -167,8 +169,8 @@ const WorkSpaceCanvas = (props) => {
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
-                        setPanel={setPanel}
                         handleConfirmationModal={handleConfirmationModal}
+                        setPanel={setPanel}
                     />
                 );
             case expandDescription !== null:
@@ -291,8 +293,8 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={false ? classes.controlPosition : ""}
-                                                    position={false ? "top-right" : "bottom-right"}
+                                                    className={panel ? classes.controlPosition : ""}
+                                                    position={panel ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
@@ -321,7 +323,6 @@ const WorkSpaceCanvas = (props) => {
                                         
                                     </ReactFlow>
                                 </div>
-                                {panel && displayControlPanel()}
                                 {openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
@@ -335,6 +336,7 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
+                        {panel && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu
