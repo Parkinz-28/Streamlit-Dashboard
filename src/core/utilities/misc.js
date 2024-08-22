@@ -1,4 +1,4 @@
-import { ADMINISTRATOR, STANDARD, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, SUPER } from "../constants";
+import { ADMINISTRATOR, STANDARD, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, SUPER, MCT_TASKID } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 
 export function createEnum(values) {
@@ -198,4 +198,37 @@ export const returnStringValue = (resolvedValue) => {
       ? convert2DArrayToString(resolvedValue)
       : resolvedValue?.toString()
     : EMPTY_VALUE;
+};
+
+export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) => {
+  const displayNameVal = (d) => d.unique_display_name ? d.unique_display_name : d.disp_name;
+  return data.map((d, index) => {
+    const displayName = displayNameVal(d);
+    const bidningStrValue = convertBindingValueToString(d.value);
+    return {
+      label:
+        selectedTaskDetails?.taskId === MCT_TASKID
+          ? `${displayName} (${bidningStrValue} ${
+              d.guiunit ? d.guiunit : ""
+            })`
+          : `${displayName} (${
+              d.value?.toString().length > 0
+                ? typeof d.value === OBJECT && !Array.isArray(d.value)
+                  ? JSON.stringify(d.value)
+                  : d.value
+                : EMPTY_VAL
+            } ${d.guiunit ? d.guiunit : ""})`,
+      value: `${displayName} (${
+        typeof d.value === OBJECT && !Array.isArray(d.value)
+          ? JSON.stringify(d.value)
+          : bidningStrValue
+      } ${d.guiunit ? d.guiunit : ""})`,
+      value_type: d.value_type,
+      selected: false,
+      disabled: d.value_type !== valueType,
+      type: d.origin,
+      index: index,
+      path: d.param_key,
+    };
+  });
 };

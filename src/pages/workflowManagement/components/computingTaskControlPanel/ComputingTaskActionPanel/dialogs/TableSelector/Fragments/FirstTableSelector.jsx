@@ -213,7 +213,7 @@ const FirstTableSelector = (props) => {
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl,
-    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, boundedPath, handleBindingNavigation, selectedTaskNodeDetails, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
+    setAnchorEl, onEditBindingHandler, onDeleteBindingHandler, handleBindingNavigation, selectedTaskNodeDetails, tempInputMetaData, initArresterInputData, autoBindClickHandler, isArchivedOrPublished } = useArresterTable(props);
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
@@ -432,7 +432,7 @@ const FirstTableSelector = (props) => {
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
           title={bindingItemData?.groupKey}
-          isAggrigator={false}
+          isAggregator={false}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           targetTaskId={selectedTaskNodeDetails?.data.taskId}
           boundDataCallBack={boundDataCallBack}
@@ -445,17 +445,8 @@ const FirstTableSelector = (props) => {
         displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingPopup}
-        path={boundedPath}
-        modelData={props.modelData}
-        handleIsDirty={() => { }}
-        inputMetaData={tempInputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={selectedTaskNodeDetails?.data?.label}
-        targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
     </div>
   );

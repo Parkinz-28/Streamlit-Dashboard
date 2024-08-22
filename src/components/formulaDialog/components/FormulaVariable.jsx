@@ -27,7 +27,7 @@ function FormulaVariable(props) {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    label, taskId,
+    label,
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
@@ -248,7 +248,6 @@ function FormulaVariable(props) {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          isMMT={false}
           taskLabel={label}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.name ?? ""}
@@ -262,13 +261,8 @@ function FormulaVariable(props) {
         displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingDialog}
-        setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        targetTaskId={taskId}
       />
     </>
   );

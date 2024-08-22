@@ -63,8 +63,6 @@ const Binding = (props) => {
     boundDataCallBack,
     handleBindNavigation,
     handleBindingRightClick,
-    selectedIndex,
-    boundedPath,
     onEditBindingHandler,
     onDeleteBindingHandler,
     boundedVectorValue,
@@ -72,7 +70,6 @@ const Binding = (props) => {
     availableNodesForBinding,
     displayEdit,
     isViewerRole,
-    currentWorkSpaceId,
     label,
     taskId
   } = useBinding(props);
@@ -129,8 +126,6 @@ const Binding = (props) => {
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
-          nodes={availableNodesForBinding}
-          workspaceId={currentWorkSpaceId}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
@@ -140,8 +135,6 @@ const Binding = (props) => {
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
           aliasesData={inputMetaData}
-          index={selectedIndex}
-          parameterName={parameterName}
           taskLabel={label}
           targetTaskId={taskId}
           isVector={true}
@@ -152,17 +145,8 @@ const Binding = (props) => {
         displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setDataBindingPopup}
-        path={boundedPath}
-        modelData={props.modelData}
-        handleIsDirty={() => {}}
-        inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={label}
-        targetTaskId={taskId}
       />
     </>
   );
