@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { ENTER, ESCAPE, BIG, MID, SMALL } from "@core/constants";
 import adjustCanvasViewport from "../../../../../core/utilities/canvasViewPortAdjust";
+import useAutoSave from "@pages/workflowManagement/useAutoSave";
 
 
 const usePlaneTextNode = (props) => {
@@ -10,7 +11,7 @@ const usePlaneTextNode = (props) => {
   const inputRef = useRef()
   const textareaRef = useRef(null);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-
+  const { autoSaveCanvasTextNode } = useAutoSave();
 
   useEffect(() => {
     if(!editText && textareaRef?.current) {
@@ -39,7 +40,10 @@ const usePlaneTextNode = (props) => {
     if (textarea) {
       const selection = window.getSelection();
       selection.removeAllRanges();
-      setEditText(true)
+      setEditText(true);
+     setTimeout(()=>{
+      autoSaveCanvasTextNode(props.id, props.xPos, props.yPos, textareaRef.current.value, props.data.fontSize); 
+      },500)
   }
 }
 

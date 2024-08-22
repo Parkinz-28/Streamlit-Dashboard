@@ -7,10 +7,10 @@ import {
   HvContainer,
   HvTypography,
   HvDropDownMenu,
-  HvLoading,
   HvBanner,
   HvGrid
 } from "@hitachivantara/uikit-react-core";
+import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { CompletedStep, Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -290,6 +290,22 @@ const useStyles = makeStyles((theme) => ({
       borderBottom: `1px solid ${theme.hv.palette.accent.acce7}`,
       paddingBottom: "8px"
     },
+  },
+  timeStamp: {
+    fontSize: "10px",
+    color: theme.hv.palette.atmosphere.atmo5,
+    paddingLeft: "4px",
+    lineHeight: "14px",
+    letterSpacing: "0.36px"
+  },
+  autoSavedText: {
+    fontSize: "10px",
+    color: theme.hv.palette.atmosphere.atmo5,
+    display: "flex",
+    alignItems: "center",
+    marginRight: "10px",
+     lineHeight: "14px",
+    letterSpacing: "0.36px"
   }
 }));
 
@@ -299,7 +315,6 @@ const WorkspaceHeaderView = (props) => {
     handleStudyTabsChange,
     selectedStudyData,
     studyShortName,
-    workSpaceSliceInfo,
     handleVersionChange,
     onCanvasMenuOptionClick,
     openSaveTemplatePopup,
@@ -320,10 +335,13 @@ const WorkspaceHeaderView = (props) => {
     isWorkspaceOutdated,
     saveDraftAggregator,
     isViewerRole,
-    currWorkspaceIsEyeCanvas
+    currWorkspaceIsEyeCanvas,
+    allVersions,
+    majorVersion,
+    isCurrentVersionPublished,
+    showVersionPopup,
+    autoUpdateTime
   } = useWorkspaceHeader(props);
-
-  const { buttonLoader } = props;
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
@@ -423,8 +441,8 @@ const WorkspaceHeaderView = (props) => {
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
       disabled:
-        workSpaceSliceInfo?.allVersions.length === 1 ||
-        workSpaceSliceInfo?.isCurrentVersionPublished || isContextOutdated,
+      allVersions?.length === 1 ||
+        isCurrentVersionPublished || isContextOutdated,
       name: DELETE_VERSIONS,
     },
     {
@@ -542,15 +560,24 @@ const WorkspaceHeaderView = (props) => {
           <HvGrid item xs={12} md={6} lg={6}>
             <div className={classes.workspaceDetailsRight}>
               {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
+                <>
+                 {autoUpdateTime &&
+                 <HvTypography className={classes.autoSavedText}>
+                     {t("LastSaved")}
+                      <HvTimeAgo
+                        className={classes.timeStamp}
+                        showSeconds={true}
+                        locale="en"
+                        timestamp={
+                          new Date(autoUpdateTime).getTime()
+                        }
+                      />
+                 </HvTypography> }
                 <div className={classes.workspaceSave}>
+                  
                   <HvButton
                     id={"save-Button"}
                     startIcon={
-                      buttonLoader ? (
-                        <HvLoading
-                          small
-                          className={classes.loaderDisplay}
-                        ></HvLoading>) :
                         <CompletedStep color={"atmo1"} />
                     }
                     disabled={props.saveButton && !saveDraftAggregator}
@@ -559,15 +586,17 @@ const WorkspaceHeaderView = (props) => {
                       props.handleSaveClick();
                     }}
                   >
-                    {!buttonLoader && t("Save")}
+                    {t("Save")}
                   </HvButton>
                 </div>
+                </>
               ) 
                :
                 (
                   ""
                 )
               }
+             
               <HvDropdown
                 id="version"
                 disabled={showTemplatePopup}
@@ -577,7 +606,7 @@ const WorkspaceHeaderView = (props) => {
                 }}
                 singleSelectionToggle={false}
                 onChange={handleVersionChange}
-                values={workSpaceSliceInfo?.allVersions?.map((data) => {
+                values={allVersions?.map((data) => {
                   return {
                     label: (
                       <VersionControlIcon
@@ -588,7 +617,7 @@ const WorkspaceHeaderView = (props) => {
                       />
                     ),
                     version: data.version_num,
-                    selected: workSpaceSliceInfo?.majorVersion === data.version_num,
+                    selected: majorVersion === data.version_num,
                   };
                 })}
                 hasTooltips={true}
@@ -682,7 +711,7 @@ const WorkspaceHeaderView = (props) => {
           }}
         />
       )}
-      { workSpaceSliceInfo?.showVersionPopup &&
+      { showVersionPopup &&
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}

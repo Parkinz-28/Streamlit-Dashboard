@@ -233,6 +233,7 @@ const useProjectMemberDialog = (props) => {
     if(status === projectStatus?.Approved){
       member[PROJECT_REQUEST_STATUS] = projectStatus?.Approved;
       addedMemberList.unshift(member);
+      setToShowUpdatedMemberToaster(true);
       setMemberRoleDetails([...addedMemberList]);
     }else{
       member[PROJECT_REQUEST_STATUS] = projectStatus?.Rejected;

@@ -649,7 +649,7 @@
   "SelectProjectRole": "Select project role",
   "FailedToGetMemberDetails": "Failed to get member details",
   "FailedToSearchMember": "Failed to search member",
-  "ProjectPermission": "Project Permission",
+  "ProjectAccessRole": "Project Role",
   "InviteGridStarUser": "Invite GridStar user...",
   "Search": "Search...",
   "AccessMessage": "Only people who have access to GridStar can be added as members to a project.",
@@ -679,7 +679,10 @@
   "Results": "Results",
   "NoUsers": "no users",
   "FailedToPublish": "Failed to publish",
+  "LastSaved": "Last saved",
   "Approve": "Approve",
   "Reject": "Reject",
-  "FailedToSaveMembers": "Failed to save project members."
+  "FailedToSaveMembers": "Failed to save project members.",
+  "NoTargetColumnAvailable": "No target column available",
+  "SelectSourceTask": "Select source task"
 }

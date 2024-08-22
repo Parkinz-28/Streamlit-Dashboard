@@ -137,9 +137,10 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader,
+        onNodeDragStop,
         selectedNodeDetails,
-        redirectToHome
+        redirectToHome,
+        onNodeDragStart
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -226,7 +227,6 @@ const WorkSpaceCanvas = (props) => {
                             updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
-                            buttonLoader={buttonLoader}
                             onHomeClick={redirectToHome}
                         />
                         <ReactFlowProvider>
@@ -253,6 +253,8 @@ const WorkSpaceCanvas = (props) => {
                                         onInit={setReactFlowInstance}
                                         attributionPosition="top-right"
                                         onDragOver={onDragOver}
+                                        onNodeDragStop={onNodeDragStop}
+                                        onNodeDragStart={onNodeDragStart}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
                                             if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {

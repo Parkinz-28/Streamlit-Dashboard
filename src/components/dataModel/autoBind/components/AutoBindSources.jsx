@@ -35,7 +35,11 @@ const AutoBindSources = (props) => {
                 if(node?.type !== INTEGRATOR[0]) {
                     return !selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label)
                 } else {                 
-                    return node
+                    const selectedData = selectedSourceNodes?.filter(item => item?.sourceInstance && item?.sourceInstance?.label === node?.label)
+                    .map(item => item?.sourceInstance?.selectedColumn)
+
+                    const existingColumn = node?.columns?.filter(col => !selectedData?.includes(col?.sourceDisplayName))
+                    return existingColumn?.length > 0
                 }
             })
             .sort((a, b) =>
@@ -252,7 +256,10 @@ const AutoBindSources = (props) => {
                         }
                     })
             }
-            {   hasError?.sourceError &&
+            {   sourceSuggestions?.length > 0 && hasError?.sourceError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("SelectSourceTask")}</HvWarningText></div>
+            }
+            {   sourceSuggestions?.length === 0 && hasError?.sourceError &&
                 <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
             }
             {

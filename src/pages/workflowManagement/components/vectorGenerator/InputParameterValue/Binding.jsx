@@ -13,7 +13,6 @@ import { ICONS } from "@assets/icons/icons";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
@@ -68,9 +67,6 @@ const Binding = (props) => {
     boundedPath,
     onEditBindingHandler,
     onDeleteBindingHandler,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    closingBindingPopup,
     boundedVectorValue,
     displayErrorToast,
     availableNodesForBinding,
@@ -168,17 +164,6 @@ const Binding = (props) => {
         taskLabel={label}
         targetTaskId={taskId}
       />
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={() => {
-            closingBindingPopup(parameterValue);
-          }}
-          messageId={t("WorkspaceDirtyWarningMsg")}
-          isVector={true}
-        />
-      )}
     </>
   );
 };
