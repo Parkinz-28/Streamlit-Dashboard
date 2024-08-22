@@ -50,34 +50,52 @@ function useTemplateMain() {
   // Fetch template data
   useEffect(() => {
     const fetchData = async () => {
-      setState(prevState => ({ ...prevState, isLoading: true }));
+      setLoadingState(true);
       try {
         const res = await fetchTemplateData();
         if (res?.data) {
-          const filterStudyId = state.userSelectedNav ?? res.data.study[0]?.study_id;
-
-          // Create a copy of the array and sort it by updated_at, newest first
-          const sortedTemplates = [...res.data.predefined_template]?.sort((a, b) =>
-            new Date(b.updated_at) - new Date(a.updated_at)
-          );
-
-          setState(prevState => ({
-            ...prevState,
-            allStudies: res?.data?.study,
-            initialLoadTemplates: sortedTemplates,
-            allTemplates: sortedTemplates?.filter(data => data?.study_id === filterStudyId),
-            isLoading: false,
-          }));
+          handleResponseData(res.data);
         }
       } catch (error) {
-        setState(prevState => ({ ...prevState, isLoading: false }));
+        setLoadingState(false);
       }
     };
-
+  
     if (!state.editTemplatePopup) {
       fetchData();
     }
   }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData, state.editTemplatePopup]);
+  
+  // Function to set loading state
+  const setLoadingState = (isLoading) => {
+    setState(prevState => ({ ...prevState, isLoading }));
+  };
+  
+  // Function to handle the response data
+  const handleResponseData = (data) => {
+    const filterStudyId = state.userSelectedNav ?? data.study[0]?.study_id;
+  
+    // Sort templates by updated_at, newest first
+    const sortedTemplates = sortTemplatesByUpdatedAt(data.predefined_template);
+  
+    setState(prevState => ({
+      ...prevState,
+      allStudies: data.study,
+      initialLoadTemplates: sortedTemplates,
+      allTemplates: filterTemplatesByStudyId(sortedTemplates, filterStudyId),
+      isLoading: false,
+    }));
+  };
+  
+  // Function to sort templates by updated_at
+  const sortTemplatesByUpdatedAt = (templates) => {
+    return [...templates].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+  };
+  
+  // Function to filter templates by study_id
+  const filterTemplatesByStudyId = (templates, studyId) => {
+    return templates.filter(data => data?.study_id === studyId);
+  };
 
   useEffect(() => {
       // Scroll the container to the top when templateData changes
@@ -200,24 +218,27 @@ function useTemplateMain() {
 
 
   const handleSortChange = useCallback((selectedOption) => {
-    if (!selectedOption || !selectedOption.value) {
+    const sortBy = selectedOption?.value;
+    if (!sortBy) {
       return;
     }
-
-    const sortBy = selectedOption.value;
+  
     let sortedTemplates = [...state.allTemplates];
-
-    if (sortBy == ALPHABATICAL) {
+  
+    if (sortBy === ALPHABATICAL) {
       sortedTemplates.sort((a, b) => a.template_name.localeCompare(b.template_name));
-    } else if (sortBy == RECENT) {
+    } else if (sortBy === RECENT) {
       sortedTemplates.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
     }
-
+  
     setState(prevState => ({
       ...prevState,
-      allTemplates: sortedTemplates
+      allTemplates: sortedTemplates,
     }));
+  
+    return; // Explicit return to satisfy the callback
   }, [state.allTemplates]);
+  
 
   const handleSlectedValue = (selectedOption) => {
     let newArr = []
@@ -236,17 +257,16 @@ function useTemplateMain() {
 
   const handleDropDownChange = (selectedOption) => {
     if (selectedOption) {
-      handleSortChange(selectedOption)
-      handleSlectedValue(selectedOption)
+      handleSortChange(selectedOption);
+      handleSlectedValue(selectedOption);
     } else {
-      let previousValues = state.selectedSortOption
+      let previousValues = state.selectedSortOption;
       setState(prevState => ({
         ...prevState,
-        selectedSortOption: previousValues
+        selectedSortOption: previousValues,
       }));
-      state.selectedSortOption
     }
-  }
+  };
 
 
   return {

@@ -6,7 +6,6 @@ import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import DeleteConfirmatioView from '@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView';
 import { t } from 'i18next';
 import { Info } from '@hitachivantara/uikit-react-icons';
-import PropTypes from 'prop-types';
 import TemplateHeader from './TemplateHeader';
 import SortSearchTemplate from './SortSearchTeamplate';
 
@@ -124,39 +123,5 @@ function TemplateMainPage() {
     </>
   );
 }
-
-TemplateMainPage.propTypes = {
-  navValue: PropTypes.number.isRequired,
-  onChangeStudies: PropTypes.func.isRequired,
-  allStudies: PropTypes.array.isRequired,
-  allTemplates: PropTypes.array.isRequired,
-  editTemplatePopup: PropTypes.bool.isRequired,
-  setEditTemplatePopup: PropTypes.func.isRequired,
-  handleClose: PropTypes.func.isRequired,
-  displayTemplateError: PropTypes.bool.isRequired,
-  setDisplayTemplateError: PropTypes.func.isRequired,
-  canCancel: PropTypes.bool.isRequired,
-  onCancelClick: PropTypes.func.isRequired,
-  handleClick: PropTypes.func.isRequired,
-  previousValueID: PropTypes.number.isRequired,
-  handleToggle: PropTypes.func.isRequired,
-  disabled: PropTypes.bool.isRequired,
-  onSubmit: PropTypes.func.isRequired,
-  showData: PropTypes.object,
-  setInputChanged: PropTypes.func.isRequired,
-  setIsPublicChanged: PropTypes.func.isRequired,
-  setDesChanged: PropTypes.func.isRequired,
-  setPreviousValueID: PropTypes.func.isRequired,
-  enable: PropTypes.bool.isRequired,
-  setEnable: PropTypes.func.isRequired,
-  handleDelete: PropTypes.func.isRequired,
-  setSelectedTemplate: PropTypes.func.isRequired,
-  handleSearchChange: PropTypes.func.isRequired,
-  search: PropTypes.string.isRequired,
-  handleSortChange: PropTypes.func.isRequired,
-  handleDropDownChange: PropTypes.func.isRequired,
-  selectedSortOption: PropTypes.array.isRequired,
-  containerRef:PropTypes.object.isRequired,
-};
 
 export default TemplateMainPage;

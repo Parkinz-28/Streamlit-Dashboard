@@ -151,12 +151,17 @@ const AppBarView = () => {
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         <HvHeaderActions>
-          <img
-            onClick={() =>Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)}
-            alt=""
-            src={ICONS.TEMPLATEIMAGE}
-            className={classes.templateImg}
-          />
+          <a
+            href={`/${ROUTECONSTANT.TEMPLATEPAGE}`}
+            className={classes.templateImgLink} // Adjust the CSS to make it look like an image button if needed
+            aria-label="Navigate to template page"
+          >
+            <img
+              alt=""
+              src={ICONS.TEMPLATEIMAGE}
+              className={classes.templateImg}
+            />
+          </a>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>

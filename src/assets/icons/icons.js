@@ -283,7 +283,6 @@ export const ICONS = {
   USERMEMBER: UserMember,
   TEMPLATEIMAGE:TemplateImage,
   TASK_UPGRAD: TaskUpgrads,
-  USERMEMBER: UserMember,
   USERS: Users,
   AMPERSAND: Ampersand,
   PLAY: Play,

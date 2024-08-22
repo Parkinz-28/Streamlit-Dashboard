@@ -1,8 +1,7 @@
 import React from 'react';
 import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
-import { Info } from "@hitachivantara/uikit-react-icons";
-import { Delete, Edit } from "@hitachivantara/uikit-react-icons";
+import { Delete, Edit, Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from 'prop-types';
 import {
     HvContainer,
@@ -130,12 +129,19 @@ const useStyles = makeStyles((theme) => ({
 const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggle, editTemplatePopup, previousValueID, containerRef }) => {
     const classes = useStyles();
 
+    // Extracting the ternary operation into a variable for better readability and to avoid sonar error
+    const emptyStateComponent = search !== "" ? (
+        <HvEmptyState
+            title={`${t("YourSearch")} ${t("NotMatch")} `}
+            icon={<Info />}
+        />
+    ) : null;
+
     return (
         <>
             {
                 templateData?.length > 0
-                    ?
-                    <HvContainer ref={containerRef} className={classes.container}>
+                    ? <HvContainer ref={containerRef} className={classes.container}>
                         {templateData?.map((data, index) => (
                             <HvContainer key={data?.id} className={classes.templateMain}>
                                 <HvTypography className={
@@ -191,16 +197,9 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                             </HvContainer>
                         ))}
                     </HvContainer>
-                    :
-                    search !== "" ?
-                        <HvEmptyState
-                            title={`${t("YourSearch")} ${t("NotMatch")} `}
-                            icon={<Info />}
-                        /> : ""
+                    : emptyStateComponent
             }
-
         </>
-
     );
 };
 
