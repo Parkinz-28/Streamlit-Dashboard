@@ -136,6 +136,7 @@ import SaveTemplateDisable from "./SaveTemplateDisable.svg";
 import Members from "./Members.svg";
 import TaskUpgrads from "./TaskUpgrade.svg";
 import UserMember from "./UserMember.svg";
+import TemplateImage from "./TemplateImg.svg";
 import Users from "./Users.svg";
 import RejectButtonIcon from "./RejectButtonIcon.svg";
 import ApproveButtonIcon from "./ApproveButtonIcon.svg";
@@ -279,8 +280,9 @@ export const ICONS = {
   TSEICONHISTORY: TSEIconHistory,
   SAVETEMPLATEDISABLE: SaveTemplateDisable,
   MEMBERS: Members,
-  TASK_UPGRAD: TaskUpgrads,
   USERMEMBER: UserMember,
+  TEMPLATEIMAGE:TemplateImage,
+  TASK_UPGRAD: TaskUpgrads,
   USERS: Users,
   AMPERSAND: Ampersand,
   PLAY: Play,
