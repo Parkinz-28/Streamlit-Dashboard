@@ -235,8 +235,6 @@ function useTemplateMain() {
       ...prevState,
       allTemplates: sortedTemplates,
     }));
-  
-    return; // Explicit return to satisfy the callback
   }, [state.allTemplates]);
   
 

@@ -13,7 +13,6 @@ import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { ICONS } from "@assets/icons/icons";
-import { useNavigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants.js";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
 import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
@@ -120,8 +119,6 @@ const AppBarView = () => {
     }
   }));
   const classes = useStyles();
-
-  const Navigate = useNavigate();
 
   const homePage = window.location.pathname === URL_PROJECT;
   return (
