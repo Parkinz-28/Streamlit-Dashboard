@@ -10,8 +10,8 @@ import { t } from "i18next";
 function useTemplateMain() {
 
   const templateSortingDropdownOptions = [
-    { label: t("Recent"), value: "Recent", selected: true },
-    { label: t("Alphabetical"), value: "Alphabetical", selected: false }
+    { label: t("Recent"), value: RECENT, selected: true },
+    { label: t("Alphabetical"), value: ALPHABATICAL, selected: false }
   ];
 
   const [state, setState] = useState({
@@ -45,14 +45,14 @@ function useTemplateMain() {
 
   const [editTemplate] = useMutation(EDIT_TEMPLATE);
   const [deleteTemplate] = useMutation(DELETE_TEMP);
-  const [fetchTemplateData, { called }] = useLazyQuery(ALL_TEMPLATE_DATA, { fetchPolicy: "no-cache" });
+  const [fetchTemplateData] = useLazyQuery(ALL_TEMPLATE_DATA, { fetchPolicy: "no-cache" });
 
   // Fetch template data
   useEffect(() => {
     const fetchData = async () => {
       setState(prevState => ({ ...prevState, isLoading: true }));
       try {
-        const res = await fetchTemplateData({ fetchPolicy: "network-only" });
+        const res = await fetchTemplateData();
         if (res?.data) {
           const filterStudyId = state.userSelectedNav ?? res.data.study[0]?.study_id;
 
@@ -70,7 +70,6 @@ function useTemplateMain() {
           }));
         }
       } catch (error) {
-        console.log(error);
         setState(prevState => ({ ...prevState, isLoading: false }));
       }
     };
