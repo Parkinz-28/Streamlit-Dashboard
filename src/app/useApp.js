@@ -8,7 +8,7 @@ import { handleLogout } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
-import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION } from "@core/constants";
+import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION, EDIT_BANNER_SETTINGS } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
 
@@ -19,7 +19,6 @@ const useApp = () => {
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
   );
-
   const dispatch = useDispatch();
   const [loadMainPage, setLoadMainPage] = useState(false);
   const [updateRole] = useMutation(ASSIGN_MEMBER);
@@ -28,7 +27,7 @@ const useApp = () => {
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
   dispatch(setViewerRole(isViewerRole));
-
+  const isBannerRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS)
   let rolesArray = roleData?.map((str) => ({ role: str }));
   const userInfo = {
     email_id: userDetails?.username,
@@ -123,12 +122,18 @@ const useApp = () => {
       (roleData !== undefined || roleData !== null)
     );
   };
-
+  const checkSuper = ()=>{
+    if(isBannerRole === undefined){
+      setLoadMainPage(true)
+    } else {
+      setLoadMainPage(false)
+    }
+  };
   return {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
-    rolesArray
+    isBannerRole: checkSuper
   };
 };
 

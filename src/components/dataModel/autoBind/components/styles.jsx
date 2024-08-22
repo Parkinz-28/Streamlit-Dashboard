@@ -421,7 +421,8 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   closeBtn: {
-    width: "30px",
+    width: "15px",
+    paddingRight:'3px',
     "& .HvIconBase-s":{
       width: 13,
       height: 13
