@@ -239,19 +239,21 @@ function useTemplateMain() {
   
 
   const handleSlectedValue = (selectedOption) => {
-    let newArr = []
-    state.selectedSortOption?.map(option => {
+    let newArr = [];
+    state.selectedSortOption?.forEach(option => {
       if (option?.value === selectedOption?.value) {
-        newArr?.push({ ...option, selected: true })
+        newArr.push({ ...option, selected: true });
       } else {
         newArr.push({ ...option, selected: false });
       }
     });
+  
     setState(prevState => ({
       ...prevState,
       selectedSortOption: newArr
     }));
   };
+  
 
   const handleDropDownChange = (selectedOption) => {
     if (selectedOption) {
