@@ -649,7 +649,7 @@
   "SelectProjectRole": "Select project role",
   "FailedToGetMemberDetails": "Failed to get member details",
   "FailedToSearchMember": "Failed to search member",
-  "ProjectPermission": "Project Permission",
+  "ProjectAccessRole": "Project Role",
   "InviteGridStarUser": "Invite GridStar user...",
   "Search": "Search...",
   "AccessMessage": "Only people who have access to GridStar can be added as members to a project.",
