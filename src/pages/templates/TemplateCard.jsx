@@ -154,16 +154,9 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                         : t("Public")}
                                 </HvTypography>
                                 <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
+                                {console.log(data,"dataa")}
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
-                                        {!data?.is_compatible && (
-                                            <HvTypography
-                                                variant="highlightText"
-                                                className={classes.partlyCompatible}
-                                            >
-                                                {t("PartialyCompatible")}
-                                            </HvTypography>
-                                        )}
                                         <HvTypography
                                             variant="highlightText"
                                             className={classes.templateName}
