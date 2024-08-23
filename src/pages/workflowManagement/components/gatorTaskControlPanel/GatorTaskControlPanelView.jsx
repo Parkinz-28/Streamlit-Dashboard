@@ -540,7 +540,6 @@ function GatorTaskControlPanelView(props) {
                            ICONS.ROWADDGATOR
                            
                         }
-                        className={classes.formulaIconStyle}
                       />
                     }
                   >
@@ -558,7 +557,6 @@ function GatorTaskControlPanelView(props) {
                         src={
                           ICONS.ADDCOLUMN
                        }
-                        className={classes.formulaIconStyle}
                       />
                     }
                   >

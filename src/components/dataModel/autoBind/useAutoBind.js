@@ -79,21 +79,21 @@ const useAutoBind = () => {
     }
 
     const onSubmitClickHandler = () => {
-        const targetValue = targetColumnSuggestions?.some(item => item.selected);
-        const targetColumnKey = targetColumnSuggestions?.find(item => item.selected === true)?.key;
+        const targetValue = targetColumnSuggestions?.some(item => item?.selected);
+        const targetColumnKey = targetColumnSuggestions?.find(item => item?.selected === true)?.key;
         const targetColumnValidation = targetNode?.nodeDetails?.type === AGGREGATOR[0] && !targetValue;
-        if (sourceSuggestions.length === 0) {
+        if (sourceSuggestions?.length === 0) {
             setButtonLoader(false);
             dispatch(setErrorState({sourceSuggestionError: true, targetSuggestionError: targetColumnValidation}));
             return;
         }
-        const hasAnyUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || false;
-        const hasAnyUnSelectedSourceColumn = selectedSourceNodes.find((node) => node.sourceInstance?.type === INTEGRATOR[0]);
+        const hasAnyUnSelectedSource = selectedSourceNodes?.find((node) => node?.sourceInstance === null) || false;
+        const hasAnyUnSelectedSourceColumn = selectedSourceNodes?.filter((node) => node?.sourceInstance?.type === INTEGRATOR[0]);
         const singleSourceValidation = hasAnyUnSelectedSource && selectedSourceNodes?.length === 1
-        const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.sourceInstance?.type === INTEGRATOR[0] && hasAnyUnSelectedSourceColumn?.sourceInstance?.selectedColumn === ''
-        if (singleSourceValidation || sourceColumnSuggestionValidation || targetColumnValidation) {
+        const sourceColumnSuggestionValidation = hasAnyUnSelectedSourceColumn?.some(item => item?.sourceInstance?.selectedColumn === '')
+        if (hasAnyUnSelectedSource || singleSourceValidation || sourceColumnSuggestionValidation || targetColumnValidation) {
             setButtonLoader(false);
-            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: targetColumnValidation}));
+            dispatch(setErrorState({sourceSuggestionError: singleSourceValidation || hasAnyUnSelectedSource, columnSuggestionError: sourceColumnSuggestionValidation, targetSuggestionError: targetColumnValidation}));
             return;
         }
         setTimeout(() => {
@@ -104,7 +104,7 @@ const useAutoBind = () => {
                 return;
             }
             let [applied, skipped] = [appliedMappings.length, 0];
-            if (appliedMappings.length > 0 && submitCallBackFunc == null) {
+            if (appliedMappings?.length > 0 && submitCallBackFunc == null) {
                 applied = 0;
                 let defaultAliasKey = DEFAULT_ALIAS;
                 let tempBindingKeys = parseInt(
@@ -117,20 +117,20 @@ const useAutoBind = () => {
                 let deleteEdgeSourceNodeIds = [];
                 let bindingsToBeProcessed = [];
                 let bindingsToBeRemoved = [];
-                appliedMappings.forEach((map) => {
-                    const targetGroupKey = map.target_group;
+                appliedMappings?.forEach((map) => {
+                    const targetGroupKey = map?.target_group;
                     if (map?.validdatabinding) {
                         const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map?.target_param_key}.${VALUE}`);
                         const param = initParamObject[map.target_param_key];
-                        if (property.ui_type === TEXTBOX) {
+                        if (property?.ui_type === TEXTBOX) {
                             const value = param?.value;
                             const isBinding = value?.toString()?.includes(ALIAS_START);
                             if (isBinding) {
-                                const bindingKey = value.replace(ALIAS_START, "").replace(ALIAS_END, "");
+                                const bindingKey = value?.replace(ALIAS_START, "").replace(ALIAS_END, "");
                                 const binding = inputMetaDataDetails?.aliases[bindingKey]
                                 bindingsToBeRemoved.push({
                                     groupKey: targetGroupKey,
-                                    parameterKey: map.target_param_key,
+                                    parameterKey: map?.target_param_key,
                                     valueKey: VALUE,
                                     updateKey: VALUE,
                                     valueToBeDeleted: bindingKey,
@@ -149,10 +149,10 @@ const useAutoBind = () => {
                             value: `${ALIAS_START}${metaDataKey}${ALIAS_END}`
                         };
                         tempBindingKeys = tempBindingKeys + 1;
-                        sourceNodes = [...sourceNodes, map.sourcenodeid];
+                        sourceNodes = [...sourceNodes, map?.sourcenodeid];
                         bindingsToBeProcessed.push({
                             groupKey: targetGroupKey,
-                            parameterKey: map.target_param_key,
+                            parameterKey: map?.target_param_key,
                             valueKey: VALUE,
                             updateKey: VALUE,
                             value: newValue,
@@ -175,8 +175,8 @@ const useAutoBind = () => {
                     dispatch(processAutoBindings({ bindingsToBeProcessed, bindingsToBeRemoved }));
                 }
                 let deleteNodes = null;
-                if (deleteEdgeSourceNodeIds.length > 0) {
-                    deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
+                if (deleteEdgeSourceNodeIds?.length > 0) {
+                    deleteNodes = deleteEdgeSourceNodeIds?.map((nodeId) => { return nodeId.toString() })
                 }
                 if (sourceNodes?.length > 0) {
                     const nodeIds = sourceNodes?.map((id) => { return { id: id?.toString() }  })
