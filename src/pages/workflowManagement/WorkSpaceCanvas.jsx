@@ -198,7 +198,6 @@ const WorkSpaceCanvas = (props) => {
                             closAggregatorPanel={closAggregatorPanel}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
-                            setOpenIntregtorDrawer={setOpenIntregtorDrawer}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             onHomeClick={redirectToHome}
