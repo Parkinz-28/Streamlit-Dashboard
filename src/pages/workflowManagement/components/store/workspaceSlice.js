@@ -19,7 +19,6 @@ import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
   CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
  } from "@core/constants";
-import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 

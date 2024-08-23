@@ -376,7 +376,7 @@ const useArresterTable = (props) => {
       if (isSourceNodeUndefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       }else{
-        displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup('');} })
+        displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup(item);} })
       }
     } else {
       if (isSourceNodeUndefined) {
