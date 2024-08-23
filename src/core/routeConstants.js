@@ -4,9 +4,10 @@ const ROUTECONSTANT = {
   LOGIN: "login",
   NOTFOUND: "404",
   NOACCESS: "401",
-  ProjectLanding: 'projectLanding',
-  BannerSettings: "banner-settings",
+  ProjectLanding: 'project-landing',
   ARCHIVEDPROJECTS:'archived-projects',
+  TEMPLATEPAGE:"template-management",
+  BannerSettings: "banner-settings"
 }
 
 export default ROUTECONSTANT;

@@ -4,7 +4,7 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME , NO_TAG } from "@core/constants";
+import { MAX_TASK_NAME_LENGTH , NO_TAG } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const useStyles = makeStyles((theme) => ({
@@ -135,7 +135,7 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 </span>
                 <HvTooltip
                     title={
-                        label.length >= MAX_TASK_NAME && (
+                        label.length >= MAX_TASK_NAME_LENGTH && (
                             <div className={classes.tooltipValue}>
                                 <HvTypography>{label}</HvTypography>
                             </div>

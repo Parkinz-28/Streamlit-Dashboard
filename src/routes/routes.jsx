@@ -8,6 +8,7 @@ import {
   NotFound,
   NoAccess,
   ProjectDashboard,
+  Templates,
   BannerDashboardPage
 } from "../pages";
 import PropTypes from "prop-types";
@@ -48,6 +49,7 @@ const AppRoutes = (props) => (
     <Route exact path="*" element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
     <Route exact path={`/${ROUTECONSTANT.NOACCESS}`} element={<NoAccess />} />
+    <Route path={`/${ROUTECONSTANT.TEMPLATEPAGE}`} element={props.isNotAuthorised ? <NoAccess /> : <Templates/>} />
   </Routes>
 );
 

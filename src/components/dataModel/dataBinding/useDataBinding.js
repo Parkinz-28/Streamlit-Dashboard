@@ -15,7 +15,6 @@ import {
   BIND_PARAM,
   BIND_TASK,
   INITIAL_OPERATOR_VALUE,
-  MCT_TASKID,
   OBJECT,
   ORIGINS,
   STRING,
@@ -24,7 +23,7 @@ import {
   MMT_TASKID
 } from "@core/constants";
 import { taskNodeTypes } from "@core/enums";
-import { convertBindingValueToString } from "@core/utilities/misc";
+import { convertBindingValueToString, getSourceParameterDetails } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import {
   GET_INTEGRATOR_DATA,
@@ -32,7 +31,7 @@ import {
   WORKSPACE_BINDING_SOURCES
 } from "@core/services/dataService/workSpace/queries";
 import { getAliasesData, getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-
+import { createSelector } from "@reduxjs/toolkit";
 
 const useDataBinding = (props) => {
   const suggestions = [];
@@ -48,7 +47,6 @@ const useDataBinding = (props) => {
      fetchPolicy: "no-cache"
   });
   
-  const [_name,setName] = useState("");
   const [buttonLoader, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
   const [origin, setOrigin] = useState();
@@ -66,33 +64,33 @@ const useDataBinding = (props) => {
   const [sourceParamValue, setSourceParamValue] = useState(EMPTY_VAL);
   const [sourceParamUnitValue, setSourceParamUnitValue] = useState("");
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
-  const [operatorList, setOperatorList] = useState(INITIAL_OPERATOR_VALUE);
   const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
 
-  const inputMetaDataDetails = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
-  );
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
-  const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
-  const additional_configuration = useSelector(
-    (state) =>state.workspaceStore.canvas.selectedNode.additional_configuration
-  );
+
+  const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
+    inputMetaDataDetails: selectedNodeData.InputMetadata,
+    additional_configuration: selectedNodeData.additional_configuration,
+    nodeType: selectedNodeData?.nodeDetails?.type,
+    taskId: selectedNodeData?.nodeDetails?.data?.taskId,
+    targetNodeId: selectedNodeData?.nodeDetails?.data?.id
+  }));
+
+  const {inputMetaDataDetails, additional_configuration, nodeType, taskId, targetNodeId} = useSelector(getWorkSpaceStoreData);
+  
+  const getWorkSpaceSliceInfo = createSelector((state)=> state.workSpaceSaveInfo, (workSpaceInfo)=>({
+    workSpaceSliceInfo : workSpaceInfo,
+    workspaceId : workSpaceInfo.workSpaceId,
+
+  }));
+
+  const {workSpaceSliceInfo, workspaceId} = useSelector(getWorkSpaceSliceInfo);
+  
   const isGatorVectorValidationRequired = useSelector(
     (state) =>state.gatorStore?.gatorRenderData?.is_vector_validation
   );
-  const nodeType = useSelector(
-    (state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.type
-  );
-  const taskId = useSelector(
-    (state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.taskId
-  );
-  const getCanvasDetails = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
+  
 
   const { suggestedVariables, suggestedVariablesSource } = useSelector(
       (state) => {
@@ -148,8 +146,8 @@ const useDataBinding = (props) => {
     task: yup.string().required(t("TaskMsg")),
     parameter: yup.string().required(t("ParamMsg")),
   });
-  const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
-  const targetNodeStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
+  
+  const targetNodeStation = workSpaceSliceInfo?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
 
   const {
     handleSubmit,
@@ -261,15 +259,6 @@ const useDataBinding = (props) => {
           setParamValue(editParamValue);
           setValue(BIND_PARAM, editParamValue);
           setValue(t("TargetUnitOperatorValue"), operatorValue);
-          let opSeletedList = [];
-          operatorList.forEach((data) => {
-            opSeletedList.push({
-              id: data.id,
-              label: data.label,
-              selected: data.label === operatorValue,
-            });
-          });
-          setOperatorList(opSeletedList);
           setIsEditBinding(null);
           setIsTaskLoading(false);
   }
@@ -290,7 +279,7 @@ const useDataBinding = (props) => {
         {
           variables: {
             aggregatorTaskInstanceId:arr.aggregatorInstanceId,
-            workspaceId:workSpaceSliceInfo.workSpaceId || workspaceId,
+            workspaceId: workspaceId,
             aggregatorTableId: arr.tableId,
             value_type: props.valueType
           },
@@ -350,27 +339,17 @@ const useDataBinding = (props) => {
         return data?.label.toString().trim() === taskValue.toString().trim();
       });
         if (
-          selectedTaskDetails?.label?.trim() === taskValue?.trim() &&
           selectedTaskDetails?.type === taskNodeTypes.integrator
         ) {
           getIntegratorNodeData(selectedTaskDetails, taskValue);
         } else if (
-          selectedTaskDetails?.label?.trim() === taskValue?.trim() &&
           selectedTaskDetails?.type === TASK.toLowerCase()
         ) {
           setIsTaskLoading(true);
-          let aliasesEditData;
-          if (isEditBinding === 1) {
-            aliasesEditData = getAliasesData(
-              props?.bindingItemData?.value?.value,
-              inputMetaDataDetails
-            );
-            aliasesEditData = `${aliasesEditData?.path}.displayName`;
-          }
           getParameterList(
             {
               variables: {
-                workSpaceId: workSpaceSliceInfo.workSpaceId || workspaceId,
+                workSpaceId:  workspaceId,
                 source_taskid: selectedTaskDetails?.taskId,
                 source_taskinstanceid: parseFloat(selectedTaskDetails?.id),
                 value_type: props.valueType,
@@ -382,44 +361,16 @@ const useDataBinding = (props) => {
             }
           )
             .then((res) => {
-              let taskName = taskValue;
               setValue(BIND_TASK, taskValue);
               const data = res?.data?.fn_get_param_list_for_data_binding;
-              setTaskName(taskName);
+              setTaskName(taskValue);
               setOutput(data);
               let result = [];
               if (props?.parameterSelectionRule) {
                 result = showFilteredObjectList(data, props.parameterFilter);
-              } else {
-                const displayName = (d) => { return d.unique_display_name ? d.unique_display_name : d.disp_name };
-                result = data.map((d, index) => {
-                  return {
-                    label:
-                      selectedTaskDetails?.taskId === MCT_TASKID
-                        ? `${displayName(d)} (${convertBindingValueToString(
-                            d.value
-                          )} ${d.guiunit ? d.guiunit : ""})`
-                        : `${displayName(d)} (${
-                            d.value?.toString().length > 0
-                              ? typeof d.value === OBJECT &&
-                                !Array.isArray(d.value)
-                                ? JSON.stringify(d.value)
-                                : d.value
-                              : EMPTY_VAL
-                          } ${d.guiunit ? d.guiunit : ""})`,
-                    value: `${displayName(d)} (${
-                      typeof d.value === OBJECT && !Array.isArray(d.value)
-                        ? JSON.stringify(d.value)
-                        : convertBindingValueToString(d.value)
-                    } ${d.guiunit ? d.guiunit : ""})`,
-                    value_type: d.value_type,
-                    selected: false,
-                    disabled: d.value_type !== props.valueType ? true : false,
-                    type: d.origin,
-                    index: index,
-                    path: d.param_key,
-                  };
-                });
+              } else { 
+               result = getSourceParameterDetails(data, selectedTaskDetails, props.valueType);
+               
               }
               if (result.length > 0) {
                 setSuggestionParamList(result);
@@ -444,9 +395,6 @@ const useDataBinding = (props) => {
   }, [taskValue,!suggestionList.length]);
 
   const setIntegratorParamData = () => {
-    setName( (output[paramId].param_target_display_name) 
-                ? output[paramId].column_source_display_name + "." + output[paramId].param_target_display_name
-                : output[paramId].column_source_display_name + "." + output[paramId].param_source_display_name);
     setPath(output[paramId].cell_key);
     setValue(BIND_VALUE, output[paramId].value);
     const targetValue = convertBindingValueToString(output[paramId].value);
@@ -463,7 +411,6 @@ const useDataBinding = (props) => {
     const index = paramId;
     const path = output[index].param_key;
     const name = output[index].unique_display_name ? output[index].unique_display_name : output[index].disp_name;
-    setName(name);
     setPath(path);
     setValue(BIND_VALUE, output[index].value);
     const targetValue = convertBindingValueToString(output[index].value);
@@ -607,7 +554,7 @@ const useDataBinding = (props) => {
       //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
       let createEdges = checkForEdgeCreation(sourceParamValue);
       if (createEdges) {
-        getCanvasDetails.createEdgesFunction(sourceNodeId);
+        workSpaceSliceInfo.createEdgesFunction(sourceNodeId);
       }
     }
   };
@@ -637,7 +584,6 @@ const useDataBinding = (props) => {
     setValue,
     targetValue,
     sourceTargetUnit,
-    operatorList,
     taskValue,
     isTaskLoading,
     clearAllClickHandler,
@@ -651,7 +597,7 @@ const useDataBinding = (props) => {
     setSuggestionList,
     targetNodeStation,
     filteredNodes,
-    getCanvasDetails,
+    workSpaceSliceInfo,
     handleTaskDropdownToggle,
     isTaskDropdownOpen,
     isParameterDropdownOpen,

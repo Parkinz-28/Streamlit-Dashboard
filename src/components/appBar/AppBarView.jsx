@@ -12,6 +12,8 @@ import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
+import { ICONS } from "@assets/icons/icons";
+import ROUTECONSTANT from "@core/routeConstants.js";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
 import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 
@@ -110,10 +112,14 @@ const AppBarView = () => {
       },
       "& .HvBannerContent-outContainer": {
         float: "left"
-      }
+      },
     },
+    templateImg:{
+      cursor:"pointer"
+    }
   }));
   const classes = useStyles();
+
   const homePage = window.location.pathname === URL_PROJECT;
   return (
     <>
@@ -142,6 +148,17 @@ const AppBarView = () => {
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         <HvHeaderActions>
+          <a
+            href={`/${ROUTECONSTANT.TEMPLATEPAGE}`}
+            className={classes.templateImgLink} // Adjust the CSS to make it look like an image button if needed
+            aria-label="Navigate to template page"
+          >
+            <img
+              alt=""
+              src={ICONS.TEMPLATEIMAGE}
+              className={classes.templateImg}
+            />
+          </a>
           <HvButton icon overrideIconColors={false} onClick={onProfile}>
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
