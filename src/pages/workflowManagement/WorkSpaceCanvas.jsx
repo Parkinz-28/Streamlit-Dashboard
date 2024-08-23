@@ -54,7 +54,6 @@ const WorkSpaceCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        setOpenIntregtorDrawer,
         onDragOver,
         onDrop,
         handleSaveClick,
@@ -77,7 +76,6 @@ const WorkSpaceCanvas = (props) => {
         openTextNode,
         headerChangeHandler,
         setStudy,
-        selection,
         setSelection,
         setIndex,
         useCloseIfOutsideWindow,
@@ -87,7 +85,6 @@ const WorkSpaceCanvas = (props) => {
         setDeleteNodeConfirmation,
         deletNodeConfirmation,
         deleteNodeConfirmationClose,
-        setTempStage,
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
@@ -105,10 +102,7 @@ const WorkSpaceCanvas = (props) => {
         setStudyId,
         studyId,
         selectedStudies,
-        setStage,
-        stage,
         propssaveButton,
-        selectedStudyIndex,
         initialClickedData,
         setSearchParams,
         searchParams,
@@ -199,31 +193,24 @@ const WorkSpaceCanvas = (props) => {
                             setShowPaneContext={setShowPaneContext}
                             isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
-                            setTempStage={setTempStage}
                             studyFlag={studyFlag}
                             setStudyFlag={setStudyFlag}
                             setStudy={setStudy}
                             headerChangeHandler={headerChangeHandler}
                             setStudyId={setStudyId}
                             studyId={studyId}
-                            handleSaveClick={ handleSaveClick}
+                            handleSaveClick={handleSaveClick}
                             selectedStudies={selectedStudies}
-                            setStage={setStage}
-                            stage={stage}
                             setOpenDrawer={setOpenDrawer}
                             setPanel={setPanel}
                             saveButton={propssaveButton}
-                            selection={selection}
                             setSelection={setSelection}
                             setIndex={setIndex}
-                            selectedStudyIndex={selectedStudyIndex}
                             isProjectArchived={propsisProjectArchived}
                             initialClickedData={initialClickedData}
                             closAggregatorPanel={closAggregatorPanel}
-                            setSearchParams={setSearchParams}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
-                            setOpenIntregtorDrawer={setOpenIntregtorDrawer}
                             updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
@@ -282,7 +269,7 @@ const WorkSpaceCanvas = (props) => {
                                         selectionOnDrag={true}
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
-                                        onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
+                                        onSelectionContextMenu={(e,nodes) => onSelectionContextMenu(e, nodes)}
                                         onSelectionDrag={(data)=> setWorkSpaceState(false)}
                                         minZoom={0}
                                     >

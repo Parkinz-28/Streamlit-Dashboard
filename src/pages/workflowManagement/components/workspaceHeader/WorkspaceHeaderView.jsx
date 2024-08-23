@@ -747,7 +747,7 @@ const WorkspaceHeaderView = (props) => {
 WorkspaceHeaderView.propTypes = {
   isProjectArchived: PropTypes.bool,
   dropDownOpen: PropTypes.bool,
-  setDropDownOpen: PropTypes.bool,
+  setDropDownOpen: PropTypes.func,
   onHomeClick:PropTypes.func
 };
 WorkspaceHeaderView.defaultProps = {
