@@ -382,7 +382,6 @@ export const workspaceSlice = createSlice({
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
-          const resolvedValue = resolveAliases(value?.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
           loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
       handleErrors(

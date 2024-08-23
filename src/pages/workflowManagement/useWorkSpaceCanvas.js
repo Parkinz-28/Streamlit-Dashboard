@@ -2365,8 +2365,6 @@ const useWorkSpaceCanvas = () => {
         reactFlowInstance,
         workspaceloading,
         onDiscardChangesAndRefreshClick,
-        updatedAt,
-        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
