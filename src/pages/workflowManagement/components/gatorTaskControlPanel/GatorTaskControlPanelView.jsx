@@ -796,7 +796,6 @@ function GatorTaskControlPanelView(props) {
           getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
           setDisplayPanel={setDisplayPanel}
           setPanelToggle={setPanelToggle}
-          setPanel={props.setPanel}
           />
       }
       {openNewParaView && 
@@ -811,9 +810,6 @@ function GatorTaskControlPanelView(props) {
       <AddEditColumnModel />
     </>
   );
-}
-
-GatorTaskControlPanelView.propTypes = {
-  setPanel: PropTypes.func,
 };
+
 export default React.memo(GatorTaskControlPanelView);

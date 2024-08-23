@@ -17,7 +17,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
 import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
-import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, controlPanelClose } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
@@ -557,6 +557,7 @@ const useComputingTaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       setSearchParams({});
+      dispatch(controlPanelClose());
     }
     removeAllSelection()
   }

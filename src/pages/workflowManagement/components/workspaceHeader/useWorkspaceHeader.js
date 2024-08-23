@@ -11,7 +11,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose } from "../store/workspaceSlice";
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
@@ -129,7 +129,7 @@ const useWorkspaceHeader = (props) => {
     else {
       if (props.studyId !== data.study_id) {
         props.setOpenDrawer(false);
-        props.setPanel(false);
+        dispatch(controlPanelClose());
         props.setStudy(data);
         if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === updatedAt) {
           if (data?.study_id !== props.studyId) {
@@ -169,7 +169,7 @@ const useWorkspaceHeader = (props) => {
           if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
             displaySuccessSnackBar(t("DeleteVersion_Successful"));
             setSearchParams({});
-            props.setPanel(false);
+            dispatch(controlPanelClose());
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
             dispatch(setSelectedNodeDetails({}));
@@ -214,7 +214,7 @@ const useWorkspaceHeader = (props) => {
         dispatch(setSelectedDropdownVersion(selectedVersion?.version));
         dispatch(setMajorVersion(selectedVersion?.version));
         dispatch(setSelectedNodeDetails({}));
-        props.setPanel(false);
+        dispatch(controlPanelClose());
         setSearchParams({});
       }
     }

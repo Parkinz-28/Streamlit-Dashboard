@@ -59,8 +59,7 @@ const WorkSpaceCanvas = (props) => {
         onDrop,
         handleSaveClick,
         onNodeDrag,
-        panel,
-        setPanel,
+        isPanelOpen,
         openControlPanelClick,
         contextHandler,
         position,
@@ -160,7 +159,6 @@ const WorkSpaceCanvas = (props) => {
                 return (
                     <GatorTaskControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
-                        setPanel={setPanel}
                     />
                 );
             case expandDescription !== null:
@@ -204,7 +202,6 @@ const WorkSpaceCanvas = (props) => {
                             setStage={setStage}
                             stage={stage}
                             setOpenDrawer={setOpenDrawer}
-                            setPanel={setPanel}
                             saveButton={propssaveButton}
                             selection={selection}
                             setSelection={setSelection}
@@ -283,8 +280,8 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={panel ? classes.controlPosition : ""}
-                                                    position={panel ? "top-right" : "bottom-right"}
+                                                    className={isPanelOpen ? classes.controlPosition : ""}
+                                                    position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
@@ -326,7 +323,7 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
-                        {panel && displayControlPanel()}
+                        {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu

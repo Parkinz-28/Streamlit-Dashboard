@@ -118,6 +118,7 @@ const initialState = {
   isEyeCanvasPublished: false,
   assetList: [],
   isWorkspaceOutdated: false,
+  isPanelOpen: false
 };
 
 PropTypes.checkPropTypes(
@@ -673,6 +674,12 @@ export const workspaceSlice = createSlice({
       const getFileNumbers = isCTLModulationParameter(filteredKeysForFileEstimation, state.canvas.selectedNode?.Input?.initInputValues, state.canvas.selectedNode);
       state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers;
       state.OperatingPoint = null;
+    },
+    controlPanelOpen: (state) => {
+      state.isPanelOpen = true;
+    },
+    controlPanelClose: (state) => {
+      state.isPanelOpen = false;
     }
   },
 });
@@ -726,6 +733,8 @@ export const {
   setAssetList,
   getStatusOfPublishBtnOnCanvasLoad,
   getFileEstimationOnCtrlPanelLoad,
+  controlPanelOpen,
+  controlPanelClose
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
