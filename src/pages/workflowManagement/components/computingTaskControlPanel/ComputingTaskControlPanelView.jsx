@@ -351,6 +351,11 @@ function ComputingTaskControlPanelView(props) {
     nodeStatus === taskExecutionStatus.NotSaved ||
     nodeStatus === taskExecutionStatus.PreparationNeeded);
 
+  const checkCalculatingStatus = (nodeStatus === taskExecutionStatus.Initiated || 
+    nodeStatus === taskExecutionStatus.Queued ||
+    nodeStatus === taskExecutionStatus.Calculating 
+  )
+
   const checkInputOutputContainerRender = MMT_TASKID?.includes(taskId) &&
     isLoading &&
     executionStatus !== taskExecutionStatus.New &&
@@ -705,7 +710,7 @@ function ComputingTaskControlPanelView(props) {
                 )}
                 {!isArchivedOrPublished &&
                   !loadingInOut && !isLoading &&
-                  checkEditWorkSpacePriv && (
+                  checkEditWorkSpacePriv && !checkCalculatingStatus && (
                     <SaveDraftView
                       handleSaveClick={props.handleSaveClick}
                       setOutputToggle={setOutputToggle}

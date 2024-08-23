@@ -256,9 +256,11 @@ const ProjectMemberDialog = (props) => {
 
     const renderNoResults = (icon, text, noResultFoundIcon) =>
     (
-        <div className={memberDialogCss.searchNoResultFound}>
-            <img alt="user-member" src={icon} className={noResultFoundIcon}>
-            </img> <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
+        <div className={classes.noUserAvailable}>
+            <div>
+                <img alt="user-member" src={icon} className={noResultFoundIcon}>
+                </img> <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
+            </div>
         </div>
     );
 

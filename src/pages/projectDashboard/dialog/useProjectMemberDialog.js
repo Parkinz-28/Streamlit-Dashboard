@@ -53,7 +53,6 @@ const useProjectMemberDialog = (props) => {
     searchAddMember: classes.searchAddMemberButton_ForDesktop,
     dropdownReadonly: classes.field_dropdownValues_readOnly,
     inputValuesReadOnly: classes.field_inputValues_readOnly,
-    searchNoResultFound: classes.noResultFound,
     approveButton: classes.approve_button_Uapp,
     rejectButton: classes.reject_button_Uapp
   };
@@ -130,6 +129,9 @@ const useProjectMemberDialog = (props) => {
   const onSubmit = () => {
     if (isDirty) {
       updateProjectMembers();
+    }else {
+      props?.closeMemberDialog();
+      displaySuccessSnackBar(t('ProjectRoleAdded'));
     };
   };
 
@@ -438,6 +440,7 @@ const useProjectMemberDialog = (props) => {
       user?.user_id !== role?.user_id)
     setMemberRoleDetails(removedMemberDetails)
     setAddedMemberRoleDetails(removedMemberDetails)
+    setToShowUpdatedMemberToaster(true);
     dispatch(setIsMemberDialogDirty(true))
   }
 

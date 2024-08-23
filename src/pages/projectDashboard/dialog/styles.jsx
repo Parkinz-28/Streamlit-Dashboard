@@ -40,12 +40,6 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: "auto",
         border: `1px solid ${theme.hv.palette.accent.acce1}`
     },
-    noResultFoundText: {
-        fontWeight: "bold",
-        fontSize: "10px",
-        lineHeight: "60px",
-        color: theme.hv.palette.atmosphere.atmo5
-    },
     userIcon: {
         height: "48px",
         width: "48px",
@@ -83,7 +77,7 @@ const useStyles = makeStyles((theme) => ({
     suggestInput: {
         "& .HvSuggestions-list": {
             width: "300px",
-            height: "250px",
+            height: "225px",
             overflowY: "auto",
             margin: "35px -300px",
             "& .HvListItem-root.HvListItem-condensed": {
@@ -92,6 +86,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     contentScrollStyle: {
+        height: "355px",
         "@media (min-height: 600px)": {
             maxHeight: "calc(358px - ((533px - 100vh) / 2))",
         },
@@ -122,7 +117,7 @@ const useStyles = makeStyles((theme) => ({
     },
     loader: {
         width: "100%",
-        height: "200px"
+        height: "260px"
     },
     roleDescInfo: {
         width: "32px",
@@ -185,6 +180,13 @@ const useStyles = makeStyles((theme) => ({
     noUserIcon: {
         height: "48px",
         width: "48px"
+    },
+    noUserAvailable: {
+        display: "flex",
+        width: "100%",
+        height: "245px",
+        justifyContent: "center",
+        alignItems: "center"
     },
 
     //css for members project dialog

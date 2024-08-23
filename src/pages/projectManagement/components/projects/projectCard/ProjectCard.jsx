@@ -15,8 +15,7 @@ import {
   Pin,
   PinSelected,
   Archives,
-  ArchiveDropUp,
-  Edit
+  ArchiveDropUp
 } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
@@ -30,7 +29,6 @@ import {
   MAX_TAGS,
   UNARCHIVE,
   ARCHIVE,
-  EDIT_PROJECT,
   DUPLICATE_PROJECT,
   PRIVATE,
   ROLE_PRIVILEGES,
@@ -264,20 +262,6 @@ function ProjectCard({
   }));
 
   const pageStyles = useStyles();
-  
-  const contextOptions = [
-    { id: EDIT_PROJECT, label: t("EDITPROJECT"), icon: <Edit /> },
-    {
-      id: DUPLICATE_PROJECT,
-      label: t("DuplicateProjectLabel"),
-      icon: <img alt="" src={ICONS.DUPLICATE} />,
-    },
-    {
-      id: ARCHIVE,
-      label: t("ArchiveProjectLabel"),
-      icon: <Archives />,
-    }
-  ]
 
   const projectStatusData = (status) => {
     return status.toUpperCase() === projectStatus?.Archived.toUpperCase()
@@ -299,8 +283,11 @@ function ProjectCard({
       projectStatusData(data.status) 
       ]
     : [
-      contextOptions[0],
-      contextOptions[1],
+      {
+        id: DUPLICATE_PROJECT,
+        label: t("DuplicateProjectLabel"),
+        icon: <img alt="" src={ICONS.DUPLICATE} />,
+      },
       projectStatusData(data.status) 
       ];
 
