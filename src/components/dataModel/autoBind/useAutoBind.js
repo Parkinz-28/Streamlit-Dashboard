@@ -150,6 +150,12 @@ const useAutoBind = () => {
                         };
                         tempBindingKeys = tempBindingKeys + 1;
                         sourceNodes = [...sourceNodes, map?.sourcenodeid];
+                        let aliasPath = map?.source_param_path;
+                        if(map?.source_type === INTEGRATOR[0]){
+                            const [columnKey] = map?.source_param_path?.split('.'); 
+                            const selectedSource = selectedSourceNodes?.find((node)=>{ return node?.sourceInstance?.selectedColumnKey  === columnKey}) || [];
+                            aliasPath = `${selectedSource?.sourceInstance?.selectedColumn}.${map?.target_param_key}`
+                        }
                         bindingsToBeProcessed.push({
                             groupKey: targetGroupKey,
                             parameterKey: map?.target_param_key,
@@ -159,7 +165,7 @@ const useAutoBind = () => {
                             metaDataKey: metaDataKey,
                             aliasesData: {
                                 sourceNodeId: map?.sourcenodeid,
-                                path: map?.source_param_path,
+                                path: aliasPath,
                                 sourceValue: convertBindingValueToString(map?.source_value) || null,
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,

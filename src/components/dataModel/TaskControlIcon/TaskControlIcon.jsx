@@ -2,6 +2,7 @@ import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
 import { MAX_TASK_NAME_LENGTH , NO_TAG } from "@core/constants";
@@ -69,8 +70,13 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
         taskInputLabel: {
             padding: "10px 0px 5px 5px",
             textOverflow: "ellipsis",
+            whiteSpace: "nowrap"
+        },
+        taskInputLabelEllipsis: {
+            padding: "10px 0px 5px 5px",
+            textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            width:'300px',
+            width:'280px',
             overflow:'hidden'
         },
         inputIcon: {
@@ -135,19 +141,23 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 </span>
                 <HvTooltip
                     title={
-                        label.length >= MAX_TASK_NAME_LENGTH && (
+                        label?.length >= MAX_TASK_NAME_LENGTH && (
                             <div className={classes.tooltipValue}>
                                 <HvTypography>{label}</HvTypography>
                             </div>
                         )
                     }
                 >
-                    <HvTypography className={classes.taskInputLabel}>
+                    <HvTypography className={label?.length >= MAX_TASK_NAME_LENGTH ? classes.taskInputLabelEllipsis : classes.taskInputLabel}>
                         {label}
                     </HvTypography>
                 </HvTooltip>
         </div>
     );
+};
+
+TaskControlIcon.propTypes = {
+    label: PropTypes.string
 };
 
 export default React.memo(TaskControlIcon);
