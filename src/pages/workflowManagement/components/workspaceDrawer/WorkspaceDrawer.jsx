@@ -24,6 +24,8 @@ import {
   AGGREGATOR,
   INTEGRATOR,
 } from "@core/constants";
+import { current } from '@reduxjs/toolkit';
+import { PermDeviceInformationOutlined } from '@mui/icons-material';
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -289,33 +291,55 @@ const WorkspaceDrawer = (props) => {
   const taskDescriptionRefs = useRef([[]]);
   const tooltipDivRefs = useRef([[]]);
 
-  useEffect(() => {
+  const [renderCount, setRenderCount] = useState(0);
 
-    const handleResize = (i, j) => {
-      const taskDescriptionElement = taskDescriptionRefs.current[i][j];
-      console.log(`toolDescriptionElement Length: ${taskDescriptionRefs.current.length}`);
-      if (taskDescriptionElement) {
-        const scrollHeight = parseInt(taskDescriptionElement.scrollHeight, 10);
-        const elementHeight = parseInt(taskDescriptionElement.clientHeight, 10);
-        setTooltipVisibility(scrollHeight > elementHeight);
+  function getArrayDimensions(arr) {
+    let dimensions = [];
 
-        console.log(`Element height: ${elementHeight} and Scroll height: ${scrollHeight}`);
-      }
-    };
-
-    console.log(tooltipDivRefs.current);
-
-    /*for (let i = 0; i < tooltipDivRefs.current.length; i++) {
-      for (let j = 0; j < tooltipDivRefs.current[i].length; j++) {
-        const tooltipDivRef = tooltipDivRefs.current[i][j];
-        console.log(tooltipDivRef);
-        if (tooltipDivRef) {
-          tooltipDivRef.addEventListener("mousemove", () => handleResize(i, j));
-        }
+    function findDimensions(array, depth) {
+      if (Array.isArray(array)) {
+        dimensions[depth] = dimensions[depth] || 0;
+        dimensions[depth] = Math.max(dimensions[depth], array.length);
+        array.forEach(subArray => findDimensions(subArray, depth + 1));
       }
     }
 
+    findDimensions(arr, 0);
+    return dimensions;
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const handleResize = (i, j) => {
+        const taskDescriptionElement = taskDescriptionRefs.current[i][j];
+        if (taskDescriptionElement) {
+          const scrollHeight = parseInt(taskDescriptionElement.scrollHeight, 10);
+          const elementHeight = parseInt(taskDescriptionElement.clientHeight, 10);
+          setTooltipVisibility(scrollHeight > elementHeight);
+  
+          console.log(`Element height: ${elementHeight} and Scroll height: ${scrollHeight}`);
+        }
+      };
+  
+      console.log("Before return:");
+      console.log(tooltipDivRefs.current);
+  
+  
+      for (let i = 0; i < tooltipDivRefs.current.length; i++) {
+  
+        for (let j = 0; j < tooltipDivRefs.current[i].length; j++) {
+          const tooltipDivRef = tooltipDivRefs.current[i][j];
+          console.log(tooltipDivRef);
+          if (tooltipDivRef) {
+            tooltipDivRef.addEventListener("mousemove", () => handleResize(i, j));
+          }
+        }
+  
+      }
+    },500);
+
     return () => {
+      clearTimeout(timer);
       for (let i = 0; i < tooltipDivRefs.current.length; i++) {
         for (let j = 0; j < tooltipDivRefs.current[i].length; j++) {
           const tooltipDivRef = tooltipDivRefs.current[i][j];
@@ -325,7 +349,9 @@ const WorkspaceDrawer = (props) => {
           }
         }
       }
-    }*/
+      console.log("After return:");
+      console.log(tooltipDivRefs.current);
+    }
   }, []);
 
   return (
@@ -399,6 +425,8 @@ const WorkspaceDrawer = (props) => {
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index1) => (
+
+
                     <HvAccordion
                       id={"item1" + [index1]}
                       label={data?.name}
@@ -436,97 +464,99 @@ const WorkspaceDrawer = (props) => {
                               } else
                                 return insideData;
                             })
-                            .map((insideData, index2) => {
-                              if (!tooltipDivRefs.current[index1]) {
-                                tooltipDivRefs.current[index1] = [];
-                              }
-                              if (!taskDescriptionRefs.current[index1]) {
-                                taskDescriptionRefs.current[index1] = [];
-                              }
-                              return (
-                                <>
-                                  <HvListItem
-                                    draggable
-                                    key={index2}
-                                    startAdornment={
-                                      <img
-                                        alt=''
-                                        src={
-                                          getTaskIcon(insideData?.node_icons)
+                            .map((insideData, index2) => (
+                              <>
+                                <HvListItem
+                                  draggable
+                                  key={index2}
+                                  startAdornment={
+                                    <img
+                                      alt=''
+                                      src={
+                                        getTaskIcon(insideData?.node_icons)
+                                      }
+                                      className={insideData?.node_icons ? classes.tseIconStyle : classes.iconStyle}
+                                    ></img>
+                                  }
+                                  onDragStart={(event) => {
+                                    props.setDropDownOpen(false);
+                                    props.setDropDownOpenHeader(false);
+                                    event.dataTransfer.setData("text/plain", "");
+                                    event.dataTransfer.setDragImage(createDragImage(imageSrc), 0, 0);
+
+                                    onDragStart(event, JSON.stringify(insideData));
+                                    handleDragEnd();
+                                  }}
+                                  className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&
+                                    integratorNode?.length === 1) ||
+                                    (insideData?.task_type === AGGREGATOR[1] &&
+                                      aggregatorNode?.length === 1)
+                                    ? classes.disableNode
+                                    : ""
+                                    }`}
+                                >
+                                  <div className={classes.rapNameVersion}>
+                                    <HvTypography component="span"
+                                      className={`${classes.taskName}`}
+                                    >
+                                      <HvOverflowTooltip data={insideData.task_name
+                                        ? insideData.task_name
+                                        : t("NoTaskFound")}
+                                      />
+                                    </HvTypography>
+                                    <HvTypography
+                                      variant="normalText"
+                                      className={classes.versionName}
+                                    >
+                                      {insideData?.task_type === AGGREGATOR[1] ||
+                                        insideData?.task_type === INTEGRATOR[1]
+                                        ? ""
+                                        : insideData.version
+                                          ? `${"v"}${insideData.version}`
+                                          : t("NoTaskFound")}{" "}
+                                    </HvTypography>
+                                  </div>
+
+                                  {insideData.description !== "" && (
+
+                                    <div
+                                      className={classes.descriptionListStyle}
+                                      ref={(el) => {
+                                        
+                                        if (!tooltipDivRefs.current[index1]) {
+                                          tooltipDivRefs.current[index1] = [];
                                         }
-                                        className={insideData?.node_icons ? classes.tseIconStyle : classes.iconStyle}
-                                      ></img>
-                                    }
-                                    onDragStart={(event) => {
-                                      props.setDropDownOpen(false);
-                                      props.setDropDownOpenHeader(false);
-                                      event.dataTransfer.setData("text/plain", "");
-                                      event.dataTransfer.setDragImage(createDragImage(imageSrc), 0, 0);
-
-                                      onDragStart(event, JSON.stringify(insideData));
-                                      handleDragEnd();
-                                    }}
-                                    className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&
-                                      integratorNode?.length === 1) ||
-                                      (insideData?.task_type === AGGREGATOR[1] &&
-                                        aggregatorNode?.length === 1)
-                                      ? classes.disableNode
-                                      : ""
-                                      }`}
-                                  >
-                                    <div className={classes.rapNameVersion}>
-                                      <HvTypography component="span"
-                                        className={`${classes.taskName}`}
+                                        tooltipDivRefs.current[index1][index2] = el}}
+                                    >
+                                      <HvTooltip
+                                        placement="bottom-start"
+                                        title={
+                                          tooltipVisibility &&
+                                          (
+                                            <HvTypography>
+                                              {insideData.description}
+                                            </HvTypography>
+                                          )
+                                        }
                                       >
-                                        <HvOverflowTooltip data={insideData.task_name
-                                          ? insideData.task_name
-                                          : t("NoTaskFound")}
-                                        />
-                                      </HvTypography>
-                                      <HvTypography
-                                        variant="normalText"
-                                        className={classes.versionName}
-                                      >
-                                        {insideData?.task_type === AGGREGATOR[1] ||
-                                          insideData?.task_type === INTEGRATOR[1]
-                                          ? ""
-                                          : insideData.version
-                                            ? `${"v"}${insideData.version}`
-                                            : t("NoTaskFound")}{" "}
-                                      </HvTypography>
-                                    </div>
-
-                                    {insideData.description !== "" && (
-
-                                      <div
-                                        className={classes.descriptionListStyle}
-                                        ref={(el) => (tooltipDivRefs.current[index1][index2] = el)}
-                                      >
-                                        <HvTooltip
-                                          placement="bottom-start"
-                                          title={
-                                            tooltipVisibility &&
-                                            (
-                                              <HvTypography>
-                                                {insideData.description}
-                                              </HvTypography>
-                                            )
-                                          }
+                                        <HvTypography
+                                          variant="vizText"
+                                          className={classes.descriptionStyle}
+                                          ref={(el) => {
+                                            if (!taskDescriptionRefs.current[index1]) {
+                                              taskDescriptionRefs.current[index1] = [];
+                                            }
+                                            taskDescriptionRefs.current[index1][index2] = el}}
                                         >
-                                          <HvTypography
-                                            variant="vizText"
-                                            className={classes.descriptionStyle}
-                                            ref={(el) => (taskDescriptionRefs.current[index1][index2] = el)}
-                                          >
-                                            {insideData.description}
-                                          </HvTypography>
-                                        </HvTooltip>
-                                      </div>
-                                    )}
-                                  </HvListItem>
-                                </>
-                              )
-                            })
+                                          {insideData.description}
+                                        </HvTypography>
+                                      </HvTooltip>
+                                    </div>
+                                  )}
+                                </HvListItem>
+                              </>
+
+                            ))
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />
