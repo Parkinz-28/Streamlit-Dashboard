@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
@@ -24,8 +24,6 @@ import {
   AGGREGATOR,
   INTEGRATOR,
 } from "@core/constants";
-import { current } from '@reduxjs/toolkit';
-import { PermDeviceInformationOutlined } from '@mui/icons-material';
 
 const useStyles = makeStyles((theme) => ({
   headerStyle: {
@@ -254,8 +252,6 @@ const WorkspaceDrawer = (props) => {
     resourceLoading,
     onDragStart,
     handleDragEnd,
-    tooltipVisibility,
-    setTooltipVisibility,
     isExpand,
     accordionChange,
     symmetricalAsymmtricalButton,
@@ -287,72 +283,6 @@ const WorkspaceDrawer = (props) => {
       return ICONS.COMPUTINGTASK;
     }
   };
-
-  const taskDescriptionRefs = useRef([[]]);
-  const tooltipDivRefs = useRef([[]]);
-
-  const [renderCount, setRenderCount] = useState(0);
-
-  function getArrayDimensions(arr) {
-    let dimensions = [];
-
-    function findDimensions(array, depth) {
-      if (Array.isArray(array)) {
-        dimensions[depth] = dimensions[depth] || 0;
-        dimensions[depth] = Math.max(dimensions[depth], array.length);
-        array.forEach(subArray => findDimensions(subArray, depth + 1));
-      }
-    }
-
-    findDimensions(arr, 0);
-    return dimensions;
-  }
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const handleResize = (i, j) => {
-        const taskDescriptionElement = taskDescriptionRefs.current[i][j];
-        if (taskDescriptionElement) {
-          const scrollHeight = parseInt(taskDescriptionElement.scrollHeight, 10);
-          const elementHeight = parseInt(taskDescriptionElement.clientHeight, 10);
-          setTooltipVisibility(scrollHeight > elementHeight);
-  
-          console.log(`Element height: ${elementHeight} and Scroll height: ${scrollHeight}`);
-        }
-      };
-  
-      console.log("Before return:");
-      console.log(tooltipDivRefs.current);
-  
-  
-      for (let i = 0; i < tooltipDivRefs.current.length; i++) {
-  
-        for (let j = 0; j < tooltipDivRefs.current[i].length; j++) {
-          const tooltipDivRef = tooltipDivRefs.current[i][j];
-          console.log(tooltipDivRef);
-          if (tooltipDivRef) {
-            tooltipDivRef.addEventListener("mousemove", () => handleResize(i, j));
-          }
-        }
-  
-      }
-    },500);
-
-    return () => {
-      clearTimeout(timer);
-      for (let i = 0; i < tooltipDivRefs.current.length; i++) {
-        for (let j = 0; j < tooltipDivRefs.current[i].length; j++) {
-          const tooltipDivRef = tooltipDivRefs.current[i][j];
-          console.log(tooltipDivRef);
-          if (tooltipDivRef) {
-            tooltipDivRef.removeEventListener("mousemove", () => handleResize(i, j));
-          }
-        }
-      }
-      console.log("After return:");
-      console.log(tooltipDivRefs.current);
-    }
-  }, []);
 
   return (
     <aside className={classes.panelStyle}>
@@ -424,15 +354,15 @@ const WorkspaceDrawer = (props) => {
             <HvContainer className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.drawerContent1 : classes.drawerContent}  >
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
-                  (data, index1) => (
+                  (data, index) => (
 
 
                     <HvAccordion
-                      id={"item1" + [index1]}
+                      id={"item1" + [index]}
                       label={data?.name}
                       headingLevel={3}
                       className={classes.accodionStyle}
-                      key={index1}
+                      key={index}
                       onChange={() => {
                         props.setDropDownOpen(false);
                         props.setDropDownOpenHeader(false);
@@ -444,7 +374,7 @@ const WorkspaceDrawer = (props) => {
                         interactive
                         condensed
                         className={classes.listPostion}
-                        key={index1}
+                        key={index}
                       >
                         {data?.tasks?.length !== 0 ? (
                           data?.tasks
@@ -464,11 +394,11 @@ const WorkspaceDrawer = (props) => {
                               } else
                                 return insideData;
                             })
-                            .map((insideData, index2) => (
+                            .map((insideData, index) => (
                               <>
                                 <HvListItem
                                   draggable
-                                  key={index2}
+                                  key={index}
                                   startAdornment={
                                     <img
                                       alt=''
@@ -521,34 +451,16 @@ const WorkspaceDrawer = (props) => {
 
                                     <div
                                       className={classes.descriptionListStyle}
-                                      ref={(el) => {
-                                        
-                                        if (!tooltipDivRefs.current[index1]) {
-                                          tooltipDivRefs.current[index1] = [];
-                                        }
-                                        tooltipDivRefs.current[index1][index2] = el}}
                                     >
                                       <HvTooltip
                                         placement="bottom-start"
-                                        title={
-                                          tooltipVisibility &&
-                                          (
-                                            <HvTypography>
-                                              {insideData.description}
-                                            </HvTypography>
-                                          )
-                                        }
                                       >
                                         <HvTypography
                                           variant="vizText"
                                           className={classes.descriptionStyle}
-                                          ref={(el) => {
-                                            if (!taskDescriptionRefs.current[index1]) {
-                                              taskDescriptionRefs.current[index1] = [];
-                                            }
-                                            taskDescriptionRefs.current[index1][index2] = el}}
                                         >
-                                          {insideData.description}
+                                          <HvOverflowTooltip data={insideData.description 
+                                          ? insideData.description : t("No description found for this task!")} />
                                         </HvTypography>
                                       </HvTooltip>
                                     </div>
