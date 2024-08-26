@@ -24,7 +24,7 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
-import { controlPanelClose} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
@@ -355,6 +355,7 @@ const useGatorTaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       dispatch(controlPanelClose());
+      dispatch(setSelectedNodeDetails({}));
       setSearchParams({})
     }   
   }
