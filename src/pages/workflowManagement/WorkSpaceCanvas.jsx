@@ -58,8 +58,7 @@ const WorkSpaceCanvas = (props) => {
         onDrop,
         handleSaveClick,
         onNodeDrag,
-        panel,
-        setPanel,
+        isPanelOpen,
         openControlPanelClick,
         contextHandler,
         position,
@@ -88,7 +87,6 @@ const WorkSpaceCanvas = (props) => {
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
-        dataBindingNodes,
         setShowPaneContext,
         setClicked,
         setContextEvent,
@@ -104,7 +102,6 @@ const WorkSpaceCanvas = (props) => {
         selectedStudies,
         propssaveButton,
         initialClickedData,
-        setSearchParams,
         searchParams,
         selectedNode,
         setWorkSpaceState,
@@ -112,12 +109,9 @@ const WorkSpaceCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        updatedAt,
-        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique,
         saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
@@ -144,6 +138,7 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
+    
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
@@ -155,19 +150,12 @@ const WorkSpaceCanvas = (props) => {
                 return (
                     <GatorTaskControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
-                        setPanel={setPanel}
-                        handleSaveClick={handleSaveClick}
-                        />
+                    />
                 );
             case expandDescription !== null:
                 return (
                     <ComputingTaskControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
-                        setPanel={setPanel}
-                        handleSaveClick={handleSaveClick}
-                        dataBindingNodes={dataBindingNodes}
-                        setUpdatedAt={setUpdatedAt}
-                        isAliasNameUnique = {isAliasNameUnique}
                     />
                 );
             default:
@@ -202,7 +190,6 @@ const WorkSpaceCanvas = (props) => {
                             handleSaveClick={handleSaveClick}
                             selectedStudies={selectedStudies}
                             setOpenDrawer={setOpenDrawer}
-                            setPanel={setPanel}
                             saveButton={propssaveButton}
                             setSelection={setSelection}
                             setIndex={setIndex}
@@ -211,7 +198,6 @@ const WorkSpaceCanvas = (props) => {
                             closAggregatorPanel={closAggregatorPanel}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
-                            updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             onHomeClick={redirectToHome}
@@ -278,8 +264,8 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={panel ? classes.controlPosition : ""}
-                                                    position={panel ? "top-right" : "bottom-right"}
+                                                    className={isPanelOpen ? classes.controlPosition : ""}
+                                                    position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
@@ -308,7 +294,6 @@ const WorkSpaceCanvas = (props) => {
                                         
                                     </ReactFlow>
                                 </div>
-                                {panel && displayControlPanel()}
                                 {openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
@@ -322,6 +307,7 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
+                        {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu

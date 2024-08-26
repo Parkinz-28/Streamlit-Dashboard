@@ -13,7 +13,7 @@ import { cleanInput } from "@core/utilities/clearInput";
 import { setPropValue } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
-import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useTSETaskControlPanel = (props) => {
@@ -281,6 +281,8 @@ const useTSETaskControlPanel = (props) => {
       setDisplayPanel(false);
       setPanelToggle(false);
       setSearchParams({});
+      dispatch(controlPanelClose());
+      dispatch(setSelectedNodeDetails({}));
     }
   }
 
@@ -393,7 +395,7 @@ const useTSETaskControlPanel = (props) => {
     versionNum,
     searchParams,
     outdatedPopup,
-    isCanvasLocked,
+    isCanvasLocked, 
     taskInstanceId,
     taskId,
     label,

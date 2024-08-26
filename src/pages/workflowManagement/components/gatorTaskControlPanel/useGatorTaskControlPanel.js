@@ -1,53 +1,52 @@
 import { useEffect, useState } from "react";
-import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "./store/gatorSlice";
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from "react-i18next";
+import { createSelector } from "@reduxjs/toolkit";
+import { useMsal } from "@azure/msal-react";
+import { useLazyQuery, useMutation } from "@apollo/client";
+
+import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
+  ALIAS_END, ALIAS_START, EMPTY_VAL } from "@core/constants";
+import { aggregatorPanelStatus, projectStatus, integratorStatus } from "@core/enums";
+import { convertBindingValueToString } from "@core/utilities/misc";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+
 import {
   GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS, GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
-import { aggregatorPanelStatus, projectStatus } from "@core/enums";
-import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
-import useSnackBarService from "@core/utilities/useSnackBarService";
-import { useTranslation } from "react-i18next";
 import { getToken } from "@core/services/authService/authService";
-import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
-import { useMsal } from "@azure/msal-react";
-import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
-  ALIAS_END, ALIAS_START, EMPTY_VAL
-} from "@core/constants";
-import { integratorStatus } from "@core/enums";
-import { useSearchParams } from 'react-router-dom';
+import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
+
+import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
-import { createSelector } from "@reduxjs/toolkit";
-import { convertBindingValueToString } from "@core/utilities/misc";
-import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
-import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
+import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+
+import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "./store/gatorSlice";
+import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 
 const useGatorTaskControlPanel = (props) => {
-  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
-  const {getDisplayMessage} = useDisplayMessage();
   const { instance } = useMsal();
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const { getDisplayMessage } = useDisplayMessage();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+  
+  const [anchorEl, setAnchorEl] = useState(null);
   const [showNodeInfo, setShowNodeInfo] = useState(false);
   const [updatedDataModel, setUpdatedDataModel] = useState(null);
-  const [anchorEl, setAnchorEl] = useState(null);
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
-  const [getAggregatorData] = useLazyQuery(
-    GET_AGGREGATOR_DATA,
-    { fetchPolicy: "no-cache" }
-  );
-  const [saveAggregatorData] = useMutation(SAVE_AGGREGATOR_DATA);
   const [displayPanel, setDisplayPanel] = useState(false);
-  const dispatch = useDispatch();
   const [tabelStatus, setTableStatus] = useState();
   const [isReadyOnly, setReadyOnly] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
-  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId, setStudyId] = useState(0);
@@ -61,12 +60,14 @@ const useGatorTaskControlPanel = (props) => {
   const [showVersion, setShowVersion] = useState(false);
   const [studyName, setStudyName] = useState('');
   const [autoSave, setAutoSave] = useState(false);
-  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
-  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
-
+  const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
@@ -74,9 +75,7 @@ const useGatorTaskControlPanel = (props) => {
       workspaceOutdated: store?.workspaceOutdated
     })
   );
-
   const {outdatedPopup, workSpaceId, saveButton, workspaceOutdated} = useSelector(getWorkSpaceSaveInfo)
-  
   const getGatorStore = createSelector(
     (state)=> state.gatorStore,(store) => ({
         gatorRenderData: store.gatorRenderData,
@@ -89,24 +88,24 @@ const useGatorTaskControlPanel = (props) => {
     })
   );
   const {gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus} = useSelector(getGatorStore);
-  
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
-  const [isLoading, setIsLoading] = useState(false);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
-
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
   const isProjectArchive = useSelector(
     (state) =>
       state.workspaceStore.selectedProject?.projectStatus === ARCHIVED
   );
-  const isProjectArchived = isProjectArchive || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  
-  const [searchParams, setSearchParams] = useSearchParams();
+  
+  const [saveAggregatorData] = useMutation(SAVE_AGGREGATOR_DATA);
+  const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
-  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' })
-  const tableId = selectedTaskNodeDetails?.data?.tableId;
 
+  const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
+  const [getAggregatorData] = useLazyQuery(
+    GET_AGGREGATOR_DATA,
+    { fetchPolicy: "no-cache" }
+  );
   const [getParameterDataType] = useLazyQuery(
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
@@ -116,6 +115,9 @@ const useGatorTaskControlPanel = (props) => {
     { fetchPolicy: 'no-cache' }
   );
 
+  const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
+  const isProjectArchived = isProjectArchive || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  
+  const tableId = selectedTaskNodeDetails?.data?.tableId;
   const historyParamId = searchParams?.get(HISTORY);
   const expandParamLabel = searchParams?.get(EXPAND);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
@@ -146,7 +148,7 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
     if (selectedTaskNodeDetails) {
       if(!saveButton){
-        props.handleSaveClick();
+        handleSaveFunc();
       }
       setDisplayPanel(true);     
     } else {
@@ -199,7 +201,6 @@ const useGatorTaskControlPanel = (props) => {
   };
 
   useEffect(() => {
-
     const taskResData = async () => {
       if(historyParamId){
         try {
@@ -300,14 +301,14 @@ const useGatorTaskControlPanel = (props) => {
 
   const handleUpdatePulledData = () => {
     if (!saveButton && pulledStatus === integratorStatus.Outdated) {
-      props?.handleSaveClick();
+      handleSaveFunc();
       setOpenNewDataView(true);
     } else if (pulledStatus === integratorStatus.Outdated) {
       setOpenNewDataView(true);
     } else if (saveButton) {
       getUpdatedDataForIntegrator();
     } else {
-      props.handleSaveClick();
+      handleSaveFunc();
       getUpdatedDataForIntegrator();
     }
   };
@@ -353,14 +354,15 @@ const useGatorTaskControlPanel = (props) => {
     else {
       setDisplayPanel(false);
       setPanelToggle(false);
-      props.setPanel(false);
+      dispatch(controlPanelClose());
+      dispatch(setSelectedNodeDetails({}));
       setSearchParams({})
     }   
   }
 
   const saveCanvasData = () => {
     if (!saveButton && !isInputsHasAnyValidationErrors) {
-      props?.handleSaveClick(saveData);
+      handleSaveFunc(saveData);
       setSaveDraftFlag(true);
     }
     else{

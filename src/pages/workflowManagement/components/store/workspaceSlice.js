@@ -19,7 +19,6 @@ import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
   CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
  } from "@core/constants";
-import { resolveAliases } from "../vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 
@@ -118,6 +117,7 @@ const initialState = {
   isEyeCanvasPublished: false,
   assetList: [],
   isWorkspaceOutdated: false,
+  isPanelOpen: false
 };
 
 PropTypes.checkPropTypes(
@@ -381,7 +381,6 @@ export const workspaceSlice = createSlice({
       const paramObject =
         state.canvas.selectedNode.Input.Input_jsonb[groupKey][parameterKey];
         if (keyObject?.rules?.length) {
-          const resolvedValue = resolveAliases(value?.value, state?.canvas?.selectedNode?.InputMetadata, "sourceValue");
           loopingOverRules(keyObject?.rules, state.canvas.selectedNode.Input.Input_jsonb, state?.canvas?.selectedNode?.InputMetadata, state.canvas.selectedNode?.Input?.initInputValues)
         }
       handleErrors(
@@ -673,6 +672,12 @@ export const workspaceSlice = createSlice({
       const getFileNumbers = isCTLModulationParameter(filteredKeysForFileEstimation, state.canvas.selectedNode?.Input?.initInputValues, state.canvas.selectedNode);
       state.canvas.selectedNode.Input.numberOfFiles = getFileNumbers;
       state.OperatingPoint = null;
+    },
+    controlPanelOpen: (state) => {
+      state.isPanelOpen = true;
+    },
+    controlPanelClose: (state) => {
+      state.isPanelOpen = false;
     }
   },
 });
@@ -726,6 +731,8 @@ export const {
   setAssetList,
   getStatusOfPublishBtnOnCanvasLoad,
   getFileEstimationOnCtrlPanelLoad,
+  controlPanelOpen,
+  controlPanelClose
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

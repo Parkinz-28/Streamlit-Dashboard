@@ -714,7 +714,6 @@ const WorkspaceHeaderView = (props) => {
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
-          setPanel={props.setPanel}
         />
       }    
       {openSaveTemplatePopup && (
