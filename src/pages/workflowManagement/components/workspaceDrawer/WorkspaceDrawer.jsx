@@ -452,7 +452,7 @@ const WorkspaceDrawer = (props) => {
                                     <div
                                       className={classes.descriptionListStyle}
                                     >
-                                      <HvTooltip
+                                      <HvTypography
                                         placement="bottom-start"
                                       >
                                         <HvTypography
@@ -462,7 +462,7 @@ const WorkspaceDrawer = (props) => {
                                           <HvOverflowTooltip data={insideData.description 
                                           ? insideData.description : t("No description found for this task!")} />
                                         </HvTypography>
-                                      </HvTooltip>
+                                      </HvTypography>
                                     </div>
                                   )}
                                 </HvListItem>
