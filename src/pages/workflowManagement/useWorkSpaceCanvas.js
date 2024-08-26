@@ -987,9 +987,7 @@ const useWorkSpaceCanvas = () => {
     };
 
     const onNodeDragStart = useCallback((event, node) => {
-        if(node.type === NODE_TASK){
-            setInitialPosition({x: node?.position?.x, y: node?.position?.y});
-        }
+        setInitialPosition({x: node?.position?.x, y: node?.position?.y});
     }, [reactFlowInstance]);
 
     const onNodeDragStop = useCallback((event, node) => {
