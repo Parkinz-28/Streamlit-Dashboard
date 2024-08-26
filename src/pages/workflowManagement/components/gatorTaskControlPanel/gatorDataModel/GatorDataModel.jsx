@@ -356,7 +356,6 @@ function GatorDataModel(props) {
       marginLeft: 5,
       fontSize: "12px",
       lineHeight: "16px",
-      "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
       fontWeight: "bolder",
     },
     headerStyles: {

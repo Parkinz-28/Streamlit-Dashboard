@@ -11,8 +11,8 @@ import { MAT_FILES } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
     contentStyle: {
-      marginTop: 30,
-      marginLeft: 300,
+      marginTop: "3%",
+      marginLeft: "35%",
       fontWeight: "200" 
      },
      buttonStyle: {
@@ -22,15 +22,15 @@ const useStyles = makeStyles((theme) => ({
         borderRadius: "2px"
     },
     iconStyle: {
-        marginTop: 70,
-        marginLeft: 360   
+        marginTop: "10%",
+        marginLeft: "45%"   
     },
     buttonTextStyles: {
         color: theme.hv.palette.accent.acce8,
     },
     panelstyle: {
-        marginTop: 200,
-        marginLeft: 360
+        marginTop: "30%",
+        marginLeft: "45%"
     },
     panelButtonstyle: {
         marginTop: 30,

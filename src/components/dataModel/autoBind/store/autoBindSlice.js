@@ -239,10 +239,11 @@ export const autoBindSlice = createSlice({
             }) || [];
         },
         updateSourceColumnName: (state, action) => {
-            const { sourceNodeName, selectedSourceColumn, precedence } = action.payload; 
+            const { sourceNodeName, selectedSourceColumn,selectedSourceColumnKey, precedence } = action.payload; 
             const selectedSource = state.selectedSourceNodes.find((column) => column?.sourceInstance?.nodeId === sourceNodeName?.nodeId && column?.precedence === precedence);
             if(selectedSource?.sourceInstance) {
             selectedSource.sourceInstance.selectedColumn = selectedSourceColumn
+            selectedSource.sourceInstance.selectedColumnKey = selectedSourceColumnKey
             state.shouldRefreshParameterMappings = true;
             }
             state.hasError = {};

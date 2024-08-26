@@ -152,15 +152,17 @@ const useAutoBindSources = (props) => {
 
         return filteredColumns.map(item => {
             return {
+                key: item?.key,
                 label: item?.sourceDisplayName,
                 selected: item?.sourceDisplayName === sourceSelectedColumn
             }
         })
     }
-    const handleSourceColumnChange = (sourceColumn, sourceNode) => {
+    const handleSourceColumnChange = (selection, sourceNode) => {
         const sourceNodeName = selectedSourceNodes?.find(item => item?.sourceInstance?.label === sourceNode?.sourceInstance?.label)
-        const selectedSourceColumn = sourceColumn?.label
-        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumn: selectedSourceColumn, precedence: sourceNode?.precedence}));
+        const selectedSourceColumn = selection?.label
+        const selectedSourceColumnKey = selection?.key
+        dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumnKey: selectedSourceColumnKey,selectedSourceColumn: selectedSourceColumn, precedence: sourceNode?.precedence}));
     }
     return {
         openPrecedenceMenu,
