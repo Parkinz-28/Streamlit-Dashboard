@@ -14,7 +14,6 @@ const PlaneTextNode = (props) => {
     textareaRef,
     onBlurTextNode,
     onDoubleClickText,
-    isCanvasLocked
   } = usePlaneTextNode(props);
 
   const { t } = useTranslation();

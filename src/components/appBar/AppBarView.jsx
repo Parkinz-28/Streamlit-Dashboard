@@ -152,6 +152,7 @@ const AppBarView = () => {
             href={`/${ROUTECONSTANT.TEMPLATEPAGE}`}
             className={classes.templateImgLink} // Adjust the CSS to make it look like an image button if needed
             aria-label="Navigate to template page"
+            id= "template-management-btn"
           >
             <img
               alt=""
@@ -159,13 +160,14 @@ const AppBarView = () => {
               className={classes.templateImg}
             />
           </a>
-          <HvButton icon overrideIconColors={false} onClick={onProfile}>
+          <HvButton icon overrideIconColors={false} onClick={onProfile} id= "appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
         <SnackBarView />
       </HvHeader>
       <ProfilePopup
+        id= "appHeaderProfilePopup"
         onLogout={redirectToLogout}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}

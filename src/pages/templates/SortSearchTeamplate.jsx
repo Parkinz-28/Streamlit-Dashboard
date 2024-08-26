@@ -39,8 +39,10 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 onChange={(e) => handleSearchChange(e.target.value)}
                 disableClear
                 value={search}
+                id="templateSearchBar"
             />
             <HvDropdown
+                id= "templateSortDropDown"
                 className={`${appStyles.inputDefaultStyle} ${classes.buttonMargin}`}
                 values={selectedSortOption?.map(item =>
                 ({

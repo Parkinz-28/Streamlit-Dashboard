@@ -13,8 +13,8 @@ import {
 import { t } from "i18next";
 
 const nodeDataList = [
-    { label: t("Edit"), id: 0, icon: <Edit /> },
-    { label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]} /> },
+    { label: t("Edit"), id: "templateMoreEdit", icon: <Edit /> },
+    { label: t("Delete"), id: "templateMoreDelete", icon: <Delete color={["acce3", "acce1"]} /> },
 ];
 
 const useStyles = makeStyles((theme) => ({
@@ -143,7 +143,7 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                 templateData?.length > 0
                     ? <HvContainer ref={containerRef} className={classes.container}>
                         {templateData?.map((data, index) => (
-                            <HvContainer key={data?.id} className={classes.templateMain}>
+                            <HvContainer key={data?.id} className={classes.templateMain} id="templateCard">
                                 <HvTypography className={
                                     data.is_public_template === false
                                         ? classes.privateFlag
@@ -154,7 +154,6 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                         : t("Public")}
                                 </HvTypography>
                                 <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
-                                {console.log(data,"dataa")}
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
                                         <HvTypography
@@ -177,6 +176,7 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                         disablePortal
                                         dataList={nodeDataList}
                                         disabled={!disabled && data.is_public_template}
+                                        id = "templateMoreDropDown"
                                         expanded={
                                             editTemplatePopup === false &&
                                             previousValueID === index

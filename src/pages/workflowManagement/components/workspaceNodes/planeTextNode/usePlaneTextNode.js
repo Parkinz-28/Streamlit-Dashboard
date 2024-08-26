@@ -40,10 +40,10 @@ const usePlaneTextNode = (props) => {
     if (textarea) {
       const selection = window.getSelection();
       selection.removeAllRanges();
+      if(!editText){
+        autoSaveCanvasTextNode(props.id, props.xPos, props.yPos, textareaRef.current.value, props.data.fontSize);
+      }
       setEditText(true);
-     setTimeout(()=>{
-      autoSaveCanvasTextNode(props.id, props.xPos, props.yPos, textareaRef.current.value, props.data.fontSize); 
-      },500)
   }
 }
 

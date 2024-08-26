@@ -336,6 +336,7 @@ function ProjectCard({
  
   return (
     <HvCard className={pageStyles.cardStyle}
+      id= "allProjectCard"
       onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
       onKeyDown={() =>{}} 
      >

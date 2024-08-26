@@ -201,7 +201,7 @@ function ProjectManagementView() {
               />
             )}
             <HvInput
-              id="search"
+              id="searchALLProject"
               type="search"
               defaultValue={searchValue}
               placeholder="Search"
@@ -218,6 +218,7 @@ function ProjectManagementView() {
             className={styling.dropdownList}
             hasTooltips={true}
             variableWidth
+            id= "projectSortDropDown"
             values={projectSortingDropdownOptions.map(item => 
               ({
               label: item.label,
