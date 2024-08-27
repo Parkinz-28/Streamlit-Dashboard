@@ -19,7 +19,7 @@ const useExportGatorTableToExcel = (props) => {
       const store = state.workspaceStore.canvas.selectedNode?.nodeDetails;
       return {
         gatorType: store.type,
-        aggregatorTaskInstanceName: store.data?.aggregator_instance_id
+        aggregatorTaskInstanceName: store.data?.label
       }
     })
 
