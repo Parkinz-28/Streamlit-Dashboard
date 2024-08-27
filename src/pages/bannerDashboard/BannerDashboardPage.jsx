@@ -9,6 +9,7 @@ import {
   HvTypography,
   HvContainer,
   HvSwitch,
+  HvBannerContent
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,6 @@ import { makeStyles } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
 import { Info, Forwards } from "@hitachivantara/uikit-react-icons";
-import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 import ConfimationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
@@ -356,7 +356,6 @@ const BannerDashboardPage = (props) => {
                         disabled={!bannerActivate}
                         value={updatedBanner.startDate}
                         status={parseStatus(errors, name)}
-                        disablePortal
                         statusMessage={parseStatusMessage(errors, name)}
                         onChange={(date) => datePickerChange(date, name)}
                       />)}
@@ -370,7 +369,6 @@ const BannerDashboardPage = (props) => {
                         disabled={!bannerActivate}
                         label={t("End")}
                         variant="highlightText"
-                        disablePortal
                         endValue={updatedBanner.endDate}
                         className={classes.datePickerStyle}
                         status={parseStatus(errors, name)}
@@ -417,7 +415,7 @@ const BannerDashboardPage = (props) => {
                 <HvTypography id={"preview"} variant="highlightText" className={classes.previewStyle}>{t("Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
                   {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
-                    <BannerContent
+                    <HvBannerContent
                       id={"bannerContent"}
                       classes={{ root: classes.variantTestStyle }}
                       customIcon={updatedBanner.type === DEFAULT ? <Info /> : ""}

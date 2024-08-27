@@ -4,7 +4,8 @@ import {
   HvHeader,
   HvButton,
   HvBadge,
-  HvHeaderActions
+  HvHeaderActions,
+  HvBannerContent
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import useAppBar from "./useAppBar";
@@ -15,7 +16,6 @@ import SnackBarView from "../snackBar/SnackBarView";
 import { ICONS } from "@assets/icons/icons";
 import ROUTECONSTANT from "@core/routeConstants.js";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
-import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
 
 const AppBarView = () => {
   const {
@@ -124,7 +124,7 @@ const AppBarView = () => {
   return (
     <>
       {homePage && updatedBannerDetails?.is_active && <div className={classes.BannerContentStyle}>
-        <BannerContent
+        <HvBannerContent
           classes={{ root: classes.variantTestStyle }}
           customIcon={updatedBannerDetails?.banner_type === INFO_TYPE ? <Info /> : ""}
           showIcon
