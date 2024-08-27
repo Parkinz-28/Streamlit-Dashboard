@@ -970,7 +970,7 @@ const useWorkSpaceCanvas = () => {
             }
         }
         removeAllSelection()
-    }, [isDirty, isAggregatorPanelDirty, taskInstanceId]);
+    }, [isDirty, isAggregatorPanelDirty, taskInstanceId, nodes]);
 
     const proOptions = {
         hideAttribution: true,
