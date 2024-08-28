@@ -241,7 +241,7 @@ const useWorkSpaceCanvas = () => {
 
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
     const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
-    
+
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
         {

@@ -4,6 +4,7 @@ import projectDetailsSaveInfoReducer from "@pages/projectManagement/projectManag
 import workSpaceSaveInfoReducer from "@pages/workflowManagement/workspaceManagementSlice";
 import formulasReducer from "@pages/workflowManagement/components/formulasDialog/store/formulasSlice";
 import workspaceReducer from "@pages/workflowManagement/components/store/workspaceSlice";
+import permissionsReducer from "@components/appBar/store/permissionsSlice";
 import arresterTableReducer from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import snackBarReducer from "@components/snackBar/store/snackBarSlice";
 import confirmationReducer from "@components/confirmationDialog/store/confirmationSlice";
@@ -29,7 +30,8 @@ export const store = configureStore({
     autoBindStore: autoBindReducer,
     taskUpgradeStore : taskUpgradeReducer,
     requestToJoinStore: requestToJoinReducer,
-    projectHistoryStore: projectHistoryReducer
+    projectHistoryStore: projectHistoryReducer,
+    permissionsStore: permissionsReducer
   },
   //FOR REMOVING THE ERROR FROM THE CONSOLE FOR CHECKING serializableCheck
   middleware: (getDefaultMiddleware) =>

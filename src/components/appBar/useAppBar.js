@@ -15,8 +15,9 @@ import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
-import { GET_UPDATED_BANNER_SETTINGS } from "@core/services/dataService/workSpace/subscription";
+import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
 import { setBannerDetails } from "@app/appSlice";
+import { loadPermissions } from "./store/permissionsSlice";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -46,13 +47,14 @@ const useAppBar = () => {
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
-
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
       setUpdatedBannerDetails(result?.data?.data?.banner[0]);
       dispatch(setBannerDetails(result?.data?.data?.banner[0]))
     }
   });
+
+  
 
   let currentTime = new Date();
   let logOutTimer = currentTime;
@@ -112,6 +114,19 @@ const useAppBar = () => {
   useReduxSideEffects();
 
   const projectId = param[2]
+
+  useSubscription(GET_CONTROL_PERMISSIONS,{
+    variables: { projectid: projectId || null },
+    onData: (result) => {
+      const data = result?.data?.data?.fn_get_ui_permissions[0];
+      if(projectId !== undefined && data?.project_role === null){
+          Navigate(`/${ROUTECONSTANT.PROJECT}`)
+          return;
+      }
+      dispatch(loadPermissions(data))
+    }
+  }); 
+
   useEffect(() => {
     if (projectId !== undefined) {
       getProjectNameInWorkspace({
