@@ -356,7 +356,6 @@ function GatorDataModel(props) {
       marginLeft: 5,
       fontSize: "12px",
       lineHeight: "16px",
-      "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
       fontWeight: "bolder",
     },
     headerStyles: {
@@ -1211,8 +1210,7 @@ function GatorDataModel(props) {
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
           title={currentParam?.sourceDisplayName}
-          isAggrigator={false}
-          isMMT={false}
+          isAggregator={false}
           taskLabel={selectedTaskNodeDetails?.data?.label}
           boundDataCallBack={boundDataCallBack}
           valueType={currentParam?.value_type}
@@ -1223,15 +1221,8 @@ function GatorDataModel(props) {
       <EditDataBindingPopup
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingDialog}
-        inputMetaData={inputMetaDataDetails?.aliases}
-        setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={selectedTaskNodeDetails?.data?.label}
-        valueType={currentParam?.value_type}
       />
       {openFormulaDialog && (
         <FormulasWindow

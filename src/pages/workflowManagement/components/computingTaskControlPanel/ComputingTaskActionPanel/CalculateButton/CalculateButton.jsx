@@ -235,7 +235,7 @@ function CalculateButton(props) {
 }
 
 CalculateButton.propTypes = {
-  hasFormulaErrors: PropTypes.func,
+  hasFormulaErrors: PropTypes.bool,
   taskData: PropTypes.object,
   taskInitialData: PropTypes.object
 };

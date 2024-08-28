@@ -137,13 +137,17 @@ const useBannerDashboard = () => {
         clearErrors(controlerName.endTime);
       };
       return updatedStartDate <= updatedEndDate;
+    }).test(t("CompareDate"), t("currentStartDate"),()=>{
+      const updatedStartTime = `${convertYYYMMDDFormat(updatedBanner?.startDate)}`;
+      const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
+      return updatedStartTime >= getCurrentDateTime;
     }),
     endDate: yup.date().test(t("ComparesDate"), t("EndDateErrorMsg"), (value) => {
       value = value ?? updatedBanner.endDate
-      const updatedStartDate = `${convertYYYMMDDFormat(updatedBanner.startDate)}`;
+      const updatedStartDate = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(value)}`;
-      const startTime = `${convertTime(watch(controlerName.startTime))}`;
-      const endTime = `${convertTime(watch(controlerName.endTime))}`
+      const startTime = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}${convertTime(watch(controlerName.startTime))}`;
+      const endTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner.endDate)}${convertTime(watch(controlerName.endTime))}`
       if (updatedStartDate <= updatedEndDate) {
         clearErrors(controlerName.startDate);
       };
@@ -152,6 +156,10 @@ const useBannerDashboard = () => {
         clearErrors(controlerName.endTime);
       };
       return updatedStartDate <= updatedEndDate;
+    }).test(t("CompDate"), t("currentEndDate"),()=>{
+      const updatedEndTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner?.endDate)}`;
+       const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
+      return updatedEndTime >= getCurrentDateTime;
     }),
     startTime: yup.object().shape({
       hours: yup.number().required(),
@@ -172,8 +180,8 @@ const useBannerDashboard = () => {
 
   const isValidTime = (startTime, endTime) => {
     const { startDate, endDate } = updatedBanner;
-    const updatedStartTime = `${convertYYYMMDDFormat(startDate)}T${convertTime(startTime)}`;
-    const updatedEndTime = `${convertYYYMMDDFormat(endDate)}T${convertTime(endTime)}`;
+    const updatedStartTime = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? startDate)}T${convertTime(startTime)}`;
+    const updatedEndTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? endDate)}T${convertTime(endTime)}`;
     if (updatedStartTime < updatedEndTime) {
       clearErrors(controlerName.startTime);
       clearErrors(controlerName.endTime);

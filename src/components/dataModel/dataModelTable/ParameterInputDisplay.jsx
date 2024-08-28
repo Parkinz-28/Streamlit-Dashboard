@@ -458,7 +458,7 @@ function ParameterInputDisplay(props) {
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
           title={parameterDetails?.displayName}
-          isAggrigator={isAggregatorPanel}
+          isAggregator={isAggregatorPanel}
           taskLabel={label}
           boundDataCallBack={boundDataCallBack}
           valueType={parameterDetails?.value?.value_type}
@@ -490,14 +490,8 @@ function ParameterInputDisplay(props) {
       {anchorEl !== null && <EditDataBindingPopup
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingDialog}
-        modelData={props.modelData}
-        setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={label}
         displayEdit={displayEdit}
       />}
       {openArrester && (

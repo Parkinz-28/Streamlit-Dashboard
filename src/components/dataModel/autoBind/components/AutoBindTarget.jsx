@@ -55,6 +55,7 @@ const AutoBindTarget = (props) => {
                 {targetNode?.nodeDetails?.type === AGGREGATOR[0] &&
                     <div className={classes.flexDisplay}>
                         <HvDropdown
+                            singleSelectionToggle={false}
                             maxHeight={180}
                             placeholder={t("Select_Column")}
                             className={classes.dropdownColumn}

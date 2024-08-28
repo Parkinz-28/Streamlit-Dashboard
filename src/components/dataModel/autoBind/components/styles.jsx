@@ -51,7 +51,7 @@ const useStyles = makeStyles((theme) => ({
     flexGrow: 3
   },
   rightMargin: {
-    marginRight: "10px",
+    marginRight: "9px",
     position: 'relative',
     top: '9px'
   },
@@ -422,7 +422,7 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   closeBtn: {
-    width: "15px",
+    width: "30px",
     paddingRight:'3px',
     "& .HvIconBase-s":{
       width: 13,

@@ -651,6 +651,7 @@ function CreateNewProject(props) {
                 <HvButton
                   style={{ marginTop: index === 0 ? "22px" : "0px" }}
                   category="ghost"
+                  id="removeStation"
                   icon
                   onClick={() => {
                     removeStation(index);
@@ -696,6 +697,7 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvInput
             name={name}
+             id="newProjectShortName"
             onKeyDown={onKeyDownInput}
             inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
@@ -764,7 +766,7 @@ function CreateNewProject(props) {
                         control={control}
                         render={({ field: { name } }) => (
                           <HvInput
-                            id="projectName"
+                            id="newProjectName"
                             minCharQuantity={3}
                             onKeyDown={onKeyDownInput}
                             name={name}

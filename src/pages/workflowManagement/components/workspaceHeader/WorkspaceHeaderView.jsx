@@ -296,15 +296,14 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.atmosphere.atmo5,
     paddingLeft: "4px",
     lineHeight: "14px",
-    letterSpacing: "0.36px"
   },
   autoSavedText: {
     fontSize: "10px",
     color: theme.hv.palette.atmosphere.atmo5,
     display: "flex",
     alignItems: "center",
-    marginRight: "10px",
-     lineHeight: "14px",
+    marginRight: "5px",
+    lineHeight: "14px",
     letterSpacing: "0.36px"
   }
 }));
@@ -528,7 +527,7 @@ const WorkspaceHeaderView = (props) => {
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
         <HvGrid container>
-          <HvGrid item xs={12} md={6} lg={6} zeroMinWidth>
+          <HvGrid item xs={12} md={4} lg={4} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
               <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs} >
                 <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="ghost" startIcon={<Home />} id="home-icon"/>
@@ -557,7 +556,7 @@ const WorkspaceHeaderView = (props) => {
               </Breadcrumbs>
             </div>
           </HvGrid>
-          <HvGrid item xs={12} md={6} lg={6}>
+          <HvGrid item xs={12} md={8} lg={8}>
             <div className={classes.workspaceDetailsRight}>
               {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
@@ -715,7 +714,6 @@ const WorkspaceHeaderView = (props) => {
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
           isAggregatorPanelOpen={props.isAggregatorPanelOpen}
-          setPanel={props.setPanel}
         />
       }    
       {openSaveTemplatePopup && (
@@ -748,7 +746,7 @@ const WorkspaceHeaderView = (props) => {
 WorkspaceHeaderView.propTypes = {
   isProjectArchived: PropTypes.bool,
   dropDownOpen: PropTypes.bool,
-  setDropDownOpen: PropTypes.bool,
+  setDropDownOpen: PropTypes.func,
   onHomeClick:PropTypes.func
 };
 WorkspaceHeaderView.defaultProps = {

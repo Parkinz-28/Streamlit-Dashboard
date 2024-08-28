@@ -57,7 +57,14 @@ function TSETaskControlPanelView(props) {
     searchParams,
     outdatedPopup,
     isCanvasLocked,
-    selectedTaskNodeDetails
+    taskInstanceId,
+    taskId,
+    label,
+    taskName,
+    description,
+    nodeDetails,
+    isArchivedOrPublished,
+    handleSaveFunc
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -117,7 +124,7 @@ function TSETaskControlPanelView(props) {
                   xxsTitle: classes.nodeTileStyle,
                 }}
               >
-                {selectedTaskNodeDetails?.nodeDetails?.data?.label}
+                {label}
               </HvTypography>
               <HvButton
                 category="semantic"
@@ -149,11 +156,11 @@ function TSETaskControlPanelView(props) {
                   variant="highlightText"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {selectedTaskNodeDetails?.nodeDetails?.data?.taskName} {t("v")}
+                  {t("DerivedFrom")}: {taskName} {t("v")}
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
-                  {selectedTaskNodeDetails?.nodeDetails.data?.description}
+                  {description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
@@ -182,18 +189,16 @@ function TSETaskControlPanelView(props) {
                 ""
               )}
               {!isViewerRole &&
-                !props?.isProjectArchived &&
+                !isArchivedOrPublished &&
                 !loadingInOut &&
                 isEdit !== true && (
                   <SaveDraftView
-                    handleSaveClick={props?.handleSaveClick}
+                    handleSaveClick={handleSaveFunc}
                     handleSaveDraftResponse={handleApiResponse}
-                    updatedAt={props?.updatedAt}
-                    setUpdatedAt={props?.setUpdatedAt}
                     setIsDiscard={() => {}}
                   ></SaveDraftView>
                 )}
-              {!loadingInOut && !props?.isProjectArchived && !isViewerRole && (
+              {!loadingInOut && !isArchivedOrPublished && !isViewerRole && (
                 <>
                   {isEdit !== true ? (
                     <HvButton
@@ -282,9 +287,9 @@ function TSETaskControlPanelView(props) {
               openTseExportDialog={openTseExportDialog}
               setOpenTseExportDialog={setOpenTseExportDialog}
               closeTseExportDialog={closeTseExportDialog}
-              taskId={props.taskId}
-              taskInstanceId={props.taskInstanceId}
-              nodeName={selectedTaskNodeDetails?.nodeDetails}
+              taskId={taskId}
+              taskInstanceId={taskInstanceId}
+              nodeName={nodeDetails}
             />
           )}
         </HvPanel>
@@ -294,14 +299,7 @@ function TSETaskControlPanelView(props) {
 }
 
 TSETaskControlPanelView.propTypes = {
-  isProjectArchived: PropTypes.bool,
-  handleSaveClick: PropTypes.func,
-  updatedAt: PropTypes.string,
-  setUpdatedAt: PropTypes.func,
   handleMarkAsCompleted: PropTypes.func
 };
-TSETaskControlPanelView.defaultProps = {
-  isProjectArchived: false,
-  updatedAt: "",
-};
+
 export default React.memo(TSETaskControlPanelView);

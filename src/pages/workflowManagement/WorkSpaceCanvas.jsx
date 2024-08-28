@@ -54,13 +54,11 @@ const WorkSpaceCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        setOpenIntregtorDrawer,
         onDragOver,
         onDrop,
         handleSaveClick,
         onNodeDrag,
-        panel,
-        setPanel,
+        isPanelOpen,
         openControlPanelClick,
         contextHandler,
         position,
@@ -77,7 +75,6 @@ const WorkSpaceCanvas = (props) => {
         openTextNode,
         headerChangeHandler,
         setStudy,
-        selection,
         setSelection,
         setIndex,
         useCloseIfOutsideWindow,
@@ -87,11 +84,9 @@ const WorkSpaceCanvas = (props) => {
         setDeleteNodeConfirmation,
         deletNodeConfirmation,
         deleteNodeConfirmationClose,
-        setTempStage,
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
-        dataBindingNodes,
         setShowPaneContext,
         setClicked,
         setContextEvent,
@@ -105,12 +100,8 @@ const WorkSpaceCanvas = (props) => {
         setStudyId,
         studyId,
         selectedStudies,
-        setStage,
-        stage,
         propssaveButton,
-        selectedStudyIndex,
         initialClickedData,
-        setSearchParams,
         searchParams,
         selectedNode,
         setWorkSpaceState,
@@ -118,12 +109,9 @@ const WorkSpaceCanvas = (props) => {
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        updatedAt,
-        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique,
         saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
@@ -150,40 +138,24 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
+    
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
-                    handleSaveClick={handleSaveClick}
-                    updatedAt = {updatedAt}
-                    setUpdatedAt={setUpdatedAt}
-                    reactFlowInstance={reactFlowInstance}
                     handleConfirmationModal={handleConfirmationModal}
-                    setPanel={setPanel}
-                    taskInstanceId={selectedNode?.data?.id}
-                    taskId={selectedNode?.data?.taskId}
-                    searchParams={searchParams}
-                    setSearchParams={setSearchParams}
-                    isProjectArchived={propsisProjectArchived || isPublished}
                 />)
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
-                        setPanel={setPanel}
-                        handleSaveClick={handleSaveClick}
-                        />
+                    />
                 );
             case expandDescription !== null:
                 return (
                     <ComputingTaskControlPanelView
                         handleConfirmationModal={handleConfirmationModal}
-                        setPanel={setPanel}
-                        handleSaveClick={handleSaveClick}
-                        dataBindingNodes={dataBindingNodes}
-                        setUpdatedAt={setUpdatedAt}
-                        isAliasNameUnique = {isAliasNameUnique}
                     />
                 );
             default:
@@ -209,32 +181,23 @@ const WorkSpaceCanvas = (props) => {
                             setShowPaneContext={setShowPaneContext}
                             isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
                             setIsDirty={() => { }}
-                            setTempStage={setTempStage}
                             studyFlag={studyFlag}
                             setStudyFlag={setStudyFlag}
                             setStudy={setStudy}
                             headerChangeHandler={headerChangeHandler}
                             setStudyId={setStudyId}
                             studyId={studyId}
-                            handleSaveClick={ handleSaveClick}
+                            handleSaveClick={handleSaveClick}
                             selectedStudies={selectedStudies}
-                            setStage={setStage}
-                            stage={stage}
                             setOpenDrawer={setOpenDrawer}
-                            setPanel={setPanel}
                             saveButton={propssaveButton}
-                            selection={selection}
                             setSelection={setSelection}
                             setIndex={setIndex}
-                            selectedStudyIndex={selectedStudyIndex}
                             isProjectArchived={propsisProjectArchived}
                             initialClickedData={initialClickedData}
                             closAggregatorPanel={closAggregatorPanel}
-                            setSearchParams={setSearchParams}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
                             setNewNodesFromResponse={setNewNodesFromResponse}
-                            setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                            updatedAt={updatedAt}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             onHomeClick={redirectToHome}
@@ -292,7 +255,7 @@ const WorkSpaceCanvas = (props) => {
                                         selectionOnDrag={true}
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
-                                        onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
+                                        onSelectionContextMenu={(e,nodes) => onSelectionContextMenu(e, nodes)}
                                         onSelectionDrag={(data)=> setWorkSpaceState(false)}
                                         minZoom={0}
                                     >
@@ -301,8 +264,8 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={panel ? classes.controlPosition : ""}
-                                                    position={panel ? "top-right" : "bottom-right"}
+                                                    className={isPanelOpen ? classes.controlPosition : ""}
+                                                    position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
                                                 {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
@@ -331,7 +294,6 @@ const WorkSpaceCanvas = (props) => {
                                         
                                     </ReactFlow>
                                 </div>
-                                {panel && displayControlPanel()}
                                 {openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
@@ -345,6 +307,7 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
+                        {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu

@@ -17,6 +17,7 @@ import Popper from "@mui/material/Popper";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
+import useAutoSave from "@pages/workflowManagement/useAutoSave";
 
 import {
   SMALL,
@@ -39,7 +40,6 @@ const ContextMenu = (props) => {
     anchorEl,
     setAnchorEl,
     setFontSize,
-    setSaveButton,
     position,
     setOpenContext,
     openContext,
@@ -51,7 +51,7 @@ const ContextMenu = (props) => {
     setDropDownOpen,
     allSelectedNodes
   } = props;
-
+  const { autoSaveCanvasTextNode } = useAutoSave();
 
   const useStyles = makeStyles((theme) => ({
     dropdown: {
@@ -200,7 +200,8 @@ const ContextMenu = (props) => {
             id={`textNodeFontSize${i}`}
             onPointerDown={(e) => {
               setFontSize(data.fontSize);
-              setDropDownOpen(false)
+              setDropDownOpen(false);
+              autoSaveCanvasTextNode(contextNode?.id, contextNode?.position.x, contextNode?.position.y, contextNode?.data?.textValue, data.fontSize);
             }}
             className={data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL}
           >

@@ -4,7 +4,7 @@ import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspa
 import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { setSelectedNodeDetails } from '../store/workspaceSlice';
+import { setSelectedNodeDetails, controlPanelClose } from '../store/workspaceSlice';
 
 const useNewVersionPopup = (props) => {
   const showTemplatePopup = useSelector(
@@ -61,7 +61,7 @@ const useNewVersionPopup = (props) => {
   const handleCreateVersion = (isEmptyVersion) => {
     setSearchParams({});
     dispatch(setSelectedNodeDetails({}));
-    props.setPanel(false);
+    dispatch(controlPanelClose());
     sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
     if (isEmptyVersion) {
       dispatch(displayTemplates(true));

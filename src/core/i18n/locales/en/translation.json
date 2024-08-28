@@ -55,6 +55,7 @@
   "TagsLabel": "Tags",
   "DescriptionAreaLabel": "Description",
   "DescriptionAreaPlaceHolder": "Enter Text",
+  "TaskDescriptionMissing": "No description found for this task!",
   "DropdownDescriptionPlaceholder": "Select",
   "Name": "Name*",
   "ShortName": "Short Name*",
@@ -75,7 +76,6 @@
   "ERROR401": "Error 401",
   "ACCESSDENIED": "Access denied.",
   "CLICKHERE": "Click here",
-  "ACCESSDENIEDERROR": "To request access, please contact praveen.allani@hitachienergy.com or admin of hitachi energy",
   "CreateProjectSuccesMessage": "Project Saved",
   "CreateProjectDuplicateMessage": "Project Name already exists",
   "CreateProjectFailedMessage": "Failed to create project",
@@ -679,10 +679,13 @@
   "Results": "Results",
   "NoUsers": "no users",
   "FailedToPublish": "Failed to publish",
-  "LastSaved": "Last saved",
+  "LastSaved": "last saved",
   "Approve": "Approve",
   "Reject": "Reject",
   "FailedToSaveMembers": "Failed to save project members.",
   "NoTargetColumnAvailable": "No target column available",
-  "SelectSourceTask": "Select source task"
+  "SelectSourceTask": "Select source task",
+  "currentStartDate": "Start date must be after or equal to current date",
+  "currentEndDate": "End date must be after or equal to current date"
+
 }

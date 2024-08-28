@@ -74,7 +74,6 @@ const FormulasDialog = (props) => {
     variableSuggestions,
     expressionNameOnChangeHandler,
     variableNameOnBlurHandler,
-    boundedPath,
     anchorEl,
     setAnchorEl,
     onEditBindingHandler,
@@ -93,7 +92,7 @@ const FormulasDialog = (props) => {
     previousValueID,
     setShowExpanded,
     aliasesData,
-    label, taskId,
+    label,
     setIsFormulaBinding,
     selectedParameterFilter,
     getExpressionSuggestions,
@@ -848,16 +847,8 @@ const FormulasDialog = (props) => {
         displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingPopup}
-        path={boundedPath}
-        modelData={props.modelData}
-        handleIsDirty={() => { }}
-        inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        targetTaskId={taskId}
       />
     </>
   );

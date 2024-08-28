@@ -175,7 +175,7 @@ stages:
             inputs:
               targetType: 'inline'
               script: |
-                TagName: '$(rgName)-$(Build.SourceVersion)'
+                TagName='$(rgName)-$(Build.SourceVersion)'
                 echo "##vso[task.setvariable variable=TagName]$TagName"
           - template: templates/include_replacetoken.yaml@Template
             parameters:

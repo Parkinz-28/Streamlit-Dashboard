@@ -24,7 +24,6 @@ import {
 import Popper from "@mui/material/Popper";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
-import PropTypes from "prop-types";
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
@@ -540,7 +539,6 @@ function GatorTaskControlPanelView(props) {
                            ICONS.ROWADDGATOR
                            
                         }
-                        className={classes.formulaIconStyle}
                       />
                     }
                   >
@@ -558,7 +556,6 @@ function GatorTaskControlPanelView(props) {
                         src={
                           ICONS.ADDCOLUMN
                        }
-                        className={classes.formulaIconStyle}
                       />
                     }
                   >
@@ -798,7 +795,6 @@ function GatorTaskControlPanelView(props) {
           getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
           setDisplayPanel={setDisplayPanel}
           setPanelToggle={setPanelToggle}
-          setPanel={props.setPanel}
           />
       }
       {openNewParaView && 
@@ -813,9 +809,6 @@ function GatorTaskControlPanelView(props) {
       <AddEditColumnModel />
     </>
   );
-}
-
-GatorTaskControlPanelView.propTypes = {
-  setPanel: PropTypes.func,
 };
+
 export default React.memo(GatorTaskControlPanelView);

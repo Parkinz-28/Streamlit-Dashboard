@@ -328,6 +328,7 @@ const PredefinedTemplatesPopup = (props) => {
                   title={
                     <>
                       <HvRadio
+                        id= "templateSelectionRadioBtn"
                         className={classes.radioButtonStyle}
                         checked={defaultClicked === t("BlankCanvas")}
                         onChange={() => {
