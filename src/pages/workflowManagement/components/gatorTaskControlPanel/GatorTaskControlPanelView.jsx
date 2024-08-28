@@ -392,6 +392,7 @@ function GatorTaskControlPanelView(props) {
       ? [
           {
             label: t("TaskHistoryLabel"),
+            id: "TaskHistoryLabelBtn",
             name: TASK_HISTORY,
             icon: <img alt="" src={ICONS.HISTORY}></img>,
           },
@@ -412,6 +413,7 @@ function GatorTaskControlPanelView(props) {
   const dropDownMenusWhenViewer =  [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: <img alt="" src={ICONS.HISTORY}></img>,
     },

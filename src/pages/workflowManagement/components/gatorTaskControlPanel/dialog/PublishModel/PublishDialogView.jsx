@@ -152,6 +152,7 @@ const PublishDialogView = (props) => {
                 statusMessage={parseStatusMessage(name)}
                 placeholder={t("DescriptionAreaPlaceHolder")}
                 rows={4}
+                id = "publish-notes"
               />
             )}
           />

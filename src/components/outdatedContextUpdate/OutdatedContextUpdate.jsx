@@ -98,6 +98,7 @@ const OutdatedContextUpdate = (props) => {
         open={openOutdatedContextPopup}
         className={classes.dialogPopUp}
         onClose={closeContextPopup}
+        id = "canvas-obsolete-popup"
       >
         <HvDialogTitle
           customIcon={<img alt="dialog-info" src={ICONS.INFO} />}

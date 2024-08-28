@@ -629,7 +629,7 @@ const DataBindingView = (props) => {
         <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
           <HvDialogContent className={classes.contentStyle}>
             <div className={classes.unitConversionStyle}>
-              <HvTypography variant="xxsTitle" style={{ flexGrow: 3 }}>
+              <HvTypography  id="sourceBtn"variant="xxsTitle" style={{ flexGrow: 3 }}>
                 {t("Source")}
               </HvTypography>
               <HvTypography variant="xxsTitle" style={{ flexGrow: 2 }}>

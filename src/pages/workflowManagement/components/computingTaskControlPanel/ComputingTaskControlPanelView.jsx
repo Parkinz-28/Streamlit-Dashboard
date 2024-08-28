@@ -542,7 +542,7 @@ function ComputingTaskControlPanelView(props) {
                   <>
                     <span className={classes.fileNumber}>{matFiles?.length} files</span>
 
-                    <div className={classes.showCTLDownload} onClick={() => handleOpenDownloadAsset()}>
+                    <div id="DownloadAssetsBtn" className={classes.showCTLDownload} onClick={() => handleOpenDownloadAsset()}>
                       <img className={classes.downloadImg} src={ICONS.DOWNLOADBLUE} />
                       {t("DownloadAssets")}
                     </div>
@@ -562,7 +562,7 @@ function ComputingTaskControlPanelView(props) {
                       }}
                       checked={outputToggleValue}
                     />
-                    <HvTypography className={classes.switchStyle}>
+                    <HvTypography id="PreviousOutput" className={classes.switchStyle}>
                       {t("PreviousOutput")}
                     </HvTypography>
                   </div>
@@ -703,6 +703,7 @@ function ComputingTaskControlPanelView(props) {
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}
                     variant="secondary"
+                    id="creepageVoltageSLDBtn"
                   >
                     {t("creepageVoltageSLD")}
                   </HvButton>

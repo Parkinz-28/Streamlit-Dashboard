@@ -199,9 +199,6 @@ const useStyles = makeStyles((theme) => ({
     width: 32,
     margin: "0px 5px"
   },
-  newVersionButton: {
-    minWidth: 130
-  },
   buttonStyle: {
     fontSize: "20px",
     fontWeight: 400,
@@ -561,7 +558,7 @@ const WorkspaceHeaderView = (props) => {
               {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
                  {autoUpdateTime &&
-                 <HvTypography className={classes.autoSavedText}>
+                 <HvTypography className={classes.autoSavedText} id= "last-saved-info">
                      {t("LastSaved")}
                       <HvTimeAgo
                         className={classes.timeStamp}
@@ -597,7 +594,7 @@ const WorkspaceHeaderView = (props) => {
               }
              
               <HvDropdown
-                id="version"
+                id="version-dropdown"
                 disabled={showTemplatePopup}
                 className={getVersionDropdownStyle()}
                 classes={{

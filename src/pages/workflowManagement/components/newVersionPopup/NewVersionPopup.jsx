@@ -223,8 +223,9 @@ const NewVersionPopup = (props) => {
           }}
           maxCharQuantity={1500}
           hideCounter={true}
+          id= "new-version-note"
         />
-        <div className={classes.canva}>{t("CANVAS")}</div>
+        <div className={classes.canva} id = "new-version-canvas">{t("CANVAS")}</div>
         <div className={classes.buttonContainer}>
           <div className={classes.flexx}>
             <div

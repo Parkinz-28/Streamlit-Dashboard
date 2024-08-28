@@ -199,6 +199,7 @@ const InputParametersContainer = (props) => {
           <div className={classes.parameterClose}>
             {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
+              id = "remove-vec-parameter"
               category="ghost"
               icon
               onClick={() => {

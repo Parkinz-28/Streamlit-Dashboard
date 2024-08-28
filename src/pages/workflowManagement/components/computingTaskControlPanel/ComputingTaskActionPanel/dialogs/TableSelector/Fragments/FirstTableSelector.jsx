@@ -294,6 +294,7 @@ const FirstTableSelector = (props) => {
                 ):
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdown
+                    id="arresterTypeId"
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
                     value={initArresterInputData[item.groupKey].value}

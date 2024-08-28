@@ -46,6 +46,7 @@ const RequestToJoinProject = (props) => {
                 control={control}
                 render={({ field: { name } }) => (
                     <HvInput
+                        id= "requested-role-desc"
                         name={name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
@@ -66,6 +67,7 @@ const RequestToJoinProject = (props) => {
                 control={control}
                 render={({ field: { name } }) => (
                     <HvDropdown
+                        id = "requested-role"
                         name={name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
@@ -88,6 +90,7 @@ const RequestToJoinProject = (props) => {
                 control={control}
                 render={({ field: { name } }) => (
                     <HvTextArea
+                        id = "requested-note-owner"
                         name={name}
                         rows={5}
                         status={parseStatus(name)}
@@ -104,7 +107,7 @@ const RequestToJoinProject = (props) => {
     //To render the footer action of dialog.
     const renderDialogAction = () => {
         return (
-            <HvDialogActions className={classes.actionStyle}>
+            <HvDialogActions className={classes.actionStyle} id= "requested-dialog-action">
                 <HvButton
                     id="cancel"
                     category="ghost"
@@ -124,7 +127,7 @@ const RequestToJoinProject = (props) => {
     };
 
     return (
-        <HvDialog open={isOpenRequestToJoinDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
+        <HvDialog id = "request-to-join-popup" open={isOpenRequestToJoinDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
             <HvDialogTitle id="join-project-title" className={classes.dialogTitle}>{t("RequestToJoin")}</HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmitHandler)} autoComplete="off">
                 <HvDialogContent className={classes.contentScrollStyle}>

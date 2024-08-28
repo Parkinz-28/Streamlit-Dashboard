@@ -73,6 +73,7 @@ function TSETaskControlPanelView(props) {
   [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -82,10 +83,12 @@ function TSETaskControlPanelView(props) {
       label: t("ExportExcel"),
       name: EXPORT_TABLE_TO_EXCEL,
       icon: <DocExcel />,
+      id: "ExportExcelBtn"
     },
   ] : [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>

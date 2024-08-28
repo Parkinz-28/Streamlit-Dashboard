@@ -73,7 +73,7 @@ const DownloadAssetDialog = (props) => {
         onClose={isLoading ? null : onDownloadCloseClick}
       >
         <HvDialogTitle className={styling.dialogTitle}>
-          <HvTypography variant="xxsTitle">{t("DownloadAssets")}</HvTypography>
+          <HvTypography id="DownloadAssetsBtn" variant="xxsTitle">{t("DownloadAssets")}</HvTypography>
         </HvDialogTitle>
         <HvTypography className={styling.dialogSubTitle}>
           {t("DownloadAssetsSubTitle")}

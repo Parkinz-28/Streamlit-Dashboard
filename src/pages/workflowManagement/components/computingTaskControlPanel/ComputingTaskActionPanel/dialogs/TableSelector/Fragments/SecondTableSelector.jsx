@@ -696,6 +696,7 @@ const SecondTableSelector = (props) => {
         <div className={classes.regenerateTable}>
           <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
           <HvButton
+            id="regenerateTableBtn"
             category="secondary"
             classes={{ secondary: classes.generateTable }}
             onClick={() => {

@@ -225,7 +225,7 @@ const AutoBindSources = (props) => {
                                         }
 
 
-                                        <HvButton category="ghost" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
+                                        <HvButton category="ghost"  id="removeSource" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
                                         </HvButton>
                                     </div>
                                 </div>

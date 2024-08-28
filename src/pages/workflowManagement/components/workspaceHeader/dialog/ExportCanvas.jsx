@@ -139,6 +139,7 @@ const ExportCanvas = (props) => {
           checked={isCheckAll}
           onChange={handleSelectAll}
           disabled={initialisedNodeCB}
+          id = "select-all-node"
         />
       </HvGrid>
     );
@@ -241,6 +242,7 @@ const ExportCanvas = (props) => {
                       onChange={(e) => handleCheckboxClick(e, item)}
                       label={item?.node_name}
                       disabled={item?.execution_status === UNINITIALISED}
+                      id= "selection-of-node"
                     />
                   </div>
                 );

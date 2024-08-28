@@ -309,7 +309,7 @@ const SelectStageDialog = (props) => {
                 <HvTextArea
                   label={t("NoteLabel")}
                   placeholder={t("NoteDescription")}
-                  id={"note"}
+                  id={"selected-stage-note"}
                   status={parseStatus(name)}
                   rows={4}
                   statusMessage={parseStatusMessage(name)}

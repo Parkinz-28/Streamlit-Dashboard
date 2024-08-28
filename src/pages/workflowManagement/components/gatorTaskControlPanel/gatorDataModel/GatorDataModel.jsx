@@ -670,7 +670,7 @@ function GatorDataModel(props) {
       <table className={classes.gatorTable}>
         <thead>
           <tr>
-            <th className={classes.firstColumn}>{t("Parameters")}</th>
+            <th className={classes.firstColumn} id="ParametersBtn">{t("Parameters")}</th>
             {gatorData.columns &&
               gatorData.columns.map((column, index) => (
                 <th key={column.id} className={classes.columnTr}>

@@ -273,6 +273,7 @@ const WorkSpaceCanvas = (props) => {
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
                                                         disabled = {drawerButton}
+                                                        id = "open-node-drawer"
                                                     >
                                                         <img alt='textIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} />
                                                     </Fab>
@@ -283,6 +284,7 @@ const WorkSpaceCanvas = (props) => {
                                                         setAddText(!addText);
                                                         displayConfirmationPopup();
                                                     }}
+                                                    id= "open-text-drawer"
                                                     className={classes.flowTxtBtnStyle}
                                                 >
                                                     <img src={ICONS.TEXT} alt="textIcon" />

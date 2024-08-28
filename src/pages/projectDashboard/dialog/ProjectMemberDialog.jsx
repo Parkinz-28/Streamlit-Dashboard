@@ -129,7 +129,7 @@ const ProjectMemberDialog = (props) => {
     const getSearchAddMemberBox = () => {
         return <div className={memberDialogCss.searchAddMember}>
             <HvInput
-                id="search"
+                id="search-member"
                 type="search"
                 placeholder={t("InviteGridStarUser")}
                 value={searchAllMember}
@@ -162,7 +162,7 @@ const ProjectMemberDialog = (props) => {
     const renderRoleDescInputValues = (role, name, index) => {
         return (
             <HvInput
-                id={"roleDescription_value"}
+                id= "member-role-description"
                 key={role?.user_id}
                 className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
                 name={name}
@@ -212,7 +212,7 @@ const ProjectMemberDialog = (props) => {
                     control={control}
                     render={({ field: { name } }) => (
                         <HvDropdown
-                            id={"projectRole_value"}
+                            id= "member-role"
                             name={name}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
@@ -302,7 +302,7 @@ const ProjectMemberDialog = (props) => {
             <div className={memberDialogCss.buttonContainer}>
                 <div className={classes.searchAdd}>
                     <HvInput
-                        id="search"
+                        id="search-existing-member"
                         type="search"
                         value={searchBoxText}
                         placeholder={t("Search")}
@@ -334,6 +334,7 @@ const ProjectMemberDialog = (props) => {
                     className={classes.addToProjectButton}
                     disabled={!isAddToJoinReqPending}
                     onClick={openJoinProjectDialogHandler}
+                    id = "request-to-join-project"
                 >
                     {t("RequestToJoin")}
                 </HvButton>
@@ -436,6 +437,7 @@ const ProjectMemberDialog = (props) => {
             className={classes.memberProjectDialogPopUp}
             open={props?.openProjectMemberWindow}
             onClose={closeProjectMemberDialog}
+            id= "project-member-popup"
         >
             <HvDialogTitle
                 id="member-dialog-title"

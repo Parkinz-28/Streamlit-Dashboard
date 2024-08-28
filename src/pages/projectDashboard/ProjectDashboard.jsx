@@ -31,7 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
+import { PROJECT_HISTORY, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
@@ -330,12 +330,12 @@ const ProjectDashboard = (props) => {
     projectHistoryButton,
     projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
-          id: UNARCHIVE,
+          id: "dashboard-project-unachives",
           label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
         }
       : {
-          id: ARCHIVE,
+          id: "dashboard-project-achives",
           label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
           icon: <Archives />,
         },
@@ -439,7 +439,7 @@ const ProjectDashboard = (props) => {
                   disablePortal={true}
                   keepOpened={false}
                   dataList={dropDownMenus}
-                  id="dropdown-menus"
+                  id="project-dropdown-menus"
                 />
               </div>
             </div>

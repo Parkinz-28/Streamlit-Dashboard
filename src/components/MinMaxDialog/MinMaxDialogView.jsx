@@ -385,6 +385,7 @@ const MinMaxDialogView = (props) => {
             variant={"xxsTitle"}
             className={styling.dialogTitlePara}
             onClick={handleCloseDropDown}
+            id="ParametersBtn"
           >
             {t("Parameters")}
           </HvTypography>

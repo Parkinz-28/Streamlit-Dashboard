@@ -282,9 +282,9 @@ const PredefinedTemplatesPopup = (props) => {
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
   const nodeDataList = [
-    { label: t("Edit"), id: 0, icon: <Edit/> },
+    { label: t("Edit"), id: "edit-template", icon: <Edit/> },
     {
-      label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
+      label: t("Delete"), id: "delete-template", icon: <Delete color={["acce3", "acce1"]}/>,
     },
   ];
   
@@ -295,6 +295,7 @@ const PredefinedTemplatesPopup = (props) => {
       open={showTemplatePopup && !isProjectArchived}
       onClose={onCancelClick}
       disableBackdropClick
+      id= "predefine-template-popup"
     >
       <HvDialogTitle
         className={classes.dialogTitle}
@@ -402,6 +403,7 @@ const PredefinedTemplatesPopup = (props) => {
                               </HvTypography>
                             </div>
                             <HvRadio
+                              id= "template-select"
                               className={classes.radioButtonStyle}
                               checked={selectedTemplate === value.template_id}
                               onChange={(event, selectedTemplate) => {

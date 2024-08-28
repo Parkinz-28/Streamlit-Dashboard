@@ -124,6 +124,7 @@ function CalculateButton(props) {
   [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -133,6 +134,7 @@ function CalculateButton(props) {
       label: t("DownloadAssets"),
       name: DOWNLOAD_ASSETS,
       icon: <Download />,
+      id: "DownloadAssetsBtn"
     },
     {
       label: t("ExportToCSV"),
@@ -143,6 +145,7 @@ function CalculateButton(props) {
   ] : [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
