@@ -1176,6 +1176,7 @@ const useWorkSpaceCanvas = () => {
     const handleSaveClick = async (onSuccess, shouldDisplayToastMessage = true) => {
         if (!isInputsHasAnyValidationErrors||selectedNodeDetails.nodeDetails.type!==AGGREGATOR[0]) {
             setSaveApiStatus(true);
+            setOpenContext(false);
              onSave((nodes, edges, viewport) => {
                 updateWorkspaceData(
                     currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
