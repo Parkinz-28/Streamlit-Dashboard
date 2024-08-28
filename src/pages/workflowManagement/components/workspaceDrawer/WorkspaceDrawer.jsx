@@ -44,13 +44,13 @@ const useStyles = makeStyles((theme) => ({
       padding: 0,
       userSelect: "none",
     },
-    "& .HvListItem-interactive:not(.HvListItem-disabled):not(.HvListItem-selected):hover":{
+    "& .HvListItem-interactive:not(.HvListItem-disabled):not(.HvListItem-selected):hover": {
       borderRadius: 2
     }
   },
   accodionStyle: {
     marginBottom: 8,
-    "& .HvAccordion-label.focus-visible":{
+    "& .HvAccordion-label.focus-visible": {
       boxShadow: "unset",
     },
     "& .HvAccordion-label": {
@@ -58,7 +58,7 @@ const useStyles = makeStyles((theme) => ({
       justifyContent: "space-between",
       paddingLeft: 8,
     },
-    "& .HvAccordion-label:hover":{
+    "& .HvAccordion-label:hover": {
       borderRadius: 2
     }
   },
@@ -114,7 +114,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   rootStyle: {
-    "&:hover":{
+    "&:hover": {
       backgroundColor: "unset"
     }
   },
@@ -155,7 +155,7 @@ const useStyles = makeStyles((theme) => ({
     paddingTop: "10px",
     marginLeft: 4
   },
-  iconStyleHeader:{
+  iconStyleHeader: {
     height: 32
   },
   descriptionStyle: {
@@ -222,21 +222,21 @@ const useStyles = makeStyles((theme) => ({
   rapNameVersion: {
     display: "flex"
   },
-  headingStyle:{
+  headingStyle: {
     marginLeft: 8,
     lineHeight: "24px",
     fontSize: "16px",
   },
   fixedHeaderStyle: {
-    position: "fixed" , 
-    zIndex: 1000, 
+    position: "fixed",
+    zIndex: 1000,
     background: `${theme.hv.palette.atmosphere.atmo1}`,
     width: "calc(100vh / 2)",
     paddingTop: "16px"
   },
   isoDrawerHeaderStyle1: {
-    position: "fixed" , 
-    zIndex: 1000, 
+    position: "fixed",
+    zIndex: 1000,
     background: `${theme.hv.palette.atmosphere.atmo1}`,
     width: "calc(98vh / 2)",
     paddingTop: "16px"
@@ -252,13 +252,12 @@ const WorkspaceDrawer = (props) => {
     resourceLoading,
     onDragStart,
     handleDragEnd,
-    tooltipVisibility,
-    setTooltipVisibility,
     isExpand,
     accordionChange,
     symmetricalAsymmtricalButton,
     symmetricalAsymmtrical,
   } = useWorkSpaceDrawer(props);
+
   const aggregatorNode = props?.nodes?.filter((item) => {
     return item?.data?.taskType === AGGREGATOR[1];
   });
@@ -284,46 +283,47 @@ const WorkspaceDrawer = (props) => {
       return ICONS.COMPUTINGTASK;
     }
   };
+
   return (
     <aside className={classes.panelStyle}>
-      <HvPanel id = "panelScrollId" className={classes.panelStyle} > 
-      <style>
-        {`
+      <HvPanel id="panelScrollId" className={classes.panelStyle} >
+        <style>
+          {`
             #panelScrollId::-webkit-scrollbar-track{
             margin-top: 7.5rem;
           
             }`}
-      </style>
+        </style>
         {resourceLoading ? (
           <HvLoading className={classes.loaderContainer} />
         ) : (
           <>
-          <div className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.fixedHeaderStyle: classes.isoDrawerHeaderStyle1}>
-            <div className={classes.headerStyle}>
-              <div className={classes.headerContent}>
-                <div className={classes.iconStyleHeader} >
-                <img alt='' src={ICONS.COMPUTINGTASK} />
+            <div className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.fixedHeaderStyle : classes.isoDrawerHeaderStyle1}>
+              <div className={classes.headerStyle}>
+                <div className={classes.headerContent}>
+                  <div className={classes.iconStyleHeader} >
+                    <img alt='' src={ICONS.COMPUTINGTASK} />
+                  </div>
+                  <HvTypography variant="xxsTitle" className={classes.headingStyle}>
+                    {t("TaskDrawer")}
+                  </HvTypography>
                 </div>
-                <HvTypography variant="xxsTitle" className={classes.headingStyle}>
-                  {t("TaskDrawer")}
-                </HvTypography>
+                <HvTooltip
+                  placement="bottom"
+                  title={
+                    <HvTypography position="bottom">{t("Close")}</HvTypography>
+                  }
+                >
+                  <HvButton
+                    startIcon={<Close id="closeBtn" iconSize="S" />}
+                    category="ghost"
+                    className={classes.closeBtnStyle}
+                    classes={{ root: classes.rootStyle }}
+                    onClick={handleCloseDrawer}
+                  />
+                </HvTooltip>
               </div>
-              <HvTooltip
-                placement="bottom"
-                title={
-                  <HvTypography position="bottom">{t("Close")}</HvTypography>
-                }
-              >
-                <HvButton
-                  startIcon={<Close id="closeBtn" iconSize="S" />}
-                  category="ghost"
-                  className={classes.closeBtnStyle}
-                  classes={{root: classes.rootStyle}}
-                  onClick={handleCloseDrawer}
-                />
-              </HvTooltip>
-            </div>
-            {/* Hiding the search box and it
+              {/* Hiding the search box and it
             it will used in feature.
              <HvInput
               className={appStyles.inputDefaultStyle}
@@ -334,27 +334,29 @@ const WorkspaceDrawer = (props) => {
                 setSearchFilter(e.target.value);
               }}
             /> */}
-            <div className={classes.filterContainer}>
-              {Object.keys(resourceData).length !== 0 &&
-                Object.values(resourceData.fn_get_list_of_filters).map((data) =>
-                (
-                  <div className={classes.filterButton}>
-                    <HvCheckBox
-                      label={data?.filter_type}
-                      className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical?.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
-                      onClick={(e) => {
-                        symmetricalAsymmtricalButton(e, data?.filter_type)
-                      }}
-                    />
-                  </div>
-                )
-                )}
-            </div>
+              <div className={classes.filterContainer}>
+                {Object.keys(resourceData).length !== 0 &&
+                  Object.values(resourceData.fn_get_list_of_filters).map((data) =>
+                  (
+                    <div className={classes.filterButton}>
+                      <HvCheckBox
+                        label={data?.filter_type}
+                        className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical?.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
+                        onClick={(e) => {
+                          symmetricalAsymmtricalButton(e, data?.filter_type)
+                        }}
+                      />
+                    </div>
+                  )
+                  )}
+              </div>
             </div>
             <HvContainer className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.drawerContent1 : classes.drawerContent}  >
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
+
+
                     <HvAccordion
                       id={"item1" + [index]}
                       label={data?.name}
@@ -403,7 +405,7 @@ const WorkspaceDrawer = (props) => {
                                       src={
                                         getTaskIcon(insideData?.node_icons)
                                       }
-                                      className={insideData?.node_icons  ? classes.tseIconStyle : classes.iconStyle}
+                                      className={insideData?.node_icons ? classes.tseIconStyle : classes.iconStyle}
                                     ></img>
                                   }
                                   onDragStart={(event) => {
@@ -449,32 +451,24 @@ const WorkspaceDrawer = (props) => {
 
                                     <div
                                       className={classes.descriptionListStyle}
-                                      onMouseMove={() =>
-                                        setTooltipVisibility(true)
-                                      }
                                     >
-                                      <HvTooltip
+                                      <HvTypography
                                         placement="bottom-start"
-                                        title={
-                                          tooltipVisibility &&
-                                          (
-                                            <HvTypography>
-                                              {insideData.description}
-                                            </HvTypography>
-                                          )
-                                        }
                                       >
                                         <HvTypography
                                           variant="vizText"
                                           className={classes.descriptionStyle}
                                         >
-                                          {insideData.description}
+                                          <HvOverflowTooltip data={insideData.description
+                                            ? insideData.description : t("TaskDescriptionMissing")} />
                                         </HvTypography>
-                                      </HvTooltip>
+                                      </HvTypography>
+
                                     </div>
                                   )}
                                 </HvListItem>
                               </>
+
                             ))
                         ) : (
                           <div className={classes.headerContent}>

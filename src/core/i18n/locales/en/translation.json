@@ -55,6 +55,7 @@
   "TagsLabel": "Tags",
   "DescriptionAreaLabel": "Description",
   "DescriptionAreaPlaceHolder": "Enter Text",
+  "TaskDescriptionMissing": "No description found for this task!",
   "DropdownDescriptionPlaceholder": "Select",
   "Name": "Name*",
   "ShortName": "Short Name*",
