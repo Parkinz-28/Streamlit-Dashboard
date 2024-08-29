@@ -64,7 +64,7 @@ function useTemplateMain() {
     if (!state.editTemplatePopup) {
       fetchData();
     }
-  }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData, state.editTemplatePopup]);
+  }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData]);
 
   useEffect(() => {
     if (state.userSelectedNav || state.navValue) {
