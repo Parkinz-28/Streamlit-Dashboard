@@ -456,7 +456,7 @@ const useStyles = makeStyles((theme) => ({
     noResultFoundText: {
         fontSize: "10px",
         fontWeight: "700",
-        color: "#999999",
+        color: theme.hv.palette.atmosphere.atmo8,
         marginTop: "20px",
         letterSpacing: "0.01em"
     }
