@@ -32,7 +32,6 @@ const useNewDataDialog = (props) => {
     };
 
   return {
-    handleClose,
     handleVersionCreation,
     handleOverrideVersion,
     handleCreateVersion
