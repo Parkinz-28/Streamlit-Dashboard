@@ -80,7 +80,7 @@ const NewDataDialogView = (props) => {
         {t("DeviationNextMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={handleClose}>
+        <HvButton category="ghost" onClick={() => props.setOpenNewDataView(false)}>
           {t("Cancel")}
         </HvButton>
         <HvButton
