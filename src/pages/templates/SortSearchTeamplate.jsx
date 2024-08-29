@@ -40,6 +40,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 disableClear
                 value={search}
                 id="templateSearchBar"
+                inputProps={{autoComplete:"off"}}
             />
             <HvDropdown
                 id= "templateSortDropDown"

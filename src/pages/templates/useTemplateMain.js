@@ -64,7 +64,13 @@ function useTemplateMain() {
     if (!state.editTemplatePopup) {
       fetchData();
     }
-  }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData, state.editTemplatePopup]);
+  }, [state.isDelete, state.isEdit, state.userSelectedNav, fetchTemplateData]);
+
+  useEffect(() => {
+    if (state.userSelectedNav || state.navValue) {
+      onChangeStudies(state.userSelectedNav ?? state.navValue);
+    }
+  }, [state.userSelectedNav, state.navValue, state.initialLoadTemplates]);
   
   // Function to set loading state
   const setLoadingState = (isLoading) => {
@@ -107,14 +113,16 @@ function useTemplateMain() {
 
   // Handle study change
   const onChangeStudies = useCallback((studyId) => {
-    const specificStudyData = state?.initialLoadTemplates
+    // Filter templates based on selected studyId
+    const specificStudyData = state.initialLoadTemplates
       ?.filter(data => data?.study_id === studyId)
       ?.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)); // Sort by newest first
-
+  
     setState(prevState => ({
       ...prevState,
       allTemplates: specificStudyData,
       navValue: studyId,
+      userSelectedNav: studyId,
       selectedSortOption: templateSortingDropdownOptions,
       search: "",
     }));
@@ -203,12 +211,13 @@ function useTemplateMain() {
 
   const handleSearchChange = useCallback((searchTerm) => {
     const studyId = state.userSelectedNav ?? state.navValue;
-
-    const filteredTemplates = state.initialLoadTemplates.filter(template =>
-      template.study_id === studyId &&
-      template.template_name.toLowerCase().includes(searchTerm.toLowerCase())
+    const studyFilteredTemplates = state.initialLoadTemplates.filter(template => 
+      template.study_id === studyId
     );
 
+    const filteredTemplates = studyFilteredTemplates.filter(template =>
+      template.template_name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
     setState(prevState => ({
       ...prevState,
       search: searchTerm,

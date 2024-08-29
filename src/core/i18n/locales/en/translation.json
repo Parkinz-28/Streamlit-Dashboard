@@ -686,6 +686,7 @@
   "NoTargetColumnAvailable": "No target column available",
   "SelectSourceTask": "Select source task",
   "currentStartDate": "Start date must be after or equal to current date",
-  "currentEndDate": "End date must be after or equal to current date"
+  "currentEndDate": "End date must be after or equal to current date",
+  "SearchTemplates":"Search templates"
 
 }
