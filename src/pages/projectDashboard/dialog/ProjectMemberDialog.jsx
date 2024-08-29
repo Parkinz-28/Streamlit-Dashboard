@@ -258,8 +258,8 @@ const ProjectMemberDialog = (props) => {
     (
         <div className={classes.noUserAvailable}>
             <div>
-                <img alt="user-member" src={icon} className={noResultFoundIcon}>
-                </img> <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
+                <img alt="user-member" src={icon} className={noResultFoundIcon}></img> 
+                <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
             </div>
         </div>
     );

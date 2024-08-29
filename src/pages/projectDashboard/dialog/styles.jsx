@@ -452,6 +452,13 @@ const useStyles = makeStyles((theme) => ({
     },
     pendingDisclaimerText: {
         marginLeft: "5px"
+    },
+    noResultFoundText: {
+        fontSize: "10px",
+        fontWeight: "700",
+        color: "#999999",
+        marginTop: "20px",
+        letterSpacing: "0.01em"
     }
 }));
 
