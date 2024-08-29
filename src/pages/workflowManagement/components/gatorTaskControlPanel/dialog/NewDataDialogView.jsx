@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
 const NewDataDialogView = (props) => {
   const classes = useStyles();
   const { t } = useTranslation();
-  const { handleClose, handleOverrideVersion, handleCreateVersion } =
+  const { handleOverrideVersion, handleCreateVersion } =
     useNewDataDialog(props);
 
   return (
