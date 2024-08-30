@@ -120,7 +120,7 @@ const useAppBar = () => {
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
       if(projectId !== undefined && data?.project_role === null){
-          Navigate(`/${ROUTECONSTANT.PROJECT}`)
+          //Navigate(`/${ROUTECONSTANT.PROJECT}`)
           return;
       }
       dispatch(loadPermissions(data))
