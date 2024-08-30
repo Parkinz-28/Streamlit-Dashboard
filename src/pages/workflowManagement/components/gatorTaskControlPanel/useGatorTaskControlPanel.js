@@ -489,7 +489,7 @@ const useGatorTaskControlPanel = (props) => {
 
           const aliasesData = {
             sourceNodeId: parseInt(map?.sourcenodeid),
-            path: map?.source_param_key,
+            path: map?.source_param_path,
             sourceValue: convertBindingValueToString(map?.source_value),
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,

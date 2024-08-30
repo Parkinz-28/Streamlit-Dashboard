@@ -395,7 +395,6 @@ const useStyles = makeStyles((theme) => ({
   mappingText: {
     position: 'relative',
     bottom: '10px',
-    left: '10px',
     fontSize: '12px',
     fontWeight: 400,
     color: theme.hv.palette.accent.acce1
