@@ -365,7 +365,7 @@ const useStyles = makeStyles((theme) => ({
   },
   inputPropertyMinMax: {
     marginLeft: 0,
-    paddingRight: 2,
+    paddingRight: 1,
     paddingBottom: 3,
     height: 32,
     display: "flex",
@@ -392,6 +392,9 @@ const useStyles = makeStyles((theme) => ({
     width: "80px",
     paddingLeft: "1px",
     borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    "&:last-child": {
+      borderRight: "none"
+    },
     "& .HvBaseInput-readOnly": {
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
