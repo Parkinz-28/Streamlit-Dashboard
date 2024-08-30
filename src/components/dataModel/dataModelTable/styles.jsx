@@ -365,7 +365,7 @@ const useStyles = makeStyles((theme) => ({
   },
   inputPropertyMinMax: {
     marginLeft: 0,
-    paddingRight: 2,
+    paddingRight: 1,
     paddingBottom: 3,
     height: 32,
     display: "flex",
