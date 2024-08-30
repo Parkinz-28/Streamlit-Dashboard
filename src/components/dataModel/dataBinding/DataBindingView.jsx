@@ -442,7 +442,7 @@ const DataBindingView = (props) => {
           </span>
           <HvTooltip
             title={
-              label.length >= MAX_TASK_NAME_LENGTH && (
+              label?.length >= MAX_TASK_NAME_LENGTH && (
                 <div className={classes.tooltipValue}>
                   <HvTypography>{label}</HvTypography>
                 </div>
@@ -472,7 +472,7 @@ const DataBindingView = (props) => {
         </span>
         <HvTooltip
           title={
-            label.length >= MAX_TASK_NAME_LENGTH && (
+            label?.length >= MAX_TASK_NAME_LENGTH && (
               <div className={classes.tooltipValue}>
                 <HvTypography
                   className={classes.parameaterInputLabel}
