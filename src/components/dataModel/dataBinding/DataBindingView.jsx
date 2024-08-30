@@ -518,7 +518,7 @@ const DataBindingView = (props) => {
           status: arr?.status,
           groupID: arr?.groupID,
           selected: taskValue?.trim() === arr?.label?.trim(),
-          searchValue: arr?.label.trim(),
+          searchValue: arr?.label?.trim(),
           type: arr?.type?.toString()?.trim(),
           disabled: isDisabled,
         };

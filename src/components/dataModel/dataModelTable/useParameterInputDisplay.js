@@ -16,7 +16,8 @@ import {
   STRING,
   EMPTY_VALUE,
   Arrester_Table_First_Step,
-  Arrester_Table_Second_Step
+  Arrester_Table_Second_Step,
+  INTEGRATOR
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -348,6 +349,9 @@ const useParameterInputDisplay = (props) => {
     const result = sourceNodeDetails(item);
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
+    if(aliaseData?.origin === INTEGRATOR[0]) {
+      return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.sourcePath}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+    } 
     return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
   };
 

@@ -165,11 +165,12 @@ const useAutoBind = () => {
                             metaDataKey: metaDataKey,
                             aliasesData: {
                                 sourceNodeId: map?.sourcenodeid,
-                                path: aliasPath,
+                                path: map?.source_param_path,
                                 sourceValue: convertBindingValueToString(map?.source_value) || null,
                                 origin: map?.source_type,
                                 sourceUnit: map?.source_guiunit || null,
-                                valueType: map?.value_type || null
+                                valueType: map?.value_type || null,
+                                sourcePath: aliasPath
                             },
                         })
                     }
