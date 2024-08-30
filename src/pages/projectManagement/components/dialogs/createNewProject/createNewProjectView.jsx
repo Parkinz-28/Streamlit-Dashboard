@@ -29,6 +29,9 @@ import PropTypes from "prop-types";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
+import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { HvInputLabelWrapper } from "@core/controls/HvInputLabelWrapper";
  
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -379,7 +382,7 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId !== "" ? itemId : index}
-            accessId = { isNewProject ? studyCheckBox : editStudyCheckBox}
+            accessId = { isNewProject ? "studyCheckBox" : "editStudyCheckBox"}
             className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
             disabled= {props?.selectedProjectData?.selected_studies.includes(itemId) || !isProjectNotArchived}
@@ -393,9 +396,12 @@ function CreateNewProject(props) {
       ></Controller>
     );
   });
+  const { isViewer } = useControlPermissionService();
 
-  const ifEditPriviliges = isEditPriviliges && !props.openProjectInfo && isProjectNotArchived;
+  const ifEditPriviliges = !isViewer;
 
+  const projectNameData = isNewProject ? AccessData.newProjectName: AccessData.editProjectName;
+ const projectShortNameData = isNewProject ? AccessData.newProjectShortName : AccessData.editProjectShortName;
   const renderStationName = (element, index, name) => {
     return (
       <HvInput
@@ -694,13 +700,12 @@ function CreateNewProject(props) {
   };
 
   const renderProjectShortName = () => {
-    return ifEditPriviliges ? (
-      <Controller
+     return (<Controller
         id="projectShortName"
         name="shortName"
         control={control}
         render={({ field: { name } }) => (
-          <HvInput
+          <HvInputLabelWrapper {...projectShortNameData}
             name={name}
              id= { isNewProject ? "newProjectShortName" : "editProjectShortName"}
             onKeyDown={onKeyDownInput}
@@ -725,21 +730,12 @@ function CreateNewProject(props) {
             }}
           />
         )}
-      />
-    ) : (
-      <div className={styling.viewOnly}>
-        <HvTypography variant="highlightText">{t("ShortTitle")}</HvTypography>
-        <HvTypography>
-          {props?.selectedProjectData?.short_name}
-        </HvTypography>
-      </div>
-    );
+      />)
   };
 
   const renderEditStudiesData = () => {
     return editStudyData || <div className={styling.emptyDiv}></div>;
   };
- 
   return (
     <HvDialog
       disableBackdropClick
@@ -764,13 +760,11 @@ function CreateNewProject(props) {
                 md={!isNewProject ? 9 : 7}
               >
                 {
-                  ifEditPriviliges ?
-                    (
                       <Controller
                         name="name"
                         control={control}
                         render={({ field: { name } }) => (
-                          <HvInput
+                          <HvInputLabelWrapper {...projectNameData}
                             id= {isNewProject ? "newProjectName" :"editNewProject"}
                             minCharQuantity={3}
                             onKeyDown={onKeyDownInput}
@@ -797,14 +791,6 @@ function CreateNewProject(props) {
                           />
                         )}
                       />
-                    ) : (
-                      <div className={styling.viewOnly}>
-                        <HvTypography variant="highlightText">{t("Title")}</HvTypography>
-                        <HvTypography>
-                          {props?.selectedProjectData?.project_name}
-                        </HvTypography>
-                      </div>
-                    )
                 }
                 <br />
               </HvGrid>

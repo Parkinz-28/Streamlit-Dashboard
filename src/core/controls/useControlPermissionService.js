@@ -3,12 +3,11 @@ import { useSelector } from "react-redux";
 
 const useControlPermissionService = () => {
     const controlPermissions = useSelector((store) => store.permissionsStore.controlPermissions);
-    const appRole = useSelector((store) => store.permissionsStore.appRole);
 
-    const getControlPermission = (accessId)=>{
-        if(appRole === SUPER) return true;
+    const getControlPermission = (accessId) => {
         return controlPermissions?.[accessId] || false;
     }
+
     return { getControlPermission }
 }
 

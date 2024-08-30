@@ -18,6 +18,7 @@ export const HvInputWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvInput {...inputprops} disabled={hasPermission} />
+        return <HvInput {...inputprops} disabled={!hasPermission} />
     }
+
 } 
