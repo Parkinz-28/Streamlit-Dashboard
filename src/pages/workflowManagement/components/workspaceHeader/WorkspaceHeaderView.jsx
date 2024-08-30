@@ -274,6 +274,7 @@ const useStyles = makeStyles((theme) => ({
   },
   bannerTop:{
     position:'relative',
+    zIndex: 0
   },
   homeButton:{
     padding:"0px",
