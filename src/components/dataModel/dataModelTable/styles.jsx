@@ -392,6 +392,9 @@ const useStyles = makeStyles((theme) => ({
     width: "80px",
     paddingLeft: "1px",
     borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    "&:last-child": {
+      borderRight: "none"
+    },
     "& .HvBaseInput-readOnly": {
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
