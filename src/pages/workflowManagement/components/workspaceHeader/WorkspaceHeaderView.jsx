@@ -289,12 +289,6 @@ const useStyles = makeStyles((theme) => ({
       paddingBottom: "8px"
     },
   },
-  timeStamp: {
-    fontSize: "10px",
-    color: theme.hv.palette.atmosphere.atmo5,
-    paddingLeft: "4px",
-    lineHeight: "14px",
-  },
   autoSavedText: {
     fontSize: "10px",
     color: theme.hv.palette.atmosphere.atmo5,
@@ -302,7 +296,10 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     marginRight: "5px",
     lineHeight: "14px",
-    letterSpacing: "0.36px"
+    letterSpacing: "0.36px",
+  },
+  lastSavedText: {
+    marginRight: "4px"
   }
 }));
 
@@ -560,14 +557,11 @@ const WorkspaceHeaderView = (props) => {
                 <>
                  {autoUpdateTime &&
                  <HvTypography className={classes.autoSavedText} id= "last-saved-info">
-                     {t("LastSaved")}
+                     <span className={classes.lastSavedText}>{`${t("LastSaved")}`}</span>
                       <HvTimeAgo
-                        className={classes.timeStamp}
-                        showSeconds={true}
+                        justText={true}
                         locale="en"
-                        timestamp={
-                          new Date(autoUpdateTime).getTime()
-                        }
+                        timestamp={autoUpdateTime}
                       />
                  </HvTypography> }
                 <div className={classes.workspaceSave}>
