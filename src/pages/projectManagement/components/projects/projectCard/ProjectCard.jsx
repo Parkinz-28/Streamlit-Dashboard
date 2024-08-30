@@ -398,6 +398,7 @@ function ProjectCard({
                   className={pageStyles.moreActionsButton}
                   key={data?.project_name}
                   id={data?.project_name}
+                  acceesId = "projectCardMoreOption"
                   placement="left"
                   onClick={(e, item) => {
                     openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked)

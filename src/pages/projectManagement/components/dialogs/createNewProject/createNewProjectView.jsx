@@ -379,6 +379,7 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId !== "" ? itemId : index}
+            accessId = { isNewProject ? studyCheckBox : editStudyCheckBox}
             className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
             disabled= {props?.selectedProjectData?.selected_studies.includes(itemId) || !isProjectNotArchived}
@@ -399,6 +400,7 @@ function CreateNewProject(props) {
     return (
       <HvInput
         id={STATION_NAME_SCHEMA + [index]}
+        accessId = {isNewProject ? "stationName" : "editStationName"}
         name={name}
         label={
           STATION_NAME_SCHEMA + [index] === "stationName0"
@@ -480,6 +482,7 @@ function CreateNewProject(props) {
                             : null
                         }
                         id={"stationCountry" + [index]}
+                        accessId = {isNewProject ? "stationCountry" : "editStationCountry"}
                         singleSelectionToggle={false}
                         values={
                           element?.stationCountry
@@ -557,6 +560,7 @@ function CreateNewProject(props) {
                       name={name}
                       label={dropDownStationEnvironment}
                       id={"stationEnvironment" + [index]}
+                      accessId = {isNewProject ? "stationEnvironment" : "editStationEnvironment" }
                       hasTooltips={true}
                       singleSelectionToggle={false}
                       values={
@@ -606,6 +610,7 @@ function CreateNewProject(props) {
                       name={name}
                       label={stationConfigurationName}
                       id={STATION_CONFIGURATION_SCHEMA + [index]}
+                      accessId= {isNewProject ? "stationConfiguration" : "editStationConfiguration"}
                       hasTooltips={true}
                       singleSelectionToggle={false}
                       values={
@@ -651,7 +656,7 @@ function CreateNewProject(props) {
                 <HvButton
                   style={{ marginTop: index === 0 ? "22px" : "0px" }}
                   category="ghost"
-                  id="removeStation"
+                  id= {isNewProject ? "removeStation" : "editRemoveStation" }
                   icon
                   onClick={() => {
                     removeStation(index);
@@ -697,7 +702,7 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvInput
             name={name}
-             id="newProjectShortName"
+             id= { isNewProject ? "newProjectShortName" : "editProjectShortName"}
             onKeyDown={onKeyDownInput}
             inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
@@ -766,7 +771,7 @@ function CreateNewProject(props) {
                         control={control}
                         render={({ field: { name } }) => (
                           <HvInput
-                            id="newProjectName"
+                            id= {isNewProject ? "newProjectName" :"editNewProject"}
                             minCharQuantity={3}
                             onKeyDown={onKeyDownInput}
                             name={name}
@@ -839,7 +844,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitch
-                id={"new-project-public-template-switch"}
+                id={isNewProject ?  "new-project-public-template-switch"  : "edit-project-public-template-switch"}
                 label={t("PublicProject")}
                 classes={{
                   root: styling.toggleStyle,
@@ -861,7 +866,7 @@ function CreateNewProject(props) {
             <div id={"public_project"}>
 
               <HvSwitch
-                id={"new-project-public-template-switch"}
+                id={ isNewProject ?  "new-project-public-template-switch" : "edit-project-public-template-switch"}
                 label={t("PublicProject")}
                 classes={{
                   root: styling.toggleStyle,
@@ -920,7 +925,7 @@ function CreateNewProject(props) {
           </HvDialogContent>
           {ifEditPriviliges && (
             <HvButton
-              id="AddStation"
+              id= { isNewProject ? "addStation" : "editAddStation" }
               category="ghost"
               startIcon={<Add />}
               className={styling.addStationBtn}
