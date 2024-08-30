@@ -1,23 +1,22 @@
 import React from "react";
 import { HvButton } from "@hitachivantara/uikit-react-core";
-import { useSelector } from "react-redux";
+import { AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "./useControlPermissionService";
 
 export const HvButtonWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
-
-    const controlPermissions = useSelector((store) => store.permissionsStore.controlPermissions);
-    const hasPermission = controlPermissions?.[accessId] || false;
-    
-    if (accessType === 'visibility') {
+    const { getControlPermission } = useControlPermissionService()
+    const hasPermission = getControlPermission(accessId) || false;
+    if (accessType === AccessType.visibility) {
         if (!hasPermission) return <></>;
     }
 
-    if (accessType === 'read-only') {
+    if (accessType === AccessType.readOnly) {
         return <HvButton {...inputprops} readOnly={hasPermission} />
     }
 
-    if (accessType === 'enabledisable') {
-        return <HvButton {...inputprops} disabled={hasPermission} />
+    if (accessType === AccessType.enablement) {
+        return <HvButton {...inputprops} disabled={!hasPermission} />
     }
 
     return <HvButton {...inputprops} /> 

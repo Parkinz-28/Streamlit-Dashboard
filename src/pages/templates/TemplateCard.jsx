@@ -11,6 +11,8 @@ import {
     HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
+import { HvDropDownMenuMenuWrapper } from '@core/controls/HvDropDownMenuWrapper';
+import { AccessType } from '@core/controlAccessIds';
 
 const nodeDataList = [
     { label: t("Edit"), id: "templateMoreEdit", icon: <Edit /> },
@@ -170,12 +172,11 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenu
+                                    <HvDropDownMenuMenuWrapper accessType={AccessType.enablement} hasAccess={!disabled && data.is_public_template}
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal
                                         dataList={nodeDataList}
-                                        disabled={!disabled && data.is_public_template}
                                         id = "templateMoreDropDown"
                                         expanded={
                                             editTemplatePopup === false &&

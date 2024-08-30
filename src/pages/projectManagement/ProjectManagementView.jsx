@@ -18,6 +18,8 @@ import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { HvButtonWrapper } from "@core/controls/HvButtonWrapper";
+import { AccessData } from "@core/controlAccessIds";
 
 function ProjectManagementView() {
   const {
@@ -178,7 +180,7 @@ function ProjectManagementView() {
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
              { checkPrivileges(roles, ROLE_PRIVILEGES.CREATE_PRIVATE_PROJECT) &&  selectProjectTypeOption !== ARCHIVED_PROJECTS ? (
-              <HvButton
+              <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
                 category="primary"
                 onClick={() => {
@@ -188,7 +190,7 @@ function ProjectManagementView() {
               >
                 {" "}
                 {t("NewProject")}
-              </HvButton>
+              </HvButtonWrapper>
             ) : (
               ""
             )}

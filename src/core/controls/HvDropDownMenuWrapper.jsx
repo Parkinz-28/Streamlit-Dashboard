@@ -2,23 +2,30 @@
 
 import React from "react";
 import { HvDropDownMenu } from "@hitachivantara/uikit-react-core";
-import { useSelector } from "react-redux";
+import { AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "./useControlPermissionService";
 
 export const HvDropDownMenuMenuWrapper = (inputprops) => {
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, hasAccess } = inputprops;
 
-    const controlPermissions = useSelector((store) => store.permissionsStore.controlPermissions);
-    const hasPermission = controlPermissions?.[accessId] || false;
+    const { getControlPermission } = useControlPermissionService()
+    const hasPermission = getControlPermission(accessId) || false;
     
-    if (accessType === 'visibility') {
-        if (!hasPermission) return <></>;
+    if (accessType === AccessType.visibility) {
+        if (hasAccess || !hasPermission) return <></>;
     }
 
-    if (accessType === 'read-only') {
+    if (accessType === AccessType.readOnly) {
+        if(hasAccess){
+            return <HvDropDownMenu {...inputprops} readOnly={hasAccess} />
+        }
         return <HvDropDownMenu {...inputprops} readOnly={hasPermission} />
     }
 
-    if (accessType === 'enabledisable') {
+    if (accessType === AccessType.enablement) {
+        if(hasAccess){
+            return <HvDropDownMenu {...inputprops} disabled={hasAccess} />
+        }
         return <HvDropDownMenu {...inputprops} disabled={hasPermission} />
     }
 } 
