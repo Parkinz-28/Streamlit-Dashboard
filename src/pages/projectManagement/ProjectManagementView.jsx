@@ -18,7 +18,7 @@ import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
 import { checkPrivileges } from "@core/utilities/privileges";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { HvButtonWrapper } from "@core/controls/HvButtonWrapper";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 
 function ProjectManagementView() {

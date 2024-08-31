@@ -5,7 +5,7 @@ import { HvCheckBox } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 
-export const HvCheckBoxWrapper = (inputprops) => {
+const HvCheckBoxWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
@@ -22,4 +22,8 @@ export const HvCheckBoxWrapper = (inputprops) => {
     if (accessType === AccessType.enablement) {
         return <HvCheckBox {...inputprops} disabled={hasPermission} />
     }
+
+    return (<HvCheckBox {...inputprops} />)
 } 
+
+export default HvCheckBoxWrapper

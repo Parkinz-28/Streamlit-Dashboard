@@ -3,7 +3,7 @@ import { HvInput } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 
-export const HvInputWrapper = (inputprops) => {
+const HvInputWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
@@ -20,5 +20,7 @@ export const HvInputWrapper = (inputprops) => {
     if (accessType === AccessType.enablement) {
         return <HvInput {...inputprops} disabled={!hasPermission} />
     }
-
+    return (<HvInput {...inputprops} />)
 } 
+
+export default HvInputWrapper

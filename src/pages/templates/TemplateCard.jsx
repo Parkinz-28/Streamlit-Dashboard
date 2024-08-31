@@ -11,7 +11,7 @@ import {
     HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
-import { HvDropDownMenuMenuWrapper } from '@core/controls/HvDropDownMenuWrapper';
+import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
 import { AccessType } from '@core/controlAccessIds';
 
 const nodeDataList = [
@@ -172,7 +172,7 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenuMenuWrapper accessType={AccessType.enablement} hasAccess={!disabled && data.is_public_template}
+                                    <HvDropDownMenuWrapper accessType={AccessType.enablement} hasAccess={!disabled && data.is_public_template}
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal

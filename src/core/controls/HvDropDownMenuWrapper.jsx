@@ -5,7 +5,7 @@ import { HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 
-export const HvDropDownMenuMenuWrapper = (inputprops) => {
+const HvDropDownMenuWrapper = (inputprops) => {
     const { accessId, accessType, hasAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
@@ -28,4 +28,7 @@ export const HvDropDownMenuMenuWrapper = (inputprops) => {
         }
         return <HvDropDownMenu {...inputprops} disabled={hasPermission} />
     }
+    return (<HvDropDownMenu {...inputprops} />)
 } 
+
+export default HvDropDownMenuWrapper;

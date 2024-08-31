@@ -1,4 +1,3 @@
-import { SUPER } from "@core/constants";
 import { useSelector } from "react-redux";
 
 const useControlPermissionService = () => {

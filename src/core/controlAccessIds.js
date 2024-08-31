@@ -4,14 +4,26 @@ export const AccessType = {
     readOnly:'readOnly'
 }
 export const AccessData = {
+    stationName: { accessId: "stationName", accessType: AccessType.readOnly }, 
+    editStationName: { accessId: "editStationName", accessType: AccessType.readOnly }, 
+    stationCountry: { accessId: "stationCountry", accessType: AccessType.readOnly }, 
+    editStationCountry: { accessId: "editStationCountry", accessType: AccessType.readOnly }, 
+    stationConfiguration: { accessId: "stationConfiguration", accessType: AccessType.readOnly }, 
+    editStationConfiguration: { accessId: "editStationConfiguration", accessType: AccessType.readOnly }, 
+    newStationEnvironment: { accessId: "newStationEnvironment", accessType: AccessType.readOnly }, 
+    editStationEnvironment: { accessId: "editStationEnvironment", accessType: AccessType.readOnly }, 
+    addStation: { accessId: "addStation", accessType: AccessType.visibility }, 
+    editAddStation: { accessId: "editAddStation", accessType: AccessType.visibility }, 
+    newProjectPublicTemplateSwitch: { accessId: "new-project-public-template-switch", accessType: AccessType.enablement }, 
+    editProjectPublicTemplateSwitch: { accessId: "edit-project-public-template-switch", accessType: AccessType.enablement }, 
+    editRemoveStation: { accessId: "editRemoveStation", accessType: AccessType.visibility },
     leaveProject: { accessId: "leave_project", accessType: AccessType.visibility },
     templateCard: { accessId: "templateCard", accessType: AccessType.visibility },
     templateMoreDropDown: { accessId: "templateMoreDropDown", accessType: AccessType.visibility },
     templateMoreDelete: { accessId: "templateMoreDelete", accessType: AccessType.visibility },
     newProject: { accessId: "newProject", accessType: AccessType.visibility },
     projectDialog: { accessId: "projectDialog", accessType: AccessType.enablement },
-    newProjectPublicTemplateSwitch: { accessId: "new-project-public-template-switch", accessType: AccessType.enablement },
-    removeStation: { accessId: "removeStation", accessType: AccessType.enablement },
+    removeStation: { accessId: "removeStation", accessType: AccessType.visibility },
     duplicateProject: { accessId: "DUPLICATE_PROJECT", accessType: AccessType.enablement },
     unArchive: { accessId: "unarchive", accessType: AccessType.enablement },
     addMember: { accessId: "add-member", accessType: AccessType.enablement },
@@ -78,5 +90,5 @@ export const AccessData = {
     multiSelection: { accessId: "multiSelection", accessType: AccessType.readOnly },
     formulaVariableInput: { accessId: "formula-variable-input", accessType: AccessType.readOnly },
     vectorInput: { accessId: "vector-input", accessType: AccessType.readOnly },
-    secondTableArrester: { accessId: "second-table-arrester", accessType: AccessType.readOnly } 
+    secondTableArrester: { accessId: "second-table-arrester", accessType: AccessType.readOnly }   
 }

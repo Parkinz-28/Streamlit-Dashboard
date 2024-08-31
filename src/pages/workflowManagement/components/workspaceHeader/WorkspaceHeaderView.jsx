@@ -29,10 +29,9 @@ import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 import TaskUpgrade from './dialog/TaskUpgrade';
-import { HvButtonWrapper } from '@core/controls/HvButtonWrapper';
+import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
-import { HvDropdownWrapper } from '@core/controls/HvDropdownWrapper';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {

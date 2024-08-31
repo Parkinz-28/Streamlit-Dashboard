@@ -3,7 +3,7 @@ import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 
-export const HvTypographyWrapper = (inputprops) => {
+const HvTypographyWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
@@ -21,5 +21,7 @@ export const HvTypographyWrapper = (inputprops) => {
         return <HvTypography {...inputprops} disabled={!hasPermission} />
     }
 
-    return <HvTypography {...inputprops} /> 
+    return (<HvTypography {...inputprops} />)
 } 
+
+export default HvTypographyWrapper

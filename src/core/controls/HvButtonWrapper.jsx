@@ -3,7 +3,7 @@ import { HvButton } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 
-export const HvButtonWrapper = (inputprops) => {
+const HvButtonWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
     const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
@@ -19,5 +19,7 @@ export const HvButtonWrapper = (inputprops) => {
         return <HvButton {...inputprops} disabled={!hasPermission} />
     }
 
-    return <HvButton {...inputprops} /> 
+    return (<HvButton {...inputprops} />) 
 } 
+
+export default HvButtonWrapper

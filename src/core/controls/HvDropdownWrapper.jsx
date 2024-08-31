@@ -5,12 +5,11 @@ import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 
-export const HvDropdownWrapper = (inputprops) => {
+const HvDropdownWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
-    console.log('DD:',accessId," ", accessType," ",hasPermission)
     if (accessType === AccessType.visibility) {
         if (!hasPermission) return <></>;
     }
@@ -25,3 +24,5 @@ export const HvDropdownWrapper = (inputprops) => {
 
     return <HvDropdown {...inputprops} /> 
 } 
+
+export default HvDropdownWrapper

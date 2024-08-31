@@ -12,32 +12,23 @@ const useStyles = makeStyles((theme) => ({
     }
 }))
 
-export const HvInputLabelWrapper = (inputprops) => {
+const HvInputLabelWrapper = (inputprops) => {
     const styling = useStyles();
     const { accessId, accessType } = inputprops;
 
-    const { getControlPermission, isViewer } = useControlPermissionService()
+    const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
-
-  
-    if (isViewer) {
-        return (<div className={styling.viewOnly}>
-            <HvTypography variant="highlightText">{inputprops.label}</HvTypography>
-            <HvTypography> {inputprops?.defaultValue} </HvTypography>
-        </div>)
-    }
+   
     if (accessType === AccessType.visibility) {
         if (!hasPermission) return <></>;
     }
 
     if (accessType === AccessType.readOnly) {
-        if(accessId === "editProjectShortName"){
-            console.log(accessId, accessType, hasPermission)
-        }
         if (!hasPermission) {
+            const value = inputprops?.value || inputprops?.defaultValue 
             return (<div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">{inputprops.label}</HvTypography>
-                <HvTypography> {inputprops?.defaultValue} </HvTypography>
+                <HvTypography> {value} </HvTypography>
             </div>)
         }
     }
@@ -48,3 +39,5 @@ export const HvInputLabelWrapper = (inputprops) => {
     
     return <HvInput {...inputprops} />
 } 
+
+export default HvInputLabelWrapper
