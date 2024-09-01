@@ -727,3 +727,4 @@ export const ONE_OWNER_ERROR = "Ensure the project has at least one owner";
 export const PROJECT_REQUEST_STATUS = "project_request_status";
 export const PENDING_APPROVAL = "PendingApproval";
 export const EDIT_BANNER_SETTINGS = 'EDIT_BANNER_SETTINGS';
+export const TEMPLATE_SORT_PREFERENCE = "templateSortPreference";
