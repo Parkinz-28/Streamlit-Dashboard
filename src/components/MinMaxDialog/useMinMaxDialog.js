@@ -301,9 +301,6 @@ const useMinMaxDialog = (props) => {
         handlePanel();
         props.closeDialog();
         setIsDirty(false);
-        setTimeout(() => {
-          props.handleSaveClick();
-        }, 300);
       }
   };
 
