@@ -5,7 +5,6 @@ import { Delete, Edit, Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from 'prop-types';
 import {
     HvContainer,
-    HvDropDownMenu,
     HvTooltip,
     HvTypography,
     HvEmptyState
