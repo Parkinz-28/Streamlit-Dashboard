@@ -432,9 +432,6 @@ const WorkspaceHeaderView = (props) => {
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
       disabled: !getControlPermission(AccessData.deleteVersionLabel.accessId),
-      // disabled: 
-      // allVersions?.length === 1 ||
-      //   isCurrentVersionPublished || isContextOutdated,
       name: DELETE_VERSIONS,
     },
     {
@@ -455,7 +452,6 @@ const WorkspaceHeaderView = (props) => {
         ></img>
       ),
       disabled: !getControlPermission(AccessData.saveTemplateLabel.accessId),
-      // disabled: isContextOutdated,
       name: SAVE_TEMPLATE,
     },
     {
@@ -464,7 +460,6 @@ const WorkspaceHeaderView = (props) => {
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS,
       disabled: !getControlPermission(AccessData.exportCanvas.accessId),
-      // disabled: workSpaceNodes?.length === 0 || isWorkSpaceContainsAggIntOnly === 0 && isWorkSpaceContainsTaskOnly === 0
     },
   ];
 
@@ -589,7 +584,6 @@ const WorkspaceHeaderView = (props) => {
               }
               <HvDropdown
                 id="version-dropdown"
-                // disabled={showTemplatePopup}
                 className={getVersionDropdownStyle()}
                 classes={{
                   rootList: classes.dropdownListContainer,

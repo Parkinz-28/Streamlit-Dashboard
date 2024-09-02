@@ -4,8 +4,8 @@ export const AccessType = {
     readOnly:'readOnly'
 }
 export const AccessData = {
-    stageButton: { accessId: "stage-button", accessType: AccessType.readOnly }, // exists in db
-    projectCardMoreOption: { accessId: "projectCardMoreOption", accessType: AccessType.readOnly }, // exists in db
+    stageButton: { accessId: "stage-button", accessType: AccessType.readOnly },
+    projectCardMoreOption: { accessId: "projectCardMoreOption", accessType: AccessType.readOnly },
 
     stationName: { accessId: "stationName", accessType: AccessType.readOnly }, 
     editStationName: { accessId: "editStationName", accessType: AccessType.readOnly }, 
