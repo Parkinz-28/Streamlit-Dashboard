@@ -356,8 +356,6 @@ function CreateNewProject(props) {
     isPublicProject,
     checkProjectConfigClicked,
     isConfigChange,
-    getPrivilegesData,
-    isEditPriviliges,
     isProjectNotArchived,
     isNewProject
   } = useCreateNewProject(props);
@@ -430,7 +428,6 @@ function CreateNewProject(props) {
 
   const displayStation = () => {
     return stations.map((element, index) => {
-      const viewStationName = STATION_NAME_SCHEMA + [index] === STATION_NAME_ZERO ? t("StationName") : null;
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
       

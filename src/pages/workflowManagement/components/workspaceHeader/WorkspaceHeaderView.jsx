@@ -18,7 +18,7 @@ import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, ROLE_PRIVILEGES, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
@@ -335,20 +335,12 @@ const WorkspaceHeaderView = (props) => {
     currWorkspaceIsEyeCanvas,
     allVersions,
     majorVersion,
-    isCurrentVersionPublished,
     showVersionPopup,
     autoUpdateTime
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
-    (item) =>
-      item?.type === NODE_TASK
-  ).length;
-  const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
-    (item) =>
-      item?.type === AGGREGATOR[0]
-  ).length;
+  
   const projectName = useSelector(
     (state) => state?.workspaceStore?.selectedProject?.projectName
   );
