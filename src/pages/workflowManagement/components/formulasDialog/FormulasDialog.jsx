@@ -254,6 +254,7 @@ const FormulasDialog = (props) => {
     },
     variableValueBoxStyles: {
       "& .HvBaseInput-inputRoot": {
+        height: 34,
         borderLeft: "transparent",
         borderTopLeftRadius: "0%",
         borderBottomLeftRadius: "0%",

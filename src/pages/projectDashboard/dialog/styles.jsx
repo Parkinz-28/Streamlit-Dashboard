@@ -77,7 +77,7 @@ const useStyles = makeStyles((theme) => ({
     suggestInput: {
         "& .HvSuggestions-list": {
             width: "300px",
-            height: "225px",
+            height: "180px",
             overflowY: "auto",
             margin: "35px -300px",
             "& .HvListItem-root.HvListItem-condensed": {
@@ -452,6 +452,13 @@ const useStyles = makeStyles((theme) => ({
     },
     pendingDisclaimerText: {
         marginLeft: "5px"
+    },
+    noResultFoundText: {
+        fontSize: "10px",
+        fontWeight: "700",
+        color: theme.hv.palette.atmosphere.atmo8,
+        marginTop: "20px",
+        letterSpacing: "0.01em"
     }
 }));
 

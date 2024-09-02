@@ -157,11 +157,11 @@ const ContextMenu = (props) => {
   const isMultiSelection = contextNode && contextNode?.type === MULTI_SELECTION
   if (isTextNode) {  
     nodeDataList = [
-      { label: t("FontSize"), id: "text-font-size", showNavIcon: true, icon: <FontSize /> },
-      { label: t("Copy"), id: "text-copy", icon: <Duplicate /> },
+      { label: t("FontSize"), id: 2, showNavIcon: true, icon: <FontSize /> },
+      { label: t("Copy"), id: 1, icon: <Duplicate /> },
       {
         label: t("Delete"),
-        id: "text-delete",
+        id: 3,
         icon: <Delete color={["acce3", "acce1"]} />,
       },
     ];

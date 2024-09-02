@@ -1874,6 +1874,7 @@ const useWorkSpaceCanvas = () => {
         dispatch(setAggregatorPanelDirty(false));
         dispatch(setControlPanelDirty(false));
         setSearchParams({});
+        dispatch(setSelectedNodeDetails({}));
         setTimeout(() => {
             undoUnsavedBindingConnections();
         }, 100)

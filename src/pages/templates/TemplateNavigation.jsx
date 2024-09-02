@@ -19,7 +19,10 @@ const TamplateNavigation = (props) => {
             maxWidth: "200px",
             padding: "24px, 0px, 24px, 16px",
             gap: "24px",
-            minHeight: "100vh"
+            minHeight: "100vh",
+            "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
+                borderLeft:`2px solid ${theme.hv.palette.accent.acce1}`
+            }
         }
     }));
 

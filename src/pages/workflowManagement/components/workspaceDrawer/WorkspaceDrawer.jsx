@@ -128,6 +128,7 @@ const useStyles = makeStyles((theme) => ({
     },
     userSelect: "none",
     WebkitUserSelect: "none",
+    zIndex: 1
   },
   drawerContent: {
     padding: 0,

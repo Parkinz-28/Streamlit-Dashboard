@@ -236,7 +236,8 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   const origin = inputMetaData?.aliases?.[bindingKey]?.origin;
   const valueType = inputMetaData?.aliases?.[bindingKey]?.valueType;
   const name = inputMetaData?.aliases?.[bindingKey]?.name;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name};
+  const sourcePath = inputMetaData?.aliases?.[bindingKey]?.sourcePath;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name, sourcePath:sourcePath};
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {

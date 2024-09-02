@@ -354,7 +354,8 @@ function ComputingTaskControlPanelView(props) {
 
   const checkCalculatingStatus = (nodeStatus === taskExecutionStatus.Initiated || 
     nodeStatus === taskExecutionStatus.Queued ||
-    nodeStatus === taskExecutionStatus.Calculating 
+    nodeStatus === taskExecutionStatus.Calculating ||
+    nodeStatus === taskExecutionStatus.Success 
   )
 
   const checkInputOutputContainerRender = MMT_TASKID?.includes(taskId) &&
@@ -675,7 +676,7 @@ function ComputingTaskControlPanelView(props) {
                 {checkEditWorkSpacePriv &&
                   !isArchivedOrPublished &&
                   !loadingInOut && !isLoading &&
-                  executionStatus === DRAFT_NODE && (
+                  executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
                     <HvButton
                       id={"discard-draft-btn"}
                       className={classes.discardBtn}

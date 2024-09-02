@@ -91,10 +91,6 @@ const ProjectMemberDialog = (props) => {
         );
     };
 
-    const getUserName = (givenName, familyName) => {
-        return givenName + ' ' + familyName
-    }
-
     const getProfilePic = (user_id, given_name, family_name) => {
         const userInfo = { user_id, given_name, family_name }
         return userInfo
@@ -146,7 +142,7 @@ const ProjectMemberDialog = (props) => {
                 expanded={expanded && newFilteredResult?.length > 0}
                 onSuggestionSelected={(e, val) => handleSelectedValue(val)}
                 onClose={() => setExpanded(false)}
-                suggestionValues={newFilteredResult?.slice(0, 10)}
+                suggestionValues={newFilteredResult}
             />
             <HvTooltip title={
                 <div className={classes.accessMessage}>
@@ -254,8 +250,8 @@ const ProjectMemberDialog = (props) => {
     (
         <div className={classes.noUserAvailable}>
             <div>
-                <img alt="user-member" src={icon} className={noResultFoundIcon}>
-                </img> <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
+                <img alt="user-member" src={icon} className={noResultFoundIcon}></img> 
+                <HvTypography className={classes.noResultFoundText}>{text.toUpperCase()}</HvTypography>
             </div>
         </div>
     );
@@ -268,9 +264,9 @@ const ProjectMemberDialog = (props) => {
                     <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
                 </span>
                 {!role?.is_restricted_app_role ?
-                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
                     : <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
-                        {getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}
+                        {role?.app_user?.user_name}
                         <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
                     </HvTypography>}
             </div>
@@ -398,9 +394,9 @@ const ProjectMemberDialog = (props) => {
                                 <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
                             </span>
                             {!role?.is_restricted_app_role ?
-                                <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}</HvTypography>
+                                <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
                                 : <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
-                                    {getUserName(role?.app_user?.given_name, role?.app_user?.family_name)}
+                                    {role?.app_user?.user_name}
                                     <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
                                 </HvTypography>}
                         </div>

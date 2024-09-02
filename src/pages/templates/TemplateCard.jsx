@@ -26,7 +26,7 @@ const useStyles = makeStyles((theme) => ({
         padding: "8px",
         justifyItems: "center",
         overflowY: "auto", // Ensure this is set
-        maxHeight: "80vh",
+        maxHeight: "75vh",
         flex: 1,
         gridAutoRows: "min-content",
         alignContent: "start",

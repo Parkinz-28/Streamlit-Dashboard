@@ -170,8 +170,19 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getNewFilteredResult = (labelAddResults, input) => {
-    return labelAddResults?.filter(user =>
-      user?.displayName?.toLowerCase().includes(input?.toLowerCase()) || user?.mail?.toLowerCase().includes(input?.toLowerCase()))
+      const sortingSearchedMemberList = labelAddResults?.sort((a,b) => a?.displayName?.localeCompare(b?.displayName));
+
+      const searchByDisplayName = sortingSearchedMemberList?.filter(user =>
+        user?.displayName?.toLowerCase().startsWith(input?.toLowerCase()));
+
+      const searchByMailid = sortingSearchedMemberList?.filter(user => user?.mail?.toLowerCase().includes(input?.toLowerCase()));
+
+      if(searchByDisplayName?.length > 0){
+        return searchByDisplayName;
+      }
+      else if(searchByMailid?.length > 0){
+        return searchByMailid;
+      }
   }
 
   const getSearchedUserResult = (newFilteredResults, existingUsersIds, pendingApprovalUserIds) => {
@@ -332,7 +343,6 @@ const useProjectMemberDialog = (props) => {
       const pendingApprovalUserIds = unapprovedMemberList?.map(role => role.user_id);
       const newFilteredResults = getNewFilteredResult(addMemberSuggestionList?.data?.success, input)
       const searchedUserResult = getSearchedUserResult(newFilteredResults, existingUsersIds, pendingApprovalUserIds);
-
       setFilteredResult(searchedUserResult)
     }
     else {

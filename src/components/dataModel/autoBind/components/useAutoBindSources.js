@@ -44,10 +44,10 @@ const useAutoBindSources = (props) => {
             const sourceInstances = selectedSourceNodes.map((node) => {
                 return {
                     "node_id": node?.sourceInstance?.nodeId,
-                    "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumn : ''
+                    "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumnKey : ''
                 }
             }) || [];
-            const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.label;
+            const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
                 getMappingParameters({
                     variables: {
                         "workspaceid": workSpaceId,

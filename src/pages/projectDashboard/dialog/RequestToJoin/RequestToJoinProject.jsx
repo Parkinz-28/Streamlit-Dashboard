@@ -73,6 +73,7 @@ const RequestToJoinProject = (props) => {
                         statusMessage={parseStatusMessage(name)}
                         disabled={isViewerRole}
                         values={memberAccessRoles}
+                        singleSelectionToggle={false}
                         value={joinProjectDetails?.[formFieldNames.PROJECT_ROLE]}
                         onChange={(selectedNode) => projectRoleChangeHandler(selectedNode)}
                         className={`${appStyles.inputDefaultStyle} ${containerCss.input}`}

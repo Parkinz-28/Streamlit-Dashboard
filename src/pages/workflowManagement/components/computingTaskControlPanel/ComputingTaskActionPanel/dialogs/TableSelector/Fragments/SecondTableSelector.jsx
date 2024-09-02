@@ -33,6 +33,7 @@ import {
   updateSelectedArresterTableRecord,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
+import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -343,7 +344,9 @@ const SecondTableSelector = (props) => {
   const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
-  
+  const tempInputMetaData = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
+); 
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
@@ -504,6 +507,16 @@ const SecondTableSelector = (props) => {
     </HvTableRow>
   );
 
+  const getActualValue = (value) =>{
+    let result = value;
+    if(value?.toString()?.includes("[[")){
+      result = resolveAlias(value, tempInputMetaData?.aliases)
+    }
+    if(result === 'NaN'){
+      const holdhere='';
+    }
+    return result;
+  }
   const isAcDcFirstGroup = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId;
   const isAcDcSecondGroup = AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId;
   let customParams = [];
@@ -554,7 +567,7 @@ const SecondTableSelector = (props) => {
                       e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || isArchivedOrPublished ||  props.isViewerRole
                     }
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
-                    value={ e?.value.value }
+                    value={ getActualValue(e?.value.value) }
                     classes={{
                       label: `${classes.label}`,
                       input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,

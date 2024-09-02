@@ -26,7 +26,7 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const { displayOKDefaultConfirmation } = useConfirmationService();
+  const { displayDefaultConfirmation, closeConfirmationPopUp, displayOKDefaultConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
@@ -192,12 +192,21 @@ const useWorkspaceHeader = (props) => {
     props.setShowPaneContext(false);
     if (props.isDirty) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
+      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else if (!props.saveButton) {
       props.handleSaveClick();
       dispatch(setShowVersionPopup(true));
     } else {
       dispatch(setShowVersionPopup(true));
     }
+  }
+
+  const handleConfirmationWindow = () => {
+    closeConfirmationPopUp(); 
+    dispatch(controlPanelClose()); 
+    dispatch(setSelectedNodeDetails({}));
+    dispatch(setShowVersionPopup(true));
+    setSearchParams({});
   }
 
   const handleVersionChange = (selectedVersion) => {

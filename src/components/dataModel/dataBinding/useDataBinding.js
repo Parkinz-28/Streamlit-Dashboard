@@ -310,7 +310,7 @@ const useDataBinding = (props) => {
             disabled: false,
             type:"integrator",
             index: index,
-            path:d.cell_key
+            path:`${d?.column_id}.${d?.param_id}`
           }
         })
 
