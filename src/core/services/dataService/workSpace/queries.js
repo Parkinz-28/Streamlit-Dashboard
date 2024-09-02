@@ -10,7 +10,7 @@ query GetProjectStages {
 
 export const GET_PROJECT_SELECTED_STUDIES = gql`
   query ProjectSelectedStudies($project_id: Int!) {
-  project(where: {project_id: {_eq: $project_id}}) {
+  project:view_project(where: {project_id: {_eq: $project_id}}) {
     project_id
     selected_studies
     visibility
@@ -69,7 +69,7 @@ export const GET_WORKSPACE_DETAIL = gql`
       workspace_id,
       workspace_jsonb,
       is_published
-      project {
+      project:view_project {
         project_name
         short_name
         project_stations{
@@ -169,18 +169,18 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
 
 export const GET_ALL_PROJECT_ID = gql`
 query GetProjectIds {
-  project {
+  project:view_project {
     project_id
   }
 }`;
 
 export const GET_PROJECT_NAME = gql`
 query GetProjectNames($project_id: Int!) {
-  project(where: {project_id: {_eq: $project_id}}) {
+  project:view_project(where: {project_id: {_eq: $project_id}}) {
     project_name
     short_name
     status
-    visibility
+    visibility:project_status
     project_stage {
       name
       fore_color

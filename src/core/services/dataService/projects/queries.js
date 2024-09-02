@@ -8,8 +8,8 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     short_name
     updated_at
     status
-    visibility
-    pinned_projects(where: {user_id: {_eq: $user_id}}) {
+    visibility:project_status
+    pinned_projects:pinned_project(where: {user_id: {_eq: $user_id}}) {
       project_id
     }
     project_stage {
@@ -18,24 +18,22 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
       background_color
     }
   }
-}
-`;
+}`;
 
 export const GET_PINNED_PROJECTS = gql`
-query GetPinnedProjects($userid: uuid!, $status:  project_status_enum) {
-  pinned_project(where: {_and: {user_id: {_eq: $userid}, 
-  project: {status: {_eq: $status}}}},
-  order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
+query GetPinnedProjects($userid: uuid!, $status:  String) {
+  pinned_project(where: {_and: {user_id: {_eq: $userid},view_project: {status: {_eq: $status}}}},
+  order_by : [{view_project:{updated_at:desc_nulls_last},project_id:desc}]
   distinct_on:project_id
   )
 {
-  project{
+  project:view_project{
       project_id
       project_name
       short_name
       status
       updated_at
-      visibility
+      visibility:project_status
       project_stage {
         name
         fore_color
@@ -47,21 +45,21 @@ query GetPinnedProjects($userid: uuid!, $status:  project_status_enum) {
 `;
 
 export const GET_ASSIGNED_TO_YOU_PROJECTS = gql`
-query GetAssignedToYouProjects($userid: uuid!, $status:  project_status_enum) {
+query GetAssignedToYouProjects($userid: uuid!, $status:  String) {
   member_project_role(where: {_and: {user_id: {_eq: $userid}, 
-  project: {status: {_eq: $status}}}},
-  order_by : [{project:{updated_at:desc_nulls_last},project_id:desc}]
+  view_project: {status: {_eq: $status}}}},
+  order_by : [{view_project:{updated_at:desc_nulls_last},project_id:desc}]
   distinct_on:project_id
   )
 {
-  project{
+  project:view_project{
       project_id
       project_name
       short_name
       status
       updated_at
-      visibility
-      pinned_projects(where: {user_id: {_eq:$userid}}) {
+      visibility:project_status
+      pinned_projects:pinned_project(where: {user_id: {_eq:$userid}}) {
         project_id
       }
       project_stage {
@@ -106,19 +104,23 @@ query GetProjectByShortNameAndProjectName($projectName: String!,
 export const GET_PROJECT_DETAILS = gql`
 query GetProjectDetail($projectid : Int!)
 {
-  project(where:{project_id:{_eq:$projectid}}, order_by: {})
+  project:view_project(where:{project_id:{_eq:$projectid}}, order_by: {})
   {
-    project_id,
-    project_name,
-    short_name,
-    selected_studies,
-    status,
+    project_id
+    project_name
+    short_name
+    selected_studies
+    status
     visibility
+    requester_name
+    requester_email
+    project_visibility_request_status
+    new_visibility_status
     project_stations(order_by: {station_id: asc}){
-      station_name,
-      country_name,
-      station_shortname,
-      environment_name,
+      station_name
+      country_name
+      station_shortname
+      environment_name
       configuration_name
     }
   }

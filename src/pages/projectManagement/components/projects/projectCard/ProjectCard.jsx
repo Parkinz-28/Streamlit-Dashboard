@@ -29,7 +29,7 @@ import {
   UNARCHIVE,
   ARCHIVE,
   DUPLICATE_PROJECT,
-  PRIVATE,
+  PENDING_VISIBILITY,
   ROLE_PRIVILEGES,
 } from "@core/constants";
 import ProjectStatus from "./ProjectStatus";
@@ -477,7 +477,7 @@ function ProjectCard({
           <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)} 
             onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
-            disabled={data?.visibility === PRIVATE}
+            disabled={PENDING_VISIBILITY.includes(data?.visibility)}
             label={data?.visibility}
           /></div>
           </div>

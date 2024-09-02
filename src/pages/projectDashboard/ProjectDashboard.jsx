@@ -31,7 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
+import { PROJECT_HISTORY, ROLE_PRIVILEGES, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
@@ -378,7 +378,7 @@ const ProjectDashboard = (props) => {
                   </HvTypography>
                   <HvTag
                     classes={{ disabled: classes.tagDisable }}
-                    disabled={projectInfo?.visibility === PRIVATE}
+                    disabled={PENDING_VISIBILITY.includes(projectInfo?.visibility)}
                     label={projectInfo?.visibility}
                     id="visibility-tag"
                     className={classes.statusTag}

@@ -141,7 +141,9 @@ import Users from "./Users.svg";
 import RejectButtonIcon from "./RejectButtonIcon.svg";
 import ApproveButtonIcon from "./ApproveButtonIcon.svg";
 import Ampersand from "./Ampersand.svg";
-import Play from "./Play.svg"
+import Play from "./Play.svg";
+import TickIconGreen from "./TickIconGreen.svg";
+import CloseIconRed from "./CloseIconRed.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -287,5 +289,7 @@ export const ICONS = {
   AMPERSAND: Ampersand,
   PLAY: Play,
   CROSS_ICON: RejectButtonIcon,
-  TICK_ICON: ApproveButtonIcon
+  TICK_ICON: ApproveButtonIcon,
+  TICK_ICON_NOCIRCLE: TickIconGreen,
+  CROSS_ICON_NOCIRCLE: CloseIconRed
 };

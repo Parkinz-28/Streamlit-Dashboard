@@ -29,6 +29,22 @@ import { checkPrivileges } from "@core/utilities/privileges";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useCreateNewProject = (props) => {
+  const { t } = useTranslation();
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT);
+  const toggleStatus = ()=> {
+    
+    if(props?.selectedProjectData?.project_visibility_request_status !== "PendingApproval"){
+      return props?.selectedProjectData?.visibility === t("Public")
+    }
+    if (approvalAuthority){
+      return props?.selectedProjectData?.visibility === t("Public");
+    }
+    else if(!approvalAuthority) {
+      return props?.selectedProjectData?.new_visibility_status === t("Public");
+    } 
+    else return false;
+}
   const [open, setOpen] = useState(false);
   const { displayDefaultConfirmation } = useConfirmationService();
   const { displayErrorSnackBar } = useSnackBarService();
@@ -42,15 +58,16 @@ const useCreateNewProject = (props) => {
   const [studyData, setStudyData] = useState();
   const [createProjectFlag, setCreateProjectFlag] = useState();
   const [studyCount, setStudyCount] = useState();
-  const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
   const environmentData = useQuery(GET_ENVIRONMENTS);
   const configurationData = useQuery(GET_CONFIGURATIONS);
   const { instance } = useMsal();
   const [isConfigChange, setIsConfigChange] = useState(false);
   const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
-  const [isPublicProject, setIsPublicProject] = useState(props?.selectedProjectData?.visibility &&  props?.selectedProjectData?.visibility === t("Public") ? true : false);
+  const [isPublicProject, setIsPublicProject] = useState(toggleStatus);
+  const [isStandardApproved,setIsStandardApproved] = useState(!approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === t('PendingApproval'));
   const [defaultValues, setDefaultValue] = useState({});
+  const [approveReject,setApproveReject] = useState(true)
   const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
@@ -200,7 +217,6 @@ const useCreateNewProject = (props) => {
     }             
   }, [props?.selectedProjectData, countryList,environmentList,configurationList]);
 
-  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
   const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, checkProjectId);
   const isProjectNotArchived = props?.selectedProjectData?.status !== "ARCHIVED";
@@ -637,7 +653,16 @@ const useCreateNewProject = (props) => {
   const handlePublicSwitch = ()=>{
     setIsPublicProject(!isPublicProject);
     setIsDirty(true);
+    if(!approvalAuthority) {
+      setIsStandardApproved(!isStandardApproved);
+    }
   }
+
+  const approveRequest = ()=>{
+      setIsPublicProject(!isPublicProject);
+      setIsDirty(true);
+  }
+ 
 
   return {
     open,
@@ -683,7 +708,12 @@ const useCreateNewProject = (props) => {
     getPrivilegesData,
     isEditPriviliges,
     isProjectNotArchived,
-    isNewProject
+    isNewProject,
+    approvalAuthority,
+    approveRequest,
+    approveReject,
+    setApproveReject,
+    isStandardApproved
   };
 };
 

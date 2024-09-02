@@ -357,7 +357,13 @@ function CreateNewProject(props) {
     checkProjectConfigClicked,
     isConfigChange,
     isProjectNotArchived,
-    isNewProject
+    isNewProject,
+    approvalAuthority,
+    setIsPublicProject,
+    approveRequest,
+    setApproveReject,
+    approveReject,
+    isStandardApproved
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -779,6 +785,7 @@ function CreateNewProject(props) {
                   label: styling.toggleLable,
                 }}
                 onChange={handlePublicSwitch}
+                // disabled={!checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0)}
                 checked={isPublicProject}
               ></HvSwitchWrapper>
               <HvTypography
@@ -811,6 +818,16 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>}
+              {approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === t('PendingApproval') && approveReject && 
+              <ApproveReject 
+                newStatus={props?.selectedProjectData?.new_visibility_status} 
+                reuesterName={props?.selectedProjectData?.requester_name} 
+                reuesterEmail={props?.selectedProjectData?.requester_email}
+                setIsPublicProject={setIsPublicProject}
+                approveRequest={approveRequest}
+                setIsDirty={setIsDirty}
+                setApproveReject={setApproveReject}
+                />}
           {SHOW_TAGS ? (
             <>
               <HvLabel
@@ -868,6 +885,11 @@ function CreateNewProject(props) {
             </HvPanel>
           )}
         </HvDialogContent>
+        {isStandardApproved &&  
+            <RequestBanner 
+              newStatus={props?.selectedProjectData?.new_visibility_status} 
+              variant={'default'}
+            />}
         {isConfigChange && (
           <div className={styling.settingWarningStyle}>
             <img alt="warning-icon" src={ICONS.WARNING} />
@@ -901,7 +923,7 @@ function CreateNewProject(props) {
 CreateNewProject.propTypes = {
   openEditProject: PropTypes.bool,
   selectedProjectData: PropTypes.object,
-  openProjectInfo: PropTypes.bool
+  openProjectInfo: PropTypes.bool 
 };
  
 export default React.memo(CreateNewProject);
