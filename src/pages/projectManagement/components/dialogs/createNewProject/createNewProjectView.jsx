@@ -389,16 +389,28 @@ function CreateNewProject(props) {
     );
   });
 
+  let projectNameData = AccessData.newProjectName;
+  let projectShortNameData = AccessData.newProjectShortName;
+  let stationNameData = AccessData.stationName;
+  let stationCountryData = AccessData.stationCountry;
+  let stationConfigurationData = AccessData.stationConfiguration;
+  let stationEnvironmentData = AccessData.newStationEnvironment;
+  let removeStationData = AccessData.removeStation;
+  let addStationData = AccessData.addStation;
+  let projectPublicTemplateSwitchData = AccessData.newProjectPublicTemplateSwitch;
 
-  const projectNameData = isNewProject ? AccessData.newProjectName: AccessData.editProjectName;
- const projectShortNameData = isNewProject ? AccessData.newProjectShortName : AccessData.editProjectShortName;
- const stationNameData = isNewProject ? AccessData.stationName : AccessData.editStationName;
- const stationCountryData = isNewProject ? AccessData.stationCountry : AccessData.editStationCountry;
- const stationConfigurationData = isNewProject ? AccessData.stationConfiguration : AccessData.editStationConfiguration;
- const stationEnvironmentData = isNewProject ? AccessData.newStationEnvironment : AccessData.editStationEnvironment;
- const removeStationData = isNewProject ? AccessData.removeStation : AccessData.editRemoveStation;
- const addStationData = isNewProject ? AccessData.addStation : AccessData.editAddStation;
- const ProjectPublicTemplateSwitchData = isNewProject ? AccessData.newProjectPublicTemplateSwitch : AccessData.editProjectPublicTemplateSwitch;
+  if (!isNewProject) {
+    projectNameData = AccessData.editProjectName;
+    projectShortNameData = AccessData.editProjectShortName;
+    stationNameData = AccessData.editStationName;
+    stationCountryData = AccessData.editStationCountry;
+    stationConfigurationData = AccessData.editStationConfiguration;
+    stationEnvironmentData = AccessData.editStationEnvironment;
+    removeStationData = AccessData.editRemoveStation;
+    addStationData = AccessData.editAddStation;
+    projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
+  }
+
   const renderStationName = (element, index, name) => {
     return (
       <HvInputLabelWrapper {...stationNameData}
@@ -759,7 +771,7 @@ function CreateNewProject(props) {
           </div>
           {isProjectNotArchived ?
             <div id={"public_project"}>
-              <HvSwitchWrapper {...ProjectPublicTemplateSwitchData}
+              <HvSwitchWrapper {...projectPublicTemplateSwitchData}
                 id={isNewProject ?  "new-project-public-template-switch"  : "edit-project-public-template-switch"}
                 label={t("PublicProject")}
                 classes={{
@@ -780,7 +792,7 @@ function CreateNewProject(props) {
             :
             <div id={"public_project"}>
 
-              <HvSwitchWrapper {...ProjectPublicTemplateSwitchData}
+              <HvSwitchWrapper {...projectPublicTemplateSwitchData}
                 id={ isNewProject ?  "new-project-public-template-switch" : "edit-project-public-template-switch"}
                 label={t("PublicProject")}
                 classes={{
