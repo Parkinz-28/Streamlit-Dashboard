@@ -31,7 +31,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT);
+  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
   const toggleStatus = ()=> {
     
     if(props?.selectedProjectData?.project_visibility_request_status !== "PendingApproval"){

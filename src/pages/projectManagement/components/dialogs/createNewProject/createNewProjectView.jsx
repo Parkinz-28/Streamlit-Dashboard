@@ -26,6 +26,8 @@ import { ICONS } from "@assets/icons/icons";
 import { AccessData } from "@core/controlAccessIds";
 
 import { HvInputLabelWrapper, HvDropdownLabelWrapper, HvButtonWrapper, HvSwitchWrapper } from "@core/controls/Wrappers";
+import ApproveReject from "@components/approveReject/ApproveReject";
+import RequestBanner from "@components/requestBanner/RequestBanner";
  
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
