@@ -21,7 +21,7 @@ import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
-import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
+import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { AccessData } from "@core/controlAccessIds";
 

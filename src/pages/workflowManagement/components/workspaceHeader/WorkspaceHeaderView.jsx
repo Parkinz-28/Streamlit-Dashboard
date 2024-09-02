@@ -319,7 +319,6 @@ const WorkspaceHeaderView = (props) => {
     openExportCanvasPopup,
     closeExporCanvasWindow,
     showTemplatePopup,
-    workSpaceNodes,
     openPublishDialog,
     handlePublishDialog,
     loader,
