@@ -223,7 +223,7 @@ const ProjectMemberDialog = (props) => {
                             singleSelectionToggle={false}
                             onChange={(selection) => {
                                 const value = selection?.label;
-                                updateProjectRole(selection?.label, role, index);
+                                updateProjectRole(selection?.label, index);
                                 setValue(PROJECTROLEDROPDOWN + [role?.user_id], value, { shouldValidate: true });
                             }}
                         />
@@ -376,7 +376,7 @@ const ProjectMemberDialog = (props) => {
                         disabled={role?.is_restricted_app_role}
                         onChange={(selection) => {
                             const value = selection?.label;
-                            unapproveProjectRoleChangeHandler(value, role, index);
+                            unapproveProjectRoleChangeHandler(value, index);
                         }}
                     />
                 )}
