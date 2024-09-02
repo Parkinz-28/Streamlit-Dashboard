@@ -4,6 +4,9 @@ export const AccessType = {
     readOnly:'readOnly'
 }
 export const AccessData = {
+    stageButton: { accessId: "stage-button", accessType: AccessType.readOnly }, // exists in db
+    projectCardMoreOption: { accessId: "projectCardMoreOption", accessType: AccessType.readOnly }, // exists in db
+
     stationName: { accessId: "stationName", accessType: AccessType.readOnly }, 
     editStationName: { accessId: "editStationName", accessType: AccessType.readOnly }, 
     stationCountry: { accessId: "stationCountry", accessType: AccessType.readOnly }, 
@@ -17,7 +20,7 @@ export const AccessData = {
     newProjectPublicTemplateSwitch: { accessId: "new-project-public-template-switch", accessType: AccessType.enablement }, 
     editProjectPublicTemplateSwitch: { accessId: "edit-project-public-template-switch", accessType: AccessType.enablement }, 
     editRemoveStation: { accessId: "editRemoveStation", accessType: AccessType.visibility },
-    leaveProject: { accessId: "leave_project", accessType: AccessType.visibility },
+    leaveProject: { accessId: "LeaveProject", accessType: AccessType.enablement },
     templateCard: { accessId: "templateCard", accessType: AccessType.visibility },
     templateMoreDropDown: { accessId: "templateMoreDropDown", accessType: AccessType.visibility },
     templateMoreDelete: { accessId: "templateMoreDelete", accessType: AccessType.visibility },
@@ -26,8 +29,8 @@ export const AccessData = {
     removeStation: { accessId: "removeStation", accessType: AccessType.visibility },
     duplicateProject: { accessId: "DUPLICATE_PROJECT", accessType: AccessType.enablement },
     unArchive: { accessId: "unarchive", accessType: AccessType.enablement },
-    addMember: { accessId: "add-member", accessType: AccessType.enablement },
-    revokeMember: { accessId: "revoke-member", accessType: AccessType.enablement },
+    addMember: { accessId: "add-member", accessType: AccessType.visibility },
+    revokeMember: { accessId: "revoke-member", accessType: AccessType.visibility },
     requestedDialogAction: { accessId: "requested-dialog-action", accessType: AccessType.enablement },
     dashboardProjectAchives: { accessId: "dashboard-project-achives", accessType: AccessType.enablement },
     lastSavedInfo: { accessId: "last-saved-info", accessType: AccessType.enablement },

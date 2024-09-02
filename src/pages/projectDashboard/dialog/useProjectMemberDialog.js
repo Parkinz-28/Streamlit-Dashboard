@@ -147,16 +147,6 @@ const useProjectMemberDialog = (props) => {
     }
   };
 
-  const checkReadOnlyMode = () => {
-    if(isLastOwnerRemoved){
-      return false;
-    };
-    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
-    const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
-    return loggedInMember === VIEWER || loggedInMember === EDITOR || loggedInMember === null || isArchivedProject;
-  }
-
-
   const updateProjectRole = (value, role, index) => {
     const checkOwnerCount = memberRoleDetails.filter(member => member?.project_role === OWNER).length;
     const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
@@ -483,7 +473,6 @@ const useProjectMemberDialog = (props) => {
     onAddMemberClick,
     searchValueChange,
     updateProjectRole,
-    checkReadOnlyMode,
     handleSelectedValue,
     updateProjectRoleDes,
     handleAutoSuggestion,

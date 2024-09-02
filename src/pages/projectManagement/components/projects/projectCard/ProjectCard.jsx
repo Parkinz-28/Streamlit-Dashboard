@@ -38,6 +38,8 @@ import CreateNewProject from "../../dialogs/createNewProject/createNewProjectVie
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
 import { checkPrivileges } from "@core/utilities/privileges";
+import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
 function ProjectCard({
   data,
@@ -394,11 +396,10 @@ function ProjectCard({
                 )}
               </HvButton>
               {
-                <HvDropDownMenu
+                <HvDropDownMenuWrapper {...AccessData.projectCardMoreOption}
                   className={pageStyles.moreActionsButton}
                   key={data?.project_name}
                   id={data?.project_name}
-                  acceesId = "projectCardMoreOption"
                   placement="left"
                   onClick={(e, item) => {
                     openPanel(e,item, data, isPinnedClicked, setIsPinnedClicked)

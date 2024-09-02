@@ -25,6 +25,9 @@ const HvDropdownLabelWrapper = (inputprops) => {
 
     if (accessType === AccessType.readOnly) {
         if (!hasPermission) {
+            if(inputprops?.labelContent){
+                return inputprops.labelContent;
+            }
             const value = inputprops?.selectedValue || ''
             return (<div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">{inputprops.label}</HvTypography>

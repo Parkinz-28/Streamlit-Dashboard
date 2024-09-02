@@ -25,6 +25,9 @@ const HvInputLabelWrapper = (inputprops) => {
 
     if (accessType === AccessType.readOnly) {
         if (!hasPermission) {
+            if(inputprops?.labelContent){
+                return inputprops?.labelContent
+            }
             const value = inputprops?.value || inputprops?.defaultValue 
             return (<div className={styling.viewOnly}>
                 <HvTypography variant="highlightText">{inputprops.label}</HvTypography>

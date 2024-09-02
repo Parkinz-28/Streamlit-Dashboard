@@ -35,6 +35,9 @@ import { PROJECT_HISTORY, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED , 
 import { checkPrivileges } from "@core/utilities/privileges";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -301,6 +304,7 @@ const ProjectDashboard = (props) => {
 
   const classes = useStyles();
   const uid = uuidv4();
+  const { getControlPermission }=useControlPermissionService();
   const breakPointsArray = [
     { minWidth: 1180, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
@@ -317,6 +321,7 @@ const ProjectDashboard = (props) => {
     id: EXIT_PROJECT,
     label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
     icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
+    disabled: !getControlPermission(AccessData?.leaveProject?.accessId)
   };
 
   const isCheckPrivilegesSuccess = isProjectMember ? [
@@ -333,11 +338,13 @@ const ProjectDashboard = (props) => {
           id: "dashboard-project-unachives",
           label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
+          disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
         }
       : {
           id: "dashboard-project-achives",
           label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
           icon: <Archives />,
+          disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
         },
     leaveProjectButton,
   ] : [
@@ -411,11 +418,8 @@ const ProjectDashboard = (props) => {
                     {t("ArchivedLabel")}
                   </HvButton>
                 )}
-                 <HvButton
+                 <HvButtonWrapper {...AccessData?.stageButton}
                   className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
-                  disabled={
-                    !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
-                  }
                   onClick={() => {
                     if (projectInfo?.projectStatus !== ARCHIVED) {
                       openStagePopUp();
@@ -428,7 +432,7 @@ const ProjectDashboard = (props) => {
                   id="stage-button"
                 >
                   {projectInfo?.groupName}
-                </HvButton>
+                </HvButtonWrapper>
                 <HvDropDownMenu
                   className={classes.moreActionsButton}
                   placement="left"
