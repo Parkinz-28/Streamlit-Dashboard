@@ -3,6 +3,7 @@ import { HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
 import { makeStyles } from "@mui/styles";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
     viewOnly: {
@@ -42,5 +43,10 @@ const HvInputLabelWrapper = (inputprops) => {
     
     return <HvInput {...inputprops} />
 } 
+
+HvInputLabelWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string,
+};
 
 export default HvInputLabelWrapper

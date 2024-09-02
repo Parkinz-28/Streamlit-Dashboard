@@ -4,6 +4,7 @@ import React from "react";
 import { HvDropDownMenu } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
+import PropTypes from "prop-types";
 
 const HvDropDownMenuWrapper = (inputprops) => {
     const { accessId, accessType, hasAccess } = inputprops;
@@ -24,5 +25,11 @@ const HvDropDownMenuWrapper = (inputprops) => {
 
     return (<HvDropDownMenu {...inputprops} />)
 } 
+
+HvDropDownMenuWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string,
+    hasAccess: PropTypes.bool,
+};
 
 export default HvDropDownMenuWrapper;

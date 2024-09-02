@@ -4,6 +4,7 @@ import React from "react";
 import { HvRadio } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
+import PropTypes from "prop-types";
 
 const HvRadioWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
@@ -24,5 +25,10 @@ const HvRadioWrapper = (inputprops) => {
     }
     return (<HvRadio {...inputprops} />)  
 } 
+
+HvRadioWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string
+};
 
 export default HvRadioWrapper;

@@ -2,6 +2,7 @@ import React from "react";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
+import PropTypes from "prop-types";
 
 const HvTypographyWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
@@ -23,5 +24,10 @@ const HvTypographyWrapper = (inputprops) => {
 
     return (<HvTypography {...inputprops} />)
 } 
+
+HvTypographyWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string
+};
 
 export default HvTypographyWrapper

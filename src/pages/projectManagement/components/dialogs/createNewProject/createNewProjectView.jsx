@@ -605,7 +605,7 @@ function CreateNewProject(props) {
                 <HvButtonWrapper {...removeStationData}
                   style={{ marginTop: index === 0 ? "22px" : "0px" }}
                   category="ghost"
-                  id= {isNewProject ? "removeStation" : "editRemoveStation" }
+                  id= {removeStationData.accessId}
                   icon
                   onClick={() => {
                     removeStation(index);
@@ -649,7 +649,7 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvInputLabelWrapper {...projectShortNameData}
             name={name}
-             id= { isNewProject ? "newProjectShortName" : "editProjectShortName"}
+             id={projectShortNameData.accessId}
             onKeyDown={onKeyDownInput}
             inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
@@ -707,7 +707,7 @@ function CreateNewProject(props) {
                         control={control}
                         render={({ field: { name } }) => (
                           <HvInputLabelWrapper {...projectNameData}
-                            id= {isNewProject ? "newProjectName" :"editNewProject"}
+                            id= {projectNameData.accessId}
                             minCharQuantity={3}
                             onKeyDown={onKeyDownInput}
                             name={name}
@@ -772,7 +772,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                id={isNewProject ?  "new-project-public-template-switch"  : "edit-project-public-template-switch"}
+                id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
                   root: styling.toggleStyle,
@@ -793,7 +793,7 @@ function CreateNewProject(props) {
             <div id={"public_project"}>
 
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                id={ isNewProject ?  "new-project-public-template-switch" : "edit-project-public-template-switch"}
+                id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
                   root: styling.toggleStyle,
@@ -851,7 +851,7 @@ function CreateNewProject(props) {
             {displayStation()}
           </HvDialogContent>
             <HvButtonWrapper {...addStationData}
-              id= { isNewProject ? "addStation" : "editAddStation" }
+              id= { addStationData.accessId }
               category="ghost"
               startIcon={<Add />}
               className={styling.addStationBtn}

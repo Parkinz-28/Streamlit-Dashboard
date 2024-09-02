@@ -2,6 +2,7 @@ import React from "react";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
+import PropTypes from "prop-types";
 
 const HvButtonWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
@@ -21,5 +22,10 @@ const HvButtonWrapper = (inputprops) => {
 
     return (<HvButton {...inputprops} />) 
 } 
+
+HvButtonWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string
+};
 
 export default HvButtonWrapper

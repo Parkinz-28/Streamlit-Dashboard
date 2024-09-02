@@ -4,6 +4,7 @@ import React from "react";
 import { HvCheckBox } from "@hitachivantara/uikit-react-core";
 import { AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "./useControlPermissionService";
+import PropTypes from "prop-types";
 
 const HvCheckBoxWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
@@ -25,5 +26,11 @@ const HvCheckBoxWrapper = (inputprops) => {
 
     return (<HvCheckBox {...inputprops} />)
 } 
+
+HvCheckBoxWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string
+};
+
 
 export default HvCheckBoxWrapper
