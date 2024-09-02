@@ -2,20 +2,15 @@ import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
-  HvButton,
   HvGrid,
-  HvInput,
   HvDialog,
   HvDialogActions,
   HvDialogTitle,
   HvDialogContent,
   HvLabel,
-  HvDropdown,
   HvTypography,
   HvPanel,
   HvCheckBox,
-  HvSwitch,
-  HvOverflowTooltip,
   HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
@@ -26,9 +21,11 @@ import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
-import { checkPrivileges } from "@core/utilities/privileges";
-import { ROLE_PRIVILEGES, STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_NAME_ZERO, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
+import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
+import { AccessData } from "@core/controlAccessIds";
+
+import { HvInputLabelWrapper, HvDropdownLabelWrapper, HvButtonWrapper, HvSwitchWrapper } from "@core/controls/Wrappers";
  
 const useStyles = makeStyles((theme) => ({
   rightBase: { display: "flex", justifyContent: "flex-end" },
@@ -359,8 +356,6 @@ function CreateNewProject(props) {
     isPublicProject,
     checkProjectConfigClicked,
     isConfigChange,
-    getPrivilegesData,
-    isEditPriviliges,
     isProjectNotArchived,
     isNewProject
   } = useCreateNewProject(props);
@@ -379,6 +374,7 @@ function CreateNewProject(props) {
         render={({ field: { name } }) => (
           <HvCheckBox
             id={itemId !== "" ? itemId : index}
+            accessId = { isNewProject ? "studyCheckBox" : "editStudyCheckBox"}
             className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
             disabled= {props?.selectedProjectData?.selected_studies.includes(itemId) || !isProjectNotArchived}
@@ -393,11 +389,31 @@ function CreateNewProject(props) {
     );
   });
 
-  const ifEditPriviliges = isEditPriviliges && !props.openProjectInfo && isProjectNotArchived;
+  let projectNameData = AccessData.newProjectName;
+  let projectShortNameData = AccessData.newProjectShortName;
+  let stationNameData = AccessData.stationName;
+  let stationCountryData = AccessData.stationCountry;
+  let stationConfigurationData = AccessData.stationConfiguration;
+  let stationEnvironmentData = AccessData.newStationEnvironment;
+  let removeStationData = AccessData.removeStation;
+  let addStationData = AccessData.addStation;
+  let projectPublicTemplateSwitchData = AccessData.newProjectPublicTemplateSwitch;
+
+  if (!isNewProject) {
+    projectNameData = AccessData.editProjectName;
+    projectShortNameData = AccessData.editProjectShortName;
+    stationNameData = AccessData.editStationName;
+    stationCountryData = AccessData.editStationCountry;
+    stationConfigurationData = AccessData.editStationConfiguration;
+    stationEnvironmentData = AccessData.editStationEnvironment;
+    removeStationData = AccessData.editRemoveStation;
+    addStationData = AccessData.editAddStation;
+    projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
+  }
 
   const renderStationName = (element, index, name) => {
     return (
-      <HvInput
+      <HvInputLabelWrapper {...stationNameData}
         id={STATION_NAME_SCHEMA + [index]}
         name={name}
         label={
@@ -424,7 +440,6 @@ function CreateNewProject(props) {
 
   const displayStation = () => {
     return stations.map((element, index) => {
-      const viewStationName = STATION_NAME_SCHEMA + [index] === STATION_NAME_ZERO ? t("StationName") : null;
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
       
@@ -448,7 +463,6 @@ function CreateNewProject(props) {
               S{`${[index + 1]}`}
             </HvGrid>
             <HvGrid item md={3}>
-              {ifEditPriviliges ? (
                 <Controller
                   name={"stationCountry" + [index]}
                   control={control}
@@ -470,7 +484,7 @@ function CreateNewProject(props) {
                         ) : null
                       }
                     >
-                      <HvDropdown
+                      <HvDropdownLabelWrapper {...stationCountryData}
                         maxHeight={200}
                         className={styling.stationGridStyle}
                         name={name}
@@ -479,6 +493,7 @@ function CreateNewProject(props) {
                             ? t("StationCountry")
                             : null
                         }
+                        selectedValue={props?.selectedProjectData?.project_stations[index]?.country_name}
                         id={"stationCountry" + [index]}
                         singleSelectionToggle={false}
                         values={
@@ -503,24 +518,8 @@ function CreateNewProject(props) {
                     </HvTooltip>
                   )}
                 />
-              ) : (
-                <div className={styling.viewOnly}>
-                  <HvTypography variant="highlightText">
-                    {"stationCountry" + [index] === "stationCountry0"
-                      ? t("StationCountry")
-                      : null}
-                  </HvTypography>
-                  <HvTypography>
-                    {
-                      props?.selectedProjectData?.project_stations[index]
-                        ?.country_name
-                    }
-                  </HvTypography>
-                </div>
-              )}
             </HvGrid>
             <HvGrid item md={3} className={styling.stationGridStyle}>
-              {ifEditPriviliges ? (
                 <Controller
                   name={STATION_NAME_SCHEMA + [index]}
                   control={control}
@@ -528,34 +527,19 @@ function CreateNewProject(props) {
                     renderStationName(element, index, name)
                   }
                 />
-              ) : (
-                <div className={styling.viewOnly}>
-                  <HvTypography variant="highlightText">
-                    {viewStationName}
-                  </HvTypography>
-                  <HvTypography>
-                    <HvOverflowTooltip
-                      data={
-                        props?.selectedProjectData?.project_stations[index]
-                          ?.station_name
-                      }
-                    />
-                  </HvTypography>
-                </div>
-              )}
               <br />
             </HvGrid>
             <HvGrid item md={3}>
-              {ifEditPriviliges ? (
                 <Controller
                   name={"stationEnvironment" + [index]}
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvDropdown
+                    <HvDropdownLabelWrapper {...stationEnvironmentData}
                       height={74}
                       className={styling.dropDownEnvEditStyle}
                       name={name}
                       label={dropDownStationEnvironment}
+                      selectedValue={props?.selectedProjectData?.project_stations[index]?.environment_name}
                       id={"stationEnvironment" + [index]}
                       hasTooltips={true}
                       singleSelectionToggle={false}
@@ -580,31 +564,18 @@ function CreateNewProject(props) {
                     />
                   )}
                 />
-              ) : (
-                <div className={styling.viewOnly}>
-                  <HvTypography variant="highlightText">
-                    {dropDownStationEnvironment}
-                  </HvTypography>
-                  <HvTypography>
-                    {
-                      props?.selectedProjectData?.project_stations[index]
-                        ?.environment_name
-                    }
-                  </HvTypography>
-                </div>
-              )}
             </HvGrid>
             <HvGrid item md={3}>
-              {ifEditPriviliges ? (
                 <Controller
                   name={STATION_CONFIGURATION_SCHEMA + [index]}
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvDropdown
+                    <HvDropdownLabelWrapper {...stationConfigurationData}
                       height={140}
                       className={(!isNewProject) ? styling.configurationEditStyle : styling.configurationStyle}
                       name={name}
                       label={stationConfigurationName}
+                      selectedValue={props?.selectedProjectData?.project_stations[index]?.configuration_name}
                       id={STATION_CONFIGURATION_SCHEMA + [index]}
                       hasTooltips={true}
                       singleSelectionToggle={false}
@@ -629,29 +600,12 @@ function CreateNewProject(props) {
                     />
                   )}
                 />
-              ) : (
-                <div className={styling.viewOnly}>
-                  <HvTypography variant="highlightText">
-                    {STATION_CONFIGURATION_SCHEMA + [index] ===
-                    STATION_CONFIGURATION_ZERO
-                      ? t("StationConfiguration")
-                      : null}
-                  </HvTypography>
-                  <HvTypography>
-                    {
-                      props?.selectedProjectData?.project_stations[index]
-                        ?.configuration_name
-                    }
-                  </HvTypography>
-                </div>
-              )}
             </HvGrid>
-            {ifEditPriviliges && (
               <HvGrid item md={1}>
-                <HvButton
+                <HvButtonWrapper {...removeStationData}
                   style={{ marginTop: index === 0 ? "22px" : "0px" }}
                   category="ghost"
-                  id="removeStation"
+                  id= {removeStationData.accessId}
                   icon
                   onClick={() => {
                     removeStation(index);
@@ -660,9 +614,8 @@ function CreateNewProject(props) {
                   disabled={!isNewProject && index !== stations.length - 1}
                 >
                   <CloseXS iconSize="S"></CloseXS>
-                </HvButton>
+                </HvButtonWrapper>
               </HvGrid>
-            )}
           </HvGrid>
         </HvGrid>
       );});
@@ -689,15 +642,14 @@ function CreateNewProject(props) {
   };
 
   const renderProjectShortName = () => {
-    return ifEditPriviliges ? (
-      <Controller
+     return (<Controller
         id="projectShortName"
         name="shortName"
         control={control}
         render={({ field: { name } }) => (
-          <HvInput
+          <HvInputLabelWrapper {...projectShortNameData}
             name={name}
-             id="newProjectShortName"
+             id={projectShortNameData.accessId}
             onKeyDown={onKeyDownInput}
             inputProps={{ autoComplete: "off" }}
             label={t("ShortTitle")}
@@ -720,21 +672,12 @@ function CreateNewProject(props) {
             }}
           />
         )}
-      />
-    ) : (
-      <div className={styling.viewOnly}>
-        <HvTypography variant="highlightText">{t("ShortTitle")}</HvTypography>
-        <HvTypography>
-          {props?.selectedProjectData?.short_name}
-        </HvTypography>
-      </div>
-    );
+      />)
   };
 
   const renderEditStudiesData = () => {
     return editStudyData || <div className={styling.emptyDiv}></div>;
   };
- 
   return (
     <HvDialog
       disableBackdropClick
@@ -759,14 +702,12 @@ function CreateNewProject(props) {
                 md={!isNewProject ? 9 : 7}
               >
                 {
-                  ifEditPriviliges ?
-                    (
                       <Controller
                         name="name"
                         control={control}
                         render={({ field: { name } }) => (
-                          <HvInput
-                            id="newProjectName"
+                          <HvInputLabelWrapper {...projectNameData}
+                            id= {projectNameData.accessId}
                             minCharQuantity={3}
                             onKeyDown={onKeyDownInput}
                             name={name}
@@ -792,14 +733,6 @@ function CreateNewProject(props) {
                           />
                         )}
                       />
-                    ) : (
-                      <div className={styling.viewOnly}>
-                        <HvTypography variant="highlightText">{t("Title")}</HvTypography>
-                        <HvTypography>
-                          {props?.selectedProjectData?.project_name}
-                        </HvTypography>
-                      </div>
-                    )
                 }
                 <br />
               </HvGrid>
@@ -838,17 +771,16 @@ function CreateNewProject(props) {
           </div>
           {isProjectNotArchived ?
             <div id={"public_project"}>
-              <HvSwitch
-                id={"new-project-public-template-switch"}
+              <HvSwitchWrapper {...projectPublicTemplateSwitchData}
+                id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
                   root: styling.toggleStyle,
                   label: styling.toggleLable,
                 }}
                 onChange={handlePublicSwitch}
-                disabled={!checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0)}
                 checked={isPublicProject}
-              ></HvSwitch>
+              ></HvSwitchWrapper>
               <HvTypography
                 variant="vizTextDisabled"
                 id={"new-project-public-template-msg"}
@@ -860,8 +792,8 @@ function CreateNewProject(props) {
             :
             <div id={"public_project"}>
 
-              <HvSwitch
-                id={"new-project-public-template-switch"}
+              <HvSwitchWrapper {...projectPublicTemplateSwitchData}
+                id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
                   root: styling.toggleStyle,
@@ -870,7 +802,7 @@ function CreateNewProject(props) {
                 onChange={handlePublicSwitch}
                 disabled
                 checked={isPublicProject}
-              ></HvSwitch>
+              ></HvSwitchWrapper>
               <HvTypography
                 variant="vizTextDisabled"
                 id={"new-project-public-template-msg"}
@@ -918,9 +850,8 @@ function CreateNewProject(props) {
           <HvDialogContent className={styling.stationSettings}>
             {displayStation()}
           </HvDialogContent>
-          {ifEditPriviliges && (
-            <HvButton
-              id="AddStation"
+            <HvButtonWrapper {...addStationData}
+              id= { addStationData.accessId }
               category="ghost"
               startIcon={<Add />}
               className={styling.addStationBtn}
@@ -929,9 +860,7 @@ function CreateNewProject(props) {
               }}
             >
               {t("AddStation")}
-            </HvButton>
-
-          )}
+            </HvButtonWrapper>
           {stationCount < 1 && (
             <HvPanel className={styling.errorStyle}>
               <Fail></Fail>
@@ -945,16 +874,15 @@ function CreateNewProject(props) {
             <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
           </div>
         )}
-        {ifEditPriviliges && (
           <HvDialogActions>
-            <HvButton
+            <HvButtonWrapper {...addStationData}
               id="cancel"
               category="ghost"
               onClick={handleCancelDialog}
             >
               {t("Cancel")}
-            </HvButton>
-            <HvButton
+            </HvButtonWrapper>
+            <HvButtonWrapper {...addStationData}
               id="apply"
               onClick={(e) => {
                 handleStationCheck();
@@ -963,9 +891,8 @@ function CreateNewProject(props) {
               type="submit"
             >
               {!isNewProject ? t("Done") : t("CreateProject")}
-            </HvButton>
+            </HvButtonWrapper>
           </HvDialogActions>
-        )}
       </form>
     </HvDialog>
   );

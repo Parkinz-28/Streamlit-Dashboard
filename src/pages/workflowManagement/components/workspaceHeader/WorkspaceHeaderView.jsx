@@ -18,7 +18,7 @@ import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, ROLE_PRIVILEGES, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
@@ -29,6 +29,9 @@ import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 import TaskUpgrade from './dialog/TaskUpgrade';
+import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData } from '@core/controlAccessIds';
+import useControlPermissionService from '@core/controls/useControlPermissionService';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -316,7 +319,6 @@ const WorkspaceHeaderView = (props) => {
     openExportCanvasPopup,
     closeExporCanvasWindow,
     showTemplatePopup,
-    workSpaceNodes,
     openPublishDialog,
     handlePublishDialog,
     loader,
@@ -332,20 +334,12 @@ const WorkspaceHeaderView = (props) => {
     currWorkspaceIsEyeCanvas,
     allVersions,
     majorVersion,
-    isCurrentVersionPublished,
     showVersionPopup,
     autoUpdateTime
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const isWorkSpaceContainsTaskOnly = workSpaceNodes?.filter(
-    (item) =>
-      item?.type === NODE_TASK
-  ).length;
-  const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
-    (item) =>
-      item?.type === AGGREGATOR[0]
-  ).length;
+  
   const projectName = useSelector(
     (state) => state?.workspaceStore?.selectedProject?.projectName
   );
@@ -408,12 +402,15 @@ const WorkspaceHeaderView = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
+  const {getControlPermission} = useControlPermissionService();
+
   const dropdownList = [
     {
       label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
       name: NEW_VERSION,
+      disabled: !getControlPermission(AccessData.newVersionBtn.accessId)
     },
     {
       label: <HvTypography id="version-history-label">{t("VersionHistoryLabel")}</HvTypography>,
@@ -426,24 +423,22 @@ const WorkspaceHeaderView = (props) => {
     {
       label: (
         <HvTypography
-          variant="selectedNavText"
-          className={classes.deleteVersionTextStyle}
+        variant="selectedNavText"
+        className={classes.deleteVersionTextStyle}
         >
           {t("DeleteVersion")}
         </HvTypography>
       ),
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
-      disabled:
-      allVersions?.length === 1 ||
-        isCurrentVersionPublished || isContextOutdated,
+      disabled: !getControlPermission(AccessData.deleteVersionLabel.accessId),
       name: DELETE_VERSIONS,
     },
     {
       label: (
         <HvTypography
-          variant="xxxsTitle"
-          className={classes.saveTemplateStyle}
+        variant="xxxsTitle"
+        className={classes.saveTemplateStyle}
         >
           {t("SaveTemplate")}
         </HvTypography>
@@ -451,12 +446,12 @@ const WorkspaceHeaderView = (props) => {
       id: "save-template-label",
       icon: (
         <img
-          alt=""
-          src={isContextOutdated ? ICONS.SAVETEMPLATEDISABLE : ICONS.SAVETEMPLATE}
-          style={{ width: 32, height: 32 }}
+        alt=""
+        src={isContextOutdated ? ICONS.SAVETEMPLATEDISABLE : ICONS.SAVETEMPLATE}
+        style={{ width: 32, height: 32 }}
         ></img>
       ),
-      disabled: isContextOutdated,
+      disabled: !getControlPermission(AccessData.saveTemplateLabel.accessId),
       name: SAVE_TEMPLATE,
     },
     {
@@ -464,7 +459,7 @@ const WorkspaceHeaderView = (props) => {
       id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS,
-      disabled: workSpaceNodes?.length === 0 || isWorkSpaceContainsAggIntOnly === 0 && isWorkSpaceContainsTaskOnly === 0
+      disabled: !getControlPermission(AccessData.exportCanvas.accessId),
     },
   ];
 
@@ -587,10 +582,8 @@ const WorkspaceHeaderView = (props) => {
                   ""
                 )
               }
-             
               <HvDropdown
                 id="version-dropdown"
-                disabled={showTemplatePopup}
                 className={getVersionDropdownStyle()}
                 classes={{
                   rootList: classes.dropdownListContainer,
@@ -633,7 +626,7 @@ const WorkspaceHeaderView = (props) => {
                   />
                   <img src={ICONS.FRAME} className={classes.dividerStyling} />
                   {!isPublished || isEyeCanvasPublished === true ? (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.publishStudyBtn}
                       startIcon={<Deploy color={"atmo1"} />}
                       id={"publish-study-btn"}
                       className={isViewerRole ? classes.hidePublishBtn : classes.publishButton}
@@ -643,9 +636,9 @@ const WorkspaceHeaderView = (props) => {
                       onClick={handlePublishDialog}
                     >
                       {t("Publish")}
-                    </HvButton>
+                    </HvButtonWrapper>
                   ) : (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.publishStudyBtn}
                       startIcon={<img src={ICONS.PUBLISHED} />}
                       id={"publish-study-btn"}
                       className={classes.publishedButton}
@@ -655,7 +648,7 @@ const WorkspaceHeaderView = (props) => {
                       onClick={handlePublishDialog}
                     >
                       {t("Published")}
-                    </HvButton>
+                    </HvButtonWrapper>
                   )}
                 </>
               ) : renderDropDownForViewerRole(props)}

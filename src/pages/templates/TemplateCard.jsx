@@ -5,12 +5,13 @@ import { Delete, Edit, Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from 'prop-types';
 import {
     HvContainer,
-    HvDropDownMenu,
     HvTooltip,
     HvTypography,
     HvEmptyState
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
+import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
+import { AccessType } from '@core/controlAccessIds';
 
 const nodeDataList = [
     { label: t("Edit"), id: "templateMoreEdit", icon: <Edit /> },
@@ -170,12 +171,11 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenu
+                                    <HvDropDownMenuWrapper accessType={AccessType.enablement} hasAccess={!disabled && data.is_public_template}
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal
                                         dataList={nodeDataList}
-                                        disabled={!disabled && data.is_public_template}
                                         id = "templateMoreDropDown"
                                         expanded={
                                             editTemplatePopup === false &&

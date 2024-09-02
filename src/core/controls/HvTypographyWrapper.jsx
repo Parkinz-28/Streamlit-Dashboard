@@ -1,24 +1,33 @@
 import React from "react";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { useSelector } from "react-redux";
+import { AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "./useControlPermissionService";
+import PropTypes from "prop-types";
 
-export const HvTypographyWrapper = (inputprops) => {
+const HvTypographyWrapper = (inputprops) => {
     const { accessId, accessType } = inputprops;
 
-    const controlPermissions = useSelector((store) => store.permissionsStore.controlPermissions);
-    const hasPermission = controlPermissions?.[accessId] || false;
-    
-    if (accessType === 'visibility') {
+    const { getControlPermission } = useControlPermissionService()
+    const hasPermission = getControlPermission(accessId) || false;
+
+    if (accessType === AccessType.visibility) {
         if (!hasPermission) return <></>;
     }
 
-    if (accessType === 'read-only') {
+    if (accessType === AccessType.readOnly) {
         return <HvTypography {...inputprops} readOnly={hasPermission} />
     }
 
-    if (accessType === 'enabledisable') {
-        return <HvTypography {...inputprops} disabled={hasPermission} />
+    if (accessType === AccessType.enablement) {
+        return <HvTypography {...inputprops} disabled={!hasPermission} />
     }
 
-    return <HvTypography {...inputprops} /> 
+    return (<HvTypography {...inputprops} />)
 } 
+
+HvTypographyWrapper.propTypes = {
+    accessId: PropTypes.string,
+    accessType: PropTypes.string
+};
+
+export default HvTypographyWrapper
