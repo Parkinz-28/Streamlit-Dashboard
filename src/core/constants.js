@@ -657,6 +657,7 @@ export const SKIPPED_PARAMS_REASON = {
   invalidTargetParam : "Source or target parameter is missing",
   incompatible : "Source and target parameter types are incompatible",
   invalidUIType : "Checkbox and dropdown bindings are not supported",
+  incompatibleDataType: "Source and target data type are not compatible"
 };
 export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
@@ -732,3 +733,4 @@ export const PENDING_VISIBILITY = ['Pending Public', 'Pending Private','Private'
 export const PUBLIC = "public";
 export const DELETE_TEMPLATE_POPUP = "templateMoreDelete";
 export const EDIT_TEMPLATE_POPUP= "templateMoreEdit";
+export const INCOMPATIBLE_DATA_TYPE = 'incompatibleDataType';

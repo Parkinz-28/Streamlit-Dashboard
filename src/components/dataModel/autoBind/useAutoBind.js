@@ -48,6 +48,9 @@ const useAutoBind = () => {
 
     useEffect(() => {
         if (openAutobind) {
+            if(targetNode?.nodeDetails?.type !== AGGREGATOR[0]) {
+                dispatch(loadTargetDetails([]))
+            }
             setIsSourcesloading(true);
             dispatch(updateLoadingDataStatus(true));
             getAutoBindSourcesData({

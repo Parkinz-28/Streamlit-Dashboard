@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR } from '@core/constants';
+import { SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
  
 const useAutoBindSources = (props) => {
@@ -123,10 +123,10 @@ const useAutoBindSources = (props) => {
    * Event to display the error message on mouse hover
    */
     const onMouseHover = (event, items) => {
-        let arr = items?.invaliddatabindingreason?.join('')
+        let arr = items?.invaliddatabindingreason?.length ? items?.invaliddatabindingreason?.join('') : INCOMPATIBLE_DATA_TYPE
         let reasonArray = [];
-            if(!reasonArray.includes(SKIPPED_PARAMS_REASON[arr]))
-                reasonArray.push(SKIPPED_PARAMS_REASON[arr])
+            if(!reasonArray?.includes(SKIPPED_PARAMS_REASON[arr]))
+                reasonArray?.push(SKIPPED_PARAMS_REASON[arr])
         setHoveredRow(reasonArray)
         setAnchorEl(event.currentTarget);
         setOpen(true);
