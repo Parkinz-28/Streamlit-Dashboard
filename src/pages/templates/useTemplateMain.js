@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { ALL_TEMPLATE_DATA } from "@core/services/dataService/studyManagement/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE } from '@core/constants';
+import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE, EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP } from '@core/constants';
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from "i18next";
@@ -176,14 +176,14 @@ function useTemplateMain() {
   const handleClick = useCallback((event, item, value) => {
     event.preventDefault();
     
-    if (item.id === "templateMoreDelete") {
+    if (item.id === DELETE_TEMPLATE_POPUP) {
       // Handle delete action
       setState(prevState => ({
         ...prevState,
         enable: true,
         selectedTemplate: value.template_id
       }));
-    } else if (item.id === "templateMoreEdit") {
+    } else if (item.id === EDIT_TEMPLATE_POPUP) {
       // Handle edit action
       setState(prevState => ({
         ...prevState,
