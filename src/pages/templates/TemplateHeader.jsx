@@ -13,6 +13,7 @@ import { makeStyles } from "@mui/styles";
 import { useDispatch } from "react-redux";
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { ICONS } from "@assets/icons/icons";
+import { t } from "i18next";
 
 function TemplateHeader() {
     const dispatch = useDispatch();
@@ -83,7 +84,7 @@ function TemplateHeader() {
                                 style={{ marginRight: "10px" }}
                             />
                             <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                                Template Management
+                            {t("TemplateMangement")}
                             </HvTypography>
                         </HvTypography>
                     </div>
