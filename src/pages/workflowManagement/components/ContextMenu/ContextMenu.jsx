@@ -31,6 +31,7 @@ import {
   NO_TAG,
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
+  COPY_NODES
 } from "@core/constants";
 const ContextMenu = (props) => {
   const {
@@ -184,6 +185,7 @@ const ContextMenu = (props) => {
   else if(isMultiSelection){
     nodeDataList = [
       { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      { label: t("Copy"), id: COPY_NODES, icon: <Duplicate /> },
       {
         label: t("Delete"),
         id: DELETE_MULTIPLE_TASK,

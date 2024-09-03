@@ -732,3 +732,4 @@ export const TEMPLATE_SORT_PREFERENCE = "templateSortPreference";
 export const PENDING_VISIBILITY = ['Pending Public', 'Pending Private','Private'];
 export const PUBLIC = "public";
 export const INCOMPATIBLE_DATA_TYPE = 'incompatibleDataType';
+export const COPY_NODES = "copy"
