@@ -731,4 +731,6 @@ export const EDIT_BANNER_SETTINGS = 'EDIT_BANNER_SETTINGS';
 export const TEMPLATE_SORT_PREFERENCE = "templateSortPreference";
 export const PENDING_VISIBILITY = ['Pending Public', 'Pending Private','Private'];
 export const PUBLIC = "public";
+export const DELETE_TEMPLATE_POPUP = "templateMoreDelete";
+export const EDIT_TEMPLATE_POPUP= "templateMoreEdit";
 export const INCOMPATIBLE_DATA_TYPE = 'incompatibleDataType';

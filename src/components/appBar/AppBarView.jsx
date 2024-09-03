@@ -1,5 +1,5 @@
 import React from "react";
-import { Info } from "@hitachivantara/uikit-react-icons";
+import { Info,Template } from "@hitachivantara/uikit-react-icons";
 import {
   HvHeader,
   HvButton,
@@ -13,8 +13,6 @@ import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { ICONS } from "@assets/icons/icons";
-import ROUTECONSTANT from "@core/routeConstants.js";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
 
 const AppBarView = () => {
@@ -25,7 +23,8 @@ const AppBarView = () => {
     setAnchorEl,
     userInfo,
     redirectToLogout,
-    updatedBannerDetails
+    updatedBannerDetails,
+    navigateToTemplate
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -114,9 +113,13 @@ const AppBarView = () => {
         float: "left"
       },
     },
-    templateImg:{
-      cursor:"pointer"
-    }
+    templateButton: {
+      padding: "0px",
+      minWidth: "0px",
+      "& .HvButton-startIcon": {
+          marginLeft: "0px"
+      },
+  },
   }));
   const classes = useStyles();
 
@@ -148,18 +151,7 @@ const AppBarView = () => {
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         <HvHeaderActions>
-          <a
-            href={`/${ROUTECONSTANT.TEMPLATEPAGE}`}
-            className={classes.templateImgLink} // Adjust the CSS to make it look like an image button if needed
-            aria-label="Navigate to template page"
-            id= "template-management-btn"
-          >
-            <img
-              alt=""
-              src={ICONS.TEMPLATEIMAGE}
-              className={classes.templateImg}
-            />
-          </a>
+          <HvButton onClick={()=>navigateToTemplate()} className={classes.templateButton}  variant="ghost" startIcon={<Template />}  id="template-management-btn"/>
           <HvButton icon overrideIconColors={false} onClick={onProfile} id= "appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>

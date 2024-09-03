@@ -173,6 +173,10 @@ const useAppBar = () => {
     setAnchorEl(event.currentTarget);
   };
 
+  const navigateToTemplate = () => {
+    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+  }
+
   /**
    * Redirect to Role Management page
    */
@@ -180,7 +184,7 @@ const useAppBar = () => {
     setProjectNavColor(false);
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
-  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails }
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate }
 };
 
 export default useAppBar;
