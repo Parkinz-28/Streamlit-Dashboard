@@ -175,21 +175,26 @@ function useTemplateMain() {
   // Handle item click for edit/delete
   const handleClick = useCallback((event, item, value) => {
     event.preventDefault();
-    setState(prevState => ({
-      ...prevState,
-      userSelectedNav: prevState.navValue,
-      ...(item.id === 1 ? {
+    
+    if (item.id === "templateMoreDelete") {
+      // Handle delete action
+      setState(prevState => ({
+        ...prevState,
         enable: true,
         selectedTemplate: value.template_id
-      } : {
+      }));
+    } else if (item.id === "templateMoreEdit") {
+      // Handle edit action
+      setState(prevState => ({
+        ...prevState,
         editTemplatePopup: true,
         showData: value,
         inputChanged: value.template_name,
         desChanged: value.template_desc,
         isPublicChanged: value.is_public_template
-      })
-    }));
-  }, [state.navValue]);
+      }));
+    }
+  }, []);
 
   // Handle toggle action
   const handleToggle = useCallback((e, index) => {
