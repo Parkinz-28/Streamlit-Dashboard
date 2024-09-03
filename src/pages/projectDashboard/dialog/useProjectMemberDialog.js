@@ -146,13 +146,7 @@ const useProjectMemberDialog = (props) => {
     }
   };
 
-  const updateProjectRole = (value, role, index) => {
-    const checkOwnerCount = memberRoleDetails.filter(member => member?.project_role === OWNER).length;
-    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
-    const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
-    if (role.project_role === OWNER && checkOwnerCount === 1 || loggedInMember === OWNER) {
-      setIsLastOwnerRemoved(true);
-    }
+  const updateProjectRole = (value, index) => {
     const updatedList = memberRoleDetails;
     updatedList[index].project_role = value
     setMemberRoleDetails(updatedList);
@@ -252,13 +246,7 @@ const useProjectMemberDialog = (props) => {
     dispatch(setIsMemberDialogDirty(true));
   };
 
-  const unapproveProjectRoleChangeHandler = (value, role, index) => {
-    const checkOwnerCount = unapprovedMemberList.filter(member => member?.project_role === OWNER).length;
-    const findProjectRole = unapprovedMemberList?.find(member => member?.user_id === accountId);
-    const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
-    if (role.project_role === OWNER && checkOwnerCount === 1 || loggedInMember === OWNER) {
-      setIsLastOwnerRemoved(true);
-    }
+  const unapproveProjectRoleChangeHandler = (value, index) => {
     const updatedList = unapprovedMemberList;
     updatedList[index].project_role = value;
     setUnapprovedMemberList(updatedList);
@@ -429,12 +417,6 @@ const useProjectMemberDialog = (props) => {
       getUnapprovedMembers.sort(sortByDate);
       setUnapprovedMemberList([...getUnapprovedMembers]);
     };
-    const checkOwnerCount = memberRoleDetails.filter(member => member?.project_role === OWNER).length;
-    const findProjectRole = memberRoleDetails?.find(member => member?.user_id === accountId) || addedMemberRoleDetails?.find(member => member?.user_id === accountId)
-    const loggedInMember = findProjectRole ? findProjectRole?.project_role : null
-    if (role.project_role === OWNER && checkOwnerCount === 1 || loggedInMember === OWNER) {
-      setIsLastOwnerRemoved(true);
-    }
     const removedMemberDetails = memberRoleDetails?.filter(user =>
       user?.user_id !== role?.user_id)
     setMemberRoleDetails(removedMemberDetails)

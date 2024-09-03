@@ -205,7 +205,7 @@ const useProjectDashboard = () => {
       setSearchParams({ expand: item?.id.toLowerCase() });
     }
     if (item.id === EXIT_PROJECT) {
-      displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", onSubmitCallBackFn:() => { handleLeaveProject();} })
+      displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", submitButtonText: "Leave", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
     if (item.id === ARCHIVE) {
       displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
