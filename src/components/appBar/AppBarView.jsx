@@ -113,15 +113,12 @@ const AppBarView = () => {
         float: "left"
       },
     },
-    homeButton: {
+    templateButton: {
       padding: "0px",
       minWidth: "0px",
       "& .HvButton-startIcon": {
           marginLeft: "0px"
       },
-      "& .HvButton-primary":{
-        backgroundColor:"red"
-      }
   },
   }));
   const classes = useStyles();
@@ -154,7 +151,7 @@ const AppBarView = () => {
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         <HvHeaderActions>
-          <HvButton onClick={()=>navigateToTemplate()} className={classes.homeButton}  variant="ghost" startIcon={<Template />}  id="template-management-btn"/>
+          <HvButton onClick={()=>navigateToTemplate()} className={classes.templateButton}  variant="ghost" startIcon={<Template />}  id="template-management-btn"/>
           <HvButton icon overrideIconColors={false} onClick={onProfile} id= "appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
