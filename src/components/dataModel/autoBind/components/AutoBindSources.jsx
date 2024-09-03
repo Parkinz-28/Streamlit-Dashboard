@@ -181,7 +181,7 @@ const AutoBindSources = (props) => {
                                         maxHeight={180}
                                         placeholder={t("Select_Task")}
                                         className={isSingleDropdown ? classes.singleDropdown : classes.drodownBox}
-                                        id={"nodeTask"}
+                                        id={"autoBindNodeTask"}
                                         classes={{ rootList: classes.rootDropdown }}
                                         values={suggestionData()}
                                         onChange={(node) => onSourceChange(node, sourceNode.precedence)}

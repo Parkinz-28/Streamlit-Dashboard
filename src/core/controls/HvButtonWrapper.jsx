@@ -5,7 +5,7 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvButtonWrapper = (inputprops) => {
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, hasAccess } = inputprops;
     const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
     if (accessType === AccessType.visibility) {
@@ -13,11 +13,11 @@ const HvButtonWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvButton {...inputprops} disabled={!hasPermission} />
+        return <HvButton {...inputprops} disabled={!hasPermission || hasAccess} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvButton {...inputprops} disabled={!hasPermission} />
+        return <HvButton {...inputprops} disabled={!hasPermission || hasAccess} />
     }
 
     return (<HvButton {...inputprops} />) 
@@ -25,7 +25,8 @@ const HvButtonWrapper = (inputprops) => {
 
 HvButtonWrapper.propTypes = {
     accessId: PropTypes.string,
-    accessType: PropTypes.string
+    accessType: PropTypes.string,
+    hasAccess: PropTypes.bool
 };
 
 export default HvButtonWrapper

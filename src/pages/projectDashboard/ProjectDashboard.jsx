@@ -31,7 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ROLE_PRIVILEGES, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
+import { PROJECT_HISTORY, ROLE_PRIVILEGES, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
@@ -335,13 +335,13 @@ const ProjectDashboard = (props) => {
     projectHistoryButton,
     projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
       ? {
-          id: "dashboard-project-unachives",
+          id: UNARCHIVE,
           label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
           disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
         }
       : {
-          id: "dashboard-project-achives",
+          id: ARCHIVED,
           label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
           icon: <Archives />,
           disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
