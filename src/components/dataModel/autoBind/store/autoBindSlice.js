@@ -52,7 +52,9 @@ const hasAnyEmptySource = (state) => {
 
 const updateTargetColumnSelection = (state, selectedColumn) => {
     const selectedTargetColumn = state.targetColumnSuggestions.find(item => item.label === selectedColumn)
-    selectedTargetColumn.selected = true
+    if(selectedTargetColumn) {
+        selectedTargetColumn.selected = true
+    }
 }
 
 const resetTargetColumn = (state) => {
@@ -140,10 +142,15 @@ export const autoBindSlice = createSlice({
                     }
                 }
             })
-            if(selectedNode?.type === NODE_TASK) {
-            state.shouldRefreshParameterMappings = true;
-            state.canAddSource = hasAnySources(state);
+           const isTargetSuggestionSelected = state.targetColumnSuggestions?.find((column)=> column?.selected === true); 
+            if (
+              (selectedNode?.type === NODE_TASK &&
+                !state.targetColumnSuggestions?.length) ||
+              (selectedNode?.type === NODE_TASK && isTargetSuggestionSelected)
+            ) {
+              state.shouldRefreshParameterMappings = true;
             }
+            state.canAddSource = hasAnySources(state);
             state.hasError = false;
         },
         deleteSource: (state, action) => {
