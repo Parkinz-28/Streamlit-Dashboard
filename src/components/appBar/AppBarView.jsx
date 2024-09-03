@@ -1,5 +1,5 @@
 import React from "react";
-import { Info } from "@hitachivantara/uikit-react-icons";
+import { Info,Template } from "@hitachivantara/uikit-react-icons";
 import {
   HvHeader,
   HvButton,
@@ -14,9 +14,6 @@ import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
-import {
-  Template
-} from "@hitachivantara/uikit-react-icons";
 
 const AppBarView = () => {
   const {

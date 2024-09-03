@@ -13,7 +13,7 @@ import { makeStyles } from "@mui/styles";
 import { useDispatch } from "react-redux";
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { ICONS } from "@assets/icons/icons";
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 function TemplateHeader() {
     const dispatch = useDispatch();
@@ -61,6 +61,7 @@ function TemplateHeader() {
     }))
 
     const classes = useStyles();
+    const { t } = useTranslation();
 
     const redirectToAllProject = () => {
         dispatch(onHomeClicked(true));
