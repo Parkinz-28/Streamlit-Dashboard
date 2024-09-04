@@ -1,10 +1,9 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { PUBLIC } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
     pendingApprovalContainer: {
@@ -45,13 +44,14 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: "5px"
       },
 }));
+
 const ApproveReject = (props) => {
     const { t } = useTranslation();
     const styling = useStyles();
-    const status = props?.newStatus?.toLowerCase() ?? PUBLIC
+    const status = props?.newStatus?.toLowerCase() ?? t("Public")?.toLowerCase();
     
     return (
-        <div className={styling.pendingApprovalContainer}>
+      <div className={styling.pendingApprovalContainer}>
         <HvTypography className={styling.pendingApprovalMessageContainer}>
           <img alt="user-info" src={ICONS.INFO} />
           <span className={styling.approvalUserName}>
@@ -59,33 +59,35 @@ const ApproveReject = (props) => {
           </span>
           <span>{`${t("RequestProjectMsg")} ${status}.`}</span>
         </HvTypography>
-          <div className={styling.approvalButtonSection}>
-          <HvButton category="ghost" id="visibility-approve-btn" className={styling.approveButton} 
-          onClick={() =>{ 
-           props?.approveRequest();
-           props?.setApproveReject(false);
+        <div className={styling.approvalButtonSection}>
+          <HvButton category="ghost" id="visibility-approve-btn" className={styling.approveButton}
+            onClick={() => {
+              props?.approveRequest();
+              props?.setApproveReject(false);
             }}>
             <img alt="user-info" src={ICONS.TICK_ICON_NOCIRCLE} />
             {t("Approve")}
           </HvButton>
-          <HvButton category="ghost" id="visibility-reject-btn" className={styling.rejectButton} 
-          onClick={() => {
-           props?.setIsDirty(true);
-           props?.setApproveReject(false);
-          }}>
-            <img alt="user-info" src={ICONS.CROSS_ICON_NOCIRCLE}/>
+          <HvButton category="ghost" id="visibility-reject-btn" className={styling.rejectButton}
+            onClick={() => {
+              props?.setIsDirty(true);
+              props?.setApproveReject(false);
+            }}>
+            <img alt="user-info" src={ICONS.CROSS_ICON_NOCIRCLE} />
             {t("Reject")}
           </HvButton>
         </div>
       </div>
     );
-  };
-  ApproveReject.propTypes = {
-    setIsDirty: PropTypes.bool,
-    setApproveReject: PropTypes.bool,
-    reuesterEmail: PropTypes.string,
-    reuesterName: PropTypes.string,
-    newStatus: PropTypes.string,
-    approveRequest: PropTypes.function
-  };
-  export default React.memo(ApproveReject);
+};
+
+ApproveReject.propTypes = {
+  setIsDirty: PropTypes.bool,
+  setApproveReject: PropTypes.bool,
+  reuesterEmail: PropTypes.string,
+  reuesterName: PropTypes.string,
+  newStatus: PropTypes.string,
+  approveRequest: PropTypes.function
+};
+
+export default React.memo(ApproveReject);

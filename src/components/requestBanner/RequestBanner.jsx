@@ -4,7 +4,7 @@ import { Info } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { DEFAULT, PUBLIC } from "@core/constants";
+import { DEFAULT } from "@core/constants";
 
 const useStyles = makeStyles(() => ({
     bannerContent: {
@@ -19,7 +19,7 @@ const useStyles = makeStyles(() => ({
 const RequestBanner = (props)=> { 
     const { t } = useTranslation();
     const styling = useStyles();
-    const status = props?.newStatus?.toLowerCase() ?? PUBLIC
+    const status = props?.newStatus?.toLowerCase() ?? t("Public")?.toLowerCase();
 
     return  ( 
     <div className={styling.bannerContent}>

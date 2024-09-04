@@ -333,7 +333,7 @@ const ProjectDashboard = (props) => {
 
   const isCheckPrivilegesNotSuccess = isProjectMember ? [
     projectHistoryButton,
-    projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
+    projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase()
       ? {
           id: UNARCHIVE,
           label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
@@ -371,7 +371,7 @@ const ProjectDashboard = (props) => {
                   variant="highlight"
                   id="project-name"
                 >
-                  <HvOverflowTooltip  className={projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
+                  <HvOverflowTooltip  className={projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase()
                       ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
                   <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
                     {projectInfo?.shortName?.toUpperCase()}
@@ -408,7 +408,7 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                {projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase() && (
+                {projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
                     category="semantic"

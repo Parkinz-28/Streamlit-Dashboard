@@ -5,7 +5,7 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvSwitchWrapper = (inputprops) => {
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, hasAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
@@ -19,6 +19,7 @@ const HvSwitchWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.enablement) {
+        if (hasAccess.customCondition) return <HvSwitch {...inputprops} disabled={!hasPermission || hasAccess.toDisable} />;
         return <HvSwitch {...inputprops} disabled={!hasPermission} />
     }
     return (<HvSwitch {...inputprops} />)

@@ -9,6 +9,7 @@ const HvButtonWrapper = (inputprops) => {
     const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
     if (accessType === AccessType.visibility) {
+        if (hasAccess) return <HvButton {...inputprops} />;
         if (!hasPermission) return <></>;
     }
 
