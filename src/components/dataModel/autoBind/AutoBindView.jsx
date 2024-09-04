@@ -34,7 +34,8 @@ const AutoBindView = (props) => {
     appliedMappings,
     selectedSourceNodes,
     buttonLoader,
-    setButtonLoader
+    setButtonLoader,
+    targetColumnSuggestions
   } = useAutoBind(props);
   const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && node?.sourceInstance.type !== INTEGRATOR[0])
   return (
@@ -73,7 +74,7 @@ const AutoBindView = (props) => {
           TargetInstance={TargetInstance}>
         </AutoBindParameterMappings>
       </HvDialogContent>
-        {!isDataLoading && selectedSources.length > 0 && appliedMappings?.length === 0 &&
+        {!isDataLoading && selectedSources?.length > 0 && appliedMappings?.length === 0 && !targetColumnSuggestions?.length &&
           <div className={classes.NoBindingsErrorContainer}>
             <img alt="" src={ICONS.INFORMATION}></img>
             <HvTypography id={"no-value-text"}>
