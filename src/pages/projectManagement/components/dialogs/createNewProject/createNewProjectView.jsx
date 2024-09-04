@@ -780,7 +780,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                hasAccess = {{isPendingApproval: props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL, approveReject: approveReject}}
+                hasAccess = {{customCondition: props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL, toDisable: approveReject}}
                 id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{

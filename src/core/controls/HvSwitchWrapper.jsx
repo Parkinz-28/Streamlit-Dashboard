@@ -19,7 +19,7 @@ const HvSwitchWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.enablement) {
-        if (hasAccess.isPendingApproval) return <HvSwitch {...inputprops} disabled={!hasPermission || hasAccess.approveReject} />;
+        if (hasAccess.customCondition) return <HvSwitch {...inputprops} disabled={!hasPermission || hasAccess.toDisable} />;
         return <HvSwitch {...inputprops} disabled={!hasPermission} />
     }
     return (<HvSwitch {...inputprops} />)
