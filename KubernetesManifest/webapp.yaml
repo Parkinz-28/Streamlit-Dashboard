@@ -114,14 +114,14 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - $(rgName).hvdcgridstar.hitachienergy.com
+    - $(hostName)
     secretName: tls-secret
   rules:
-  - host: $(rgName).hvdcgridstar.hitachienergy.com
+  - host: $(hostName)
     http:
       paths:
       - path: /(.*)
-        pathType: Prefix
+        pathType: ImplementationSpecific
         backend:
           service:
             name: react-svc

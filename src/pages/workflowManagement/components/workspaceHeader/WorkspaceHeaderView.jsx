@@ -552,7 +552,7 @@ const WorkspaceHeaderView = (props) => {
                 <>
                  {autoUpdateTime &&
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
-                     {t("LastSaved")}
+                    <span className={classes.lastSavedText}>{`${t("LastSaved")}`}</span>
                       <HvTimeAgo
                         justText={true}
                         locale="en"
