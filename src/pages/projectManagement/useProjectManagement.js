@@ -156,6 +156,7 @@ const useProjectManagement = () => {
         variables: {
           objects: {
             filter_status: filterStatusDetails == null ? `{${ACTIVE}}` : filterStatusDetails,
+            filter_visibility: null,
             filter_fromdate: filterStartDateDetails,
             filter_todate: filterEndDateDetails,
             orderby: itemLabel == "" ? null : itemLabel,
