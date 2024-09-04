@@ -15,7 +15,7 @@ const HvInputWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvInput {...inputprops} readOnly={hasPermission} />
+        return <HvInput {...inputprops} readOnly={!hasPermission} />
     }
 
     if (accessType === AccessType.enablement) {

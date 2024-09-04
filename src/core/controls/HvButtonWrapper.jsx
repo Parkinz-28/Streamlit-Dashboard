@@ -14,11 +14,11 @@ const HvButtonWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvButton {...inputprops} disabled={!hasPermission} />
+        return <HvButton {...inputprops} disabled={!hasPermission || hasAccess} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvButton {...inputprops} disabled={!hasPermission} />
+        return <HvButton {...inputprops} disabled={!hasPermission || hasAccess} />
     }
 
     return (<HvButton {...inputprops} />) 
@@ -26,7 +26,8 @@ const HvButtonWrapper = (inputprops) => {
 
 HvButtonWrapper.propTypes = {
     accessId: PropTypes.string,
-    accessType: PropTypes.string
+    accessType: PropTypes.string,
+    hasAccess: PropTypes.bool
 };
 
 export default HvButtonWrapper

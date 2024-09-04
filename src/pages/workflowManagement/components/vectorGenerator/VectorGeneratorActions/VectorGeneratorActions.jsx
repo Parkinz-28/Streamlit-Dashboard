@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Previous } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
+import {HvButtonWrapper} from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   previwButtonStyle: {
@@ -46,14 +48,14 @@ const VectorGeneratorActions = (props) => {
         </HvButton>
       )}
       {!props.isProjectArchived && !props.executionStatusFlag && !props.isViewerRole &&
-        <HvButton
+        <HvButtonWrapper {...AccessData.addParamSec}
           type="submit"
           id={"vector_Generator_submit"}
           category="primary"
           onClick={() => props.onOKClick()}
         >
           {t("InsertValues")}
-        </HvButton>
+        </HvButtonWrapper>
       }
     </>
   );

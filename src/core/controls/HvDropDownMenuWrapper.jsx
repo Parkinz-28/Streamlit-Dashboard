@@ -15,14 +15,14 @@ const HvDropDownMenuWrapper = (inputprops) => {
     if (accessType === AccessType.visibility) {
         if (hasAccess || !hasPermission) return <></>;
     }
-
-    if (accessType === AccessType.enablement || accessType === AccessType.readOnly ) {
-        if(hasAccess !== undefined || hasAccess !== null){
-            return <HvDropDownMenu {...inputprops} disabled={!hasAccess} />
-        }
-        return <HvDropDownMenu {...inputprops} disabled={!hasPermission} />
+    if (accessType === AccessType.readOnly) {
+        return <HvDropDownMenu {...inputprops} disabled={!hasPermission || hasAccess} />
     }
 
+    if (accessType === AccessType.enablement) {
+        return <HvDropDownMenu {...inputprops} disabled={!hasPermission || hasAccess} />
+    }
+    
     return (<HvDropDownMenu {...inputprops} />)
 } 
 

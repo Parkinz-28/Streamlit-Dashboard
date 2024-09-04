@@ -7,20 +7,20 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvDropdownWrapper = (inputprops) => {
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, hasAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
     const hasPermission = getControlPermission(accessId) || false;
     if (accessType === AccessType.visibility) {
-        if (!hasPermission) return <></>;
+        if (!hasPermission || hasAccess) return <></>;
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvDropdown {...inputprops} readOnly={hasPermission} />
+        return <HvDropdown {...inputprops} readOnly={!hasPermission || hasAccess} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvDropdown {...inputprops} disabled={hasPermission} />
+        return <HvDropdown {...inputprops} disabled={!hasPermission || hasAccess} />
     }
 
     return <HvDropdown {...inputprops} /> 

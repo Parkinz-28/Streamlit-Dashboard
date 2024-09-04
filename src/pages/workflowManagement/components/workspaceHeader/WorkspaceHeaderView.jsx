@@ -29,7 +29,7 @@ import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
 import { setOpenOutdatedContextPopup } from '../store/workspaceSlice';
 import TaskUpgrade from './dialog/TaskUpgrade';
-import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { HvButtonWrapper, HvTypographyWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 
@@ -551,14 +551,14 @@ const WorkspaceHeaderView = (props) => {
               {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
                  {autoUpdateTime &&
-                 <HvTypography className={classes.autoSavedText} id= "last-saved-info">
-                     <span className={classes.lastSavedText}>{`${t("LastSaved")}`}</span>
+                 <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
+                     {t("LastSaved")}
                       <HvTimeAgo
                         justText={true}
                         locale="en"
                         timestamp={autoUpdateTime}
                       />
-                 </HvTypography> }
+                 </HvTypographyWrapper> }
                 <div className={classes.workspaceSave}>
                   
                   <HvButton

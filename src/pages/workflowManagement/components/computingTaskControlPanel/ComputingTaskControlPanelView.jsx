@@ -51,6 +51,8 @@ import DownloadAssetDialog from "./ComputingTaskActionPanel/dialogs/DownloadAsse
 import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVoltage/CreepageVoltageView";
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import MmntArresterInitialButton from "./MmntArresterInitialButton";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -677,7 +679,7 @@ function ComputingTaskControlPanelView(props) {
                   !isArchivedOrPublished &&
                   !loadingInOut && !isLoading &&
                   executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.discardDraftBtnText}
                       id={"discard-draft-btn"}
                       className={classes.discardBtn}
                       category="semantic"
@@ -696,7 +698,7 @@ function ComputingTaskControlPanelView(props) {
                       >
                         {t("DiscardDraft")}
                       </HvTypography>
-                    </HvButton>
+                    </HvButtonWrapper>
                   )}
                 {taskId ===
                   MCPCREEPAGE_ASYMMETRICAL_TASKID ||

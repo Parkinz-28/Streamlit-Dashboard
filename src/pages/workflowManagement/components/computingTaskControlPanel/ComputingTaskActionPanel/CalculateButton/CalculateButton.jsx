@@ -20,6 +20,8 @@ import styled, { keyframes } from "styled-components";
 import useCalculateButton from "./useCalculateButton";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
   const SpinnerAnimation = keyframes`
   to {
@@ -173,7 +175,7 @@ function CalculateButton(props) {
               {t("NewCalculation")}
             </HvButton>
           ) : ( !isArchivedOrPublished && !isViewerRole &&
-            <HvButton
+            <HvButtonWrapper {...AccessData.calculate}
               id="calculate"
               category="primary"
               aria-label={t("Play")}
@@ -182,7 +184,7 @@ function CalculateButton(props) {
             >
               <img alt="" src={ICONS.PLAY} className={classes.playButton}></img>
               {t("Calculate")}
-            </HvButton>
+            </HvButtonWrapper>
           )}
           <HvButton category="semantic" className={classes.splitter}></HvButton>
           <HvDropDownMenu
@@ -207,15 +209,15 @@ function CalculateButton(props) {
             {getExecutionMessage(executionStatus)}
           </HvButton>
           {executionStatus === taskExecutionStatus.Calculating && !isArchivedOrPublished && (
-            <HvButton
-              id="cancel"
+            <HvButtonWrapper {...AccessData.cancelCalculation}
+              id="cancelRunningCalculation"
               onClick={() => {
                 handleCancelRunningExecution();
               }}
               category="semantic"
             >
               {t("Cancel")}
-            </HvButton>
+            </HvButtonWrapper>
           )}
         </>
       )}

@@ -8,7 +8,6 @@ import {
   HvDialogTitle,
   HvDialogContent,
   HvDialogActions,
-  HvButton,
   HvGrid,
   HvTypography,
   HvWarningText,
@@ -21,6 +20,8 @@ import useVectorGenerator from "./useVectorGenerator";
 import { getFilteredParameters, checkEnabledOptions } from "./vectorGeneratorUtil";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessType, AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -257,7 +258,10 @@ const VectorGeneratorView = (props) => {
                 showNoParameters={!hasAnyParameters}
                 isPublished = {isPublished}
               />
-              { !isPublished && !isArchivedOrPublished && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
+              { !isPublished && !isArchivedOrPublished && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButtonWrapper
+                accessId ={AccessData.addParamSec.accessId} 
+                accessType={AccessType.enablement} 
+                hasAccess = {isParam}
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
@@ -268,7 +272,7 @@ const VectorGeneratorView = (props) => {
                 disabled={isParam}
               >
                 {t("AddParameter")}
-              </HvButton>}
+              </HvButtonWrapper>}
             </>
           </HvDialogContent>
         ) : (
@@ -302,7 +306,10 @@ const VectorGeneratorView = (props) => {
               src={ICONS.NOPARAMETERS}
               alt={`${t("NoParametres")}`}
             /></div>)}
-            {!isPreviewMode  && !isPublished && !hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButton
+            {!isPreviewMode  && !isPublished && !hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButtonWrapper
+              accessId = { AccessData.addParamSec.accessId}
+              accessType={AccessType.enablement} 
+              hasAccess = {isParam}
               id="AddParamFirst"
               category="ghost"
               startIcon={<Add />}
@@ -312,7 +319,7 @@ const VectorGeneratorView = (props) => {
               }}         
             >          
               {t("AddParameter")}
-            </HvButton>}
+            </HvButtonWrapper>}
           </div>
         )}
         
