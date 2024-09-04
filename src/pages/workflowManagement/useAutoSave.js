@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import { SAVE_DROPPED_NODE, RENAME_TASK_NODE, REPOSITION_NODE, AUTO_SAVE_TEXT_NODE_TO_CANVAS, AUTO_SAVE_STATION_TAGGING } from "@core/services/dataService/workSpace/mutations";
+import { SAVE_DROPPED_NODE, RENAME_TASK_NODE, REPOSITION_NODE, AUTO_SAVE_TEXT_NODE_TO_CANVAS, AUTO_SAVE_STATION_TAGGING, COPY_SINGLE_MULTIPLE_NODES } from "@core/services/dataService/workSpace/mutations";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -10,6 +10,7 @@ const useAutoSave = () => {
     const [repositionNodeRequest]= useMutation(REPOSITION_NODE, { fetchPolicy: 'no-cache'});
     const [autoSaveTextNodeData] = useMutation(AUTO_SAVE_TEXT_NODE_TO_CANVAS, { fetchPolicy: 'no-cache'});
     const [autoSaveStationTagging] = useMutation(AUTO_SAVE_STATION_TAGGING, { fetchPolicy: 'no-cache'});
+    const [copyMultiNodes] = useMutation(COPY_SINGLE_MULTIPLE_NODES, { fetchPolicy: 'no-cache'});
     const { displayErrorSnackBar } = useSnackBarService();
     const currentWorkspaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
     const { t } = useTranslation();
@@ -24,6 +25,7 @@ const useAutoSave = () => {
         })
         .catch(() => {
             displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            reloadOnApiFail();
         });
     }
 
@@ -37,20 +39,20 @@ const useAutoSave = () => {
         })
         .catch(() => {
             displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            reloadOnApiFail();
         });
     }
 
-    const autoSaveRepositionNode = (nodeId, x, y) => {
+    const autoSaveRepositionNode = (payload) => {
         repositionNodeRequest({
             variables: {
                 "p_workspace_id": currentWorkspaceId,
-                "p_node_id": nodeId,
-                "position_x": x,
-                "position_y": y
+                "p_node": payload,
             }
         })
         .catch(() => {
             displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            reloadOnApiFail();
         });
     }
 
@@ -68,6 +70,7 @@ const useAutoSave = () => {
             }
         }).catch(() => {
             displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            reloadOnApiFail();
         });
     }
 
@@ -80,7 +83,35 @@ const useAutoSave = () => {
             }
         }).catch(() => {
             displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            reloadOnApiFail();
         });
+    }
+
+    const autoSaveCopiedNodes = (node) => {
+        const payload = {
+            copiednodes: [
+                {
+                    src_node_id: parseInt(node?.data?.copiedFrom),
+                    new_node_id: parseInt(node?.id),
+                    new_node_name: node?.data?.label,
+                    x_pos: node?.position.x,
+                    y_pos: node?.position.y
+                }
+            ]
+        }
+        copyMultiNodes({
+            variables: {
+                copied_nodes: payload,
+                workspaceid: currentWorkspaceId
+            }
+        }).catch(() => {
+            displayErrorSnackBar(t("WorkspaceFailedMsg"));
+            reloadOnApiFail();
+        })
+    }
+
+    const reloadOnApiFail = () => {
+        window.location.reload();
     }
 
   return {
@@ -88,7 +119,8 @@ const useAutoSave = () => {
     autoSaveRenameTaskNode,
     autoSaveRepositionNode,
     autoSaveCanvasTextNode,
-    autoSaveCanvasStationTagging
+    autoSaveCanvasStationTagging,
+    autoSaveCopiedNodes
   }  
 };
 

@@ -395,9 +395,18 @@ mutation RenameTaskName($workspaceid:Int, $node_id : Int, $new_label:jsonb)
 }`
 
 export const REPOSITION_NODE = gql`
-  mutation RepositionNode($p_workspace_id: Int, $p_node_id: Int, $position_x: Int, $position_y: Int) 
+  mutation RepositionNode($p_workspace_id: Int, $p_node: jsonb) 
   {
-  fn_reposition_existing_node(args: {position_x: $position_x, p_workspace_id: $p_workspace_id, p_node_id: $p_node_id, position_y: $position_y}) {
+  fn_reposition_existing_node(args: {p_workspace_id: $p_workspace_id, p_node: $p_node}) {
     workspace_id
   }
 }`
+
+export const COPY_SINGLE_MULTIPLE_NODES = gql`
+mutation copyNodes($copied_nodes: jsonb, $workspaceid: Int) {
+  fn_auto_save_copied_nodes(args: {copied_nodes: $copied_nodes, workspaceid: $workspaceid}) {
+    workspace_id
+  }
+}
+
+`
