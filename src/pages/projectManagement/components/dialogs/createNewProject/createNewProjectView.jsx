@@ -360,7 +360,6 @@ function CreateNewProject(props) {
     isProjectNotArchived,
     isNewProject,
     approvalAuthority,
-    setIsPublicProject,
     approveRequest,
     setApproveReject,
     approveReject,
@@ -827,7 +826,6 @@ function CreateNewProject(props) {
                 newStatus={props?.selectedProjectData?.new_visibility_status} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
                 reuesterEmail={props?.selectedProjectData?.requester_email}
-                setIsPublicProject={setIsPublicProject}
                 approveRequest={approveRequest}
                 setIsDirty={setIsDirty}
                 setApproveReject={setApproveReject}
@@ -891,8 +889,8 @@ function CreateNewProject(props) {
         </HvDialogContent>
         {isStandardApproved &&  
             <RequestBanner 
-              newStatus={props?.selectedProjectData?.new_visibility_status} 
               variant={'default'}
+              isPublic={isPublicProject}
             />}
         {isConfigChange && (
           <div className={styling.settingWarningStyle}>
