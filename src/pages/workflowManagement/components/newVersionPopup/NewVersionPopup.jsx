@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
-import HvTextAreaWrapper from '@core/controls/Wrappers';
+import { HvTextAreaWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
