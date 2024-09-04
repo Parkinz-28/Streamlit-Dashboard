@@ -138,12 +138,11 @@ const ExportCanvas = (props) => {
         <HvCheckBoxWrapper
           accessId={AccessData.selectAllNode.accessId}
           accessType={AccessType.enablement}
-          hasAccess={initialisedNodeCB}
+          andAccess={initialisedNodeCB}
           indeterminate={isIndeterminate}
           label={t("SelectAllLabel")}
           checked={isCheckAll}
           onChange={handleSelectAll}
-          disabled={initialisedNodeCB}
           id="select-all-node"
         />
       </HvGrid>
@@ -237,7 +236,7 @@ const ExportCanvas = (props) => {
               {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
                 return (
                   <div>
-                    <HvCheckBoxWrapper accessId= {AccessData.selectionOfNode.accessId} accessType = {AccessType.enablement} hasAccess= {item?.execution_status === UNINITIALISED}
+                    <HvCheckBoxWrapper accessId= {AccessData.selectionOfNode.accessId} accessType = {AccessType.enablement} andAccess= {item?.execution_status === UNINITIALISED}
                       checked={
                         item.execution_status === UNINITIALISED
                           ? false

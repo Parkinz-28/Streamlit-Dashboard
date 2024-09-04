@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvTypography } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
@@ -8,6 +8,8 @@ import { taskExecutionStatus } from "@core/enums";
 import { useSelector } from "react-redux";
 
 import { ICONS } from "@assets/icons/icons";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const EmptyVariableInput = (props) => {
   const theme = useTheme();
@@ -51,7 +53,7 @@ const EmptyVariableInput = (props) => {
       <HvTypography className={classes.textStyles}>
         {t("NoVariable")}
       </HvTypography>
-      <HvButton
+      <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
         id="new-variable-btn"
         startIcon={<Add color={theme.hv.palette.accent.acce8} />}
         variant="secondary"
@@ -61,7 +63,7 @@ const EmptyVariableInput = (props) => {
         <HvTypography variant="body" className={classes.buttonTextStyles}>
           {`${t("NewVariable")}`}
         </HvTypography>
-      </HvButton>
+      </HvButtonWrapper>
     </div>
   );
 };

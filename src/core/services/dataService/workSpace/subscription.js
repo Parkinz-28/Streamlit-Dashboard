@@ -73,8 +73,8 @@ subscription GetBanner {
   }
 }`;
 
-export const GET_CONTROL_PERMISSIONS = gql`subscription Get_UI_Permissions($projectid: Int) {
-  fn_get_ui_permissions(args: {projectid: $projectid}) {
+export const GET_CONTROL_PERMISSIONS = gql`subscription GetUIPermissions($projectid: Int,$workspaceid: Int) {
+  fn_get_ui_permissions(args: {projectid: $projectid, workspaceid: $workspaceid}) {
     app_role
     project_role
     permissions_jsonb

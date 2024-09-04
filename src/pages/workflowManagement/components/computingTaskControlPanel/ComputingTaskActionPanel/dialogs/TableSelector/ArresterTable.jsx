@@ -2,7 +2,6 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
@@ -16,6 +15,8 @@ import useArresterTable from "./useArresterTable";
 import CurrentSharingView from "./CurrentSharing/CurrentSharingView";
 import { setToggleTableArresterWindow } from "./store/arresterTableSlice";
 import { t } from "i18next";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   editButton: {
@@ -175,7 +176,7 @@ const ArresterTable = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
           {toggleTableArresterWindow && (
-            <HvButton
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
               id="edit-arrester-table-btn"
               category="secondary"
               className={styling.editButton}
@@ -184,31 +185,29 @@ const ArresterTable = (props) => {
                 dispatch(setToggleTableArresterWindow(false));
                 saveEdgesInStorage();
               }}
-              disabled={isArchivedOrPublished || isViewerRole}
             >
               {t("Edit")}
-            </HvButton>
+            </HvButtonWrapper>
           )}
-          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
+          <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
-          </HvButton>
+          </HvButtonWrapper>
           {!toggleTableArresterWindow ? (
-            <HvButton
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
               onClick={() => {
                 checkAllErrors(selectedNode);
                 onGenerateClick();
               }}
               id="table-btn-arrester"
-              disabled={isArchivedOrPublished || isViewerRole}
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
               {t("GenerateTable")}
-            </HvButton>
+            </HvButtonWrapper>
           ) : (
-            <HvButton className={styling.buttonStyle} id="insert-value-btn" disabled={insertValueToggle || isArchivedOrPublished ||  isViewerRole || selectedArresterTableRecord === null}
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} className={styling.buttonStyle} id="insert-value-btn" disabled={insertValueToggle || isArchivedOrPublished ||  isViewerRole || selectedArresterTableRecord === null}
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
-            </HvButton>
+            </HvButtonWrapper>
           )}
         </HvDialogActions>
       </HvDialog>

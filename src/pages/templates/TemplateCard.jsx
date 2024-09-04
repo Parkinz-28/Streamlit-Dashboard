@@ -172,7 +172,7 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenuWrapper accessId ={AccessData.templateMoreDropDown.accessId} accessType={AccessType.enablement} hasAccess={!disabled && data.is_public_template}
+                                    <HvDropDownMenuWrapper accessId ={AccessData.templateMoreDropDown.accessId} accessType={AccessType.enablement} andAccess={data.is_public_template}
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal

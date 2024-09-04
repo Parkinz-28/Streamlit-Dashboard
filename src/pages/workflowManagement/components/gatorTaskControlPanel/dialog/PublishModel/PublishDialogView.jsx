@@ -144,7 +144,7 @@ const PublishDialogView = (props) => {
               <HvTextAreaWrapper 
                 accessId= {AccessData.publishNotes.accessId} 
                 accessType = {AccessType.readOnly} 
-                hasAccess= {isPublished && isEyeCanvasPublished !== true}
+                andAccess= {isEyeCanvasPublished !== true}
                 hideCounter
                 blockMax
                 className={styling.textArea}

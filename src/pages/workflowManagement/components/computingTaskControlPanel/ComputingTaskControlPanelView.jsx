@@ -52,7 +52,7 @@ import CreepageVoltageView from "./ComputingTaskActionPanel/dialogs/CreepageVolt
 import HarmonicsOutputDataModel from "../../../workflowManagement/components/computingTaskControlPanel/HarmonicsOutputDataModel";
 import MmntArresterInitialButton from "./MmntArresterInitialButton";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
-import { AccessData } from "@core/controlAccessIds";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -390,14 +390,13 @@ function ComputingTaskControlPanelView(props) {
   const renderAutoBindButton = () => {
     return !isPublished && !arresterTaskIdExists(studyResourceGroupId) && !isArchivedOrPublished && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && !MMT_TASKID?.includes(taskId) && !currentExecutingStatus(nodeStatus) &&
       (
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={currentExecutingStatus(nodeStatus)}
           id="autobind-btn"
           variant="secondary"
           className={classes.autoBindButton}
           onClick={() => {
             autoBindClickHandler();
           }}
-          disabled={currentExecutingStatus(nodeStatus)}
           startIcon={
             <img
               alt=""
@@ -406,16 +405,16 @@ function ComputingTaskControlPanelView(props) {
               }
             />
           }
-        >
+          >
           <HvTypography className={classes.autoBindText}>{t("AutoBind")}</HvTypography>
-        </HvButton>
+        </HvButtonWrapper>
       );
   };
 
   const renderAutoGenerationButton = () => {
     return ifRenderVectorGeneratorButton && !loadingInOut && !loadingOut ?
       (
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={currentExecutingStatus(nodeStatus)}
           onClick={() => {
             if (
               !currentNodeStatus || isCurrentNodeFailed ||
@@ -437,7 +436,7 @@ function ComputingTaskControlPanelView(props) {
           aria-label="Play"
         >
           {t("VectorGenerator")}
-        </HvButton>
+        </HvButtonWrapper>
       ) : (
         <></>
       );
@@ -449,7 +448,7 @@ function ComputingTaskControlPanelView(props) {
       // showFormulaIcon &&
       isOtherEquipmentsOrPhVoltageTask && 
       (
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
           id="formula-btn"
           onClick={() => displayFormulaDialogWindow()}
           variant="secondary"
@@ -460,11 +459,6 @@ function ComputingTaskControlPanelView(props) {
               className={classes.formulaButtonStyle}
             />
           }
-          disabled={
-            executionStatus ===
-            taskExecutionStatus.Calculating ||
-            currentExecutingStatus(nodeStatus)
-          }
           className={`
             ${isFormulaGenerated && classes.formulaGeneratedStyles
             } 
@@ -474,14 +468,14 @@ function ComputingTaskControlPanelView(props) {
             }`}
         >
           {t("Formulas")}
-        </HvButton>
+        </HvButtonWrapper>
       );
   };
 
   const renderArresterTableButton = () => {
     return !isArchivedOrPublished && arresterTaskIdExists(studyResourceGroupId) &&
       (
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
           variant="secondary"
           startIcon={
             <img
@@ -498,13 +492,9 @@ function ComputingTaskControlPanelView(props) {
           }
           onClick={() => handleArresterTableDialog()}
           className={classes.arresterTableButton}
-          disabled={
-            executionStatus === taskExecutionStatus.Success ||
-            currentExecutingStatus(nodeStatus)
-          }
         >
           {t("ARRESTERTABLE")}
-        </HvButton>
+        </HvButtonWrapper>
       );
   };
 

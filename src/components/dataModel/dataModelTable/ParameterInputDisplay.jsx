@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import {
   HvBadge,
-  HvButton,
-  HvInput,
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
@@ -42,6 +40,9 @@ import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import PropTypes from "prop-types";
 import useStyles from "./styles";
+import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 function ParameterInputDisplay(props) {
   const styling = useStyles();
@@ -101,6 +102,9 @@ function ParameterInputDisplay(props) {
   const inputReadOnlyMode = isPublished || currentExecutingStatus  || isPreliminaryApproved ||  workspaceOutdated === ARCHIVED ||
   isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
 
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
+
   const renderBindingButtonwithInput = () => {
     const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
     
@@ -115,7 +119,7 @@ function ParameterInputDisplay(props) {
         }
       >
         { parameterOrGroupkeyCheck ? (
-          <HvButton
+          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             category="ghost"
@@ -135,10 +139,13 @@ function ParameterInputDisplay(props) {
                 );
             }}
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-          ></HvButton>
+          ></HvButtonWrapper>
           ) : (
           !parameterDetails?.value?.restrictBinding && (
-          <HvButton
+          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+            andAccess={currentExecutingStatus || isPreliminaryApproved ||
+              (initInputKeys !== null &&
+                (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             category="ghost"
@@ -153,13 +160,8 @@ function ParameterInputDisplay(props) {
               handleBinidngBtnClick(parameterDetails);
             }}
             />}         
-            disabled={isProjectArchived ||
-              isPublished || currentExecutingStatus || isPreliminaryApproved ||
-              (initInputKeys !== null &&
-                (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed || isViewerRole
-            }
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
-          ></HvButton>)
+          ></HvButtonWrapper>)
         )}
         <HvTooltip
           placement="right-start"
@@ -186,7 +188,8 @@ function ParameterInputDisplay(props) {
           }
         >
           <div> 
-            <HvInput
+            <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+              andAccess={(parameterDetails?.value?.isReadOnly || parameterOrGroupkeyCheck || inputReadOnlyMode)}
               id={props.parameterKey + "-input1"}
               inputProps={{autoComplete: "off"}}
               disabled={ parameterOrGroupkeyCheck  ? false : !parameterDetails?.value?.isEnabled}
@@ -210,9 +213,6 @@ function ParameterInputDisplay(props) {
                 }
                 
               }}
-              readOnly={
-                parameterDetails?.value?.isReadOnly || parameterOrGroupkeyCheck || inputReadOnlyMode
-              }
               onBlur={(e) => {   
                 if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked && !isPublished) { 
                   let parsedValue = e?.target?.value;
@@ -275,16 +275,15 @@ function ParameterInputDisplay(props) {
               )
             }
           >
-            <HvTypography
+            <HvTypographyWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
               variant="link"
-              disabled={!parameterDetails?.value?.isEnabled}
               onContextMenu={(event) => {
-                if (!inputReadOnlyMode && parameterDetails?.value?.isEnabled ) {
+                if (hasAccessPermission && !inputReadOnlyMode && parameterDetails?.value?.isEnabled ) {
                   handleBindingRightClick(event,initInputKeys, parameterDetails);
                 }
               }}
             >
-              <HvButton
+              <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
                 classes={{root: styling.bindedBtnStyle}}
                 className={styling.bindingBtnStyle}
                 category="ghost"
@@ -293,8 +292,8 @@ function ParameterInputDisplay(props) {
               }}
               >
                  <img alt="binded-value" src={ICONS.AMPERSAND} />
-              </HvButton>
-            </HvTypography>
+              </HvButtonWrapper>
+            </HvTypographyWrapper>
           </HvTooltip>
         }
         <HvTooltip
@@ -374,16 +373,14 @@ function ParameterInputDisplay(props) {
           }
         >
           <div>
-            <HvInput
+            <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+              andAccess={isexcutionSuccessorFailed}
               disableClear={true}
               inputProps={{autoComplete: "off"}}
               className={
                 !parameterDetails?.value?.isEnabled
                   ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                   : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
-              }
-              readOnly={
-                isexcutionSuccessorFailed
               }
               value={resolveAlias(
                 initInputKeys?.value,
@@ -409,7 +406,8 @@ function ParameterInputDisplay(props) {
         <HvTooltip
           title={<HvTypography>{inputMetaDataDetails?.formulas?.[parameterDetails?.displayName]?.formula}</HvTypography>}
         >
-          <HvButton
+          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+            andAccess={currentExecutingStatus || outdatedPopup}
             category="ghost"
             className={
                 styling.formulabtn
@@ -421,9 +419,6 @@ function ParameterInputDisplay(props) {
               />
             }
             onClick={() => props.displayFormulaDialogWindow()}
-            disabled={
-              currentExecutingStatus || outdatedPopup
-            }
           />
         </HvTooltip>
         <HvTypography

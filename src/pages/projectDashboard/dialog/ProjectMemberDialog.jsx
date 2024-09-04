@@ -166,6 +166,7 @@ const ProjectMemberDialog = (props) => {
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
                 value={role?.role_desc}
+                disabled={role?.is_restricted_app_role}
                 labelContent={labelContent}
                 onChange={(event) => {
                     const value = event.target.value
@@ -221,6 +222,7 @@ const ProjectMemberDialog = (props) => {
                             values={getDropdownValues(role)}
                             labelContent={roleLabel}
                             singleSelectionToggle={false}
+                            disabled={role?.is_restricted_app_role}
                             onChange={(selection) => {
                                 const value = selection?.label;
                                 updateProjectRole(selection?.label, index);
@@ -309,6 +311,7 @@ const ProjectMemberDialog = (props) => {
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
                         className={classes.addButton}
+                        disabled={openAddMember}
                     >
                         {t("AddMember")}
                     </HvButtonWrapper>  
@@ -347,6 +350,7 @@ const ProjectMemberDialog = (props) => {
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
                             value={role?.role_desc}
+                            disabled={role?.is_restricted_app_role}
                             onChange={(event) => {
                                 const value = event.target.value;
                                 unapprovedRoleDescriptionChangeHandler(value, index);

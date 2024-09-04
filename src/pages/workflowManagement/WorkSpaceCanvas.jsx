@@ -26,6 +26,8 @@ import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
+import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { AccessData } from '@core/controlAccessIds';
 
 const WorkSpaceCanvas = (props) => {
     const ableLock = false;
@@ -140,7 +142,10 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    
+
+    const { getControlPermission } = useControlPermissionService();
+    const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
+
     const displayControlPanel = () => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
@@ -270,7 +275,7 @@ const WorkSpaceCanvas = (props) => {
                                                     className={isPanelOpen ? classes.controlPosition : ""}
                                                     position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
-                                                {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
+                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
@@ -299,7 +304,7 @@ const WorkSpaceCanvas = (props) => {
                                         
                                     </ReactFlow>
                                 </div>
-                                {openDrawer && (
+                                {hasAccessPermission && openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
                                         setClicked={setClicked}

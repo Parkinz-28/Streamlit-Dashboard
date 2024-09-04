@@ -32,6 +32,9 @@ import {
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
 } from "@core/constants";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from "@core/controlAccessIds";
+
 const ContextMenu = (props) => {
   const {
     contextNode,
@@ -123,7 +126,10 @@ const ContextMenu = (props) => {
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   const element = document.getElementById("dropMenu");
-  
+
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
+
   useCloseIfOutsideWindow(wrapperRef);
   const stationData = useSelector((store) => store.workspaceStore.stationData);
 
@@ -267,7 +273,7 @@ const ContextMenu = (props) => {
 
         }}
       >
-      { dropDownOpen && <HvDropDownMenu
+      {hasAccessPermission && dropDownOpen && <HvDropDownMenu
           id="dropMenu"
           className={classes.dropdown}
           expanded={openContext}

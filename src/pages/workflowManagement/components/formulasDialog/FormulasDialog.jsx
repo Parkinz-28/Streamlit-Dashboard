@@ -1,7 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvEmptyState,
@@ -10,7 +9,6 @@ import {
   HvDialogContent,
   HvDialogTitle,
   HvGrid,
-  HvInput,
   HvTypography,
   HvLoading,
   HvSuggestions,
@@ -43,12 +41,17 @@ import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBind
 import {
   replaceNulltoItalic
 } from "@core/utilities/dataModelUtilities";
+import { HvButtonWrapper, HvInputWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const FormulasDialog = (props) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const appStyles = defaultAppStyles();
-  
+  const { getControlPermission }=useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.formaulaBindingAccess.accessId);
+
   const {
     formulaVariables,
     addVariableClickHandler,
@@ -344,7 +347,7 @@ const FormulasDialog = (props) => {
                   }
                 >
                   <div>
-                    <HvInput
+                    <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={ isArchivedOrPublished || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
                       id="formula-variable"
                       value={e.name}
                       onChange={(e, val) => updateVariableName(val, index)}
@@ -363,14 +366,7 @@ const FormulasDialog = (props) => {
                       disableClear
                       inputProps={{ autoComplete: "off" }}
                       onClick={(e, val) => getVariableSuggestions(val, index)}
-                      readOnly={
-                        isViewerRole ||
-                        isArchivedOrPublished ||
-                        props.currentNodeStatus ===
-                        taskExecutionStatus.Success ||
-                        props.currentNodeStatus === taskExecutionStatus.Failed
-                      }
-                    ></HvInput>
+                    ></HvInputWrapper>
                     <HvSuggestions
                       className={classes.suggestInput}
                       expanded={
@@ -427,22 +423,15 @@ const FormulasDialog = (props) => {
                   </HvTooltip>
                 ) : (
                   <div className={classes.bindingButtonStyle}>
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={isArchivedOrPublished || e.errors || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                       category="ghost"
                       icon
                       onClick={() => bindingIconClickHandler(e)}
-                      disabled={
-                        isViewerRole ||
-                        isArchivedOrPublished ||
-                        e.errors ||
-                        props.currentNodeStatus === taskExecutionStatus.Success ||
-                        props.currentNodeStatus === taskExecutionStatus.Failed
-                      }
                       focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                       id="formula-unbinded"
                     >
                       <img alt="" src={ICONS.BIND} />
-                    </HvButton>
+                    </HvButtonWrapper>
                   </div>
                 )}
               </HvGrid>
@@ -480,7 +469,8 @@ const FormulasDialog = (props) => {
                     }
                   >
                     <div>
-                        <HvInput
+                        <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly}
+                          andAccess={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                           id="formula-binded-value"
                           className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
                           value={e.value}
@@ -490,32 +480,20 @@ const FormulasDialog = (props) => {
                           }}
                           disableClear
                           inputProps={{ autoComplete: "off" }}
-                          readOnly={
-                            isViewerRole ||
-                            isArchivedOrPublished ||
-                            props.currentNodeStatus ===
-                            taskExecutionStatus.Success ||
-                            props.currentNodeStatus === taskExecutionStatus.Failed
-                          }
-                        ></HvInput>
+                        ></HvInputWrapper>
                     </div>
                   </HvTooltip>
                 )}
               </HvGrid>
               <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
-                <HvButton
+                <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                   id="remove-variable-btn"
                   icon
                   variant="secondaryGhost"
                   onClick={() => removeVariableClickHandler(index)}
-                  disabled={
-                    isViewerRole || isArchivedOrPublished ||
-                    props.currentNodeStatus === taskExecutionStatus.Success ||
-                    props.currentNodeStatus === taskExecutionStatus.Failed
-                  }
                 >
                   <Close />
-                </HvButton>
+                </HvButtonWrapper>
               </HvGrid>
             </HvGrid>
             {e.errors && (
@@ -580,24 +558,23 @@ const FormulasDialog = (props) => {
               placement="right"
             >
               <div>
-                <HvInput
+                <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly}
                   id={"formula-expression-"+key}
                   value={checkIsNullOrUndefined ? EMPTY_VALUE : tempExpressions[key]?.formula}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                   onChange={(e, name) =>
                     expressionNameOnChangeHandler(name, key)
                   }
-                  suggestionListCallback={(val) =>
-                    expressionSuggestion(val, key)
+                  suggestionListCallback={(val) =>{
+                    if(!hasAccessPermission) return []; 
+                    return expressionSuggestion(val, key)
+                  }
                   }
                   onClick={(e,val)=>{ getExpressionSuggestions(val,key)}}
                   disableClear
                   inputProps={{ autoComplete: "off" }}
-                  readOnly={
-                    isReadOnly
-                  }
-                ></HvInput>
-                 <HvSuggestions
+                ></HvInputWrapper>
+                 {hasAccessPermission && (<HvSuggestions
                       className={classes.suggestInput}
                       expanded={
                         showExpressionExpanded &&
@@ -613,7 +590,8 @@ const FormulasDialog = (props) => {
                       suggestionValues={
                         formulaExpressions
                       }
-                    />
+                    />)
+                  }
               </div>
             </HvTooltip>
           </HvGrid>
@@ -628,13 +606,13 @@ const FormulasDialog = (props) => {
                 }`,
             }}
           >
-            <HvButton icon disabled>
+            <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} icon disabled>
               {showValues(key) ? (
                 <img alt="" src={ICONS.FORMULAICONEXECUTED} />
               ) : (
                 <img alt="" src={ICONS.FORMULAICON} />
               )}
-            </HvButton>
+            </HvButtonWrapper>
           </HvGrid>
           <HvGrid item xs={3}>
             {showValues(key) ? (
@@ -710,7 +688,7 @@ const FormulasDialog = (props) => {
                       {displayVariableInput()}
                     </div>
                     <div>
-                      <HvButton
+                      <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
                         startIcon={<Add />}
                         variant="secondary"
                         className={
@@ -720,7 +698,6 @@ const FormulasDialog = (props) => {
                             ? classes.btnDisplayNone
                             : ""
                         }
-                        disabled={isArchivedOrPublished}
                         onClick={addVariableClickHandler}
                         id="add-variable-btn"
                       >
@@ -730,7 +707,7 @@ const FormulasDialog = (props) => {
                         >
                           {`${t("AddVariable")}`}
                         </HvTypography>
-                      </HvButton>
+                      </HvButtonWrapper>
                     </div>
                   </div>
                 ) : (
@@ -762,7 +739,7 @@ const FormulasDialog = (props) => {
         <HvDialogActions className={classes.actionStyle}>
           <HvGrid container>
             <HvGrid item xs={6}>
-              <HvButton
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.visibility} andAccess={loadingPredefinedLiplSipl || isArchivedOrPublished}
                 id="clear-all-btn"
                 variant="secondary"
                 startIcon={<Close />}
@@ -772,21 +749,20 @@ const FormulasDialog = (props) => {
                     ? classes.btnDisplayNone
                     : ""
                 }
-                disabled={loadingPredefinedLiplSipl || isArchivedOrPublished}
                 onClick={clearAllClickHandler}
               >
                 {t("ClearAll")}
-              </HvButton>
+              </HvButtonWrapper>
             </HvGrid>
             <HvGrid item xs={6} className={classes.actionBarStyles} gap="10px">
-              <HvButton
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.visibility}
                 id="cancel-formula-btn"
                 variant="secondary"
                 onClick={cancelClickHandler}
               >
                 {t("CancelBtnLabel")}
-              </HvButton>
-              <HvButton
+              </HvButtonWrapper>
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl}
                 variant="secondary"
                 onClick={evaluateClickHandler}
                 className={
@@ -795,7 +771,6 @@ const FormulasDialog = (props) => {
                     ? classes.btnDisplayNone
                     : classes.buttonStyles
                 }
-                disabled={loadingPredefinedLiplSipl}
                 id="evaluate-btn"
               >
                 <HvTypography
@@ -805,8 +780,8 @@ const FormulasDialog = (props) => {
                 >
                   {t("EvaluateBtnLabel")}
                 </HvTypography>
-              </HvButton>
-              <HvButton
+              </HvButtonWrapper>
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isArchivedOrPublished}
                 className={
                   isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed
@@ -815,10 +790,9 @@ const FormulasDialog = (props) => {
                 }
                 id="insert-values-btn"
                 onClick={submitClickHandler}
-                disabled={loadingPredefinedLiplSipl || isArchivedOrPublished}
               >
                 {t("InsertValuesBtnLabel")}
-              </HvButton>
+              </HvButtonWrapper>
             </HvGrid>
           </HvGrid>
         </HvDialogActions>

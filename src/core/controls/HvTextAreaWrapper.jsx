@@ -5,21 +5,26 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvTextAreaWrapper = (inputprops) => {
-    const { accessId, accessType, hasAccess } = inputprops;
+    const { accessId, accessType, orAccess, andAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
-    const hasPermission = getControlPermission(accessId) || false;
-    
+    let hasPermission = getControlPermission(accessId) || false;
+    if(andAccess !== undefined){  
+        hasPermission = hasPermission && !andAccess  
+    }
+    if(orAccess !== undefined){
+        hasPermission = hasPermission || orAccess
+    }
     if (accessType === AccessType.visibility) {
-        if (!hasPermission || hasAccess) return <></>;
+        if (!hasPermission || orAccess) return <></>;
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvTextArea {...inputprops} readOnly={!hasPermission || hasAccess} />
+        return <HvTextArea {...inputprops} readOnly={!hasPermission} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvTextArea {...inputprops} disabled={!hasPermission || hasAccess} />
+        return <HvTextArea {...inputprops} disabled={!hasPermission} />
     }
     return (<HvTextArea {...inputprops} />)
 } 
@@ -27,7 +32,8 @@ const HvTextAreaWrapper = (inputprops) => {
 HvTextAreaWrapper.propTypes = {
     accessId: PropTypes.string,
     accessType: PropTypes.string,
-    hasAccess: PropTypes.bool
+    orAccess: PropTypes.bool,
+    andAccess: PropTypes.bool,
 };
 
 export default HvTextAreaWrapper

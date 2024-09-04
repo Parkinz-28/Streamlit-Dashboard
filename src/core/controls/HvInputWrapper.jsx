@@ -5,11 +5,16 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvInputWrapper = (inputprops) => {
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, orAccess, andAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
-    const hasPermission = getControlPermission(accessId) || false;
-    
+    let hasPermission = getControlPermission(accessId) || false;
+    if(andAccess !== undefined){  
+        hasPermission = hasPermission && !andAccess  
+    }
+    if(orAccess !== undefined){
+        hasPermission = hasPermission || orAccess
+    }
     if (accessType === AccessType.visibility) {
         if (!hasPermission) return <></>;
     }
@@ -26,7 +31,9 @@ const HvInputWrapper = (inputprops) => {
 
 HvInputWrapper.propTypes = {
     accessId: PropTypes.string,
-    accessType: PropTypes.string
+    accessType: PropTypes.string,
+    orAccess: PropTypes.bool,
+    andAccess: PropTypes.bool,
 };
 
 export default HvInputWrapper

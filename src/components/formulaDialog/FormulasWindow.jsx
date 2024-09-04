@@ -19,6 +19,8 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { aggregatorPanelStatus } from "@core/enums";
 import EmptyComponent from "./components/EmptyComponent";
 import { EXPRESSION, VARIABLE } from "@core/constants";
+import HvButtonWrapper from "@core/controls/HvButtonWrapper";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function FormulasWindow(props) {
   const { t } = useTranslation();
@@ -189,14 +191,14 @@ function FormulasWindow(props) {
                 <div
                   className={`${classes.flexDisplay} ${classes.variableButtonPosition}`}
                 >
-                  <HvButton
+                  <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
                     id="add-variable-btn"
                     variant="secondary"
                     startIcon={<Add />}
                     onClick={addVariableClickHandler}
                   >
                     {t("AddVariable")}
-                  </HvButton>
+                  </HvButtonWrapper>
                 </div>
               )}
             </div>

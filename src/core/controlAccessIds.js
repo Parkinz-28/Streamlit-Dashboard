@@ -6,6 +6,13 @@ export const AccessType = {
 export const AccessData = {
     stageButton: { accessId: "stage-button", accessType: AccessType.readOnly },
     projectCardMoreOption: { accessId: "projectCardMoreOption", accessType: AccessType.readOnly },
+    newProjectStudies: { accessId: "new-project-studies", accessType: AccessType.enablement },
+    editProjectStudies: { accessId: "edit-project-studies", accessType: AccessType.enablement },
+    canvasAccess: { accessId: "canvasAccess", accessType: AccessType.enablement },
+    inputPanelAccess: { accessId: "inputPanelAccess", accessType: AccessType.enablement },
+    formaulaBindingAccess: { accessId: "formaulaBindingAccess", accessType: AccessType.enablement },
+    autoBindAccess: { accessId: "autoBindAccess", accessType: AccessType.enablement },
+    arresterTableAccess: { accessId: "arresterTableAccess", accessType: AccessType.enablement },
 
     stationName: { accessId: "stationName", accessType: AccessType.readOnly }, 
     editStationName: { accessId: "editStationName", accessType: AccessType.readOnly }, 
@@ -34,7 +41,7 @@ export const AccessData = {
     requestedDialogAction: { accessId: "requested-dialog-action", accessType: AccessType.enablement },
     dashboardProjectAchives: { accessId: "dashboard-project-achives", accessType: AccessType.enablement },
     lastSavedInfo: { accessId: "last-saved-info", accessType: AccessType.enablement },
-    newVersionBtn: { accessId: "new-version-btn", accessType: AccessType.enablement },
+    newVersionBtn: { accessId: "new-version-btn", accessType: AccessType.visibility },
     saveTemplateLabel: { accessId: "save-template-label", accessType: AccessType.enablement },
     saveTemplateDialog: { accessId: "save-template-dialog", accessType: AccessType.enablement },
     deleteVersionLabel: { accessId: "delete-version-label", accessType: AccessType.enablement },

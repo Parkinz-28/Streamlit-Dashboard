@@ -2,11 +2,13 @@ import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
-import { HvDropdown, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
+import { HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import useStyles from "./styles";
 import { integratorStatus } from "@core/enums";
 import { NO_TAG, AGGREGATOR } from "@core/constants";
 import { updateTargetColumn } from '../store/autoBindSlice';
+import { HvDropdownWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindTarget = (props) => {
     const classes = useStyles();
@@ -54,7 +56,8 @@ const AutoBindTarget = (props) => {
                 </div>
                 {targetNode?.nodeDetails?.type === AGGREGATOR[0] &&
                     <div className={classes.flexDisplay}>
-                        <HvDropdown
+                        <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
+                            andAccess={sourceSuggestions.length === 0}
                             singleSelectionToggle={false}
                             maxHeight={180}
                             placeholder={t("Select_Column")}
@@ -62,7 +65,6 @@ const AutoBindTarget = (props) => {
                             id={"target-column"}
                             values={targetColumnSuggestions}
                             onChange={(selection) => handleDropdownSelection(selection)}
-                            disabled={sourceSuggestions.length === 0}
                         />
                     </div>
                 }

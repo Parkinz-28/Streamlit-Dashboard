@@ -10,7 +10,6 @@ import {
   HvLabel,
   HvTypography,
   HvPanel,
-  HvCheckBox,
   HvTooltip
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
@@ -25,7 +24,7 @@ import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_
 import { ICONS } from "@assets/icons/icons";
 import { AccessData } from "@core/controlAccessIds";
 
-import { HvInputLabelWrapper, HvDropdownLabelWrapper, HvButtonWrapper, HvSwitchWrapper } from "@core/controls/Wrappers";
+import { HvCheckBoxWrapper, HvInputLabelWrapper, HvDropdownLabelWrapper, HvButtonWrapper, HvSwitchWrapper } from "@core/controls/Wrappers";
 import ApproveReject from "@components/approveReject/ApproveReject";
 import RequestBanner from "@components/requestBanner/RequestBanner";
  
@@ -371,7 +370,31 @@ function CreateNewProject(props) {
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
- 
+  
+  let projectNameData = AccessData.newProjectName;
+  let projectShortNameData = AccessData.newProjectShortName;
+  let stationNameData = AccessData.stationName;
+  let stationCountryData = AccessData.stationCountry;
+  let stationConfigurationData = AccessData.stationConfiguration;
+  let stationEnvironmentData = AccessData.newStationEnvironment;
+  let removeStationData = AccessData.removeStation;
+  let addStationData = AccessData.addStation;
+  let projectPublicTemplateSwitchData = AccessData.newProjectPublicTemplateSwitch;
+  let projectStudiesData = AccessData.newProjectName;
+  
+  if (!isNewProject) {
+    projectNameData = AccessData.editProjectName;
+    projectShortNameData = AccessData.editProjectShortName;
+    stationNameData = AccessData.editStationName;
+    stationCountryData = AccessData.editStationCountry;
+    stationConfigurationData = AccessData.editStationConfiguration;
+    stationEnvironmentData = AccessData.editStationEnvironment;
+    removeStationData = AccessData.editRemoveStation;
+    addStationData = AccessData.editAddStation;
+    projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
+    projectStudiesData = AccessData.editProjectName;
+  }
+
   let editStudyData = studyData?.map((study, index) => {
     const itemId = !isNewProject ? study?.study_id : "";
     return (
@@ -380,12 +403,11 @@ function CreateNewProject(props) {
         control={control}
         key={STUDY + [index]}
         render={({ field: { name } }) => (
-          <HvCheckBox
+          <HvCheckBoxWrapper {...projectStudiesData}
+            andAccess={props?.selectedProjectData?.selected_studies.includes(itemId)}
             id={itemId !== "" ? itemId : index}
-            accessId = { isNewProject ? "studyCheckBox" : "editStudyCheckBox"}
             className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
             label={study.name}
-            disabled= {props?.selectedProjectData?.selected_studies.includes(itemId) || !isProjectNotArchived}
             defaultChecked={!isNewProject ? props?.selectedProjectData?.selected_studies.includes(itemId) : study?.checked}
             onChange={(e) => {
               studySelectionCheck(e, study?.name, study?.study_id);
@@ -397,27 +419,6 @@ function CreateNewProject(props) {
     );
   });
 
-  let projectNameData = AccessData.newProjectName;
-  let projectShortNameData = AccessData.newProjectShortName;
-  let stationNameData = AccessData.stationName;
-  let stationCountryData = AccessData.stationCountry;
-  let stationConfigurationData = AccessData.stationConfiguration;
-  let stationEnvironmentData = AccessData.newStationEnvironment;
-  let removeStationData = AccessData.removeStation;
-  let addStationData = AccessData.addStation;
-  let projectPublicTemplateSwitchData = AccessData.newProjectPublicTemplateSwitch;
-
-  if (!isNewProject) {
-    projectNameData = AccessData.editProjectName;
-    projectShortNameData = AccessData.editProjectShortName;
-    stationNameData = AccessData.editStationName;
-    stationCountryData = AccessData.editStationCountry;
-    stationConfigurationData = AccessData.editStationConfiguration;
-    stationEnvironmentData = AccessData.editStationEnvironment;
-    removeStationData = AccessData.editRemoveStation;
-    addStationData = AccessData.editAddStation;
-    projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
-  }
 
   const renderStationName = (element, index, name) => {
     return (
@@ -901,7 +902,7 @@ function CreateNewProject(props) {
         )}
           <HvDialogActions>
             <HvButtonWrapper {...addStationData}
-              hasAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+              andAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
               id="cancel"
               category="ghost"
               onClick={handleCancelDialog}
@@ -909,7 +910,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButtonWrapper>
             <HvButtonWrapper {...addStationData}
-              hasAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+              andAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
               id="apply"
               onClick={(e) => {
                 handleStationCheck();

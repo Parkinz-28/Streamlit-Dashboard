@@ -261,7 +261,7 @@ const VectorGeneratorView = (props) => {
               { !isPublished && !isArchivedOrPublished && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButtonWrapper
                 accessId ={AccessData.addParamSec.accessId} 
                 accessType={AccessType.enablement} 
-                hasAccess = {isParam}
+                andAccess = {isParam}
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
@@ -269,7 +269,6 @@ const VectorGeneratorView = (props) => {
                 onClick={() => {
                   onAddParameter()
                 }}
-                disabled={isParam}
               >
                 {t("AddParameter")}
               </HvButtonWrapper>}
@@ -309,7 +308,7 @@ const VectorGeneratorView = (props) => {
             {!isPreviewMode  && !isPublished && !hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButtonWrapper
               accessId = { AccessData.addParamSec.accessId}
               accessType={AccessType.enablement} 
-              hasAccess = {isParam}
+              andAccess = {isParam}
               id="AddParamFirst"
               category="ghost"
               startIcon={<Add />}

@@ -654,7 +654,7 @@ const DataBindingView = (props) => {
                       name={BIND_TASK}
                       control={control}
                       render={({ field: { name } }) => (
-                        <HvDropdownWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement} hasAccess = {isParameterDropdownOpen}
+                        <HvDropdownWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.readOnly} andAccess = {isParameterDropdownOpen}
                           maxHeight={250}
                           name={name}
                           placeholder={t("Select_Task")}
@@ -681,7 +681,7 @@ const DataBindingView = (props) => {
                       control={control}
                       render={({ field: { name } }) => (
                         <div>
-                          <HvDropdownWrapper accessId ={AccessData.taskParameter.accessId} accessType={AccessType.enablement} hasAccess = {taskValue !== "" && !suggestionParamList.length}
+                          <HvDropdownWrapper accessId ={AccessData.taskParameter.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
                             maxHeight={200}
                             name={name}
                             placeholder={t("Select_Parameter")}
@@ -910,7 +910,7 @@ const DataBindingView = (props) => {
                 >
                   {t("Cancel")}
                 </HvButton>
-                <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement} hasAccess={taskValue !== "" && !suggestionParamList.length}
+                <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
                   type="submit"
                   id={"data_Binding_submit"}
                   className={classes.createBinding}

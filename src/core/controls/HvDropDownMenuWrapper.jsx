@@ -7,20 +7,26 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvDropDownMenuWrapper = (inputprops) => {
-    const { accessId, accessType, hasAccess } = inputprops;
+    const { accessId, accessType, orAccess, andAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
-    const hasPermission = getControlPermission(accessId) || false;
-    
+    let hasPermission = getControlPermission(accessId) || false;
+    if(andAccess !== undefined){  
+        hasPermission = hasPermission && !andAccess  
+    }
+    if(orAccess !== undefined){
+        hasPermission = hasPermission || orAccess
+    }
+
     if (accessType === AccessType.visibility) {
-        if (hasAccess || !hasPermission) return <></>;
+        if (orAccess || !hasPermission) return <></>;
     }
     if (accessType === AccessType.readOnly) {
-        return <HvDropDownMenu {...inputprops} disabled={!hasPermission || hasAccess} />
+        return <HvDropDownMenu {...inputprops} disabled={!hasPermission} />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvDropDownMenu {...inputprops} disabled={!hasPermission || hasAccess} />
+        return <HvDropDownMenu {...inputprops} disabled={!hasPermission} />
     }
     
     return (<HvDropDownMenu {...inputprops} />)
@@ -29,7 +35,8 @@ const HvDropDownMenuWrapper = (inputprops) => {
 HvDropDownMenuWrapper.propTypes = {
     accessId: PropTypes.string,
     accessType: PropTypes.string,
-    hasAccess: PropTypes.bool,
+    orAccess: PropTypes.bool,
+    andAccess: PropTypes.bool,
 };
 
 export default HvDropDownMenuWrapper;

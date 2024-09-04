@@ -1,10 +1,11 @@
-import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import useStyles from './styles';
 import PropTypes from "prop-types";
 import { EventType } from "@core/constants";
+import { HvDropdownWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 function DropDownControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
@@ -19,10 +20,10 @@ function DropDownControl(props) {
   const dispatch = useDispatch();
   const styling = useStyles();
   return (
-    <HvDropdown
+    <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+      andAccess={readOnly || isPublished}
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      readOnly={readOnly || isPublished}
       disabled={props?.isEnabled}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
