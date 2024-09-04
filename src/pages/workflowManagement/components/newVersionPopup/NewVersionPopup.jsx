@@ -163,7 +163,6 @@ const NewVersionPopup = (props) => {
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
     selectedOption,
-    isWorkspaceOutdated,
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   } = useNewVersionPopup(props);
 
@@ -183,6 +182,7 @@ const NewVersionPopup = (props) => {
       return ''
     }
   }
+  const outdatedCanvasVersionNumber = workspaceAllVersionDetails?.find(item => item?.version_num === versionValue)
 
   // Sonar Fix
   const getIconSrc = (status)=>{
@@ -308,7 +308,7 @@ const NewVersionPopup = (props) => {
             {t("CREATEFROMBLANK")}
           </div>
         </div>
-        {isWorkspaceOutdated && selectedOption === COPY && (
+        {selectedOption === COPY && outdatedCanvasVersionNumber?.workspace?.is_context_outdated && (
           <div className={classes.outdatedBanner}>
             <img alt="warning-icon" src={ICONS.WARNING} />
             <HvTypography>{t("NewVersionWarning")}</HvTypography>

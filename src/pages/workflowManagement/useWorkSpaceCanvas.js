@@ -149,7 +149,7 @@ const useWorkSpaceCanvas = () => {
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
-    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging } = useAutoSave();
+    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes } = useAutoSave();
 
     const setWorkSpaceState = (state) => {
         dispatch(setWorkSpaceStatus(state));
@@ -210,6 +210,7 @@ const useWorkSpaceCanvas = () => {
     const { t } = useTranslation();
     const dispatch = useDispatch();
     const [initialPosition, setInitialPosition] = useState(null);
+    const [multiNodePos, setMultiSelectPos] = useState(null);
     const [contextEvent, setContextEvent] = useState();
     const [isSelectedNode, setIsSelectedNode] = useState("");
     const isAggregatorPanelOpen = useSelector((store) => store.workSpaceSaveInfo.isAggregatorPanelOpen);
@@ -997,11 +998,31 @@ const useWorkSpaceCanvas = () => {
         const dragThreshold = 5;
         const distance = Math.sqrt(Math.pow(x - initialPosition.x, 2) + Math.pow(y - initialPosition.y, 2));
         if(distance > dragThreshold) {
-            autoSaveRepositionNode(node?.id, x, y);
+            const payload = [{node_id: node?.id, x: node?.position?.x, y: node?.position?.y}] 
+            autoSaveRepositionNode(payload);
         }
 
         setInitialPosition(null);
     }, [reactFlowInstance, initialPosition]);
+
+    const  onSelectionDragStart = useCallback((e, node) => {
+        setMultiSelectPos({x: node[0]?.position?.x, y: node[0]?.position?.y});
+    }, [reactFlowInstance]);
+    
+   const onSelectionDragStop = useCallback((e, node) => {
+    let payload = [];
+    if(!multiNodePos) return;
+    const {x, y} = node[0].position || {};
+    const dragThreshold = 5;
+    const distance = Math.sqrt(Math.pow(x - multiNodePos.x, 2) + Math.pow(y - multiNodePos.y, 2));
+    if(distance > dragThreshold) {
+         node.map(i =>{
+            payload.push({node_id: i.id, x: i?.position?.x, y: i.position?.y})
+         })
+        autoSaveRepositionNode(payload);
+    }
+    setMultiSelectPos(null);
+   }, [reactFlowInstance, multiNodePos])
 
     const onDragOver = useCallback((event) => {
         event.preventDefault();
@@ -1142,7 +1163,6 @@ const useWorkSpaceCanvas = () => {
             autoSaveDroppedNodeDetails(nodeId, newNode);
     };
 
-
     const onRestore = (flow) => {
         const restoreFlow = async () => {
             if (flow) {
@@ -1222,15 +1242,9 @@ const useWorkSpaceCanvas = () => {
                 dispatch(setIsPublishButtonClicked(false));
                 dispatch(setIsStudyClicked(false));
                 setStudyOrStageLabel("");
-                if (res?.data?.fun_insert_task_instance[0]?.is_outdated) {
-                    displayErrorSnackBar(t("WorkspaceFailedMsg"));
-                } else {
                     setUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at);
                     dispatch(
                         setWorkspaceUpdatedAt(res?.data?.fun_insert_task_instance[0]?.updated_at));  
-                    if (shouldDisplayToastMessage) {
-                        displaySuccessSnackBar(t("WorkspaceSuccessMsg"));
-                    }
                   setWorkSpaceState(true);
                   if (newNodesFromResponse === false) {
                     let newNodeData =
@@ -1258,7 +1272,6 @@ const useWorkSpaceCanvas = () => {
                   setSaveApiStatus(false);
                   if (!onSuccess) return;
                   onSuccess();
-                }
             })
             .catch((error) => {
                 displayErrorSnackBar(t("WorkspaceFailedMsg"));
@@ -1422,10 +1435,6 @@ const useWorkSpaceCanvas = () => {
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
             setnextNodeId(nextNodeId + 1);
-            if (!outdatedPopup) {
-                setWorkSpaceState(false);
-            }
-
             //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
             const getAllEdges = reactFlowInstance?.getEdges();
             const edgeDetails = `t${copiedNodeDetails?.id}`;
@@ -1454,6 +1463,7 @@ const useWorkSpaceCanvas = () => {
             if(initialEdges){
                 newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
             }
+            autoSaveCopiedNodes(newNode);
             dispatch(getInitialEdges(newEdgesArrayObj));
             dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
     };
@@ -1510,6 +1520,7 @@ const useWorkSpaceCanvas = () => {
         });
         return results
     }
+
 
     //for deleting text and task nodes
     const deleteNodes = (nodeID) => {
@@ -2381,7 +2392,9 @@ const useWorkSpaceCanvas = () => {
         selectedNodeDetails,
         redirectToHome,
         onNodeDragStop,
-        onNodeDragStart
+        onNodeDragStart,
+        onSelectionDragStart,
+        onSelectionDragStop
     };
 };
 

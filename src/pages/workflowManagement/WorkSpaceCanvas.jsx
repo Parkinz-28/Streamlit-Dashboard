@@ -128,7 +128,9 @@ const WorkSpaceCanvas = (props) => {
         onNodeDragStop,
         selectedNodeDetails,
         redirectToHome,
-        onNodeDragStart
+        onNodeDragStart,
+        onSelectionDragStart,
+        onSelectionDragStop
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -256,7 +258,8 @@ const WorkSpaceCanvas = (props) => {
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
                                         onSelectionContextMenu={(e,nodes) => onSelectionContextMenu(e, nodes)}
-                                        onSelectionDrag={(data)=> setWorkSpaceState(false)}
+                                        onSelectionDragStart={onSelectionDragStart}
+                                        onSelectionDragStop={onSelectionDragStop}
                                         minZoom={0}
                                     >
                                         <Background />
