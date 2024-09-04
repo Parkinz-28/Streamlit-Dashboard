@@ -71,10 +71,10 @@ stages:
     displayName: "Build&DeployStandard"
     condition: and(eq('${{ parameters.Deploymentype }}', 'Standard'),in(variables['build.sourceBranch'],'refs/heads/main','refs/heads/release','refs/heads/dev'))
     variables:
-        - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/dev'),ne(parameters.EnvName, 'stage')) }}: #in(parameters.EnvName, 'none','dev')
+        - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/dev'),ne(parameters.EnvName, 'stage'),eq(parameters.EnvName, 'dev')) }}: #in(parameters.EnvName, 'none','dev')
           - group: hvdcgridstar-dev
         - ${{ elseif and(eq(variables['build.sourceBranch'],'refs/heads/dev'),in(parameters.EnvName, 'api','qa','hvdc-playground')) }}:
-          - group: hvdcgridstar-${{parameters.EnvName}}
+          - group: hvdcgridstar-${{ parameters.EnvName }}
         - ${{ elseif and(eq(variables['build.sourceBranch'],'refs/heads/main'),in(variables['Build.Reason'], 'IndividualCI','Manual')) }}: #,eq(parameters.EnvName, 'none')
           - group: hvdcgridstar-stage
         - ${{ elseif and(eq(variables['build.sourceBranch'],'refs/heads/release'),eq(parameters.EnvName, 'test')) }}:
@@ -148,7 +148,7 @@ stages:
     - deployment: DeployWeb
       dependsOn: Build
       displayName: "DeployNonStandard"
-      environment: NonStandard
+      environment: ${{parameters.Deploymentype}}
       strategy:
          runOnce:
            deploy:
