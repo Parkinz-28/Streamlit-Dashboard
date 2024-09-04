@@ -4,11 +4,8 @@ import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import {
-  HvDropdown,
-  HvInput,
   HvTypography,
   HvWarningText,
-  HvButton,
   HvTooltip,
   HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
@@ -32,6 +29,8 @@ import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerat
 import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import PropTypes from "prop-types";
+import { HvButtonWrapper, HvInputWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   autoBindContainer: {
@@ -220,9 +219,9 @@ const FirstTableSelector = (props) => {
 
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
-     <HvButton
+     <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} 
+       andAccess={DISABLED_ARRESTORS.includes(props?.taskID)}
        category="ghost"
-       disabled={DISABLED_ARRESTORS.includes(props?.taskID) ? true : false}
        icon
        onClick={() => bindingIconClickHandler(item)}
        className={
@@ -233,20 +232,19 @@ const FirstTableSelector = (props) => {
        focusVisibleClassName={appStyles.bindingButtonShadowStyles}
      >
        {!isViewerRole && <img alt="" src={ICONS.BIND} />}
-     </HvButton>
+     </HvButtonWrapper>
    ) : null;
   }
     return (
     <div className={styling.displayFirstTable}>
       <div className={styling.autoBindContainer}>
-        <HvButton
+        <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
           id="autobind-btn"
           variant="secondary"
           className={styling.autoBindButton}
           onClick={() => {
             autoBindClickHandler();
           }}
-          disabled={isArchivedOrPublished || isViewerRole}
           startIcon={
             <img
               alt=""
@@ -258,7 +256,7 @@ const FirstTableSelector = (props) => {
           }
         >
           {t("AutoBind")}
-        </HvButton>
+        </HvButtonWrapper>
       </div>
       {parameters && parameters?.map((item, index) => (
         <>
@@ -282,18 +280,19 @@ const FirstTableSelector = (props) => {
                 {item?.value?.ui_type === DROPDOWN && item.groupKey === CONFIG_TYPE &&
                       SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
                 <div className={styling.valueWithoutUnitStyle}>
-                  <HvInput
+                  <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                    andAccess={(isArchivedOrPublished && isViewerRole)|| item.groupKey === CONFIG_TYPE}
                     type="text"
                     className={styling.inputStyle}
                     value={initArresterInputData[item.groupKey].value}
                     disableClear={true}
                     inputProps={{ autoComplete: "off" }}
-                    readOnly={(isArchivedOrPublished && isViewerRole)|| item.groupKey === CONFIG_TYPE}
-                  ></HvInput>
+                  ></HvInputWrapper>
                 </div>
                 ):
                 item?.value?.ui_type === DROPDOWN && (
-                  <HvDropdown
+                  <HvDropdownWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                    andAccess={isArchivedOrPublished || isViewerRole}
                     id="arresterTypeId"
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
@@ -307,7 +306,6 @@ const FirstTableSelector = (props) => {
                         };
                       })
                     }
-                    readOnly={isArchivedOrPublished || isViewerRole}
                     onChange={(e) => {
                       const value = e?.value;
                       updateValuetoJSON(
@@ -372,7 +370,8 @@ const FirstTableSelector = (props) => {
                             || styling.valueWithoutUnitStyle
                         }
                       >
-                        <HvInput
+                        <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                          andAccess={item.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}
                           value = {initArresterInputData[item.groupKey].value}
@@ -396,8 +395,7 @@ const FirstTableSelector = (props) => {
                             );
                             dispatch(setIsDirtyArresterTable(true));
                           }}
-                          readOnly={isArchivedOrPublished || item.groupKey === NAME || isViewerRole}
-                        ></HvInput>
+                        ></HvInputWrapper>
                       </div>
                     )}
                 {item?.guiunit && item?.value && (

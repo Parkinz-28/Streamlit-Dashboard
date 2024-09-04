@@ -6,7 +6,6 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
-  HvTextArea,
   HvDropdown,
   HvTypography
 } from "@hitachivantara/uikit-react-core";
@@ -14,6 +13,8 @@ import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
+import { HvTextAreaWrapper } from '@core/controls/Wrappers';
+import { AccessData } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   dropdownListContainer: {
@@ -162,7 +163,6 @@ const NewVersionPopup = (props) => {
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
     selectedOption,
-    isWorkspaceOutdated,
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   } = useNewVersionPopup(props);
 
@@ -182,6 +182,7 @@ const NewVersionPopup = (props) => {
       return ''
     }
   }
+  const outdatedCanvasVersionNumber = workspaceAllVersionDetails?.find(item => item?.version_num === versionValue)
 
   // Sonar Fix
   const getIconSrc = (status)=>{
@@ -211,7 +212,7 @@ const NewVersionPopup = (props) => {
         {t("newVersion")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        <HvTextArea
+        <HvTextAreaWrapper {...AccessData.newVersionNote}
           label={t("VERSIONNOTES")}
           multiline
           rows={4}
@@ -225,8 +226,8 @@ const NewVersionPopup = (props) => {
           hideCounter={true}
           id= "new-version-note"
         />
-        <div className={classes.canva} id = "new-version-canvas">{t("CANVAS")}</div>
-        <div className={classes.buttonContainer}>
+        <div className={classes.canva} >{t("CANVAS")}</div>
+        <div className={classes.buttonContainer} id = "new-version-canvas">
           <div className={classes.flexx}>
             <div
               id={COPYPREVIOUSVERSIONID}
@@ -307,7 +308,7 @@ const NewVersionPopup = (props) => {
             {t("CREATEFROMBLANK")}
           </div>
         </div>
-        {isWorkspaceOutdated && selectedOption === COPY && (
+        {selectedOption === COPY && outdatedCanvasVersionNumber?.workspace?.is_context_outdated && (
           <div className={classes.outdatedBanner}>
             <img alt="warning-icon" src={ICONS.WARNING} />
             <HvTypography>{t("NewVersionWarning")}</HvTypography>

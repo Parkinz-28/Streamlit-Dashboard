@@ -18,7 +18,9 @@ import {
   ENTER,
   PROJECT_UNIQUENESS_CHECK,
   ONSHORE,
-  ROLE_PRIVILEGES
+  ROLE_PRIVILEGES,
+  PENDING_APPROVAL,
+  PUBLIC
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -34,14 +36,14 @@ const useCreateNewProject = (props) => {
   const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
   const toggleStatus = ()=> {
     
-    if(props?.selectedProjectData?.project_visibility_request_status !== "PendingApproval"){
-      return props?.selectedProjectData?.visibility === t("Public")
+    if(props?.selectedProjectData?.project_visibility_request_status !== PENDING_APPROVAL){
+      return props?.selectedProjectData?.visibility === PUBLIC;
     }
     if (approvalAuthority){
-      return props?.selectedProjectData?.visibility === t("Public");
+      return props?.selectedProjectData?.visibility === PUBLIC;
     }
     else if(!approvalAuthority) {
-      return props?.selectedProjectData?.new_visibility_status === t("Public");
+      return props?.selectedProjectData?.new_visibility_status === PUBLIC;
     } 
     else return false;
 }
@@ -65,7 +67,7 @@ const useCreateNewProject = (props) => {
   const [isConfigChange, setIsConfigChange] = useState(false);
   const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
   const [isPublicProject, setIsPublicProject] = useState(toggleStatus);
-  const [isStandardApproved,setIsStandardApproved] = useState(!approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === t('PendingApproval'));
+  const [isStandardApproved,setIsStandardApproved] = useState(!approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL);
   const [defaultValues, setDefaultValue] = useState({});
   const [approveReject,setApproveReject] = useState(true)
   const dispatch = useDispatch();
@@ -75,7 +77,7 @@ const useCreateNewProject = (props) => {
       (state) => state.workspaceStore.isProjectConfigClicked
     );
   
-  const [createNewProject, { loading, error }] = useMutation(CREATE_PROJECT, {
+  const [createNewProject, { loading }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
       {
         query: GET_ALL_PROJECTS,

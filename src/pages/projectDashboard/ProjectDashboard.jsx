@@ -31,7 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ROLE_PRIVILEGES, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED , EXIT_PROJECT} from "@core/constants";
+import { PROJECT_HISTORY, ROLE_PRIVILEGES, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT} from "@core/constants";
 import { checkPrivileges } from "@core/utilities/privileges";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
@@ -333,15 +333,15 @@ const ProjectDashboard = (props) => {
 
   const isCheckPrivilegesNotSuccess = isProjectMember ? [
     projectHistoryButton,
-    projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
+    projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase()
       ? {
-          id: "dashboard-project-unachives",
+          id: UNARCHIVE,
           label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
           icon: <ArchiveDropUp />,
           disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
         }
       : {
-          id: "dashboard-project-achives",
+          id: ARCHIVED,
           label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
           icon: <Archives />,
           disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
@@ -371,7 +371,7 @@ const ProjectDashboard = (props) => {
                   variant="highlight"
                   id="project-name"
                 >
-                  <HvOverflowTooltip  className={projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase()
+                  <HvOverflowTooltip  className={projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase()
                       ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
                   <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
                     {projectInfo?.shortName?.toUpperCase()}
@@ -408,7 +408,7 @@ const ProjectDashboard = (props) => {
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                {projectInfo?.projectStatus.toUpperCase() === projectStatus?.Archived.toUpperCase() && (
+                {projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
                     category="semantic"

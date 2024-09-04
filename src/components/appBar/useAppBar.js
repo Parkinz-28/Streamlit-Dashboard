@@ -42,6 +42,7 @@ const useAppBar = () => {
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const workspaceId = useSelector((state) => state.workspaceStore.canvas?.workSpace?.workspaceId);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const projectInfo = useSelector(
@@ -116,14 +117,14 @@ const useAppBar = () => {
   const projectId = param[2]
 
   useSubscription(GET_CONTROL_PERMISSIONS,{
-    variables: { projectid: projectId || null },
+    variables: { projectid: projectId || null, workspaceid: workspaceId || null },
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
+      dispatch(loadPermissions(data))
       if(projectId !== undefined && data?.project_role === null){
           //Navigate(`/${ROUTECONSTANT.PROJECT}`)
-          return;
+          //return;
       }
-      dispatch(loadPermissions(data))
     }
   }); 
 
@@ -173,6 +174,10 @@ const useAppBar = () => {
     setAnchorEl(event.currentTarget);
   };
 
+  const navigateToTemplate = () => {
+    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+  }
+
   /**
    * Redirect to Role Management page
    */
@@ -180,7 +185,7 @@ const useAppBar = () => {
     setProjectNavColor(false);
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
-  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails }
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate }
 };
 
 export default useAppBar;

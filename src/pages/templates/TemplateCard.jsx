@@ -11,11 +11,12 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
 import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
-import { AccessType } from '@core/controlAccessIds';
+import { AccessType, AccessData } from '@core/controlAccessIds';
+import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP} from '@core/constants';
 
 const nodeDataList = [
-    { label: t("Edit"), id: "templateMoreEdit", icon: <Edit /> },
-    { label: t("Delete"), id: "templateMoreDelete", icon: <Delete color={["acce3", "acce1"]} /> },
+    { label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> },
+    { label: t("Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["acce3", "acce1"]} /> },
 ];
 
 const useStyles = makeStyles((theme) => ({
@@ -171,7 +172,7 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenuWrapper accessType={AccessType.enablement} hasAccess={!disabled && data.is_public_template}
+                                    <HvDropDownMenuWrapper accessId ={AccessData.templateMoreDropDown.accessId} accessType={AccessType.enablement} andAccess={data.is_public_template}
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal

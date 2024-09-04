@@ -7,21 +7,27 @@ import useControlPermissionService from "./useControlPermissionService";
 import PropTypes from "prop-types";
 
 const HvCheckBoxWrapper = (inputprops) => {
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, orAccess, andAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
-    const hasPermission = getControlPermission(accessId) || false;
-    
+    let hasPermission = getControlPermission(accessId) || false;
+    if(andAccess !== undefined){  
+        hasPermission = hasPermission && !andAccess  
+    }
+    if(orAccess !== undefined){
+        hasPermission = hasPermission || orAccess
+    }
+
     if (accessType === AccessType.visibility) {
-        if (!hasPermission) return <></>;
+        if (!hasPermission || orAccess) return <></>;
     }
 
     if (accessType === AccessType.readOnly) {
-        return <HvCheckBox {...inputprops} readOnly={hasPermission} />
+        return <HvCheckBox {...inputprops} readOnly={!hasPermission } />
     }
 
     if (accessType === AccessType.enablement) {
-        return <HvCheckBox {...inputprops} disabled={hasPermission} />
+        return <HvCheckBox {...inputprops} disabled={!hasPermission } />
     }
 
     return (<HvCheckBox {...inputprops} />)
@@ -29,7 +35,9 @@ const HvCheckBoxWrapper = (inputprops) => {
 
 HvCheckBoxWrapper.propTypes = {
     accessId: PropTypes.string,
-    accessType: PropTypes.string
+    accessType: PropTypes.string,
+    orAccess: PropTypes.bool,
+    andAccess: PropTypes.bool,
 };
 
 

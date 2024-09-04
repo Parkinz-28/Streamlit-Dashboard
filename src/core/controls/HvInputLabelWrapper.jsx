@@ -15,11 +15,16 @@ const useStyles = makeStyles((theme) => ({
 
 const HvInputLabelWrapper = (inputprops) => {
     const styling = useStyles();
-    const { accessId, accessType } = inputprops;
+    const { accessId, accessType, orAccess, andAccess } = inputprops;
 
     const { getControlPermission } = useControlPermissionService()
-    const hasPermission = getControlPermission(accessId) || false;
-   
+    let hasPermission = getControlPermission(accessId) || false;
+    if(andAccess !== undefined){  
+        hasPermission = hasPermission && !andAccess  
+    }
+    if(orAccess !== undefined){
+        hasPermission = hasPermission || orAccess
+    }
     if (accessType === AccessType.visibility) {
         if (!hasPermission) return <></>;
     }
@@ -47,6 +52,8 @@ const HvInputLabelWrapper = (inputprops) => {
 HvInputLabelWrapper.propTypes = {
     accessId: PropTypes.string,
     accessType: PropTypes.string,
+    andAccess: PropTypes.bool,
+    orAccess: PropTypes.bool,
 };
 
 export default HvInputLabelWrapper

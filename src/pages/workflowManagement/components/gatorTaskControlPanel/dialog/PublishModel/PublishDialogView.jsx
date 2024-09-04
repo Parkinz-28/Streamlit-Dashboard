@@ -5,8 +5,6 @@ import {
   HvButton,
   HvDialogTitle,
   HvTypography,
-  HvSwitch,
-  HvTextArea,
   HvDialogContent,
 } from "@hitachivantara/uikit-react-core";
 import Divider from "@mui/material/Divider";
@@ -15,6 +13,8 @@ import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import usePublishDialog from "./usePublishDialog";
+import { HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -125,7 +125,8 @@ const PublishDialogView = (props) => {
         <HvDialogContent>
           {!isPublished || (isEyeCanvasPublished === true) ?
             <div className={styling.toggleStyle}>
-              <HvSwitch
+              <HvSwitchWrapper 
+                {...AccessData.resultSwitchToggel}
                 id={"result-switchToggel"}
                 className={styling.outputToggle}
                 onChange={handleSwitch}
@@ -140,13 +141,15 @@ const PublishDialogView = (props) => {
             name={"releaseNotes"}
             control={control}
             render={({ field: { name } }) => (
-              <HvTextArea
+              <HvTextAreaWrapper 
+                accessId= {AccessData.publishNotes.accessId} 
+                accessType = {AccessType.readOnly} 
+                andAccess= {isEyeCanvasPublished !== true}
                 hideCounter
                 blockMax
                 className={styling.textArea}
                 defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes}
                 onBlur={(e) => getReleaseNotes(e)}
-                readOnly={isPublished && isEyeCanvasPublished !== true}
                 label={t("ReleaseNotes")}
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
@@ -167,7 +170,7 @@ const PublishDialogView = (props) => {
             >
               {t("Cancel")}
             </HvButton>
-            <HvButton
+            <HvButtonWrapper {...AccessData.resultSwitchToggel}
               id="Submit"
               type="submit"
               className={styling.publishPreliminary}
@@ -177,7 +180,7 @@ const PublishDialogView = (props) => {
               {!publishApproveToggle
                 ? t("PublishPreliminary")
                 : t("publishApproved")}
-            </HvButton>
+            </HvButtonWrapper>
           </HvDialogActions>
           : ''
         }

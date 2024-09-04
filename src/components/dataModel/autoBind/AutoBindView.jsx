@@ -5,7 +5,6 @@ import {
   HvDialog,
   HvDialogTitle,
   HvDialogActions,
-  HvButton,
   HvDialogContent,
   HvTypography,
   HvLoading 
@@ -16,6 +15,8 @@ import useStyles from "./styles";
 import AutoBindParameterMappings from './components/AutoBindParameterMappings';
 import AutoBindTarget from './components/AutoBindTarget';
 import { INTEGRATOR } from '@core/constants';
+import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindView = (props) => {
   const classes = useStyles();
@@ -81,11 +82,12 @@ const AutoBindView = (props) => {
           </div>
         }
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={() => { onCloseClickHandler() }}>
+        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} 
+          category="ghost" onClick={() => { onCloseClickHandler() }}>
           {t("Cancel")}
-        </HvButton>
-        <HvButton
-          id="Create-new-version-btn"
+        </HvButtonWrapper>
+        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility}
+          id="create-bindings-btn"
           startIcon={
             buttonLoader && (
               <HvLoading
@@ -103,7 +105,7 @@ const AutoBindView = (props) => {
           }}
         >
           {t("CreateBindings")}
-        </HvButton>
+        </HvButtonWrapper>
       </HvDialogActions>
     </HvDialog>
   );

@@ -23,20 +23,24 @@ resources:
       ref: refs/heads/dev
 
 parameters:
-- name: deployQA
-  displayName: Build and Deploy to QA
-  type: boolean
-  default: false
 
-- name: deployAPI
-  displayName: Build and Deploy to API
-  type: boolean
-  default: false
+- name: Deploymentype
+  displayName: Deploymentype
+  default: Standard
+  values:
+  - Standard
+  - NonStandard
 
-- name: deploySIT
-  displayName: Build and Deploy to SIT
-  type: boolean
-  default: false
+- name: EnvName
+  displayName: 'Environment Name'
+  default: dev
+  values:
+    - dev
+    - qa
+    - hvdc-playground
+    - test
+    - api
+    - stage
 
 - name: securityScan
   displayName: Security Scan
@@ -49,14 +53,13 @@ parameters:
   default: false
 
 stages:
-#PR Build Stage
   - stage: PRBuild
     displayName: "WebApp PR Build"
     variables:
       - group: hvdcgridstar-dev
     pool:
       vmImage: ubuntu-latest
-    condition: and(ne('${{ parameters.deployQA }}', true), ne('${{ parameters.deployAPI }}', true), ne('${{ parameters.deploySIT }}', true), eq(variables['Build.Reason'], 'PullRequest'))
+    condition: eq(variables['Build.Reason'], 'PullRequest')
     jobs:
       - job: Build
         displayName: "PR Build"
@@ -64,16 +67,21 @@ stages:
           - template: templates/include_npm_install.yaml@Template
           - template: templates/include_sonar_prep.yaml@Template
 
-# Dev Build Stage
-  - stage: DevBuild
-    displayName: "WebApp Dev Build"
+  - stage: Build_DeployStandard
+    displayName: "Build&DeployStandard"
+    condition: and(eq('${{ parameters.Deploymentype }}', 'Standard'),in(variables['build.sourceBranch'],'refs/heads/main','refs/heads/release','refs/heads/dev'))
     variables:
-      - group: hvdcgridstar-dev
-    condition: and(ne('${{ parameters.deployQA }}', true), ne('${{ parameters.deployAPI }}', true), ne('${{ parameters.deploySIT }}', true), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
+        - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/dev'),ne(parameters.EnvName, 'stage'),eq(parameters.EnvName, 'dev')) }}: #in(parameters.EnvName, 'none','dev')
+          - group: hvdcgridstar-dev
+        - ${{ elseif and(eq(variables['build.sourceBranch'],'refs/heads/dev'),in(parameters.EnvName, 'api','qa','hvdc-playground')) }}:
+          - group: hvdcgridstar-${{ parameters.EnvName }}
+        - ${{ elseif and(eq(variables['build.sourceBranch'],'refs/heads/main'),in(variables['Build.Reason'], 'IndividualCI','Manual')) }}: #,eq(parameters.EnvName, 'none')
+          - group: hvdcgridstar-stage
+        - ${{ elseif and(eq(variables['build.sourceBranch'],'refs/heads/release'),eq(parameters.EnvName, 'test')) }}:
+          - group: hvdcgridstar-test
     jobs:
-# Dev Build
       - job: Build
-        displayName: "Build"
+        displayName: "BuildStandard"
         steps:
           - template: templates/include_npm_install.yaml@Template
           - template: templates/include_sonar_prep.yaml@Template
@@ -82,10 +90,6 @@ stages:
               parameters:
                 dockerFile: 'Dockerfile'
                 imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-          - ${{ if eq(parameters.dockerScan, true) }}:
-            - template: templates/include_pull_image.yaml@Template
-              parameters:
-                customCommand: 'pull $(acrLoginServer)/nginx:1.27.0-alpine-slim'
           - ${{ if eq(parameters.securityScan, true) }}:
             - template: templates/include_blackducksecurity_scan.yaml@Template
           - ${{ if eq(parameters.dockerScan, true) }}:
@@ -93,187 +97,78 @@ stages:
           - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
             - template: templates/include_push_image.yaml@Template
               parameters:
-                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-#Dev Deploy        
-      - job: Deploy  
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'        
+      - deployment: DeployWeb
+        displayName: "DeployStandard"
         dependsOn: Build
-        condition: and(succeeded(),ne(${{ parameters.deployQA }}, true),ne(${{ parameters.deployAPI }},true),ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.securityScan }}, true),eq(variables['build.sourceBranch'],'refs/heads/dev'))
-        displayName: Deploy Dev Job
-        steps:
-          - template: templates/include_replacetoken.yaml@Template
-            parameters:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-          - template: templates/include_yaml_deploy.yaml@Template
-            parameters:
-              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+        environment: ${{parameters.Deploymentype}}
+        strategy:
+           runOnce:
+             deploy:
+               steps:
+                 - checkout: self
+                 - template: templates/include_replacetoken.yaml@Template
+                   parameters:
+                     root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                     sources: '**/*.yaml'
+                 - ${{ if or(eq('${{parameters.EnvName}}', 'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
+                   - template: templates/include_yaml_deploy.yaml@Template
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+                 - ${{ else }}:
+                   - template: templates/include_yaml_deploy.yaml@Template
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
-# QA Build Stge
-  - stage: QABuild
-    displayName: "WebApp QA Build"
+  - stage: Build_DeployNonStandard
+    displayName: Build&DeployNonStandard
+    condition: and(eq('${{ parameters.Deploymentype }}','NonStandard'),notIn('${{ parameters.EnvName }}', 'stage','qa'),ne(variables['build.sourceBranch'],'refs/heads/main'))
     variables:
-      - group: hvdcgridstar-qa
-    condition: |
-      and(eq(${{ parameters.deployQA }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
-#QA Build
+      - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/dev'),eq(parameters.EnvName, 'test')) }}:
+        - group: hvdcgridstar-${{parameters.EnvName}}
+      - ${{ else }}:
+        - group: hvdcgridstar-${{parameters.EnvName}}
     jobs:
-      - job: Build
-        displayName: "Build"
-        steps:
-          - template: templates/include_npm_install.yaml@Template
+    - job: Build
+      displayName: "BuildNonStandard"
+      steps:
+        - template: templates/include_npm_install.yaml@Template
+        - ${{ if ne(parameters.securityScan, true) }}:
           - template: templates/include_build_image.yaml@Template
             parameters:
               dockerFile: 'Dockerfile'
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
           - template: templates/include_push_image.yaml@Template
             parameters:
               imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-# QA Deploy
-      - job: Deploy
-        dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
-        displayName: Deploy Job
-        steps:
-          - template: templates/include_replacetoken.yaml@Template
-            parameters:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-          - template: templates/include_yaml_deploy.yaml@Template
-            parameters:
-              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-
-#API Build Stage         
-  - stage: APIBuild
-    displayName: "Webapp API Build"
-    variables: 
-      - group: hvdcgridstar-api
-    condition: |
-      and(eq(${{ parameters.deployAPI }}, true),eq(variables['build.sourceBranch'], 'refs/heads/dev'))
-    jobs:
-# API Build
-      - job: Build
-        displayName: "Build"
-        steps:
-          - template: templates/include_npm_install.yaml@Template
-          - template: templates/include_build_image.yaml@Template
-            parameters:
-              dockerFile: 'Dockerfile'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-          - template: templates/include_push_image.yaml@Template
-            parameters:
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-# Deploy API
-      - job: Deploy  
-        dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/dev'))
-        displayName: Deploy Job
-        steps:
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                TagName='$(rgName)-$(Build.SourceVersion)'
-                echo "##vso[task.setvariable variable=TagName]$TagName"
-          - template: templates/include_replacetoken.yaml@Template
-            parameters:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-          - template: templates/include_yaml_deploy.yaml@Template
-            parameters:
-              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-
-#SIT Build Stage
-  - stage: SITBuild
-    variables:
-      - group: hvdcgridstar-test
-    displayName: "Webapp SIT Build"
-    condition: eq(variables['build.sourceBranch'], 'refs/heads/release')  
-    jobs:
-# SIT Build
-      - job: Build
-        displayName: "Build"
-        steps: 
-          - template: templates/include_npm_install.yaml@Template
-          - template: templates/include_sonar_prep.yaml@Template
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"
-          - ${{ if ne(parameters.securityScan, true) }}:
-            - template: templates/include_build_image.yaml@Template
-              parameters:
-                dockerFile: 'Dockerfile'
-                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-            - template: templates/include_push_image.yaml@Template
-              parameters:
-                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-#SIT Deploy      
-      - job: Deploy
-        dependsOn: Build 
-        condition: and(succeeded(), eq(${{ parameters.deploySIT }}, true), eq(variables['build.sourceBranch'], 'refs/heads/release'))
-        steps:
-          - template: templates/include_replacetoken.yaml@Template
-            parameters:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-          - template: templates/include_yaml_deploy.yaml@Template
-            parameters:
-              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-
-# UAT Build Stage
-  - stage: UATBuild
-    variables: 
-      - group: hvdcgridstar-stage 
-    displayName: " Webapp UAT Build"
-    condition: |
-      and(ne(${{ parameters.deploySIT }}, true),ne(${{ parameters.deployQA }}, true),eq(variables['build.SourceBranch'], 'refs/heads/main'))
-    jobs:
-# UAT Build
-      - job: Build
-        displayName: "Build"
-        steps:
-          - template: templates/include_npm_install.yaml@Template
-          - ${{ if eq(parameters.securityScan, true) }}:
-              - template: templates/include_sonar_prep.yaml@Template
-          - task: SynopsysDetectTask@8
-            condition: eq(${{ parameters.securityScan }}, true)
-            inputs:
-              BlackDuckService: "Gridstar-Blackduck"
-              DetectVersion: "latest"  
-          - template: templates/include_build_image.yaml@Template
-            parameters:
-              dockerFile: 'Dockerfile'
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-          - template: templates/include_push_image.yaml@Template
-            parameters:
-              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
-
-# UAT Deploy
-      - job: Deploy
-        dependsOn: Build
-        condition: and(succeeded(), eq(variables['build.sourceBranch'], 'refs/heads/main'))
-        steps:
-          - task: Bash@3
-            inputs:
-              targetType: 'inline'
-              script: |
-                TagName: '$(rgName)-$(Build.SourceVersion)'
-                echo "##vso[task.setvariable variable=TagName]$TagName"
-          - template: templates/include_replacetoken.yaml@Template
-            parameters:
-              root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-              sources: '**/*.yaml'
-          - template: templates/include_yaml_deploy.yaml@Template
-            parameters:
-              configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-
-
-#Prod Build Stage
+           
+    - deployment: DeployWeb
+      dependsOn: Build
+      displayName: "DeployNonStandard"
+      environment: ${{parameters.Deploymentype}}
+      strategy:
+         runOnce:
+           deploy:
+             steps:
+               - checkout: self
+               - template: templates/include_replacetoken.yaml@Template
+                 parameters:
+                   root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                   sources: '**/*.yaml'
+               - ${{ if eq('${{parameters.EnvName}}', 'api') }}:
+                 - template: templates/include_yaml_deploy.yaml@Template
+                   parameters:
+                     display: 'Deploy WebApp'
+                     configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+               - ${{ else }}:
+                 - template: templates/include_yaml_deploy.yaml@Template
+                   parameters:
+                     display: 'Deploy WebApp'
+                     configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+                     
   - stage: ProdBuild
     pool:
       name: "Gridstar Agent Pool"

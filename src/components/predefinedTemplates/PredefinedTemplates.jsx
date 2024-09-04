@@ -9,7 +9,6 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
-  HvDropDownMenu,
   HvLoading,
   HvRadio,
   HvSimpleGrid,
@@ -24,6 +23,9 @@ import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
 import usePredefinedTemplate from "./usePredefinedTemplate";
 import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
+import HvDropDownMenuWrapper from "@core/controls/HvDropDownMenuWrapper";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
   const {
@@ -54,7 +56,6 @@ const PredefinedTemplatesPopup = (props) => {
     setInputChanged,
     setDesChanged,
     setIsPublicChanged,
-    disabled,
     previousValueID,
     setPreviousValueID
   } = usePredefinedTemplate();
@@ -478,7 +479,7 @@ const PredefinedTemplatesPopup = (props) => {
                             )}
                           </div>
                           {
-                            <HvDropDownMenu
+                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement} andAccess={!value.is_public_template}
                               id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}
@@ -488,7 +489,6 @@ const PredefinedTemplatesPopup = (props) => {
                                 previousValueID === index
                               }
                               dataList={nodeDataList}
-                              disabled={!disabled && value.is_public_template}
                               onClick={(e, item) => {
                                 handleClick(e, item, value);
                               }}

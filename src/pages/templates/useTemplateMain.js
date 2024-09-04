@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { ALL_TEMPLATE_DATA } from "@core/services/dataService/studyManagement/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE } from '@core/constants';
+import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE, EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP } from '@core/constants';
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from "i18next";
@@ -175,21 +175,26 @@ function useTemplateMain() {
   // Handle item click for edit/delete
   const handleClick = useCallback((event, item, value) => {
     event.preventDefault();
-    setState(prevState => ({
-      ...prevState,
-      userSelectedNav: prevState.navValue,
-      ...(item.id === 1 ? {
+    
+    if (item.id === DELETE_TEMPLATE_POPUP) {
+      // Handle delete action
+      setState(prevState => ({
+        ...prevState,
         enable: true,
         selectedTemplate: value.template_id
-      } : {
+      }));
+    } else if (item.id === EDIT_TEMPLATE_POPUP) {
+      // Handle edit action
+      setState(prevState => ({
+        ...prevState,
         editTemplatePopup: true,
         showData: value,
         inputChanged: value.template_name,
         desChanged: value.template_desc,
         isPublicChanged: value.is_public_template
-      })
-    }));
-  }, [state.navValue]);
+      }));
+    }
+  }, []);
 
   // Handle toggle action
   const handleToggle = useCallback((e, index) => {

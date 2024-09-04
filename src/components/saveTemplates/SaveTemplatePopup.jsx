@@ -1,5 +1,5 @@
 import { useMutation } from '@apollo/client';
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvWarningText } from '@hitachivantara/uikit-react-core'
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvTypography } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
@@ -11,6 +11,8 @@ import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import {HvInputWrapper, HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper} from '@core/controls/Wrappers';
+import { AccessData } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -177,7 +179,7 @@ const SaveTemplatePopup = (props) => {
         <HvDialogContent className={styling.dialongContentBorder}>
           <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
-              <HvInput
+              <HvInputWrapper  {...AccessData.saveTemplateName}
                 name={NAME_SCHEMA}
                 id= {"save-template-name"}
                 className={styling.inputStyle}
@@ -208,7 +210,7 @@ const SaveTemplatePopup = (props) => {
                 onChange={(e)=> handleName(e)}
                 disableClear={true}
               />
-              <HvTextArea
+              <HvTextAreaWrapper {...AccessData.templateDescription}
                 name={DESCRIPTION}
                 id= {"template-description"}
                 {...register(DESCRIPTION, {
@@ -239,7 +241,7 @@ const SaveTemplatePopup = (props) => {
                 rows={5}
               />
               <div>
-              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = { !sessionStorage.getItem("roles")?.includes(ADMIN_ROLE) && !sessionStorage.getItem("roles")?.includes(SUPER_ROLE)}></HvSwitch>
+              <HvSwitchWrapper {...AccessData.publicTemplateSwitch} id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = { !sessionStorage.getItem("roles")?.includes(ADMIN_ROLE) && !sessionStorage.getItem("roles")?.includes(SUPER_ROLE)}></HvSwitchWrapper>
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
@@ -247,8 +249,8 @@ const SaveTemplatePopup = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
-         : <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>}
+         {props?.enable ? <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButtonWrapper>
+         : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>}
         </HvDialogActions>
     </HvDialog>
     </div>

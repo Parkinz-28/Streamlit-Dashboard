@@ -12,6 +12,8 @@ import { INPUT, VALIDATION_ERROR } from '@core/constants';
 import Popper from "@mui/material/Popper";
 import useAutoBindSources from './useAutoBindSources';
 import { v4 as uuidv4 } from 'uuid';
+import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindParameterMappings = (props) => {
   const dispatch = useDispatch();
@@ -101,7 +103,7 @@ const AutoBindParameterMappings = (props) => {
                     <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping?.target_param_key_displayname}</span>
                   </div>
-                  <HvButton category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButton>
+                  <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButtonWrapper>
                 </div>
               })
           }

@@ -8,13 +8,12 @@ import PropTypes from "prop-types";
 import MmntArresterButtonComp from './MmntArresterButtonComp';
 import {
   MMT_TASKID,
-  ROLE_PRIVILEGES
 } from "@core/constants";
 import { useSelector } from "react-redux";
 import { projectStatus } from "@core/enums";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
-import { checkPrivileges } from "@core/utilities/privileges";
-import { useParams } from "react-router-dom";
+import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { AccessData } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   buttonsWrapper: {
@@ -58,7 +57,6 @@ const MmntArresterInitialButton = ({
     onGenerateTableClick,
   }) => {
     const { t } = useTranslation();
-    const { urlProjectId } = useParams();
     const { taskId, studyResourceGroupId } = useSelector((state) => {
       const nodeDetails = state.workspaceStore.canvas.selectedNode?.nodeDetails;
       return {
@@ -67,12 +65,12 @@ const MmntArresterInitialButton = ({
       };
     });
   
+    const { getControlPermission }=useControlPermissionService();
+    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId);
+
     const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
     const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-    const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-    const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-    const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
   
     const classes = useStyles();
   
@@ -88,19 +86,19 @@ const MmntArresterInitialButton = ({
       ? {
           id: "MMnT-add-parameter",
           category: "ghost",
-          disabled: !disableMMntAddParameterBtn.length || isProjectArchived || isViewerRole || !checkEditWorkSpacePriv,
           onClick: onAddParameterClick,
           startIcon: <Add />,
           iconSrc: ICONS.ATTHERATE,
           iconAlt: t("AddParameterIconAlt"),
           className: classes.buttonsGroup,
-          label: t("AddParameters")
+          label: t("AddParameters"),
+          disabled: !hasAccess,
         }
       : isGenerateTableButtonVisible
       ? {
           id: "generate-table-btn",
           category: "secondary",
-          disabled: isProjectArchived || !checkEditWorkSpacePriv,
+          disabled: !hasAccess,
           onClick: onGenerateTableClick,
           iconSrc: ICONS.TABLE,
           iconAlt: t("GenerateTableIconAlt"),

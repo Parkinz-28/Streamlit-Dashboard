@@ -1,7 +1,8 @@
-import { HvCheckBox } from "@hitachivantara/uikit-react-core";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { HvCheckBoxWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function CheckBoxControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -22,11 +23,11 @@ function CheckBoxControl(props) {
   };
 
   return (
-    <HvCheckBox
+    <HvCheckBoxWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+      andAccess={currentExecutingStatus || readOnly || isPublished}
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={defaultValue}
       disabled={checkBoxEnable}
-      readOnly={currentExecutingStatus || readOnly || isPublished}
       onChange={(e) => {
         checkBoxChange(e?.target?.checked, e?.type);
       }}

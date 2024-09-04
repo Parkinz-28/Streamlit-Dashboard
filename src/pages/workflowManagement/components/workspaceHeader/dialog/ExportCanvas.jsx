@@ -18,6 +18,8 @@ import Divider from "@mui/material/Divider";
 
 import useExportCanvas from "./useExportCanvas";
 import { UNINITIALISED, AGGREGATOR } from "@core/constants";
+import {HvCheckBoxWrapper} from "@core/controls/Wrappers";
+import { AccessType, AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   typographyContainer: {
@@ -133,13 +135,15 @@ const ExportCanvas = (props) => {
         xl={12}
         className={styling.selectAllCheckbox}
       >
-        <HvCheckBox
-        indeterminate={isIndeterminate}
+        <HvCheckBoxWrapper
+          accessId={AccessData.selectAllNode.accessId}
+          accessType={AccessType.enablement}
+          andAccess={initialisedNodeCB}
+          indeterminate={isIndeterminate}
           label={t("SelectAllLabel")}
           checked={isCheckAll}
           onChange={handleSelectAll}
-          disabled={initialisedNodeCB}
-          id = "select-all-node"
+          id="select-all-node"
         />
       </HvGrid>
     );
@@ -232,7 +236,7 @@ const ExportCanvas = (props) => {
               {nodeDetails?.fn_get_saved_nodes_details?.slice().sort((e1, e2) => e1?.node_name?.trim().localeCompare(e2?.node_name, "en", { numeric: true })).map((item) => {
                 return (
                   <div>
-                    <HvCheckBox
+                    <HvCheckBoxWrapper accessId= {AccessData.selectionOfNode.accessId} accessType = {AccessType.enablement} andAccess= {item?.execution_status === UNINITIALISED}
                       checked={
                         item.execution_status === UNINITIALISED
                           ? false
@@ -241,7 +245,6 @@ const ExportCanvas = (props) => {
                       value={item?.node_name}
                       onChange={(e) => handleCheckboxClick(e, item)}
                       label={item?.node_name}
-                      disabled={item?.execution_status === UNINITIALISED}
                       id= "selection-of-node"
                     />
                   </div>

@@ -9,7 +9,6 @@ import {
   HvLabel,
   HvGrid,
   HvInput,
-  HvDropdown,
   HvLoading,
   HvTooltip,
   HvOverflowTooltip,
@@ -43,6 +42,8 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { RemoveValueUnitFromParameter } from "@core/utilities/regex";
 import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import PropTypes from "prop-types";
+import {HvDropdownWrapper, HvButtonWrapper} from "@core/controls/Wrappers";
+import { AccessType, AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -653,7 +654,7 @@ const DataBindingView = (props) => {
                       name={BIND_TASK}
                       control={control}
                       render={({ field: { name } }) => (
-                        <HvDropdown
+                        <HvDropdownWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.readOnly} andAccess = {isParameterDropdownOpen}
                           maxHeight={250}
                           name={name}
                           placeholder={t("Select_Task")}
@@ -666,7 +667,6 @@ const DataBindingView = (props) => {
                           showSearch
                           statusMessage={parseStatusMessage(name)}
                           onToggle={(e, isOpen) => handleTaskDropdownToggle(isOpen)} // Toggle task dropdown state
-                          readOnly={isParameterDropdownOpen}
                         />
                       )}
                     />
@@ -681,7 +681,7 @@ const DataBindingView = (props) => {
                       control={control}
                       render={({ field: { name } }) => (
                         <div>
-                          <HvDropdown
+                          <HvDropdownWrapper accessId ={AccessData.taskParameter.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
                             maxHeight={200}
                             name={name}
                             placeholder={t("Select_Parameter")}
@@ -696,7 +696,6 @@ const DataBindingView = (props) => {
                             statusMessage={parseStatusMessage(name)}
                             className={`${classes.drodownBox}`}
                             classes={{ rootList: classes.rootParameterDropdown }}
-                            disabled={taskValue !== "" && !suggestionParamList.length}
                           />
                           {taskValue !== "" && !suggestionParamList.length && (
                             <div className={`${classes.targetValueStyle} ${classes.errorDisplay}`}>
@@ -911,12 +910,11 @@ const DataBindingView = (props) => {
                 >
                   {t("Cancel")}
                 </HvButton>
-                <HvButton
+                <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
                   type="submit"
                   id={"data_Binding_submit"}
                   className={classes.createBinding}
                   category="primary"
-                  disabled={taskValue !== "" && !suggestionParamList.length}
                   startIcon={
                     buttonLoader && (
                       <HvLoading
@@ -928,7 +926,7 @@ const DataBindingView = (props) => {
                   }
                 >
                   {!buttonLoader && t("CreateBinding")}
-                </HvButton>
+                </HvButtonWrapper>
               </HvGrid>
             </HvGrid>
           </HvDialogActions>

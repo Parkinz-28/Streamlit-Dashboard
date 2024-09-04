@@ -4,9 +4,6 @@ import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
 import { t } from "i18next";
 import {
-  HvButton,
-  HvInput,
-  HvRadio,
   HvTypography,
   HvTableContainer,
   HvTable,
@@ -34,6 +31,8 @@ import {
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -385,7 +384,7 @@ const SecondTableSelector = (props) => {
         Cell: (cellData) => {
           return (
             <>
-              <HvRadio
+              <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                 name="arrest"
                 value={cellData.cell.row.original.index}
                 onChange={(e) => {
@@ -402,7 +401,6 @@ const SecondTableSelector = (props) => {
                     : cellData.cell.row.original.index === checkedIndex
                 }
                 className={classes.tableRadioButton}
-                readOnly={isArchivedOrPublished|| props.isViewerRole}
               />
             </>
           );
@@ -560,12 +558,10 @@ const SecondTableSelector = (props) => {
             <div key={index} className={`${e.groupKey === ENERGYFACTOR ? classes.readonlyInputStyle : e.groupKey === ARRESTERTYPE && classes.arresterTypeInput || ''}`}>
               {e?.value ? (
                 <>
-                  <HvInput
+                  <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                    andAccess={ e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE }
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
-                    readOnly={
-                      e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || isArchivedOrPublished ||  props.isViewerRole
-                    }
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
                     value={ getActualValue(e?.value.value) }
                     classes={{
@@ -593,7 +589,7 @@ const SecondTableSelector = (props) => {
                         dispatch(setIsDirtyArresterTable(true));
                       }
                     }}
-                  ></HvInput>
+                  ></HvInputWrapper>
                   {e?.errors && e?.errors.length > 0 && (
                     <div className={classes.warningStyle}>
                       <HvWarningText isVisible={true}>
@@ -603,7 +599,7 @@ const SecondTableSelector = (props) => {
                   )}
                 </>
               ) : (
-                <HvInput
+                <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
                   id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
@@ -617,13 +613,12 @@ const SecondTableSelector = (props) => {
                     let key = e?.groupKey;
                     updateValueForCurrentSharingParam(key, value, key);
                   }}
-                  readOnly={isArchivedOrPublished || props.isViewerRole}
-                ></HvInput>
+                ></HvInputWrapper>
               )}
             </div>
           );
         })}
-        <HvButton
+        <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
           id="current-sharing-btn"
           className={classes.currentSharingButtonStyles}
           category="secondary"
@@ -635,7 +630,7 @@ const SecondTableSelector = (props) => {
           }
         >
           {t("CurrentSharing")}
-        </HvButton>
+        </HvButtonWrapper>
       </div>
       <div className={classes.urefMinStyles}>
         {urefmin ? (
@@ -708,7 +703,7 @@ const SecondTableSelector = (props) => {
       ) : (
         <div className={classes.regenerateTable}>
           <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
-          <HvButton
+          <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
             id="regenerateTableBtn"
             category="secondary"
             classes={{ secondary: classes.generateTable }}
@@ -718,7 +713,7 @@ const SecondTableSelector = (props) => {
             }}
           >
             {t("RegenerateTable")}
-          </HvButton>
+          </HvButtonWrapper>
         </div>
       )}
       </>

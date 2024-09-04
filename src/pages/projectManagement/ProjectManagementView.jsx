@@ -12,11 +12,9 @@ import {
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectManagement from "./useProjectManagement";
-import { ARCHIVED_PROJECTS, ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
-import { checkPrivileges } from "@core/utilities/privileges";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
@@ -44,7 +42,6 @@ function ProjectManagementView() {
     allProjectsRefetch,
     handleChange,
     filterStatusDetails,
-    roles,
     handleProjectTypeChange,
     selectProjectTypeOption,
     getSortingOptionFromLocalStorage,
@@ -179,8 +176,7 @@ function ProjectManagementView() {
             </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-             { checkPrivileges(roles, ROLE_PRIVILEGES.CREATE_PRIVATE_PROJECT) &&  selectProjectTypeOption !== ARCHIVED_PROJECTS ? (
-              <HvButtonWrapper {...AccessData.newProject}
+               <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
                 category="primary"
                 onClick={() => {
@@ -191,9 +187,6 @@ function ProjectManagementView() {
                 {" "}
                 {t("NewProject")}
               </HvButtonWrapper>
-            ) : (
-              ""
-            )}
             {openCreateProjectDialog && (
               <CreateNewProject
                 open={openCreateProjectDialog}

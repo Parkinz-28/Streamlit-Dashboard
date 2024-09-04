@@ -690,6 +690,6 @@
   "SearchTemplates":"Search templates",
   "ApproveRequestMsg": "An administrator need to approve to make this",
   "RequestProjectMsg": "has requested to make this project",
-  "PendingApproval": "PendingApproval"
-
+  "PendingApproval": "PendingApproval",
+  "TemplateMangement":"Template Management"
 }

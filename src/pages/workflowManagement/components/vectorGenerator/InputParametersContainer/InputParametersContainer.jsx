@@ -14,6 +14,8 @@ import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
 import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -198,7 +200,7 @@ const InputParametersContainer = (props) => {
           </div>
           <div className={classes.parameterClose}>
             {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
-            <HvButton
+            <HvButtonWrapper {...AccessData.removeVecParam}
               id = "remove-vec-parameter"
               category="ghost"
               icon
@@ -207,7 +209,7 @@ const InputParametersContainer = (props) => {
               }}
             >
               <CloseXS iconSize="S"></CloseXS>
-            </HvButton>
+            </HvButtonWrapper>
            }
           </div>
         </div>
