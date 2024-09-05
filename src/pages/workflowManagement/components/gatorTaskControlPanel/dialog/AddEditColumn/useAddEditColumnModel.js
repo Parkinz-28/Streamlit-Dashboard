@@ -27,7 +27,7 @@ const useAddEditColumnModel = () => {
     }, [columnName, description]);
 
     const schemaDetails = {
-        name: yup.string()
+        name: yup.string().trim()
             .required(t("NameRequired"))
             .test('column-existance-validation', t("NameExists"), function (value) {
                 if(isEdit){
