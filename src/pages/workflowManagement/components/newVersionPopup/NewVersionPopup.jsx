@@ -15,6 +15,7 @@ import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
 import { HvTextAreaWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
+import useControlPermissionService from '@core/controls/useControlPermissionService';
 
 const useStyles = makeStyles((theme) => ({
   dropdownListContainer: {
@@ -113,6 +114,10 @@ const useStyles = makeStyles((theme) => ({
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     marginRight: '8px',
   },
+  disableRadioBtn:{
+    pointerEvents : 'none'
+  },
+
   selected: {
     borderRadius: '50%',
     border: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -165,6 +170,9 @@ const NewVersionPopup = (props) => {
     selectedOption,
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   } = useNewVersionPopup(props);
+
+  const { getControlPermission }=useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.newVersionNote.accessId);
 
   const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
   const obsoleteVersionClass = (data) => {
@@ -231,11 +239,11 @@ const NewVersionPopup = (props) => {
           <div className={classes.flexx}>
             <div
               id={COPYPREVIOUSVERSIONID}
-              className={classes.selectionButton}
+              className={` ${classes.selectionButton} ${!hasAccessPermission && classes.disableRadioBtn}`}
               onClick={() => handleOptionSelection(COPY)}
             >
               <div
-                className={`${classes.circle} ${
+                className={ `${classes.circle} ${
                   selectedOption === COPY ? classes.selected : ""
                 }`}
               />
@@ -243,7 +251,7 @@ const NewVersionPopup = (props) => {
             </div>
             <HvDropdown
               id="version"
-              disabled={showTemplatePopup || selectedOption !== COPY}
+              disabled={showTemplatePopup || selectedOption !== COPY || !hasAccessPermission}
               className={classes.dropdownWidth}
               classes={{ rootList: classes.dropdownListContainer }}
               singleSelectionToggle={false}
@@ -287,7 +295,7 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div>
-          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} > 
+          <div id={CREATEFROMTEMPLATEID} className={`${classes.optionButtonGroup} ${!hasAccessPermission && classes.disableRadioBtn}`} onClick={() => handleOptionSelection(TEMPLATE)} > 
             <div
               className={`${classes.circle} ${
                 selectedOption === TEMPLATE ? classes.selected : ""
@@ -297,7 +305,7 @@ const NewVersionPopup = (props) => {
           </div>
           <div
             id={CREATEFROMBLANKID}
-            className={classes.optionButtonGroup}
+            className={`${classes.optionButtonGroup} ${!hasAccessPermission && classes.disableRadioBtn}`}
             onClick={() => handleOptionSelection(BLANK)}
           >
             <div

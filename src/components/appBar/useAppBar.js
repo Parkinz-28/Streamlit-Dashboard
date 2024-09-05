@@ -42,7 +42,6 @@ const useAppBar = () => {
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
-  const workspaceId = useSelector((state) => state.workspaceStore.canvas?.workSpace?.workspaceId);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const projectInfo = useSelector(
@@ -117,7 +116,7 @@ const useAppBar = () => {
   const projectId = param[2]
 
   useSubscription(GET_CONTROL_PERMISSIONS,{
-    variables: { projectid: projectId || null, workspaceid: workspaceId || null },
+    variables: { projectid: projectId || null },
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
       dispatch(loadPermissions(data))
