@@ -2,7 +2,7 @@ import React from 'react';
 import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
+import { HvDropdown, HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import TaskControlIcon from '../../TaskControlIcon/TaskControlIcon';
 import useStyles from "./styles";
 import useAutoBindSources from './useAutoBindSources';

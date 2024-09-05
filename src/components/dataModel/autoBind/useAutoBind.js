@@ -221,7 +221,8 @@ const useAutoBind = () => {
         appliedMappings,
         selectedSourceNodes,
         buttonLoader,
-        setButtonLoader
+        setButtonLoader,
+        targetColumnSuggestions
     };
 };
 

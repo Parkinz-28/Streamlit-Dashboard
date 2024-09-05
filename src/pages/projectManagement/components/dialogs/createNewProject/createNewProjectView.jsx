@@ -360,7 +360,6 @@ function CreateNewProject(props) {
     isProjectNotArchived,
     isNewProject,
     approvalAuthority,
-    setIsPublicProject,
     approveRequest,
     setApproveReject,
     approveReject,
@@ -781,7 +780,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                hasAccess = {{customCondition: props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL, toDisable: approveReject}}
+                andAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject}
                 id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
@@ -827,7 +826,6 @@ function CreateNewProject(props) {
                 newStatus={props?.selectedProjectData?.new_visibility_status} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
                 reuesterEmail={props?.selectedProjectData?.requester_email}
-                setIsPublicProject={setIsPublicProject}
                 approveRequest={approveRequest}
                 setIsDirty={setIsDirty}
                 setApproveReject={setApproveReject}
@@ -891,8 +889,8 @@ function CreateNewProject(props) {
         </HvDialogContent>
         {isStandardApproved &&  
             <RequestBanner 
-              newStatus={props?.selectedProjectData?.new_visibility_status} 
               variant={'default'}
+              isPublic={isPublicProject}
             />}
         {isConfigChange && (
           <div className={styling.settingWarningStyle}>
@@ -902,7 +900,7 @@ function CreateNewProject(props) {
         )}
           <HvDialogActions>
             <HvButtonWrapper {...addStationData}
-              andAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+              orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
               id="cancel"
               category="ghost"
               onClick={handleCancelDialog}
@@ -910,7 +908,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButtonWrapper>
             <HvButtonWrapper {...addStationData}
-              andAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+              orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
               id="apply"
               onClick={(e) => {
                 handleStationCheck();
