@@ -178,7 +178,7 @@ const ProjectMemberDialog = (props) => {
 
     const renderRoleDesInput = (role, index) => {
         const labelContent = (
-            <div>
+            <div className={classes.field_inputValues_readOnly_wrap}>
                 <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 20) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
                     <HvTypography id={"roleDescription_value"} className={memberDialogCss.inputValuesReadOnly}>
                         {role?.role_desc}
@@ -202,7 +202,7 @@ const ProjectMemberDialog = (props) => {
 
     const renderRoleDropdown = (role, index) => {
         const roleLabel = (
-            <div>
+            <div className={classes.field_dropdownValues_readOnly_wrap}>
                 <HvTypography  id={"projectRole_value"} className={memberDialogCss.dropdownReadonly}>
                     {role?.project_role}
                 </HvTypography>
