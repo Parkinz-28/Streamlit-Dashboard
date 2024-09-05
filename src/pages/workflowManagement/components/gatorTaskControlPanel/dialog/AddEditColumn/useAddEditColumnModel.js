@@ -27,7 +27,7 @@ const useAddEditColumnModel = () => {
     }, [columnName, description]);
 
     const schemaDetails = {
-        name: yup.string().trim()
+        name: yup.string()
             .required(t("NameRequired"))
             .test('column-existance-validation', t("NameExists"), function (value) {
                 if(isEdit){
@@ -35,7 +35,7 @@ const useAddEditColumnModel = () => {
                 }
                 const column = gatorColumns?.find((col) => col.sourceDisplayName.toLowerCase() === value.toLocaleLowerCase())
                 return column === undefined;
-            }),
+            }).trim(),
     };
 
     const schema = yup.object().shape(schemaDetails);
