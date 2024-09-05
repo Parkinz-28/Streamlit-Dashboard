@@ -254,7 +254,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={!propsisProjectArchived && !isPublished && !isViewerRole}
+                                        nodesDraggable={hasAccessPermission && !isPublished}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}

@@ -656,12 +656,12 @@ function ComputingTaskControlPanelView(props) {
                   (isInputsHasAnyValidationErrors ||
                     validateVectorGeneratorFlag ||
                     hasFormulaErrors(inputMetaDataDetails)) ? (
-                  <HvButton id="warning" category="semantic" className={classes.validationErrorStyle}>
+                  <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} id="warning" category="semantic" className={classes.validationErrorStyle}>
                     <Fail />
                     <HvTypography>
                       {t("ValidationError")}
                     </HvTypography>
-                  </HvButton>
+                  </HvButtonWrapper>
                 ) : (
                   ""
                 )}

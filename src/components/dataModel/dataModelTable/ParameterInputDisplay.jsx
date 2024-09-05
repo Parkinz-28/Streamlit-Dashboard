@@ -207,14 +207,15 @@ function ParameterInputDisplay(props) {
                     ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}`}
               disableClear={true}
               onChange={(e) => {
-                setParameterInputVal(e?.target?.value);
-                if(!outdatedPopup){
-                  dispatch(setControlPanelDirty(true))
+                if(hasAccessPermission){
+                  setParameterInputVal(e?.target?.value);
+                  if(!outdatedPopup){
+                    dispatch(setControlPanelDirty(true))
+                  }
                 }
-                
               }}
               onBlur={(e) => {   
-                if (!isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked && !isPublished) { 
+                if (hasAccessPermission && !isexcutionSuccessorFailed && !isViewerRole && !isProjectArchived && !isCanvasLocked && !isPublished) { 
                   let parsedValue = e?.target?.value;
                   if (parameterDetails?.value?.value_type === COMPLEX) {
                       parsedValue = parsedValue?.replaceAll(' ', '');

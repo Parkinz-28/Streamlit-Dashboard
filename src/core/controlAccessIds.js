@@ -13,6 +13,11 @@ export const AccessData = {
     formaulaBindingAccess: { accessId: "formaulaBindingAccess", accessType: AccessType.enablement },
     autoBindAccess: { accessId: "autoBindAccess", accessType: AccessType.enablement },
     arresterTableAccess: { accessId: "arresterTableAccess", accessType: AccessType.enablement },
+    changeStage: { accessId: "changeStage", accessType: AccessType.enablement },
+    exportCanvasToExcel: { accessId: "exportCanvasToExcel", accessType: AccessType.enablement },
+    editInputPopup: { accessId: "editInputPopup", accessType: AccessType.enablement },
+    selectParameters: { accessId: "selectParameters", accessType: AccessType.enablement },
+    submitBtnUpdate: { accessId: "submit-btn-update", accessType: AccessType.enablement },
 
     stationName: { accessId: "stationName", accessType: AccessType.readOnly }, 
     editStationName: { accessId: "editStationName", accessType: AccessType.readOnly }, 

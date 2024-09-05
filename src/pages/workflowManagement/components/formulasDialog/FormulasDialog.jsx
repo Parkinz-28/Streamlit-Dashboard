@@ -12,6 +12,7 @@ import {
   HvTypography,
   HvLoading,
   HvSuggestions,
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
@@ -742,7 +743,7 @@ const FormulasDialog = (props) => {
         <HvDialogActions className={classes.actionStyle}>
           <HvGrid container>
             <HvGrid item xs={6}>
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.visibility} andAccess={loadingPredefinedLiplSipl || isPublished}
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} andAccess={loadingPredefinedLiplSipl || isPublished}
                 id="clear-all-btn"
                 variant="secondary"
                 startIcon={<Close />}
@@ -758,13 +759,13 @@ const FormulasDialog = (props) => {
               </HvButtonWrapper>
             </HvGrid>
             <HvGrid item xs={6} className={classes.actionBarStyles} gap="10px">
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.visibility}
+              <HvButton 
                 id="cancel-formula-btn"
                 variant="secondary"
                 onClick={cancelClickHandler}
               >
                 {t("CancelBtnLabel")}
-              </HvButtonWrapper>
+              </HvButton>
               <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl}
                 variant="secondary"
                 onClick={evaluateClickHandler}

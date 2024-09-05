@@ -2,6 +2,7 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import {
+  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
@@ -189,9 +190,9 @@ const ArresterTable = (props) => {
               {t("Edit")}
             </HvButtonWrapper>
           )}
-          <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
+          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
-          </HvButtonWrapper>
+          </HvButton>
           {!toggleTableArresterWindow ? (
             <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isPublished}
               onClick={() => {

@@ -29,6 +29,8 @@ import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
 import ExportTseToExcel from "./dialog/ExportTseToExcel";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function TSETaskControlPanelView(props) {
   const {
@@ -181,13 +183,13 @@ function TSETaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               {isInputsHasAnyValidationErrors ? (
-                <HvButton
+                <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                   category="semantic"
                   className={classes.validationErrorImg}
                 >
                   <Fail />
                   <HvTypography>{t("ValidationError")}</HvTypography>
-                </HvButton>
+                </HvButtonWrapper>
               ) : (
                 ""
               )}
@@ -204,15 +206,15 @@ function TSETaskControlPanelView(props) {
               {!loadingInOut && !isArchivedOrPublished && !isViewerRole && (
                 <>
                   {isEdit !== true ? (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Button"}
                       startIcon={<CompletedStep color={"atmo1"} />}
                       onClick={handleMarkAsCompleted}
                     >
                       {t("MarkAsCompleted")}
-                    </HvButton>
+                    </HvButtonWrapper>
                   ) : (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Edit-Button"}
                       icon
                       category="ghost"
@@ -221,7 +223,7 @@ function TSETaskControlPanelView(props) {
                       className={classes.editBtnStyle}
                     >
                       {t("Edit")}
-                    </HvButton>
+                    </HvButtonWrapper>
                   )}
                 </>
               )}

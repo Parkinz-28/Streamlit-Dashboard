@@ -899,14 +899,13 @@ function CreateNewProject(props) {
           </div>
         )}
           <HvDialogActions>
-            <HvButtonWrapper {...addStationData}
-              orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+            <HvButton
               id="cancel"
               category="ghost"
               onClick={handleCancelDialog}
             >
               {t("Cancel")}
-            </HvButtonWrapper>
+            </HvButton>
             <HvButtonWrapper {...addStationData}
               orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
               id="apply"

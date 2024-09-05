@@ -32,6 +32,9 @@ import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
 import NewDataDialogView from "./dialog/NewDataDialogView";
 import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+
 function GatorTaskControlPanelView(props) {
   const {
     anchorEl,
@@ -518,18 +521,18 @@ function GatorTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               {isInputsHasAnyValidationErrors ? (
-                <HvButton category="semantic" className={classes.validationErrorStyle}>
+                <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} category="semantic" className={classes.validationErrorStyle}>
                    <Fail/>
                   <HvTypography>
                     {t("ValidationError")}
                   </HvTypography>
-                </HvButton>
+                </HvButtonWrapper>
               ) : (
                 ""
               )}
               {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !isProjectArchived && !isPublished &&  !isViewerRole && (
                 <>
-                <HvButton
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id="formula-btn"
                     onClick={()=>{addRowClickHandler()}}
                     variant="secondary"
@@ -546,8 +549,8 @@ function GatorTaskControlPanelView(props) {
                   >
                     {t("AddParameter")}
                     
-                  </HvButton>
-                  <HvButton
+                  </HvButtonWrapper>
+                  <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id="addColumn-btn"
                     onClick={()=>{addColumnClickHandler()}}
                     variant="secondary"
@@ -563,13 +566,13 @@ function GatorTaskControlPanelView(props) {
                   >
                     {t("AddColumn")}
                     
-                  </HvButton>
+                  </HvButtonWrapper>
                   <HvButton
                     category="semantic"
                     className={classes.splitter}
                   ></HvButton>
                   
-                  <HvButton
+                  <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id="autoBind-gators"
                     onClick={()=>autoBindClickHandler()}
                     variant="secondary"
@@ -585,8 +588,8 @@ function GatorTaskControlPanelView(props) {
                   >
                     {t("AutoBind")}
                     
-                  </HvButton>
-                  <HvButton
+                  </HvButtonWrapper>
+                  <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id="formula-btn"
                     onClick={handleFormulasButtonClick}
                     variant="secondary"
@@ -604,7 +607,7 @@ function GatorTaskControlPanelView(props) {
                     }
                   >
                     {t("Formulas")}
-                  </HvButton>
+                  </HvButtonWrapper>
                   {!isPublished && !isProjectArchived && <HvButton
                       category="semantic"
                       className={classes.splitter}
@@ -615,22 +618,22 @@ function GatorTaskControlPanelView(props) {
                 !isPublished && !isViewerRole &&
                 !isProjectArchived && isAggregator &&
                 (tabelStatus === aggregatorPanelStatus.Draft ? (
-                  <HvButton
+                  <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id={t("Edit")}
                     startIcon={<Edit color={"atmo1"} />}
                     category={"secondary"}
                     onClick={editData}
                   >
                     {t("Edit")}
-                  </HvButton>
+                  </HvButtonWrapper>
                 ) : (
-                  <HvButton
+                  <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id={t("Done")}
                     startIcon={<CompletedStep color={"atmo1"} />}
                     onClick={saveCanvasData}
                   >
                     {t("Done")}
-                  </HvButton>
+                  </HvButtonWrapper>
                 ))}
               {!isLoading && !isViewerRole &&
                 !isProjectArchived && !isPublished &&
@@ -644,24 +647,24 @@ function GatorTaskControlPanelView(props) {
                           isPublishedOutdated && pulledStatus !== integratorStatus.Latest ? 
                           <>
                           <HvTypography>{`${studyName} ${t('version')} ${showVersion?.version_num} ${t('OutdatedWarningMsg', {studyName})}`}</HvTypography>
-                          <HvButton
+                          <HvButtonWrapper {...AccessData.inputPanelAccess}
                           category="ghost"
                           classes={{ ghost: classes.updateButton }}
                           onClick={handleUpdatePulledData}
                         >
                           {t("UpdateAnywayButton")}
-                        </HvButton>
+                        </HvButtonWrapper>
                         </>
                         :
                         <>
                         <HvTypography>{t("NewDataAvailable")}</HvTypography>
-                        <HvButton
+                        <HvButtonWrapper {...AccessData.inputPanelAccess}
                           category="ghost"
                           classes={{ ghost: classes.updateButton }}
                           onClick={handleUpdatePulledData}
                         >
                           {t("updateBtnTitle")}
-                        </HvButton>
+                        </HvButtonWrapper>
                         </>
                         }
                         
