@@ -110,6 +110,7 @@ const ParameterToleranceInput = ({
   readOnly,
   onBlur,
   styling,
+  isPublished
 }) => (
   <HvTooltip
     title={
@@ -120,7 +121,7 @@ const ParameterToleranceInput = ({
       )
     }
   >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
       id={id}
       inputProps={{ autoComplete: "off" }}
       className={styling?.inputMinBoxContainer}
@@ -431,6 +432,7 @@ const Parameter = (props) => {
               defaultValue={initInputValues[parameterKey]?.tolPctMin}
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
+              isPublished = {isPublished }
               onBlur={(e) => {
                 if (!readOnly) {
                   const parsedValue = getParsedValues(e?.target?.value);
@@ -470,6 +472,7 @@ const Parameter = (props) => {
                 }
               }}
               styling={styling}
+              isPublished={isPublished}
             />
           </div>
         )}

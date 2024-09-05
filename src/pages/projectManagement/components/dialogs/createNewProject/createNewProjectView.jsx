@@ -10,7 +10,8 @@ import {
   HvLabel,
   HvTypography,
   HvPanel,
-  HvTooltip
+  HvTooltip,
+  HvButton
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";

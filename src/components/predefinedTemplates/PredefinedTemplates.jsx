@@ -57,7 +57,8 @@ const PredefinedTemplatesPopup = (props) => {
     setDesChanged,
     setIsPublicChanged,
     previousValueID,
-    setPreviousValueID
+    setPreviousValueID,
+    disabled
   } = usePredefinedTemplate();
 
 
@@ -479,7 +480,7 @@ const PredefinedTemplatesPopup = (props) => {
                             )}
                           </div>
                           {
-                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement} andAccess={!value.is_public_template}
+                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement} andAccess={!disabled && value.is_public_template}
                               id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}
