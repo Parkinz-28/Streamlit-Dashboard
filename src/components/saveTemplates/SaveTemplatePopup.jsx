@@ -201,7 +201,7 @@ const SaveTemplatePopup = (props) => {
                 placeholder={t("EnterName")}
                 inputProps={{ autoComplete: "off" }}
                 onBlur={(e) =>{
-                  setValue(NAME_SCHEMA, e.target.value, {
+                  setValue(NAME_SCHEMA, e.target.value?.trim(), {
                     shouldValidate: true,
                     shouldDirty: true
                   });
@@ -229,7 +229,7 @@ const SaveTemplatePopup = (props) => {
                 defaultValue={props.enable ? props?.name?.template_desc : ""}
                 statusMessage={errors?.description ? errors?.description?.message : ""}
                 onBlur={(e) => {
-                setValue(DESCRIPTION, e.target.value, {
+                setValue(DESCRIPTION, e.target.value?.trim(), {
                   shouldValidate: true,
                   shouldDirty: true
                 });
