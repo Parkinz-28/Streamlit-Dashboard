@@ -5,12 +5,16 @@ const initialState = {
   isMemberDialogDirty: false,
   assignedToYouProjectsData: "",
   pinnedProjectsData: null,
+  visibilityTempData: [],
 };
 
 export const projectManagementSlice = createSlice({
   name: "projectDetailsSaveInfo",
   initialState,
   reducers: {
+    setVisibilityTempData: (state,action) => {
+      state.visibilityTempData = action.payload;
+    },
     setPinnedProjectsData: (state,action) => {
       state.pinnedProjectsData = action.payload;
     },
@@ -27,6 +31,8 @@ export const projectManagementSlice = createSlice({
 });
 
 export const {
+  visibilityTempData,
+  setVisibilityTempData,
   setPinnedProjectsData,
   pinnedProjectsData,
   assignedToYouProjectsData,

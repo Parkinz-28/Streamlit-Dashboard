@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 import {
   HvGrid,
   HvButton,
@@ -18,7 +19,9 @@ import {
   FILTER_SELECTION_LIST,
   DATE,
   DROPDOWN_MENU,
+  VISIBILITY
 } from "@core/constants";
+import { VisibilityPoppersView } from "./components/visibilityPopper/VisibilityPoppersView";
 
 function TagFilters(props) {
   const {
@@ -35,6 +38,7 @@ function TagFilters(props) {
     setFilterGroupOpen,
     selectedFilter,
     setSelectedFilter,
+    visibilityFilterClick
   } = useFilter();
   const { t } = useTranslation();
   const elementDetails = document
@@ -121,7 +125,18 @@ function TagFilters(props) {
   });
 
   const popperDisplay = () => {
-    if (showPoppers.date) {
+    if (showPoppers.visibility) {
+      return (
+        <VisibilityPoppersView
+          setShowContextMenu={setShowContextMenu}
+          setAnchorEl={setAnchorEl}
+          applyFilterData={props.applyFilterData}
+          setApplyFilterData={props.setApplyFilterData}
+          setApplyHandler={setApplyHandler}
+          setFilterGroupOpen={setFilterGroupOpen}
+        />
+      );
+    } if (showPoppers.date) {
       return (
         <DatePopperView
           setShowContextMenu={setShowContextMenu}
@@ -164,7 +179,15 @@ function TagFilters(props) {
               <HvSelectionList
                 className={styling.selectionList}
                 id={FILTER_SELECTION_LIST}
-              >
+              > 
+                <HvListItem
+                  value={VISIBILITY}
+                  onClick={(event) => {
+                    visibilityFilterClick(event);
+                  }}
+                >
+                  {t("Visibility")}
+                </HvListItem>
                 <HvListItem
                   value={DATE}
                   onClick={(event) => {
@@ -198,5 +221,12 @@ function TagFilters(props) {
     </HvGrid>
   );
 }
+
+TagFilters.propTypes = {
+  setApplyFilterData: PropTypes.func,
+  applyFilterData:  PropTypes.object
+};
+
+TagFilters.defaultProps = {};
 
 export default React.memo(TagFilters);
