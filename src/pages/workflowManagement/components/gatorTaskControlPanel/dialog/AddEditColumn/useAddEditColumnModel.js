@@ -35,7 +35,7 @@ const useAddEditColumnModel = () => {
                 }
                 const column = gatorColumns?.find((col) => col.sourceDisplayName.toLowerCase() === value.toLocaleLowerCase())
                 return column === undefined;
-            }),
+            }).trim(),
     };
 
     const schema = yup.object().shape(schemaDetails);

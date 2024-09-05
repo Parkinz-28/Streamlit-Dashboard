@@ -636,7 +636,7 @@
   "RoleDescription": "Role description",
   "ProjectRole": "Project role *",
   "RoleDesc": "Role Description",
-  "ProjectMemberRole": "Project Role",
+  "ProjectMemberRole": "Project Role *",
   "EnterMemberDescripton": "Enter description",
   "ProjectMemberDescription": "Describe the role the member has in this project.",
   "Member": "Member",
