@@ -669,7 +669,7 @@ function ComputingTaskControlPanelView(props) {
                   !isArchivedOrPublished &&
                   !loadingInOut && !isLoading &&
                   executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
-                    <HvButtonWrapper {...AccessData.discardDraftBtnText}
+                    <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
                       id={"discard-draft-btn"}
                       className={classes.discardBtn}
                       category="semantic"

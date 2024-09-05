@@ -143,7 +143,7 @@ function ParameterInputDisplay(props) {
           ) : (
           !parameterDetails?.value?.restrictBinding && (
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
-            andAccess={currentExecutingStatus || isPreliminaryApproved ||
+            andAccess={isPublished || currentExecutingStatus || isPreliminaryApproved ||
               (initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed}
             tabIndex={-1}

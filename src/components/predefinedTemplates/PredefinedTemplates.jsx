@@ -283,9 +283,9 @@ const PredefinedTemplatesPopup = (props) => {
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
   const nodeDataList = [
-    { label: t("Edit"), id: "edit-template", icon: <Edit/> },
+    { label: t("Edit"), id: 0, icon: <Edit/> },
     {
-      label: t("Delete"), id: "delete-template", icon: <Delete color={["acce3", "acce1"]}/>,
+      label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
     },
   ];
   

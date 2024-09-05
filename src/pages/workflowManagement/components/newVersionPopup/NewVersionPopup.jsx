@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
-import { HvTextAreaWrapper } from '@core/controls/Wrappers';
+import { HvTextAreaWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 
@@ -332,11 +332,11 @@ const NewVersionPopup = (props) => {
           {t("Cancel")}
         </HvButton>
         {charCount > 1500 ? (
-          <HvButton id="based-version-btn">{t("CreateVersion")}</HvButton>
+          <HvButtonWrapper {...AccessData.newVersionNote} id="based-version-btn">{t("CreateVersion")}</HvButtonWrapper>
         ) : (
-          <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
+          <HvButtonWrapper {...AccessData.newVersionNote} onClick={handleCreateVersionAction} id="based-version-btn">
             {t("CreateVersion")}
-          </HvButton>
+          </HvButtonWrapper>
         )}
       </HvDialogActions>
     </HvDialog>

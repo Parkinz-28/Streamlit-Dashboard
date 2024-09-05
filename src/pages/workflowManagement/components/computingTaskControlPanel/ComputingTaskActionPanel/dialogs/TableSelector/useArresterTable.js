@@ -546,14 +546,14 @@ const useArresterTable = (props) => {
     availableNodesForBinding,
     initArresterInputData,
     autoBindClickHandler,
-    isArchivedOrPublished,
     label,
     studyResourceGroupId,
     currentSharingParam,
     insertValueToggle,
     toggleTableArresterWindow,
     saveEdgesInStorage,
-    generateArresterData
+    generateArresterData,
+    isPublished
   };
 };
 export default useArresterTable;
