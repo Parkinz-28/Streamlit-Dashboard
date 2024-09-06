@@ -165,7 +165,7 @@ function CalculateButton(props) {
       {!calculating && (
         <>
           {!isViewerRole && props.newCalculateButtonVisible && !isArchivedOrPublished? (
-            <HvButton
+            <HvButtonWrapper {...AccessData.newCalculation}
               id="new_calculation"
               category="ghost"
               startIcon={<Add />}
@@ -173,7 +173,7 @@ function CalculateButton(props) {
               onClick={enableInputControlPanel}
             >
               {t("NewCalculation")}
-            </HvButton>
+            </HvButtonWrapper>
           ) : ( !isArchivedOrPublished && !isViewerRole &&
             <HvButtonWrapper {...AccessData.calculate}
               id="calculate"

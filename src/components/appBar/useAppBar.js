@@ -83,7 +83,7 @@ const useAppBar = () => {
     if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if ((!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
+    if ((isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
       return
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
@@ -154,7 +154,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if (!workSpaceSliceInfo.isWorkSpaceSavedOrNot || isDirty) {
+    if (isDirty) {
       setAnchorEl(null);
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }

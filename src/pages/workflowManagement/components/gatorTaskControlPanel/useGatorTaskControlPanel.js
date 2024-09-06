@@ -67,15 +67,13 @@ const useGatorTaskControlPanel = (props) => {
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
   const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
-  const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
-      saveButton: store?.isWorkSpaceSavedOrNot,
       workspaceOutdated: store?.workspaceOutdated
     })
   );
-  const {outdatedPopup, workSpaceId, saveButton, workspaceOutdated} = useSelector(getWorkSpaceSaveInfo)
+  const {outdatedPopup, workSpaceId, workspaceOutdated} = useSelector(getWorkSpaceSaveInfo)
   const getGatorStore = createSelector(
     (state)=> state.gatorStore,(store) => ({
         gatorRenderData: store.gatorRenderData,
@@ -147,9 +145,6 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (selectedTaskNodeDetails) {
-      if(!saveButton){
-        handleSaveFunc();
-      }
       setDisplayPanel(true);     
     } else {
       setDisplayPanel(false);
@@ -158,7 +153,7 @@ const useGatorTaskControlPanel = (props) => {
 
   useEffect(() => {
     if (
-      (saveButton && isAggregatorPanelDirty && !saveDraftFlag) || autoSave || isAddOrDeleteCol
+      (isAggregatorPanelDirty && !saveDraftFlag) || autoSave || isAddOrDeleteCol
     ) {
       saveData();
     }
@@ -300,15 +295,11 @@ const useGatorTaskControlPanel = (props) => {
   };
 
   const handleUpdatePulledData = () => {
-    if (!saveButton && pulledStatus === integratorStatus.Outdated) {
-      handleSaveFunc();
+    if (pulledStatus === integratorStatus.Outdated) {
       setOpenNewDataView(true);
     } else if (pulledStatus === integratorStatus.Outdated) {
       setOpenNewDataView(true);
-    } else if (saveButton) {
-      getUpdatedDataForIntegrator();
     } else {
-      handleSaveFunc();
       getUpdatedDataForIntegrator();
     }
   };
@@ -361,8 +352,7 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const saveCanvasData = () => {
-    if (!saveButton && !isInputsHasAnyValidationErrors) {
-      handleSaveFunc(saveData);
+    if (!isInputsHasAnyValidationErrors) {
       setSaveDraftFlag(true);
     }
     else{

@@ -12,7 +12,7 @@ import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@
 import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useSaveDraft = (props) => {
-  const { handleSaveDraftResponse, outputToggle, setOutputToggle, handleSaveClick } = props;
+  const { handleSaveDraftResponse, outputToggle, setOutputToggle } = props;
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [updateDraftData] = useMutation(SAVE_DRAFT_DATA);
   const [searchParams] = useSearchParams();
@@ -29,7 +29,6 @@ const useSaveDraft = (props) => {
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const getEdges = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getEdges);
-  const isWorkSpaceSavedOrNot = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
   const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
   const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
@@ -49,7 +48,7 @@ const useSaveDraft = (props) => {
 
   // useEffect to call saveDraft function on canvas save call 
   useEffect(() => {
-    if (isWorkSpaceSavedOrNot && isDirty && !saveDraftFlag && updatedAt !== "") {
+    if (isDirty && !saveDraftFlag && updatedAt !== "") {
       saveApiHandler();
     }
   }, [saveDraftStatus]);
@@ -102,15 +101,9 @@ const useSaveDraft = (props) => {
 
   // Save draft data
   const handleSaveDraftClick = (shouldDisplayToastMessage = true) => {
-    if (!isWorkSpaceSavedOrNot) {
-      handleSaveClick(saveApiHandler(shouldDisplayToastMessage), !triggerSaveControlPanel);
-      setSaveDraftFlag(true);
-    }
-    else {
       setSaveDraftFlag(false);
       saveApiHandler(shouldDisplayToastMessage);
       dispatch(setControlPanelStatus(false));
-    }
     if (outputToggle) {
       setOutputToggle(false);  //seting outputToggle to false if it's true
     }

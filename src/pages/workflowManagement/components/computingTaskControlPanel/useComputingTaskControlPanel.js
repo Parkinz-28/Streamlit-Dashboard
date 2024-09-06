@@ -16,7 +16,7 @@ import { setPropValue } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useGenerateArresterData, { arresterTaskIdExists, getFilterdData } from "@core/utilities/arresterTableUtilities";
-import { displayFormulaIcon, setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { displayFormulaIcon, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { hideVectorGenerator, showVectorGenerator, updateSelectedNodeInputDetails, updateTaskDetails, updateFormulaVariablesInControlPanel, resetSelectedNode, updateVectorDetailsInInput, initiateCalculation, controlPanelClose, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -49,8 +49,6 @@ const useComputingTaskControlPanel = (props) => {
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
   );
 
-  const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
-  const saveButton = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
   const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
@@ -175,7 +173,7 @@ const useComputingTaskControlPanel = (props) => {
   },[]);
 
   useEffect(()=>{
-    if(formulaButtonClicked && saveButton){
+    if(formulaButtonClicked){
       setFormulaButtonClicked(false);
       let requiredDetails = {};
       setRequiredVariableDetails({})
@@ -196,7 +194,7 @@ const useComputingTaskControlPanel = (props) => {
       saveEdgesInStorage()
       setShowFormulaDialog(true)
     }
-  },[formulaButtonClicked, saveButton]);
+  },[formulaButtonClicked]);
 
   useEffect(() => {
     setExecutionStatus(currentStatus);
@@ -214,9 +212,6 @@ const useComputingTaskControlPanel = (props) => {
   //rework
   useEffect(() => {
     if (nodeDetails) {
-      if(!saveButton){
-        handleSaveFunc();
-      }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
@@ -486,26 +481,15 @@ const useComputingTaskControlPanel = (props) => {
      * To Open the MinMax Dialog on Add Parameters click
   */
   const onAddParameterClick = () => {
-    if (!saveButton) {
-      handleSaveConfirmation();
-    }
-    else {
-      setOpenMinMaxDialog(true);
-    }
+    setOpenMinMaxDialog(true);
   }
 
   const onGenerateTableClick = () => {
     saveEdgesInStorage()
-    if (!saveButton) {
-      handleSaveConfirmation();
-    }
-    else {
-      setShowArresterTable(true);
-    }
+    setShowArresterTable(true);
   }
 
   const handleSaveConfirmation = () => {
-    handleSaveFunc();
     if(arresterTaskIdExists(studyResourceGroupId)){
       setShowArresterTable(true);
     }else{
@@ -616,10 +600,6 @@ const useComputingTaskControlPanel = (props) => {
           dispatch(setonClickDiscardButton(false));
           displaySuccessSnackBar(t("DiscardDraftMsg"));
           enableOrDisableParameters(res.data.get_task_instance_data[0]);
-          if(initialEdges !== currEdges.length)
-            dispatch(setWorkSpaceStatus(false));
-          else if(foundNodes.length !== 0 && (initialEdges === currEdges.length))
-            dispatch(setWorkSpaceStatus(false));
       }
       })
       setIsDiscard(true);
@@ -672,12 +652,9 @@ const useComputingTaskControlPanel = (props) => {
     dispatch(updateFormulaVariablesInControlPanel({formulaExpressions, formulaVariables, aliasesData}))
   }
   
-  const displayFormulaDialogWindow = useCallback(() => {
+  const displayFormulaDialogWindow = () => {
     setFormulaButtonClicked(true);
-    if(!saveButton){
-      handleSaveFunc();
-    }
-  },[saveButton])
+  }
 
   const hasFormulaErrors = (inputMetaDataDetails) => {
     return (
@@ -735,7 +712,6 @@ const useComputingTaskControlPanel = (props) => {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
-    handleSaveFunc
   };
 };
 

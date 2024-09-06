@@ -340,7 +340,7 @@ const useStyles = makeStyles((theme) => ({
         }
     },
     field_userRoleDescription_ForDesktop_Uapp: {
-        width: "31.3%",
+        width: "31.4%",
         paddingRight: "7px",
         "& .HvBaseInput-inputRootDisabled" : {
             background: "none"
@@ -359,13 +359,19 @@ const useStyles = makeStyles((theme) => ({
             height: "32px"
         }
     },
+    field_dropdownValues_readOnly_wrap: {
+        width: "20%"
+    },
     field_dropdownValues_readOnly: {
-        width: "20%",
-        margin: "8px 0px 0 20px !important",
+        width: "100%",
+        margin: "8px 0 0",
+    },
+    field_inputValues_readOnly_wrap: {
+        width: "30%"
     },
     field_inputValues_readOnly: {
-        width: "20vw",
-        margin: "8px 0px 0 20px",
+        width: "100%",
+        margin: "8px 0 0",
         wordWrap: "break-word",
     },
     noResultFound: {

@@ -24,3 +24,8 @@ export const minutesDiff = (dateTimeValue2, dateTimeValue1) => {
   differenceValue /= SESSION_EXPIRY_DURATION;
   return Math.abs(Math.round(differenceValue));
 };
+
+export const visibilityLableArray = (selectedVisibilityData) => {
+  const data = selectedVisibilityData?.filter(element => element?.selected === true);
+  return data?.map(item => item?.label) || [];
+}

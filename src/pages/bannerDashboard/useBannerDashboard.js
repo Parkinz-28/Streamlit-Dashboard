@@ -9,7 +9,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { ENTER, BANNER_VARIENT_MAP } from "@core/constants";
 import { UPDATE_BANNER_SETTINGS } from "@core/services/dataService/projects/mutations";
 import { GET_BANNER_TYPE, GET_BANNER } from "@core/services/dataService/shared/queries";
-import { setHomeButtonClicked, setWorkSpaceStatus, setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setHomeButtonClicked, setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useNavigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
@@ -208,7 +208,6 @@ const useBannerDashboard = () => {
       e?.preventDefault();
     }
     let getBannerResponse;
-    dispatch(setWorkSpaceStatus(true));
     dispatch(setProjectIconClick(false));
     dispatch(setHomeButtonClicked(false));
     const getType = Object.keys(BANNER_VARIENT_MAP).find(key => ((BANNER_VARIENT_MAP[key] === updatedBanner.type)));
@@ -240,7 +239,6 @@ const useBannerDashboard = () => {
   const handleTypeChange = (value) => {
     setIsDirty(true);
     setUpdatedBanner(prevState => ({ ...prevState, ["type"]: BANNER_VARIENT_MAP[value] || value?.toLowerCase() }));
-    dispatch(setWorkSpaceStatus(false));
   };
 
   /**
@@ -249,7 +247,6 @@ const useBannerDashboard = () => {
   const handleSwitch = () => {
     setIsDirty(true);
     setUpdatedBanner(prevState => ({ ...prevState, ["bannerActivate"]: !updatedBanner.bannerActivate }));
-    dispatch(setWorkSpaceStatus(false));
     if (updatedBanner.bannerActivate === true) {
       clearErrors(controlerName.endDate);
       clearErrors(controlerName.startDate);
@@ -262,12 +259,10 @@ const useBannerDashboard = () => {
   const bannerTextOnChange = (event) => {
     setIsDirty(true);
     const targetValue = event.target.value;
-    dispatch(setWorkSpaceStatus(false));
     setUpdatedBanner(prevState => ({ ...prevState, ["bannerText"]: targetValue }));
   };
 
   const onConfirmation = () => {
-    dispatch(setWorkSpaceStatus(true));
     dispatch(setHomeButtonClicked(false));
     Navigate(`/${ROUTECONSTANT.PROJECT}`);
   };
@@ -286,12 +281,10 @@ const useBannerDashboard = () => {
     setValue(name, date, {
       shouldValidate: true,
     });
-    dispatch(setWorkSpaceStatus(false));
   };
 
   const handleTimeChange = (time, name) => {
     setIsDirty(true);
-    dispatch(setWorkSpaceStatus(false));
     setValue(name, time, {
       shouldValidate: true,
     });

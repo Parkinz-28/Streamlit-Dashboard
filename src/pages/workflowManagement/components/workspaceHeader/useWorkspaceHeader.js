@@ -54,13 +54,12 @@ const useWorkspaceHeader = (props) => {
       workSpaceId: workSpaceSaveInfo?.workSpaceId,
       allVersions:  workSpaceSaveInfo?.allVersions,
       majorVersion: workSpaceSaveInfo?.majorVersion,
-      isWorkSpaceSavedOrNot: workSpaceSaveInfo?.isWorkSpaceSavedOrNot,
       isCurrentVersionPublished: workSpaceSaveInfo?.isCurrentVersionPublished,
       showVersionPopup: workSpaceSaveInfo?.showVersionPopup
     })
   );
 
-  const { openPublishDialog, workSpaceId, allVersions, majorVersion, isWorkSpaceSavedOrNot, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
+  const { openPublishDialog, workSpaceId, allVersions, majorVersion, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
 
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
@@ -120,7 +119,7 @@ const useWorkspaceHeader = (props) => {
     if (data?.study_id !== props.studyId && majorVersion.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if (props.isDirty === true || isWorkSpaceSavedOrNot === false) {
+    if (props.isDirty === true) {
       dispatch(setIsStudyClicked(true));
       if (data?.study_id !== props.studyId) {
         props.setStudy(data);
@@ -131,20 +130,14 @@ const useWorkspaceHeader = (props) => {
         props.setOpenDrawer(false);
         dispatch(controlPanelClose());
         props.setStudy(data);
-        if (!props.saveButton && latestUpdatedWorkspaceTime?.workspace[0]?.updated_at === updatedAt) {
-          if (data?.study_id !== props.studyId) {
-            props.headerChangeHandler(STUDY);
-            props.setIndex(index)
-          }
-        } else {
-          sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-          props.setSelection(index)
-          props.setStudyId(data.study_id);
-          dispatch(setSelectedNodeDetails({}));
-          navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${majorVersion}`);
+        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+        props.setSelection(index)
+        props.setStudyId(data.study_id);
+        dispatch(setSelectedNodeDetails({}));
+        navigate(`/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${data.short_name}/V${majorVersion}`);
         }
       }
-    }
+    
   };
 
   //Below function is called on clicking Delete Version button 
@@ -193,9 +186,6 @@ const useWorkspaceHeader = (props) => {
     if (props.isDirty) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
       displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
-    } else if (!props.saveButton) {
-      props.handleSaveClick();
-      dispatch(setShowVersionPopup(true));
     } else {
       dispatch(setShowVersionPopup(true));
     }
@@ -216,7 +206,7 @@ const useWorkspaceHeader = (props) => {
       return;
     } else {
       props.setShowPaneContext(false);
-      if (!props.saveButton || props.isDirty) {
+      if (props.isDirty) {
         props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
       } else {
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
@@ -242,12 +232,7 @@ const useWorkspaceHeader = (props) => {
         dispatch(setSelectedNodeDetails({}));
         break;
       case SAVE_TEMPLATE:
-        if (!props.saveButton) {
-          props.handleSaveClick();
           setOpenSaveTemplatePopup(true);
-        } else {
-          setOpenSaveTemplatePopup(true);
-        }
         break;
       case DELETE_VERSIONS: 
         displayOKDefaultConfirmation({ 
@@ -255,12 +240,8 @@ const useWorkspaceHeader = (props) => {
           onSubmitCallBackFn:() => { handleDeleteVersion() } 
         });
         break;
-      case EXPORT_CANVAS: if (!props.saveButton) {
-        props.handleSaveClick();
-        handleConfirmationPopUp()
-      } else {
+      case EXPORT_CANVAS: 
         handleConfirmationPopUp();
-      }
         break;
       case TASK_UPGRADE:
         dispatch(setOpenTaskUpgradeDialog(true))
@@ -280,10 +261,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handlePublishDialog = () => {
-    if(!isWorkSpaceSavedOrNot){
-      props.handleSaveClick();
-    } 
-    if((isAggregatorPanelDirty || props?.isDirty) && isWorkSpaceSavedOrNot){
+    if(isAggregatorPanelDirty || props?.isDirty){
       dispatch(setIsPublishButtonClicked(true))
     }else{
       dispatch(setPublishDialog(!openPublishDialog));
@@ -295,7 +273,7 @@ const useWorkspaceHeader = (props) => {
     if (majorVersion?.length !== 0 || majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if (props?.isDirty === true || isWorkSpaceSavedOrNot === false) {
+    if (props?.isDirty === true) {
       dispatch(setIsDashboardButtonClicked(true));
     } else {
         navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);

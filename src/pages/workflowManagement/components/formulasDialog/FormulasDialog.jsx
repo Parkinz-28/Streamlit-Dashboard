@@ -12,6 +12,7 @@ import {
   HvTypography,
   HvLoading,
   HvSuggestions,
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { makeStyles, useTheme } from "@mui/styles";
@@ -44,6 +45,7 @@ import {
 import { HvButtonWrapper, HvInputWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { useSelector } from "react-redux";
 
 const FormulasDialog = (props) => {
   const theme = useTheme();
@@ -51,6 +53,8 @@ const FormulasDialog = (props) => {
   const appStyles = defaultAppStyles();
   const { getControlPermission }=useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.formaulaBindingAccess.accessId);
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+
 
   const {
     formulaVariables,
@@ -347,7 +351,7 @@ const FormulasDialog = (props) => {
                   }
                 >
                   <div>
-                    <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={ isArchivedOrPublished || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
+                    <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={ isPublished || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed }
                       id="formula-variable"
                       value={e.name}
                       onChange={(e, val) => updateVariableName(val, index)}
@@ -423,7 +427,7 @@ const FormulasDialog = (props) => {
                   </HvTooltip>
                 ) : (
                   <div className={classes.bindingButtonStyle}>
-                    <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={isArchivedOrPublished || e.errors || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
+                    <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={isPublished || e.errors || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
                       category="ghost"
                       icon
                       onClick={() => bindingIconClickHandler(e)}
@@ -470,7 +474,7 @@ const FormulasDialog = (props) => {
                   >
                     <div>
                         <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly}
-                          andAccess={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
+                          andAccess={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed || isPublished}
                           id="formula-binded-value"
                           className={`${appStyles.inputDefaultStyle} ${classes.variableValueBoxStyles}`}
                           value={e.value}
@@ -486,7 +490,7 @@ const FormulasDialog = (props) => {
                 )}
               </HvGrid>
               <HvGrid item xs={1} md={1} className={classes.bindingIconStyles}>
-                <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed}
+                <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed || isPublished}
                   id="remove-variable-btn"
                   icon
                   variant="secondaryGhost"
@@ -688,7 +692,7 @@ const FormulasDialog = (props) => {
                       {displayVariableInput()}
                     </div>
                     <div>
-                      <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
+                      <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess = {isPublished}
                         startIcon={<Add />}
                         variant="secondary"
                         className={
@@ -739,7 +743,7 @@ const FormulasDialog = (props) => {
         <HvDialogActions className={classes.actionStyle}>
           <HvGrid container>
             <HvGrid item xs={6}>
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.visibility} andAccess={loadingPredefinedLiplSipl || isArchivedOrPublished}
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} andAccess={loadingPredefinedLiplSipl || isPublished}
                 id="clear-all-btn"
                 variant="secondary"
                 startIcon={<Close />}
@@ -755,13 +759,13 @@ const FormulasDialog = (props) => {
               </HvButtonWrapper>
             </HvGrid>
             <HvGrid item xs={6} className={classes.actionBarStyles} gap="10px">
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.visibility}
+              <HvButton 
                 id="cancel-formula-btn"
                 variant="secondary"
                 onClick={cancelClickHandler}
               >
                 {t("CancelBtnLabel")}
-              </HvButtonWrapper>
+              </HvButton>
               <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl}
                 variant="secondary"
                 onClick={evaluateClickHandler}
@@ -781,7 +785,7 @@ const FormulasDialog = (props) => {
                   {t("EvaluateBtnLabel")}
                 </HvTypography>
               </HvButtonWrapper>
-              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isArchivedOrPublished}
+              <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement} andAccess={loadingPredefinedLiplSipl || isPublished}
                 className={
                   isArchivedOrPublished || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success ||
                     props.currentNodeStatus === taskExecutionStatus.Failed

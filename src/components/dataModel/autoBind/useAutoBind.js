@@ -7,7 +7,6 @@ import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AGGREGATOR, INTEGRATOR } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { createSelector } from "@reduxjs/toolkit";
 import useDisplayMessage from "./autobind.utils";
@@ -103,7 +102,6 @@ const useAutoBind = () => {
             if (submitCallBackFunc) {
                 setButtonLoader(false);
                 submitCallBackFunc(appliedMappings, targetColumnKey);
-                dispatch(setWorkSpaceStatus(false));
                 return;
             }
             let [applied, skipped] = [appliedMappings.length, 0];
@@ -192,7 +190,6 @@ const useAutoBind = () => {
                     const nodeIds = sourceNodes?.map((id) => { return { id: id?.toString() }  })
                     getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
                 }
-                dispatch(setWorkSpaceStatus(false));
             }
             const message = getDisplayMessage(applied, skipped);
             setButtonLoader(false);

@@ -8,7 +8,7 @@ import { GET_PINNED_PROJECTS, GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } f
 import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
-import { dateFormating } from "@core/utilities/dateFormatUtilities";
+import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setPinnedProjectsData, setAssignedToYouProjectsData, setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
@@ -19,7 +19,8 @@ const useProjectManagement = () => {
   const dispatch = useDispatch();
   const { instance } = useMsal();
   const initialFilterState = {
-    date: {}
+    visibility: [],
+    date: {},
   }
   const { displaySuccessSnackBar } = useSnackBarService();
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
@@ -41,7 +42,8 @@ const useProjectManagement = () => {
   let filterStatusDetails = (filterStatus === ACTIVE || filterStatus === "")  ? `{${ACTIVE}}` : `{${ARCHIVED}}`;
   const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
   const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : dateFormating(applyFilterData.date.endDate)
-  const displayClearAll =  (filterStartDateDetails !== null || filterEndDateDetails !== null);
+  const visibilityData = applyFilterData?.visibility?.length > 0 ? visibilityLableArray(applyFilterData?.visibility) : null;
+  const displayClearAll =  (filterStartDateDetails !== null || filterEndDateDetails !== null ||  applyFilterData?.visibility?.length > 0);
   const getSortingOptionFromLocalStorage = () => {
     return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
   };
@@ -107,7 +109,11 @@ const useProjectManagement = () => {
   },[roles])
 
   useEffect(() => {
-    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
+    if (Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0) {
+      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
+      setIntialDisplay(false);
+      setSearchDisplay(true);
+    }
   }, [applyFilterData])
 
   useEffect(() => {
@@ -156,7 +162,7 @@ const useProjectManagement = () => {
         variables: {
           objects: {
             filter_status: filterStatusDetails == null ? `{${ACTIVE}}` : filterStatusDetails,
-            filter_visibility: null,
+            filter_visibility: visibilityData ? `{${visibilityData}}` : null,
             filter_fromdate: filterStartDateDetails,
             filter_todate: filterEndDateDetails,
             orderby: itemLabel == "" ? null : itemLabel,
@@ -208,6 +214,17 @@ const useProjectManagement = () => {
       setSearchDisplay(false);
     }
   }
+
+  useEffect(() => {
+    if (!displayFilters) {
+      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
+      setIntialDisplay(true);
+      setSearchDisplay(false);
+    } else if (Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0) {
+      setIntialDisplay(false);
+      setSearchDisplay(true);
+    }
+  }, [displayFilters])
 
   const openFilterComponent = () => {
     setDisplayFilters(!displayFilters)

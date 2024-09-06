@@ -1,9 +1,11 @@
 import React from 'react';
 import { useTranslation } from "react-i18next";
-import { HvButton, HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useSaveDraft from "./useSaveDraft";
+import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   loaderDisplay: {
@@ -25,7 +27,8 @@ const SaveDraftView = (props) => {
   } = useSaveDraft(props);
 
   return (
-      <HvButton
+      <HvButtonWrapper {...AccessData.inputPanelAccess}
+        andAccess={!isDirty}
         id="my-draft-button"
         category="secondary"
         className={classes.saveDraft}
@@ -39,10 +42,9 @@ const SaveDraftView = (props) => {
         }
         aria-label="Save"
         onClick={handleSaveDraftClick}
-        disabled={!isDirty}
       >
        {!buttonLoader && t("SaveDraft")}
-      </HvButton>
+      </HvButtonWrapper>
   );
 };
 

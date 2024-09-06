@@ -43,7 +43,6 @@ const useCalculateButton = (props) => {
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceOutdated);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const saveButton = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
   const initValues = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input.initInputValues);
   const inputJsonb = useSelector((state) =>state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const numberOfFiles = useSelector((state) => state.workspaceStore.canvas.selectedNode.Input?.numberOfFiles);
@@ -148,17 +147,12 @@ const useCalculateButton = (props) => {
       setCalculateClicked(true);
     }
     props.setOutputToggle(false);
-    if (!saveButton) {
-      props.handleSaveClick(props.checkIsValid);
-    }
-    else {
-      props.checkIsValid();
+    props.checkIsValid();
       if (isDirty || isAggregatorPanelDirty) {
         if (!isInputsHasAnyValidationErrors) {
           dispatch(callSaveDraft());
         } 
       }
-    }
     if(isInputsHasAnyValidationErrors){
       setCalculateClicked(false);
     }
@@ -223,7 +217,6 @@ const useCalculateButton = (props) => {
         .then(res => {
           if(clearInput?.edgesRemovalArray?.length){
             deleteEdgesFunction(clearInput?.edgesRemovalArray);
-            props.handleSaveClick()
           }
           dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
@@ -237,9 +230,6 @@ const useCalculateButton = (props) => {
     dispatch(setControlPanelDirty(false));
   });
 
-  const handleSaveConfirmation = () => {
-    props.handleSaveClick(props.checkIsValid);
-  }
 
   const onDownloadClick = (item) => {
     setSelectOption(item.name);
@@ -278,7 +268,7 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, handleSaveConfirmation, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, openTaskHistoryView, openHistoryDialogView,
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, openTaskHistoryView, openHistoryDialogView,
     numberOfFiles, taskId, taskName, isArchivedOrPublished, isDirty, studyResourceGroupId
   };
 };
