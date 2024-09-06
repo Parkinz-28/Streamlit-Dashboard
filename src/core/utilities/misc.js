@@ -202,22 +202,16 @@ export const returnStringValue = (resolvedValue) => {
 
 export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) => {
   const displayNameVal = (d) => d.unique_display_name ? d.unique_display_name : d.disp_name;
+  console.log(data);
   return data.sort((a, b) => {
-    // Sort by input or output type first
-    if (a?.origin !== b?.origin) {
-      return a?.origin.localeCompare(b?.origin);
-    }
-    // Sort by group order second
-    if (a?.group_order !== b?.group_order) {
-      return a?.group_order - b?.group_order;
-    }
-    //Sort by param order third
-    if (a?.param_order !== a?.param_order) {
-      return a?.param_order - b?.param_order;
-    }
-    // Lastly sort by param key to handle cases such as rooms where
-    // input or output type, group order and param order are same
-    return a?.param_key.localeCompare(b?.param_key);
+    /*
+    Since parameters can have same group_order and param_order when they are part of different
+    rooms in Req study, sorting of room parameter need to be handled in a special way. This special way will be needed
+    until we define a concept of sub_group_order to differentiate between parameters of different rooms in the data model.
+    */
+    if (a?.param_path.includes("room") && b?.param_path.includes("room")) {
+      return a?.param_path.localeCompare(b?.param_path);
+    } else return 0;
   }).map((d, index) => {
     const displayName = displayNameVal(d);
     const bidningStrValue = convertBindingValueToString(d.value);
