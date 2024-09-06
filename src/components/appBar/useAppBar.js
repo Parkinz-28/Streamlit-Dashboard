@@ -10,14 +10,16 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
 import { setBannerDetails } from "@app/appSlice";
-import { loadPermissions } from "./store/permissionsSlice";
+import { loadPermissions, resetAppRoleFlag, resetProjectRoleFlag } from "./store/permissionsSlice";
+import useSnackBarService from "@core/utilities/useSnackBarService";
+import { createSelector } from "@reduxjs/toolkit";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -47,6 +49,14 @@ const useAppBar = () => {
   const projectInfo = useSelector(
     (state) => state.workspaceStore.selectedProject
   );
+  const permissionsStoreDetails = createSelector((state)=>state.permissionsStore ,(store)=>({
+    isAppRoleChanged: store.isAppRoleChanged,
+    isProjectRoleChanged: store.isProjectRoleChanged, 
+    projectRole: store.projectRole 
+}));
+  const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
+  const { displayErrorSnackBar } = useSnackBarService();
+
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
       setUpdatedBannerDetails(result?.data?.data?.banner[0]);
@@ -119,13 +129,26 @@ const useAppBar = () => {
     variables: { projectid: projectId || null },
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
-      dispatch(loadPermissions(data))
-      if(projectId !== undefined && data?.project_role === null){
-          //Navigate(`/${ROUTECONSTANT.PROJECT}`)
-          //return;
-      }
+      dispatch(loadPermissions({...data, projectId: projectId}))
     }
   }); 
+
+  useEffect(() => {
+    if(isAppRoleChanged){
+      displayErrorSnackBar(ROLE_CHANGE_MESSAGE)
+      dispatch(resetAppRoleFlag())
+      Navigate(`/`)
+    }
+    else if(isProjectRoleChanged){
+      dispatch(resetProjectRoleFlag())
+      if(projectRole===null){
+        displayErrorSnackBar(ROLE_REMOVE_MESSAGE)
+        Navigate(`/`)
+      }else{
+        displayErrorSnackBar(ROLE_CHANGE_MESSAGE)
+      }
+    }
+ }, [isAppRoleChanged,isProjectRoleChanged]);
 
   useEffect(() => {
     if (projectId !== undefined) {
