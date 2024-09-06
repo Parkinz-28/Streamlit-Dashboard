@@ -343,6 +343,7 @@ const SecondTableSelector = (props) => {
   const [urefmin, setUrefmin] = useState();
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const tempInputMetaData = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
 ); 
@@ -384,7 +385,7 @@ const SecondTableSelector = (props) => {
         Cell: (cellData) => {
           return (
             <>
-              <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+              <HvRadioWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
                 name="arrest"
                 value={cellData.cell.row.original.index}
                 onChange={(e) => {
@@ -559,7 +560,7 @@ const SecondTableSelector = (props) => {
               {e?.value ? (
                 <>
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
-                    andAccess={ e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE }
+                    andAccess={ e.groupKey === ENERGYFACTOR || e.groupKey === ARRESTERTYPE || isPublished }
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
@@ -599,7 +600,7 @@ const SecondTableSelector = (props) => {
                   )}
                 </>
               ) : (
-                <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
+                <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly} andAccess={isPublished}
                   id="second-table"
                   classes={{ label: `${classes.label}` }}
                   className={classes.dropDown}
@@ -618,16 +619,13 @@ const SecondTableSelector = (props) => {
             </div>
           );
         })}
-        <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
+        <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess= {isPublished}
           id="current-sharing-btn"
           className={classes.currentSharingButtonStyles}
           category="secondary"
           onClick={() => {
             props.handleCurrentSharing();
           }}
-          disabled={
-            isArchivedOrPublished || props.isViewerRole
-          }
         >
           {t("CurrentSharing")}
         </HvButtonWrapper>

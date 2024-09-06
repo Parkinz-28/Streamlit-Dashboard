@@ -15,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useOutdatedContextUpdate from "./useOutdatedContextUpdate";
 import { REMOVE_MOD_SUFFIX } from "@core/utilities/regex";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -274,12 +276,12 @@ const OutdatedContextUpdate = (props) => {
               >
                 {t("Cancel")}
               </HvButton>
-              <HvButton type="submit" 
+              <HvButtonWrapper {...AccessData.submitBtnUpdate} type="submit" 
               id={"submit-btn-update"} 
               onClick={contextUpdate}
               >
                 {t("updateBtnTitle")}
-              </HvButton>
+              </HvButtonWrapper>
             </>
           </HvDialogActions>
         ) : <></>}

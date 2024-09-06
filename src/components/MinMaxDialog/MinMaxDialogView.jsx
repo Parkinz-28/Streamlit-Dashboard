@@ -5,18 +5,15 @@ import { Down } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
   HvDialogActions,
-  HvButton,
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
-  HvDropdown,
   HvGrid,
-  HvCheckBox,
-  HvTagsInput,
   HvPanel,
   HvSelectionList,
   HvWarningText,
   HvOverflowTooltip,
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { makeStyles } from "@mui/styles";
@@ -25,6 +22,8 @@ import { ICONS } from "@assets/icons/icons";
 import useMinMaxDialog from "./useMinMaxDialog";
 import { PARAMETER, COMPLEX, STRING } from "@core/constants";
 import PropTypes from "prop-types";
+import { HvButtonWrapper, HvDropdownWrapper, HvCheckBoxWrapper, HvTagsInputWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -189,7 +188,6 @@ const MinMaxDialogView = (props) => {
     taskSelected,
     parametercheckedChange,
     loading,
-    outdatedPopup,
     tagsFocus,
     setTagsFocus
   } = useMinMaxDialog(props);
@@ -209,7 +207,8 @@ const MinMaxDialogView = (props) => {
           name="parameter"
           control={control}
           render={({ field: { name } }) => (
-            <HvCheckBox
+            <HvCheckBoxWrapper {...AccessData.selectParameters}
+              accessType={AccessType.readOnly}
               name={name}
               label={parameter.displayName}
               checked={parameter.checked}
@@ -299,7 +298,7 @@ const MinMaxDialogView = (props) => {
                 name="taskField"
                 control={control}
                 render={({ field: { name } }) => (
-                  <HvDropdown
+                  <HvDropdownWrapper {...AccessData.selectParameters} 
                     name={name}
                     id="dropdownOperator"
                     aria-label="Single selection"
@@ -323,7 +322,7 @@ const MinMaxDialogView = (props) => {
                   name="subTask"
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvTagsInput
+                    <HvTagsInputWrapper {...AccessData.selectParameters}
                       name={name}
                       className={styling.tagsInput}
                       autoComplete="off"
@@ -359,7 +358,8 @@ const MinMaxDialogView = (props) => {
                             numeric: true,
                           })
                         ).map((item, i) => (
-                          <HvCheckBox
+                          <HvCheckBoxWrapper {...AccessData.selectParameters}
+                            accessType={AccessType.readOnly}
                             key={i}
                             label={
                               <HvOverflowTooltip
@@ -420,15 +420,14 @@ const MinMaxDialogView = (props) => {
           <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
             {t("Cancel")}
           </HvButton>
-          <HvButton
+          <HvButtonWrapper {...AccessData.selectParameters}
             id="Submit"
             category="primary"
             type="submit"
             onClick={onSubmit}
-            disabled={outdatedPopup}
           >
             {t("SubmitBtnLabel")}
-          </HvButton>
+          </HvButtonWrapper>
         </HvDialogActions>
       </form>
     </HvDialog>

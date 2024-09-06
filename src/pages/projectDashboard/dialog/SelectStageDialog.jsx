@@ -1,21 +1,21 @@
 import React from "react";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
-  HvTextArea,
   HvTypography,
-  HvDropdown,
   HvLabel,
   HvTag,
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
 import { Next } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
+import { HvTextAreaWrapper, HvButtonWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const SelectStageDialog = (props) => {
   const useStyles = makeStyles((theme) => ({
@@ -250,7 +250,7 @@ const SelectStageDialog = (props) => {
                   className={classes.labelText}
                   id='present-stage'
                 />
-                <HvButton
+                <HvButtonWrapper {...AccessData.changeStage}
                   category="ghost"
                   className={classes.stageBtn}
                   style={{
@@ -260,7 +260,7 @@ const SelectStageDialog = (props) => {
                   id='present-stage-btn'
                 >
                   {projectInfo?.groupName}
-                </HvButton>
+                </HvButtonWrapper>
               </div>
 
               <div className={classes.iconStyle}>
@@ -272,7 +272,7 @@ const SelectStageDialog = (props) => {
                   name="stageListValues"
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvDropdown
+                    <HvDropdownWrapper {...AccessData.changeStage}
                       height={200}
                       className={
                         selectedDropdownValue !== "" &&
@@ -306,7 +306,8 @@ const SelectStageDialog = (props) => {
               name="stageNote"
               control={control}
               render={({ field: { name } }) => (
-                <HvTextArea
+                <HvTextAreaWrapper {...AccessData.changeStage}
+                  accessType={AccessType.readOnly}
                   label={t("NoteLabel")}
                   placeholder={t("NoteDescription")}
                   id={"selected-stage-note"}
@@ -345,13 +346,13 @@ const SelectStageDialog = (props) => {
             >
               {t("Cancel")}
             </HvButton>
-            <HvButton
+            <HvButtonWrapper {...AccessData.changeStage}
               type="submit"
               id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}
             >
               {t("SubmitBtnLabel")}
-            </HvButton>
+            </HvButtonWrapper>
           </HvDialogActions>
         </form>
       </HvDialog>

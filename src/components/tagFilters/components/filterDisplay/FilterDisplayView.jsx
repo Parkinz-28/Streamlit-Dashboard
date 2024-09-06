@@ -3,15 +3,18 @@ import {
   HvGrid,
   HvBaseDropdown,
   HvDatePicker,
+  HvPanel,
+  HvCheckBox,
+  HvStack
 } from "@hitachivantara/uikit-react-core";
+import PropTypes from "prop-types";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-
 import {
-  PROJECT_DATE
+  PROJECT_DATE,
+  VISIBILITY
 } from "@core/constants";
-
 import useFilterDisplay from "./useFilterDisplay";
 
 function FilterDisplayView(props) {
@@ -90,6 +93,7 @@ function FilterDisplayView(props) {
       maxHeight: "250px",
       padding: "10px",
       width: "max-content",
+      position: "absolute",
     },
     contentGroup: {
       maxHeight: "170px",
@@ -98,6 +102,11 @@ function FilterDisplayView(props) {
     dateStyles: {
       backgroundColor: "white",
       padding: "10px",
+    },
+    visibilityButtonsGroup: {
+      display: "flex",
+      gap: "10px",
+      marginTop: "20px",
     },
   }));
   const containerStyles = useStyles();
@@ -111,14 +120,65 @@ function FilterDisplayView(props) {
     dateError,
     onDateClearHandler,
     onDateApplyHandler,
+    onVisibilityCancelHandler,
+    onVisibilityClearHandler,
+    onVisibilityApplyHandler,
+    handleCheckBoxClick,
+    visibilityData,
+    getPlaceholderData
   } = useFilterDisplay(props);
-
+  
   return (
     <>
+      {Object.keys(props.data).join("") === VISIBILITY &&
+        (
+          props?.data?.visibility?.length !== 0 &&
+            props?.data?.visibility?.filter((val) => val?.selected === true).length > 0 && (
+            <HvBaseDropdown
+              id={t("Visibility")}
+              placeholder={getPlaceholderData(props?.data?.visibility)}
+              role="combobox"
+              variableWidth
+              expanded={
+                props.filterGroupOpen && props.selectedFilter === VISIBILITY
+              }
+              onToggle={(evt, open) => {
+                handleToggle(evt, open, VISIBILITY);
+              }}
+              className={containerStyles.dropDownStyles}
+              adornment={
+                <Close iconSize="XS" onClick={() => onVisibilityCancelHandler()} />
+              }
+            >
+              <HvPanel className={containerStyles.tagList}>
+                {visibilityData?.map((item) => (
+                  <div key={item?.label}>
+                    <HvCheckBox
+                      key={item?.label}
+                      label={item?.label}
+                      checked={item?.selected}
+                      onClick={(event) => {
+                        handleCheckBoxClick(event, item);
+                      }}
+                    /></div>))
+                }
+                <HvStack className={containerStyles.visibilityButtonsGroup}>
+                  <HvButton category="secondary" onClick={onVisibilityClearHandler}>
+                    {t("Clear")}
+                  </HvButton>
+                  <HvButton onClick={onVisibilityApplyHandler}>
+                    {t("ApplyFilter")}
+                  </HvButton>
+                </HvStack>
+              </HvPanel>
+            </HvBaseDropdown>
+          )
+        )
+      }
       {Object.keys(props.data).join("") === PROJECT_DATE ? (
         Object.keys(props.data.date).length !== 0 &&
-        props.data.date.startDate !== null &&
-        props.data.date.endDate !== null ? (
+          props.data.date.startDate !== null &&
+          props.data.date.endDate !== null ? (
           <HvBaseDropdown
             placeholder={`${t("DateFilter")} | ${formatData(
               props.data.date.startDate
@@ -181,6 +241,12 @@ function FilterDisplayView(props) {
   );
 }
 
-FilterDisplayView.propTypes = {};
+FilterDisplayView.propTypes = {
+  data: PropTypes.shape({
+    visibility:PropTypes.array
+  }),
+  selectedFilter: PropTypes.string,
+  filterGroupOpen: PropTypes.bool
+};
 
 export { FilterDisplayView };

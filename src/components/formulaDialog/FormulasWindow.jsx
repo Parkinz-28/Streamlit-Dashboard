@@ -19,7 +19,7 @@ import { Add } from "@hitachivantara/uikit-react-icons";
 import { aggregatorPanelStatus } from "@core/enums";
 import EmptyComponent from "./components/EmptyComponent";
 import { EXPRESSION, VARIABLE } from "@core/constants";
-import HvButtonWrapper from "@core/controls/HvButtonWrapper";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function FormulasWindow(props) {
@@ -242,7 +242,7 @@ function FormulasWindow(props) {
               <div
                 className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
               >
-                <HvButton
+                <HvButtonWrapper {...AccessData.inputPanelAccess}
                   variant="secondary"
                   startIcon={<Add />}
                   onClick={() => {
@@ -251,7 +251,7 @@ function FormulasWindow(props) {
                   }}
                 >
                   {t("AddFormula")}
-                </HvButton>
+                </HvButtonWrapper>
               </div>
             )}
           </HvGrid>
@@ -259,21 +259,22 @@ function FormulasWindow(props) {
       </HvDialogContent>
       {isNew && (
         <HvDialogActions className={classes.actionStyle}>
-          <HvButton onClick={cancelClickHandler} variant="secondary">
+          <HvButton
+            onClick={cancelClickHandler} variant="secondary">
             {t("CancelBtnLabel")}
           </HvButton>
-          <HvButton
+          <HvButtonWrapper {...AccessData.inputPanelAccess}
             onClick={evaluateClickHandler}
             className={classes.evaluateButtonStyles}
             variant="outlined"
           >
             {t("EvaluateBtnLabel")}
-          </HvButton>
-          <HvButton
+          </HvButtonWrapper>
+          <HvButtonWrapper {...AccessData.inputPanelAccess}
             onClick={insetValuesClickHandler}
           >
             {t("InsertValuesBtnLabel")}
-          </HvButton>
+          </HvButtonWrapper>
         </HvDialogActions>
       )}
     </HvDialog>

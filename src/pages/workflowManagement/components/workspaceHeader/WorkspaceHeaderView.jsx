@@ -23,7 +23,7 @@ import PredefinedTemplatesPopup from "@components/predefinedTemplates/Predefined
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
 import { useDispatch, useSelector } from 'react-redux';
-import { setOutdatePopup, setOutdatedPopupStatus, setSavedWorkspace } from '@pages/workflowManagement/workspaceManagementSlice';
+import { setOutdatePopup, setOutdatedPopupStatus } from '@pages/workflowManagement/workspaceManagementSlice';
 import PublishDialogView from '../gatorTaskControlPanel/dialog/PublishModel/PublishDialogView';
 import { LoaderView } from '@components';
 import { checkPrivileges } from '@core/utilities/privileges';
@@ -574,22 +574,6 @@ const WorkspaceHeaderView = (props) => {
                         timestamp={autoUpdateTime}
                       />
                  </HvTypographyWrapper> }
-                <div className={classes.workspaceSave}>
-                  
-                  <HvButton
-                    id={"save-Button"}
-                    startIcon={
-                        <CompletedStep color={"atmo1"} />
-                    }
-                    disabled={props.saveButton && !saveDraftAggregator}
-                    onClick={() => {
-                      dispatch(setSavedWorkspace(true));
-                      props.handleSaveClick();
-                    }}
-                  >
-                    {t("Save")}
-                  </HvButton>
-                </div>
                 </>
               ) 
                :
@@ -724,7 +708,7 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
       {hasAccessPermission && isEditWorkSpacePriv && showTemplatePopup && <PredefinedTemplatesPopup/>}
-      {openExportCanvasPopup && props.saveButton && (
+      {openExportCanvasPopup && (
         <ExportCanvas
           openDialog={openExportCanvasPopup}
           closeDialog={closeExporCanvasWindow}
@@ -737,7 +721,6 @@ const WorkspaceHeaderView = (props) => {
           openPublishDialog={openPublishDialog}
           closeDialog={handlePublishDialog}
           setLoader={setLoader}
-          handleSaveClick={props?.handleSaveClick}
         />
       )}
       <LoaderView loader={loader} />

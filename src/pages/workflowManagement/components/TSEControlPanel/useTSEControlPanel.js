@@ -14,7 +14,7 @@ import { setPropValue } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setWorkSpaceStatus, setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useTSETaskControlPanel = (props) => {
   const dispatch = useDispatch();
@@ -36,8 +36,6 @@ const useTSETaskControlPanel = (props) => {
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const handleSaveFunc = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.handleSaveFunc);
-  const propssaveButton = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.isWorkSpaceSavedOrNot);
   const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.createEdgesFunction);
   const discardDraftFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.discardDraftFunction);
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
@@ -82,9 +80,6 @@ const useTSETaskControlPanel = (props) => {
 
   useEffect(() => {
     if (nodeDetails) {
-      if(!propssaveButton){
-        handleSaveFunc();
-      }
       setDisplayPanel(true);
     } else {
       setDisplayPanel(false);
@@ -319,16 +314,13 @@ const useTSETaskControlPanel = (props) => {
           setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
           displaySuccessSnackBar(t("DiscardDraftMsg"));
-          dispatch(setWorkSpaceStatus(false));
       }
       })
     }, 1000)
   }
 
   const handleTSENodeClickApi = async (isMarkCompleted)=>{
-    if (!propssaveButton && isDirty) {
-      handleSaveFunc();
-    }else if(propssaveButton && isDirty){
+    if (isDirty){
       dispatch(callSaveDraft());
     }
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, inputMetadata?.aliases);
@@ -403,7 +395,6 @@ const useTSETaskControlPanel = (props) => {
     description,
     nodeDetails,
     isArchivedOrPublished,
-    handleSaveFunc
   };
 };
 

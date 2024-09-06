@@ -57,7 +57,8 @@ const PredefinedTemplatesPopup = (props) => {
     setDesChanged,
     setIsPublicChanged,
     previousValueID,
-    setPreviousValueID
+    setPreviousValueID,
+    disabled
   } = usePredefinedTemplate();
 
 
@@ -283,9 +284,9 @@ const PredefinedTemplatesPopup = (props) => {
     { minWidth: 600, cols: 1, spacing: "sm" },
   ];
   const nodeDataList = [
-    { label: t("Edit"), id: "edit-template", icon: <Edit/> },
+    { label: t("Edit"), id: 0, icon: <Edit/> },
     {
-      label: t("Delete"), id: "delete-template", icon: <Delete color={["acce3", "acce1"]}/>,
+      label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
     },
   ];
   
@@ -479,7 +480,7 @@ const PredefinedTemplatesPopup = (props) => {
                             )}
                           </div>
                           {
-                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement} andAccess={!value.is_public_template}
+                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement} andAccess={!disabled && value.is_public_template}
                               id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}

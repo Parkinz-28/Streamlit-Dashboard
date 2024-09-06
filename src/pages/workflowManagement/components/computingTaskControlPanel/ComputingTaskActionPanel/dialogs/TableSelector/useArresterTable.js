@@ -19,7 +19,6 @@ import {
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { resolveAlias, 
   isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { setWorkSpaceStatus } from "@pages/workflowManagement/workspaceManagementSlice";
 import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
@@ -226,7 +225,6 @@ const useArresterTable = (props) => {
   };
   //this function is to close the confirmation pop up when OK button is clicked
   const onConfirmationClick = () => {
-    dispatch(setWorkSpaceStatus(true));
     dispatch(resetGeneralData());
     dispatch(setIsDirtyArresterTable(false));
     dispatch(setToggleTableArresterWindow(false));
@@ -546,14 +544,14 @@ const useArresterTable = (props) => {
     availableNodesForBinding,
     initArresterInputData,
     autoBindClickHandler,
-    isArchivedOrPublished,
     label,
     studyResourceGroupId,
     currentSharingParam,
     insertValueToggle,
     toggleTableArresterWindow,
     saveEdgesInStorage,
-    generateArresterData
+    generateArresterData,
+    isPublished
   };
 };
 export default useArresterTable;

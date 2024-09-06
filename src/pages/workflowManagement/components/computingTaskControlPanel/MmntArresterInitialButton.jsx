@@ -66,11 +66,12 @@ const MmntArresterInitialButton = ({
     });
   
     const { getControlPermission }=useControlPermissionService();
-    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId);
+    const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+    const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
+
 
     const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-    const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   
     const classes = useStyles();
   

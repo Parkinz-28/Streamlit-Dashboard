@@ -10,7 +10,8 @@ import {
   HvLabel,
   HvTypography,
   HvPanel,
-  HvTooltip
+  HvTooltip,
+  HvButton
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -780,7 +781,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                andAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject}
+                andAccess = {approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject}
                 id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
@@ -899,14 +900,13 @@ function CreateNewProject(props) {
           </div>
         )}
           <HvDialogActions>
-            <HvButtonWrapper {...addStationData}
-              orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+            <HvButton
               id="cancel"
               category="ghost"
               onClick={handleCancelDialog}
             >
               {t("Cancel")}
-            </HvButtonWrapper>
+            </HvButton>
             <HvButtonWrapper {...addStationData}
               orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
               id="apply"

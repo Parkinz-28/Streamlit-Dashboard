@@ -7,7 +7,8 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvTypography,
-  HvLoading 
+  HvLoading, 
+  HvButton
 } from "@hitachivantara/uikit-react-core";
 import AutoBindSources from "./components/AutoBindSources";
 import useAutoBind from './useAutoBind';
@@ -83,11 +84,11 @@ const AutoBindView = (props) => {
           </div>
         }
       <HvDialogActions className={classes.action_Style}>
-        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} 
+        <HvButton
           category="ghost" onClick={() => { onCloseClickHandler() }}>
           {t("Cancel")}
-        </HvButtonWrapper>
-        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility}
+        </HvButton>
+        <HvButtonWrapper {...AccessData.autoBindAccess}
           id="create-bindings-btn"
           startIcon={
             buttonLoader && (

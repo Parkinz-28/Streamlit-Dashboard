@@ -132,7 +132,6 @@ function ComputingTaskControlPanelView(props) {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
-    handleSaveFunc
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -656,12 +655,12 @@ function ComputingTaskControlPanelView(props) {
                   (isInputsHasAnyValidationErrors ||
                     validateVectorGeneratorFlag ||
                     hasFormulaErrors(inputMetaDataDetails)) ? (
-                  <HvButton id="warning" category="semantic" className={classes.validationErrorStyle}>
+                  <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} id="warning" category="semantic" className={classes.validationErrorStyle}>
                     <Fail />
                     <HvTypography>
                       {t("ValidationError")}
                     </HvTypography>
-                  </HvButton>
+                  </HvButtonWrapper>
                 ) : (
                   ""
                 )}
@@ -669,7 +668,7 @@ function ComputingTaskControlPanelView(props) {
                   !isArchivedOrPublished &&
                   !loadingInOut && !isLoading &&
                   executionStatus === DRAFT_NODE && !checkCalculatingStatus && (
-                    <HvButtonWrapper {...AccessData.discardDraftBtnText}
+                    <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
                       id={"discard-draft-btn"}
                       className={classes.discardBtn}
                       category="semantic"
@@ -707,7 +706,6 @@ function ComputingTaskControlPanelView(props) {
                   !loadingInOut && !isLoading &&
                   checkEditWorkSpacePriv && !checkCalculatingStatus && (
                     <SaveDraftView
-                      handleSaveClick={handleSaveFunc}
                       setOutputToggle={setOutputToggle}
                       outputToggle={outputToggle}
                       handleSaveDraftResponse={handleApiResponse}
@@ -719,7 +717,6 @@ function ComputingTaskControlPanelView(props) {
                     setOutputToggle={setOutputToggle}
                     setShowOutputToggle={setShowOutputToggle}
                     checkIsValid={checkIsValid}
-                    handleSaveClick={handleSaveFunc}
                     modelData={modelData}
                     executionStatus={executionStatus}
                     newCalculateButtonVisible={newCalculateButtonVisible}
@@ -779,7 +776,6 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeMinMaxDialog}
           handleApiResponse={handleApiResponse}
           setIsLoading={setIsLoading}
-          handleSaveClick={handleSaveFunc}
         />
       )}
 

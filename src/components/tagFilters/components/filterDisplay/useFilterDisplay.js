@@ -1,11 +1,22 @@
-import { useState } from "react"
-import { VALID, INVALID } from '@core/constants';
+import { useEffect, useState } from "react"
+import { VISIBILITY_DATA, VALID, INVALID } from '@core/constants';
 import { DEFAULT_DAY } from '@core/config';
+import { useSelector, useDispatch } from "react-redux";
+import { setVisibilityTempData } from "@pages/projectManagement/projectManagementSlice";
+import { useTranslation } from "react-i18next";
 
 function useFilterDisplay(props) {
+    const { t } = useTranslation();
+    const dispatch = useDispatch();
+    const visibilityTempData = useSelector((state) => state?.projectDetailsSaveInfo?.visibilityTempData)
     const [startDatePlaceHolder, setStartDatePlaceHolder] = useState(props.data.date?.startDate);
     const [endDatePlaceHolder, setEndDatePlaceHolder] = useState(props.data.date?.endDate);
     const [dateError, setDateError] = useState(VALID);
+    const [visibilityData, setVisibilityData] = useState();
+
+    useEffect(() => {
+        setVisibilityData(visibilityTempData);
+    }, [visibilityTempData])
 
     const formatData = (value) => {
         let date = new Date(value);
@@ -33,6 +44,30 @@ function useFilterDisplay(props) {
         setDateError(VALID);
     }
 
+    const onVisibilityCancelHandler = () => {
+        props.setApplyFilterData({
+            ...props.applyFilterData, visibility: []
+        });
+        props.setFilterGroupOpen(false);
+    }
+
+    const handleCheckBoxClick = (event, item) => {
+        const visibilityTempData = visibilityData?.map(element =>
+            element?.label === item?.label ? { ...element, selected: event.target.checked } : element
+        )
+        setVisibilityData(visibilityTempData)
+    }
+
+    const onVisibilityClearHandler = () => {
+        setVisibilityData(VISIBILITY_DATA);
+    }
+
+    const onVisibilityApplyHandler = () => {
+        props.setApplyFilterData({ ...props.applyFilterData, visibility: visibilityData });
+        dispatch(setVisibilityTempData(visibilityData));
+        props.setFilterGroupOpen(false);
+    }
+
     const onDateClearHandler = () => {
         const now = new Date();
         setStartDatePlaceHolder(new Date(now.getFullYear(), now.getMonth(), now.getDate() - DEFAULT_DAY));
@@ -48,12 +83,29 @@ function useFilterDisplay(props) {
     }
 
     const handleToggle = (evt, open, key) => {
+        setVisibilityData(visibilityTempData);
         props.setSelectedFilter(key);
         setStartDatePlaceHolder(props.data.date?.startDate);
         setEndDatePlaceHolder(props.data.date?.endDate);
         if (evt === null) return;
         props.setFilterGroupOpen(open);
-        if (!open) { props.setFilterGroupOpen(false);props.setSelectedFilter() }
+        if (!open) { props.setFilterGroupOpen(false); props.setSelectedFilter() }
+    }
+
+    const getPlaceholderData = (visibility) => {
+        const visibilityLable = visibility?.filter((val) => val?.selected === true)[0].label;
+        const visibilityLableCount = visibility?.filter((val) => val?.selected === true).length - 1;
+        if (visibility?.filter((val) => val?.selected === true)?.length > 1) {
+            return (
+                `${t("Visibility")} | ${visibilityLable
+                } (+${visibilityLableCount
+                })`
+            )
+        } else {
+            return (
+                `${t("Visibility")} | ${visibilityLable}`
+            )
+        }
     }
 
     return {
@@ -65,7 +117,13 @@ function useFilterDisplay(props) {
         dateChange,
         dateError,
         onDateClearHandler,
-        onDateApplyHandler
+        onDateApplyHandler,
+        onVisibilityCancelHandler,
+        onVisibilityClearHandler,
+        onVisibilityApplyHandler,
+        handleCheckBoxClick,
+        visibilityData,
+        getPlaceholderData
     };
 }
 
