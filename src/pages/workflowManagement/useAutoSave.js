@@ -88,16 +88,23 @@ const useAutoSave = () => {
     }
 
     const autoSaveCopiedNodes = (node) => {
+
+        let newCopiedNodesArray = []
+
+        node?.forEach((nodeData)=>{
+            newCopiedNodesArray?.push({
+                src_node_id: parseInt(nodeData?.data?.copiedFrom),
+                    new_node_id: parseInt(nodeData?.id),
+                    new_node_name: nodeData?.data?.label,
+                    x_pos: nodeData?.position?.x,
+                    y_pos: nodeData?.position?.y
+            })
+        })
+
+        //console.log(newCopiedNodesArray,"newCopiedNodesArray")
+
         const payload = {
-            copiednodes: [
-                {
-                    src_node_id: parseInt(node?.data?.copiedFrom),
-                    new_node_id: parseInt(node?.id),
-                    new_node_name: node?.data?.label,
-                    x_pos: node?.position.x,
-                    y_pos: node?.position.y
-                }
-            ]
+            copiednodes: newCopiedNodesArray
         }
         copyMultiNodes({
             variables: {
