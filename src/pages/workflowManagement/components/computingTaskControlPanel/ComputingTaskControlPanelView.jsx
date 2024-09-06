@@ -132,7 +132,6 @@ function ComputingTaskControlPanelView(props) {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
-    handleSaveFunc
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -707,7 +706,6 @@ function ComputingTaskControlPanelView(props) {
                   !loadingInOut && !isLoading &&
                   checkEditWorkSpacePriv && !checkCalculatingStatus && (
                     <SaveDraftView
-                      handleSaveClick={handleSaveFunc}
                       setOutputToggle={setOutputToggle}
                       outputToggle={outputToggle}
                       handleSaveDraftResponse={handleApiResponse}
@@ -719,7 +717,6 @@ function ComputingTaskControlPanelView(props) {
                     setOutputToggle={setOutputToggle}
                     setShowOutputToggle={setShowOutputToggle}
                     checkIsValid={checkIsValid}
-                    handleSaveClick={handleSaveFunc}
                     modelData={modelData}
                     executionStatus={executionStatus}
                     newCalculateButtonVisible={newCalculateButtonVisible}
@@ -779,7 +776,6 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeMinMaxDialog}
           handleApiResponse={handleApiResponse}
           setIsLoading={setIsLoading}
-          handleSaveClick={handleSaveFunc}
         />
       )}
 

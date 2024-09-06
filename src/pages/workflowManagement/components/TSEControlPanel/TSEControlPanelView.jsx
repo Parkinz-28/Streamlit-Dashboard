@@ -66,7 +66,6 @@ function TSETaskControlPanelView(props) {
     description,
     nodeDetails,
     isArchivedOrPublished,
-    handleSaveFunc
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -198,7 +197,6 @@ function TSETaskControlPanelView(props) {
                 !loadingInOut &&
                 isEdit !== true && (
                   <SaveDraftView
-                    handleSaveClick={handleSaveFunc}
                     handleSaveDraftResponse={handleApiResponse}
                     setIsDiscard={() => {}}
                   ></SaveDraftView>

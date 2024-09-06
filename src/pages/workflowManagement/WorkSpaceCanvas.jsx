@@ -58,7 +58,6 @@ const WorkSpaceCanvas = (props) => {
         handleOpenDrawer,
         onDragOver,
         onDrop,
-        handleSaveClick,
         onNodeDrag,
         isPanelOpen,
         openControlPanelClick,
@@ -72,7 +71,6 @@ const WorkSpaceCanvas = (props) => {
         anchorEl,
         setAnchorEl,
         setFontSize,
-        keydownHandler,
         onPanMovement,
         openTextNode,
         headerChangeHandler,
@@ -102,11 +100,9 @@ const WorkSpaceCanvas = (props) => {
         setStudyId,
         studyId,
         selectedStudies,
-        propssaveButton,
         initialClickedData,
         searchParams,
         selectedNode,
-        setWorkSpaceState,
         workspaceloading,
         setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
@@ -179,9 +175,6 @@ const WorkSpaceCanvas = (props) => {
                         className={classes.visible}
                         tabIndex={0}
                         ref={reactFlowWrapper}
-                        onKeyDown={(e) => {
-                            keydownHandler(e);
-                        }}
                     >
                         <WorkspaceHeaderView
                             setClicked={setClicked}
@@ -194,10 +187,8 @@ const WorkSpaceCanvas = (props) => {
                             headerChangeHandler={headerChangeHandler}
                             setStudyId={setStudyId}
                             studyId={studyId}
-                            handleSaveClick={handleSaveClick}
                             selectedStudies={selectedStudies}
                             setOpenDrawer={setOpenDrawer}
-                            saveButton={propssaveButton}
                             setSelection={setSelection}
                             setIndex={setIndex}
                             isProjectArchived={propsisProjectArchived}
@@ -330,7 +321,6 @@ const WorkSpaceCanvas = (props) => {
                                 anchorEl={anchorEl}
                                 setAnchorEl={setAnchorEl}
                                 setFontSize={setFontSize}
-                                setSaveButton={setWorkSpaceState}
                                 contextNode={contextNode}
                                 setDeleteNodeConfirmation={setDeleteNodeConfirmation}
                                 deleteNodeConfirmation={deleteNodeConfirmation}
