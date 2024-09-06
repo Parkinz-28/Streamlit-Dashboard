@@ -86,5 +86,4 @@ subscription GetWorkspaceEdges($workspace_id: Int!) {
   workspace: workspace_by_pk(workspace_id: $workspace_id) {
     edges: workspace_jsonb(path: "edges")
   }
-}
-`
+}`;

@@ -254,7 +254,16 @@ const useWorkSpaceCanvas = () => {
         }
       );
 
-      useSubscription(GET_EDGES, {
+
+    const { data: contextOutdatedData} = useSubscription(CONTEXT_UPDATE_STATUS,
+        {
+            variables: {
+            workspaceId: workSpaceSliceInfo?.workSpaceId,
+            },
+        }
+    );
+
+    useSubscription(GET_EDGES, {
         variables: {
             workspace_id:
               currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
@@ -266,14 +275,6 @@ const useWorkSpaceCanvas = () => {
             }
           }
     });
-
-    const { data: contextOutdatedData} = useSubscription(CONTEXT_UPDATE_STATUS,
-        {
-            variables: {
-            workspaceId: workSpaceSliceInfo?.workSpaceId,
-            },
-        }
-    );
 
     const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
     const historyParamId = searchParams?.get(HISTORY);
