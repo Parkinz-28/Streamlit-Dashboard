@@ -202,7 +202,23 @@ export const returnStringValue = (resolvedValue) => {
 
 export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) => {
   const displayNameVal = (d) => d.unique_display_name ? d.unique_display_name : d.disp_name;
-  return data.map((d, index) => {
+  return data.sort((a, b) => {
+    // Sort by input or output type first
+    if (a?.origin !== b?.origin) {
+      return a?.origin.localeCompare(b?.origin);
+    }
+    // Sort by group order second
+    if (a?.group_order !== b?.group_order) {
+      return a?.group_order - b?.group_order;
+    }
+    //Sort by param order third
+    if (a?.param_order !== a?.param_order) {
+      return a?.param_order - b?.param_order;
+    }
+    // Lastly sort by param key to handle cases such as rooms where
+    // input or output type, group order and param order are same
+    return a?.param_key.localeCompare(b?.param_key);
+  }).map((d, index) => {
     const displayName = displayNameVal(d);
     const bidningStrValue = convertBindingValueToString(d.value);
     return {

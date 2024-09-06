@@ -526,10 +526,7 @@ const DataBindingView = (props) => {
       });
   };
   const suggestionParamListData = (suggestionParamList) => {
-    return suggestionParamList.sort((arr1, arr2) => {
-      return arr1?.label?.localeCompare(arr2?.label);
-    })
-    .map((arr) => {
+    return suggestionParamList.map((arr) => {
         return {
           label: (
             <ParameaterControlIcon
