@@ -301,6 +301,10 @@ const useCreateNewProject = (props) => {
       .string()
       .required(t("ProjectTitleReqMessage"))
       .max(50, t("TitleLimitErrMessage"))
+      .test('dom-element-check', "Dom element is not allowed", function (value) {
+        const check = value?.match(RemoveDOMElement);
+        return check === null;
+      })
       .trim(),
     shortName: Object.keys(props?.selectedProjectData || {}).length
       ? yup

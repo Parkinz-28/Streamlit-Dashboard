@@ -691,5 +691,9 @@
   "ApproveRequestMsg": "An administrator need to approve to make this",
   "RequestProjectMsg": "has requested to make this project",
   "PendingApproval": "PendingApproval",
-  "TemplateMangement":"Template Management"
+  "TemplateMangement":"Template Management",
+  "RequestedChangeVisibility": "Requested to change visibility",
+  "ApproveChangeVisibility": "Approved request to change visibility",
+  "RejectChangeVisibility": "Rejected request to change visibility",
+  "CancelChangeVisibility": "Request to change visibility cancelled"
 }

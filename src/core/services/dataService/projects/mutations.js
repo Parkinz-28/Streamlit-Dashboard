@@ -106,6 +106,8 @@ mutation GetProjectAudit ($p_project_id:Int!){
     updated_at
     note
     action
+    new_values
+    old_values
   }
 }`
 
