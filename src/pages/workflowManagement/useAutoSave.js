@@ -101,8 +101,6 @@ const useAutoSave = () => {
             })
         })
 
-        //console.log(newCopiedNodesArray,"newCopiedNodesArray")
-
         const payload = {
             copiednodes: newCopiedNodesArray
         }
