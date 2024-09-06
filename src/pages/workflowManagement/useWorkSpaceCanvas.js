@@ -83,7 +83,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
-import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
+import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, controlPanelOpen, controlPanelClose } from "./components/store/workspaceSlice";
 import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
@@ -253,6 +253,19 @@ const useWorkSpaceCanvas = () => {
           }
         }
       );
+
+      useSubscription(GET_EDGES, {
+        variables: {
+            workspace_id:
+              currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+          },
+          onData: (result) => {
+            if(result && result?.data?.data?.workspace?.edges){
+                const edges = result?.data?.data?.workspace?.edges;
+                reactFlowInstance.setEdges(edges);
+            }
+          }
+    });
 
     const { data: contextOutdatedData} = useSubscription(CONTEXT_UPDATE_STATUS,
         {
