@@ -353,6 +353,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const saveCanvasData = () => {
     if (!isInputsHasAnyValidationErrors) {
+      saveData();
       setSaveDraftFlag(true);
     }
     else{
