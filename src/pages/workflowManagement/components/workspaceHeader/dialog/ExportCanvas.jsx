@@ -176,10 +176,10 @@ const ExportCanvas = (props) => {
         xl={12}
         className={styling.selectSingleCheckbox}
       >
-        <HvCheckBox
+        <HvCheckBoxWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+          andAccess={!item?.selectedItem}
           checked={item.selected === true}
           onChange={(e)=>handleSingleSelect(e,item)}
-          disabled={!item?.selectedItem}
         />
       </HvGrid>
     );
@@ -193,7 +193,7 @@ const ExportCanvas = (props) => {
         xl={12}
         className={styling.selectAllCheckbox}
       >
-        <HvCheckBox
+        <HvCheckBoxWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
         indeterminate={isAggregatorIndeterminate}
           label={t("SelectAllLabel")}
           checked={isAggregatorCheckAll}
@@ -269,7 +269,7 @@ const ExportCanvas = (props) => {
             {selectedAggreItems !== undefined ? selectedAggreItems?.slice().sort((e1, e2) => e1?.aggregator_node_name?.trim().localeCompare(e2?.aggregator_node_name, "en", { numeric: true })).map((item) => {
               return (
                 <div key={item.id} className={styling.aggregatorItem}>
-                  <HvCheckBox
+                  <HvCheckBoxWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
                     checked={item.selectedItem === true}
                     value={item.aggregator_node_name}
                     onChange={(e) => aggregatorCheckboxClick(e, item)}

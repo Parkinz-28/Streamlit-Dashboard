@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { FILTER_SELECTION_LIST } from "@core/constants";
+import { setVisibilityTempData } from "@pages/projectManagement/projectManagementSlice";
+import { useDispatch} from "react-redux";
 
 const useFilter = () => {
+	const dispatch = useDispatch();
 	const initialPoppersState = {
-		date: false
+		date: false,
+		visibility: false
 	}
 	const [anchorEl, setAnchorEl] = useState(null);
 	const [showContextMenu, setShowContextMenu] = useState(false)
@@ -43,13 +47,26 @@ const useFilter = () => {
 			setShowPoppers({ ...initialPoppersState, date: true })
 		}
 	}
+    /*
+	*	showing date Popper
+	*/
+	const visibilityFilterClick = (event) => {
+		if (showPoppers.date) {
+			showFilter(event, null)
+			setShowPoppers({ ...initialPoppersState, visibility: false })
+		} else {
+			showFilter(event, FILTER_SELECTION_LIST)
+			setShowPoppers({ ...initialPoppersState, visibility: true })
+		}
+	}
 
 	const clearAllFilter = (clearData) => {
 		clearData({
-
+            visibility: [],
 			date: {},
 		})
 		setShowContextMenu(false);
+		dispatch(setVisibilityTempData([]));
 	}
 
 	const toggleContextMenu = (evt, open) => {
@@ -75,7 +92,8 @@ const useFilter = () => {
 		filterGroupOpen,
 		setFilterGroupOpen,
 		selectedFilter,
-		setSelectedFilter
+		setSelectedFilter,
+		visibilityFilterClick,
 	}
 };
 

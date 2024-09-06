@@ -888,14 +888,14 @@ const DataBindingView = (props) => {
           <HvDialogActions className={classes.actionStyle}>
             <HvGrid container>
               <HvGrid item xs={11}>
-                <HvButton
+                <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement}
                   variant="secondary"
                   startIcon={<Close />}
                   onClick={clearAllClickHandler}
                   id="clearAllBindingBtn"
                 >
                   {t("ClearAll")}
-                </HvButton>
+                </HvButtonWrapper>
               </HvGrid>
               <HvGrid
                 item

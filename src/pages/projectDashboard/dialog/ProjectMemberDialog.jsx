@@ -492,13 +492,13 @@ const ProjectMemberDialog = (props) => {
                     )}
                  <HvDialogActions className={classes.actionStyle}>
                         <div>
-                            <HvButtonWrapper {...AccessData.addMember}
+                            <HvButton
                                 id="cancel"
                                 category="ghost"
                                 onClick={closeProjectMemberDialog}
                             >
                                 {t("Cancel")}
-                            </HvButtonWrapper>
+                            </HvButton>
                             <HvButtonWrapper {...AccessData.addMember}
                                 id="submit-btn"
                                 type="submit"

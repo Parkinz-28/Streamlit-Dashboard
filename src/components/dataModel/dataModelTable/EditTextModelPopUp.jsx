@@ -3,12 +3,10 @@ import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
-  HvButton,
   HvTypography,
   HvDialog,
   HvDialogTitle,
   HvDialogContent,
-  HvTextArea,
   HvDialogActions,
 } from "@hitachivantara/uikit-react-core";
 
@@ -19,6 +17,8 @@ import { updateControlPanelValues } from "@pages/workflowManagement/components/s
 import { useDispatch, useSelector } from "react-redux";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { handleOutputValues } from "@core/utilities/misc";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -144,25 +144,26 @@ const EditTextModelPopUp = (props) => {
               );
             }}
           >
-            <HvTextArea
+            <HvTextAreaWrapper {...AccessData.editInputPopup}
+              accessType={AccessType.readOnly}
+              andAccess={isReadOnly || props.isPublished}
               name="body"
               defaultValue={displayDefaultValue}
-              readOnly={isReadOnly || props.isPublished}
               rows={6}
             />
           </form>
         </HvDialogContent>
         {!props.isPublished && props?.valueType !== OBJECT ? (
           <HvDialogActions className={styling.dialogAction}>
-            <HvButton
+            <HvButtonWrapper {...AccessData.editInputPopup}
+              andAccess={isReadOnly || props.isPublished}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form"
               category="ghost"
-              disabled={isReadOnly || props.isPublished}
             >
               {t("OK")}
-            </HvButton>
+            </HvButtonWrapper>
           </HvDialogActions>
         ) : (
           <></>

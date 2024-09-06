@@ -1,5 +1,5 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
@@ -208,6 +208,8 @@ const FirstTableSelector = (props) => {
   const styling = useStyles();
   const dispatch = useDispatch();
 
+  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+
   const { displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
@@ -238,7 +240,7 @@ const FirstTableSelector = (props) => {
     return (
     <div className={styling.displayFirstTable}>
       <div className={styling.autoBindContainer}>
-        <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
+        <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished}
           id="autobind-btn"
           variant="secondary"
           className={styling.autoBindButton}
@@ -281,7 +283,7 @@ const FirstTableSelector = (props) => {
                       SYMMETRICAL_ASYMMETRICAL_ARRESTER.includes(props?.taskID) ? (
                 <div className={styling.valueWithoutUnitStyle}>
                   <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
-                    andAccess={(isArchivedOrPublished && isViewerRole)|| item.groupKey === CONFIG_TYPE}
+                    andAccess={(isPublished)|| item.groupKey === CONFIG_TYPE}
                     type="text"
                     className={styling.inputStyle}
                     value={initArresterInputData[item.groupKey].value}
@@ -292,7 +294,7 @@ const FirstTableSelector = (props) => {
                 ):
                 item?.value?.ui_type === DROPDOWN && (
                   <HvDropdownWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
-                    andAccess={isArchivedOrPublished || isViewerRole}
+                    andAccess={isPublished}
                     id="arresterTypeId"
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
@@ -371,7 +373,7 @@ const FirstTableSelector = (props) => {
                         }
                       >
                         <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
-                          andAccess={item.groupKey === NAME}
+                          andAccess={isPublished || item.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}
                           value = {initArresterInputData[item.groupKey].value}

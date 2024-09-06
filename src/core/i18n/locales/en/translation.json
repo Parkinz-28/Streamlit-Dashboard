@@ -199,6 +199,7 @@
   "UsersFilter": "Members",
   "StateFilter": "State",
   "DateFilter": "Date of Creation",
+  "Visibility": "Visibility",
   "UNIQUENESS_VIOLATION": "Uniqueness violation. duplicate key value violates unique constraint \"pinned_project_ukey\"",
   "AddText": "Add Text",
   "Copy": "Copy",

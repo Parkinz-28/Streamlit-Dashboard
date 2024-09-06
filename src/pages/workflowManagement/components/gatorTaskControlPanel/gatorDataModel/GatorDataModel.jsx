@@ -5,12 +5,9 @@ import useGatorDataModel from "./useGatorDataModel";
 import { ICONS } from "@assets/icons/icons";
 import {
   HvTypography,
-  HvButton,
   HvTooltip,
-  HvInput,
   HvLabel,
   HvOverflowTooltip,
-  HvDropDownMenu,
 } from "@hitachivantara/uikit-react-core";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
@@ -41,6 +38,8 @@ import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import LargeViewModal from "../dialog/LargeViewModal/LargeViewModal";
 import { getParsedValues } from "../../../../../core/utilities/dataModelUtilities";
 import DeleteIcon from "./DeleteIcon";
+import { HvDropDownMenuWrapper, HvInputWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function GatorDataModel(props) {
   const {
@@ -685,7 +684,7 @@ function GatorDataModel(props) {
                     </div>
                     <div className={classes.rightContents}>
                     {nodeType !== taskNodeTypes.integrator && tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && !isPublished &&  !isViewerRole && (
-                        <HvButton
+                        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                           variant="ghost"
                           onClick={() => autoBindClickHandler(column)}
                           startIcon={
@@ -702,7 +701,7 @@ function GatorDataModel(props) {
                       !isDisabled &&
                       nodeType !== taskNodeTypes.integrator &&
                       !isPublished && !isViewerRole && (
-                        <HvDropDownMenu
+                        <HvDropDownMenuWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                           id="col_dropdown"
                           keepOpened={false}
                           dataList={[
@@ -760,7 +759,7 @@ function GatorDataModel(props) {
                       </HvTypography>
                     </HvTooltip>
                     {tabelStatus !== aggregatorPanelStatus.Draft && !isDisabled && nodeType !== taskNodeTypes.integrator && !isPublished && !isViewerRole && (
-                      <HvDropDownMenu
+                      <HvDropDownMenuWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                         id="row_dropdown"
                         keepOpened={false}
                         dataList={[
@@ -1049,7 +1048,7 @@ function GatorDataModel(props) {
                           </>
                         ) : (
                           <>
-                            <HvButton
+                            <HvButtonWrapper {...AccessData.inputPanelAccess}
                               className={
                                 pulledStatus === integratorStatus.Available
                                   ? classes.bindingButton
@@ -1073,7 +1072,7 @@ function GatorDataModel(props) {
                               disabled={isViewerRole}
                               tabIndex={-1}
                               readOnly={isEdit}
-                            ></HvButton>
+                            ></HvButtonWrapper>
                             {gatorDataValues !== null &&
                             gatorDataValues[cellData]?.errors &&
                             gatorDataValues[cellData]?.errors?.length ? (
@@ -1113,8 +1112,9 @@ function GatorDataModel(props) {
                                   </HvTypography>
                                 )
                               }
-                            >
-                              <HvInput
+                              >
+                              <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+                                andAccess={isDisabled || isEdit}
                                 defaultValue={
                                   tempGatorDataValue !== null &&
                                   hasBinding(tempGatorDataValue[cellData])
@@ -1140,7 +1140,6 @@ function GatorDataModel(props) {
                                     update(value, param, column);
                                   }
                                 }}
-                                readOnly={isViewerRole || isDisabled || isEdit}
                                 onBlur={(e) => {
                                   if (
                                     tabelStatus !== aggregatorPanelStatus.Draft

@@ -1,6 +1,5 @@
 import {
   HvGrid,
-  HvInput,
   HvTooltip,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
@@ -35,6 +34,9 @@ import DropDownControl from "./DropDownControl";
 import { readOnlyExecutionStatus, publishType } from "@core/enums";
 import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import ArresterTextboxDisplay from "./ArresterTextboxDisplay";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import { HvInputWrapper } from "@core/controls/Wrappers";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const ParameterTooltip = ({ title, children }) => (
   <HvTooltip title={<HvTypography>{title}</HvTypography>} placement="top-start">
@@ -108,6 +110,7 @@ const ParameterToleranceInput = ({
   readOnly,
   onBlur,
   styling,
+  isPublished
 }) => (
   <HvTooltip
     title={
@@ -118,7 +121,7 @@ const ParameterToleranceInput = ({
       )
     }
   >
-    <HvInput
+    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
       id={id}
       inputProps={{ autoComplete: "off" }}
       className={styling?.inputMinBoxContainer}
@@ -146,6 +149,9 @@ const Parameter = (props) => {
   } = props;
 
   const styling = useStyles(props.parentPaddingLeft);
+
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
 
   const studyResourceGroupId = useSelector(
     (state) =>
@@ -274,7 +280,7 @@ const Parameter = (props) => {
         xl={12}
         className={`${styling.rightBase} ${styling.parameterPadding}`}
         data-error={
-          parameterDetails?.errors && parameterDetails?.errors?.length > 0
+          hasAccessPermission && parameterDetails?.errors && parameterDetails?.errors?.length > 0
             ? true
             : false
         }
@@ -426,6 +432,7 @@ const Parameter = (props) => {
               defaultValue={initInputValues[parameterKey]?.tolPctMin}
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
+              isPublished = {isPublished }
               onBlur={(e) => {
                 if (!readOnly) {
                   const parsedValue = getParsedValues(e?.target?.value);
@@ -465,11 +472,12 @@ const Parameter = (props) => {
                 }
               }}
               styling={styling}
+              isPublished={isPublished}
             />
           </div>
         )}
 
-        <div className={styling.warningIcon}>
+        {hasAccessPermission && (<div className={styling.warningIcon}>
           {parameterDetails?.errors?.length ? (
             <HvTooltip title={getToolTip(parameterDetails?.errors)}>
               <img id={`warning_${parameterKey}`} alt="warning-icon" src={ICONS.WARNINGTRIANGLE} />
@@ -477,7 +485,7 @@ const Parameter = (props) => {
           ) : (
             <div style={{ minWidth: 32 }}></div>
           )}
-        </div>
+        </div>)}
       </HvGrid>
     );
   };

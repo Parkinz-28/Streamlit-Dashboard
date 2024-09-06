@@ -4,11 +4,9 @@ import { projectStatus } from "@core/enums";
 
 const initialState = {
   projectIconClick: false,
-  isWorkSpaceSavedOrNot: true,
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
-  saveButton: null,
   removeUnsavedEdges: null,
   setTaskNodeFunc: null,
   saveDraftFunction: null,
@@ -30,7 +28,6 @@ const initialState = {
   overRideFlag: false,
   versionClick: false,
   versionClose: false,
-  handleSaveFunc: null,
   studyStatus: "",
   saveEdgesInStorage: null,
   getEdgesFromStorage: null,
@@ -79,9 +76,6 @@ export const workspaceManagementSlice = createSlice({
     setProjectIconClick: (state, action) => {
       state.projectIconClick = action.payload;
     },
-    setWorkSpaceStatus: (state, action) => {
-      state.isWorkSpaceSavedOrNot = action.payload;
-    },
     setControlPanelStatus: (state, action) => {
       state.isControlPanelChangesSaved = action.payload;
     },
@@ -90,9 +84,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setCanvasInstance: (state, action) => {
       state.reactFlowInstance = action.payload;
-    },
-    saveButton: (state, action) => {
-      state.saveButton = action.payload;
     },
     removeUnsavedEdges: (state, action) => {
       state.removeUnsavedEdges = action.payload;
@@ -160,9 +151,6 @@ export const workspaceManagementSlice = createSlice({
     setVersionClose: (state, action) => {
       state.versionClose = action.payload;
     },
-    handleSaveFunc: (state, action) => {
-      state.handleSaveFunc = action.payload;
-    },
     setStudyStatus: (state, action) => {
       state.studyStatus = action.payload;
     },
@@ -178,7 +166,6 @@ export const workspaceManagementSlice = createSlice({
     removeDeletedVersion: (state, action) => {
       const filteredList = state.allVersions.filter((versionItem) => versionItem.version_num !== state.majorVersion);
       state.majorVersion = filteredList[0]?.version_num;
-      state.isWorkSpaceSavedOrNot = true;
     },
     setHomeButtonClicked: (state, action) => {
       state.homeButtonClicked = action.payload
@@ -191,9 +178,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setOutdatedPopupStatus: (state,action) => {
       state.outdatedPopupStatus = action.payload;
-    },
-    setSavedWorkspace: (state,action) => {
-      state.savedWorkspace = action.payload;
     },
     disableAllButtonsInWorkSpace: (state,action) => {
       state.workspaceOutdated = projectStatus.Archived.toUpperCase()
@@ -234,12 +218,10 @@ export const {
   isDashboardButtonClicked,
   setIsDashboardButtonClicked,
   setProjectIconClick,
-  setWorkSpaceStatus,
   setControlPanelStatus,
   setWorkspaceId,
   setCanvasInstance,
   setSelectedNode,
-  saveButton,
   removeUnsavedEdges,
   setTaskNodeFunc,
   saveDraftFunction,
@@ -260,7 +242,6 @@ export const {
   setOverideFlag,
   setVersionClick,
   setVersionClose,
-  handleSaveFunc,
   setStudyStatus,
   saveEdgesInStorage,
   getEdgesFromStorage,
@@ -270,7 +251,6 @@ export const {
   setOutdatePopup,
   setWorkspaceUpdatedAt,
   setOutdatedPopupStatus,
-  setSavedWorkspace,
   disableAllButtonsInWorkSpace,
   resetButtons,
   setonClickDiscardButton,
