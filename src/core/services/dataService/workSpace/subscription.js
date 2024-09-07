@@ -80,3 +80,11 @@ export const GET_CONTROL_PERMISSIONS = gql`subscription GetUIPermissions($projec
     permissions_jsonb
   }
 }`;
+
+export const GET_EDGES = gql`
+subscription GetWorkspaceEdges($workspace_id: Int!) {
+  workspace: workspace_by_pk(workspace_id: $workspace_id) {
+    edges: workspace_jsonb(path: "edges")
+  }
+}
+`

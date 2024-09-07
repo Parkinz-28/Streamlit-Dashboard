@@ -34,7 +34,6 @@ const useMinMaxDialog = (props) => {
     { fetchPolicy: "no-cache" }
   );
 
-  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.createEdgesFunction);
   const outdatedPopup = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.outdatedPopup);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
@@ -294,10 +293,6 @@ const useMinMaxDialog = (props) => {
     if (error) {
       return;
     } else if (taskSelected && selectSubTaskChecked.length > 0 && selectedParameter.length > 0){
-        createEdgesFunction(
-          selectSubTaskChecked,
-          selectedParameter.length
-        );
         handlePanel();
         props.closeDialog();
         setIsDirty(false);

@@ -1,7 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
     handleErrors,
-    updateErrorsWhileDeletion
+    updateErrorsWhileDeletion,
+    getUpdatedAliases
 } from "./gator.utils";
 
 const initialState = {
@@ -105,14 +106,17 @@ export const gatorSlice = createSlice({
     updateFormulaValuesInControlPanel: (state, action) => {
       const {
         formulaUpdateControlPanel,
+        keysToUpdate,
         aliasesList,
         variablesList,
         expressionList        
       } = action.payload;
-      state.gatorDataValues = formulaUpdateControlPanel;
-      state.InputMetadata.aliases = aliasesList;
+
+      const pdatedAliases = getUpdatedAliases(state.gatorDataValues, keysToUpdate, aliasesList);
+      state.InputMetadata.aliases = pdatedAliases;
       state.InputMetadata.formulas.variables = variablesList;
       state.InputMetadata.formulas.parameters = expressionList;
+      state.gatorDataValues = formulaUpdateControlPanel;
       state.IsAggreInputDirty = true;
     },
     setAggregatorPanelDirty: (state, action) => {

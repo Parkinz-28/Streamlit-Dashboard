@@ -45,7 +45,6 @@ function FormulasWindow(props) {
     isFormulaWindowDirty,
     isProjectArchived,
     isPublished,
-    removeTemporaryEdges,
     selectedIndex,
     setSelectedIndex,
     outdatedPopup,
@@ -180,7 +179,6 @@ function FormulasWindow(props) {
                     updateFormulaWindowDisplay={
                       props.updateFormulaWindowDisplay
                     }
-                    removeTemporaryEdges={removeTemporaryEdges}
                     tabelStatus={props.tabelStatus}
                   />
                 ))

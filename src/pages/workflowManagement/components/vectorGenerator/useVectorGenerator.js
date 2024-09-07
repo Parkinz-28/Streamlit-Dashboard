@@ -28,11 +28,7 @@ const useVectorGenerator = (props) => {
     const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
     
-    const workSpaceSliceInfo = useSelector(
-        (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-    );
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-    const deleteEdgesFunction = useSelector((store) => store.workSpaceSaveInfo.deleteEdgesFunction)
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole) || executionStatusFailed;
     const modelInput = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
@@ -176,16 +172,6 @@ const useVectorGenerator = (props) => {
     }
 
     const onRemoveParameter = (parameterName) => {
-        if (props.inputMetaData.aliases) {
-            const allBindings = Object.values(props.inputMetaData.aliases);
-            let allSourceIdArray = [];
-            allBindings.filter((data) =>
-                data?.bindingKey === parameterName
-                    ? allSourceIdArray.push(data?.sourceNodeId)
-                    : null
-            );
-            workSpaceSliceInfo.deleteEdgesFunction(allSourceIdArray);
-        }
         vectorGeneratorSource[parameterName]?.values?.map((parameterValue) => {
             if(typeof parameterValue === STRING && parameterValue.includes(ALIAS_START)){
                 setTempDeletebindings([...tempDeletebindings,parameterValue])
@@ -482,9 +468,6 @@ const useVectorGenerator = (props) => {
     }
 
     const deleteDataBinding = (parameterName, index, parameterValue, sourceNodeId) => {
-        if (sourceNodeId && deleteEdgesFunction) {
-            deleteEdgesFunction(sourceNodeId)
-        }
         let parameterValues = vectorGeneratorSource[parameterName];
         parameterValues.values[index] = '';
         setTempDeletebindings([...tempDeletebindings,parameterValue])
@@ -496,7 +479,6 @@ const useVectorGenerator = (props) => {
     const handleDirtyCheckConfirmation = () => {
         props.handleShowHideVectorGenerator(false);
         setIsFormDirty(false);
-        workSpaceSliceInfo.getEdgesFromStorage()
     }
 
     return {

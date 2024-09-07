@@ -63,13 +63,9 @@ const useArresterTable = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
   const [bindingItem, setBindingItem] = useState(null);
-  const [selectedSourceNodeId, setSelectedSourceNodeId] = useState();
 
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.createEdgesFunction);
-  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
-  const getEdgesFromStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.getEdgesFromStorage);
   const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
@@ -98,7 +94,6 @@ const useArresterTable = (props) => {
   const insertValueToggle = useSelector((store) => store.arresterTableStore.insertValueToggle);
   const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
   const generateArresterData = useSelector((store) => store.arresterTableStore.generateArresterData);
-  const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
   
   const taskInstanceId = searchParams?.get(ID);
   const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
@@ -334,7 +329,6 @@ const useArresterTable = (props) => {
     };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
-    setSelectedSourceNodeId(result?.id)
     setUnitValue([]);
   };
 
@@ -353,7 +347,6 @@ const useArresterTable = (props) => {
           .replace(ALIAS_END, ""),
       })
     );
-    deleteEdgesFunction(selectedSourceNodeId)
     resetBindingData();
     setUnitValue([]);
   };
@@ -391,9 +384,6 @@ const useArresterTable = (props) => {
       (e) => e.data.id == aliaseData.sourceNodeId
     );
     setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
-    if (isDirtyArresterTable) {
-      getEdgesFromStorage();
-    }
     dispatch(resetGeneralData());
     dispatch(setToggleTableArresterWindow(false));
     props.handleArresterTableDialogPopup();
@@ -480,14 +470,6 @@ const useArresterTable = (props) => {
             skipped = skipped + 1;
         }
       });
-      let deleteNodes = null;
-      if (deleteEdgeSourceNodeIds.length > 0) {
-        deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
-      }
-      if (sourceNodes.length > 0) {
-        const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
-        createEdgesFunction(nodeIds, null, deleteNodes);
-      }
     }
     dispatch(closeAutoBind());
     const message = getDisplayMessage(applied, skipped);
@@ -549,7 +531,6 @@ const useArresterTable = (props) => {
     currentSharingParam,
     insertValueToggle,
     toggleTableArresterWindow,
-    saveEdgesInStorage,
     generateArresterData,
     isPublished
   };

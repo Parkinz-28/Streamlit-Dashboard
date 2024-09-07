@@ -39,7 +39,6 @@ const useCalculateButton = (props) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [calculateClicked, setCalculateClicked] = useState(false);
  
-  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceOutdated);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
@@ -215,9 +214,6 @@ const useCalculateButton = (props) => {
       const token = data?.accessToken;
       postQueueExecutionRequest(token, payload)
         .then(res => {
-          if(clearInput?.edgesRemovalArray?.length){
-            deleteEdgesFunction(clearInput?.edgesRemovalArray);
-          }
           dispatch(setWorkspaceUpdatedAt(res?.data?.updatedAt));
           setExecutionStatus(taskExecutionStatus.Queued);
           dispatch(setNodeExecutionStatus('Queued'));

@@ -2,10 +2,9 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { useSelector, useDispatch, batch } from "react-redux";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useEdgesState, useNodesState, MarkerType } from "reactflow";
+import { useEdgesState, useNodesState} from "reactflow";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
-import { useTheme } from "@mui/styles";
 
 import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
@@ -22,14 +21,12 @@ import {
     PAN,
     MAX_TEXT_LIMIT,
     DROPDOWN_VERSION,
-    CUSTOM_EDGE,
     STUDY_MCP,
     AGGREGATOR,
     INTEGRATOR,
     TEXT_NODE_FONT_SIZE,
     EDGES_ARRAY_AFTER_EDIT,
     SAVE_EDGES_ARRAY,
-    CIRCULAR_CONNECTION,
     STUDY,
     NEXT_NODEID,
     EXPAND,
@@ -53,13 +50,6 @@ import {
     setShowVersionPopup,
     setSelectedDropdownVersion,
     setMajorVersion,
-    getInitialEdges,
-    createEdgesFunction,
-    deleteEdgesFunction,
-    discardDraftFunction,
-    handleEdgesOnEdit,
-    saveEdgesInStorage,
-    getEdgesFromStorage,
     setCopiedNodeCurrentStatus,
     setWorkspaceId,
     setAllVersions,
@@ -82,10 +72,9 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
     from "@core/services/dataService/workSpace/queries.js";
-import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
+import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
 import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, controlPanelOpen, controlPanelClose } from "./components/store/workspaceSlice";
-import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
@@ -163,7 +152,7 @@ const useWorkSpaceCanvas = () => {
     const [currentWorkspace, setCurrentWorkspace] = useState(initialWorkspaceState);
     //mangement usestates end
 
-    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+    const { displaySuccessSnackBar } = useSnackBarService();
     const reactFlowWrapper = useRef(null);
     const [study, setStudy] = useState();
     const [nodes, setNodes, onNodesChange] = useNodesState(
@@ -220,7 +209,6 @@ const useWorkSpaceCanvas = () => {
     const [clicked, setClicked] = useState(initialClickedData);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
-    const theme = useTheme();
     const workSpaceUsedBy = useSelector((store) => store.workSpaceSaveInfo.workspaceUsedBy_UUID);
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
@@ -251,6 +239,19 @@ const useWorkSpaceCanvas = () => {
           }
         }
       );
+
+    useSubscription(GET_EDGES, {
+        variables: {
+            workspace_id:
+              currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+          },
+          onData: (result) => {
+            if(result && result?.data?.data?.workspace?.edges){
+                const edges = result?.data?.data?.workspace?.edges;
+                reactFlowInstance.setEdges(edges);
+            }
+          }
+    });
 
     const { data: contextOutdatedData} = useSubscription(CONTEXT_UPDATE_STATUS,
         {
@@ -414,7 +415,6 @@ const useWorkSpaceCanvas = () => {
                                     res?.data?.get_specific_or_latest_workspace_version[0]
                                         .workspace_id,
                             });
-                        dispatch(getInitialEdges(newItems?.workspace_jsonb?.edges));
                         setNewNodesFromResponse(false)
                         return newItems;
                     });
@@ -696,12 +696,6 @@ const useWorkSpaceCanvas = () => {
             batch(() => {
                 dispatch(setCanvasInstance(reactFlowInstance));
                 dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
-                dispatch(createEdgesFunction(createNodeConnectionForDatabinding));
-                dispatch(deleteEdgesFunction(deleteNodeConnections));
-                dispatch(discardDraftFunction(discardAllEdges));
-                dispatch(handleEdgesOnEdit(handleEdgesOnEditDatabinding));
-                dispatch(saveEdgesInStorage(saveEdgesToSessionStorage));
-                dispatch(getEdgesFromStorage(getEdgesArrayFromStorage));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
                 dispatch(confirmtionModalPopup(setConfirmationModalTrue));
             });
@@ -1136,8 +1130,6 @@ const useWorkSpaceCanvas = () => {
             if (reactFlowInstance) {
                 const flow = reactFlowInstance.toObject();
 
-                dispatch(getInitialEdges(flow.edges));
-
                 if (handleSaveCallback)
                     handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
             }
@@ -1302,36 +1294,8 @@ const useWorkSpaceCanvas = () => {
             dispatch(addingNodeToWorkspace(newNode));
             setShowPaneContext(false);
             setnextNodeId(nextNodeId + 1);
-            //COPY EDGES FOR DATABINDING IF COPIED NODE HAVE BINDINGS AND EDGES
-            const getAllEdges = reactFlowInstance?.getEdges();
-            const edgeDetails = `t${copiedNodeDetails?.id}`;
-            const newEdgesCreated = [];
-            let newEdgesArrayObj = [];
-            getAllEdges.map((data) => {
-                if (data.id) {
-                    let edgeId = data.id;
-                    const foundEdgeId = data?.id?.substring(0, data.id.indexOf("-"));
-                    if (edgeId.indexOf(edgeDetails) > -1 && edgeDetails === foundEdgeId) {
-                        let newEdgeObject = {
-                            id: `t${nodeId}-s${data.source}`,
-                            type: data.type,
-                            count: data.count,
-                            source: data.source,
-                            target: nodeId,
-                            markerEnd: data.markerEnd,
-                        };
-                        reactFlowInstance?.addEdges(newEdgeObject);
-                        newEdgesCreated.push(newEdgeObject);
-                    }
-                }
-            });
             reactFlowWrapper.current.focus();
-            const initialEdges = workSpaceSliceInfo?.getInitialEdges;
-            if(initialEdges){
-                newEdgesArrayObj = [...initialEdges, ...newEdgesCreated];
-            }
             autoSaveCopiedNodes(newNode);
-            dispatch(getInitialEdges(newEdgesArrayObj));
             dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
     };
 
@@ -1636,8 +1600,6 @@ const useWorkSpaceCanvas = () => {
 
 
     const undoUnsavedBindingConnections = (changeStudy) => {
-        const initialEdges = workSpaceSliceInfo?.getInitialEdges;
-        reactFlowInstance?.setEdges(initialEdges || []);
         if(changeStudy) {
             setUnsavedBindingRemoved(true)
         }
@@ -1805,230 +1767,6 @@ const useWorkSpaceCanvas = () => {
             }));
         }
     }, [isDirty, isAggregatorPanelDirty]);
-
-    const createNodeConnectionForDatabinding = (sourceNodeId, count, deleteEdges = null) => {
-        let allNodes = reactFlowInstance?.getNodes();
-        let multipleNodesSelectedEdges = reactFlowInstance?.getEdges();
-        if(deleteEdges){
-            multipleNodesSelectedEdges = deleteNodeConnections(deleteEdges);
-        }
-        //Creating node connections if user try to databind a node, edges will be created
-        const targetNode = allNodes?.find((node) => node.selected);
-
-        if (!targetNode || !sourceNodeId) {
-            return;
-        }
-
-        const targetNodeId = targetNode.id;
-        //if multiple node selected create multiple edges
-        if (Array.isArray(sourceNodeId)) {
-            for (const node of sourceNodeId) {
-                const newEdgeId = `t${targetNodeId}-s${node.id}`;
-                const existingEdge = multipleNodesSelectedEdges?.find((edge) => edge.id === newEdgeId);
-                if (existingEdge) {
-                    existingEdge.count = existingEdge.count + 1;
-                } else {
-                    const newEdgeObject = {
-                        id: `t${targetNodeId}-s${node.id}`,
-                        type: CUSTOM_EDGE,
-                        count: count || 1,
-                        source: node.id,
-                        target: targetNodeId,
-                        markerEnd: {
-                            type: MarkerType.Arrow,
-                            width: "20px",
-                            color: theme.hv.palette.accent.acce2,
-                            strokeWidth: "2px",
-                            orient: "horizontal",
-                        },
-                    };
-                    multipleNodesSelectedEdges.push(newEdgeObject);
-                }
-            }
-
-            reactFlowInstance?.setEdges(multipleNodesSelectedEdges);
-            //If only single node create single edge
-        } else {
-            const newEdgeId = `t${targetNodeId}-s${sourceNodeId}`;
-            const getAllEdges = reactFlowInstance?.getEdges();
-            const existingEdge = getAllEdges?.find((edge) => edge.id === newEdgeId);
-
-            if (existingEdge) {
-                const updatedEdgeObject = {
-                    id: existingEdge.id,
-                    type: existingEdge.type,
-                    count: existingEdge.count + 1,
-                    source: existingEdge.source,
-                    target: existingEdge.target,
-                    markerEnd: existingEdge.markerEnd,
-                };
-                reactFlowInstance?.setEdges((edges) =>
-                    edges.map((edge) =>
-                        edge.id === newEdgeId ? updatedEdgeObject : edge
-                    )
-                );
-            } else {
-                const newEdgeObject = {
-                    id: newEdgeId,
-                    type: CUSTOM_EDGE,
-                    count: count || 1,
-                    source: sourceNodeId,
-                    target: targetNodeId,
-                    markerEnd: {
-                        type: MarkerType.Arrow,
-                        width: "20px",
-                        color: theme.hv.palette.accent.acce2,
-                        strokeWidth: "3px",
-                        orient: "horizontal",
-                    },
-                };
-                let NoCircularConnection = checkCircularConnection(newEdgeObject, getAllEdges)
-                if (NoCircularConnection) {
-                    reactFlowInstance?.addEdges(newEdgeObject)
-                    sessionStorage.setItem(CIRCULAR_CONNECTION, false)
-                    setTimeout(() => {
-                        sessionStorage.removeItem(CIRCULAR_CONNECTION)
-                    }, 100);
-                }
-                else {
-                    sessionStorage.setItem(CIRCULAR_CONNECTION, true)
-                    displayErrorSnackBar(t("CircularReferenceDetected"))
-                    setTimeout(() => {
-                        sessionStorage.removeItem(CIRCULAR_CONNECTION)
-                    }, 100);
-                }
-            }
-        }
-    };
-
-    const deleteNodeConnections = (sourceNodeId) => {
-        const allNodes = reactFlowInstance?.getNodes();
-        const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
-        let allEdges = reactFlowInstance?.getEdges();
-        //if nothing found return 
-        if (!targetNodeId || !sourceNodeId) {
-            return;
-        }
-
-        const deleteEdge = (edgeId, edgesArray) => {
-            //find the specific edge
-            const edgeIndex = edgesArray.findIndex((edge) => edge.id === edgeId);
-
-            if (edgeIndex === -1) {
-                return edgesArray;
-            }
-            //if edge found & count is less then 1 delete it else reduce count to -1
-            const deletedEdge = edgesArray[edgeIndex];
-            if (deletedEdge.count === 1) {
-                edgesArray.splice(edgeIndex, 1);
-            } else {
-                edgesArray[edgeIndex] = { ...deletedEdge, count: deletedEdge.count - 1 };
-            }
-            allEdges = edgesArray
-            return edgesArray;
-        };
-
-        // If multiple edges needed to be deleted
-        if (Array.isArray(sourceNodeId)) {
-            for (const edgeId of sourceNodeId) {
-                allEdges = deleteEdge(`t${targetNodeId}-s${edgeId}`, allEdges);
-            }
-        } else {
-            //if single edge has to be deleted
-            allEdges = deleteEdge(`t${targetNodeId}-s${sourceNodeId}`, allEdges);
-        }
-
-        reactFlowInstance?.setEdges(allEdges);
-        return allEdges;
-    };
-
-    const discardAllEdges = () => {
-        //if discard draft find all the target edges and delete them all
-        let allNodes = reactFlowInstance.getNodes()
-        const targetNodeId = allNodes?.find((node) => node?.selected)?.id;
-        const getAlledges = reactFlowInstance?.getEdges();
-        let sourceEdgeID = `t${targetNodeId}`;
-        let foundEdges = getAlledges.filter(
-            (data) =>
-                data?.id !== undefined &&
-                `${data.id.substring(0, data.id.indexOf("-"))}` !== sourceEdgeID
-        );
-        dispatch(getInitialEdges(foundEdges));
-        reactFlowInstance?.setEdges(foundEdges);
-    };
-
-    const handleEdgesOnEditDatabinding = (nodeName) => {
-        const allNodes = reactFlowInstance?.getNodes();
-        // checking if we are getting node name and delting the edge targeted to the given node if user try to edit the data binding
-        if (nodeName) {
-            const getAllEdges = reactFlowInstance?.getEdges();
-            // saving all the edges before edit if user try to close the edit popup , previous edges will be saved
-            if (getAllEdges && getAllEdges.length && getAllEdges.length > 0) {
-                sessionStorage.setItem(
-                    EDGES_ARRAY_AFTER_EDIT,
-                    JSON.stringify(getAllEdges)
-                );
-            }
-
-            const targetNodeId = allNodes?.find((e) => e?.selected === true)?.id;
-            const sourceNode = allNodes?.filter(
-                (node) => node.data.label === nodeName
-            );
-            let sourceNodeId = sourceNode[0]?.id;
-            let edgeID = `t${targetNodeId}-s${sourceNodeId}`;
-            const foundEdges = getAllEdges.filter((data) => data?.id !== edgeID);
-            const deletedEdgeDetails = getAllEdges.filter(
-                (data) => data?.id === edgeID
-            );
-
-            if (deletedEdgeDetails[0] && deletedEdgeDetails[0]?.count <= 1) {
-                reactFlowInstance.setEdges(foundEdges);
-            } else if (deletedEdgeDetails && deletedEdgeDetails[0]) {
-                // finding the edge if count is more than 1 , -1 from it
-                const newObj = {
-                    id: deletedEdgeDetails[0]?.id,
-                    type: deletedEdgeDetails[0]?.type,
-                    count: +deletedEdgeDetails[0]?.count - 1,
-                    source: deletedEdgeDetails[0]?.source,
-                    target: deletedEdgeDetails[0]?.target,
-                    markerEnd: deletedEdgeDetails[0]?.markerEnd,
-                    isSaved: true,
-                };
-                reactFlowInstance?.setEdges((edges) =>
-                    edges.map((edge) =>
-                        edge.id === deletedEdgeDetails[0]?.id ? newObj : edge
-                    )
-                );
-            }
-        } else {
-            //if user close the edit data binding popup, previously stored edges will be created
-            const storedArray = sessionStorage.getItem(EDGES_ARRAY_AFTER_EDIT);
-            if (storedArray) {
-                reactFlowInstance?.setEdges(JSON.parse(storedArray));
-
-                setTimeout(() => {
-                    sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT);
-                }, 100);
-            }
-        }
-    };
-
-    const saveEdgesToSessionStorage = () => {
-        const getAllEdges = reactFlowInstance?.getEdges();
-        sessionStorage.setItem(SAVE_EDGES_ARRAY, JSON.stringify(getAllEdges));
-    };
-
-    const getEdgesArrayFromStorage = () => {
-        const storedArray = sessionStorage.getItem(SAVE_EDGES_ARRAY);
-        let multipleNodesSelectedEdges = reactFlowInstance?.getEdges();
-        deleteNodeConnections(multipleNodesSelectedEdges[0]?.source)
-        if (storedArray) {
-            reactFlowInstance?.setEdges(JSON.parse(storedArray));
-            setTimeout(() => {
-                sessionStorage.removeItem(SAVE_EDGES_ARRAY);
-            }, 100);
-        }
-    };
 
     const closAggregatorPanel = useCallback((value = false) => {
         if (isDirty || isAggregatorPanelDirty) {

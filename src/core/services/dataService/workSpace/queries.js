@@ -122,7 +122,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
   }
   }`
 
-export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!) {
+export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $target_node_metadata: jsonb,$source_node_ids: _int4 ) {
+    fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workSpaceId}) {
+    workspace_id
+  }
   fn_get_param_list_for_data_binding(args: {source_taskid: $source_taskid, source_taskinstanceid: $source_taskinstanceid, workspaceid: $workSpaceId, option_code: $option_code}, where: {value_type: {_eq: $value_type}}, order_by: {origin: asc}) {
     origin
     param_key
