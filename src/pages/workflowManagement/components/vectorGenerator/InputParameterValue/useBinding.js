@@ -39,7 +39,6 @@ const useBinding = (props) => {
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
     const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const taskInstanceId = searchParams?.get(ID);
     const availableNodesForBinding = getNodes()?.filter((e) => e?.id !== taskInstanceId);
     const onDataBindingIconClick = (evt, parameterName, index) => {
@@ -60,7 +59,7 @@ const useBinding = (props) => {
             return;
         }
         setTimeout(() => {
-            const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
+             const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
             setButtonLoader(false);
             if (checkCircular === "false" || checkCircular === null) {
                 props.setIsFormDirty(true);
@@ -89,7 +88,6 @@ const useBinding = (props) => {
         setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
-        getCanvasDetails.reactFlowInstance.setEdges(getCanvasDetails.getInitialEdges)
     }
 
     const boundedVectorValue = (parameterValue) => {

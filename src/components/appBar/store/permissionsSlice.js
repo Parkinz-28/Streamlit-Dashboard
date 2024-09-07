@@ -3,21 +3,49 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
     appRole: null,
     projectRole: null,
+    projectId: null,
     controlPermissions: {
     },
     project: {},
     initiateUIPermissions:false,
-};
+    isAppRoleChanged:false,
+    isProjectRoleChanged:false,
 
+};
+const updateRoleChanges=(state,newPayload)=>{
+    const { app_role, project_role, projectId } = newPayload;
+    const appRoleChanged = state.appRole !== null && app_role !== state.appRole;
+    if(appRoleChanged){
+        state.isAppRoleChanged = appRoleChanged;
+        state.appRole = null;
+        state.projectRole = null;
+    }
+    else { 
+        if(state.projectId !== null && state.projectId === projectId){
+            if(state.projectRole !== null){
+                state.isProjectRoleChanged = project_role !== state.projectRole;
+            } 
+        }
+    }
+}
 export const permissionsSlice = createSlice({
     name: "permissionsStore",
     initialState,
     reducers: {
         loadPermissions: (state, action) => {
-            const { app_role, permissions_jsonb, project_role } = action.payload;
+            updateRoleChanges(state,action.payload);
+            const { app_role, permissions_jsonb, project_role, projectId } = action.payload;
             state.controlPermissions = permissions_jsonb;
             state.appRole = app_role;
             state.projectRole = project_role;
+            state.projectId = projectId;
+        },
+        resetAppRoleFlag: (state) => {
+            state.isAppRoleChanged = false;
+            state.projectRole = null;
+        },
+        resetProjectRoleFlag: (state) => {
+            state.isProjectRoleChanged = false;
         },
         loadProjectPermissions: (state, action) => {
             state.project = action.payload
@@ -33,6 +61,8 @@ export const permissionsSlice = createSlice({
 
 export const {
     loadPermissions,
+    resetAppRoleFlag,
+    resetProjectRoleFlag,
     loadProjectPermissions,
     getPermissions,
     resetReloadPermissions

@@ -1,10 +1,7 @@
 import { useEffect,useState } from 'react';
 import { useMutation } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
-import { useTranslation } from "react-i18next";
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
-import { checkCircularConnection } from "@core/utilities/checkCircularConnection";
-import useSnackBarService from "@core/utilities/useSnackBarService";
 import { SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
  
@@ -20,8 +17,6 @@ const useAutoBindSources = (props) => {
       );
     const targetNodeId = useSelector((store) => store?.workspaceStore?.canvas?.selectedNode?.nodeDetails?.data?.id)
     const  targetStation = getCanvasDetails?.reactFlowInstance?.getNode(targetNodeId)?.data?.station
-    const { displayErrorSnackBar } = useSnackBarService();
-    const { t } = useTranslation();
     const { hasError, selectedSourceNodes, sourceSuggestions, shouldRefreshParameterMappings, appliedMappings, isDataLoading, targetColumnSuggestions } = useSelector(
         (state) => {
             const store = state.autoBindStore;
@@ -80,18 +75,7 @@ const useAutoBindSources = (props) => {
         if (!targetNode || !sourceNodeId) {
             return;
         };
-        const getAllEdges = reactFlowInstance?.getEdges();
-        const newEdgeObject = {
-            source: sourceNodeId.toString(),
-            target: targetNodeId,
-        };
- 
-        let NoCircularConnection = checkCircularConnection(newEdgeObject, getAllEdges);
-        if(NoCircularConnection){
-            dispatch(updateSource({ selectedNode, precedence }));
-        } else {
-            displayErrorSnackBar(t("CircularReferenceDetected"));
-        };
+        dispatch(updateSource({ selectedNode, precedence }));
     };
     const onDeleteSourceNode = (node) => {
         dispatch(deleteSource(node));

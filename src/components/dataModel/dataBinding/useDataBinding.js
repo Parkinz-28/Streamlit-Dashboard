@@ -14,17 +14,16 @@ import {
   BIND_VALUE,
   BIND_PARAM,
   BIND_TASK,
-  INITIAL_OPERATOR_VALUE,
   OBJECT,
   ORIGINS,
-  STRING,
   BINDING,
-  BOOLEAN,
-  MMT_TASKID
+  MMT_TASKID,
+  ERROR_CIRCULAR_CONNECTION
 } from "@core/constants";
 import { taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString, getSourceParameterDetails } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   GET_INTEGRATOR_DATA,
   GET_EDIT_TASK_DETAILS,
@@ -67,17 +66,16 @@ const useDataBinding = (props) => {
   const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
-
+  const { displayErrorSnackBar } = useSnackBarService();
 
   const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
     inputMetaDataDetails: selectedNodeData.InputMetadata,
     additional_configuration: selectedNodeData.additional_configuration,
-    nodeType: selectedNodeData?.nodeDetails?.type,
     taskId: selectedNodeData?.nodeDetails?.data?.taskId,
     targetNodeId: selectedNodeData?.nodeDetails?.data?.id
   }));
 
-  const {inputMetaDataDetails, additional_configuration, nodeType, taskId, targetNodeId} = useSelector(getWorkSpaceStoreData);
+  const {inputMetaDataDetails, additional_configuration, taskId, targetNodeId} = useSelector(getWorkSpaceStoreData);
   
   const getWorkSpaceSliceInfo = createSelector((state)=> state.workSpaceSaveInfo, (workSpaceInfo)=>({
     workSpaceSliceInfo : workSpaceInfo,
@@ -86,11 +84,11 @@ const useDataBinding = (props) => {
   }));
 
   const {workSpaceSliceInfo, workspaceId} = useSelector(getWorkSpaceSliceInfo);
-  
   const isGatorVectorValidationRequired = useSelector(
     (state) =>state.gatorStore?.gatorRenderData?.is_vector_validation
   );
   
+
 
   const { suggestedVariables, suggestedVariablesSource } = useSelector(
       (state) => {
@@ -104,6 +102,7 @@ const useDataBinding = (props) => {
 
   const isMMTNode = MMT_TASKID?.includes(taskId);
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
+
   
   const getNodeData = (nodes) => {
     const selectedData = suggestedVariablesSource.find((sv) => sv?.path === props?.title);
@@ -170,9 +169,6 @@ const useDataBinding = (props) => {
         setIsTaskLoading(false);
       }
     });
-    if (props?.sourceNodeName) {
-      workSpaceSliceInfo?.handleEdgesOnEdit(props?.sourceNodeName);
-    }
     }, [])
  
   const showFilteredObjectList = (outputData, parameterFilter = { origin: ORIGINS.output, parameterKey : null }) => {
@@ -353,7 +349,10 @@ const useDataBinding = (props) => {
                 source_taskid: selectedTaskDetails?.taskId,
                 source_taskinstanceid: parseFloat(selectedTaskDetails?.id),
                 value_type: props.valueType,
-                option_code: BINDING
+                option_code: BINDING,
+                target_node_id: parseFloat(targetNodeId),
+                target_node_metadata: inputMetaDataDetails,
+                source_node_ids: "{"+parseFloat(selectedTaskDetails?.id)+"}"
               },
             },
             {
@@ -361,25 +360,29 @@ const useDataBinding = (props) => {
             }
           )
             .then((res) => {
-              setValue(BIND_TASK, taskValue);
               const data = res?.data?.fn_get_param_list_for_data_binding;
-              setTaskName(taskValue);
-              setOutput(data);
-              let result = [];
-              if (props?.parameterSelectionRule) {
-                result = showFilteredObjectList(data, props.parameterFilter);
-              } else { 
-               result = getSourceParameterDetails(data, selectedTaskDetails, props.valueType);
-               
+              if (data) {
+                setValue(BIND_TASK, taskValue);
+                setTaskName(taskValue);
+                setOutput(data);
+                let result = [];
+                if (props?.parameterSelectionRule) {
+                  result = showFilteredObjectList(data, props.parameterFilter);
+                } else {
+                  result = getSourceParameterDetails(data, selectedTaskDetails, props.valueType);
+                }
+                if (result.length > 0) {
+                  setSuggestionParamList(result);
+                }
+                if (isEditBinding === 1) {
+                  editDataBindingHandler(result)
+                }
               }
-              if (result.length > 0) {
-                setSuggestionParamList(result);
-              }
-              if (isEditBinding === 1) {
-                editDataBindingHandler(result)
+              if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
+                displayErrorSnackBar(t("CircularReferenceDetected"));
               }
             })
-            .catch((err) => {
+            .catch(() => {
               setParamValue("");
               setTargetValue(EMPTY_VAL.italics());
               setIsTaskLoading(false);
@@ -491,9 +494,6 @@ const useDataBinding = (props) => {
 
   //Dialog close handle
   const handleClose = () => {
-    if (workSpaceSliceInfo?.handleEdgesOnEdit) {
-      workSpaceSliceInfo?.handleEdgesOnEdit();
-    }
     if (props?.formulaBinding) {
       props.setIsFormulaBinding(false);
     }
@@ -518,19 +518,6 @@ const useDataBinding = (props) => {
     && (!isNaN(sourceParamValue) || (isNaN(sourceParamValue) && sourceParamValue === EMPTY_VAL)));
   };
 
-  const checkForEdgeCreation = (sourceParamValue) => {
-    if (props.valueType === STRING || props.valueType === BOOLEAN) {
-      return true
-    } 
-    if (nodeType !== taskNodeTypes.aggregator) {
-      return checkVectorValidationRequired(sourceParamValue);
-    }
-    if (nodeType === taskNodeTypes.aggregator) {
-      return checkGatorVectorValidationRequired(sourceParamValue);
-    }
-    return false;
-  }
-
   const onSubmit = (data) => {
     setButtonLoader(true);
     const matches = suggestionParamList?.filter((v) => v?.index === paramId);
@@ -550,12 +537,6 @@ const useDataBinding = (props) => {
         origin,
         setButtonLoader
       );
-      
-      //here checking the values are valid or not for data bindning for iso ,convertor reactor, if not stop making edges
-      let createEdges = checkForEdgeCreation(sourceParamValue);
-      if (createEdges) {
-        workSpaceSliceInfo.createEdgesFunction(sourceNodeId);
-      }
     }
   };
   const clearAllClickHandler = () => {

@@ -103,7 +103,6 @@ const useFormulasDialog = (props) => {
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
   const [tempData, setTempData] = useState(initialTempData);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [savedAliases, setSavedAliases] = useState({});
   const [showExpanded, setShowExpanded] = useState(false);
   const [showExpressionExpanded, setShowExpressionExpanded] = useState(false);
   const [previousValueID, setPreviousValueID] = useState(-1);
@@ -128,8 +127,6 @@ const useFormulasDialog = (props) => {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const workSpaceId = useSelector((state) => state.workspaceStore.canvas.workSpace.workspaceId);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
-  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.createEdgesFunction);
-  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.deleteEdgesFunction);
   const workSpaceSliceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
   const {label, taskId} = useSelector((state) => {
@@ -214,7 +211,6 @@ const useFormulasDialog = (props) => {
       LIPL: inputMetaDataDetails?.formulas?.[LIPL]?.formula,
       SIPL: inputMetaDataDetails?.formulas?.[SIPL]?.formula,
     })
-    setSavedAliases(inputMetaDataDetails.aliases ? JSON.parse(JSON.stringify(inputMetaDataDetails.aliases)) : {});
     setTempExpressions({
       LIPL: inputMetaDataDetails?.formulas?.[LIPL],
       SIPL: inputMetaDataDetails?.formulas?.[SIPL],
@@ -317,7 +313,6 @@ const useFormulasDialog = (props) => {
                 const newAliasesData = addDetailsToMetaData(aliasesData, `sipl_lipl_margins.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -348,7 +343,6 @@ const useFormulasDialog = (props) => {
                   const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                   dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                   dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                  createEdgesFunction(value[0]?.data?.id)
                 }
               });
             })
@@ -375,7 +369,6 @@ const useFormulasDialog = (props) => {
                   const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                   dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                   dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                  createEdgesFunction(value[0]?.data?.id)
                 }
               });
             })
@@ -404,7 +397,6 @@ const useFormulasDialog = (props) => {
                 const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -432,7 +424,6 @@ const useFormulasDialog = (props) => {
                 const newAliasesData = addDetailsToMetaData(aliasesData, `outputs.${key}`, value[0]?.data?.id, val?.value?.value, val?.guiunit?.value, "", "", OUTPUT_BINDING);
                 dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
                 dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
-                createEdgesFunction(value[0]?.data?.id)
               }
             });
           })
@@ -450,22 +441,6 @@ const useFormulasDialog = (props) => {
 
   const closeFormulaDialog = () => {
     props.setShowFormulaDialog(false);
-    if (JSON.stringify(savedAliases) !== JSON.stringify(aliasesData)) {
-      if (Object.keys(savedAliases).length === 0) {
-        Object.values(aliasesData || {}).forEach((alias) => {
-          deleteEdgesFunction(alias?.sourceNodeId);
-        })
-      }
-      else {
-        const newAliases = Object.keys(aliasesData);
-        const oldAliases = Object.keys(savedAliases);
-        newAliases?.forEach((alias) => {
-          if (!oldAliases?.includes(alias)) {
-            deleteEdgesFunction(aliasesData[alias]?.sourceNodeId);
-          }
-        })
-      }
-    }
   };
 
   const expressionValueChanger = () => {
@@ -561,13 +536,6 @@ const useFormulasDialog = (props) => {
   };
 
   const removeVariableClickHandler = (index) => {
-    let formulaVariablesDuplicate = [...formulaVariables];
-    if (formulaVariablesDuplicate[index].value && formulaVariablesDuplicate[index].value?.toString().includes(ALIAS_START)) {
-      const sourceId = getAliasesDataWithAlias(formulaVariablesDuplicate[index].value, aliasesData).sourceNodeId;
-      if (sourceId && deleteEdgesFunction) {
-        deleteEdgesFunction(sourceId)
-      }
-    }
     formulaVariablesDuplicate.splice(index, 1);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
@@ -577,15 +545,6 @@ const useFormulasDialog = (props) => {
   };
 
   const clearAllClickHandler = () => {
-    let allNodeIds = []
-
-    // here with the help of aliases we can get node id
-    Object.values(aliasesData)?.forEach((data) => {
-      allNodeIds.push(data.sourceNodeId)
-    })
-    if (allNodeIds.length !== 0) {
-      deleteEdgesFunction(allNodeIds)
-    }
     //deleteAliesJson data from metadata
     dispatch(resetFormulas());
     dispatch(makeFormDirty(true));
@@ -725,11 +684,6 @@ const useFormulasDialog = (props) => {
   // function to handle on click of a suggestion list of variable input
   const handleSelectedVariableSelection = (val, index) => {
     dispatch(updateFormulaVariable({ Name: val.label, index, isEntryCompleted: true }));
-    const sourceNode = suggestedVariablesSource.find(
-      (v) => v.variable?.toLowerCase() === val.label.toLowerCase() && v.source_node_id !== null);
-    if (sourceNode) {
-      createEdgesFunction(sourceNode?.source_node_id?.toString())
-    }
     setShowExpanded(false);
   }
 
@@ -896,11 +850,6 @@ const useFormulasDialog = (props) => {
 
   const variableNameOnBlurHandler = (Name, index) => {
     dispatch(updateFormulaVariable({ Name, index, isEntryCompleted: true }));
-    const sourceNode = suggestedVariablesSource.find(
-      (v) => v.variable?.toLowerCase() === Name.toLowerCase() && v.source_node_id !== null);
-    if (sourceNode && formulaVariables[index]?.value === EMPTY_VALUE) {
-      createEdgesFunction(sourceNode?.source_node_id?.toString())
-    }
   };
 
   const onEditBindingHandler = () => {
@@ -917,10 +866,6 @@ const useFormulasDialog = (props) => {
       })
     );
     dispatch(deleteFormulaBindingAlias(bindingItemData?.value?.value));
-    const sourceId = getAliasesDataWithAlias(bindingItemData?.value?.value, aliasesData).sourceNodeId;
-    if (sourceId && deleteEdgesFunction) {
-      deleteEdgesFunction(sourceId)
-    }
     resetBindingData();
   };
 

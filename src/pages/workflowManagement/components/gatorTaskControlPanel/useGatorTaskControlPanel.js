@@ -66,7 +66,7 @@ const useGatorTaskControlPanel = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const isAddOrDeleteCol = useSelector((state)=>state.gatorStore.isAddOrDeleteCol);
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
-  const createEdgesFunction = useSelector((state) => state.workSpaceSaveInfo?.createEdgesFunction);
+
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
       outdatedPopup : store?.outdatedPopup,
       workSpaceId : store?.workSpaceId,
@@ -353,6 +353,7 @@ const useGatorTaskControlPanel = (props) => {
 
   const saveCanvasData = () => {
     if (!isInputsHasAnyValidationErrors) {
+      saveData();
       setSaveDraftFlag(true);
     }
     else{
@@ -521,14 +522,6 @@ const useGatorTaskControlPanel = (props) => {
             skipped = skipped + 1;
         }
       });
-      let deleteNodes = null;
-      if (deleteEdgeSourceNodeIds.length > 0) {
-        deleteNodes = deleteEdgeSourceNodeIds.map((nodeId) => { return nodeId.toString() })
-      }
-      if (sourceNodes.length > 0) {
-        const nodeIds = sourceNodes.map((id) => { return { id: id.toString() } })
-        createEdgesFunction(nodeIds, null, deleteNodes);
-      }
     }
     dispatch(closeAutoBind());
     if(applied > 0) {

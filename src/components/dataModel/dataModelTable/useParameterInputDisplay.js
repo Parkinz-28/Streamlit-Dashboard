@@ -38,7 +38,6 @@ import { createSelector } from "@reduxjs/toolkit";
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
 
-  const [sourceNodeId,setSourceNodeId] = useState("");
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -90,14 +89,12 @@ const useParameterInputDisplay = (props) => {
   const getWorkSpaceSaveInfo = createSelector(
     (state) => state.workSpaceSaveInfo,
     (workSpaceSaveInfo) => ({
-      saveEdgesInStorage: workSpaceSaveInfo.saveEdgesInStorage,
       workspaceOutdated: workSpaceSaveInfo.workspaceOutdated,
-      deleteEdgesFunction: workSpaceSaveInfo.deleteEdgesFunction,
       outdatedPopup: workSpaceSaveInfo.outdatedPopup,
     })
   );
 
-  const { saveEdgesInStorage, workspaceOutdated, deleteEdgesFunction, outdatedPopup} = useSelector(getWorkSpaceSaveInfo);
+  const { workspaceOutdated, outdatedPopup} = useSelector(getWorkSpaceSaveInfo);
 
   const getWorkSpaceStore = createSelector(
     (state) => state.workspaceStore,
@@ -290,7 +287,6 @@ const useParameterInputDisplay = (props) => {
           .replace(ALIAS_END  , ""),
       })
     );
-    deleteEdgesFunction(sourceNodeId)
     setUnitValue([]);
   };
 
@@ -387,7 +383,6 @@ const useParameterInputDisplay = (props) => {
     }
     dispatch(setData({ input: inputParamDetails, inputMetadata: inputMetaDataDetails?.aliases }));
     setOpenArrester(true);
-    saveEdgesInStorage();
   };
 
   const handleShowVectorGenerator = () => {

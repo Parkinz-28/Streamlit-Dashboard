@@ -735,6 +735,9 @@ export const DELETE_TEMPLATE_POPUP = "templateMoreDelete";
 export const EDIT_TEMPLATE_POPUP= "templateMoreEdit";
 export const INCOMPATIBLE_DATA_TYPE = 'incompatibleDataType';
 export const COPY_NODES = "copy";
+export const ERROR_CIRCULAR_CONNECTION = "Circular reference detected";
 export const VISIBILITY_DATA = [{ label: "Public", selected: false }, { label: "Private", selected: false },
   { label: "Pending Public", selected: false }, { label: "Pending Private", selected: false }];
 export const VISIBILITY = "visibility";
+export const ROLE_CHANGE_MESSAGE = "Your role has changed. The page has been refreshed to show the updated permissions.";
+export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page has been refreshed to show the updated permissions.";
