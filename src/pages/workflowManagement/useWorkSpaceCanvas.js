@@ -1431,35 +1431,35 @@ const useWorkSpaceCanvas = () => {
                     `s${data?.id?.match(/\d+$/)}` === sourceEdgeID  //NOSONAR
             );
             if (foundEdges.length > 0) {
-                dispatch(
-                    conformationPopUpState({
-                        popupMessage: "deleteDependentNodeMessage",
-                        popupTitle: "deleteDependentNodeTitle",
-                        defaultButton: true,
-                        showCancelButton: false,
-                        closePopup: true,
-                        delete: true,
-                    })
-                );
+                // dispatch(
+                //     conformationPopUpState({
+                //         popupMessage: "deleteDependentNodeMessage",
+                //         popupTitle: "deleteDependentNodeTitle",
+                //         defaultButton: true,
+                //         showCancelButton: false,
+                //         closePopup: true,
+                //         delete: true,
+                //     })
+                // );
                 displayAlertConfirmation({
-                    titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                    titleId: "deleteDependentNodeTitle", submitButtonText: "Delete", message: "deleteDependentNodeMessage", onSubmitCallBackFn: () => {
                         deletNodeConfirmation();
                         setOpenContext(false);
                         setAnchorEl(false);
                     }
                 })
             } else {
-                dispatch(
-                    conformationPopUpState({
-                        popupMessage: "DeleteNodeWarning",
-                        popupTitle: "DeleteNodeTitle",
-                        defaultButton: true,
-                        closePopup: true,
-                        delete: true
-                    })
-                );
+                // dispatch(
+                //     conformationPopUpState({
+                //         popupMessage: "DeleteNodeWarning",
+                //         popupTitle: "DeleteNodeTitle",
+                //         defaultButton: true,
+                //         closePopup: true,
+                //         delete: true
+                //     })
+                // );
                 displayAlertConfirmation({
-                    titleId: workSpaceSliceInfo?.conformationPopUpState?.popupTitle, submitButtonText: "Delete", message: workSpaceSliceInfo?.conformationPopUpState?.popupMessage, onSubmitCallBackFn: () => {
+                    titleId: "DeleteNodeTitle", submitButtonText: "Delete", message: "DeleteNodeWarning", onSubmitCallBackFn: () => {
                         deletNodeConfirmation();
                         setOpenContext(false);
                         setAnchorEl(false);
