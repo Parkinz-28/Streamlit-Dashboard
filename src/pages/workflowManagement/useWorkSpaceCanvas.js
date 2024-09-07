@@ -1283,7 +1283,7 @@ const useWorkSpaceCanvas = () => {
         nodes.forEach(nodeData => {
             if (nodeData?.data?.taskName === copiedNode?.data?.taskName) {
                 const nodeLabel = nodeData?.data?.label;
-                const labelPrefix = copiedNodeLabel?.split(/[0-9]/)[0].trim();
+                const labelPrefix = copiedNodeLabel?.split(/\d/)[0].trim();
                 if (nodeLabel?.startsWith(labelPrefix)) {
                     getLastNumberFromLabel(nodeLabel, taskLabelNumbers);
                 }
@@ -1580,7 +1580,7 @@ const useWorkSpaceCanvas = () => {
             setShowPaneContext(true);
             setOpenContext(false);
             setAnchorEl(false);
-        }
+        }else return
     };
 
     const checkSourceTargetMatch =(array1, array2) =>{
