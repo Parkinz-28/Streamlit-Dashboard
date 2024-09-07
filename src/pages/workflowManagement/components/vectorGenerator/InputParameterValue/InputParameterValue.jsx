@@ -219,6 +219,7 @@ const InputParameterValue = (props) => {
                   index,
                   BLUR,
                 );
+                props.setIsBlur(true);
                 props.setIsFocus(false);
               }
               }

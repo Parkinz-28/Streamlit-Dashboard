@@ -53,6 +53,7 @@ const InputParameterDropDown = (props) => {
     !isProjectArchived &&
     !isViewerRole &&
     !executionStatusFlag;
+
   return (
     <>
       {shouldRenderDropdown ? (
@@ -77,6 +78,9 @@ const InputParameterDropDown = (props) => {
             isProjectArchived
           }
           readOnly={!isLastParameter}
+          onBlur={() => {
+            props.setIsBlur(true);
+          }}
           onChange={(selectedParameter) => {
             onChange(selectedParameter);
           }}
