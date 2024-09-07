@@ -16,7 +16,6 @@ import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
 import UpdatedMemberHistoryView from "./UpdatedMemberHistoryView";
-import { approvalVisibilityActions } from "@core/enums";
 import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED, MEMBER_LEFT, APPROVAL_VISIBILITY_ACTIONS } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
@@ -101,7 +100,7 @@ const ProjectHistoryView = (props) => {
     const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => (
         (
             <>
-                {true &&
+                {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
                     <>
                         <div className={styling.sectionStyle}>
                             <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
@@ -201,7 +200,6 @@ const ProjectHistoryView = (props) => {
             {!auditResponse && auditInitialData > 0 &&
                 <HvDialogContent>
                     {auditData?.filter(audit => auditLastSeen < audit?.audit_id)?.map((audit) => {
-                        console.log("RG: audit: ", APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action));
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
@@ -215,7 +213,6 @@ const ProjectHistoryView = (props) => {
                         <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
                     )}
                     {auditData?.filter(audit => auditLastSeen >= audit?.audit_id)?.map((audit) => {
-                        console.log("RG: audit: ", APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action));
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)
@@ -229,7 +226,6 @@ const ProjectHistoryView = (props) => {
             {!auditResponse && auditInitialData === 0 &&
                 <HvDialogContent>
                     {auditData?.map((audit) => {
-                        console.log("RG: audit: ", APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action));
                         const auditDate = audit.updated_at + "+00:00";
                         const projectCreate = audit?.action?.includes(PROJECT_CREATED) || audit?.action?.includes(DUPLICATE_PROJECT_CREATED)
                         const memberListUpdated = audit?.action?.includes(MEMBERS_LIST_UPDATED)

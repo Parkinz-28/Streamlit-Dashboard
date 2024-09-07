@@ -138,10 +138,10 @@ const useProjectDashboard = () => {
     Navigate({ pathname: `${baseURL}/${item?.short_name}` });
   };
 
-  const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
+  const handleCreateProjectDialog = (openEditProject, successEditProject = false, showSnackbar = true) => {
     setOpenEditProject(openEditProject);
     if (successEditProject) {
-      displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
+      showSnackbar && displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
       setIsDetailsUpdated(true);
     }
   };

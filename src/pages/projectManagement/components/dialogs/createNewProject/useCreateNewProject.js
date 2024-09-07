@@ -20,7 +20,8 @@ import {
   ONSHORE,
   ROLE_PRIVILEGES,
   PENDING_APPROVAL,
-  PUBLIC
+  PUBLIC,
+  ADMIN_ROLE
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -49,7 +50,7 @@ const useCreateNewProject = (props) => {
 }
   const [open, setOpen] = useState(false);
   const { displayDefaultConfirmation } = useConfirmationService();
-  const { displayErrorSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [environmentList, setEnvironmentList] = useState([]);
@@ -76,6 +77,8 @@ const useCreateNewProject = (props) => {
   const checkProjectConfigClicked = useSelector(
       (state) => state.workspaceStore.isProjectConfigClicked
     );
+  const appRole = useSelector((store) => store.permissionsStore.appRole);
+  const projectRole = useSelector((store) => store.permissionsStore.projectRole);
   
   const [createNewProject, { loading }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
@@ -301,10 +304,6 @@ const useCreateNewProject = (props) => {
       .string()
       .required(t("ProjectTitleReqMessage"))
       .max(50, t("TitleLimitErrMessage"))
-      .test('dom-element-check', "Dom element is not allowed", function (value) {
-        const check = value?.match(RemoveDOMElement);
-        return check === null;
-      })
       .trim(),
     shortName: Object.keys(props?.selectedProjectData || {}).length
       ? yup
@@ -624,7 +623,13 @@ const useCreateNewProject = (props) => {
     }
     getNewProjectResponse?.then(
       (res) => {
-        props.handleCreateProjectDialog(false, true);
+        const project_id = res?.data?.fn_manage_project[0]?.project_id;
+        if(appRole === ADMIN_ROLE && projectRole === null && project_id === undefined) {
+          displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
+          props.handleCreateProjectDialog(false, true, false);
+        }else{
+          props.handleCreateProjectDialog(false, true);
+        };
         if(!checkProjectConfigClicked){ 
           props.allProjectsRefetch();
           props.getAssignedToYouProjects();
