@@ -247,6 +247,7 @@ InputParameterValue.propTypes = {
   isViewerRole: PropTypes.bool,
   isFocus: PropTypes.isFocus,
   parameterValuseErrors: PropTypes.parameterValuseErrors,
+  setIsBlur: PropTypes.func,
 };
 
 InputParameterValue.defaultProps = {

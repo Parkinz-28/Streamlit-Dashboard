@@ -266,6 +266,9 @@ InputParametersContainer.propTypes = {
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
   isPublished: PropTypes.bool,
+  isBlur: PropTypes.bool,
+  setIsBlur: PropTypes.func,
+  formErrors: PropTypes.object
 };
 
 InputParametersContainer.defaultProps = {
