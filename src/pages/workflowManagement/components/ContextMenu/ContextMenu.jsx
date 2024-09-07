@@ -31,6 +31,7 @@ import {
   NO_TAG,
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
+  COPY_NODES
 } from "@core/constants";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from "@core/controlAccessIds";
@@ -190,6 +191,7 @@ const ContextMenu = (props) => {
   else if(isMultiSelection){
     nodeDataList = [
       { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      { label: t("Copy"), id: COPY_NODES, icon: <Duplicate /> },
       {
         label: t("Delete"),
         id: DELETE_MULTIPLE_TASK,

@@ -39,7 +39,8 @@ import {
     HISTORY,
     DELETE_MULTIPLE_TASK,
     SELECTED_VERSION,
-    NO_STORAGE_VERSION
+    NO_STORAGE_VERSION,
+    COPY_NODES
 } from "@core/constants";
 import {
     checkCopiedNodeStatus,
@@ -107,6 +108,7 @@ const useWorkSpaceCanvas = () => {
     );
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
     const [selectedNode, setNode] = useState(null);
+    const [multiCopiedNode,setMultiCopiedNode] = useState([])
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
     const propsisProjectArchived = currentProjectStatus?.toUpperCase() === projectStatus.Archived.toUpperCase() || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
@@ -260,6 +262,19 @@ const useWorkSpaceCanvas = () => {
             },
         }
     );
+
+    useSubscription(GET_EDGES, {
+        variables: {
+            workspace_id:
+              currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
+          },
+          onData: (result) => {
+            if(result && result?.data?.data?.workspace?.edges){
+                const edges = result?.data?.data?.workspace?.edges;
+                reactFlowInstance.setEdges(edges);
+            }
+          }
+    });
 
     const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
     const historyParamId = searchParams?.get(HISTORY);
@@ -1203,64 +1218,101 @@ const useWorkSpaceCanvas = () => {
         }
     };
     //Copy a task node from the context menu
-    const copyNode = () => {
-        let nodeId = nextNodeId?.toString();
+    const copyNode = (nodesToCopy) => {
+    const cursorPosition = reactFlowInstance.screenToFlowPosition({
+        x: position.x,
+        y: position.y,
+    });
 
-        const nodePosition = reactFlowInstance.screenToFlowPosition({
-            x: position.x,
-            y: position.y,
-        });
+    // Find the top-left corner of the selected group of nodes
+    const minX = Math.min(...nodesToCopy.map(node => node.position.x));
+    const minY = Math.min(...nodesToCopy.map(node => node.position.y));
 
-        let allTaskArray = [];
-        let allNodesLabel = [];
-        let lastNumber = "";
-        let lastTwoChars = "";
-        //for getting the last number from the end of the string of task node label
-        const getNumberFromLabel = (label, array) => {
-            if (label !== null) {
-                const lastUniqNumberOfLabel = label.split(" ").pop();
-                lastTwoChars = label
-                    ?.toString()
-                    ?.trim()
-                    ?.substring(label.length - lastUniqNumberOfLabel.length, label.length);
-            }
-            lastNumber = lastTwoChars.match(NumberRegex);
-            if (lastNumber !== null) {
-                array.push(parseInt(lastNumber[0]));
-            }
+    let allNodesLabel = [];
+    let existingLabels = new Set();
+    let allCopiedNodes = [];
+    let uniqueNodeId = nextNodeId;
+
+    // Helper function to extract the last number from a label
+    const getLastNumberFromLabel = (label, array) => {
+        const numberMatches = label?.match(/[0-9]+/g);
+        if (numberMatches) {
+            array?.push(parseInt(numberMatches[numberMatches?.length - 1], 10));
+        }
+    };
+
+    // Helper function to generate a unique node ID
+    const getUniqueNodeId = (existingNodes) => {
+        const existingNodeIds = new Set(existingNodes?.map(node => parseInt(node.id, 10)));
+        while (existingNodeIds.has(uniqueNodeId)) {
+            uniqueNodeId += 1;
+        }
+        return uniqueNodeId;
+    };
+
+    // Collect all existing labels
+    nodes.forEach(nodeData => {
+        if (nodeData?.type === taskNodeTypes?.task) {
+            getLastNumberFromLabel(nodeData?.data?.label, allNodesLabel);
+            existingLabels.add(nodeData?.data?.label);
+        }
+    });
+
+    nodesToCopy?.forEach(copiedNode => {
+        const nodeId = getUniqueNodeId(nodes).toString();
+        const checkCopiedId = copiedNode?.data?.copiedFrom;
+        const nodePosition = {
+            x: cursorPosition.x + (copiedNode?.position?.x - minX),
+            y: cursorPosition.y + (copiedNode?.position?.y - minY),
         };
 
-        nodes.forEach((nodeData) => {
-            if (nodeData.type === taskNodeTypes.task) {
-                getNumberFromLabel(nodeData.data.label, allNodesLabel);
-            }
+        // Get the copied node's label, number matches, and label without the number
+        const copiedNodeLabel = copiedNode?.data?.label?.trim();
+        const numberMatches = copiedNodeLabel?.match(/[0-9]+/g);
+        let labelWithoutNumber = copiedNodeLabel;
+        let lastNumber = null;
 
-            if (nodeData.data.taskName === copiedNodeDetails.data.taskName) {
-                getNumberFromLabel(nodeData.data.label, allTaskArray);
-            }
-        });
-        
-        let maxValOFNode = Math.max.apply(Math, allTaskArray);
-        let maxValOfAllNodes = Math.max.apply(Math, allNodesLabel);
-        let copiedNodeLable = copiedNodeDetails?.data?.label?.toString().trim();
-        const lastUniqNumber = copiedNodeLable.split(" ").pop();
-        let lastNumCopiedNode = copiedNodeLable.substring(copiedNodeLable.length - lastUniqNumber.length, copiedNodeLable.length);
-        
-        let labelWithNoNumber = copiedNodeLable.substring(0, copiedNodeLable.length - lastUniqNumber.length) +
-            lastNumCopiedNode.replace(NumberRegex, "");
+        if (numberMatches) {
+            lastNumber = numberMatches[numberMatches?.length - 1];
+            labelWithoutNumber = copiedNodeLabel?.substring(0, copiedNodeLabel.lastIndexOf(lastNumber)).trim();
+        }
 
-        let newNodeLabel = `${labelWithNoNumber.trim()}${" "}${maxValOFNode <= 0 ? 1 : maxValOFNode + 1
-            }`;
-
-        nodes.forEach((nodeData) => {
-            if (nodeData.data.label === newNodeLabel) {
-                newNodeLabel = `${labelWithNoNumber}${" "}${maxValOFNode <= 0 ? 1 : maxValOfAllNodes + 1
-                    }`;
+        // Find the maximum value of numbers for the copied node's taskName
+        let maxLabelNumber = 0;
+        const taskLabelNumbers = [];
+        nodes.forEach(nodeData => {
+            if (nodeData?.data?.taskName === copiedNode?.data?.taskName) {
+                const nodeLabel = nodeData?.data?.label;
+                const labelPrefix = copiedNodeLabel?.split(/\d/)[0].trim();
+                if (nodeLabel?.startsWith(labelPrefix)) {
+                    getLastNumberFromLabel(nodeLabel, taskLabelNumbers);
+                }
             }
         });
 
-        let checkCopiedId = copiedNodeDetails?.data?.copiedFrom;
-        dispatch(setCopiedNodeCurrentStatus(copiedNodeDetails.data.current_status));
+        if (taskLabelNumbers?.length > 0) {
+            maxLabelNumber = Math.max(...taskLabelNumbers);
+        } else if (lastNumber !== null) {
+            maxLabelNumber = parseInt(lastNumber, 10);
+        }
+
+        // Create the new label by incrementing the number
+        let newNodeLabel = `${labelWithoutNumber} ${maxLabelNumber + 1}`;
+
+        // Ensure no duplicate labels
+        while (existingLabels.has(newNodeLabel)) {
+            maxLabelNumber += 1;
+            newNodeLabel = `${labelWithoutNumber} ${maxLabelNumber}`;
+        }
+
+        existingLabels.add(newNodeLabel);
+
+        // Destructure only the necessary data fields
+        const {
+            taskId, taskName, study_resource_group_id, description, workspaceId,
+            default_status, version, current_status, station
+        } = copiedNode.data;
+
         const newNode = {
             id: nodeId,
             type: taskNodeTypes.task,
@@ -1271,34 +1323,33 @@ const useWorkSpaceCanvas = () => {
             data: {
                 id: nodeId,
                 label: newNodeLabel,
-                taskId: copiedNodeDetails.data.taskId,
-                taskName: copiedNodeDetails.data.taskName,
-                study_resource_group_id:
-                    copiedNodeDetails?.data?.study_resource_group_id,
-                description: copiedNodeDetails.data.description,
-                workspaceId: copiedNodeDetails.data.workspaceId,
-                copiedFrom: checkCopiedId ? checkCopiedId : copiedNodeDetails?.id,
-                default_status: copiedNodeDetails?.data?.default_status,
-                version: copiedNodeDetails.data.version,
-                current_status: 
-                    (MMT_TASKID?.includes(copiedNodeDetails.data.taskId) ||
-                        arresterTaskIdExists(copiedNodeDetails?.data?.study_resource_group_id)) && 
-                    (copiedNodeDetails.data.current_status === taskExecutionStatus.Uninitialized ||
-                        copiedNodeDetails.data.current_status === undefined)
-                    ? copiedNodeDetails.data.current_status
+                taskId,
+                taskName,
+                study_resource_group_id,
+                description,
+                workspaceId,
+                copiedFrom: checkCopiedId || copiedNode.id,
+                default_status,
+                version,
+                current_status: (MMT_TASKID?.includes(taskId) || arresterTaskIdExists(study_resource_group_id)) &&
+                    (current_status === taskExecutionStatus.Uninitialized || !current_status)
+                    ? current_status
                     : taskExecutionStatus.New,
-                    station:copiedNodeDetails.data.station            },
+                station,
+            },
         };
 
-            reactFlowInstance.addNodes(newNode);
-            dispatch(addingNodeToWorkspace(newNode));
-            setShowPaneContext(false);
-            setnextNodeId(nextNodeId + 1);
-            reactFlowWrapper.current.focus();
-            autoSaveCopiedNodes(newNode);
-            dispatch(checkCopiedNodeStatus(COPIEDNOTSAVED));
-    };
+        allCopiedNodes.push(newNode);
+        uniqueNodeId = Math.max(uniqueNodeId, parseInt(nodeId, 10) + 1);
+    });
 
+    setShowPaneContext(false);
+    autoSaveCopiedNodes(allCopiedNodes);
+    setnextNodeId(uniqueNodeId);
+    reactFlowInstance.addNodes(allCopiedNodes);
+    dispatch(addingNodeToWorkspace(allCopiedNodes));
+    setMultiCopiedNode([]);
+};
     //Copy a text node from the context menu
     const copyTextNode = (event) => {
         let nodeId = nextNodeId?.toString();
@@ -1480,7 +1531,11 @@ const useWorkSpaceCanvas = () => {
             if (copiedNodeDetails.type === NODE_TEXT) {
                 copyTextNode(event);
             } else {
-                copyNode();
+                copyNode(
+                    copiedNodeDetails?.length > 1 || multiCopiedNode?.length === 1
+                        ? copiedNodeDetails
+                        : [copiedNodeDetails]
+                );
             }
             setOpenContext(false);
             setAnchorEl(false);
@@ -1520,7 +1575,12 @@ const useWorkSpaceCanvas = () => {
                     setAnchorEl(false);
                 }
             })
-        }
+        }if(item.id === COPY_NODES){
+            setCopiedNodeDetails(multiCopiedNode);
+            setShowPaneContext(true);
+            setOpenContext(false);
+            setAnchorEl(false);
+        }else return
     };
 
     const checkSourceTargetMatch =(array1, array2) =>{
@@ -1857,6 +1917,7 @@ const useWorkSpaceCanvas = () => {
 
     const onSelectionContextMenu = (e, nodes) => {
         setSingleNodeSelectionRubberband([])
+        setMultiCopiedNode(nodes)
         let isGatorOrTextNode = false
         e.preventDefault()
         let allSelectedNodesId = []
