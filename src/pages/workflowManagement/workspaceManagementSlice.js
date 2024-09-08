@@ -17,11 +17,6 @@ const initialState = {
   selectedDropDownVersion: "",
   selectedDropdownVersionWorkspace: "",
   showVersionPopup: false,
-  getInitialEdges: [],
-  createEdgesFunction: null,
-  deleteEdgesFunction: null,
-  discardDraftFunction: null,
-  handleEdgesOnEdit: null,
   isPublished: false,
   integratorResourceData: {},
   showFormulaIcon: false,
@@ -29,8 +24,6 @@ const initialState = {
   versionClick: false,
   versionClose: false,
   studyStatus: "",
-  saveEdgesInStorage: null,
-  getEdgesFromStorage: null,
   copiedNodeCurrentStatus: "",
   isCurrentVersionPublished: false,
   isAggregatorPanelOpen: false,
@@ -118,21 +111,6 @@ export const workspaceManagementSlice = createSlice({
     setShowVersionPopup: (state, action) => {
       state.showVersionPopup = action.payload;
     },
-    getInitialEdges: (state, action) => {
-      state.getInitialEdges = action.payload;
-    },
-    createEdgesFunction: (state, action) => {
-      state.createEdgesFunction = action.payload;
-    },
-    deleteEdgesFunction: (state, action) => {
-      state.deleteEdgesFunction = action.payload;
-    },
-    discardDraftFunction: (state, action) => {
-      state.discardDraftFunction = action.payload;
-    },
-    handleEdgesOnEdit: (state, action) => {
-      state.handleEdgesOnEdit = action.payload;
-    },
     setIsPublished: (state, action) => {
       state.isPublished = action.payload;
     },
@@ -153,12 +131,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setStudyStatus: (state, action) => {
       state.studyStatus = action.payload;
-    },
-    saveEdgesInStorage: (state, action) => {
-      state.saveEdgesInStorage = action.payload;
-    },
-    getEdgesFromStorage: (state, action) => {
-      state.getEdgesFromStorage = action.payload;
     },
     setCopiedNodeCurrentStatus: (state, action) => {
       state.copiedNodeCurrentStatus = action.payload;
@@ -231,11 +203,6 @@ export const {
   setMajorVersion,
   setSelectedDropdownVersion,
   setShowVersionPopup,
-  getInitialEdges,
-  discardDraftFunction,
-  deleteEdgesFunction,
-  createEdgesFunction,
-  handleEdgesOnEdit,
   setIsPublished,
   setIntegratorResourceData,
   displayFormulaIcon,
@@ -243,8 +210,6 @@ export const {
   setVersionClick,
   setVersionClose,
   setStudyStatus,
-  saveEdgesInStorage,
-  getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
   setHomeButtonClicked,

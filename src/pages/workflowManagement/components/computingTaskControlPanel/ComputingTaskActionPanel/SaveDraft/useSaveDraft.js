@@ -8,7 +8,7 @@ import { cleanInput } from "@core/utilities/clearInput";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { SAVE_DRAFT_DATA } from "@core/services/dataService/workSpace/mutations";
 import { closeAutoBind  } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { getInitialEdges, setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setControlPanelStatus, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
 import { checkErrorOnSaveDraft, setControlPanelDirty, resetAutoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useSaveDraft = (props) => {
@@ -28,7 +28,6 @@ const useSaveDraft = (props) => {
   const initInputValues = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input.initInputValues);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
-  const getEdges = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getEdges);
   const triggerSaveControlPanel = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workspaceStore.canvas?.selectedNode?.triggerSaveControlPanel || false);
   const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
   const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
@@ -78,9 +77,6 @@ const useSaveDraft = (props) => {
           setWorkspaceUpdatedAt(
             res?.data?.get_task_instance_data[0]?.updated_at
           )
-        );
-        dispatch(
-          getInitialEdges(getEdges())
         );
         setSaveDraftFlag(false);
         handleSaveDraftResponse(res);
