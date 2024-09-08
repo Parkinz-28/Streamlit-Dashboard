@@ -48,8 +48,6 @@ const ApprovalVisibilityHistoryView = (props) => {
         auditMessage = t("CancelChangeVisibility");
     }else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CREATED) {
         auditMessage = t("RequestedChangeVisibility");
-    }else{
-        auditMessage = "";
     };
 
     return (
