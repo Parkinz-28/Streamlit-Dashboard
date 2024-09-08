@@ -20,3 +20,4 @@ export const aggregatorPanelStatus = createEnum(["New", "Draft"]);
 export const readOnlyExecutionStatus = createEnum(['Initiated','Queued', 'Calculating', 'Success', 'Failed']);
 export const messageKeys = createEnum(["InvalidInput","DimensionMismatch"]);
 export const confirmationVariant = createEnum(["Default","OKDefault","Custom","Alert"]);
+export const appRoles = createEnum(["Restricted", "Standard", "Administrator", "SuperAdministrator"]);
