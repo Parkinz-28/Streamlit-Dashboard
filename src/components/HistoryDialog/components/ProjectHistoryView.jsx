@@ -169,12 +169,17 @@ const ProjectHistoryView = (props) => {
                                 auditTracingData={audit}
                             />
                         )}
-                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.visibility?.old, audit?.updated_values?.visibility?.old) && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.visibility?.old, audit?.updated_values?.visibility?.old) && !(APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action)) && (
                             <VisibilityHistoryView
                                 auditTracingData={audit}
                             />
                         )}
-                        {!projectCreate && APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action) && 
+                        {!projectCreate &&
+                            audit?.updated_values?.visibility?.old !== null &&
+                            audit?.updated_values?.visibility?.old !== undefined &&
+                            audit?.updated_values?.visibility?.new !== null &&
+                            audit?.updated_values?.visibility?.new !== undefined &&
+                            APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action) &&
                             <ApprovalVisibilityHistoryView
                                 auditTracingData={audit}
                             />

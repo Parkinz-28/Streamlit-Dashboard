@@ -61,11 +61,11 @@ const ApprovalVisibilityHistoryView = (props) => {
                 !(auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED || auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED) &&
                 <>
                     <HvTypography className={styling.oldStateStyle}>
-                        {auditTracingData?.old_values?.old_value}
+                        {auditTracingData?.updated_values?.visibility?.old}
                     </HvTypography>
                     <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
                     <HvTypography className={styling.stateStyle}>
-                        {auditTracingData?.new_values?.new_value}
+                        {auditTracingData?.updated_values?.visibility?.new}
                     </HvTypography>
                 </>
             }

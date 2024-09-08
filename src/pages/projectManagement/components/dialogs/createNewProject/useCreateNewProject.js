@@ -21,7 +21,8 @@ import {
   ROLE_PRIVILEGES,
   PENDING_APPROVAL,
   PUBLIC,
-  ADMIN_ROLE
+  ADMIN_ROLE,
+  ARCHIVED
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -224,7 +225,7 @@ const useCreateNewProject = (props) => {
 
   const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
   const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, checkProjectId);
-  const isProjectNotArchived = props?.selectedProjectData?.status !== "ARCHIVED";
+  const isProjectNotArchived = props?.selectedProjectData?.status !== ARCHIVED;
   
   const compareProjectData = ()=>{
     const prevSetting = JSON.stringify(props?.selectedProjectData || []);
