@@ -1431,16 +1431,6 @@ const useWorkSpaceCanvas = () => {
                     `s${data?.id?.match(/\d+$/)}` === sourceEdgeID  //NOSONAR
             );
             if (foundEdges.length > 0) {
-                // dispatch(
-                //     conformationPopUpState({
-                //         popupMessage: "deleteDependentNodeMessage",
-                //         popupTitle: "deleteDependentNodeTitle",
-                //         defaultButton: true,
-                //         showCancelButton: false,
-                //         closePopup: true,
-                //         delete: true,
-                //     })
-                // );
                 displayAlertConfirmation({
                     titleId: "deleteDependentNodeTitle", submitButtonText: "Delete", message: "deleteDependentNodeMessage", onSubmitCallBackFn: () => {
                         deletNodeConfirmation();
@@ -1449,15 +1439,6 @@ const useWorkSpaceCanvas = () => {
                     }
                 })
             } else {
-                // dispatch(
-                //     conformationPopUpState({
-                //         popupMessage: "DeleteNodeWarning",
-                //         popupTitle: "DeleteNodeTitle",
-                //         defaultButton: true,
-                //         closePopup: true,
-                //         delete: true
-                //     })
-                // );
                 displayAlertConfirmation({
                     titleId: "DeleteNodeTitle", submitButtonText: "Delete", message: "DeleteNodeWarning", onSubmitCallBackFn: () => {
                         deletNodeConfirmation();
