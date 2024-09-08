@@ -211,6 +211,7 @@ const useFormulasWindow = (props) => {
         postFormulaEvaluationRequest(token, payload)
           .then((res) => {
             const keysToUpdate = [];
+            let keyNameArray = []
             validateAllVariables();
             let updatedList = updatedListData(res?.data?.success); 
             updatedList.forEach((value) => {
