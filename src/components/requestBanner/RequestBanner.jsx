@@ -12,6 +12,17 @@ const useStyles = makeStyles(() => ({
         },
         "& .HvBannerContent-default": {
           height: "32px"
+        },
+        "& .HvBannerContent-action": {
+          flex: 'unset',
+          padding: "0px 0px 0px 8px",
+          marginRight: "unset"
+        },
+        "& .HvBannerContent-message": {
+          paddingLeft: "8px"
+        },
+        "& .HvMessageContainer-message":{
+          marginRight: "unset"
         }
       }
 }));

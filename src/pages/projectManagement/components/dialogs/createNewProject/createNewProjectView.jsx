@@ -394,7 +394,7 @@ function CreateNewProject(props) {
     projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
     projectStudiesData = AccessData.editProjectName;
   }
-  const projectBannerMsg = `${t("ProjectRequestMsg")} ${isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
+  const projectBannerMsg = `${t("ProjectRequestMsg")} ${!isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
   let editStudyData = studyData?.map((study, index) => {
     const itemId = !isNewProject ? study?.study_id : "";
     return (

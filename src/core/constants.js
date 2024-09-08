@@ -150,6 +150,7 @@ export const ROLE_PRIVILEGES = {
   PUBLISH_STUDY: "PUBLISH_STUDY",
   DELETE_NODE: "DELETE_NODE",
   MANAGE_PROJECT_VISIBILITY: "MANAGE_PROJECT_VISIBILITY",
+  TEMPLATE_VISIBILITY: "VIEW_ALL_PRIVATE_TEMPLATES"
 };
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
@@ -741,3 +742,4 @@ export const VISIBILITY_DATA = [{ label: "Public", selected: false }, { label: "
 export const VISIBILITY = "visibility";
 export const ROLE_CHANGE_MESSAGE = "Your role has changed. The page has been refreshed to show the updated permissions.";
 export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page has been refreshed to show the updated permissions.";
+export const PENDING_PUBLIC = 'Pending Public';
