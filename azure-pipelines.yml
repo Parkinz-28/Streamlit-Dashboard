@@ -159,12 +159,12 @@ stages:
                  parameters:
                    root: '$(Pipeline.Workspace)/s/KubernetesManifest'
                    sources: '**/*.yaml'
-               - ${{ if eq('${{parameters.EnvName}}', 'api') }}:
+               - if [[ "${{ parameters.EnvName }}" == "api" ]]; then
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
                      configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-               - ${{ else }}:
+               - else
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
