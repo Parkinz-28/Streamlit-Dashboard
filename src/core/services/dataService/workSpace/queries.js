@@ -297,10 +297,10 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     execution_status
     task_id
   }
-  project(where: {project_id: {_eq: $projectId}}) {
+  project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name
   }
-}`
+}` 
 
 export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid: Int!) {
   fn_get_aggregator_node_details(args: {workspaceid: $workspaceid}) {
