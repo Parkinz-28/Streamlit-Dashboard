@@ -198,7 +198,8 @@ const SaveTemplatePopup = (props) => {
   const isVisible = checkVisibility()
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
- const superVisible = superPrivilege || !approveReject
+  const superVisible = !(isVisible || superPrivilege || !approveReject)
+
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
@@ -209,7 +210,7 @@ const SaveTemplatePopup = (props) => {
           <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
               <HvInput
-                disabled={!(isVisible || superVisible)}
+                disabled={superVisible}
                 name={NAME_SCHEMA}
                 id= {"save-template-name"}
                 className={styling.inputStyle}
@@ -273,7 +274,7 @@ const SaveTemplatePopup = (props) => {
               />
               <div>
               <HvSwitch 
-              disabled={!(isVisible || superVisible)}
+              disabled={superVisible}
               id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
@@ -296,7 +297,7 @@ const SaveTemplatePopup = (props) => {
           />}
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
+         {props?.enable ? <HvButton type='submit' disabled={superVisible} id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
          : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>}
         </HvDialogActions>
     </HvDialog>
