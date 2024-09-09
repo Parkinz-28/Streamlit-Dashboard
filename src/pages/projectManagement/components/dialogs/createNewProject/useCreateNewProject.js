@@ -29,9 +29,11 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { checkPrivileges } from "@core/utilities/privileges";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
+  const { userRolePermissions } = useControlPermissionService();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
   const toggleStatus = ()=> {
@@ -76,6 +78,7 @@ const useCreateNewProject = (props) => {
   const checkProjectConfigClicked = useSelector(
       (state) => state.workspaceStore.isProjectConfigClicked
     );
+  const projectRole = useSelector((store) => store.permissionsStore.projectRole);
   
   const [createNewProject, { loading }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
@@ -715,7 +718,9 @@ const useCreateNewProject = (props) => {
     approveRequest,
     approveReject,
     setApproveReject,
-    isStandardApproved
+    isStandardApproved,
+    userRolePermissions,
+    projectRole
   };
 };
 
