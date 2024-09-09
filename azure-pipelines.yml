@@ -164,11 +164,11 @@ stages:
                    parameters:
                      display: 'Deploy WebApp'
                      configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-               - ${{ else }}:
-                 - template: templates/include_yaml_deploy.yaml@Template
-                   parameters:
-                     display: 'Deploy WebApp'
-                     configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+              #  - ${{ else }}:
+              #    - template: templates/include_yaml_deploy.yaml@Template
+              #      parameters:
+              #        display: 'Deploy WebApp'
+              #        configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
                      
   - stage: ProdBuild
     pool:
