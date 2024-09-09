@@ -150,6 +150,7 @@ export const ROLE_PRIVILEGES = {
   PUBLISH_STUDY: "PUBLISH_STUDY",
   DELETE_NODE: "DELETE_NODE",
   MANAGE_PROJECT_VISIBILITY: "MANAGE_PROJECT_VISIBILITY",
+  TEMPLATE_VISIBILITY: "VIEW_ALL_PRIVATE_TEMPLATES"
 };
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
@@ -729,13 +730,16 @@ export const PROJECT_REQUEST_STATUS = "project_request_status";
 export const PENDING_APPROVAL = "PendingApproval";
 export const EDIT_BANNER_SETTINGS = 'EDIT_BANNER_SETTINGS';
 export const TEMPLATE_SORT_PREFERENCE = "templateSortPreference";
-export const PENDING_VISIBILITY = ['Pending Public', 'Pending Private','Private'];
+export const PENDING_VISIBILITY = ['Pending Private','Private'];
 export const PUBLIC = "Public";
 export const DELETE_TEMPLATE_POPUP = "templateMoreDelete";
 export const EDIT_TEMPLATE_POPUP= "templateMoreEdit";
 export const INCOMPATIBLE_DATA_TYPE = 'incompatibleDataType';
+export const COPY_NODES = "copy";
+export const ERROR_CIRCULAR_CONNECTION = "Circular reference detected";
 export const VISIBILITY_DATA = [{ label: "Public", selected: false }, { label: "Private", selected: false },
   { label: "Pending Public", selected: false }, { label: "Pending Private", selected: false }];
 export const VISIBILITY = "visibility";
 export const ROLE_CHANGE_MESSAGE = "Your role has changed. The page has been refreshed to show the updated permissions.";
 export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page has been refreshed to show the updated permissions.";
+export const PENDING_PUBLIC = 'Pending Public';

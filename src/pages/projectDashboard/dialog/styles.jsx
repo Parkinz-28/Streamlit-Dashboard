@@ -56,6 +56,11 @@ const useStyles = makeStyles((theme) => ({
     infoText: {
         margin: "10px 0px 0px 0px"
     },
+    actionStyleContainer: {
+        position: "absolute", 
+        bottom: "0", 
+        width: "100%"
+    },
     actionStyle: {
         "&.HvDialogActions-root": {
             borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`
@@ -212,9 +217,9 @@ const useStyles = makeStyles((theme) => ({
         "& .HvDialogActions-root": {
             marginBottom: "0",
             padding: "16px",
-            position: "absolute",
-            width: "100%",
-            bottom: "0"
+            position: "relative",
+            float: "left",
+            width: "100%"
         }
     },
  
@@ -448,8 +453,8 @@ const useStyles = makeStyles((theme) => ({
         display: "flex", 
         alignItems: "center", 
         height: "32px",
-        position: "absolute",
-        bottom: "0",
+        position: "relative",
+        float: "left",
         width: "100%"
     },
     pendingDisclaimerIcon: {

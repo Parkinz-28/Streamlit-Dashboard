@@ -43,8 +43,6 @@ const useGatorDataModel = (props) => {
     const { displayErrorSnackBar } = useSnackBarService();
     const [openLargeView, setOpenLargeView] = useState(false);
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
-    const [sourceNodeId, setSourceNodeId] = useState("");
-    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
     
@@ -159,7 +157,6 @@ const useGatorDataModel = (props) => {
         setBindingItemData({});
         setSourceNodeName("");
         setUnitValue([]);
-        getCanvasDetails?.deleteEdgesFunction(sourceNodeId);
     };
     const aliasesSourceValue = (sourceParamValue)=>{
         if(sourceParamValue === EMPTY_VAL || sourceParamValue === null) {
@@ -238,77 +235,13 @@ const useGatorDataModel = (props) => {
      * delete Edges after removing the column
      * @param {*} column 
      */
-    const deleteColEdges = (column)=>{
-        const bindingColValue = [];
-        const result = [];
-        for(let key in gatorDataValues){
-            if (gatorDataValues.hasOwnProperty(key) && gatorDataValues[key].column_id === column?.key) {
-                if(gatorDataValues[key].hasOwnProperty("isBinding") && gatorDataValues[key].isBinding === true){
-                    bindingColValue.push(gatorDataValues[key]?.value);
-                }
-            }
-        }
-        bindingColValue?.length !== 0 && bindingColValue.forEach((val)=>{
-            const aliaseData = getAliasesData(val, inputMetaDataDetails);
-
-            workSpaceNodes?.find((data) => {
-                if(data?.id == aliaseData?.sourceNodeId){
-                    result.push(data?.id)
-                }
-            });
-
-        })
-        result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
-    }
 
     const onColumnClick = (column, item) =>{
         dispatch(deleteColumn({columnKey: column?.key, sourceName: column?.sourceDisplayName, description : column.description}));
-        deleteColEdges(column);
     }
-
-    const deleteRowEdges = (param) => {
-      const bindingRowValue = [];
-      const result = [];
-      for (let key in gatorDataValues) {
-        if (
-          gatorDataValues.hasOwnProperty(key) &&
-          gatorDataValues[key].param_id === param?.key
-        ) {
-          if (
-            gatorDataValues[key].hasOwnProperty("isBinding") &&
-            gatorDataValues[key].isBinding === true
-          ) {
-            bindingRowValue.push(gatorDataValues[key]?.value);
-          }
-         if (
-           gatorDataValues[key].hasOwnProperty("isFormulaGenerated") &&
-           gatorDataValues[key].isFormulaGenerated === true
-         ) {
-            
-           inputMetaDataDetails?.formulas?.variables?.forEach((data) => {
-             if (data.name === gatorDataValues[key]?.value) {
-               bindingRowValue.push(data?.value);
-             }
-           });
-         }
-        }
-      }
-      bindingRowValue?.length !== 0 &&
-        bindingRowValue.forEach((val) => {
-          const aliaseData = getAliasesData(val, inputMetaDataDetails);
-
-          workSpaceNodes?.find((data) => {
-            if (data?.id == aliaseData?.sourceNodeId) {
-              result.push(data?.id);
-            }
-          });
-        });
-      result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
-    };
 
     const onDeleteRowData =(param)=>{
         dispatch(deleteRow(param.key));
-        deleteRowEdges(param);
     }
 
     const autoBindClickHandler = (column) => {

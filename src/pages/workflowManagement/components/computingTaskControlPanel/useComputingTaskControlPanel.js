@@ -36,14 +36,9 @@ const useComputingTaskControlPanel = (props) => {
   const [getTaskDetails, { loading: loadingInOut }] = useLazyQuery(GET_TASK_DETAILS, { fetchPolicy: 'no-cache' });
   const [getTaskDetailsOut, { loading: loadingOut }] = useLazyQuery(GET_TASK_DETAILS_OUTPUT, { fetchPolicy: 'no-cache' });
   
-  const getInitialEdges = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.getInitialEdges);
-  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.createEdgesFunction);
-  const discardDraftFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.discardDraftFunction);
-  const saveEdgesInStorage = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.saveEdgesInStorage);
   const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
-  const getEdges = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getEdges);
 
   const disableMMntAddParameterBtn = getNodes().length && getNodes().filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
@@ -191,7 +186,6 @@ const useComputingTaskControlPanel = (props) => {
         }
       });
       setRequiredVariableDetails({...requiredDetails})
-      saveEdgesInStorage()
       setShowFormulaDialog(true)
     }
   },[formulaButtonClicked]);
@@ -485,7 +479,6 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const onGenerateTableClick = () => {
-    saveEdgesInStorage()
     setShowArresterTable(true);
   }
 
@@ -549,7 +542,6 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleShowHideVectorGenerator = (showVectorGeneratorBindingPopUp) => {
     if (showVectorGeneratorBindingPopUp) {
-      saveEdgesInStorage()
       dispatch(showVectorGenerator());
     } else {
       dispatch(hideVectorGenerator());
@@ -575,8 +567,6 @@ const useComputingTaskControlPanel = (props) => {
         if(res?.data?.get_task_instance_data[0]?.is_outdated){
           displayErrorSnackBar(t("failedDiscardDraftMessage"));
         }else{
-          let initialEdges = getInitialEdges?.length;
-          discardDraftFunction()
           const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
           let allAliasesData = Object.values(aliasesData || {});
           let allSourceNodeIdArray = []
@@ -594,8 +584,6 @@ const useComputingTaskControlPanel = (props) => {
             })
           })
           if(foundNodes.length!==0)
-          createEdgesFunction(foundNodes);
-          let currEdges = getEdges();
           setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
           displaySuccessSnackBar(t("DiscardDraftMsg"));
@@ -613,7 +601,6 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
-    saveEdgesInStorage();
     const UcOrCCOV = ucValue || ccovValue
     const resolvedVal = resolveAliases(
       UcOrCCOV,

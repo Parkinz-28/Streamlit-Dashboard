@@ -14,7 +14,7 @@ import { setPropValue } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { updateSelectedNodeInputDetails, updateTaskDetails, resetSelectedNode, setNodeExecutionStatus, initiateCalculation, resetCalculationTrigger, callSaveDraft, controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setonClickDiscardButton, setWorkspaceUpdatedAt } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setonClickDiscardButton } from "@pages/workflowManagement/workspaceManagementSlice";
 
 const useTSETaskControlPanel = (props) => {
   const dispatch = useDispatch();
@@ -36,9 +36,6 @@ const useTSETaskControlPanel = (props) => {
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const workSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
-  const createEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.createEdgesFunction);
-  const discardDraftFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.discardDraftFunction);
-  const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
   
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
@@ -296,20 +293,8 @@ const useTSETaskControlPanel = (props) => {
         if(res?.data?.get_task_instance_data[0]?.is_outdated){
           displayErrorSnackBar(t("failedDiscardDraftMessage"));
         }else{
-          discardDraftFunction()
-          const aliasesData = res?.data?.get_task_instance_data[0]?.in_metadata?.aliases;
-          let allAliasesData = Object.values(aliasesData || {});
-          let allSourceNodeIdArray = []
-          let allNodes = getNodes()
-          let foundNodes = []
-          dispatch(setWorkspaceUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at));
+          props.setUpdatedAt(res?.data?.get_task_instance_data[0]?.updated_at);
           handlePanelResponseData(res, null);
-          allAliasesData?.map((data) => (
-            allSourceNodeIdArray?.push(data.sourceNodeId)
-          ))
-          foundNodes = allNodes?.filter(data => allSourceNodeIdArray.includes(data.id));
-          if(foundNodes.length!==0)
-            createEdgesFunction(foundNodes)
           dispatch(updateTaskDetails(JSON.parse(JSON.stringify(res.data.get_task_instance_data[0]))));
           setIsLoading(false);
           dispatch(setonClickDiscardButton(false));
