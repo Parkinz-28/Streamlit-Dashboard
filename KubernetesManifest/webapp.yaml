@@ -41,7 +41,6 @@ metadata:
   namespace: gridstar-$(rgName)
 spec:
   replicas: 1
-  revisionHistoryLimit: 1
   selector:
     matchLabels:
       app: gridstarapp
@@ -53,13 +52,13 @@ spec:
       nodeSelector: 
         work : app
       containers:
-      - image: $(acrLoginServer)/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
+      - image: $(acrLoginServer)/gridstar.webapp:$(TagName)
         imagePullPolicy: IfNotPresent
         name: gridstarapp
         stdin: true
         tty: true
         ports:
-        - containerPort: 3000
+        - containerPort: 8443
         resources:
           requests: 
             cpu: "500m"
@@ -71,7 +70,7 @@ spec:
           allowPrivilegeEscalation: true
           runAsNonRoot: true
           runAsUser: 1000
-          runAsGroup: 1000    
+          runAsGroup: 1000            
         volumeMounts:
           - name: tls-certs
             mountPath: /etc/tls
@@ -94,8 +93,8 @@ metadata:
 spec:
   ports:
   - protocol: TCP
-    port: 80
-    targetPort: 3000
+    port: 8443
+    targetPort: 8443
   selector:
     app: gridstarapp
   type: ClusterIP
@@ -106,24 +105,22 @@ metadata:
   name: react-ingress
   namespace: gridstar-$(rgName)
   annotations:
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    cert-manager.io/cluster-issuer: letsencrypt
-    nginx.ingress.kubernetes.io/enable-cors: $(AllowCORS)
-    nginx.ingress.kubernetes.io/cors-allow-origin: $(AllowedCORSOrigins)
+    kubernetes.io/ingress.class: azure/application-gateway
+    appgw.ingress.kubernetes.io/backend-protocol: "https"
+    appgw.ingress.kubernetes.io/ssl-cert: hvdcgridstarcert
 spec:
-  ingressClassName: nginx
   tls:
   - hosts:
     - $(hostName)
-    secretName: tls-secret
+    secretName: hvdcgridstarcert
   rules:
   - host: $(hostName)
     http:
       paths:
-      - path: /(.*)
-        pathType: ImplementationSpecific
+      - path: /*
+        pathType: Prefix
         backend:
           service:
             name: react-svc
             port:
-              number: 80
+              number: 8443
