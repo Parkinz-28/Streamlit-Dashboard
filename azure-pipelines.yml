@@ -85,8 +85,17 @@ stages:
         steps:
           - template: templates/include_npm_install.yaml@Template
           - template: templates/include_sonar_prep.yaml@Template
-          - script: echo "EnvName: ${{ parameters.EnvName }}, SourceBranch: $(build.sourceBranch)"
-            displayName: 'Debug - Print EnvName and SourceBranch'
+          - task: Bash@3
+            displayName: 'Deploy WebApp based on EnvName or Source Branch'
+            inputs:
+              targetType: 'inline'
+              script: |
+                if [[ "${{ parameters.EnvName }}" == "api" || "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
+                  echo "Deploying prod-webapp.yaml..."
+                else
+                  echo "Deploying webapp.yaml..."
+                fi
+
           # - ${{ if ne(parameters.securityScan, true) }}:
           #   - template: templates/include_build_image.yaml@Template
           #     parameters:
