@@ -742,4 +742,6 @@ export const VISIBILITY_DATA = [{ label: "Public", selected: false }, { label: "
 export const VISIBILITY = "visibility";
 export const ROLE_CHANGE_MESSAGE = "Your role has changed. The page has been refreshed to show the updated permissions.";
 export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page has been refreshed to show the updated permissions.";
+export const SYNC_GRID_STAR_USER_ROLES = "/GridstarUser/SyncGridstarUserRoles";
+export const SYNC_ROLE_INTERVAL = 10 * 60 * 1000; 
 export const PENDING_PUBLIC = 'Pending Public';
