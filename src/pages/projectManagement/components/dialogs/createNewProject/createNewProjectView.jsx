@@ -824,7 +824,7 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>}
-              {approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject && 
+              {approvalAuthority && isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject && 
               <ApproveReject 
                 newStatus={props?.selectedProjectData?.new_visibility_status} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
@@ -910,7 +910,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButton>
             <HvButtonWrapper {...addStationData}
-              orAccess = {props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && !(userRolePermissions.isStandard && (projectRole === EDITOR || projectRole === VIEWER))}
+              orAccess = {isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && !(userRolePermissions.isStandard && (projectRole === EDITOR || projectRole === VIEWER))}
               id="apply"
               onClick={(e) => {
                 handleStationCheck();

@@ -745,3 +745,4 @@ export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page 
 export const SYNC_GRID_STAR_USER_ROLES = "/GridstarUser/SyncGridstarUserRoles";
 export const SYNC_ROLE_INTERVAL = 10 * 60 * 1000; 
 export const PENDING_PUBLIC = 'Pending Public';
+export const APPROVAL_VISIBILITY_ACTIONS = ["VISIBILITY_REQUEST_CREATED", "VISIBILITY_REQUEST_APPROVED", "VISIBILITY_REQUEST_REJECTED", "VISIBILITY_REQUEST_CANCELLED"];

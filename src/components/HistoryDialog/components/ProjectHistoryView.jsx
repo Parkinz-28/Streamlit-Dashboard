@@ -16,9 +16,10 @@ import CreatedHistoryView from "./CreatedHistoryView";
 import UpdatedStationHistoryView from "./UpdatedStationHistoryView";
 import ShortNameHistoryView from "./ShortNameHistoryView";
 import UpdatedMemberHistoryView from "./UpdatedMemberHistoryView";
-import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED, MEMBER_LEFT } from "@core/constants";
+import { PROJECT_CREATED, DUPLICATE_PROJECT_CREATED, MEMBERS_LIST_UPDATED, MEMBER_LEFT, APPROVAL_VISIBILITY_ACTIONS } from "@core/constants";
 import DeletedStationHistoryView from "./DeletedStationHistoryView";
 import VisibilityHistoryView from "./VisibilityHistoryView";
+import ApprovalVisibilityHistoryView from "./ApprovalVisibilityHistoryView";
 import { useTranslation } from "react-i18next";
 import useHistoryDialog from "../useHistoryDialog";
 
@@ -96,8 +97,9 @@ const ProjectHistoryView = (props) => {
         nullUndefinedCheck
     } = useHistoryDialog(props);
 
-    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => (
-        (
+    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => {
+        const auditVisibility = audit?.updated_values?.visibility;
+        return (
             <>
                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
                     <>
@@ -168,11 +170,21 @@ const ProjectHistoryView = (props) => {
                                 auditTracingData={audit}
                             />
                         )}
-                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.visibility?.old, audit?.updated_values?.visibility?.old) && (
+                        {nullUndefinedCheck(projectCreate, audit?.updated_values?.visibility?.old, audit?.updated_values?.visibility?.old) && !(APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action)) && (
                             <VisibilityHistoryView
                                 auditTracingData={audit}
                             />
                         )}
+                        {!projectCreate &&
+                            auditVisibility?.old !== null &&
+                            auditVisibility?.old !== undefined &&
+                            auditVisibility?.new !== null &&
+                            auditVisibility?.new !== undefined &&
+                            APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action) &&
+                            <ApprovalVisibilityHistoryView
+                                auditTracingData={audit}
+                            />
+                        }
                         {projectCreate && audit?.updated_values?.project_name?.old === null && (
                             <CreatedHistoryView
                                 auditTracingData={audit}
@@ -181,7 +193,7 @@ const ProjectHistoryView = (props) => {
                 }
             </>
         )
-    )
+    };
 
     return (
         <>  
