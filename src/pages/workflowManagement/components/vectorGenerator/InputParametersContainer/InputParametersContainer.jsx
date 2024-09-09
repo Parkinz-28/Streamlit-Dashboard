@@ -159,7 +159,6 @@ const InputParametersContainer = (props) => {
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
                 isPublished = {props.isPublished}
-                
               />
             </>
           );
@@ -265,6 +264,7 @@ InputParametersContainer.propTypes = {
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
   isPublished: PropTypes.bool,
+  formErrors: PropTypes.object
 };
 
 InputParametersContainer.defaultProps = {
