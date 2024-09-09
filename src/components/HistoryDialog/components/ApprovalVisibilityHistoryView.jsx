@@ -42,13 +42,13 @@ const ApprovalVisibilityHistoryView = (props) => {
 
     if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_APPROVED) {
         auditMessage = t("ApproveChangeVisibility");
-    }else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED) {
+    } else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED) {
         auditMessage = t("RejectChangeVisibility");
-    }else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED) {
+    } else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED) {
         auditMessage = t("CancelChangeVisibility");
-    }else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CREATED) {
+    } else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CREATED) {
         auditMessage = t("RequestedChangeVisibility");
-    };
+    }
 
     return (
         <HvDialogContent className={styling.projectNameStyle}>
