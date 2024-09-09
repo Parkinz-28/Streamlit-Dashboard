@@ -251,7 +251,6 @@ const useParameterInputDisplay = (props) => {
     if(result === undefined){
       setDisplayEdit(false);
     }
-    setSourceNodeId(sourceNodeDetails(item)?.id)
     const bindingItem = {
         value:item
     }
