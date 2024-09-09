@@ -45,7 +45,10 @@ function ProjectManagementView() {
     handleProjectTypeChange,
     selectProjectTypeOption,
     getSortingOptionFromLocalStorage,
-    getAssignedToYouProjects
+    assignedToYouProjectsRefetch,
+    allAssignedToYouProjectsData,
+    assignedToYouProjectsCalled,
+    assignedToYouProjectsLoading
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -192,7 +195,7 @@ function ProjectManagementView() {
                 open={openCreateProjectDialog}
                 handleCreateProjectDialog={handleCreateProjectDialog}
                 allProjectsRefetch={allProjectsRefetch}
-                getAssignedToYouProjects={getAssignedToYouProjects}
+                assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
               />
             )}
             <HvInput
@@ -260,7 +263,10 @@ function ProjectManagementView() {
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
             filterStatusDetails={filterStatusDetails}
-            getAssignedToYouProjects={getAssignedToYouProjects}
+            assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
+            allAssignedToYouProjectsData={allAssignedToYouProjectsData}
+            assignedToYouProjectsCalled={assignedToYouProjectsCalled}
+            assignedToYouProjectsLoading={assignedToYouProjectsLoading}
           />
         ) : (
           ""

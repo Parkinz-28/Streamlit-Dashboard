@@ -54,6 +54,12 @@ const useTaskNode = (props) => {
 
   const onBlurhandler = (e) => {
     setText(text.trim());
+    //remove extra space between the node name
+    const removeExtraSpace = (initialText) => {
+      return initialText?.replace(/\s+/g, ' ').trim();
+    }
+    const trimmedText = removeExtraSpace(initialText)
+    setText(trimmedText);
     //Get all edges data and compare labels of all node to text
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
@@ -87,7 +93,7 @@ const useTaskNode = (props) => {
       isDuplicate.length <= 0 &&
       !isIntegratorDuplicateNode
     ) {
-      autoSaveRenameTaskNode(props?.data?.id, text);
+      autoSaveRenameTaskNode(props?.data?.id, trimmedText);
     }
     const textarea = textareaRef.current;
     if (textarea) {

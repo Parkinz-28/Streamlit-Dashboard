@@ -1322,7 +1322,7 @@ const useWorkSpaceCanvas = () => {
             selected: false,
             data: {
                 id: nodeId,
-                label: newNodeLabel,
+                label: newNodeLabel?.replace(/\s+/g, ' ').trim(),
                 taskId,
                 taskName,
                 study_resource_group_id,

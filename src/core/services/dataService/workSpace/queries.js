@@ -271,11 +271,8 @@ export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspa
   }
 }`
 
-export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$projectid:Int!) {
-  fn_get_predefined_templates(
-    args: {studyid: $studyid,projectid:$projectid}
-    order_by: {template_name: asc, is_public_template: desc}
-  ) {
+export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!, $projectid: Int!) {
+  fn_get_predefined_templates(args: {studyid: $studyid, projectid: $projectid}, order_by: {template_name: asc, is_public_template: desc}) {
     template_id
     template_name
     template_desc
@@ -283,8 +280,15 @@ export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$pr
     is_public_template
     is_deleted
     is_compatible
+    template_visibility_request_status
+    new_visibility_status
+    email_id
+    full_name
+    status
+    created_by
   }
-}`
+}
+`
 
 export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $projectId: Int!) {
   fn_get_saved_nodes_details(args: {workspaceid: $workspaceId}) {
@@ -293,10 +297,10 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     execution_status
     task_id
   }
-  project(where: {project_id: {_eq: $projectId}}) {
+  project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name
   }
-}`
+}` 
 
 export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid: Int!) {
   fn_get_aggregator_node_details(args: {workspaceid: $workspaceid}) {

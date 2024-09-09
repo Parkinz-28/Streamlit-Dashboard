@@ -99,7 +99,7 @@ function useTemplateMain() {
     const filterStudyId = state.userSelectedNav ?? data.study[0]?.study_id;
   
     // Sort templates by updated_at, newest first
-    const sortedTemplates = getSortTemplatesByLocalStorage(data.predefined_template);
+    const sortedTemplates = getSortTemplatesByLocalStorage(data.view_predefined_templates_management);
     setState(prevState => ({
       ...prevState,
       allStudies: data.study,

@@ -1,9 +1,9 @@
 import { useMutation } from '@apollo/client';
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvTypography } from '@hitachivantara/uikit-react-core'
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
-import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, ADMIN_ROLE, SUPER_ROLE } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, ROLE_PRIVILEGES, PENDING_APPROVAL, PRIVATE, DEFAULT } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -11,8 +11,11 @@ import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import useConfirmationService from "@core/utilities/useConfirmationService";
-import {HvInputWrapper, HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper} from '@core/controls/Wrappers';
+import RequestBanner from '@components/requestBanner/RequestBanner';
+import ApproveReject from '@components/approveReject/ApproveReject';
+import { HvButtonWrapper} from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
+import { useMsal } from "@azure/msal-react";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -110,11 +113,21 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 const SaveTemplatePopup = (props) => {
+  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
+  const bannerAccessPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.CREATE_PUBLIC_TEMPLATE);
+  const superPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.TEMPLATE_VISIBILITY);
+  const [isStandardApproved,setIsStandardApproved] = useState(!bannerAccessPrivilege && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
+  const toggle = ()=> {
+    return (bannerAccessPrivilege && props?.name?.is_public_template === true) ||
+    (!bannerAccessPrivilege && (props?.name?.status === PENDING_PUBLIC || 
+      props?.name?.status === PUBLIC)) 
+  };
   const { displayDefaultConfirmation } = useConfirmationService();
   const [saveCanvasApi] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
   const styling = useStyles();
   const [isFormDirty,setIsFormDirty] = useState(false);
-  const [isPublicTemplate, setIsPublicTemplate] = useState(false);
+  const [isPublicTemplate, setIsPublicTemplate] = useState(toggle);
+  const [approveReject,setApproveReject] = useState(true)
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
@@ -123,6 +136,7 @@ const SaveTemplatePopup = (props) => {
     }
   });
   const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
+  const { instance } = useMsal();
   const onSubmit = (data) => {
     saveCanvasApi({
       variables:{
@@ -156,10 +170,16 @@ const SaveTemplatePopup = (props) => {
 
   const handlePublicSwitch = ()=>{
     setIsPublicTemplate(!isPublicTemplate);
-    if (props?.enable){
-    props.setIsPublicChanged(!props?.name?.is_public_template)
+    setIsFormDirty(true);
+    if(!bannerAccessPrivilege) {
+      setIsStandardApproved(!isStandardApproved);
     }
+
+    if (props?.enable){
+    props.setIsPublicChanged(!isPublicTemplate)
+    } 
   }
+  
   const handleDesc = (e)=> {
     if (props?.enable){
     props?.setDesChanged(e.target.value);
@@ -170,6 +190,16 @@ const SaveTemplatePopup = (props) => {
     props.setInputChanged(e.target.value);
     }
   }
+  const userId = instance?.getActiveAccount()?.idTokenClaims?.oid;
+  const checkVisibility = ()=>{
+  const isCreator = props?.name?.created_by === undefined || props?.name?.created_by === userId;
+    return isCreator || (bannerAccessPrivilege && isCreator);
+}
+  const isVisible = checkVisibility()
+  const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
+  const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
+  const superVisible = !(isVisible || superPrivilege || !approveReject)
+
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
@@ -179,7 +209,8 @@ const SaveTemplatePopup = (props) => {
         <HvDialogContent className={styling.dialongContentBorder}>
           <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
-              <HvInputWrapper  {...AccessData.saveTemplateName}
+              <HvInput
+                disabled={superVisible}
                 name={NAME_SCHEMA}
                 id= {"save-template-name"}
                 className={styling.inputStyle}
@@ -210,7 +241,8 @@ const SaveTemplatePopup = (props) => {
                 onChange={(e)=> handleName(e)}
                 disableClear={true}
               />
-              <HvTextAreaWrapper {...AccessData.templateDescription}
+              <HvTextArea
+                disabled={!(isVisible || superPrivilege)}
                 name={DESCRIPTION}
                 id= {"template-description"}
                 {...register(DESCRIPTION, {
@@ -241,15 +273,31 @@ const SaveTemplatePopup = (props) => {
                 rows={5}
               />
               <div>
-              <HvSwitchWrapper {...AccessData.publicTemplateSwitch} id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = { !sessionStorage.getItem("roles")?.includes(ADMIN_ROLE) && !sessionStorage.getItem("roles")?.includes(SUPER_ROLE)}></HvSwitchWrapper>
+              <HvSwitch 
+              disabled={superVisible}
+              id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
           </HvGrid>
         </HvDialogContent>
+       {bannerAccessPrivilege && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL &&
+       <ApproveReject 
+          newStatus={props?.name?.new_visibility_status} 
+          reuesterName={props?.name?.full_name} 
+          reuesterEmail={props?.name?.email_id}
+          approveRequest={handlePublicSwitch}
+          setIsDirty={setIsFormDirty}
+          setApproveReject={setApproveReject}
+       />}
+        {isStandardApproved &&
+         <RequestBanner
+         status ={templateBannerMsg}
+         variant={DEFAULT}
+          />}
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButtonWrapper>
+         {props?.enable ? <HvButton type='submit' disabled={superVisible} id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
          : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>}
         </HvDialogActions>
     </HvDialog>
@@ -259,7 +307,18 @@ const SaveTemplatePopup = (props) => {
 
 SaveTemplatePopup.propTypes = {
   onClose: PropTypes.func,
-  onNewTemplatePopupClose: PropTypes.func
+  onNewTemplatePopupClose: PropTypes.func,
+  name:  PropTypes.object,
+  created_by: PropTypes.uuid,
+  template_visibility_request_status: PropTypes.string,
+  new_visibility_status: PropTypes.string,
+  full_name: PropTypes.string,
+  email_id: PropTypes.string,
+  is_public_template: PropTypes.bool,
+  status: PropTypes.string,
+  enable: PropTypes.bool,
+  onSubmit: PropTypes.func,
+  setIsPublicChanged: PropTypes.func
 };
 
 export default React.memo(SaveTemplatePopup);

@@ -633,7 +633,7 @@ const useCreateNewProject = (props) => {
         };
         if(!checkProjectConfigClicked){ 
           props.allProjectsRefetch();
-          props.getAssignedToYouProjects();
+          props.assignedToYouProjectsRefetch();
         }
         getLazyPrivilege();
         dispatch(projectConfigClickHandle(false));
