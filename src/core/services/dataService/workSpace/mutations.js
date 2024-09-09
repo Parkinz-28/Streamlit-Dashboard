@@ -254,8 +254,8 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   ){
     template_id
   }
-  update_predefined_template(where: {template_id: {_eq: $templateId}}, _set: {template_name: $templateName, template_desc: $templateDesc, is_public_template: $isPublic}) {
-    affected_rows
+  fn_update_template(args: {ispublic: $isPublic, studyid: $studyId, templatedesc: $templateDesc, templateid: $templateId, templatename: $templateName}) {
+    created_by
   }
 }`
 

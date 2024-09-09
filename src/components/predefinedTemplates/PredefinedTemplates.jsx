@@ -25,6 +25,7 @@ import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import HvDropDownMenuWrapper from "@core/controls/HvDropDownMenuWrapper";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { PENDING_VISIBILITY } from "@core/constants";
 
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
@@ -58,7 +59,6 @@ const PredefinedTemplatesPopup = (props) => {
     setIsPublicChanged,
     previousValueID,
     setPreviousValueID,
-    disabled
   } = usePredefinedTemplate();
 
 
@@ -208,16 +208,18 @@ const PredefinedTemplatesPopup = (props) => {
     },
     privateFlag: {
       position: "absolute",
-      paddingLeft: "5px",
-      width: "50px",
+      padding: "0px 10px",
       right: "8px",
+      top: "8px",
+      lineHeight: "18px",
       backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`
     },
     publicFlag: {
       position: "absolute",
-      paddingLeft: "8px",
-      width: "50px",
+      padding: "0px 10px",
       right: "8px",
+      top: "8px",
+      lineHeight: "18px",
       backgroundColor: `${theme.hv.palette.semantic.sema7}`
     },
     closeButton:{
@@ -393,22 +395,20 @@ const PredefinedTemplatesPopup = (props) => {
                           <>
                             <div
                               className={`${
-                                value.is_public_template === false
+                                PENDING_VISIBILITY.includes(value.status)
                                   ? classes.privateFlag
                                   : classes.publicFlag
                               }`}
                             >
                               <HvTypography>
-                                {value.is_public_template === false
-                                  ? t("Private")
-                                  : t("Public")}
+                                {value.status}
                               </HvTypography>
                             </div>
                             <HvRadio
                               id= "template-select"
                               className={classes.radioButtonStyle}
                               checked={selectedTemplate === value.template_id}
-                              onChange={(event, selectedTemplate) => {
+                              onChange={(event) => {
                                 event.preventDefault();
                                 event.stopPropagation();
                                 setSelectedTemplate(value.template_id);
@@ -480,7 +480,7 @@ const PredefinedTemplatesPopup = (props) => {
                             )}
                           </div>
                           {
-                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement} andAccess={!disabled && value.is_public_template}
+                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement}
                               id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}

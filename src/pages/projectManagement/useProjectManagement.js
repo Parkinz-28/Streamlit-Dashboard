@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setPinnedProjectsData, setAssignedToYouProjectsData, setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
+import { setPinnedProjectsData,setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 
@@ -51,7 +51,7 @@ const useProjectManagement = () => {
     { fetchPolicy: "no-cache" }
   );
 
-  const [getAssignedToYouProjectsData] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
+  const [getAssignedToYouProjectsData, { data: allAssignedToYouProjectsData, loading: assignedToYouProjectsLoading, refetch: assignedToYouProjectsRefetch, called: assignedToYouProjectsCalled }] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
   const [getPinnedProjectsData] = useLazyQuery(GET_PINNED_PROJECTS,
@@ -119,7 +119,7 @@ const useProjectManagement = () => {
   useEffect(() => {
     if (filterStatus === ACTIVE) {
       getPinnedProjects();
-      getAssignedToYouProjects();
+      assignedToYouProjectsRefetch();
     }
     allProjectsRefetch();
   }, [isPinnedClicked])
@@ -145,10 +145,6 @@ const useProjectManagement = () => {
       },
       {
         fetchPolicy: 'network-only',
-      }).then((res) => {
-        if (res) {
-          dispatch(setAssignedToYouProjectsData(res?.data));
-        }
       });
   }
   const getProjects = (options = {}) => {
@@ -208,6 +204,7 @@ const useProjectManagement = () => {
 
   const changeDetector = (e, value) => {
     if (value === '' || value === null) {
+      setSearchValue(value)
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
       setIntialDisplay(true);
@@ -263,7 +260,10 @@ const useProjectManagement = () => {
   };
 
   return {
-    getAssignedToYouProjects,
+    allAssignedToYouProjectsData,
+    assignedToYouProjectsCalled,
+    assignedToYouProjectsLoading,
+    assignedToYouProjectsRefetch,
     getSortingOptionFromLocalStorage,
     handleProjectTypeChange,
     selectProjectTypeOption,

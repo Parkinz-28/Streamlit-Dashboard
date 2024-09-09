@@ -479,7 +479,6 @@ const useComputingTaskControlPanel = (props) => {
   }
 
   const onGenerateTableClick = () => {
-    saveEdgesInStorage()
     setShowArresterTable(true);
   }
 
