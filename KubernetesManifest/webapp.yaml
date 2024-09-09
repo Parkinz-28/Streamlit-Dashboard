@@ -17,11 +17,11 @@ spec:
     userAssignedIdentityID: $(keyVaultIdentity)
     keyvaultName: $(keyVaultName)
     cloudName: ""
-    objects:  |
-      array:
-        - |
-          objectName: hvdcgridstar
-          objectType: secret                     
+    # objects:  |
+    #   array:
+    #     - |
+    #       objectName: hvdcgridstar
+    #       objectType: secret                     
     tenantId: $(tenantId)
   secretObjects:                                  
   - secretName: hvdcgridstarcert
