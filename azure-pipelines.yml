@@ -112,12 +112,12 @@ stages:
                    parameters:
                      root: '$(Pipeline.Workspace)/s/KubernetesManifest'
                      sources: '**/*.yaml'
-                 - if [[ "${{ parameters.EnvName }}" == "api" || "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
+                 - ${{ if ((eq('${{ parameters.EnvName }}', 'api') || eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
                    - template: templates/include_yaml_deploy.yaml@Template
                      parameters:
                        display: 'Deploy WebApp'
                        configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-                 - else
+                 - ${{ else }}:
                    - template: templates/include_yaml_deploy.yaml@Template
                      parameters:
                        display: 'Deploy WebApp'
@@ -159,12 +159,12 @@ stages:
                  parameters:
                    root: '$(Pipeline.Workspace)/s/KubernetesManifest'
                    sources: '**/*.yaml'
-               - if [[ "${{ parameters.EnvName }}" == "api" ]]; then
+               - ${{ if eq('${{parameters.EnvName}}', 'api') }}:
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
                      configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-               - else
+               - ${{ else }}:
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
