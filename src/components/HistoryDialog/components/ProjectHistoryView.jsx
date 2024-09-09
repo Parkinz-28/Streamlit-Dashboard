@@ -97,8 +97,9 @@ const ProjectHistoryView = (props) => {
         nullUndefinedCheck
     } = useHistoryDialog(props);
 
-    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => (
-        (
+    const renderAuditContent = (audit, auditDate, projectCreate, memberListUpdated) => {
+        const auditVisibility = audit?.updated_values?.visibility;
+        return (
             <>
                 {audit?.updated_values && (Object.keys(audit?.updated_values).length !== 0 || audit?.note !== null) &&
                     <>
@@ -175,10 +176,10 @@ const ProjectHistoryView = (props) => {
                             />
                         )}
                         {!projectCreate &&
-                            audit?.updated_values?.visibility?.old !== null &&
-                            audit?.updated_values?.visibility?.old !== undefined &&
-                            audit?.updated_values?.visibility?.new !== null &&
-                            audit?.updated_values?.visibility?.new !== undefined &&
+                            auditVisibility?.old !== null &&
+                            auditVisibility?.old !== undefined &&
+                            auditVisibility?.new !== null &&
+                            auditVisibility?.new !== undefined &&
                             APPROVAL_VISIBILITY_ACTIONS.includes(audit?.action) &&
                             <ApprovalVisibilityHistoryView
                                 auditTracingData={audit}
@@ -192,7 +193,7 @@ const ProjectHistoryView = (props) => {
                 }
             </>
         )
-    )
+    };
 
     return (
         <>  

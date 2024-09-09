@@ -40,15 +40,23 @@ const ApprovalVisibilityHistoryView = (props) => {
     const { auditTracingData } = props;
     let auditMessage = "";
 
-    if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_APPROVED) {
-        auditMessage = t("ApproveChangeVisibility");
-    } else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED) {
-        auditMessage = t("RejectChangeVisibility");
-    } else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED) {
-        auditMessage = t("CancelChangeVisibility");
-    } else if (auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CREATED) {
-        auditMessage = t("RequestedChangeVisibility");
-    }
+    switch (auditTracingData.action) {
+        case approvalVisibilityActions.VISIBILITY_REQUEST_APPROVED:
+            auditMessage = t("ApproveChangeVisibility");
+            break;
+        case approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED:
+            auditMessage = t("RejectChangeVisibility");
+            break;
+        case approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED:
+            auditMessage = t("CancelChangeVisibility");
+            break;
+        case approvalVisibilityActions.VISIBILITY_REQUEST_CREATED:
+            auditMessage = t("RequestedChangeVisibility");
+            break;
+        default:
+            auditMessage = "";
+    };
+    const isDisplayOldNewValue = !(auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED || auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED);
 
     return (
         <HvDialogContent className={styling.approvalProjectName}>
@@ -56,7 +64,7 @@ const ApprovalVisibilityHistoryView = (props) => {
                 {auditMessage}
             </HvTypography>
             {
-                !(auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED || auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED) &&
+                isDisplayOldNewValue &&
                 <>
                     <HvTypography className={styling.approvalOldState}>
                         {auditTracingData?.updated_values?.visibility?.old}
