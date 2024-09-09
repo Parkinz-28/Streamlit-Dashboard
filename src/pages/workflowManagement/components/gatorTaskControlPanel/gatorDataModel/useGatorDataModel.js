@@ -122,7 +122,6 @@ const useGatorDataModel = (props) => {
         setAnchorEl(event.target.parentElement);
         let result = sourceNodeDetails(item);
         setSourceNodeName(result?.data?.label);
-        setSourceNodeId(sourceNodeDetails(item)?.id)
         setBindingItemData({ "value": { ...item } });
     };
 
