@@ -9,27 +9,27 @@ import { approvalVisibilityActions } from "@core/enums";
 import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
-    projectNameStyle: {
+    approvalProjectName: {
         margin: "0px 0px -18px 25px",
         display: "flex"
     },
-    resourceNameStyle: {
+    approvalResourceName: {
         marginRight: "5px",
         lineHeight: "21px"
     },
-    oldStateStyle: {
+    approvalOldState: {
         color: `${theme.hv.palette.atmosphere.atmo5}`,
         textDecoration: "line-through",
         margin: "1px 5px 0px 0px",
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
     },
-    stateStyle: {
+    approvalState: {
         margin: "1px 0px 0px 5px",
         padding: "2px 4px 2px 4px",
         backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
     },
-    nextStyle: {
+    approvalNextStyle: {
         width: "9px"
     }
 }));
@@ -51,18 +51,18 @@ const ApprovalVisibilityHistoryView = (props) => {
     }
 
     return (
-        <HvDialogContent className={styling.projectNameStyle}>
-            <HvTypography className={styling.resourceNameStyle}>
+        <HvDialogContent className={styling.approvalProjectName}>
+            <HvTypography className={styling.approvalResourceName}>
                 {auditMessage}
             </HvTypography>
             {
                 !(auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_REJECTED || auditTracingData.action === approvalVisibilityActions.VISIBILITY_REQUEST_CANCELLED) &&
                 <>
-                    <HvTypography className={styling.oldStateStyle}>
+                    <HvTypography className={styling.approvalOldState}>
                         {auditTracingData?.updated_values?.visibility?.old}
                     </HvTypography>
-                    <img alt='' className={styling.nextStyle} src={ICONS.NEXT} />
-                    <HvTypography className={styling.stateStyle}>
+                    <img alt='' className={styling.approvalNextStyle} src={ICONS.NEXT} />
+                    <HvTypography className={styling.approvalState}>
                         {auditTracingData?.updated_values?.visibility?.new}
                     </HvTypography>
                 </>
