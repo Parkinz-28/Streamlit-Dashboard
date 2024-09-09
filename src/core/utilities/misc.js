@@ -202,7 +202,6 @@ export const returnStringValue = (resolvedValue) => {
 
 export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) => {
   const displayNameVal = (d) => d.unique_display_name ? d.unique_display_name : d.disp_name;
-  console.log(data);
   return data.sort((a, b) => {
     /*
     Since parameters can have same group_order and param_order when they are part of different

@@ -527,30 +527,30 @@ const DataBindingView = (props) => {
   };
   const suggestionParamListData = (suggestionParamList) => {
     return suggestionParamList.map((arr) => {
-        return {
-          label: (
-            <ParameaterControlIcon
-              label={
-                !isParamDropDownOpen
-                  ? arr?.label
+      return {
+        label: (
+          <ParameaterControlIcon
+            label={
+              !isParamDropDownOpen
+                ? arr?.label
                     .replace(RemoveValueUnitFromParameter, "")
                     ?.replace(/\s+/g, " ")
                     ?.trim()
-                  : arr?.label
-              }
-              type={arr?.type}
-              disabled={arr?.disabled}
-            />
-          ),
-          value: arr?.value,
-          value_type: arr?.value_type,
-          selected: paramId === arr?.index,
-          disabled: arr?.disabled,
-          searchValue: arr?.label?.trim(),
-          id: arr?.index,
-          origin: arr?.type,
-        };
-      });
+                : arr?.label
+            }
+            type={arr?.type}
+            disabled={arr?.disabled}
+          />
+        ),
+        value: arr?.value,
+        value_type: arr?.value_type,
+        selected: paramId === arr?.index,
+        disabled: arr?.disabled,
+        searchValue: arr?.label?.trim(),
+        id: arr?.index,
+        origin: arr?.type,
+      };
+    });
   };
   let taskData = props.taskLabel;
   let unitTargetValue = props?.unitValue.find((item) => item.selected === true);
