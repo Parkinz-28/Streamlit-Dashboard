@@ -34,7 +34,7 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
-  const { isAdministrator } = useControlPermissionService();
+  const { userRolePermissions } = useControlPermissionService();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
   const toggleStatus = ()=> {
@@ -625,7 +625,7 @@ const useCreateNewProject = (props) => {
     getNewProjectResponse?.then(
       (res) => {
         const project_id = res?.data?.fn_manage_project[0]?.project_id;
-        if(isAdministrator && projectRole === null && project_id === undefined) {
+        if(userRolePermissions.isAdministrator && projectRole === null && project_id === undefined) {
           displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
           props.handleCreateProjectDialog(false, true, false);
         }else{
@@ -725,7 +725,9 @@ const useCreateNewProject = (props) => {
     approveRequest,
     approveReject,
     setApproveReject,
-    isStandardApproved
+    isStandardApproved,
+    userRolePermissions,
+    projectRole
   };
 };
 

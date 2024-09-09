@@ -21,7 +21,7 @@ import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
-import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT } from "@core/constants";
+import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT, EDITOR, VIEWER } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { AccessData } from "@core/controlAccessIds";
 
@@ -364,7 +364,9 @@ function CreateNewProject(props) {
     approveRequest,
     setApproveReject,
     approveReject,
-    isStandardApproved
+    isStandardApproved,
+    userRolePermissions,
+    projectRole
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -908,7 +910,7 @@ function CreateNewProject(props) {
               {t("Cancel")}
             </HvButton>
             <HvButtonWrapper {...addStationData}
-              orAccess = {isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL}
+              orAccess = {isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && !(userRolePermissions.isStandard && (projectRole === EDITOR || projectRole === VIEWER))}
               id="apply"
               onClick={(e) => {
                 handleStationCheck();

@@ -82,7 +82,8 @@ const AddEditColumnModel = (props) => {
     open, isEdit,
     formErrors,
     handleSubmit,
-    control
+    control,
+    setValue
   } = useAddEditColumnModel(props);
 
   return (
@@ -105,14 +106,17 @@ const AddEditColumnModel = (props) => {
           <Controller
             name="name"
             control={control}
-            render={({ field }) => (
+            render={({ field: { name }}) => (
               <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-                {...field}
+                name={name}
                 className={classes.name_Style}
                 type="text"
                 label={t("Name")}
                 placeholder={t("EnterColumnName")}
                 inputProps={{ autoComplete: "off" }}
+                onBlur={(evt, value) =>
+                  setValue(name, value, { shouldValidate: true })
+                }
               />
             )}
           />{" "}
