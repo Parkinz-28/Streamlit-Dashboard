@@ -21,7 +21,6 @@ import {
   ROLE_PRIVILEGES,
   PENDING_APPROVAL,
   PUBLIC,
-  ADMIN_ROLE,
   ARCHIVED
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
@@ -31,9 +30,11 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { checkPrivileges } from "@core/utilities/privileges";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
+  const { isAdministrator } = useControlPermissionService();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
   const toggleStatus = ()=> {
@@ -78,7 +79,6 @@ const useCreateNewProject = (props) => {
   const checkProjectConfigClicked = useSelector(
       (state) => state.workspaceStore.isProjectConfigClicked
     );
-  const appRole = useSelector((store) => store.permissionsStore.appRole);
   const projectRole = useSelector((store) => store.permissionsStore.projectRole);
   
   const [createNewProject, { loading }] = useMutation(CREATE_PROJECT, {
@@ -625,7 +625,7 @@ const useCreateNewProject = (props) => {
     getNewProjectResponse?.then(
       (res) => {
         const project_id = res?.data?.fn_manage_project[0]?.project_id;
-        if(appRole === ADMIN_ROLE && projectRole === null && project_id === undefined) {
+        if(isAdministrator && projectRole === null && project_id === undefined) {
           displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
           props.handleCreateProjectDialog(false, true, false);
         }else{
