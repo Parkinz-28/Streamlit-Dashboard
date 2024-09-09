@@ -85,42 +85,45 @@ stages:
         steps:
           - template: templates/include_npm_install.yaml@Template
           - template: templates/include_sonar_prep.yaml@Template
-          - ${{ if ne(parameters.securityScan, true) }}:
-            - template: templates/include_build_image.yaml@Template
-              parameters:
-                dockerFile: 'Dockerfile'
-                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-          - ${{ if eq(parameters.securityScan, true) }}:
-            - template: templates/include_blackducksecurity_scan.yaml@Template
-          - ${{ if eq(parameters.dockerScan, true) }}:
-            - template: templates/include_dockerimagescan.yaml@Template
-          - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-            - template: templates/include_push_image.yaml@Template
-              parameters:
-                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'        
-      - deployment: DeployWeb
-        displayName: "DeployStandard"
-        dependsOn: Build
-        environment: ${{parameters.Deploymentype}}
-        strategy:
-           runOnce:
-             deploy:
-               steps:
-                 - checkout: self
-                 - template: templates/include_replacetoken.yaml@Template
-                   parameters:
-                     root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                     sources: '**/*.yaml'
-                 - ${{ if or(eq('${{parameters.EnvName}}', 'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
-                   - template: templates/include_yaml_deploy.yaml@Template
-                     parameters:
-                       display: 'Deploy WebApp'
-                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-                 - ${{ else }}:
-                   - template: templates/include_yaml_deploy.yaml@Template
-                     parameters:
-                       display: 'Deploy WebApp'
-                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+          - script: echo "EnvName: ${{ parameters.EnvName }}, SourceBranch: $(build.sourceBranch)"
+            displayName: 'Debug - Print EnvName and SourceBranch'
+          # - ${{ if ne(parameters.securityScan, true) }}:
+          #   - template: templates/include_build_image.yaml@Template
+          #     parameters:
+          #       dockerFile: 'Dockerfile'
+          #       imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+          # - ${{ if eq(parameters.securityScan, true) }}:
+          #   - template: templates/include_blackducksecurity_scan.yaml@Template
+          # - ${{ if eq(parameters.dockerScan, true) }}:
+          #   - template: templates/include_dockerimagescan.yaml@Template
+          # - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+          #   - template: templates/include_push_image.yaml@Template
+          #     parameters:
+          #       imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'   
+     
+      # - deployment: DeployWeb
+      #   displayName: "DeployStandard"
+      #   dependsOn: Build
+      #   environment: ${{parameters.Deploymentype}}
+      #   strategy:
+      #      runOnce:
+      #        deploy:
+      #          steps:
+      #            - checkout: self
+      #            - template: templates/include_replacetoken.yaml@Template
+      #              parameters:
+      #                root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+      #                sources: '**/*.yaml'
+      #            - ${{ if or(eq('${{ parameters.EnvName }}', 'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
+      #              - template: templates/include_yaml_deploy.yaml@Template
+      #                parameters:
+      #                  display: 'Deploy WebApp'
+      #                  configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+      #            - ${{ else }}:
+      #              - template: templates/include_yaml_deploy.yaml@Template
+      #                parameters:
+      #                  display: 'Deploy WebApp'
+      #                  configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
   - stage: Build_DeployNonStandard
     displayName: Build&DeployNonStandard
