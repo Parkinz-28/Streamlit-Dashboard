@@ -1,16 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import ROUTECONSTANT from "@core/routeConstants.js";
-import { handleLogout } from "@core/services/authService/authService";
+import { handleLogout, getToken } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
-import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION, EDIT_BANNER_SETTINGS } from "@core/constants";
+import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION, EDIT_BANNER_SETTINGS, SYNC_ROLE_INTERVAL } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
+import { updateApplicationRoleRequest } from "@core/services/userService/updateApplicationRoleRequest";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 
 const useApp = () => {
   const { instance } = useMsal();
@@ -26,6 +28,7 @@ const useApp = () => {
   const nameSplit = userDetails?.name.split(" ");
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
+  const clearInvalidInterval = useRef(null);
   dispatch(setViewerRole(isViewerRole));
   const isBannerRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
   let rolesArray = roleData?.map((str) => ({ role: str }));
@@ -110,6 +113,32 @@ const useApp = () => {
       window.removeEventListener('storage', handleStorageChange);
     }
   }, [])
+
+  const updateApplicationRoleOnInterval = () => {
+    if (localStorage.getItem(IS_LOGGED_IN)) {
+      getToken(instance, utilityServiceApiRequest).then((data) => {
+        const token = data?.accessToken;
+        updateApplicationRoleRequest(token).then((res) => {
+        });
+      });
+    }
+  };
+
+  const updateApplicationRole = () => {
+    if (localStorage.getItem(IS_LOGGED_IN)) {
+      updateApplicationRoleOnInterval();
+      clearInvalidInterval.current =  setInterval(() => {
+        updateApplicationRoleOnInterval();
+      }, SYNC_ROLE_INTERVAL);
+    }
+  };
+
+  useEffect(()=>{
+    updateApplicationRole();
+    return()=>{
+      clearInterval(clearInvalidInterval.current);
+    }
+  },[])
 
   const checkRequiredValues = (userInfo) => {
     // Check if all required values are present
