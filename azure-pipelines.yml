@@ -85,54 +85,43 @@ stages:
         steps:
           - template: templates/include_npm_install.yaml@Template
           - template: templates/include_sonar_prep.yaml@Template
-          - task: Bash@3
-            displayName: 'Deploy WebApp based on EnvName or Source Branch'
-            inputs:
-              targetType: 'inline'
-              script: |
-                if [[ "${{ parameters.EnvName }}" == "api" || "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
-                  echo "Deploying prod-webapp.yaml..."
-                else
-                  echo "Deploying webapp.yaml..."
-                fi
-
-          # - ${{ if ne(parameters.securityScan, true) }}:
-          #   - template: templates/include_build_image.yaml@Template
-          #     parameters:
-          #       dockerFile: 'Dockerfile'
-          #       imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-          # - ${{ if eq(parameters.securityScan, true) }}:
-          #   - template: templates/include_blackducksecurity_scan.yaml@Template
-          # - ${{ if eq(parameters.dockerScan, true) }}:
-          #   - template: templates/include_dockerimagescan.yaml@Template
-          # - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-          #   - template: templates/include_push_image.yaml@Template
-          #     parameters:
-          #       imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'   
+          - ${{ if ne(parameters.securityScan, true) }}:
+            - template: templates/include_build_image.yaml@Template
+              parameters:
+                dockerFile: 'Dockerfile'
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+          - ${{ if eq(parameters.securityScan, true) }}:
+            - template: templates/include_blackducksecurity_scan.yaml@Template
+          - ${{ if eq(parameters.dockerScan, true) }}:
+            - template: templates/include_dockerimagescan.yaml@Template
+          - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+            - template: templates/include_push_image.yaml@Template
+              parameters:
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'   
      
-      # - deployment: DeployWeb
-      #   displayName: "DeployStandard"
-      #   dependsOn: Build
-      #   environment: ${{parameters.Deploymentype}}
-      #   strategy:
-      #      runOnce:
-      #        deploy:
-      #          steps:
-      #            - checkout: self
-      #            - template: templates/include_replacetoken.yaml@Template
-      #              parameters:
-      #                root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-      #                sources: '**/*.yaml'
-      #            - ${{ if or(eq('${{ parameters.EnvName }}', 'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
-      #              - template: templates/include_yaml_deploy.yaml@Template
-      #                parameters:
-      #                  display: 'Deploy WebApp'
-      #                  configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-      #            - ${{ else }}:
-      #              - template: templates/include_yaml_deploy.yaml@Template
-      #                parameters:
-      #                  display: 'Deploy WebApp'
-      #                  configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+      - deployment: DeployWeb
+        displayName: "DeployStandard"
+        dependsOn: Build
+        environment: ${{parameters.Deploymentype}}
+        strategy:
+           runOnce:
+             deploy:
+               steps:
+                 - checkout: self
+                 - template: templates/include_replacetoken.yaml@Template
+                   parameters:
+                     root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                     sources: '**/*.yaml'
+                 - if [[ "${{ parameters.EnvName }}" == "api" || "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
+                   - template: templates/include_yaml_deploy.yaml@Template
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+                 - else
+                   - template: templates/include_yaml_deploy.yaml@Template
+                     parameters:
+                       display: 'Deploy WebApp'
+                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
   - stage: Build_DeployNonStandard
     displayName: Build&DeployNonStandard
@@ -146,110 +135,100 @@ stages:
     - job: Build
       displayName: "BuildNonStandard"
       steps:
-        - task: Bash@3
-          displayName: 'Deploy WebApp based on EnvName or Source Branch'
-          inputs:
-            targetType: 'inline'
-            script: |
-              if [[ "${{ parameters.EnvName }}" == "api" || "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
-                echo "Deploying prod-webapp.yaml..."
-              else
-                echo "Deploying webapp.yaml..."
-              fi
-  #       - template: templates/include_npm_install.yaml@Template
-  #       - ${{ if ne(parameters.securityScan, true) }}:
-  #         - template: templates/include_build_image.yaml@Template
-  #           parameters:
-  #             dockerFile: 'Dockerfile'
-  #             imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
-  #       - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
-  #         - template: templates/include_push_image.yaml@Template
-  #           parameters:
-  #             imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
+        - template: templates/include_npm_install.yaml@Template
+        - ${{ if ne(parameters.securityScan, true) }}:
+          - template: templates/include_build_image.yaml@Template
+            parameters:
+              dockerFile: 'Dockerfile'
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)' 
+        - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+          - template: templates/include_push_image.yaml@Template
+            parameters:
+              imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'
            
-  #   - deployment: DeployWeb
-  #     dependsOn: Build
-  #     displayName: "DeployNonStandard"
-  #     environment: ${{parameters.Deploymentype}}
-  #     strategy:
-  #        runOnce:
-  #          deploy:
-  #            steps:
-  #              - checkout: self
-  #              - template: templates/include_replacetoken.yaml@Template
-  #                parameters:
-  #                  root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-  #                  sources: '**/*.yaml'
-  #              - ${{ if eq('${{parameters.EnvName}}', 'api') }}:
-  #                - template: templates/include_yaml_deploy.yaml@Template
-  #                  parameters:
-  #                    display: 'Deploy WebApp'
-  #                    configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-  #              - ${{ else }}:
-  #                - template: templates/include_yaml_deploy.yaml@Template
-  #                  parameters:
-  #                    display: 'Deploy WebApp'
-  #                    configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+    - deployment: DeployWeb
+      dependsOn: Build
+      displayName: "DeployNonStandard"
+      environment: ${{parameters.Deploymentype}}
+      strategy:
+         runOnce:
+           deploy:
+             steps:
+               - checkout: self
+               - template: templates/include_replacetoken.yaml@Template
+                 parameters:
+                   root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                   sources: '**/*.yaml'
+               - ${{ if eq('${{parameters.EnvName}}', 'api') }}:
+                 - template: templates/include_yaml_deploy.yaml@Template
+                   parameters:
+                     display: 'Deploy WebApp'
+                     configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+               - ${{ else }}:
+                 - template: templates/include_yaml_deploy.yaml@Template
+                   parameters:
+                     display: 'Deploy WebApp'
+                     configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
                      
-  # - stage: ProdBuild
-  #   pool:
-  #     name: "Gridstar Agent Pool"
-  #     demands: 
-  #      - Agent.ComputerName -equals HVDC-Agent
-  #   variables:
-  #     - group: hvdcgridstar-prod
-  #   displayName: "Webapp Prod build"
-  #   condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v')
-  #   jobs:
-  #     - job: Build
-  #       displayName: "Build"
-  #       steps:
-  #         - task: Npm@1
-  #           inputs:
-  #             command: 'install'
-  #             verbose: true
-  #             customRegistry: 'useFeed'
-  #             customFeed: '2e989276-4994-4454-ac6c-5e6492490350/eed8bc59-8974-4df5-8550-c24265b92832'
-  #             displayName: "npm install"
+  - stage: ProdBuild
+    pool:
+      name: "Gridstar Agent Pool"
+      demands: 
+       - Agent.ComputerName -equals HVDC-Agent
+    variables:
+      - group: hvdcgridstar-prod
+    displayName: "Webapp Prod build"
+    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v')
+    jobs:
+      - job: Build
+        displayName: "Build"
+        steps:
+          - task: Npm@1
+            inputs:
+              command: 'install'
+              verbose: true
+              customRegistry: 'useFeed'
+              customFeed: '2e989276-4994-4454-ac6c-5e6492490350/eed8bc59-8974-4df5-8550-c24265b92832'
+              displayName: "npm install"
 
-  #         - task: replacetokens@6
-  #           inputs:
-  #             sources: |
-  #               **/*.env
-  #               **/nginx.conf
-  #             encoding: 'auto'
-  #             tokenPattern: 'default'
-  #             addBOM: true
-  #             missingVarAction: none
-  #             missingVarLog: 'warn'
-  #             ifNoFilesFound: 'ignore'
-  #             transforms: false
-  #             recursive: false
-  #             telemetryOptout: true
+          - task: replacetokens@6
+            inputs:
+              sources: |
+                **/*.env
+                **/nginx.conf
+              encoding: 'auto'
+              tokenPattern: 'default'
+              addBOM: true
+              missingVarAction: none
+              missingVarLog: 'warn'
+              ifNoFilesFound: 'ignore'
+              transforms: false
+              recursive: false
+              telemetryOptout: true
 
-  #         - task: Npm@1
-  #           displayName: "npm run build"
-  #           inputs:
-  #             command: 'custom'
-  #             customCommand: 'run build'
+          - task: Npm@1
+            displayName: "npm run build"
+            inputs:
+              command: 'custom'
+              customCommand: 'run build'
 
-  #         - task: Docker@0
-  #           displayName: 'Build an image'
-  #           inputs:
-  #             containerregistrytype: 'Azure Container Registry'
-  #             azureSubscription: 'HVDCGridstarProdSC'
-  #             azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-  #             action: 'Build an image'
-  #             dockerFile: 'Dockerfile'
-  #             buildArguments: 'ACRREG=$(acrLoginServer)'
-  #             imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'
+          - task: Docker@0
+            displayName: 'Build an image'
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: 'HVDCGridstarProdSC'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Build an image'
+              dockerFile: 'Dockerfile'
+              buildArguments: 'ACRREG=$(acrLoginServer)'
+              imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'
 
-  #         - task: Docker@0
-  #           displayName: 'push an image'
-  #           condition: succeeded()
-  #           inputs:
-  #             containerregistrytype: 'Azure Container Registry'
-  #             azureSubscription: 'HVDCGridstarProdSC'
-  #             azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
-  #             action: 'Push an image'
-  #             imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'
+          - task: Docker@0
+            displayName: 'push an image'
+            condition: succeeded()
+            inputs:
+              containerregistrytype: 'Azure Container Registry'
+              azureSubscription: 'HVDCGridstarProdSC'
+              azureContainerRegistry: '{"loginServer":"$(acrLoginServer)", "id" : "$(acrLoginId)"}'
+              action: 'Push an image'
+              imageName: '$(Build.Repository.Name):$(Build.SourceBranchName)'
