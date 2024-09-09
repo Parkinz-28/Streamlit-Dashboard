@@ -159,7 +159,6 @@ const InputParametersContainer = (props) => {
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
                 isPublished = {props.isPublished}
-                setIsBlur= {props.setIsBlur}
               />
             </>
           );
@@ -185,7 +184,6 @@ const InputParametersContainer = (props) => {
               executionStatusFlag={props.executionStatusFlag}
               isProjectArchived= {props.isProjectArchived}
               isPublished = {props.isPublished}
-              setIsBlur= {props.setIsBlur}
             />
           </div>
           <div className={classes.parameterValuesContainer}>
@@ -214,7 +212,7 @@ const InputParametersContainer = (props) => {
            }
           </div>
         </div>
-        {hasError && !isFocus && props.isBlur && formErrors && formErrors[parameterName]?.length > 0 && (
+        {hasError && !isFocus && formErrors && formErrors[parameterName]?.length > 0 && (
           <div className={classes.hasErrorContainer}>
             <HvEmptyState
               className={classes.hasErrorStyle}
@@ -266,8 +264,6 @@ InputParametersContainer.propTypes = {
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
   isPublished: PropTypes.bool,
-  isBlur: PropTypes.bool,
-  setIsBlur: PropTypes.func,
   formErrors: PropTypes.object
 };
 

@@ -24,7 +24,6 @@ const useVectorGenerator = (props) => {
     const [displayPopper, setDisplayPopper] = useState(false);
     const [isFormDirty, setIsFormDirty] = useState(false)
     const [tempDeletebindings, setTempDeletebindings] = useState([]);
-    const [isBlur, setIsBlur] = useState(false);
     
     const vectorData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata.vectorGeneratorSource?.[DEFAULTVECTORTABNAME]) || {};
     const [vectorGeneratorSource, setVectorGeneratorSource] = useState(sortVectorObject(JSON.parse(JSON.stringify({ ...vectorData}))));
@@ -533,9 +532,7 @@ const useVectorGenerator = (props) => {
         handleDirtyCheckConfirmation,
         modelInput,
         isPublished,
-        isArchivedOrPublished,
-        isBlur,
-        setIsBlur
+        isArchivedOrPublished
     };
 };
 

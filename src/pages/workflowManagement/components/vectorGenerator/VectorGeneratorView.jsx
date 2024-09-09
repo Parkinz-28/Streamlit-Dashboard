@@ -151,9 +151,7 @@ const VectorGeneratorView = (props) => {
     executionStatusFlag,
     executionStatusFailed,
     isPublished,
-    isArchivedOrPublished,
-    isBlur,
-    setIsBlur
+    isArchivedOrPublished
   } = useVectorGenerator(props);
 
   const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
@@ -259,8 +257,6 @@ const VectorGeneratorView = (props) => {
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
                 isPublished = {isPublished}
-                isBlur = {isBlur}
-                setIsBlur = {setIsBlur}
               />
               { !isPublished && !isArchivedOrPublished && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButtonWrapper
                 accessId ={AccessData.addParamSec.accessId} 
@@ -271,8 +267,7 @@ const VectorGeneratorView = (props) => {
                 startIcon={<Add />}
                 className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
                 onClick={() => {
-                  onAddParameter();
-                  setIsBlur(false);
+                  onAddParameter()
                 }}
               >
                 {t("AddParameter")}
@@ -319,8 +314,7 @@ const VectorGeneratorView = (props) => {
               startIcon={<Add />}
               className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
               onClick={() => {
-                onAddParameter();
-                setIsBlur(false);
+                onAddParameter()
               }}         
             >          
               {t("AddParameter")}

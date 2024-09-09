@@ -219,7 +219,6 @@ const InputParameterValue = (props) => {
                   index,
                   BLUR,
                 );
-                props.setIsBlur(true);
                 props.setIsFocus(false);
               }
               }
@@ -247,7 +246,6 @@ InputParameterValue.propTypes = {
   isViewerRole: PropTypes.bool,
   isFocus: PropTypes.isFocus,
   parameterValuseErrors: PropTypes.parameterValuseErrors,
-  setIsBlur: PropTypes.func,
 };
 
 InputParameterValue.defaultProps = {
