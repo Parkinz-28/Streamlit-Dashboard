@@ -490,7 +490,8 @@ const ProjectMemberDialog = (props) => {
                             <HvTypography>{t('MinimumOneOwner')}</HvTypography>
                         </HvPanel>
                     )}
-                 <HvDialogActions className={classes.actionStyle}>
+                <div className={classes.actionStyleContainer}>
+                    <HvDialogActions className={classes.actionStyle}>
                         <div>
                             <HvButton
                                 id="cancel"
@@ -507,16 +508,17 @@ const ProjectMemberDialog = (props) => {
                                 {t("Done")}
                             </HvButtonWrapper>
                         </div>
-                    </HvDialogActions> 
-                {
-                    !isLoading && !isAddToJoinReqPending &&
-                    (
-                        <div className={classes.pendingDisclaimerWrapper}>
-                            <img alt="user-info" src={ICONS.INFO} />
-                            <HvTypography className={classes.pendingDisclaimerText}>{t("pendingOwnerApproval")}</HvTypography>
-                        </div>
-                    )
-                }
+                    </HvDialogActions>
+                    {
+                        !isLoading && !isAddToJoinReqPending &&
+                        (
+                            <div className={classes.pendingDisclaimerWrapper}>
+                                <img alt="user-info" src={ICONS.INFO} />
+                                <HvTypography className={classes.pendingDisclaimerText}>{t("pendingOwnerApproval")}</HvTypography>
+                            </div>
+                        )
+                    }
+                </div>
             </form>
         </HvDialog >
     )
