@@ -925,6 +925,7 @@ const useWorkSpaceCanvas = () => {
             } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
+                setOpenDrawer(false);
                 return;
             } else {
                 event.preventDefault();

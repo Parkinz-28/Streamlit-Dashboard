@@ -53,8 +53,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 className={classes.main}
                 placeholder={t("SearchTemplates")}
                 type="search"
-                onChange={(e) => handleSearchChange(e.target.value)}
-                disableClear
+                onChange={(e,value) => handleSearchChange(value)}
                 value={search}
                 id="templateSearchBar"
                 inputProps={{autoComplete:"off"}}

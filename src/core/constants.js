@@ -575,6 +575,7 @@ export const GETEXPORTGATORTABLE_END_POINT =
 export const ADMINISTRATOR = "Administrator";
 export const STANDARD = "Standard";
 export const SUPER = "Super Administrator";
+export const RESTRICTED = "Restricted";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
 export const DOUBLEDASH = "--";

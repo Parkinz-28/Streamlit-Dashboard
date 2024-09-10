@@ -7,7 +7,7 @@ import { useMsal } from "@azure/msal-react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { projectStatus } from "@core/enums";
-import { INVALID, VALID, OWNER, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, ONE_OWNER_ERROR, PROJECT_REQUEST_STATUS, PENDING_APPROVAL } from "@core/constants";
+import { INVALID, VALID, OWNER, VIEWER, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, ONE_OWNER_ERROR, PROJECT_REQUEST_STATUS, PENDING_APPROVAL, RESTRICTED } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { GET_PROJECT_MEMBER_ROLE } from "@core/services/dataService/projects/queries";
@@ -318,7 +318,7 @@ const useProjectMemberDialog = (props) => {
   }
 
   const getRestrictedUsers = (memberDetails) => {
-    return memberDetails?.roles?.length === 1 && memberDetails?.roles?.includes(VIEWER);
+    return memberDetails?.roles?.length === 1 && memberDetails?.roles?.includes(RESTRICTED);
   };
 
 
