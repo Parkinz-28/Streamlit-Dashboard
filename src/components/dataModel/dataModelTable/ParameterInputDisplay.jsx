@@ -268,14 +268,15 @@ function ParameterInputDisplay(props) {
           <HvTooltip
             className={`${styling.bindingBtnStyle}`}
             title={
-              boundedPathValue( initInputKeys)?.toString()?.length >
+              boundedPathValue(initInputKeys)?.toString()?.length >
                 MIN_CHAR_INPUT_LIMIT_DMT ? (
-                <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(boundedPathValue( initInputKeys))) }} />
+                <HvTypography className={styling.tooltipStyle} dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(boundedPathValue(initInputKeys))) }} />
               ) : (
                 ""
               )
             }
           >
+            <></>
             <HvTypographyWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
               variant="link"
               onContextMenu={(event) => {
