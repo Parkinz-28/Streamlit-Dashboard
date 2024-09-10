@@ -86,6 +86,7 @@ export const ALL_TEMPLATE_DATA = gql`
       new_visibility_status
       template_visibility_request_status
       created_by
+      updated_at
     }
     study {
       study_id
