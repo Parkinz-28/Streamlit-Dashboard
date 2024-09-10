@@ -17,7 +17,7 @@ spec:
     userAssignedIdentityID: $(keyVaultIdentity)
     keyvaultName: $(keyVaultName)
     cloudName: ""
-    objects:  
+    objects:  |
       array:
         - |
           objectName: hvdcgridstar
