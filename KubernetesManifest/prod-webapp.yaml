@@ -37,8 +37,8 @@ kind: Deployment
 metadata:
   labels:
     app: gridstarapp
-      name: gridstarapp
-      namespace: gridstar-$(rgName)
+    name: gridstarapp
+    namespace: gridstar-$(rgName)
 spec:
   replicas: 1
   selector:
