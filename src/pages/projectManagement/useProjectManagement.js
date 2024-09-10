@@ -31,7 +31,6 @@ const useProjectManagement = () => {
   const [openCreateProjectDialog, setOpenCreateProjectDialog] = useState(false);
   const [displayFilters, setDisplayFilters] = useState(false)
   const { t } = useTranslation();
-  const [initialDisplay, setIntialDisplay] = useState(true);
   const [searchDisplay, setSearchDisplay] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
@@ -90,7 +89,6 @@ const useProjectManagement = () => {
   useEffect(() => {
     if (isHomeButtonClicked) {
       setSearchValue("");
-      setIntialDisplay(true);
       setSearchDisplay(false);
       setDisplayFilters(false);
       setApplyFilterData(initialFilterState);
@@ -109,12 +107,10 @@ const useProjectManagement = () => {
   },[roles])
 
   useEffect(() => {
-    if (Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0) {
-      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(false);
-      setSearchDisplay(true);
-    }
-  }, [applyFilterData])
+    const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0 || searchValue?.length > 0;
+    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
+    setSearchDisplay(hasValue );
+  }, [applyFilterData]);
 
   useEffect(() => {
     if (filterStatus === ACTIVE) {
@@ -197,7 +193,6 @@ const useProjectManagement = () => {
     if (value?.length > 0) {
       updateFilterStatusDetails();
       getProjects({ shortname: value, projectname: value, itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(false);
       setSearchDisplay(true);
     }
   };
@@ -207,18 +202,16 @@ const useProjectManagement = () => {
       setSearchValue(value)
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(true);
-      setSearchDisplay(false);
+      const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0;
+      setSearchDisplay(hasValue);
     }
   }
 
   useEffect(() => {
     if (!displayFilters) {
       getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(true);
       setSearchDisplay(false);
     } else if (Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0) {
-      setIntialDisplay(false);
       setSearchDisplay(true);
     }
   }, [displayFilters])
@@ -277,7 +270,6 @@ const useProjectManagement = () => {
     displayFilters,
     allProjectsData,
     searchProjects,
-    initialDisplay,
     searchDisplay,
     changeDetector,
     applyFilterData,

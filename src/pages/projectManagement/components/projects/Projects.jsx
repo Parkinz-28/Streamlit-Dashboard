@@ -16,7 +16,6 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { ACTIVE, IS_EXPANDED_PINNED, IS_EXPANDED_ALL, IS_EXPANDED_ASSIGNED, IS_EXPANDED_ALL_ARCHIVED } from "@core/constants";
 
 function Projects({
-  initialDisplay,
   searchDisplay,
   searchValue,
   displayFilters,
@@ -254,7 +253,7 @@ function Projects({
           {<hr className={pageStyles.rulerStyles} />}
         </>
       )}
-      {!searchDisplay && initialDisplay && checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
+      {!searchDisplay && checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
         <> {assignedToYouProjectsLoading ? <HvLoading className={pageStyles.centerLoader}></HvLoading> :
           <>
             {getAssignedToYouAccordion(assignedToYouSortedProjects)}
@@ -262,7 +261,7 @@ function Projects({
         </>
       )}
       { allProjectsLoading ? <HvLoading className={pageStyles.centerLoader}></HvLoading> :
-        !searchDisplay && initialDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&
+        !searchDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&
         (getAllAccordion())
       }
       {!searchDisplay && checkTheProjectsLength(allProjectsData?.search_projects?.length) &&<hr className={pageStyles.rulerStyles} />}

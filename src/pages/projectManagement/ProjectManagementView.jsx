@@ -26,7 +26,6 @@ function ProjectManagementView() {
     handleCreateProjectDialog,
     searchProjects,
     allProjectsData,
-    initialDisplay,
     searchDisplay,
     changeDetector,
     openFilterComponent,
@@ -251,7 +250,6 @@ function ProjectManagementView() {
       >
         {projectDisplayType === "Grid" ? (
           <Projects
-            initialDisplay={initialDisplay}
             searchDisplay={searchDisplay}
             searchValue={searchValue}
             displayFilters={displayFilters}
