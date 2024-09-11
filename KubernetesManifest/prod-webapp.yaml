@@ -52,7 +52,7 @@ spec:
       nodeSelector: 
         work : app
       containers:
-      - image: $(acrLoginServer)/gridstar.webapp:$(rgName)-$(Build.SourceVersion)
+      - image: $(acrLoginServer)/gridstar.webapp:$(TagName)
         imagePullPolicy: IfNotPresent
         name: gridstarapp
         stdin: true
