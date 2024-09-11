@@ -9,8 +9,10 @@ import { initMsal } from '@core/services/authService/authService.js';
 import ErrorNotifier from '@components/unAuthorisedError/ErrorNotifier';
 import GridstarApolloProvider from '@core/services/dataService/GridstarApolloProvider';
 import {store} from './redux/store';
+import dateFormat from './config/dateFormat';
 const msalInstance = initMsal();
 const defaultTheme = createTheme(defaultAppTheme);
+dateFormat();
 
 ReactDOM.render(
   <React.StrictMode>
