@@ -1115,7 +1115,7 @@ function GatorDataModel(props) {
                               >
                               <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
                                 andAccess={isDisabled || isEdit}
-                                defaultValue={
+                                value={
                                   tempGatorDataValue !== null &&
                                   hasBinding(tempGatorDataValue[cellData])
                                     ? resolvedValue === "null"

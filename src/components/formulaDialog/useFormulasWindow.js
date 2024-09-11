@@ -231,6 +231,7 @@ const useFormulasWindow = (props) => {
                 updateFormulaValuesInControlPanel({
                   formulaUpdateControlPanel,
                   aliasesList,
+                  keysToUpdate,
                   variablesList: removingErrors,
                   expressionList: updatedList
                 })
