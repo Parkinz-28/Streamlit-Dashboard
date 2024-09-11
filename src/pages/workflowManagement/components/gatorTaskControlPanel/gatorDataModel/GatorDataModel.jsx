@@ -593,7 +593,7 @@ function GatorDataModel(props) {
   };
   const update = (value, param, column) => {
     setTempGatorDataValue((prevState) => {
-      let v = prevState[`${column}-${param}`];
+      let v = prevState[`${column?.key}.${param?.key}`];
       return { ...v, value: value };
     });
     dispatch(setAggregatorPanelDirty(true));
