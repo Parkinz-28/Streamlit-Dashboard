@@ -108,6 +108,7 @@ stages:
              deploy:
                steps:
                  - checkout: self
+                 - template: templates/include_tagnamegenscript.yaml@Template
                  - template: templates/include_replacetoken.yaml@Template
                    parameters:
                      root: '$(Pipeline.Workspace)/s/KubernetesManifest'
@@ -155,6 +156,7 @@ stages:
            deploy:
              steps:
                - checkout: self
+               - template: templates/include_tagnamegenscript.yaml@Template
                - template: templates/include_replacetoken.yaml@Template
                  parameters:
                    root: '$(Pipeline.Workspace)/s/KubernetesManifest'
