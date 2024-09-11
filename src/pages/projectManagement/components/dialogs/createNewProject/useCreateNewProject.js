@@ -36,7 +36,7 @@ const useCreateNewProject = (props) => {
   const { t } = useTranslation();
   const { userRolePermissions } = useControlPermissionService();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
+  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.APPROVE_REJECT_VISIBILITY_REQUEST);
   const toggleStatus = ()=> {
     
     if(props?.selectedProjectData?.project_visibility_request_status !== PENDING_APPROVAL){

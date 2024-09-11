@@ -115,7 +115,7 @@ const useStyles = makeStyles((theme) => ({
 const SaveTemplatePopup = (props) => {
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const bannerAccessPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.CREATE_PUBLIC_TEMPLATE);
-  const superPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.TEMPLATE_VISIBILITY);
+  const superPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.VIEW_ALL_PRIVATE_TEMPLATES);
   const [isStandardApproved,setIsStandardApproved] = useState(!bannerAccessPrivilege && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
   const toggle = ()=> {
     return (bannerAccessPrivilege && props?.name?.is_public_template === true) ||
