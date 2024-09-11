@@ -22,9 +22,7 @@ const updateRoleChanges=(state,newPayload)=>{
     }
     else { 
         if(state.projectId !== null && state.projectId === projectId){
-            if(state.projectRole !== null){
                 state.isProjectRoleChanged = project_role !== state.projectRole;
-            } 
         }
     }
 }

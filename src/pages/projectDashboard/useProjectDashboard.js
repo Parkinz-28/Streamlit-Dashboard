@@ -2,12 +2,11 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from 'react-i18next';
-import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { GET_PROJECT_NAME, GET_ALL_PROJECT_ID } from "@core/services/dataService/workSpace/queries";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_PROJECT_MEMBER_ROLE, GET_ALL_PROJECTS} from "@core/services/dataService/projects/queries";
+import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_ALL_PROJECTS} from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
 import { ARCHIVED, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -22,7 +21,6 @@ const useProjectDashboard = () => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const Navigate = useNavigate();
-  const { instance } = useMsal();
   const { displaySuccessSnackBar , displayErrorSnackBar } = useSnackBarService();
 
   const [loadingPage, setLoadingPage] = useState(false);
@@ -36,17 +34,16 @@ const useProjectDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [LeaveProject] = useMutation(LEAVE_PROJECT);
   const [viewPublish, setViewPublish] = useState('');
-  const [approvedProjectMembers, setApprovedProjectMembers] = useState([]);
   const [getProjectDetails] = useLazyQuery(GET_PROJECT_DETAILS, { fetchPolicy: 'network-only' })
   const [getProjectStatus] = useLazyQuery(GET_PROJECT_NAME, { fetchPolicy: 'no-cache' });
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
   const [GetCanvasPublishData] = useLazyQuery(GET_CANVAS_PUBLISH_DATA, { fetchPolicy: 'network-only' });
-  const [getProjectMemberRole] = useLazyQuery(GET_PROJECT_MEMBER_ROLE, { fetchPolicy: 'no-cache' });
   const [openProjectMemberWindow, setOpenProjectMemberWindow] = useState(false);
 
   const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
   const projectInfo = useSelector((state) => state.workspaceStore.selectedProject);
   const roles = useSelector((appSlice) => appSlice.appPrivileges);
+  const projectRole = useSelector((store) => store.permissionsStore.projectRole);
 
   const [auditTracing] = useMutation(AUDIT_TRACING);
   const [updateProjectStatus] = useMutation(UPDATE_PROJECT_STATUS, {
@@ -57,28 +54,7 @@ const useProjectDashboard = () => {
     ]
   });
   const expandParamLabel = searchParams?.get(EXPAND);
-  const accountId = instance?.getActiveAccount()?.localAccountId;
-  const isProjectMember = approvedProjectMembers?.find(member => { return member.user_id === accountId}) !== undefined;
-
-  useEffect(() => {
-    getInitialMembersInProject();
-  }, []);
-
-  const getInitialMembersInProject = () => {
-    getProjectMemberRole({
-      variables: {
-        projectid: urlProjectId
-      }
-    }, {
-      fetchPolicy: 'network-only'
-    }).then((res) => {
-      const memberRoles = res?.data?.fn_get_all_project_members[0]?.project_member?.p_project?.members;
-      const getApprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === null);
-      setApprovedProjectMembers(getApprovedMembers);
-    }).catch(() => {
-      displayErrorSnackBar(t('FailedToGetMemberDetails'))
-    });
-  };
+  const isProjectMember = projectRole !== null; 
 
   useEffect(() => {
     setLoadingPage(true);
