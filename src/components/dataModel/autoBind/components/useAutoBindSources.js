@@ -1,17 +1,21 @@
-import { useEffect,useState } from 'react';
-import { useMutation } from "@apollo/client";
+import {  useEffect,useRef,useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
-import { SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE } from '@core/constants';
+import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
+import useSnackBarService from '@core/utilities/useSnackBarService';
  
 const useAutoBindSources = (props) => {
     const dispatch = useDispatch();
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
     const [hoveredRow, setHoveredRow] = useState([])
-    const { workSpaceId, TargetInstance } = props;
-    const [getMappingParameters, { loading: parametersLoading  }] = useMutation(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
+    const { workSpaceId, TargetInstance, inputMetaDataDetails } = props;
+    const { displayErrorSnackBar } = useSnackBarService();
+    const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
     const getCanvasDetails = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
       );
@@ -31,7 +35,7 @@ const useAutoBindSources = (props) => {
             }
         }
     );
-
+    console.log(shouldRefreshParameterMappings)
     const loadParameters = () => {
         if (shouldRefreshParameterMappings) {
             dispatch(resetRefreshParameterMappings());
@@ -43,6 +47,10 @@ const useAutoBindSources = (props) => {
                 }
             }) || [];
             const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
+            let sourceNodeIdsString = "";
+            if(selectedSourceNodes){
+                sourceNodeIdsString = selectedSourceNodes.map((node) => node.sourceInstance?.nodeId).join(",")
+            }
                 getMappingParameters({
                     variables: {
                         "workspaceid": workSpaceId,
@@ -50,11 +58,18 @@ const useAutoBindSources = (props) => {
                             "node_id": TargetInstance.id,
                             "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
                         },
-                        "sources": sourceInstances
+                        "sources": sourceInstances,
+                        "source_node_ids":`{${sourceNodeIdsString}}`,
+                        "p_target_node_id":TargetInstance.id,
+                        "target_node_metadata": inputMetaDataDetails,
                     }
                 }, {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
+                    if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
+                        displayErrorSnackBar(t("CircularReferenceDetected"));
+                        return;
+                    }
                     dispatch(updateLoadingDataStatus(false));
                     const { mappings, non_applied_mappings } = res?.data?.fn_get_node_parameter_list_mapping[0] ?? [];
                     dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
@@ -64,8 +79,9 @@ const useAutoBindSources = (props) => {
         }
     }
     useEffect(() => {
-        loadParameters();
-    }, [shouldRefreshParameterMappings])
+            loadParameters();   
+       
+    }, [shouldRefreshParameterMappings]);
 
     const onSourceChange = (selectedNode, precedence) => {
         const sourceNodeId = selectedNode?.id;

@@ -208,7 +208,8 @@ const useAutoBind = () => {
         selectedSourceNodes,
         buttonLoader,
         setButtonLoader,
-        targetColumnSuggestions
+        targetColumnSuggestions,
+        inputMetaDataDetails
     };
 };
 
