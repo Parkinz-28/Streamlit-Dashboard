@@ -156,12 +156,12 @@ stages:
            deploy:
              steps:
                - checkout: self
-               - template: templates/include_tagnamegenscript.yaml@Template
-               - template: templates/include_replacetoken.yaml@Template
-                 parameters:
-                   root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                   sources: '**/*.yaml'
                - ${{ if eq(parameters.EnvName, 'api') }}:
+                 - template: templates/include_tagnamegenscript.yaml@Template
+                 - template: templates/include_replacetoken.yaml@Template
+                   parameters:
+                     root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                     sources: '**/*.yaml'
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
