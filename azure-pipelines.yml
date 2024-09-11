@@ -161,7 +161,7 @@ stages:
                  - template: templates/include_replacetoken.yaml@Template
                    parameters:
                      root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                     sources: 'prod-webapp.yaml'
+                     sources: '**/*.yaml'
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
