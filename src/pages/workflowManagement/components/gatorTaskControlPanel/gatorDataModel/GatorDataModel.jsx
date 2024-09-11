@@ -246,12 +246,17 @@ function GatorDataModel(props) {
       fontSize: "12px",
       fontWeight: 400,
       width: "max-content",
-      textAlign: "center",
-      minWidth: 30,
-      maxWidth: "300px",
-      padding: "6px 0px 5px 4px",
       overflow: "hidden",
       textOverflow: "ellipsis",
+      justifyContent: "left",
+      whiteSpace: "nowrap",
+      boxSizing: "border-box",
+      alignItems: "center",
+      display: "flex",
+      flex: "auto",
+    },
+    guiunitTooltip: {
+      textAlign: "center"
     },
     firstColumn: {
       textAlign: "left",
@@ -394,18 +399,20 @@ function GatorDataModel(props) {
       letterSpacing: "0.36px",
     },
     bindingParam: {
-      margin: "8px 0px",
       alignItems: "center",
       fontWeight: 400,
       display: "flex",
       fontStyle: "normal",
-      paddingRight: "28px",
       width: "max-content",
       minWidth: 62,
-      justifyContent: "center",
+      justifyContent: "left",
       maxWidth: "300px",
       overflow: "hidden",
-      textOverflow: "ellipsis"
+      textOverflow: "ellipsis",
+      boxSizing: "border-box",
+      whiteSpace: "nowrap",
+      flex: "auto",
+      alignSelf: "stretch",
     },
     headerStyle: {
       position: "sticky",
@@ -562,6 +569,16 @@ function GatorDataModel(props) {
         }
     }
   };
+
+  const calculateFontWidthEM = (charCount) => {
+    // Assuming average character width is 0.6em
+    const averageCharWidthEm = 0.6;
+    return `${averageCharWidthEm * charCount}em`;
+  }
+  
+  // Character length of 4 seems to give a good view of most gui units in the interface
+  const guiUnitMaxWidth = calculateFontWidthEM(4);
+
   const gatorDataValueErros = (gatorDataValues, cellData) => {
     return gatorDataValues !== null &&
     gatorDataValues[cellData]?.errors &&
@@ -1036,10 +1053,12 @@ function GatorDataModel(props) {
                                 />
                                 <HvLabel
                                   className={classes.bindingParam}
+                                  style={{ maxWidth: guiUnitMaxWidth }}
                                   label={
                                     <HvOverflowTooltip
                                       data={param.guiunit}
                                       placement="top"
+                                      className={classes.guiunitTooltip}
                                     />
                                   }
                                 ></HvLabel>
@@ -1163,9 +1182,11 @@ function GatorDataModel(props) {
                                 <HvOverflowTooltip
                                   data={param.guiunit}
                                   placement="top"
+                                  className={classes.guiunitTooltip}
                                 />
                               }
                               className={classes.labelParameter}
+                              style={{ maxWidth: guiUnitMaxWidth }}
                             />
 
                             <DropRightXS
