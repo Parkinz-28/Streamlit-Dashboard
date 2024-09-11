@@ -79,7 +79,7 @@ const useOutdatedContextUpdate = (props) => {
     isCanvasLocked,
     isProjectArchived,
     handleCreateVersion,
-    isViewerRole
+    isViewerRole,
   };
 };
 
