@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setPinnedProjectsData, setAssignedToYouProjectsData, setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
+import { setPinnedProjectsData,setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 
@@ -31,7 +31,6 @@ const useProjectManagement = () => {
   const [openCreateProjectDialog, setOpenCreateProjectDialog] = useState(false);
   const [displayFilters, setDisplayFilters] = useState(false)
   const { t } = useTranslation();
-  const [initialDisplay, setIntialDisplay] = useState(true);
   const [searchDisplay, setSearchDisplay] = useState(false);
   const [projectRoles, setProjectRoles] = useState("");
   const [applicationRoles, setApplicationRoles] = useState("")
@@ -51,7 +50,7 @@ const useProjectManagement = () => {
     { fetchPolicy: "no-cache" }
   );
 
-  const [getAssignedToYouProjectsData] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
+  const [getAssignedToYouProjectsData, { data: allAssignedToYouProjectsData, loading: assignedToYouProjectsLoading, refetch: assignedToYouProjectsRefetch, called: assignedToYouProjectsCalled }] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
   const [getPinnedProjectsData] = useLazyQuery(GET_PINNED_PROJECTS,
@@ -90,7 +89,6 @@ const useProjectManagement = () => {
   useEffect(() => {
     if (isHomeButtonClicked) {
       setSearchValue("");
-      setIntialDisplay(true);
       setSearchDisplay(false);
       setDisplayFilters(false);
       setApplyFilterData(initialFilterState);
@@ -109,17 +107,15 @@ const useProjectManagement = () => {
   },[roles])
 
   useEffect(() => {
-    if (Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0) {
-      getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(false);
-      setSearchDisplay(true);
-    }
-  }, [applyFilterData])
+    const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0 || searchValue?.length > 0;
+    getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
+    setSearchDisplay(hasValue );
+  }, [applyFilterData]);
 
   useEffect(() => {
     if (filterStatus === ACTIVE) {
       getPinnedProjects();
-      getAssignedToYouProjects();
+      assignedToYouProjectsRefetch();
     }
     allProjectsRefetch();
   }, [isPinnedClicked])
@@ -145,10 +141,6 @@ const useProjectManagement = () => {
       },
       {
         fetchPolicy: 'network-only',
-      }).then((res) => {
-        if (res) {
-          dispatch(setAssignedToYouProjectsData(res?.data));
-        }
       });
   }
   const getProjects = (options = {}) => {
@@ -201,27 +193,25 @@ const useProjectManagement = () => {
     if (value?.length > 0) {
       updateFilterStatusDetails();
       getProjects({ shortname: value, projectname: value, itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(false);
       setSearchDisplay(true);
     }
   };
 
   const changeDetector = (e, value) => {
     if (value === '' || value === null) {
+      setSearchValue(value)
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(true);
-      setSearchDisplay(false);
+      const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0;
+      setSearchDisplay(hasValue);
     }
   }
 
   useEffect(() => {
     if (!displayFilters) {
       getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
-      setIntialDisplay(true);
       setSearchDisplay(false);
     } else if (Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0) {
-      setIntialDisplay(false);
       setSearchDisplay(true);
     }
   }, [displayFilters])
@@ -263,7 +253,10 @@ const useProjectManagement = () => {
   };
 
   return {
-    getAssignedToYouProjects,
+    allAssignedToYouProjectsData,
+    assignedToYouProjectsCalled,
+    assignedToYouProjectsLoading,
+    assignedToYouProjectsRefetch,
     getSortingOptionFromLocalStorage,
     handleProjectTypeChange,
     selectProjectTypeOption,
@@ -277,7 +270,6 @@ const useProjectManagement = () => {
     displayFilters,
     allProjectsData,
     searchProjects,
-    initialDisplay,
     searchDisplay,
     changeDetector,
     applyFilterData,

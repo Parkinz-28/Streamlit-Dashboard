@@ -1,5 +1,6 @@
-import { ADMINISTRATOR, STANDARD, ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, SUPER, MCT_TASKID } from "../constants";
+import { ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
+import { appRoles } from "@core/enums";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -146,8 +147,7 @@ export const handleOutputValues = (input) => {
 };
 
 export const getViewerRole = (roleData) => {
-  const isViewerRole =  !roleData?.some(element=> element?.toLowerCase() === ADMINISTRATOR.toLowerCase() || element?.toLowerCase() === STANDARD.toLowerCase() || element?.toLowerCase() === SUPER.toLowerCase());
-  return isViewerRole;
+  return  roleData?.includes(appRoles.Restricted) && roleData?.length == 1;
 };
 
 export const getFilteredParameters = (allOptions, selectedParameters) => {

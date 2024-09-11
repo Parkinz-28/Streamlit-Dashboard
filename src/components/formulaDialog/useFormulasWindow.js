@@ -27,12 +27,11 @@ const useFormulasWindow = (props) => {
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const [addClicked, setAddClicked] = useState(false);
 
   useEffect(() => {
-    if (Object.keys(props.metaData?.aliases)?.length) {
+    if (props.metaData?.aliases && Object.keys(props.metaData?.aliases)?.length) {
       setAliasesList(JSON.parse(JSON.stringify(props.metaData?.aliases)));
     }
     if (props.metaData?.formulas?.variables?.length) {
@@ -65,34 +64,9 @@ const useFormulasWindow = (props) => {
     props.updateFormulaWindowDisplay(false);
   };
 
-  const removeTemporaryEdges = () => {
-    if (JSON.stringify(props.metaData?.aliases) !== JSON.stringify(aliasesList)) {
-      const initialKeys = Object.keys(props.metaData?.aliases);
-      const newKeys = Object.keys(aliasesList);
-      const overAllKeys = [...new Set([...initialKeys, ...newKeys])];
-      const edgesToBeDeleted = [];
-      const edgesToBeAdded = [];
-      overAllKeys.forEach((aliasKey) => {
-        if (initialKeys.includes(aliasKey) && !newKeys.includes(aliasKey)) {
-          const object = {id: `${props.metaData?.aliases?.[aliasKey]?.sourceNodeId}`}
-          edgesToBeAdded?.push(object);
-        } else if (!initialKeys.includes(aliasKey) && newKeys.includes(aliasKey)) {
-          edgesToBeDeleted?.push(aliasesList?.[aliasKey]?.sourceNodeId)
-        }
-      });
-      if(edgesToBeAdded?.length) {
-        getCanvasDetails?.createEdgesFunction(edgesToBeAdded);
-      }
-      if(edgesToBeDeleted?.length) {
-        getCanvasDetails?.deleteEdgesFunction(edgesToBeDeleted);
-      }
-    }
-    closeFormulaDialog();
-  };
-
   const cancelClickHandler = () => {
     if (isFormulaWindowDirty) {
-      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => { removeTemporaryEdges();} })
+      displayDefaultConfirmation({ message: "DirtyWarningMsg", onSubmitCallBackFn:() => { closeFormulaDialog();} })
     } else {
       closeFormulaDialog();
     }
@@ -201,19 +175,6 @@ const useFormulasWindow = (props) => {
     }
   }
 
-  const deleteEdgesWhenFormulaAdded = (allaisisDataArray, keyNameArray) => {
-    let matches = [];
-    allaisisDataArray?.forEach(obj => {
-      if (keyNameArray?.includes(obj.sourceDisplayName)) {
-        matches?.push(obj?.sourceNodeId);
-      }
-    });
-
-    if (matches.length > 0) {
-      getCanvasDetails?.deleteEdgesFunction(matches)
-    }
-  }
-
   const updatedListData = (resData) => {
     const updatedList = [];
     resData?.forEach((value, index) => {
@@ -270,13 +231,12 @@ const useFormulasWindow = (props) => {
                 updateFormulaValuesInControlPanel({
                   formulaUpdateControlPanel,
                   aliasesList,
+                  keysToUpdate,
                   variablesList: removingErrors,
                   expressionList: updatedList
                 })
               );
               closeFormulaDialog();
-              let allaisisDataArray = Object.values(aliasesList)
-              deleteEdgesWhenFormulaAdded(allaisisDataArray, keyNameArray);
             }
           })
           .catch((error) => {});
@@ -306,7 +266,6 @@ const useFormulasWindow = (props) => {
     isFormulaWindowDirty,
     isProjectArchived,
     isPublished,
-    removeTemporaryEdges,
     selectedIndex,
     setSelectedIndex,
     outdatedPopup,

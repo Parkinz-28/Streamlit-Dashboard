@@ -19,7 +19,6 @@ const useAutoBind = () => {
     const [isSourcesLoading, setIsSourcesloading] = useState(true);
     const [buttonLoader, setButtonLoader] = useState(false);
     const [getAutoBindSourcesData] = useLazyQuery(GET_AUTOBIND_SOURCES, { fetchPolicy: 'no-cache' });
-    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const TargetInstance = useSelector((state) => state.workspaceStore?.canvas?.selectedNode?.nodeDetails);
     const workSpaceId = useSelector((state) => state.workSpaceSaveInfo?.workSpaceId);
     const inputMetaDataDetails = useSelector(
@@ -115,7 +114,6 @@ const useAutoBind = () => {
                 ) || 0;
 
                 let sourceNodes = [];
-                let deleteEdgeSourceNodeIds = [];
                 let bindingsToBeProcessed = [];
                 let bindingsToBeRemoved = [];
                 appliedMappings?.forEach((map) => {
@@ -128,7 +126,6 @@ const useAutoBind = () => {
                             const isBinding = value?.toString()?.includes(ALIAS_START);
                             if (isBinding) {
                                 const bindingKey = value?.replace(ALIAS_START, "").replace(ALIAS_END, "");
-                                const binding = inputMetaDataDetails?.aliases[bindingKey]
                                 bindingsToBeRemoved.push({
                                     groupKey: targetGroupKey,
                                     parameterKey: map?.target_param_key,
@@ -136,7 +133,6 @@ const useAutoBind = () => {
                                     updateKey: VALUE,
                                     valueToBeDeleted: bindingKey,
                                 })
-                                deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId?.toString()];
                             }
                         }
                         applied = applied + 1;
@@ -182,14 +178,7 @@ const useAutoBind = () => {
                 if (bindingsToBeProcessed?.length > 0 || bindingsToBeRemoved?.length > 0) {
                     dispatch(processAutoBindings({ bindingsToBeProcessed, bindingsToBeRemoved }));
                 }
-                let deleteNodes = null;
-                if (deleteEdgeSourceNodeIds?.length > 0) {
-                    deleteNodes = deleteEdgeSourceNodeIds?.map((nodeId) => { return nodeId.toString() })
-                }
-                if (sourceNodes?.length > 0) {
-                    const nodeIds = sourceNodes?.map((id) => { return { id: id?.toString() }  })
-                    getCanvasDetails.createEdgesFunction(nodeIds, null, deleteNodes);
-                }
+                dispatch(setWorkSpaceStatus(false));
             }
             const message = getDisplayMessage(applied, skipped);
             setButtonLoader(false);
@@ -219,7 +208,8 @@ const useAutoBind = () => {
         selectedSourceNodes,
         buttonLoader,
         setButtonLoader,
-        targetColumnSuggestions
+        targetColumnSuggestions,
+        inputMetaDataDetails
     };
 };
 

@@ -17,6 +17,7 @@ import useOutdatedContextUpdate from "./useOutdatedContextUpdate";
 import { REMOVE_MOD_SUFFIX } from "@core/utilities/regex";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -86,10 +87,12 @@ const OutdatedContextUpdate = (props) => {
     isCanvasLocked,
     isProjectArchived,
     handleCreateVersion,
-    isViewerRole
+    isViewerRole,
   } = useOutdatedContextUpdate(props);
   const classes = useStyles();
   const { t } = useTranslation();
+  const {userRolePermissions}= useControlPermissionService()
+  const isViewer = userRolePermissions.isViewer
 
   const getColor = (item) => {
     return item?.startsWith("mod_") ? "sema20" : "";
@@ -279,6 +282,7 @@ const OutdatedContextUpdate = (props) => {
               <HvButtonWrapper {...AccessData.submitBtnUpdate} type="submit" 
               id={"submit-btn-update"} 
               onClick={contextUpdate}
+              orAccess={ !isViewer}
               >
                 {t("updateBtnTitle")}
               </HvButtonWrapper>

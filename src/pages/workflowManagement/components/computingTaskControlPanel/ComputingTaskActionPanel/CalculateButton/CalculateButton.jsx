@@ -21,7 +21,7 @@ import useCalculateButton from "./useCalculateButton";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
-import { AccessData } from "@core/controlAccessIds";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
   const SpinnerAnimation = keyframes`
   to {
@@ -175,12 +175,11 @@ function CalculateButton(props) {
               {t("NewCalculation")}
             </HvButtonWrapper>
           ) : ( !isArchivedOrPublished && !isViewerRole &&
-            <HvButtonWrapper {...AccessData.calculate}
+            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={AccessType.enablement} andAccess={checkAllStatus}
               id="calculate"
               category="primary"
               aria-label={t("Play")}
               onClick={handleCalculate}
-              disabled={checkAllStatus}
             >
               <img alt="" src={ICONS.PLAY} className={classes.playButton}></img>
               {t("Calculate")}

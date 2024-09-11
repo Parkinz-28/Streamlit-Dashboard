@@ -2,9 +2,8 @@ import React from "react";
 import { HvBannerContent } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { DEFAULT,PRIVATE, PUBLIC } from "@core/constants";
+import { DEFAULT } from "@core/constants";
 
 const useStyles = makeStyles(() => ({
     bannerContent: {
@@ -13,18 +12,27 @@ const useStyles = makeStyles(() => ({
         },
         "& .HvBannerContent-default": {
           height: "32px"
+        },
+        "& .HvBannerContent-action": {
+          flex: 'unset',
+          padding: "0px 0px 0px 8px",
+          marginRight: "unset"
+        },
+        "& .HvBannerContent-message": {
+          paddingLeft: "8px"
+        },
+        "& .HvMessageContainer-message":{
+          marginRight: "unset"
         }
       }
 }));
 const RequestBanner = (props)=> { 
-    const { t } = useTranslation();
     const styling = useStyles();
-    const status = !props?.isPublic ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()
 
     return  ( 
     <div className={styling.bannerContent}>
     <HvBannerContent
-     content={`${t("ApproveRequestMsg")} ${status}.`}
+     content={props?.status}
      customIcon={<Info />}
      open 
      variant={props?.variant}
@@ -33,7 +41,7 @@ const RequestBanner = (props)=> {
    }
    RequestBanner.propTypes = {
     variant: PropTypes.string,
-    isPublic: PropTypes.bool
+    status: PropTypes.string
   }; 
 
    RequestBanner.defaultProps = {

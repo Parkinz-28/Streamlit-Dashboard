@@ -126,7 +126,6 @@ const ArresterTable = (props) => {
     currentSharingParam,
     insertValueToggle,
     toggleTableArresterWindow,
-    saveEdgesInStorage,
     isPublished
   } = useArresterTable(props);
 
@@ -184,7 +183,6 @@ const ArresterTable = (props) => {
               startIcon={<Previous />}
               onClick={() => {
                 dispatch(setToggleTableArresterWindow(false));
-                saveEdgesInStorage();
               }}
             >
               {t("Edit")}

@@ -7,12 +7,11 @@ import {
     HvContainer,
     HvTooltip,
     HvTypography,
-    HvEmptyState
+    HvEmptyState,
+    HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
-import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
-import { AccessType, AccessData } from '@core/controlAccessIds';
-import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP} from '@core/constants';
+import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY} from '@core/constants';
 
 const nodeDataList = [
     { label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> },
@@ -66,18 +65,18 @@ const useStyles = makeStyles((theme) => ({
     },
     privateFlag: {
         position: "absolute",
-        paddingLeft: "5px",
-        width: "50px",
+        padding: "0px 10px",
         right: "8px",
         top: "8px",
+        lineHeight: "18px",
         backgroundColor: theme.hv.palette.atmosphere.atmo4,
     },
     publicFlag: {
         position: "absolute",
-        paddingLeft: "8px",
-        width: "50px",
+        padding: "0px 10px",
         right: "8px",
         top: "8px",
+        lineHeight: "18px",
         backgroundColor: theme.hv.palette.semantic.sema7,
     },
     templateNameContainer: {
@@ -128,13 +127,13 @@ const useStyles = makeStyles((theme) => ({
     },
 }));
 
-const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggle, editTemplatePopup, previousValueID, containerRef }) => {
+const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTemplatePopup, previousValueID, containerRef }) => {
     const classes = useStyles();
 
     // Extracting the ternary operation into a variable for better readability and to avoid sonar error
     const emptyStateComponent = search !== "" ? (
         <HvEmptyState
-            title={`${t("YourSearch")} ${t("NotMatch")} `}
+            title={`${t("YourSearch")} - "${search}" - ${t("NotMatch")} `}
             icon={<Info />}
         />
     ) : null;
@@ -146,14 +145,12 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                     ? <HvContainer ref={containerRef} className={classes.container}>
                         {templateData?.map((data, index) => (
                             <HvContainer key={data?.id} className={classes.templateMain} id="templateCard">
-                                <HvTypography className={
-                                    data.is_public_template === false
+                                <HvTypography  className={
+                                    PENDING_VISIBILITY.includes(data.status)
                                         ? classes.privateFlag
                                         : classes.publicFlag
                                 }>
-                                    {data.is_public_template === false
-                                        ? t("Private")
-                                        : t("Public")}
+                                    {data.status}
                                 </HvTypography>
                                 <img className={classes.templateIcon} alt="" src={ICONS.TEMPLATEICON} />
                                 <div className={classes.bottomSection}>
@@ -172,7 +169,7 @@ const TemplateCard = ({ templateData, search, disabled, handleClick, handleToggl
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenuWrapper accessId ={AccessData.templateMoreDropDown.accessId} accessType={AccessType.enablement} andAccess={!disabled && data.is_public_template}
+                                    <HvDropDownMenu
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal
@@ -206,7 +203,6 @@ TemplateCard.propTypes = {
         template_desc: PropTypes.string
     })).isRequired,
     search: PropTypes.string.isRequired,
-    disabled: PropTypes.bool,
     handleClick: PropTypes.func.isRequired,
     handleToggle: PropTypes.func.isRequired,
     editTemplatePopup: PropTypes.bool.isRequired,

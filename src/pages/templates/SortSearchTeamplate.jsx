@@ -8,6 +8,8 @@ import { makeStyles } from "@mui/styles";
 import { t } from 'i18next';
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import PropTypes from 'prop-types';
+import RequestBanner from '@components/requestBanner/RequestBanner';
+import { DEFAULT } from '@core/constants';
 
 const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selectedSortOption, search }) => {
 
@@ -22,9 +24,24 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
         },
         buttonMargin: {
             margin: "0px 10px 0px 0px",
-            width: "16%",
+            width: "210px",
             height: "32px"
         },
+        settingInfoStyle:{
+            padding: "0px 8px",
+            display: "flex",
+            height: "32px",
+            maxWidth: "412px",
+            marginRight: "16px",
+            backgroundColor: theme.hv.palette.semantic.sema7,
+          },
+          infoMsgStyle: {
+            padding: "6px 0px",
+            lineHeight: "21px"
+          },
+          infoSortDropDownStyle: {
+            display: "flex"
+          }
     }));
 
     const classes = useStyles()
@@ -36,11 +53,15 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 className={classes.main}
                 placeholder={t("SearchTemplates")}
                 type="search"
-                onChange={(e) => handleSearchChange(e.target.value)}
-                disableClear
+                onChange={(e,value) => handleSearchChange(value)}
                 value={search}
                 id="templateSearchBar"
                 inputProps={{autoComplete:"off"}}
+            />
+            <div className={classes.infoSortDropDownStyle}>
+            <RequestBanner 
+                status = {t("TemplateMangementInfoMsg")}
+                variant={DEFAULT}
             />
             <HvDropdown
                 id= "templateSortDropDown"
@@ -54,6 +75,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 )}
                 onChange={(selectedOption) => handleDropDownChange(selectedOption)}
             />
+            </div>
         </HvContainer>
     );
 }

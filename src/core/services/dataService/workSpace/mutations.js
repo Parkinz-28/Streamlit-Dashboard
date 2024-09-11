@@ -254,8 +254,8 @@ export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,
   ){
     template_id
   }
-  update_predefined_template(where: {template_id: {_eq: $templateId}}, _set: {template_name: $templateName, template_desc: $templateDesc, is_public_template: $isPublic}) {
-    affected_rows
+  fn_update_template(args: {ispublic: $isPublic, studyid: $studyId, templatedesc: $templateDesc, templateid: $templateId, templatename: $templateName}) {
+    created_by
   }
 }`
 
@@ -346,7 +346,10 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
 }`
 
 export const GET_MAPPING_PARAMETERS_LIST = gql `
-mutation GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!) {
+query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!,$target_node_metadata: jsonb) {
+  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workspaceid}) {
+    workspace_id
+  }
   fn_get_node_parameter_list_mapping(
     args: {workspaceid: $workspaceid, sources_json: $sources, target: $target}
   ) {

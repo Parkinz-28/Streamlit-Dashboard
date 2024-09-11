@@ -18,7 +18,6 @@ import {
   addDetailsToMetaData,
   isSourceNodeAvailable,
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { getAliasesDataWithAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 
@@ -36,7 +35,6 @@ const useFormulaVariable = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [displayEdit, setDisplayEdit] = useState(true);
 
-  const deleteEdgesFunction = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo?.deleteEdgesFunction);
   const {label, taskId, nodeId} = useSelector((state) => {
     const nodeDetails = state.workspaceStore.canvas.selectedNode.nodeDetails;
     return {
@@ -126,9 +124,7 @@ const useFormulaVariable = (props) => {
   };
   const removeVariableCLickHandler = async () => {
     if (props.variableDetails?.isBinding) {
-      let deleteNodeID = await getDeleteNodeID(props.variableDetails.value, props.aliasesList);
       updateAliasesList({}, true);
-      deleteEdgesFunction(deleteNodeID)        
     }
     const updatedList = props.variablesList.filter(
       (variable, ind) => props.index !== ind
@@ -138,10 +134,6 @@ const useFormulaVariable = (props) => {
     props.resetParameterValues();
   };
 
-  const getDeleteNodeID = async (value, aliasesList) => {
-    let aliasData = await getAliasesDataWithAlias(value, aliasesList);
-    return aliasData?.sourceNodeId;
-  };
   const updateVariableName = (event) => {
     updateValue(event.target.value, props.index, NAME_SCHEMA);
   };
@@ -227,10 +219,8 @@ const useFormulaVariable = (props) => {
   };
 
   const onDeleteBindingHandler = () => {
-    let deleteNodeID = getAliasesDataWithAlias(props.variableDetails.value,props.aliasesList)?.sourceNodeId
     updateAliasesList({}, true);
     updateValue(null, props.index, VALUE, false);
-    deleteEdgesFunction(deleteNodeID);
   };
 
   const bindedPathValue = (value) => {
@@ -249,7 +239,6 @@ const useFormulaVariable = (props) => {
     });
     setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     dispatch(setAggregatorPanelDirty(false));
-    props.removeTemporaryEdges();
   };
   const handleBindNavigation = () => {
     const aliaseData = bindedObject(props.variableDetails?.value);

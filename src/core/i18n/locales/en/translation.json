@@ -689,8 +689,15 @@
   "currentStartDate": "Start date must be after or equal to current date",
   "currentEndDate": "End date must be after or equal to current date",
   "SearchTemplates":"Search templates",
-  "ApproveRequestMsg": "An administrator need to approve to make this",
+  "ApproveRequestMsg": "An administrator needs to approve to make this template",
   "RequestProjectMsg": "has requested to make this project",
   "PendingApproval": "PendingApproval",
-  "TemplateMangement":"Template Management"
+  "TemplateMangement":"Template Management",
+  "TemplateMangementInfoMsg": "Currently templates can only be created via existing canvases",
+  "ProjectRequestMsg": "An administrator needs to approve to make this project",
+  "RequestedChangeVisibility": "Requested to change visibility",
+  "ApproveChangeVisibility": "Approved request to change visibility",
+  "RejectChangeVisibility": "Rejected request to change visibility",
+  "CancelChangeVisibility": "Request to change visibility cancelled",
+  "RequestSucessMessageOnPrivate": "The project visibility change request was successful. Only members can access private projects."
 }

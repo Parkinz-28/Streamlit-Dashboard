@@ -72,7 +72,8 @@ const useAddEditColumnModel = () => {
         open, isEdit,
         formErrors,
         handleSubmit,
-        control
+        control,
+        setValue
     };
 };
 

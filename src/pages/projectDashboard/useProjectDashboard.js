@@ -9,7 +9,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { GET_PROJECT_DETAILS, GET_LAST_AUDIT_SEEN, GET_CANVAS_PUBLISH_DATA, GET_PROJECT_MEMBER_ROLE, GET_ALL_PROJECTS} from "@core/services/dataService/projects/queries";
 import { UPDATE_PROJECT_STATUS, AUDIT_TRACING , LEAVE_PROJECT } from "@core/services/dataService/projects/mutations";
-import { ARCHIVED, ARCHIVE, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
+import { ARCHIVED, ACTIVE, UNARCHIVE, PROJECT_HISTORY, EXPAND , EXIT_PROJECT} from "@core/constants";
 import { projectConfigClickHandle, loadProjectDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -138,10 +138,10 @@ const useProjectDashboard = () => {
     Navigate({ pathname: `${baseURL}/${item?.short_name}` });
   };
 
-  const handleCreateProjectDialog = (openEditProject, successEditProject = false) => {
+  const handleCreateProjectDialog = (openEditProject, successEditProject = false, showSnackbar = true) => {
     setOpenEditProject(openEditProject);
     if (successEditProject) {
-      displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
+      showSnackbar && displaySuccessSnackBar(t("CreateProjectSuccesMessage"));
       setIsDetailsUpdated(true);
     }
   };
@@ -207,7 +207,7 @@ const useProjectDashboard = () => {
     if (item.id === EXIT_PROJECT) {
       displayAlertConfirmation({titleId: "LeaveProject", message:"LeaveProjectMsg", submitButtonText: "Leave", onSubmitCallBackFn:() => { handleLeaveProject();} })
     }
-    if (item.id === ARCHIVE) {
+    if (item.id === ARCHIVED) {
       displayAlertConfirmation({titleId: "ArchiveConfirmationTitle", submitButtonText: "Archive", message: "ArchiveConfirmationMsg", onSubmitCallBackFn:() => { handleArchiveUpdate();} })
     } else {
       if (item.id === UNARCHIVE) {
