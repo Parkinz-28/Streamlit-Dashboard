@@ -635,11 +635,11 @@ export const PARAMETER_KEY_Q = "Q";
 export const PARAMETER_KEY_P = "P";
 export const VALIDATION_ERROR = "Validation error";
 export const SKIPPED_PARAMS_REASON = {
-  invalidSourceParam : "Source or target parameter is missing",
+  invalidSourceParam : "Data binding failed.",
   invalidTargetParam : "Source or target parameter is missing",
   incompatible : "Source and target parameter types are incompatible",
   invalidUIType : "Checkbox and dropdown bindings are not supported",
-  incompatibleDataType: "Source and target data type are not compatible"
+  incompatibleDataType: "Source or target data type is not supported for data binding"
 };
 export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";

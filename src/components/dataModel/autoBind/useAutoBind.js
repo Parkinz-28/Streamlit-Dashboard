@@ -178,7 +178,6 @@ const useAutoBind = () => {
                 if (bindingsToBeProcessed?.length > 0 || bindingsToBeRemoved?.length > 0) {
                     dispatch(processAutoBindings({ bindingsToBeProcessed, bindingsToBeRemoved }));
                 }
-                dispatch(setWorkSpaceStatus(false));
             }
             const message = getDisplayMessage(applied, skipped);
             setButtonLoader(false);
