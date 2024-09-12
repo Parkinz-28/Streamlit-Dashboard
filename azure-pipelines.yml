@@ -97,7 +97,8 @@ stages:
           - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
             - template: templates/include_push_image.yaml@Template
               parameters:
-                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'        
+                imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'   
+     
       - deployment: DeployWeb
         displayName: "DeployStandard"
         dependsOn: Build
@@ -107,11 +108,17 @@ stages:
              deploy:
                steps:
                  - checkout: self
+                 - task: Bash@3
+                   inputs:
+                     targetType: 'inline'
+                     script: |
+                       TagName='$(rgName)-$(Build.SourceVersion)'
+                       echo "##vso[task.setvariable variable=TagName]$TagName"
                  - template: templates/include_replacetoken.yaml@Template
                    parameters:
                      root: '$(Pipeline.Workspace)/s/KubernetesManifest'
                      sources: '**/*.yaml'
-                 - ${{ if or(eq('${{parameters.EnvName}}', 'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
+                 - ${{ if or(eq(parameters.EnvName,'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
                    - template: templates/include_yaml_deploy.yaml@Template
                      parameters:
                        display: 'Deploy WebApp'
@@ -154,11 +161,17 @@ stages:
            deploy:
              steps:
                - checkout: self
+               - task: Bash@3
+                 inputs:
+                   targetType: 'inline'
+                   script: |
+                     TagName='$(rgName)-$(Build.SourceVersion)'
+                     echo "##vso[task.setvariable variable=TagName]$TagName"
                - template: templates/include_replacetoken.yaml@Template
                  parameters:
                    root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                   sources: '**/*.yaml'
-               - ${{ if eq('${{parameters.EnvName}}', 'api') }}:
+                   sources: '**/*.yaml'            
+               - ${{ if eq(parameters.EnvName, 'api') }}:
                  - template: templates/include_yaml_deploy.yaml@Template
                    parameters:
                      display: 'Deploy WebApp'
