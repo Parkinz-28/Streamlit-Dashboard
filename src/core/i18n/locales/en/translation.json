@@ -480,7 +480,7 @@
   "AutoBind" : "Auto Bind",
   "AddSource" : "Add Source",
   "Sources" : "Sources",
-  "InOrderOfPrecedency": " in order of predecency",
+  "InOrderOfPrecedency": " in order of precedency",
   "CreateBindings":"Create Bindings",
   "NoBindings": "No bindings",
   "TryAdjustSourcesAndTargetMessage": "Try adjusting the sources and target.",
