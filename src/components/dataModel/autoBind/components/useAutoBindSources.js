@@ -104,10 +104,20 @@ const useAutoBindSources = (props) => {
     const onMoveDownPrecedency = (sourceInstance) => {
         dispatch(decreasePrecedence(sourceInstance));
     }
-    const getBindingsCount = (sourceNode) => { 
-        const nodeMappings = appliedMappings?.filter((node) => node.source_node_name === sourceNode.sourceInstance.label) || [];
-        return nodeMappings.length
-    }
+   const getBindingsCount = (sourceNode) => { 
+        const sourceNodeId = sourceNode?.sourceInstance?.nodeId; 
+        const isIntegratorSelection = sourceNode?.sourceInstance?.selectedColumn !== ""; 
+        const column = sourceNode?.sourceInstance?.selectedColumnKey; 
+        const count = appliedMappings?.reduce((acc, map) => { 
+            if (map?.sourcenodeid === sourceNodeId) { 
+                if (!isIntegratorSelection || (isIntegratorSelection && map?.source_param_path?.split('.')[0] === column)) { 
+                    return acc + 1; 
+                } 
+            } 
+                return acc; 
+            }, 0); 
+            return count; 
+        }; 
     const openPrecedenceMenu = (item) => {
         switch (item.name) {
             case "MOVE_UP":
