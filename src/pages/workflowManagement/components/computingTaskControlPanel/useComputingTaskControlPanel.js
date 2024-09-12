@@ -234,7 +234,7 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [statusData, statusLoading]);
 
-  const getTaskData = async (nodeCopiedFromId)=>{
+  const getTaskData = async ()=>{
     await getTaskDetails({
       variables: {
         "objects": {
@@ -268,11 +268,11 @@ const useComputingTaskControlPanel = (props) => {
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
       res.then((data)=>{
-        getTaskData(copiedFrom);
+        getTaskData();
       })
     });
     }else{
-      getTaskData(copiedFrom);
+      getTaskData();
     }
   }
 
