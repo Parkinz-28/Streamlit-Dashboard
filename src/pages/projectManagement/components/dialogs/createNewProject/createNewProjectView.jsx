@@ -689,6 +689,7 @@ function CreateNewProject(props) {
   const renderEditStudiesData = () => {
     return editStudyData || <div className={styling.emptyDiv}></div>;
   };
+  const requestMessage = `${t("RequestProjectMsg")} ${props?.selectedProjectData?.new_visibility_status === PRIVATE ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
   return (
     <HvDialog
       disableBackdropClick
@@ -826,7 +827,7 @@ function CreateNewProject(props) {
             </div>}
               {approvalAuthority && isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject && 
               <ApproveReject 
-                newStatus={props?.selectedProjectData?.new_visibility_status} 
+                newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
                 reuesterEmail={props?.selectedProjectData?.requester_email}
                 approveRequest={approveRequest}
