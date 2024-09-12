@@ -240,8 +240,7 @@ const useComputingTaskControlPanel = (props) => {
         "objects": {
           "workspace_id": currentWorkSpaceId,
           "task_instance_id": taskInstanceId,
-          "task_id": taskId,
-          "copy_from_task_instance_id": nodeCopiedFromId
+          "task_id": taskId
         }
       }
     }, {
