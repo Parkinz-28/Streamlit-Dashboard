@@ -13,7 +13,9 @@ import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
+import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT, ERROR_CODE_NOT_FOUND } from "@core/constants"
+import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const AppBarView = () => {
   const {
@@ -151,7 +153,9 @@ const AppBarView = () => {
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
         <HvHeaderActions>
-          <HvButton onClick={()=>navigateToTemplate()} className={classes.templateButton}  variant="ghost" startIcon={<Template />}  id="template-management-btn"/>
+          { <HvButtonWrapper {...AccessData.templateManagementBtn} accessType={AccessType.visibility} 
+            andAccess={(window.location.pathname === ERROR_CODE_NO_ACCESS || window.location.pathname === ERROR_CODE_NOT_FOUND)}
+            onClick={()=>navigateToTemplate()} className={classes.templateButton}  variant="ghost" startIcon={<Template />}  id="template-management-btn"/>}
           <HvButton icon overrideIconColors={false} onClick={onProfile} id= "appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
