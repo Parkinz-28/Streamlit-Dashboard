@@ -267,7 +267,7 @@ const useComputingTaskControlPanel = (props) => {
         "taskInstanceId": parseInt(taskInstanceId)
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
-      res.then((data)=>{
+      res.then(()=>{
         getTaskData();
       })
     });
