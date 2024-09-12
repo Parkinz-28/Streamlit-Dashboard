@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
 import { updateApplicationRoleRequest } from "@core/services/userService/updateApplicationRoleRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import dateFormat from "../config/dateFormat";
 
 const useApp = () => {
   const { instance } = useMsal();
@@ -48,6 +49,7 @@ const useApp = () => {
   const Navigate = useNavigate();
   const [apiCalled, setApiCalled] = useState(false);
 
+  dateFormat();
   useEffect(() => {
     if (!apiCalled && checkRequiredValues(userInfo)) {
       if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
