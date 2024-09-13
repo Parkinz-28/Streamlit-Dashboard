@@ -23,7 +23,7 @@ import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
-import { AccessData } from "@core/controlAccessIds";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 import { HvCheckBoxWrapper, HvInputLabelWrapper, HvDropdownLabelWrapper, HvButtonWrapper, HvSwitchWrapper } from "@core/controls/Wrappers";
 import ApproveReject from "@components/approveReject/ApproveReject";
@@ -409,7 +409,7 @@ function CreateNewProject(props) {
         control={control}
         key={STUDY + [index]}
         render={({ field: { name } }) => (
-          <HvCheckBoxWrapper {...projectStudiesData}
+          <HvCheckBoxWrapper {...projectStudiesData} accessType={AccessType.enablement}
             andAccess={props?.selectedProjectData?.selected_studies.includes(itemId)}
             id={itemId !== "" ? itemId : index}
             className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
