@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
 import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID} from "@core/constants";
@@ -9,6 +9,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData, getAliasesData, resolveAliases, isSourceNodeAvailable } from '../vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useBinding = (props) => {
     const { displayDefaultConfirmation } = useConfirmationService();
@@ -36,6 +37,7 @@ const useBinding = (props) => {
           taskId: nodeDetails.data?.taskId
         };
     });
+    const dispatch = useDispatch();
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty)
     const getNodes = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance?.getNodes);
     const currentWorkSpaceId = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workSpaceId);
@@ -85,9 +87,10 @@ const useBinding = (props) => {
         const result = getNodes()?.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
         });
-        setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
         props.handleShowHideVectorGenerator(false)
         props.setIsFormDirty(false);
+        dispatch(setSelectedNodeDetails(result));
+        setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     }
 
     const boundedVectorValue = (parameterValue) => {

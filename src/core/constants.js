@@ -124,33 +124,13 @@ export const PRIVILEGES = {
 };
 
 export const ROLE_PRIVILEGES = {
-  VIEW_SETTING: "VIEW_SETTING",
-  EDIT_STUDIES_MEMBER: "EDIT_STUDIES_MEMBER",
-  EDIT_EVERYTHING: "EDIT_EVERYTHING",
-  CALCULATION: "CALCULATION",
-  CREATE_PRIVATE_PROJECT: "CREATE_PRIVATE_PROJECT",
   CREATE_PUBLIC_PROJECT: "CREATE_PUBLIC_PROJECT",
-  CREATE_WORKSPACE: "CREATE_WORKSPACE",
   EDIT_WORKSPACE: "EDIT_WORKSPACE",
-  DELETE_WORKSPACE: "DELETE_WORKSPACE",
-  VIEW_ALL_PRIVATE_PROJECTS: "VIEW_ALL_PRIVATE_PROJECTS",
-  VIEW_PUBLIC_PROJECTS: "VIEW_PUBLIC_PROJECTS",
   VIEW_ALL_PROJECTS: "VIEW_ALL_PROJECTS",
-  VIEW_WORKSPACE: "VIEW_WORKSPACE",
-  VIEW_GENERAL_DATA: "VIEW_GENERAL_DATA",
-  VIEW_SELF_PRIVATE_PROJECTS: "VIEW_SELF_PRIVATE_PROJECTS",
   CREATE_PUBLIC_TEMPLATE: "CREATE_PUBLIC_TEMPLATE",
-  CREATE_PRIVATE_TEMPLATE: "CREATE_PRIVATE_TEMPLATE",
-  DUPLICATE_PROJECT: "DUPLICATE_PROJECT",
   EDIT_PROJECT: "EDIT_PROJECT",
-  SAVE_DRAFT: "SAVE_DRAFT",
-  DISCARD_DRAFT: "DISCARD_DRAFT",
-  NEW_CALCULATION: "NEW_CALCULATION",
-  SAVE_AGGREGATOR: "SAVE_AGGREGATOR",
-  PUBLISH_STUDY: "PUBLISH_STUDY",
-  DELETE_NODE: "DELETE_NODE",
-  MANAGE_PROJECT_VISIBILITY: "MANAGE_PROJECT_VISIBILITY",
-  TEMPLATE_VISIBILITY: "VIEW_ALL_PRIVATE_TEMPLATES"
+  APPROVE_REJECT_VISIBILITY_REQUEST: "APPROVE_REJECT_VISIBILITY_REQUEST",  
+  VIEW_ALL_PRIVATE_TEMPLATES: "VIEW_ALL_PRIVATE_TEMPLATES"
 };
 export const PROJECT_USERS = "PROJECT";
 export const DROPDOWN_MENU = "DROPDOWN_MENU";
@@ -575,6 +555,7 @@ export const GETEXPORTGATORTABLE_END_POINT =
 export const ADMINISTRATOR = "Administrator";
 export const STANDARD = "Standard";
 export const SUPER = "Super Administrator";
+export const RESTRICTED = "Restricted";
 export const EXPORT_TABLE_TO_EXCEL = "ExportTableToExcel";
 export const MARK_SUCCESS = "Success";
 export const DOUBLEDASH = "--";
@@ -654,11 +635,11 @@ export const PARAMETER_KEY_Q = "Q";
 export const PARAMETER_KEY_P = "P";
 export const VALIDATION_ERROR = "Validation error";
 export const SKIPPED_PARAMS_REASON = {
-  invalidSourceParam : "Source or target parameter is missing",
+  invalidSourceParam : "Data binding failed.",
   invalidTargetParam : "Source or target parameter is missing",
   incompatible : "Source and target parameter types are incompatible",
   invalidUIType : "Checkbox and dropdown bindings are not supported",
-  incompatibleDataType: "Source and target data type are not compatible"
+  incompatibleDataType: "Source or target data type is not supported for data binding"
 };
 export const NUMBER = "number";
 export const COPYPREVIOUSVERSIONID = "copy-previous-version";
@@ -730,7 +711,7 @@ export const PROJECT_REQUEST_STATUS = "project_request_status";
 export const PENDING_APPROVAL = "PendingApproval";
 export const EDIT_BANNER_SETTINGS = 'EDIT_BANNER_SETTINGS';
 export const TEMPLATE_SORT_PREFERENCE = "templateSortPreference";
-export const PENDING_VISIBILITY = ['Pending Private','Private'];
+export const PENDING_VISIBILITY = ['Pending Public','Private'];
 export const PUBLIC = "Public";
 export const DELETE_TEMPLATE_POPUP = "templateMoreDelete";
 export const EDIT_TEMPLATE_POPUP= "templateMoreEdit";
@@ -745,3 +726,5 @@ export const ROLE_REMOVE_MESSAGE = "You were removed from the project. The page 
 export const SYNC_GRID_STAR_USER_ROLES = "/GridstarUser/SyncGridstarUserRoles";
 export const SYNC_ROLE_INTERVAL = 10 * 60 * 1000; 
 export const PENDING_PUBLIC = 'Pending Public';
+export const APPROVAL_VISIBILITY_ACTIONS = ["VISIBILITY_REQUEST_CREATED", "VISIBILITY_REQUEST_APPROVED", "VISIBILITY_REQUEST_REJECTED", "VISIBILITY_REQUEST_CANCELLED"];
+export const ERROR_CODE_NOT_FOUND = "/404";

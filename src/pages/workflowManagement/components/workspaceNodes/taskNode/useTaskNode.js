@@ -53,13 +53,14 @@ const useTaskNode = (props) => {
   };
 
   const onBlurhandler = (e) => {
-    setText(text.trim());
     //remove extra space between the node name
     const removeExtraSpace = (initialText) => {
       return initialText?.replace(/\s+/g, ' ').trim();
     }
-    const trimmedText = removeExtraSpace(initialText)
+
+    let trimmedText = removeExtraSpace(text);
     setText(trimmedText);
+
     //Get all edges data and compare labels of all node to text
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
@@ -84,7 +85,8 @@ const useTaskNode = (props) => {
     }
     //if name is unique and not empty then set node name
     if (text !== "" && isDuplicate.length <= 0 && !isIntegratorDuplicateNode) {
-      props?.data?.setTaskNodeText(text);
+      let trimmedText = removeExtraSpace(text)
+      props?.data?.setTaskNodeText(trimmedText);
     }
     //if someone edit the name save bitton will open
     if (
@@ -116,7 +118,6 @@ const useTaskNode = (props) => {
     e.stopPropagation();
     if (props?.data?.setOpenContext) {
       props?.data?.setOpenContext(false);
-      props?.data?.setAnchorEl(false)
     }
   };
 

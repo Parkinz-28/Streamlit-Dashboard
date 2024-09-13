@@ -26,13 +26,17 @@ const useStyles = makeStyles((theme) => ({
           textDecoration: "none"
         }
       },
+      approvalNameAndText: {
+        display: "flex"
+      },
       approvalButtonSection: {
         fontSize: "12px",
         fontWeight: "600",
         marginLeft: "auto",
         "& .HvButton-root": {
           padding: "0 10px 0 0"
-        }
+        },
+        display: "flex"
       },
       approveButton: {
         color: theme.hv.palette.semantic.sema1, 
@@ -48,16 +52,16 @@ const useStyles = makeStyles((theme) => ({
 const ApproveReject = (props) => {
     const { t } = useTranslation();
     const styling = useStyles();
-    const status = props?.newStatus?.toLowerCase() ?? t("Public")?.toLowerCase();
-    
     return (
       <div className={styling.pendingApprovalContainer}>
         <HvTypography className={styling.pendingApprovalMessageContainer}>
           <img alt="user-info" src={ICONS.INFO} />
+          <div className={styling.approvalNameAndText}>
           <span className={styling.approvalUserName}>
             <a href={`mailto:${props?.reuesterEmail}`}>{props?.reuesterName}</a>
+            <span>{`${" "}${props?.newStatus}`}</span>
           </span>
-          <span>{`${t("RequestProjectMsg")} ${status}.`}</span>
+          </div>
         </HvTypography>
         <div className={styling.approvalButtonSection}>
           <HvButton category="ghost" id="visibility-approve-btn" className={styling.approveButton}

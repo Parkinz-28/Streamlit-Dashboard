@@ -31,8 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ROLE_PRIVILEGES, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT} from "@core/constants";
-import { checkPrivileges } from "@core/utilities/privileges";
+import { PROJECT_HISTORY, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT} from "@core/constants";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
@@ -53,7 +52,6 @@ const ProjectDashboard = (props) => {
     selectedProjectData,
     handleProjectConfig,
     openPanel,
-    roles,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
@@ -304,7 +302,9 @@ const ProjectDashboard = (props) => {
 
   const classes = useStyles();
   const uid = uuidv4();
-  const { getControlPermission }=useControlPermissionService();
+  const { userRolePermissions }=useControlPermissionService();
+  const { isSuperAdmin, isViewer } = userRolePermissions;
+
   const breakPointsArray = [
     { minWidth: 1180, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
@@ -321,39 +321,28 @@ const ProjectDashboard = (props) => {
     id: EXIT_PROJECT,
     label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
     icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
-    disabled: !getControlPermission(AccessData?.leaveProject?.accessId)
   };
 
-  const isCheckPrivilegesSuccess = isProjectMember ? [
-    projectHistoryButton,
-    leaveProjectButton
-  ] : [
-    projectHistoryButton
-  ];
+  const unArchivedButton = {
+    id: UNARCHIVE,
+    label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
+    icon: <ArchiveDropUp />,
+  }
+  const archivedButton= {
+    id: ARCHIVED,
+    label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
+    icon: <Archives />,
+  }
 
-  const isCheckPrivilegesNotSuccess = isProjectMember ? [
-    projectHistoryButton,
-    projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase()
-      ? {
-          id: UNARCHIVE,
-          label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
-          icon: <ArchiveDropUp />,
-          disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
-        }
-      : {
-          id: ARCHIVED,
-          label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
-          icon: <Archives />,
-          disabled: !getControlPermission(AccessData?.dashboardProjectAchives?.accessId)
-        },
-    leaveProjectButton,
-  ] : [
-    projectHistoryButton
-  ];
-
-  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
-  ? isCheckPrivilegesSuccess
-  : isCheckPrivilegesNotSuccess;
+  const isArchived = projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase();
+  let dropDownMenus = [projectHistoryButton];  
+  if(isSuperAdmin || isProjectMember){
+    if(isSuperAdmin ||!isViewer){
+      const archiveUnArchive = isArchived ? unArchivedButton : archivedButton;
+      dropDownMenus = [...dropDownMenus, archiveUnArchive]
+    }
+    dropDownMenus=[...dropDownMenus,leaveProjectButton]
+  }
 
   return (
     <>

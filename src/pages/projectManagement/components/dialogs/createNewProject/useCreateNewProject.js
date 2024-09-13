@@ -20,7 +20,8 @@ import {
   ONSHORE,
   ROLE_PRIVILEGES,
   PENDING_APPROVAL,
-  PUBLIC
+  PUBLIC,
+  ARCHIVED
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -33,9 +34,9 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
-  const { userRolePermissions } = useControlPermissionService();
+  const { userRolePermissions, getControlPermission } = useControlPermissionService();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.MANAGE_PROJECT_VISIBILITY);
+  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.APPROVE_REJECT_VISIBILITY_REQUEST);
   const toggleStatus = ()=> {
     
     if(props?.selectedProjectData?.project_visibility_request_status !== PENDING_APPROVAL){
@@ -51,7 +52,7 @@ const useCreateNewProject = (props) => {
 }
   const [open, setOpen] = useState(false);
   const { displayDefaultConfirmation } = useConfirmationService();
-  const { displayErrorSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [environmentList, setEnvironmentList] = useState([]);
@@ -224,7 +225,7 @@ const useCreateNewProject = (props) => {
 
   const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
   const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, checkProjectId);
-  const isProjectNotArchived = props?.selectedProjectData?.status !== "ARCHIVED";
+  const isProjectNotArchived = props?.selectedProjectData?.status !== ARCHIVED;
   
   const compareProjectData = ()=>{
     const prevSetting = JSON.stringify(props?.selectedProjectData || []);
@@ -623,7 +624,13 @@ const useCreateNewProject = (props) => {
     }
     getNewProjectResponse?.then(
       (res) => {
-        props.handleCreateProjectDialog(false, true);
+        const project_id = res?.data?.fn_manage_project[0]?.project_id;
+        if(userRolePermissions.isAdministrator && projectRole === null && project_id === undefined) {
+          displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
+          props.handleCreateProjectDialog(false, true, false);
+        }else{
+          props.handleCreateProjectDialog(false, true);
+        };
         if(!checkProjectConfigClicked){ 
           props.allProjectsRefetch();
           props.assignedToYouProjectsRefetch();
@@ -720,6 +727,7 @@ const useCreateNewProject = (props) => {
     setApproveReject,
     isStandardApproved,
     userRolePermissions,
+    getControlPermission,
     projectRole
   };
 };

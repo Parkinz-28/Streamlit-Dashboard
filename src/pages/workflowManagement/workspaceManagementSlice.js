@@ -13,6 +13,7 @@ const initialState = {
   copiedNodeStatus: "Not saved",
   conformationPopUpState: { popupMessage: "", popupTitle: "", delete: false },
   majorVersion: null,
+  isContextOutdated: false, 
   allVersions: [],
   selectedDropDownVersion: "",
   selectedDropdownVersionWorkspace: "",
@@ -97,6 +98,7 @@ export const workspaceManagementSlice = createSlice({
       state.allVersions = action.payload;
       const versionRecord = action.payload.find((version) =>
         (version?.version_num === state.majorVersion));
+      state.isContextOutdated = versionRecord?.workspace?.is_context_outdated
       state.isCurrentVersionPublished = versionRecord?.current_status === CURRENT || versionRecord?.current_status === OUTDATED;
     },
     setMajorVersion: (state, action) => {

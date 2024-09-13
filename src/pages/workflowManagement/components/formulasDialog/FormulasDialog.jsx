@@ -563,6 +563,7 @@ const FormulasDialog = (props) => {
             >
               <div>
                 <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly}
+                  andAccess={isReadOnly}
                   id={"formula-expression-"+key}
                   value={checkIsNullOrUndefined ? EMPTY_VALUE : tempExpressions[key]?.formula}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}

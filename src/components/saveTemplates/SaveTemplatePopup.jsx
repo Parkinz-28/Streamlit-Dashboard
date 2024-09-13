@@ -115,7 +115,7 @@ const useStyles = makeStyles((theme) => ({
 const SaveTemplatePopup = (props) => {
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const bannerAccessPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.CREATE_PUBLIC_TEMPLATE);
-  const superPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.TEMPLATE_VISIBILITY);
+  const superPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.VIEW_ALL_PRIVATE_TEMPLATES);
   const [isStandardApproved,setIsStandardApproved] = useState(!bannerAccessPrivilege && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
   const toggle = ()=> {
     return (bannerAccessPrivilege && props?.name?.is_public_template === true) ||
@@ -199,7 +199,7 @@ const SaveTemplatePopup = (props) => {
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
   const superVisible = !(isVisible || superPrivilege || !approveReject)
-
+  const requestMessage = `${t("RequestTemplateMsg")} ${isPublicTemplate ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
@@ -283,7 +283,7 @@ const SaveTemplatePopup = (props) => {
         </HvDialogContent>
        {bannerAccessPrivilege && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL &&
        <ApproveReject 
-          newStatus={props?.name?.new_visibility_status} 
+          newStatus={requestMessage} 
           reuesterName={props?.name?.full_name} 
           reuesterEmail={props?.name?.email_id}
           approveRequest={handlePublicSwitch}

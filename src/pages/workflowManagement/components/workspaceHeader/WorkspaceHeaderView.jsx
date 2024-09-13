@@ -443,7 +443,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
-      disabled: allVersions?.length === 1 || !getControlPermission(AccessData.deleteVersionLabel.accessId),
+      disabled: allVersions?.length === 1 || !getControlPermission(AccessData.deleteVersionLabel.accessId) || isPublished,
       name: DELETE_VERSIONS,
     },
     {
@@ -606,24 +606,25 @@ const WorkspaceHeaderView = (props) => {
                 })}
                 hasTooltips={true}
               ></HvDropdown>
+              <HvDropDownMenu
+                disabled={ !isProjectArchived && showTemplatePopup}
+                dataList={dropdownList}
+                id={"app-bar-drop-down-menu"}
+                classes={{
+                  root:classes.divider,
+                  menuList: classes.deleteIcon,
+                  container: classes.dropDownMenu,
+                }}
+                onClick={(e, item) => onCanvasMenuOptionClick(item)}
+                onToggle={() => props.setDropDownOpen(!props.dropDownOpen)}
+                disablePortal={true}
+                keepOpened={false}
+                onContainerCreation={() => { }}
+                className={isViewerRole ? classes.hideVersionBtn : ''}
+              />
+
               {(isCanvasLocked && !isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
                 <>
-                  <HvDropDownMenu
-                    disabled={showTemplatePopup}
-                    dataList={dropdownList}
-                    id={"app-bar-drop-down-menu"}
-                    classes={{
-                      root:classes.divider,
-                      menuList: classes.deleteIcon,
-                      container: classes.dropDownMenu,
-                    }}
-                    onClick={(e, item) => onCanvasMenuOptionClick(item)}
-                    onToggle={() => props.setDropDownOpen(!props.dropDownOpen)}
-                    disablePortal={true}
-                    keepOpened={false}
-                    onContainerCreation={() => { }}
-                    className={isViewerRole ? classes.hideVersionBtn : ''}
-                  />
                   <img src={ICONS.FRAME} className={classes.dividerStyling} />
                   {!isPublished || isEyeCanvasPublished === true ? (
                     <HvButtonWrapper {...AccessData.publishStudyBtn} 

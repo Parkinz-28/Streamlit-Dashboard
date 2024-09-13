@@ -31,7 +31,7 @@ const useFormulasWindow = (props) => {
   const [addClicked, setAddClicked] = useState(false);
 
   useEffect(() => {
-    if (Object.keys(props.metaData?.aliases)?.length) {
+    if (props.metaData?.aliases && Object.keys(props.metaData?.aliases)?.length) {
       setAliasesList(JSON.parse(JSON.stringify(props.metaData?.aliases)));
     }
     if (props.metaData?.formulas?.variables?.length) {
@@ -230,8 +230,8 @@ const useFormulasWindow = (props) => {
               dispatch(
                 updateFormulaValuesInControlPanel({
                   formulaUpdateControlPanel,
-                  keysToUpdate,
                   aliasesList,
+                  keysToUpdate,
                   variablesList: removingErrors,
                   expressionList: updatedList
                 })

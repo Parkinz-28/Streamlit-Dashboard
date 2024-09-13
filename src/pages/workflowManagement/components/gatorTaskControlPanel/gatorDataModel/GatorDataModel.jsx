@@ -610,7 +610,7 @@ function GatorDataModel(props) {
   };
   const update = (value, param, column) => {
     setTempGatorDataValue((prevState) => {
-      let v = prevState[`${column}-${param}`];
+      let v = prevState[`${column?.key}.${param?.key}`];
       return { ...v, value: value };
     });
     dispatch(setAggregatorPanelDirty(true));
@@ -1134,7 +1134,7 @@ function GatorDataModel(props) {
                               >
                               <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
                                 andAccess={isDisabled || isEdit}
-                                defaultValue={
+                                value={
                                   tempGatorDataValue !== null &&
                                   hasBinding(tempGatorDataValue[cellData])
                                     ? resolvedValue === "null"

@@ -26,7 +26,6 @@ function ProjectManagementView() {
     handleCreateProjectDialog,
     searchProjects,
     allProjectsData,
-    initialDisplay,
     searchDisplay,
     changeDetector,
     openFilterComponent,
@@ -48,7 +47,8 @@ function ProjectManagementView() {
     assignedToYouProjectsRefetch,
     allAssignedToYouProjectsData,
     assignedToYouProjectsCalled,
-    assignedToYouProjectsLoading
+    assignedToYouProjectsLoading,
+    displayNewProjectButton
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -179,6 +179,7 @@ function ProjectManagementView() {
             </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
+            {displayNewProjectButton && (
                <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
                 category="primary"
@@ -190,6 +191,7 @@ function ProjectManagementView() {
                 {" "}
                 {t("NewProject")}
               </HvButtonWrapper>
+            )}
             {openCreateProjectDialog && (
               <CreateNewProject
                 open={openCreateProjectDialog}
@@ -251,7 +253,6 @@ function ProjectManagementView() {
       >
         {projectDisplayType === "Grid" ? (
           <Projects
-            initialDisplay={initialDisplay}
             searchDisplay={searchDisplay}
             searchValue={searchValue}
             displayFilters={displayFilters}

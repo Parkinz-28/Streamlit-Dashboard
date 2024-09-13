@@ -12,7 +12,6 @@ import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNo
 import { OPTIONCODES, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
 import { UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
-    COPIEDNOTSAVED,
     SIMPLE_POPPER,
     SMALL,
     DROP_EFFECT,
@@ -43,7 +42,6 @@ import {
     COPY_NODES
 } from "@core/constants";
 import {
-    checkCopiedNodeStatus,
     setProjectIconClick,
     setCanvasInstance,
     removeUnsavedEdges,
@@ -51,7 +49,6 @@ import {
     setShowVersionPopup,
     setSelectedDropdownVersion,
     setMajorVersion,
-    setCopiedNodeCurrentStatus,
     setWorkspaceId,
     setAllVersions,
     setWorkspaceUpdatedAt,
@@ -68,7 +65,6 @@ import {
     setIsDashboardButtonClicked,
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
-import { NumberRegex } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, GET_ALL_PROJECT_ID }
@@ -101,7 +97,6 @@ const useWorkSpaceCanvas = () => {
     const { instance } = useMsal();
     //mangement usestates start
     const { displayAlertConfirmation, displayDefaultConfirmation, closeConfirmationPopUp } = useConfirmationService();
-    const openConfirmation = useSelector((state) => state.confirmationStore.openConfirmation);
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
         (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -134,7 +129,6 @@ const useWorkSpaceCanvas = () => {
     const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
-    const isInputsHasAnyValidationErrors = useSelector((store) => store.gatorStore.isInputsHasAnyValidationErrors);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes } = useAutoSave();
 
     const [getSelectedStudiesLazy, { refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
@@ -168,7 +162,6 @@ const useWorkSpaceCanvas = () => {
     const [openDrawer, setOpenDrawer] = useState(false);
     const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-    const [updateWorkSpace] = useMutation(UPDATE_WORKSPACE);
     const [nodeText, setNodeText] = useState("");
     const [textNodeId, setTextNodeId] = useState("");
     const [fontSize, setFontSize] = useState("");
@@ -280,6 +273,12 @@ const useWorkSpaceCanvas = () => {
     const historyParamId = searchParams?.get(HISTORY);
     const expandParamLabel = searchParams?.get(EXPAND);
     const taskInstanceId = searchParams?.get(ID);
+
+    useEffect(() => {
+        if(taskInstanceId === null){
+            dispatch(setSelectedNodeDetails({}));
+        };
+    }, [searchParams]);
 
     useEffect(() => {
         if(isContextOutdated) {
@@ -440,7 +439,7 @@ const useWorkSpaceCanvas = () => {
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(true));
+                    dispatch(displayTemplates(!propsisProjectArchived));
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
                     dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
@@ -925,6 +924,7 @@ const useWorkSpaceCanvas = () => {
             } else if (node?.type === taskNodeTypes?.integrator) {
                 event.preventDefault();
                 event.stopPropagation();
+                setOpenDrawer(false);
                 return;
             } else {
                 event.preventDefault();
@@ -1260,7 +1260,6 @@ const useWorkSpaceCanvas = () => {
 
     nodesToCopy?.forEach(copiedNode => {
         const nodeId = getUniqueNodeId(nodes).toString();
-        const checkCopiedId = copiedNode?.data?.copiedFrom;
         const nodePosition = {
             x: cursorPosition.x + (copiedNode?.position?.x - minX),
             y: cursorPosition.y + (copiedNode?.position?.y - minY),
@@ -1328,7 +1327,7 @@ const useWorkSpaceCanvas = () => {
                 study_resource_group_id,
                 description,
                 workspaceId,
-                copiedFrom: checkCopiedId || copiedNode.id,
+                copiedFrom:copiedNode.id,
                 default_status,
                 version,
                 current_status: (MMT_TASKID?.includes(taskId) || arresterTaskIdExists(study_resource_group_id)) &&

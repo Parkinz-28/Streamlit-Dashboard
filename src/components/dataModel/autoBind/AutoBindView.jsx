@@ -36,7 +36,8 @@ const AutoBindView = (props) => {
     selectedSourceNodes,
     buttonLoader,
     setButtonLoader,
-    targetColumnSuggestions
+    targetColumnSuggestions,
+    inputMetaDataDetails
   } = useAutoBind(props);
   const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && node?.sourceInstance.type !== INTEGRATOR[0])
   return (
@@ -62,6 +63,7 @@ const AutoBindView = (props) => {
             <AutoBindSources workSpaceId={workSpaceId}
               TargetInstance={TargetInstance}
               canAddSource={canAddSource}
+              inputMetaDataDetails={inputMetaDataDetails}
               onAddSource={onAddSource}
               isSourcesLoading={isSourcesLoading}>
             </AutoBindSources>

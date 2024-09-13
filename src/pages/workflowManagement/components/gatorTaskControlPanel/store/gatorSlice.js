@@ -106,14 +106,14 @@ export const gatorSlice = createSlice({
     updateFormulaValuesInControlPanel: (state, action) => {
       const {
         formulaUpdateControlPanel,
-        keysToUpdate,
         aliasesList,
+        keysToUpdate,
         variablesList,
         expressionList        
       } = action.payload;
 
-      const pdatedAliases = getUpdatedAliases(state.gatorDataValues, keysToUpdate, aliasesList);
-      state.InputMetadata.aliases = pdatedAliases;
+      let updatedAliasesData = getUpdatedAliases(state.gatorDataValues, keysToUpdate, aliasesList);
+      state.InputMetadata.aliases = updatedAliasesData;
       state.InputMetadata.formulas.variables = variablesList;
       state.InputMetadata.formulas.parameters = expressionList;
       state.gatorDataValues = formulaUpdateControlPanel;

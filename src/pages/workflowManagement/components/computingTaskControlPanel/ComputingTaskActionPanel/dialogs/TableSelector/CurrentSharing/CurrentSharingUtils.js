@@ -1,7 +1,8 @@
 import axios from "axios";
 import { COLUMNSIPL, CORDCURRENTSIPL, CURRENTSHARE_URL } from "@core/constants";
+import { getActualValue } from "@core/services/executionService/ArresterUtils";
 
-export const getCurrentShare = (currentSharingParam, token) => {
+export const getCurrentShare = (tempInputMetaData, currentSharingParam, token) => {
   const url = import.meta.env.REACT_APP_PYUTILITY + CURRENTSHARE_URL;
   const headers = {
     "Content-Type": "application/json",
@@ -9,10 +10,10 @@ export const getCurrentShare = (currentSharingParam, token) => {
   };
   let payload = {
     ArresterType: { value: currentSharingParam[0]?.value?.value },
-    columnsSIPL: { value: currentSharingParam[1]?.value?.value!== "" ? parseFloat(currentSharingParam[1]?.value?.value) : 0 },
+    columnsSIPL: { value: currentSharingParam[1]?.value?.value!== "" ? parseFloat(getActualValue(tempInputMetaData, currentSharingParam[1]?.value?.value)) : 0 },
     energyFactor: { value: parseFloat(currentSharingParam[3]?.value?.value) },
     CordCurrentSIPL: {
-      value: currentSharingParam[2]?.value?.value !== "" ? parseFloat(currentSharingParam[2]?.value?.value) : 0
+      value: currentSharingParam[2]?.value?.value !== "" ? parseFloat(getActualValue(tempInputMetaData, currentSharingParam[2]?.value?.value)) : 0
     },
   };
   const instance = axios.post(url, payload, {

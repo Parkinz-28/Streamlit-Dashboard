@@ -23,12 +23,15 @@ const useCurrentSharing = (props) => {
   );
   const [displayEnergyFactor,setDisplayEnergyFactor] = useState(false);
   const [displayEnergyFactorErrorMessage,setDisplayEnergyFactorErrorMessage] = useState("");
+  const tempInputMetaData = useSelector(
+    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
+  );
   useEffect(() => {
     if(!checkEmptyval(currentSharingParam)){
       setDisplayEnergyFactor(true);
       getToken(instance, pythonUtilityApiRequest).then((data) => {
         let token = data?.accessToken;
-        getCurrentShare(currentSharingParam, token).then((response) => {
+        getCurrentShare(tempInputMetaData, currentSharingParam, token).then((response) => {
           if (response?.data?.error) {
             displayErrorSnackBar(response?.data?.error);
           } else {

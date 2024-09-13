@@ -227,21 +227,20 @@ const useComputingTaskControlPanel = (props) => {
     if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
       setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
       if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
-        if (isCalculatingStatus && Object.keys(modelData.input).length !== 0) {
+        if (isCalculatingStatus) {
           getTaskDetailsOutput(modelData.input);
         }
       }
     }
   }, [statusData, statusLoading]);
 
-  const getTaskData = async (nodeCopiedFromId)=>{
+  const getTaskData = async ()=>{
     await getTaskDetails({
       variables: {
         "objects": {
           "workspace_id": currentWorkSpaceId,
           "task_instance_id": taskInstanceId,
-          "task_id": taskId,
-          "copy_from_task_instance_id": nodeCopiedFromId
+          "task_id": taskId
         }
       }
     }, {
@@ -268,12 +267,12 @@ const useComputingTaskControlPanel = (props) => {
         "taskInstanceId": parseInt(taskInstanceId)
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
-      res.then((data)=>{
-        getTaskData(copiedFrom);
+      res.then(()=>{
+        getTaskData();
       })
     });
     }else{
-      getTaskData(copiedFrom);
+      getTaskData();
     }
   }
 
@@ -282,7 +281,6 @@ const useComputingTaskControlPanel = (props) => {
    * 
    */
   const getTaskDetailsOutput = (input) => {
-    setModelData(JSON.parse(JSON.stringify({ input: input, output: {} })));
     getTaskDetailsOut({
       variables: {
         "objects": {
@@ -313,13 +311,8 @@ const useComputingTaskControlPanel = (props) => {
   const updateControlPanelValues = (resultObject, isInstanceData) => {
     setIsLoading(false);
     const isArresterTaskNode = arresterTaskIdExists(studyResourceGroupId);
-    if (isArresterTaskNode) {
-      dispatch(updateTaskDetails(resultObject));
-      processResponseData(resultObject, isArresterTaskNode, isInstanceData);
-    } else {
       processResponseData(resultObject, isArresterTaskNode, isInstanceData);
       dispatch(updateTaskDetails(resultObject));
-    }   
   }
 
   //Refactor

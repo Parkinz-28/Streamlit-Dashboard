@@ -107,5 +107,6 @@ export const AccessData = {
     vectorInput: { accessId: "vector-input", accessType: AccessType.readOnly },
     secondTableArrester: { accessId: "second-table-arrester", accessType: AccessType.readOnly },
     addParamSec: { accessId: "AddParamSec", accessType: AccessType.enablement },
-    removeVecParam: { accessId: "remove-vec-parameter", accessType: AccessType.enablement }  
+    removeVecParam: { accessId: "remove-vec-parameter", accessType: AccessType.enablement },
+    templateManagementBtn: { accessId: "template-management-btn", accessType: AccessType.visibility }, 
 }

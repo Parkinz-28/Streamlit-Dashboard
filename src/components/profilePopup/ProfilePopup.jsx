@@ -103,6 +103,7 @@ const ProfilePopup = (props) => {
       display: "flex",
       flexWrap: "wrap",
       gap: 8,
+      justifyContent: "center"
     },
     menuListStyle: {
       "& .MuiButtonBase-root-MuiMenuItem-root:hover": {
