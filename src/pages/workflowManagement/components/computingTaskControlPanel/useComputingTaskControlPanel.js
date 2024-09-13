@@ -234,14 +234,13 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [statusData, statusLoading]);
 
-  const getTaskData = async (nodeCopiedFromId)=>{
+  const getTaskData = async ()=>{
     await getTaskDetails({
       variables: {
         "objects": {
           "workspace_id": currentWorkSpaceId,
           "task_instance_id": taskInstanceId,
-          "task_id": taskId,
-          "copy_from_task_instance_id": nodeCopiedFromId
+          "task_id": taskId
         }
       }
     }, {
@@ -268,12 +267,12 @@ const useComputingTaskControlPanel = (props) => {
         "taskInstanceId": parseInt(taskInstanceId)
       }
       const res = formulaEvaluationWrapperRequest(token, payload);
-      res.then((data)=>{
-        getTaskData(copiedFrom);
+      res.then(()=>{
+        getTaskData();
       })
     });
     }else{
-      getTaskData(copiedFrom);
+      getTaskData();
     }
   }
 

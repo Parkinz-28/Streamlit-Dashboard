@@ -1260,7 +1260,6 @@ const useWorkSpaceCanvas = () => {
 
     nodesToCopy?.forEach(copiedNode => {
         const nodeId = getUniqueNodeId(nodes).toString();
-        const checkCopiedId = copiedNode?.data?.copiedFrom;
         const nodePosition = {
             x: cursorPosition.x + (copiedNode?.position?.x - minX),
             y: cursorPosition.y + (copiedNode?.position?.y - minY),
@@ -1328,7 +1327,7 @@ const useWorkSpaceCanvas = () => {
                 study_resource_group_id,
                 description,
                 workspaceId,
-                copiedFrom: checkCopiedId || copiedNode.id,
+                copiedFrom:copiedNode.id,
                 default_status,
                 version,
                 current_status: (MMT_TASKID?.includes(taskId) || arresterTaskIdExists(study_resource_group_id)) &&
