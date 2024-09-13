@@ -246,6 +246,11 @@ function GatorDataModel(props) {
       fontSize: "12px",
       fontWeight: 400,
       width: "max-content",
+      /*
+      The below number is calculated by assuming 0.6em as average character width * 4 characters.
+      4 characters is a good number to make most of the gui units to display in a nice way.
+      */
+      maxWidth: "2.4em",
       overflow: "hidden",
       textOverflow: "ellipsis",
       justifyContent: "left",
@@ -404,9 +409,14 @@ function GatorDataModel(props) {
       display: "flex",
       fontStyle: "normal",
       width: "max-content",
-      minWidth: 62,
+      minWidth: 57,
+      marginRight: "5px",
+      /*
+      The below number is calculated by assuming 0.6em as average character width * 4 characters.
+      4 characters is a good number to make most of the gui units to display in a nice way.
+      */
+      maxWidth: "2.4em",
       justifyContent: "left",
-      maxWidth: "300px",
       overflow: "hidden",
       textOverflow: "ellipsis",
       boxSizing: "border-box",
@@ -569,16 +579,6 @@ function GatorDataModel(props) {
         }
     }
   };
-
-  const calculateFontWidthEM = (charCount) => {
-    // Assuming average character width is 0.6em
-    const averageCharWidthEm = 0.6;
-    return `${averageCharWidthEm * charCount}em`;
-  }
-  
-  // Character length of 4 seems to give a good view of most gui units in the interface
-  const guiUnitMaxWidth = calculateFontWidthEM(4);
-
   const gatorDataValueErros = (gatorDataValues, cellData) => {
     return gatorDataValues !== null &&
     gatorDataValues[cellData]?.errors &&
@@ -1053,7 +1053,6 @@ function GatorDataModel(props) {
                                 />
                                 <HvLabel
                                   className={classes.bindingParam}
-                                  style={{ maxWidth: guiUnitMaxWidth }}
                                   label={
                                     <HvOverflowTooltip
                                       data={param.guiunit}
@@ -1186,7 +1185,6 @@ function GatorDataModel(props) {
                                 />
                               }
                               className={classes.labelParameter}
-                              style={{ maxWidth: guiUnitMaxWidth }}
                             />
 
                             <DropRightXS
