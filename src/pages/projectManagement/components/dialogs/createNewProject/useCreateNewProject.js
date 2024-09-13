@@ -34,7 +34,7 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
-  const { userRolePermissions } = useControlPermissionService();
+  const { userRolePermissions, getControlPermission } = useControlPermissionService();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.APPROVE_REJECT_VISIBILITY_REQUEST);
   const toggleStatus = ()=> {
@@ -727,6 +727,7 @@ const useCreateNewProject = (props) => {
     setApproveReject,
     isStandardApproved,
     userRolePermissions,
+    getControlPermission,
     projectRole
   };
 };

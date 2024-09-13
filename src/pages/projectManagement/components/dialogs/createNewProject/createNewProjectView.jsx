@@ -21,7 +21,7 @@ import useCreateNewProject from "./useCreateNewProject";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
-import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT, EDITOR, VIEWER } from "@core/constants";
+import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { AccessData } from "@core/controlAccessIds";
 
@@ -366,13 +366,15 @@ function CreateNewProject(props) {
     approveReject,
     isStandardApproved,
     userRolePermissions,
-    projectRole
+    getControlPermission
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  
+  const { isAdministrator } = userRolePermissions;
+  const isPendingApproval = props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL;
+ 
   let projectNameData = AccessData.newProjectName;
   let projectShortNameData = AccessData.newProjectShortName;
   let stationNameData = AccessData.stationName;
@@ -384,7 +386,7 @@ function CreateNewProject(props) {
   let projectPublicTemplateSwitchData = AccessData.newProjectPublicTemplateSwitch;
   let projectStudiesData = AccessData.newProjectName;
   
-  if (!isNewProject) {
+  if (!isNewProject ) {
     projectNameData = AccessData.editProjectName;
     projectShortNameData = AccessData.editProjectShortName;
     stationNameData = AccessData.editStationName;
@@ -396,6 +398,8 @@ function CreateNewProject(props) {
     projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
     projectStudiesData = AccessData.editProjectName;
   }
+  const hasActionsAccess = getControlPermission(addStationData.accessId) || (isPendingApproval && isAdministrator) ;
+
   const projectBannerMsg = `${t("ProjectRequestMsg")} ${!isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
   let editStudyData = studyData?.map((study, index) => {
     const itemId = !isNewProject ? study?.study_id : "";
@@ -442,7 +446,7 @@ function CreateNewProject(props) {
           addStationName(evt, index);
         }}
         placeholder={t("DescriptionAreaPlaceHolder")}
-        onBlur={(evt, value) => {
+        onBlur={(_, value) => {
           setValue(name, value, { shouldValidate: true });
         }}
       />
@@ -784,7 +788,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                andAccess = {approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject}
+                andAccess = {approvalAuthority && isPendingApproval && approveReject}
                 id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
@@ -792,7 +796,6 @@ function CreateNewProject(props) {
                   label: styling.toggleLable,
                 }}
                 onChange={handlePublicSwitch}
-                // disabled={!checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.CREATE_PUBLIC_PROJECT, props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0)}
                 checked={isPublicProject}
               ></HvSwitchWrapper>
               <HvTypography
@@ -825,7 +828,7 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>}
-              {approvalAuthority && isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && approveReject && 
+              {approvalAuthority && isProjectNotArchived && isPendingApproval && approveReject && 
               <ApproveReject 
                 newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
@@ -849,9 +852,7 @@ function CreateNewProject(props) {
                 />
               </div>
             </>
-          ) : (
-            <></>
-          )}
+          ) : (<></>)}
           <HvDialogTitle className={styling.dialogStudiesBorder}>
             {t("StudiesLabel")}
           </HvDialogTitle>
@@ -862,9 +863,7 @@ function CreateNewProject(props) {
                 <Fail></Fail>
                 <HvTypography>{t("NoStudySelectedMsg")}</HvTypography>
               </HvPanel>
-            ) : (
-              ""
-            )}
+            ) : <></>}
           </div>
           <HvDialogTitle className={styling.dialogBorder}>
             {t("StationSettings")}
@@ -902,26 +901,27 @@ function CreateNewProject(props) {
             <HvTypography>{t("ProjectSettingWarningMsg")}</HvTypography>
           </div>
         )}
+        {hasActionsAccess &&
           <HvDialogActions>
             <HvButton
               id="cancel"
               category="ghost"
               onClick={handleCancelDialog}
-            >
+              >
               {t("Cancel")}
             </HvButton>
-            <HvButtonWrapper {...addStationData}
-              orAccess = {isProjectNotArchived && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL && !(userRolePermissions.isStandard && (projectRole === EDITOR || projectRole === VIEWER))}
+            <HvButton
               id="apply"
               onClick={(e) => {
                 handleStationCheck();
               }}
               category="primary"
               type="submit"
-            >
-              {!isNewProject ? t("Done") : t("CreateProject")}
-            </HvButtonWrapper>
+              >
+              {isNewProject ? t("CreateProject") : t("Done") }
+            </HvButton>
           </HvDialogActions>
+          }
       </form>
     </HvDialog>
   );

@@ -439,7 +439,7 @@ const useWorkSpaceCanvas = () => {
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(true));
+                    dispatch(displayTemplates(!propsisProjectArchived));
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
                     dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
