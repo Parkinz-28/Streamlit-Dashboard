@@ -443,7 +443,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
-      disabled: allVersions?.length === 1 || !getControlPermission(AccessData.deleteVersionLabel.accessId),
+      disabled: allVersions?.length === 1 || !getControlPermission(AccessData.deleteVersionLabel.accessId) || isPublished,
       name: DELETE_VERSIONS,
     },
     {
