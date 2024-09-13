@@ -389,7 +389,7 @@ function ComputingTaskControlPanelView(props) {
   const renderAutoBindButton = () => {
     return !isPublished && !arresterTaskIdExists(studyResourceGroupId) && !isArchivedOrPublished && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && !MMT_TASKID?.includes(taskId) && !currentExecutingStatus(nodeStatus) &&
       (
-        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={currentExecutingStatus(nodeStatus)}
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={currentExecutingStatus(nodeStatus)}
           id="autobind-btn"
           variant="secondary"
           className={classes.autoBindButton}
@@ -413,7 +413,7 @@ function ComputingTaskControlPanelView(props) {
   const renderAutoGenerationButton = () => {
     return ifRenderVectorGeneratorButton && !loadingInOut && !loadingOut ?
       (
-        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={currentExecutingStatus(nodeStatus)}
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={currentExecutingStatus(nodeStatus)}
           onClick={() => {
             if (
               !currentNodeStatus || isCurrentNodeFailed ||
@@ -447,7 +447,7 @@ function ComputingTaskControlPanelView(props) {
       // showFormulaIcon &&
       isOtherEquipmentsOrPhVoltageTask && 
       (
-        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
           id="formula-btn"
           onClick={() => displayFormulaDialogWindow()}
           variant="secondary"
@@ -474,7 +474,7 @@ function ComputingTaskControlPanelView(props) {
   const renderArresterTableButton = () => {
     return !isArchivedOrPublished && arresterTaskIdExists(studyResourceGroupId) &&
       (
-        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
+        <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
           variant="secondary"
           startIcon={
             <img

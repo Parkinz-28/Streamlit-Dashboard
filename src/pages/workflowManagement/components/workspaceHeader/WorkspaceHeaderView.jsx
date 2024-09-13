@@ -623,7 +623,7 @@ const WorkspaceHeaderView = (props) => {
                 className={isViewerRole ? classes.hideVersionBtn : ''}
               />
 
-              {(isCanvasLocked && !isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
+              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
                 <>
                   <img src={ICONS.FRAME} className={classes.dividerStyling} />
                   {!isPublished || isEyeCanvasPublished === true ? (
@@ -639,8 +639,7 @@ const WorkspaceHeaderView = (props) => {
                       {t("Publish")}
                     </HvButtonWrapper>
                   ) : (
-                    <HvButtonWrapper {...AccessData.publishStudyBtn}
-                      andAccess={showTemplatePopup}
+                    <HvButton
                       startIcon={<img src={ICONS.PUBLISHED} />}
                       id={"publish-study-btn"}
                       className={classes.publishedButton}
@@ -649,7 +648,7 @@ const WorkspaceHeaderView = (props) => {
                       onClick={handlePublishDialog}
                     >
                       {t("Published")}
-                    </HvButtonWrapper>
+                    </HvButton>
                   )}
                 </>
               ) : renderDropDownForViewerRole(props)}
