@@ -47,7 +47,8 @@ function ProjectManagementView() {
     assignedToYouProjectsRefetch,
     allAssignedToYouProjectsData,
     assignedToYouProjectsCalled,
-    assignedToYouProjectsLoading
+    assignedToYouProjectsLoading,
+    displayNewProjectButton
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -178,6 +179,7 @@ function ProjectManagementView() {
             </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
+            {displayNewProjectButton && (
                <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
                 category="primary"
@@ -189,6 +191,7 @@ function ProjectManagementView() {
                 {" "}
                 {t("NewProject")}
               </HvButtonWrapper>
+            )}
             {openCreateProjectDialog && (
               <CreateNewProject
                 open={openCreateProjectDialog}

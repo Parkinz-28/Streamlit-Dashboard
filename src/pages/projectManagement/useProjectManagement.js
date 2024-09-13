@@ -43,6 +43,7 @@ const useProjectManagement = () => {
   const filterEndDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.endDate === null) ? null : dateFormating(applyFilterData.date.endDate)
   const visibilityData = applyFilterData?.visibility?.length > 0 ? visibilityLableArray(applyFilterData?.visibility) : null;
   const displayClearAll =  (filterStartDateDetails !== null || filterEndDateDetails !== null ||  applyFilterData?.visibility?.length > 0);
+  const [displayNewProjectButton, setDisplayNewProjectButton] = useState(true);
   const getSortingOptionFromLocalStorage = () => {
     return localStorage.getItem(SORTING_PREFERENCE) || t("Recent");
   };
@@ -225,8 +226,10 @@ const useProjectManagement = () => {
       setSortingOptionInLocalStorage(t("Recent"));
       setProjectTypeSelectOption(item?.label);
       if (item?.label === t("Projects")) {
+        setDisplayNewProjectButton(true)
         Navigate(`/${ROUTECONSTANT.PROJECT}`)
       } else if (item?.label === ARCHIVED_PROJECTS) {
+        setDisplayNewProjectButton(false)
         Navigate(`/${ROUTECONSTANT.ARCHIVEDPROJECTS}`)
       }
     }
@@ -286,7 +289,8 @@ const useProjectManagement = () => {
     allProjectsRefetch,
     handleChange,
     filterStatusDetails,
-    roles
+    roles,
+    displayNewProjectButton
   };
 };
 
