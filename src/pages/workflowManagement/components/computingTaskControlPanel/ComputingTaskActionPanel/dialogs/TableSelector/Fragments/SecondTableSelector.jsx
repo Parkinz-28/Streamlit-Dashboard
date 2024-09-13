@@ -30,9 +30,9 @@ import {
   updateSelectedArresterTableRecord,
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { getActualValue } from "@core/services/executionService/ArresterUtils";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -506,16 +506,6 @@ const SecondTableSelector = (props) => {
     </HvTableRow>
   );
 
-  const getActualValue = (value) =>{
-    let result = value;
-    if(value?.toString()?.includes("[[")){
-      result = resolveAlias(value, tempInputMetaData?.aliases)
-    }
-    if(result === 'NaN'){
-      const holdhere='';
-    }
-    return result;
-  }
   const isAcDcFirstGroup = AC_DC_ARRESTOR_GROUP_IDS[0] === props?.groupId;
   const isAcDcSecondGroup = AC_DC_ARRESTOR_GROUP_IDS[1] === props?.groupId;
   let customParams = [];
@@ -564,7 +554,7 @@ const SecondTableSelector = (props) => {
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
-                    value={ getActualValue(e?.value.value) }
+                    value={getActualValue(tempInputMetaData, e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
                       input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,

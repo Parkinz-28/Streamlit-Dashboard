@@ -580,7 +580,7 @@ function CreateNewProject(props) {
                   )}
                 />
             </HvGrid>
-            <HvGrid item md={3}>
+            <HvGrid item md={3}  className={styling.stationGridStyle}>
                 <Controller
                   name={STATION_CONFIGURATION_SCHEMA + [index]}
                   control={control}
