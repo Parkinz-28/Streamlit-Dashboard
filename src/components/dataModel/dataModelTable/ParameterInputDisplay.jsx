@@ -230,7 +230,7 @@ function ParameterInputDisplay(props) {
                       valueKey: "value",
                       updateKey: "value",
                       value: parsedValue,
-                      eventType: e.type
+                      eventType: e?.type
                     })
                   );
                 }
