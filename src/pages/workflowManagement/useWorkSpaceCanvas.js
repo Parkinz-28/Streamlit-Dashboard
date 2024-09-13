@@ -1558,7 +1558,6 @@ const useWorkSpaceCanvas = () => {
             })
         }if(item.id === COPY_NODES){
             setCopiedNodeDetails(multiCopiedNode);
-            console.log(multiCopiedNode,"multiCopiedNode")
             setShowPaneContext(true);
             setOpenContext(false);
             setAnchorEl(false);
