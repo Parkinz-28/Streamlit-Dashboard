@@ -19,7 +19,7 @@ const HvDropDownMenuWrapper = (inputprops) => {
     }
 
     if (accessType === AccessType.visibility) {
-        if (orAccess || !hasPermission) return <></>;
+        if (!hasPermission) return <></>;
     }
     if (accessType === AccessType.readOnly) {
         return <HvDropDownMenu {...inputprops} disabled={!hasPermission} />

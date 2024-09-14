@@ -8,10 +8,12 @@ import {
     HvTooltip,
     HvTypography,
     HvEmptyState,
-    HvDropDownMenu
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
-import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY} from '@core/constants';
+import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE } from '@core/constants';
+import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
+import useControlPermissionService from '@core/controls/useControlPermissionService';
 
 const nodeDataList = [
     { label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> },
@@ -138,6 +140,12 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
         />
     ) : null;
 
+    const { userRolePermissions } =  useControlPermissionService();
+    const { isStandard } = userRolePermissions;
+    const isCreator = (status) =>{
+      return status === PENDING_PUBLIC || status === PRIVATE
+    }
+
     return (
         <>
             {
@@ -169,7 +177,8 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
-                                    <HvDropDownMenu
+                                    <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
+                                        orAccess={(isStandard && isCreator(data?.status))}
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal

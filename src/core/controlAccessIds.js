@@ -6,6 +6,7 @@ export const AccessType = {
 export const AccessData = {
     stageButton: { accessId: "stage-button", accessType: AccessType.readOnly },
     projectCardMoreOption: { accessId: "projectCardMoreOption", accessType: AccessType.readOnly },
+    templateMoreOption: { accessId: "template-more-option", accessType: AccessType.visibility },
     newProjectStudies: { accessId: "new-project-studies", accessType: AccessType.enablement },
     editProjectStudies: { accessId: "edit-project-studies", accessType: AccessType.enablement },
     canvasAccess: { accessId: "canvasAccess", accessType: AccessType.enablement },
