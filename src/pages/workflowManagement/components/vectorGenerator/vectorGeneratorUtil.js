@@ -455,3 +455,35 @@ export const validateVectorGenerator = (initValues, inputMetaData) => {
 
   return vectorGeneratorButtonFlag || hasAnyInvalidVectorParameter;
 }
+
+const getMatchingConfigObjects = (array, obj) => {
+  const parameterNames = array.map(param => param.parameterName);
+  const matchingObjects = {};
+  parameterNames.forEach(name => {
+      if (obj[name]) {
+          matchingObjects[name] = obj[name];
+      }
+  });
+  return matchingObjects;
+}
+
+
+export const getModifiedMetaData = (newinitValues, metaData, vectorGeneratorSource) => {
+  const matchedObject = getMatchingConfigObjects(vectorGeneratorSource, newinitValues);
+  if (Object.keys(matchedObject).length) {
+    const data = { ...metaData.aliases };
+    for (const key in matchedObject) {
+      if (matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes("[[")) {
+        const aliasKey = matchedObject[key]["value"]?.replace("[[", "").replace("]]", "");
+        delete data[aliasKey];
+      }
+    }
+    return {
+      ...metaData,
+      aliases: data
+    };
+  }
+  else {
+    return metaData
+  }
+}

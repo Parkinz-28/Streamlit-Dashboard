@@ -5,7 +5,7 @@ import { Save } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import useSaveDraft from "./useSaveDraft";
 import { HvButtonWrapper } from '@core/controls/Wrappers';
-import { AccessData } from '@core/controlAccessIds';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   loaderDisplay: {
@@ -29,6 +29,7 @@ const SaveDraftView = (props) => {
   return (
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         andAccess={!isDirty}
+        accessType={AccessType.enablement}
         id="my-draft-button"
         category="secondary"
         className={classes.saveDraft}
