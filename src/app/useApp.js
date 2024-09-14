@@ -44,25 +44,15 @@ const useApp = () => {
       });
   };
 
-  const updateApplicationRole = () => {
-      updateApplicationRoleOnInterval();
-      clearInvalidInterval.current =  setInterval(() => {
-        updateApplicationRoleOnInterval();
-      }, SYNC_ROLE_INTERVAL);
-  };
-
   dateFormat();
   useEffect(() => {
      if ( checkRequiredValues(userInfo)) {
       if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
-        updateApplicationRole();
+        updateApplicationRoleOnInterval();
         localStorage.setItem(IS_LOGGED_IN, true);
         getLazyPrivilege().then(() => setLoadMainPage(true));
       }
     }
-    return () => {
-      clearInterval(clearInvalidInterval.current);
-    };
   }, [
     instance,
     Navigate,
@@ -70,6 +60,17 @@ const useApp = () => {
     userInfo,
     roleData,
   ]);
+
+  useEffect(()=>{
+    clearInvalidInterval.current =  setInterval(() => {
+      updateApplicationRoleOnInterval();
+    }, SYNC_ROLE_INTERVAL);
+    return (()=>{
+      if(clearInvalidInterval.current){
+        clearInterval(clearInvalidInterval.current);
+      }
+    })
+  },[])
 
   useEffect(() => {
     if (
