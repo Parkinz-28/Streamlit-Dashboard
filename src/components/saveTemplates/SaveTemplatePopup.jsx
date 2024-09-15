@@ -194,7 +194,7 @@ const SaveTemplatePopup = (props) => {
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
   const requestMessage = `${t("RequestTemplateMsg")} ${isPublicTemplate ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
   const { userRolePermissions } =  useControlPermissionService();
-  const { isAdministrator } = userRolePermissions;
+  const { isAdministrator, isSuperAdmin } = userRolePermissions;
   const isApprovalRequest = (status) =>{
     return status === PENDING_APPROVAL
   }
@@ -270,7 +270,7 @@ const SaveTemplatePopup = (props) => {
               />
               <div>
               <HvSwitch 
-              disabled={(isAdministrator && isApprovalRequest(props?.name?.template_visibility_request_status) && approveReject)}
+              disabled={((isAdministrator || isSuperAdmin) && isApprovalRequest(props?.name?.template_visibility_request_status) && approveReject)}
               id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
