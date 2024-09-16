@@ -398,7 +398,7 @@ function CreateNewProject(props) {
     projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
     projectStudiesData = AccessData.editProjectName;
   }
-  const hasActionsAccess = getControlPermission(addStationData.accessId) || (isPendingApproval && isAdministrator) ;
+  const hasActionsAccess = isProjectNotArchived && (getControlPermission(addStationData.accessId) || (isPendingApproval && isAdministrator));
 
   const projectBannerMsg = `${t("ProjectRequestMsg")} ${!isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
   let editStudyData = studyData?.map((study, index) => {
