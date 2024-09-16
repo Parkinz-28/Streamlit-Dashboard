@@ -1412,9 +1412,10 @@ const useWorkSpaceCanvas = () => {
 
         //DELETE TEXT NODE
         if(contextNode?.type === NODE_TEXT){
+            let textNodeId = [contextNode?.id]
             const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
             reactFlowInstance.setNodes(removingDeletedNode);
-            deleteDependentNode([contextNode.id])
+            deleteDependentNode(textNodeId)
         }
         
         //MULTIPLE NODES AND EDGES TO BE DELETED
