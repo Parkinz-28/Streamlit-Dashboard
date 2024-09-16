@@ -197,11 +197,6 @@ const useStyles = makeStyles((theme) => ({
     width: 100,
     color: theme.hv.palette.semantic.sema1
   },
-  dividerStyling: {
-    height: 32,
-    width: 32,
-    margin: "0px 5px"
-  },
   buttonStyle: {
     fontSize: "20px",
     fontWeight: 400,
@@ -297,7 +292,13 @@ const useStyles = makeStyles((theme) => ({
   },
   lastSavedText: {
     marginRight: "4px"
-  }
+  },
+  splitter: {
+    borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    margin: "0 10px",
+    padding: 0,
+    minWidth: 2,
+  },
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -596,7 +597,10 @@ const WorkspaceHeaderView = (props) => {
 
               {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) && (
                 <>
-                  <img src={ICONS.FRAME} className={classes.dividerStyling} />
+                   <HvButtonWrapper {...AccessData.publishStudyBtn}
+                    category="semantic"
+                    className={classes.splitter}
+                  ></HvButtonWrapper>
                   {!isPublished || isEyeCanvasPublished === true ? (
                     <HvButtonWrapper {...AccessData.publishStudyBtn} 
                       andAccess={showTemplatePopup || isCanvasLocked}

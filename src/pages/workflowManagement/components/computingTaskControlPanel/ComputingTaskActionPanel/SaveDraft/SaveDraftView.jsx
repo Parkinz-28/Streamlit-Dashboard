@@ -29,7 +29,7 @@ const SaveDraftView = (props) => {
   return (
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         andAccess={!isDirty}
-        accessType={AccessType.enablement}
+        accessType={AccessType.visibility}
         id="my-draft-button"
         category="secondary"
         className={classes.saveDraft}

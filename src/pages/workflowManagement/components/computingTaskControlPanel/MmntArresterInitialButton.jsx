@@ -79,7 +79,8 @@ const MmntArresterInitialButton = ({
     const isProjectArchived = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
   
     const tableIconAlt = isProjectArchived ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
-    const tableIconSrc = isProjectArchived ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
+    const tableIconSrc = isProjectArchived || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
+  
     const buttonProps = isAddParameterButtonVisible
       ? {
           id: "MMnT-add-parameter",
