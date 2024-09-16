@@ -40,9 +40,9 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
-  const disableMMntAddParameterBtn = getNodes().length && getNodes().filter(
+  const disableMMntAddParameterBtn = !getNodes().filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
-  );
+  ).length;
 
   const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
