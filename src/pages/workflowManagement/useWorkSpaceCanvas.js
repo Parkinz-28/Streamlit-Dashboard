@@ -822,6 +822,8 @@ const useWorkSpaceCanvas = () => {
             let nodeId = nextNodeId?.toString();
 
             // check if the dropped element is valid
+            let fontSize = SMALL
+            let textValue = ""
             const position = reactFlowInstance.screenToFlowPosition({
                 x: event.clientX,
                 y: event.clientY,
@@ -848,7 +850,7 @@ const useWorkSpaceCanvas = () => {
                 setFontSize("");
                 setnextNodeId(nextNodeId + 1);
                 setAddText(false);
-                autoSaveCanvasTextNode(nodeId, position?.x , position?.y);
+                autoSaveCanvasTextNode(nodeId, position?.x , position?.y,textValue,fontSize);
             }
             setTextNodeId(nodeId);
         }
@@ -1412,6 +1414,7 @@ const useWorkSpaceCanvas = () => {
         if(contextNode?.type === NODE_TEXT){
             const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
             reactFlowInstance.setNodes(removingDeletedNode);
+            deleteDependentNode([contextNode.id])
         }
         
         //MULTIPLE NODES AND EDGES TO BE DELETED
