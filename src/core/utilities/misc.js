@@ -1,4 +1,4 @@
-import { ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID } from "../constants";
+import { ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID, TSEMODEL_KEYS } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 import { appRoles } from "@core/enums";
 
@@ -202,7 +202,16 @@ export const returnStringValue = (resolvedValue) => {
 
 export const getSourceParameterDetails = (data, selectedTaskDetails, valueType) => {
   const displayNameVal = (d) => d.unique_display_name ? d.unique_display_name : d.disp_name;
-  return data.map((d, index) => {
+  return data.sort((a, b) => {
+    /*
+    Since parameters can have same group_order and param_order when they are part of different
+    rooms in Req study, sorting of room parameter need to be handled in a special way. This special way will be needed
+    until we define a concept of sub_group_order to differentiate between parameters of different rooms in the data model.
+    */
+    if (a?.param_path.includes(TSEMODEL_KEYS.ROOM_HALL) && b?.param_path.includes(TSEMODEL_KEYS.ROOM_HALL)) {
+      return a?.param_path.localeCompare(b?.param_path);
+    } else return 0;
+  }).map((d, index) => {
     const displayName = displayNameVal(d);
     const bidningStrValue = convertBindingValueToString(d.value);
     return {
