@@ -595,7 +595,7 @@ const WorkspaceHeaderView = (props) => {
                 onContainerCreation={() => { }}
               />
 
-              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) && (
+              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
                 <>
                    <HvButtonWrapper {...AccessData.publishStudyBtn}
                     category="semantic"
@@ -626,7 +626,7 @@ const WorkspaceHeaderView = (props) => {
                     </HvButton>
                   )}
                 </>
-              ) }
+              ) : ''}
             </div>
           </HvGrid>
         </HvGrid>
