@@ -341,7 +341,9 @@ const ProjectDashboard = (props) => {
       const archiveUnArchive = isArchived ? unArchivedButton : archivedButton;
       dropDownMenus = [...dropDownMenus, archiveUnArchive]
     }
-    dropDownMenus=[...dropDownMenus,leaveProjectButton]
+    if(isProjectMember){
+      dropDownMenus=[...dropDownMenus,leaveProjectButton]
+    }
   }
 
   return (
