@@ -261,6 +261,16 @@ const useStyles = makeStyles((theme) => ({
       maxWidth: "16px"
     },
   },
+  shortNameStation1IncreasePadding: {
+    padding: "11px 3px 0 0",
+    maxWidth: "16px"
+  },
+  shortNameStationDecreasePadding: {
+    "&:first-child": {
+      padding: "28px 3px 0 0",
+      maxWidth: "16px"
+    },
+  },
   toggleStyle: {
     marginTop: -2,
     marginLeft: 15,
@@ -457,7 +467,13 @@ function CreateNewProject(props) {
     return stations.map((element, index) => {
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
-      
+      const getClassName = (index, hasActionsAccess, styling) => {
+        if (index === 0) {
+          return hasActionsAccess ? styling.shortNameStation : styling.shortNameStationDecreasePadding;
+        } else {
+          return hasActionsAccess ? styling.shortNameStation1 : styling.shortNameStation1IncreasePadding;
+        }
+      };
       return (
         <HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
           <HvGrid
@@ -467,16 +483,12 @@ function CreateNewProject(props) {
               index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
             }
           >
-            <HvGrid
-              item
-              className={
-                index === 0
-                  ? styling.shortNameStation
-                  : styling.shortNameStation1
-              }
-            >
-              S{`${[index + 1]}`}
-            </HvGrid>
+           <HvGrid
+                item
+                className={getClassName(index, hasActionsAccess, styling)}
+              >
+                S{`${[index + 1]}`}
+              </HvGrid>
             <HvGrid item md={3}>
                 <Controller
                   name={"stationCountry" + [index]}
