@@ -27,8 +27,13 @@ const useControlPermissionService = () => {
         }
         return controlPermissions?.[accessId] || false;
     };
+
+    // this function to be used where isContextOutdated is true
+    const getControlPermissionWithoutContextOutdated = (accessId) => {
+        return controlPermissions?.[accessId] || false;
+    }
  
-    return { getControlPermission, userRolePermissions };
+    return { getControlPermission, userRolePermissions, getControlPermissionWithoutContextOutdated };
 };
  
 export default useControlPermissionService;

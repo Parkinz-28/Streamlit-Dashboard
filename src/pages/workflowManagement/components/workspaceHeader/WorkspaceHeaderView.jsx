@@ -11,7 +11,7 @@ import {
   HvGrid
 } from "@hitachivantara/uikit-react-core";
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
-import { CompletedStep, Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
+import { Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {Breadcrumbs} from '@mui/material';
@@ -32,7 +32,6 @@ import TaskUpgrade from './dialog/TaskUpgrade';
 import { HvButtonWrapper, HvTypographyWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
-import { AccessType } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   appBorder: {
@@ -237,12 +236,6 @@ const useStyles = makeStyles((theme) => ({
   obsoleteVersionText: {
     color: theme.hv.palette.semantic.sema4
   },
-  hidePublishBtn: {
-    display: 'none'
-  },
-  hideVersionBtn: {
-    display: 'none'
-  },
   loaderDisplay: {
     padding: "0 2px 0 2px"
   },
@@ -350,8 +343,8 @@ const WorkspaceHeaderView = (props) => {
       item?.type === AGGREGATOR[0]
   ).length;
 
-  const { getControlPermission }=useControlPermissionService();
-  const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
+  const { getControlPermission, getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.canvasAccess.accessId);
 
   const projectName = useSelector(
     (state) => state?.workspaceStore?.selectedProject?.projectName
@@ -421,8 +414,7 @@ const WorkspaceHeaderView = (props) => {
       label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
-      name: NEW_VERSION,
-      disabled: !getControlPermission(AccessData.newVersionBtn.accessId)
+      name: NEW_VERSION
     },
     {
       label: <HvTypography id="version-history-label">{t("VersionHistoryLabel")}</HvTypography>,
@@ -474,7 +466,7 @@ const WorkspaceHeaderView = (props) => {
       disabled: workSpaceNodes?.length === 0 
       || isWorkSpaceContainsAggIntOnly === 0 
       && isWorkSpaceContainsTaskOnly === 0 
-      || !getControlPermission(AccessData.exportCanvas.accessId),
+      || !getControlPermissionWithoutContextOutdated(AccessData.exportCanvas.accessId),
     },
   ];
 
@@ -491,26 +483,6 @@ const WorkspaceHeaderView = (props) => {
       name: VERSION_HISTORY,
     }
   ];
-
-  const renderDropDownForViewerRole = (props) => {
-    return isViewerRole ? (
-      <HvDropDownMenu
-        disabled={showTemplatePopup}
-        dataList={dropdownListForViewerRole}
-        id={"app-bar-drop-down-menu"}
-        classes={{
-          menuList: classes.deleteIcon,
-          container: classes.dropDownMenu,
-        }}
-        onClick={(e, item) => onCanvasMenuOptionClick(item)}
-        onToggle={() => props.setDropDownOpen(!props.dropDownOpen)}
-        disablePortal={true}
-        keepOpened={false}
-        onContainerCreation={() => { }}
-        className={''}
-      />
-    ) : <></>;
-  };
 
   const getVersionDropdownStyle = () => {
     let style;
@@ -608,7 +580,7 @@ const WorkspaceHeaderView = (props) => {
               ></HvDropdown>
               <HvDropDownMenu
                 disabled={ !isProjectArchived && showTemplatePopup}
-                dataList={dropdownList}
+                dataList={isViewerRole ? dropdownListForViewerRole : dropdownList}
                 id={"app-bar-drop-down-menu"}
                 classes={{
                   root:classes.divider,
@@ -620,10 +592,9 @@ const WorkspaceHeaderView = (props) => {
                 disablePortal={true}
                 keepOpened={false}
                 onContainerCreation={() => { }}
-                className={isViewerRole ? classes.hideVersionBtn : ''}
               />
 
-              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
+              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) && (
                 <>
                   <img src={ICONS.FRAME} className={classes.dividerStyling} />
                   {!isPublished || isEyeCanvasPublished === true ? (
@@ -631,7 +602,7 @@ const WorkspaceHeaderView = (props) => {
                       andAccess={showTemplatePopup || isCanvasLocked}
                       startIcon={<Deploy color={"atmo1"} />}
                       id={"publish-study-btn"}
-                      className={isViewerRole ? classes.hidePublishBtn : classes.publishButton}
+                      className={classes.publishButton}
                       category="primary"
                       aria-label="Play"
                       onClick={handlePublishDialog}
@@ -651,7 +622,7 @@ const WorkspaceHeaderView = (props) => {
                     </HvButton>
                   )}
                 </>
-              ) : renderDropDownForViewerRole(props)}
+              ) }
             </div>
           </HvGrid>
         </HvGrid>

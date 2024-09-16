@@ -7,13 +7,13 @@ import {
   HvDialogActions,
   HvButton,
   HvDropdown,
-  HvTypography
+  HvTypography,
+  HvTextArea
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
-import { HvTextAreaWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 
@@ -171,8 +171,8 @@ const NewVersionPopup = (props) => {
     charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   } = useNewVersionPopup(props);
 
-  const { getControlPermission }=useControlPermissionService();
-  const hasAccessPermission = getControlPermission(AccessData.newVersionNote.accessId);
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.newVersionNote.accessId);
 
   const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
   const obsoleteVersionClass = (data) => {
@@ -220,7 +220,7 @@ const NewVersionPopup = (props) => {
         {t("newVersion")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        <HvTextAreaWrapper {...AccessData.newVersionNote}
+        {hasAccessPermission && <HvTextArea
           label={t("VERSIONNOTES")}
           multiline
           rows={4}
@@ -233,7 +233,7 @@ const NewVersionPopup = (props) => {
           maxCharQuantity={1500}
           hideCounter={true}
           id= "new-version-note"
-        />
+        /> }
         <div className={classes.canva} >{t("CANVAS")}</div>
         <div className={classes.buttonContainer} id = "new-version-canvas">
           <div className={classes.flexx}>
@@ -332,11 +332,11 @@ const NewVersionPopup = (props) => {
           {t("Cancel")}
         </HvButton>
         {charCount > 1500 ? (
-          <HvButtonWrapper {...AccessData.newVersionNote} id="based-version-btn">{t("CreateVersion")}</HvButtonWrapper>
+          hasAccessPermission && <HvButton {...AccessData.newVersionNote} id="based-version-btn">{t("CreateVersion")}</HvButton>
         ) : (
-          <HvButtonWrapper {...AccessData.newVersionNote} onClick={handleCreateVersionAction} id="based-version-btn">
+          hasAccessPermission && <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
             {t("CreateVersion")}
-          </HvButtonWrapper>
+          </HvButton>
         )}
       </HvDialogActions>
     </HvDialog>
