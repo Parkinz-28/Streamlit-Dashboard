@@ -48,6 +48,7 @@ const useDataBinding = (props) => {
   
   const [buttonLoader, setButtonLoader] = useState(false);
   const [path, setPath] = useState("");
+  const [sourceName ,setSourceName] = useState("");
   const [origin, setOrigin] = useState();
   const [paramId, setParamId] = useState();
   const [output, setOutput] = useState({});
@@ -84,11 +85,9 @@ const useDataBinding = (props) => {
   }));
 
   const {workSpaceSliceInfo, workspaceId} = useSelector(getWorkSpaceSliceInfo);
-  const isGatorVectorValidationRequired = useSelector(
+  const isGatorVectorValidationRequired = useSelector(    
     (state) =>state.gatorStore?.gatorRenderData?.is_vector_validation
   );
-  
-
 
   const { suggestedVariables, suggestedVariablesSource } = useSelector(
       (state) => {
@@ -413,7 +412,7 @@ const useDataBinding = (props) => {
   const setTaskNodeParameter = () => {
     const index = paramId;
     const path = output[index].param_key;
-    const name = output[index].unique_display_name ? output[index].unique_display_name : output[index].disp_name;
+    setSourceName(output[index].unique_display_name ? output[index].unique_display_name : output[index].disp_name)
     setPath(path);
     setValue(BIND_VALUE, output[index].value);
     const targetValue = convertBindingValueToString(output[index].value);
@@ -503,6 +502,7 @@ const useDataBinding = (props) => {
     props.setSourceNodeName("");
   };
 
+
   const checkVectorValidationRequired = (sourceParamValue) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = props.parameterDetails?.value?.InputParameterDimensionType === '1D' ||  props.parameterDetails?.value?.InputParameterDimensionType === '2D'
@@ -535,7 +535,8 @@ const useDataBinding = (props) => {
         sourceParamUnitValue,
         sourceNodeId,
         origin,
-        setButtonLoader
+        setButtonLoader,
+        sourceName
       );
     }
   };

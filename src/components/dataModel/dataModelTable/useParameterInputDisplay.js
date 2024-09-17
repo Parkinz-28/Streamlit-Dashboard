@@ -82,7 +82,7 @@ const useParameterInputDisplay = (props) => {
   );
 
   const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
-  
+
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
@@ -138,7 +138,7 @@ const useParameterInputDisplay = (props) => {
     sourceNodeId,
     origin,
     setButtonLoader,
-    _name = ""
+    name,
   ) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
@@ -175,7 +175,8 @@ const useParameterInputDisplay = (props) => {
             : parseFloat(sourceParamValue),
         origin: origin,
         sourceUnit: sourceParamUnitValue,
-        valueType: parameterDetails?.value?.value_type
+        valueType: parameterDetails?.value?.value_type,
+        name: name 
       };
 
       const newValue = {

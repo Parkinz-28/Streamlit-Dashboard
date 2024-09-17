@@ -173,7 +173,7 @@ const useGatorDataModel = (props) => {
         sourceNodeId,
         origin,
         setButtonLoader,
-        _name = ""
+        name
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {
@@ -195,6 +195,7 @@ const useGatorDataModel = (props) => {
         }
 
         const aliasesData = {
+            name:name,
             sourceNodeId: parseInt(sourceNodeId),
             path: boundpath,
             sourceValue: aliasesSourceValue(sourceParamValue),
