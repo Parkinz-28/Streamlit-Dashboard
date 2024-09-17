@@ -27,6 +27,7 @@ function DropDownControl(props) {
       disabled={props?.isEnabled}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
+      disablePortal={true}
       values={dropDownOptions?.map((option) => {
         return {
           label: option,
