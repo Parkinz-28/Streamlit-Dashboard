@@ -44,22 +44,17 @@ query GetPinnedProjects($userid: uuid!, $status:  String) {
 }
 `;
 
-export const GET_ASSIGNED_TO_YOU_PROJECTS = gql`
-query GetAssignedToYouProjects($userid: uuid!, $status:  String) {
-  member_project_role(where: {_and: {user_id: {_eq: $userid}, 
-  view_project: {status: {_eq: $status}}}},
-  order_by : [{view_project:{updated_at:desc_nulls_last},project_id:desc}]
-  distinct_on:project_id
-  )
-{
-  project:view_project{
+ export const GET_ASSIGNED_TO_YOU_PROJECTS = gql`
+  query GetAssignedToYouProjects($userid: uuid!, $status: String) {
+  member_project_role(where: {_and: {user_id: {_eq: $userid}, view_project: {status: {_eq: $status}}}}, order_by: [{view_project: {updated_at: desc_nulls_last}, project_id: desc}], distinct_on: project_id) {
+    project: view_project {
       project_id
       project_name
       short_name
       status
       updated_at
-      visibility:project_status
-      pinned_projects:pinned_project(where: {user_id: {_eq:$userid}}) {
+      visibility: project_status
+      pinned_projects: pinned_project(where: {user_id: {_eq: $userid}}) {
         project_id
       }
       project_stage {
@@ -68,9 +63,9 @@ query GetAssignedToYouProjects($userid: uuid!, $status:  String) {
         background_color
       }
     }
+    project_role
   }
-}
-`;
+}`;
 
 export const SEARCH_PROJECTS = gql`
 query GetProjectByShortNameAndProjectName($projectName: String!, 

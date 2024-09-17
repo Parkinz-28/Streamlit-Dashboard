@@ -40,7 +40,7 @@ export const AccessData = {
     newProject: { accessId: "newProject", accessType: AccessType.visibility },
     projectDialog: { accessId: "projectDialog", accessType: AccessType.enablement },
     removeStation: { accessId: "removeStation", accessType: AccessType.visibility },
-    duplicateProject: { accessId: "DUPLICATE_PROJECT", accessType: AccessType.enablement },
+    duplicateProject: { accessId: "DUPLICATE_PROJECT", accessType: AccessType.visibility },
     unArchive: { accessId: "unarchive", accessType: AccessType.enablement },
     addMember: { accessId: "add-member", accessType: AccessType.visibility },
     revokeMember: { accessId: "revoke-member", accessType: AccessType.visibility },

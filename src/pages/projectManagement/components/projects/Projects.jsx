@@ -120,7 +120,7 @@ function Projects({
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {projects?.map((e, index) => {
             if (e.project) {
-              return projectCardDisplay(e.project, index);
+              return projectCardDisplay(e.project, index, e.project_role);
             }
             return <></>; // Skip rendering if project is null
           })}

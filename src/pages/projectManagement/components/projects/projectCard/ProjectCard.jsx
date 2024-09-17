@@ -30,13 +30,13 @@ import {
   ARCHIVE,
   DUPLICATE_PROJECT,
   PENDING_VISIBILITY,
-  ROLE_PRIVILEGES,
+  OWNER,
+  EDITOR
 } from "@core/constants";
 import ProjectStatus from "./ProjectStatus";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
-import { checkPrivileges } from "@core/utilities/privileges";
 import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 
@@ -47,7 +47,8 @@ function ProjectCard({
   setIsPinnedClicked,
   allProjectsRefetch,
   studiesData,
-  assignedToYouProjectsRefetch
+  assignedToYouProjectsRefetch,
+  projectRole
 }) {
   const { t } = useTranslation();
   const {
@@ -63,7 +64,6 @@ function ProjectCard({
     handleGroups,
     openDuplicateConfirmationDialog,
     setOpenDuplicateConfirmationDialog,
-    roles,
     openProjectInfo,
     projectTitleRef,
     overflowActive,
@@ -278,19 +278,17 @@ function ProjectCard({
       }
   }
 
-  const dropDownMenus = checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT) &&
-  data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase()
-    ? [
-      projectStatusData(data.status) 
-      ]
-    : [
-      {
-        id: DUPLICATE_PROJECT,
-        label: t("DuplicateProjectLabel"),
-        icon: <img alt="" src={ICONS.DUPLICATE} />,
-      },
-      projectStatusData(data.status) 
-      ];
+  const duplicateProjectMenuBtn = {
+    id: DUPLICATE_PROJECT,
+    label: t("DuplicateProjectLabel"),
+    icon: <img alt="" src={ICONS.DUPLICATE} />,
+  }
+ 
+  let dropDownMenus = [duplicateProjectMenuBtn];
+  if(projectRole === OWNER || projectRole === EDITOR ){
+    dropDownMenus = [...dropDownMenus, projectStatusData(data.status)]
+  }
+  
 
   const displayTags = (tagData, maxTagNum) => {
     let tagDetails = [];
@@ -503,7 +501,8 @@ ProjectCard.propTypes = {
       name: PropTypes.string,
       fore_color: PropTypes.string,
       background_color: PropTypes.string,
-    })
+    }),
+    projectRole: PropTypes.string
   })
 };
 

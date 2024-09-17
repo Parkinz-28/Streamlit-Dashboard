@@ -6,6 +6,7 @@ import {
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
+  HvButton
 } from "@hitachivantara/uikit-react-core";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
@@ -285,7 +286,7 @@ function ParameterInputDisplay(props) {
                 }
               }}
             >
-              <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+              <HvButton
                 classes={{root: styling.bindedBtnStyle}}
                 className={styling.bindingBtnStyle}
                 category="ghost"
@@ -294,7 +295,7 @@ function ParameterInputDisplay(props) {
               }}
               >
                  <img alt="binded-value" src={ICONS.AMPERSAND} />
-              </HvButtonWrapper>
+              </HvButton>
             </HvTypographyWrapper>
           </HvTooltip>
         }
