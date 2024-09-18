@@ -606,7 +606,7 @@ const useCreateNewProject = (props) => {
     }
     
     let getNewProjectResponse;
-    if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty && !loading ) {
+    if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty ) {
         getNewProjectResponse = createNewProject({
           variables: {
             projectid: !isNewProject ? props.projectId : null,
