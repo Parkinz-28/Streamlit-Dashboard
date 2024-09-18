@@ -729,7 +729,8 @@ const useCreateNewProject = (props) => {
     isStandardApproved,
     userRolePermissions,
     getControlPermission,
-    projectRole
+    projectRole,
+    loading
   };
 };
 
