@@ -229,16 +229,32 @@ export const resolveTooltipAliases = (parameterName, inputMetaData) => {
 
 export const getAliasesData = (parameterName, inputMetaData) => {
   const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
-  const path = inputMetaData?.aliases?.[bindingKey]?.path;
-  const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
-  const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
-  const sourceUnit = inputMetaData?.aliases?.[bindingKey]?.sourceUnit;
-  const origin = inputMetaData?.aliases?.[bindingKey]?.origin;
-  const valueType = inputMetaData?.aliases?.[bindingKey]?.valueType;
-  const name = inputMetaData?.aliases?.[bindingKey]?.name;
-  const sourcePath = inputMetaData?.aliases?.[bindingKey]?.sourcePath;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name, sourcePath:sourcePath};
-}
+  const {
+    path,
+    sourceValue: value,
+    sourceNodeId,
+    sourceUnit,
+    origin,
+    valueType,
+    name,
+    sourcePath,
+    columnSourceDisplayName,
+    sourceParamDisplayName
+  } = inputMetaData?.aliases?.[bindingKey] || {};
+
+  return {
+    path,
+    value,
+    sourceNodeId,
+    sourceUnit,
+    origin,
+    valueType,
+    name,
+    sourcePath,
+    columnSourceDisplayName,
+    sourceParamDisplayName
+  };
+};
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
   const bindingKey = parameterName?.replace("[[", "").replace("]]", "");

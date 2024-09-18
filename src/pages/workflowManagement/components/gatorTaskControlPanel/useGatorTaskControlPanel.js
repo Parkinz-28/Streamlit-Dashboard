@@ -489,7 +489,9 @@ const useGatorTaskControlPanel = (props) => {
             sourceValue: convertBindingValueToString(map?.source_value),
             origin: map?.source_type,
             sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
-            valueType: map?.value_type || null
+            valueType: map?.value_type || null,
+            columnSourceDisplayName: map?.column_source_display_name,
+            sourceParamDisplayName: map?.source_param_key_displayname
           };
 
           const newAliasNumber = existingAliases + 1;
