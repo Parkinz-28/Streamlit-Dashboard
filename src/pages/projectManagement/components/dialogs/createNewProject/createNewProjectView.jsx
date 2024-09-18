@@ -932,9 +932,8 @@ function CreateNewProject(props) {
               }}
               category="primary"
               type="submit"
-              disabled = {loading}
               > 
-              {loading ? <HvLoading small/> :  isNewProject ? t("CreateProject") : t("Done") }
+              {loading ? <HvLoading color="white" small/> :  isNewProject ? t("CreateProject") : t("Done") }
             </HvButton>
           </HvDialogActions>
           }

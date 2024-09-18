@@ -590,7 +590,7 @@ const useCreateNewProject = (props) => {
 
   //Function to send Study data from to server.
   const onSubmit = (data) => {
-    if (errors.length) {
+    if (errors.length || loading) {
       return;
     }
 
@@ -606,7 +606,7 @@ const useCreateNewProject = (props) => {
     }
     
     let getNewProjectResponse;
-    if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty ) {
+    if (stationsValue?.length >= 1 && studiesId?.length >= 1 && isDirty && !loading ) {
         getNewProjectResponse = createNewProject({
           variables: {
             projectid: !isNewProject ? props.projectId : null,
