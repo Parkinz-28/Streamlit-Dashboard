@@ -246,12 +246,22 @@ function GatorDataModel(props) {
       fontSize: "12px",
       fontWeight: 400,
       width: "max-content",
-      textAlign: "center",
-      minWidth: 30,
-      maxWidth: "300px",
-      padding: "6px 0px 5px 4px",
+      /*
+      The below number is calculated by assuming 0.6em as average character width * 4 characters.
+      4 characters is a good number to make most of the gui units to display in a nice way.
+      */
+      maxWidth: "2.4em",
       overflow: "hidden",
       textOverflow: "ellipsis",
+      justifyContent: "left",
+      whiteSpace: "nowrap",
+      boxSizing: "border-box",
+      alignItems: "center",
+      display: "flex",
+      flex: "auto",
+    },
+    guiunitTooltip: {
+      textAlign: "center"
     },
     firstColumn: {
       textAlign: "left",
@@ -394,18 +404,25 @@ function GatorDataModel(props) {
       letterSpacing: "0.36px",
     },
     bindingParam: {
-      margin: "8px 0px",
       alignItems: "center",
       fontWeight: 400,
       display: "flex",
       fontStyle: "normal",
-      paddingRight: "28px",
       width: "max-content",
-      minWidth: 62,
-      justifyContent: "center",
-      maxWidth: "300px",
+      minWidth: 57,
+      marginRight: "5px",
+      /*
+      The below number is calculated by assuming 0.6em as average character width * 4 characters.
+      4 characters is a good number to make most of the gui units to display in a nice way.
+      */
+      maxWidth: "2.4em",
+      justifyContent: "left",
       overflow: "hidden",
-      textOverflow: "ellipsis"
+      textOverflow: "ellipsis",
+      boxSizing: "border-box",
+      whiteSpace: "nowrap",
+      flex: "auto",
+      alignSelf: "stretch",
     },
     headerStyle: {
       position: "sticky",
@@ -1047,6 +1064,7 @@ function GatorDataModel(props) {
                                     <HvOverflowTooltip
                                       data={param.guiunit}
                                       placement="top"
+                                      className={classes.guiunitTooltip}
                                     />
                                   }
                                 ></HvLabel>
@@ -1170,6 +1188,7 @@ function GatorDataModel(props) {
                                 <HvOverflowTooltip
                                   data={param.guiunit}
                                   placement="top"
+                                  className={classes.guiunitTooltip}
                                 />
                               }
                               className={classes.labelParameter}
