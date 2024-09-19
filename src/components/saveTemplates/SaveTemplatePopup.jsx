@@ -113,7 +113,8 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 const SaveTemplatePopup = (props) => {
-  const { userRolePermissions } =  useControlPermissionService();
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated } =  useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
   const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
@@ -193,10 +194,10 @@ const SaveTemplatePopup = (props) => {
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
   const requestMessage = `${t("RequestTemplateMsg")}.`
-   const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
+  const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open && hasAccessPermission} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
@@ -310,7 +311,8 @@ SaveTemplatePopup.propTypes = {
   status: PropTypes.string,
   enable: PropTypes.bool,
   onSubmit: PropTypes.func,
-  setIsPublicChanged: PropTypes.func
+  setIsPublicChanged: PropTypes.func,
+  open: PropTypes.bool
 };
 
 export default React.memo(SaveTemplatePopup);
