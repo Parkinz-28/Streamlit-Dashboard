@@ -104,7 +104,6 @@ const WorkSpaceCanvas = (props) => {
         searchParams,
         selectedNode,
         workspaceloading,
-        setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
         isAggregatorPanelDirty,
@@ -194,7 +193,6 @@ const WorkSpaceCanvas = (props) => {
                             initialClickedData={initialClickedData}
                             closAggregatorPanel={closAggregatorPanel}
                             isAggregatorPanelOpen={isAggregatorPanelOpen}
-                            setNewNodesFromResponse={setNewNodesFromResponse}
                             dropDownOpen={dropDownOpenHeader}
                             setDropDownOpen={setDropDownOpenHeader}
                             onHomeClick={redirectToHome}

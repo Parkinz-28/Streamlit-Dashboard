@@ -111,7 +111,7 @@ const useWorkspaceHeader = (props) => {
   const handleStudyTabsChange = (data) => {
     let index = data?.key;
     dispatch(updateIsPublished(false));
-    props.setNewNodesFromResponse(true)
+
     props.setShowPaneContext(false);
     if (data?.study_id !== props.studyId && majorVersion.length === undefined) {
       dispatch(displayTemplates(false));
@@ -181,7 +181,6 @@ const useWorkspaceHeader = (props) => {
 
   const handleVersionCreation = () => {
     props.setOpenDrawer(false)
-    props.setNewNodesFromResponse(true)
     props.setShowPaneContext(false);
     if (props.isDirty) {
       props.headerChangeHandler(DROPDOWN_VERSION, true);
@@ -201,7 +200,6 @@ const useWorkspaceHeader = (props) => {
 
   const handleVersionChange = (selectedVersion) => {
     props.setOpenDrawer(false)
-    props.setNewNodesFromResponse(true)
     if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
       return;
     } else {
