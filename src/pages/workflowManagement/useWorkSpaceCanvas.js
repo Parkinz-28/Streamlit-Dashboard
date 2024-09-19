@@ -1415,14 +1415,13 @@ const useWorkSpaceCanvas = () => {
             let textNodeId = [contextNode?.id]
             const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
             reactFlowInstance.setNodes(removingDeletedNode);
-            deleteDependentNode(textNodeId)
+            let isTextNode = true
+            deleteDependentNode(textNodeId,isTextNode)
         }
         
         //MULTIPLE NODES AND EDGES TO BE DELETED
         if (Array.isArray(nodeID)) {
-            let newEdhesArray = getAlledges?.filter(obj1 => !allFoundEdges.some(obj2 => obj2.id === obj1.id));
             let newNodesData = reactFlowInstance?.getNodes()?.filter(item => !allSelectedNodes.includes(item.id));
-            reactFlowInstance?.setEdges(newEdhesArray)
             reactFlowInstance?.setNodes(newNodesData)
             dispatch(controlPanelClose());
             let idConvertArray = [nodeID]
@@ -1764,9 +1763,11 @@ const useWorkSpaceCanvas = () => {
     };
 
     function useCloseIfOutsideWindow(ref) {
-        const NodeType = contextNode?.type !== NODE_TEXT;
         useEffect(() => {
             function handleClickOutside(event) {
+                if (!ref?.current) return;
+
+                const NodeType = contextNode?.type !== NODE_TEXT;
                 if (
                     ref.current &&
                     !ref.current.contains(event.target) &&
@@ -1775,9 +1776,10 @@ const useWorkSpaceCanvas = () => {
                     setAddText(false);
                 }
                 if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-                    let className = event?.target?.className?.split(" ")
-                    let filteredClasses = className?.filter((data) => data === TEXT_NODE_FONT_SIZE)
-                    if (filteredClasses?.length === 0) {
+                    let className = typeof event?.target?.className === 'string' ? event.target.className.split(" ") : [];
+                    let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE);
+
+                    if (filteredClasses.length === 0) {
                         setAnchorEl(false);
                     }
                 }
@@ -1786,8 +1788,9 @@ const useWorkSpaceCanvas = () => {
             return () => {
                 document.removeEventListener("mousedown", handleClickOutside);
             };
-        }, [ref, addText]);
+        }, [ref, addText, contextNode, setAddText, setAnchorEl]);
     }
+    
     useEffect(() => {
         if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isPublishButtonClicked || workSpaceSliceInfo.isDashboardButtonClicked || workSpaceSliceInfo.isStudyClicked)) {
             handleConfirmationModal()
@@ -1822,7 +1825,7 @@ const useWorkSpaceCanvas = () => {
     }, [isDirty, isAggregatorPanelDirty]);
 
 
-    const deleteDependentNode = (nodeId) => {
+    const deleteDependentNode = (nodeId,isTextNode) => {
         let nodeIdArrayToString = nodeId.join(',');
         const payload = {
             workspaceid: currentWorkspaceId,
@@ -1832,32 +1835,15 @@ const useWorkSpaceCanvas = () => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             deleteNodeRequest(token, payload)
-                .then((res) => {
-                    if (res?.data?.workspace_jsonb.edges.length > 0 || res?.data?.workspace_jsonb.nodes.length > 0) {
-                        let newEdges = res?.data?.workspace_jsonb.edges
-                        let newNodeData = res?.data?.workspace_jsonb.nodes
-                        const newData = newNodeData.map((element) => ({
-                            ...element,
-                            data: {
-                                ...element.data,
-                                textNodeHandler,
-                                reactFlowInstance,
-                                setTaskNodeText,
-                                setTaskNodeId,
-                            },
-                        }));
-                        if (nodeId.length > 1) {
-                            displaySuccessSnackBar(t("tasksDeleted"));
-                        }
-                        else {
-                            displaySuccessSnackBar(t("taskDeleted"));
-                        }
-                        reactFlowInstance.setNodes(newData);
-                        reactFlowInstance.setEdges(newEdges);
+                .then(() => {
+                    if(isTextNode){
+                        displaySuccessSnackBar(t("TextDeleted"));
                     }
-                    else {
-                        dispatch(controlPanelClose());
-                        unSelectAllNodes();
+                    else if (Array.isArray(nodeId[0]) && nodeId[0]?.length > 1) {
+                        displaySuccessSnackBar(t("tasksDeleted"));
+                    }
+                    else if(nodeId) {
+                        displaySuccessSnackBar(t("taskDeleted"));
                     }
                 })
         });
