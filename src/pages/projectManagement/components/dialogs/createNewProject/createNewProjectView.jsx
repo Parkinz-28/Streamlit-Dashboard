@@ -436,6 +436,12 @@ function CreateNewProject(props) {
     );
   });
 
+  const createProjectLabel = () =>{
+    return (
+      isNewProject ? t("CreateProject") : t("Done")
+    );
+  }
+
 
   const renderStationName = (element, index, name) => {
     return (
@@ -932,7 +938,7 @@ function CreateNewProject(props) {
               category="primary"
               type="submit"
               > 
-              {loading ? <HvLoading color="white" small/> :  isNewProject ? t("CreateProject") : t("Done") }
+              {loading ? <HvLoading color="white" small/> : createProjectLabel() }
             </HvButton>
           </HvDialogActions>
           }
