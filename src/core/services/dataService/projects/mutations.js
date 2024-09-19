@@ -5,6 +5,10 @@ export const CREATE_PROJECT = gql`
     fn_manage_project(args: {project_details: $projectDetails, projectid: $projectid}) {
       project_id
       project_name
+      visibility
+      project_member{
+        project_role
+      }
     }
   }
 `;

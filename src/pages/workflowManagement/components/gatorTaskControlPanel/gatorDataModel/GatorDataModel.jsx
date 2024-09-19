@@ -518,6 +518,12 @@ function GatorDataModel(props) {
     },
     autoBindIcon: {
       cursor:'pointer'
+    },
+    bindingBtn: {
+      minWidth:'32px',
+      "&:hover": {
+        background: theme.hv.palette.accent.acce7
+      },
     }
   }));
   const classes = useStyles();
@@ -687,6 +693,7 @@ function GatorDataModel(props) {
                         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                           variant="ghost"
                           onClick={() => autoBindClickHandler(column)}
+                          className={classes.bindingBtn}
                           startIcon={
                             <img
                               alt=""

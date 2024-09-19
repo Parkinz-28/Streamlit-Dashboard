@@ -214,7 +214,6 @@ const useStyles = makeStyles((theme) => ({
   },
   singleDropDown: {
     width: 221,
-    zIndex: 1,
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "31px",

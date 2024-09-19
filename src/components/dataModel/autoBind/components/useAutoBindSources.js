@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
 import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
-import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE } from '@core/constants';
+import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE, NODE_TASK } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
  
@@ -35,7 +35,7 @@ const useAutoBindSources = (props) => {
             }
         }
     );
-    console.log(shouldRefreshParameterMappings)
+
     const loadParameters = () => {
         if (shouldRefreshParameterMappings) {
             dispatch(resetRefreshParameterMappings());
@@ -105,19 +105,22 @@ const useAutoBindSources = (props) => {
         dispatch(decreasePrecedence(sourceInstance));
     }
    const getBindingsCount = (sourceNode) => { 
+    const isIntegratorSelection = sourceNode?.sourceInstance?.selectedColumn !== ""; 
+    let count = 0;
+    if(sourceNode?.sourceInstance?.type === NODE_TASK || (sourceNode?.sourceInstance?.type === INTEGRATOR[0] && isIntegratorSelection)){
         const sourceNodeId = sourceNode?.sourceInstance?.nodeId; 
-        const isIntegratorSelection = sourceNode?.sourceInstance?.selectedColumn !== ""; 
         const column = sourceNode?.sourceInstance?.selectedColumnKey; 
-        const count = appliedMappings?.reduce((acc, map) => { 
+        count = appliedMappings?.reduce((acc, map) => { 
             if (map?.sourcenodeid === sourceNodeId) { 
                 if (!isIntegratorSelection || (isIntegratorSelection && map?.source_param_path?.split('.')[0] === column)) { 
                     return acc + 1; 
                 } 
             } 
                 return acc; 
-            }, 0); 
-            return count; 
-        }; 
+            }, 0);              
+        }
+        return count || 0;
+    }; 
     const openPrecedenceMenu = (item) => {
         switch (item.name) {
             case "MOVE_UP":

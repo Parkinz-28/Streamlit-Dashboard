@@ -9,7 +9,7 @@ import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
 import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
-import { RemoveDOMElement, RemoveMetaChar } from "@core/utilities/regex";
+import { RemoveDOMElement } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setPinnedProjectsData,setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -190,7 +190,7 @@ const useProjectManagement = () => {
 
   const searchProjects = (event, val) => {
     setSearchValue(val)
-    const value = val?.replace(RemoveDOMElement, "")?.replace(RemoveMetaChar, '')
+    const value = val?.trim().replace(RemoveDOMElement, "")
     if (value?.length > 0) {
       updateFilterStatusDetails();
       getProjects({ shortname: value, projectname: value, itemLabel: getSortingOptionFromLocalStorage() });

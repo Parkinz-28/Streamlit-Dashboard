@@ -175,7 +175,7 @@ function CalculateButton(props) {
               {t("NewCalculation")}
             </HvButtonWrapper>
           ) : ( !isArchivedOrPublished && !isViewerRole &&
-            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={AccessType.enablement} andAccess={checkAllStatus}
+            <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
               category="primary"
               aria-label={t("Play")}

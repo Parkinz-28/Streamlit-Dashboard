@@ -26,6 +26,7 @@ import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 import { HvButtonWrapper, HvInputLabelWrapper, HvDropdownLabelWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 
 const ProjectMemberDialog = (props) => {
@@ -76,6 +77,8 @@ const ProjectMemberDialog = (props) => {
     const classes = useStyles();
     const appStyles = defaultAppStyles();
     const { t } = useTranslation();
+    const { userRolePermissions } = useControlPermissionService();
+    const { isViewer } = userRolePermissions;
 
     const getToolTipContent = () => {
         return (
@@ -479,7 +482,7 @@ const ProjectMemberDialog = (props) => {
                                 </div>
                             </div>
                             {openAddMember && getSearchAddMemberBox()}
-                            {!isArchivedProject && isProjectOwner && renderApproveRejectRequest()}
+                            {!isArchivedProject && isProjectOwner && !isViewer && renderApproveRejectRequest()}
                             {getAllAddedMember()}
                         </div>
                     }

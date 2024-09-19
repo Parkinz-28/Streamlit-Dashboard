@@ -8,7 +8,7 @@ import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { GET_TASK_DETAILS, GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
 import { taskExecutionStatus, projectStatus } from "@core/enums";
-import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases } from '../vectorGenerator/vectorGeneratorUtil';
+import { validateVectorGenerator, getParameterVectors, resolveParamValues, updateParameterValues, resolveAliases, getModifiedMetaData } from '../vectorGenerator/vectorGeneratorUtil';
 import { DISCARD_DRAFT_CHANGES } from "@core/services/dataService/workSpace/mutations";
 import { SIPL, LIPL, OTHER_EQUIPMENTS_PH_PH_GROUP_IDS, NULL_BINDING, EMPTY_VAL, AC_DC_ARRESTER_AND_MCP_CREEPAGE_GROUP_IDS, AC_DC_ARRESTOR_GROUP_IDS, SINGLE_SPACE, UNDER_SCORE, DEFAULTVECTORTABNAME, MODEL_KEYS, GUIUNIT, isenabled, isrequired, EMPTY_VALUE, options, NODE_TASK, MINMAXTOLERANCES, ID, AC_DC_ARRESTOR_TASKIDS } from "@core/constants";
 import { setCurrentSharingParams, setInitialGeneralData, setTempInputMetaData, updateControlPanelData, updateCurrentStatus ,setToggleTableArresterWindow, setInitArresterInputData } from "./ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
@@ -40,9 +40,9 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
-  const disableMMntAddParameterBtn = getNodes().length && getNodes().filter(
+  const disableMMntAddParameterBtn = !getNodes().filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
-  );
+  ).length;
 
   const showFormulaIcon = useSelector((state) => state.workSpaceSaveInfo.showFormulaIcon);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
@@ -454,6 +454,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const handleVectorResults = (vectorGeneratorSource, metaData) => {
     let newinitValues = JSON.parse(JSON.stringify(initValues));
+    let updatedMetaData = getModifiedMetaData(newinitValues, metaData, vectorGeneratorSource);
     Object.entries(newinitValues).forEach(([paramKey, param]) => {
       if (param.isVectorGenerated) {
         newinitValues[paramKey].isVectorGenerated = false;
@@ -462,7 +463,7 @@ const useComputingTaskControlPanel = (props) => {
       }
     });
     newinitValues = updateParameterValues(JSON.parse(JSON.stringify({ ...inputJsonb })), newinitValues, vectorGeneratorSource)
-    dispatch(updateVectorDetailsInInput({ initValues: newinitValues, inputMetaData: metaData }))
+    dispatch(updateVectorDetailsInInput({ initValues: newinitValues, inputMetaData: updatedMetaData }))
   }
   /**
      * To Open the MinMax Dialog on Add Parameters click

@@ -95,7 +95,9 @@ const useGatorDataModel = (props) => {
         const result = sourceNodeDetails(item);
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${value === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
+        const hasValue = value === EMPTY_VAL ? "" : aliaseData?.sourceUnit
+        const displayName = `${aliaseData?.columnSourceDisplayName}.${aliaseData?.sourceParamDisplayName}`
+        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name: displayName}(${value} ${hasValue})`
     };
 
     //get bounded values
@@ -173,7 +175,7 @@ const useGatorDataModel = (props) => {
         sourceNodeId,
         origin,
         setButtonLoader,
-        _name = ""
+        name
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {
@@ -195,6 +197,7 @@ const useGatorDataModel = (props) => {
         }
 
         const aliasesData = {
+            name:name,
             sourceNodeId: parseInt(sourceNodeId),
             path: boundpath,
             sourceValue: aliasesSourceValue(sourceParamValue),

@@ -15,7 +15,7 @@ import RequestBanner from '@components/requestBanner/RequestBanner';
 import ApproveReject from '@components/approveReject/ApproveReject';
 import { HvButtonWrapper} from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
-import { useMsal } from "@azure/msal-react";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -136,7 +136,6 @@ const SaveTemplatePopup = (props) => {
     }
   });
   const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
-  const { instance } = useMsal();
   const onSubmit = (data) => {
     saveCanvasApi({
       variables:{
@@ -190,16 +189,15 @@ const SaveTemplatePopup = (props) => {
     props.setInputChanged(e.target.value);
     }
   }
-  const userId = instance?.getActiveAccount()?.idTokenClaims?.oid;
-  const checkVisibility = ()=>{
-  const isCreator = props?.name?.created_by === undefined || props?.name?.created_by === userId;
-    return isCreator || (bannerAccessPrivilege && isCreator);
-}
-  const isVisible = checkVisibility()
+  
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
-  const superVisible = !(isVisible || superPrivilege || !approveReject)
   const requestMessage = `${t("RequestTemplateMsg")} ${isPublicTemplate ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
+  const { userRolePermissions } =  useControlPermissionService();
+  const { isAdministrator, isSuperAdmin } = userRolePermissions;
+  const isApprovalRequest = (status) =>{
+    return status === PENDING_APPROVAL
+  }
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
@@ -210,7 +208,6 @@ const SaveTemplatePopup = (props) => {
           <HvGrid container spacing={0} className={styling.gridContainer}>
             <HvGrid item className={styling.dialogContent} md={12} lg={12} xl={12}>
               <HvInput
-                disabled={superVisible}
                 name={NAME_SCHEMA}
                 id= {"save-template-name"}
                 className={styling.inputStyle}
@@ -242,7 +239,6 @@ const SaveTemplatePopup = (props) => {
                 disableClear={true}
               />
               <HvTextArea
-                disabled={!(isVisible || superPrivilege)}
                 name={DESCRIPTION}
                 id= {"template-description"}
                 {...register(DESCRIPTION, {
@@ -274,7 +270,7 @@ const SaveTemplatePopup = (props) => {
               />
               <div>
               <HvSwitch 
-              disabled={superVisible}
+              disabled={((isAdministrator || isSuperAdmin) && isApprovalRequest(props?.name?.template_visibility_request_status) && approveReject)}
               id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
@@ -297,7 +293,7 @@ const SaveTemplatePopup = (props) => {
           />}
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButton type='submit' disabled={superVisible} id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
+         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
          : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>}
         </HvDialogActions>
     </HvDialog>

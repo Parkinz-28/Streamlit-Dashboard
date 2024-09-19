@@ -25,7 +25,8 @@ import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
 import HvDropDownMenuWrapper from "@core/controls/HvDropDownMenuWrapper";
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import { PENDING_VISIBILITY } from "@core/constants";
+import { PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE } from "@core/constants";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
@@ -291,7 +292,11 @@ const PredefinedTemplatesPopup = (props) => {
       label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
     },
   ];
-  
+  const { userRolePermissions } =  useControlPermissionService();
+  const { isStandard } = userRolePermissions;
+  const isCreator = (status) =>{
+    return status === PENDING_PUBLIC || status === PRIVATE
+  }
 
   return (
     <HvDialog
@@ -480,7 +485,8 @@ const PredefinedTemplatesPopup = (props) => {
                             )}
                           </div>
                           {
-                            <HvDropDownMenuWrapper {...AccessData.canvasAccess} accessType={AccessType.enablement}
+                            <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
+                              orAccess={(isStandard && isCreator(value?.status))}
                               id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}

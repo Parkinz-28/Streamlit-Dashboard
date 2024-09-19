@@ -23,7 +23,7 @@ import { SHOW_TAGS } from "@core/config";
 import PropTypes from "prop-types";
 import { STATION_NAME_SCHEMA, STATION_ENVIRONMENT_SCHEMA, STATION_CONFIGURATION_SCHEMA, STATION_ENVIRONMENT_ZERO, STATION_CONFIGURATION_ZERO, STUDY, PENDING_APPROVAL, PRIVATE, PUBLIC, DEFAULT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
-import { AccessData } from "@core/controlAccessIds";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 import { HvCheckBoxWrapper, HvInputLabelWrapper, HvDropdownLabelWrapper, HvButtonWrapper, HvSwitchWrapper } from "@core/controls/Wrappers";
 import ApproveReject from "@components/approveReject/ApproveReject";
@@ -261,6 +261,16 @@ const useStyles = makeStyles((theme) => ({
       maxWidth: "16px"
     },
   },
+  shortNameStation1IncreasePadding: {
+    padding: "11px 3px 0 0",
+    maxWidth: "16px"
+  },
+  shortNameStationDecreasePadding: {
+    "&:first-child": {
+      padding: "28px 3px 0 0",
+      maxWidth: "16px"
+    },
+  },
   toggleStyle: {
     marginTop: -2,
     marginLeft: 15,
@@ -398,7 +408,7 @@ function CreateNewProject(props) {
     projectPublicTemplateSwitchData = AccessData.editProjectPublicTemplateSwitch;
     projectStudiesData = AccessData.editProjectName;
   }
-  const hasActionsAccess = getControlPermission(addStationData.accessId) || (isPendingApproval && isAdministrator) ;
+  const hasActionsAccess = isProjectNotArchived && (getControlPermission(addStationData.accessId) || (isPendingApproval && isAdministrator));
 
   const projectBannerMsg = `${t("ProjectRequestMsg")} ${!isPublicProject ? PRIVATE.toLowerCase() : PUBLIC.toLowerCase()}.`
   let editStudyData = studyData?.map((study, index) => {
@@ -409,7 +419,7 @@ function CreateNewProject(props) {
         control={control}
         key={STUDY + [index]}
         render={({ field: { name } }) => (
-          <HvCheckBoxWrapper {...projectStudiesData}
+          <HvCheckBoxWrapper {...projectStudiesData} accessType={AccessType.enablement}
             andAccess={props?.selectedProjectData?.selected_studies.includes(itemId)}
             id={itemId !== "" ? itemId : index}
             className= {props?.selectedProjectData?.selected_studies.includes(itemId) ? styling.disabledCheckBox : styling.checkBox}
@@ -457,7 +467,13 @@ function CreateNewProject(props) {
     return stations.map((element, index) => {
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
-      
+      const getClassName = (index, hasActionsAccess, styling) => {
+        if (index === 0) {
+          return hasActionsAccess ? styling.shortNameStation : styling.shortNameStationDecreasePadding;
+        } else {
+          return hasActionsAccess ? styling.shortNameStation1 : styling.shortNameStation1IncreasePadding;
+        }
+      };
       return (
         <HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
           <HvGrid
@@ -467,16 +483,12 @@ function CreateNewProject(props) {
               index === 0 ? styling.parentGridStyle1 : styling.parentGridStyle
             }
           >
-            <HvGrid
-              item
-              className={
-                index === 0
-                  ? styling.shortNameStation
-                  : styling.shortNameStation1
-              }
-            >
-              S{`${[index + 1]}`}
-            </HvGrid>
+           <HvGrid
+                item
+                className={getClassName(index, hasActionsAccess, styling)}
+              >
+                S{`${[index + 1]}`}
+              </HvGrid>
             <HvGrid item md={3}>
                 <Controller
                   name={"stationCountry" + [index]}
@@ -580,7 +592,7 @@ function CreateNewProject(props) {
                   )}
                 />
             </HvGrid>
-            <HvGrid item md={3}>
+            <HvGrid item md={3}  className={styling.stationGridStyle}>
                 <Controller
                   name={STATION_CONFIGURATION_SCHEMA + [index]}
                   control={control}

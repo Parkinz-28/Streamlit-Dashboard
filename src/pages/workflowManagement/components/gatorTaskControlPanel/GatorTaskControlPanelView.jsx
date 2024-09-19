@@ -567,10 +567,10 @@ function GatorTaskControlPanelView(props) {
                     {t("AddColumn")}
                     
                   </HvButtonWrapper>
-                  <HvButton
+                  <HvButtonWrapper {...AccessData.inputPanelAccess}
                     category="semantic"
                     className={classes.splitter}
-                  ></HvButton>
+                  ></HvButtonWrapper>
                   
                   <HvButtonWrapper {...AccessData.inputPanelAccess}
                     id="autoBind-gators"
@@ -608,10 +608,10 @@ function GatorTaskControlPanelView(props) {
                   >
                     {t("Formulas")}
                   </HvButtonWrapper>
-                  {!isPublished && !isProjectArchived && <HvButton
+                  {!isPublished && !isProjectArchived && <HvButtonWrapper {...AccessData.inputPanelAccess}
                       category="semantic"
                       className={classes.splitter}
-                    ></HvButton>}
+                    ></HvButtonWrapper>}
                 </>
               )}
               {!isLoading &&
@@ -718,10 +718,10 @@ function GatorTaskControlPanelView(props) {
                   <Info />
                 </HvButton>
               }
-              <HvButton
+              <HvButtonWrapper {...AccessData.inputPanelAccess}
                 category="semantic"
                 className={classes.splitter}
-              ></HvButton>
+              ></HvButtonWrapper>
               { !isLoading && toShowHistoryDropdown() }
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}

@@ -21,6 +21,7 @@ import {
   ROLE_PRIVILEGES,
   PENDING_APPROVAL,
   PUBLIC,
+  PRIVATE,
   ARCHIVED
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
@@ -624,8 +625,8 @@ const useCreateNewProject = (props) => {
     }
     getNewProjectResponse?.then(
       (res) => {
-        const project_id = res?.data?.fn_manage_project[0]?.project_id;
-        if(userRolePermissions.isAdministrator && projectRole === null && project_id === undefined) {
+        const changedVisibility = res?.data?.fn_manage_project[0]?.visibility;
+        if(!isNewProject && userRolePermissions.isAdministrator && projectRole === null && changedVisibility === PRIVATE) {
           displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
           props.handleCreateProjectDialog(false, true, false);
         }else{

@@ -141,6 +141,7 @@ function useTemplateMain() {
     const sortTemplates = getSortTemplatesByLocalStorage(specificStudyData)  
     setState(prevState => ({
       ...prevState,
+      previousValueID: -1,
       allTemplates: sortTemplates,
       navValue: studyId,
       userSelectedNav: studyId,
