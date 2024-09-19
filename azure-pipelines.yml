@@ -82,6 +82,8 @@ stages:
     jobs:
       - job: Build
         displayName: "BuildStandard"
+        workspace:
+          clean: all
         steps:
           - template: templates/include_npm_install.yaml@Template
           - template: templates/include_sonar_prep.yaml@Template
@@ -140,6 +142,8 @@ stages:
     jobs:
     - job: Build
       displayName: "BuildNonStandard"
+      workspace:
+        clean: all
       steps:
         - template: templates/include_npm_install.yaml@Template
         - ${{ if ne(parameters.securityScan, true) }}:
