@@ -66,6 +66,15 @@ const ContextMenu = (props) => {
         visibility: "hidden",
       }
     },
+    disableRightClick:{
+      /* Added CSS to hide the right click option on canvas */
+      "& .HvBaseDropdown-inputExtensionOpen":{
+        height:'0px'
+      },
+      "& .HvBaseDropdown-anchor":{
+       width:'0px'
+      }
+    },
     baseContainer: {
       "& .HvPanel-root": {
         minWidth:"200px",
@@ -266,6 +275,7 @@ const ContextMenu = (props) => {
   return (
     <>
       <div
+        className={classes.disableRightClick}
         ref={wrapperRef}
         style={{
           left: `${position?.x - 20}px`,
