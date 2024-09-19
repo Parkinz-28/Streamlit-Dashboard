@@ -690,7 +690,7 @@
   "currentEndDate": "End date must be after or equal to current date",
   "SearchTemplates":"Search templates",
   "ApproveRequestMsg": "An administrator needs to approve to make this template",
-  "RequestTemplateMsg": "has requested to make this template",
+  "RequestTemplateMsg": "has requested to make this template public",
   "RequestProjectMsg": "has requested to make this project",
   "PendingApproval": "PendingApproval",
   "TemplateMangement":"Template Management",

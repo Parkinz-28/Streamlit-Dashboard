@@ -370,19 +370,18 @@ function CreateNewProject(props) {
     isConfigChange,
     isProjectNotArchived,
     isNewProject,
-    approvalAuthority,
     approveRequest,
     setApproveReject,
     approveReject,
     isStandardApproved,
-    userRolePermissions,
-    getControlPermission
+    isAdminOrSuper,
+    getControlPermission,
+    isAdministrator
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  const { isAdministrator } = userRolePermissions;
   const isPendingApproval = props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL;
  
   let projectNameData = AccessData.newProjectName;
@@ -800,7 +799,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                andAccess = {approvalAuthority && isPendingApproval && approveReject}
+                andAccess = {isAdminOrSuper && isPendingApproval && approveReject}
                 id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
@@ -840,7 +839,7 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>}
-              {approvalAuthority && isProjectNotArchived && isPendingApproval && approveReject && 
+              {isAdminOrSuper && isProjectNotArchived && isPendingApproval && approveReject && 
               <ApproveReject 
                 newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 

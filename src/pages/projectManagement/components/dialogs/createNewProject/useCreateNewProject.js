@@ -18,7 +18,6 @@ import {
   ENTER,
   PROJECT_UNIQUENESS_CHECK,
   ONSHORE,
-  ROLE_PRIVILEGES,
   PENDING_APPROVAL,
   PUBLIC,
   PRIVATE,
@@ -29,24 +28,23 @@ import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataServic
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { checkPrivileges } from "@core/utilities/privileges";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
   const { userRolePermissions, getControlPermission } = useControlPermissionService();
-  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const approvalAuthority = getPrivilegesData?.application[0]?.privileges.includes(ROLE_PRIVILEGES.APPROVE_REJECT_VISIBILITY_REQUEST);
+  const { isAdministrator, isSuperAdmin } = userRolePermissions;
+  const isAdminOrSuper = (isAdministrator || isSuperAdmin);
   const toggleStatus = ()=> {
     
     if(props?.selectedProjectData?.project_visibility_request_status !== PENDING_APPROVAL){
       return props?.selectedProjectData?.visibility === PUBLIC;
     }
-    if (approvalAuthority){
+    if (isAdminOrSuper){
       return props?.selectedProjectData?.visibility === PUBLIC;
     }
-    else if(!approvalAuthority) {
+    else if(!isAdminOrSuper) {
       return props?.selectedProjectData?.new_visibility_status === PUBLIC;
     } 
     else return false;
@@ -71,7 +69,7 @@ const useCreateNewProject = (props) => {
   const [isConfigChange, setIsConfigChange] = useState(false);
   const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
   const [isPublicProject, setIsPublicProject] = useState(toggleStatus);
-  const [isStandardApproved,setIsStandardApproved] = useState(!approvalAuthority && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL);
+  const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL);
   const [defaultValues, setDefaultValue] = useState({});
   const [approveReject,setApproveReject] = useState(true)
   const dispatch = useDispatch();
@@ -224,8 +222,6 @@ const useCreateNewProject = (props) => {
     }             
   }, [props?.selectedProjectData, countryList,environmentList,configurationList]);
 
-  const checkProjectId = props?.selectedProjectData?.project_id !== undefined ? props?.selectedProjectData?.project_id : 0;
-  const isEditPriviliges = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_PROJECT, checkProjectId);
   const isProjectNotArchived = props?.selectedProjectData?.status !== ARCHIVED;
   
   const compareProjectData = ()=>{
@@ -626,7 +622,7 @@ const useCreateNewProject = (props) => {
     getNewProjectResponse?.then(
       (res) => {
         const changedVisibility = res?.data?.fn_manage_project[0]?.visibility;
-        if(!isNewProject && userRolePermissions.isAdministrator && projectRole === null && changedVisibility === PRIVATE) {
+        if(!isNewProject && isAdministrator && projectRole === null && changedVisibility === PRIVATE) {
           displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
           props.handleCreateProjectDialog(false, true, false);
         }else{
@@ -666,7 +662,7 @@ const useCreateNewProject = (props) => {
   const handlePublicSwitch = ()=>{
     setIsPublicProject(!isPublicProject);
     setIsDirty(true);
-    if(!approvalAuthority) {
+    if(!isAdminOrSuper) {
       setIsStandardApproved(!isStandardApproved);
     }
   }
@@ -717,19 +713,17 @@ const useCreateNewProject = (props) => {
     handlePublicSwitch,
     isPublicProject,
     checkProjectConfigClicked,
-    isConfigChange, 
-    getPrivilegesData,
-    isEditPriviliges,
+    isConfigChange,
     isProjectNotArchived,
     isNewProject,
-    approvalAuthority,
     approveRequest,
     approveReject,
     setApproveReject,
     isStandardApproved,
-    userRolePermissions,
+    isAdminOrSuper,
     getControlPermission,
-    projectRole
+    projectRole,
+    isAdministrator
   };
 };
 
