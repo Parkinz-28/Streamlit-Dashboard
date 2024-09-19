@@ -536,6 +536,7 @@ const useFormulasDialog = (props) => {
   };
 
   const removeVariableClickHandler = (index) => {
+    let formulaVariablesDuplicate = [...formulaVariables];
     formulaVariablesDuplicate.splice(index, 1);
     dispatch(removeVariable({ value: formulaVariablesDuplicate }));
     dispatch(
