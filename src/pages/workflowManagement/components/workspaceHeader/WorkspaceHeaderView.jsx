@@ -410,13 +410,14 @@ const WorkspaceHeaderView = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const canDeleteVersion = getControlPermission(AccessData.deleteVersionLabel.accessId);
   const canSaveTemplate = getControlPermission(AccessData.saveTemplateLabel.accessId);
+  const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
   const dropdownList = [
-    {
+    ...newVersionAccess ? [{
       label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
       name: NEW_VERSION
-    },
+    }]:[],
     {
       label: <HvTypography id="version-history-label">{t("VersionHistoryLabel")}</HvTypography>,
       id: "version-history-label",
