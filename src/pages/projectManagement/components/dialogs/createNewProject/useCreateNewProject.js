@@ -586,7 +586,7 @@ const useCreateNewProject = (props) => {
 
   //Function to send Study data from to server.
   const onSubmit = (data) => {
-    if (errors.length) {
+    if (errors.length || loading) {
       return;
     }
 
@@ -723,6 +723,7 @@ const useCreateNewProject = (props) => {
     isAdminOrSuper,
     getControlPermission,
     projectRole,
+    loading,
     isAdministrator
   };
 };

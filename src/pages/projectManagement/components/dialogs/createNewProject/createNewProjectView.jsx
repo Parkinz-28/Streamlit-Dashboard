@@ -11,7 +11,8 @@ import {
   HvTypography,
   HvPanel,
   HvTooltip,
-  HvButton
+  HvButton,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -376,7 +377,8 @@ function CreateNewProject(props) {
     isStandardApproved,
     isAdminOrSuper,
     getControlPermission,
-    isAdministrator
+    isAdministrator,
+    loading
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -433,6 +435,12 @@ function CreateNewProject(props) {
       ></Controller>
     );
   });
+
+  const createProjectLabel = () =>{
+    return (
+      isNewProject ? t("CreateProject") : t("Done")
+    );
+  }
 
 
   const renderStationName = (element, index, name) => {
@@ -917,7 +925,8 @@ function CreateNewProject(props) {
             <HvButton
               id="cancel"
               category="ghost"
-              onClick={handleCancelDialog}
+              onClick={handleCancelDialog} 
+              disabled = {loading}
               >
               {t("Cancel")}
             </HvButton>
@@ -928,8 +937,8 @@ function CreateNewProject(props) {
               }}
               category="primary"
               type="submit"
-              >
-              {isNewProject ? t("CreateProject") : t("Done") }
+              > 
+              {loading ? <HvLoading color="white" small/> : createProjectLabel() }
             </HvButton>
           </HvDialogActions>
           }
