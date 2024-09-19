@@ -10,7 +10,7 @@ import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
-import { UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
     SIMPLE_POPPER,
     SMALL,
@@ -124,9 +124,7 @@ const useWorkSpaceCanvas = () => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const isUpdatePullClicked = workSpaceSliceInfo.updatePullClicked;
     const [selectedStudies, setSelectedStudies] = useState();
-    const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-    const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes } = useAutoSave();
@@ -429,7 +427,6 @@ const useWorkSpaceCanvas = () => {
                                     res?.data?.get_specific_or_latest_workspace_version[0]
                                         .workspace_id,
                             });
-                        setNewNodesFromResponse(false)
                         return newItems;
                     });
                 } else {
@@ -1408,7 +1405,6 @@ const useWorkSpaceCanvas = () => {
     //for deleting text and task nodes
     const deleteNodes = (nodeID) => {
         const getAlledges = reactFlowInstance?.getEdges();
-        let allFoundEdges = multiDeleteNodesEdges()
 
         //DELETE TEXT NODE
         if(contextNode?.type === NODE_TEXT){
@@ -1751,7 +1747,6 @@ const useWorkSpaceCanvas = () => {
 
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
-        setNewNodesFromResponse(false)
         if (workSpaceSliceInfo.projectIconClick) {
             dispatch(setProjectIconClick(false));
         }
@@ -1971,7 +1966,6 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        setNewNodesFromResponse,
         displaySuccessSnackBar,
         propsisProjectArchived,
         isPublished,
@@ -1990,7 +1984,6 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,

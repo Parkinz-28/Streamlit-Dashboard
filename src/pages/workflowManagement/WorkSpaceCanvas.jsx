@@ -110,7 +110,6 @@ const WorkSpaceCanvas = (props) => {
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
@@ -209,7 +208,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if(!saveApiStatus && (node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
+                                            if((node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
                                                 openControlPanelClick(event, node);
                                             }
                                         }}
