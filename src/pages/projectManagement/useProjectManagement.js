@@ -89,10 +89,7 @@ const useProjectManagement = () => {
   const [selectProjectTypeOption, setProjectTypeSelectOption] = useState(selectedParam);
   useEffect(() => {
     if (isHomeButtonClicked) {
-      setSearchValue("");
-      setSearchDisplay(false);
-      setDisplayFilters(false);
-      setApplyFilterData(initialFilterState);
+      resetFilters();
       dispatch(setProjectIconClick(false));
       setProjectTypeSelectOption(selectedParam);
     }
@@ -122,15 +119,19 @@ const useProjectManagement = () => {
   }, [isPinnedClicked])
 
   useEffect(() => {
-    if(selectProjectTypeOption === t("Projects")){
-      filterStatusDetails = `{${ACTIVE}}`;
-      dispatch(setFilterStatus(ACTIVE));
-    }else if(selectProjectTypeOption === ARCHIVED_PROJECTS){
-      dispatch(setFilterStatus(ARCHIVED))
-      filterStatusDetails = `{${ARCHIVED}}`;
-    }
+    const status =   selectProjectTypeOption === t("Projects") ?  ACTIVE : ARCHIVED
+    filterStatusDetails = `{${status}}`;
+    dispatch(setFilterStatus(status));
+    resetFilters();
     getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
   }, [selectProjectTypeOption]);
+
+  const resetFilters = () => {
+    setDisplayFilters(false);
+    setApplyFilterData(initialFilterState);
+    setSearchValue("");
+    setSearchDisplay(false);
+  };
   
   const getAssignedToYouProjects = () => {
     getAssignedToYouProjectsData(
@@ -189,7 +190,6 @@ const useProjectManagement = () => {
   };
 
   const searchProjects = (event, val) => {
-    setSearchValue(val)
     const value = val?.trim().replace(RemoveDOMElement, "")
     if (value?.length > 0) {
       updateFilterStatusDetails();
@@ -199,8 +199,8 @@ const useProjectManagement = () => {
   };
 
   const changeDetector = (e, value) => {
+    setSearchValue(e.target.value);
     if (value === '' || value === null) {
-      setSearchValue(value)
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
       const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0;

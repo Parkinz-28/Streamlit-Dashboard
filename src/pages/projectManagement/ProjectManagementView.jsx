@@ -203,7 +203,7 @@ function ProjectManagementView() {
             <HvInput
               id="searchALLProject"
               type="search"
-              defaultValue={searchValue}
+              value={searchValue}
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
