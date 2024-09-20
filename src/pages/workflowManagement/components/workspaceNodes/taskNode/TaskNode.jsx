@@ -17,7 +17,8 @@ import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
   NO_TAG,
-  ARCHIVED
+  ARCHIVED,
+  TASK_STATUS_DUPLICATE
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
@@ -208,7 +209,7 @@ const TaskNode = (props) => {
     popperStyle: {
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
       borderRadius: 4,
-      width: 250,
+      maxWidth: 250,
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
     },
     taskErrorTitle: {
@@ -217,6 +218,21 @@ const TaskNode = (props) => {
     },
     taskErrorMsg: {
       padding: 15,
+    },
+    taskNodeDuplicateErrorMsg: {
+      maxWidth: "170px",
+      height: "22px",
+      padding: "4px",
+      gap: "4px",
+      backgroundColor: theme.hv.palette.semantic.sema9,
+      top: '343px',
+      left : '1021px',
+      color: "#000000",
+      fontFamily: "Open Sans",
+      fontWeight: 400,
+      size: 10,
+      lineHeight: '14px',
+      letterSpacing: "0.36px",
     },
     nodeWrapper: {
       position: "relative",
@@ -328,8 +344,9 @@ const TaskNode = (props) => {
         {!statusLoading &&
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
-          statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED && (
+          (statusData?.task_instance_execution[0]?.execution_status ===
+            TASK_STATUS_FAILED ||  statusData?.task_instance_execution[0]?.invalid?.type ===
+            TASK_STATUS_DUPLICATE) && (
             <CurrentStep
               className={classes.statusIcon}
               onMouseLeave={handleClickInfoLeave}
@@ -353,15 +370,28 @@ const TaskNode = (props) => {
             },
           ]}
         >
-          <HvTypography
-            variant="selectedNavText"
-            className={classes.taskErrorTitle}
-          >
-            {t("TaskErrorTitle")}
-          </HvTypography>
-          <HvTypography variant="normalText" className={classes.taskErrorMsg}>
-            {t("TaskErrorMessage")}
-          </HvTypography>
+        {
+          statusData?.task_instance_execution[0]?.execution_status ===
+          TASK_STATUS_FAILED &&
+          <>
+            <HvTypography
+              variant="selectedNavText"
+              className={classes.taskErrorTitle}
+            >
+              {t("TaskErrorTitle")}
+            </HvTypography>
+            <HvTypography variant="normalText" className={classes.taskErrorMsg}>
+              {t("TaskErrorMessage")}
+            </HvTypography>
+          </>
+        }
+        {
+            statusData?.task_instance_execution[0]?.invalid?.type ===
+            TASK_STATUS_DUPLICATE &&
+            <HvTypography variant="normalText" className={classes.taskNodeDuplicateErrorMsg}>
+              {t("DuplicateNodeErrorMsg")}
+            </HvTypography>
+        }
         </Popper>
         {statusData?.task_instance_execution[0]?.execution_status ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
