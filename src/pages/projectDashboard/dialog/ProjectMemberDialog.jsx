@@ -24,7 +24,7 @@ import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLED
 import ProfilePic from "@components/profilePic/ProfilePic";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
-import { HvButtonWrapper, HvInputLabelWrapper, HvDropdownLabelWrapper } from "@core/controls/Wrappers";
+import { HvInputLabelWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
@@ -77,7 +77,11 @@ const ProjectMemberDialog = (props) => {
     const classes = useStyles();
     const appStyles = defaultAppStyles();
     const { t } = useTranslation();
-    const { userRolePermissions } = useControlPermissionService();
+    const { userRolePermissions, getControlPermissionWithoutContextOutdated } = useControlPermissionService();
+    const hasAccessPermissionAddMember = getControlPermissionWithoutContextOutdated(AccessData.addMember.accessId);
+    const hasAccessPermissionMemberRoleDesc = getControlPermissionWithoutContextOutdated(AccessData.memberRoleDescription.accessId);
+    const hasAccessPermissionMemberRole = getControlPermissionWithoutContextOutdated(AccessData.memberRole.accessId);
+    const hasAccessPermissionRevokeMember = getControlPermissionWithoutContextOutdated(AccessData.revokeMember.accessId);
     const { isViewer } = userRolePermissions;
 
     const getToolTipContent = () => {
@@ -161,7 +165,7 @@ const ProjectMemberDialog = (props) => {
 
     const renderRoleDescInputValues = (role, name, index, labelContent) => {
         return (
-            <HvInputLabelWrapper {...AccessData.memberRoleDescription}
+            <HvInput
                 id= "member-role-description"
                 key={role?.user_id}
                 className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
@@ -169,7 +173,7 @@ const ProjectMemberDialog = (props) => {
                 status={parseStatus(name)}
                 statusMessage={parseStatusMessage(name)}
                 value={role?.role_desc}
-                disabled={role?.is_restricted_app_role}
+                disabled={role?.is_restricted_app_role && !hasAccessPermissionMemberRoleDesc}
                 labelContent={labelContent}
                 onChange={(event) => {
                     const value = event.target.value
@@ -216,7 +220,7 @@ const ProjectMemberDialog = (props) => {
                     name={PROJECTROLEDROPDOWN + [role?.user_id]}
                     control={control}
                     render={({ field: { name } }) => (
-                        <HvDropdownLabelWrapper {...AccessData.memberRole}
+                        <HvDropdown
                             id= "member-role"
                             name={name}
                             status={parseStatus(name)}
@@ -225,7 +229,7 @@ const ProjectMemberDialog = (props) => {
                             values={getDropdownValues(role)}
                             labelContent={roleLabel}
                             singleSelectionToggle={false}
-                            disabled={role?.is_restricted_app_role}
+                            disabled={role?.is_restricted_app_role && !hasAccessPermissionMemberRole}
                             onChange={(selection) => {
                                 const value = selection?.label;
                                 updateProjectRole(selection?.label, index);
@@ -239,15 +243,16 @@ const ProjectMemberDialog = (props) => {
 
     const renderRoleRevoke = (role) => {
         return <div>
-            <HvButtonWrapper {...AccessData.revokeMember}
+           <HvButton
                 category="ghost"
                 icon
                 onClick={() => onRemoveMemberClick(role)}
                 className={classes.revokeButton}
                 id="revoke-member"
+                disabled={!hasAccessPermissionRevokeMember}
             >
                 <CloseXS iconSize="S"></CloseXS>
-            </HvButtonWrapper>
+            </HvButton>
         </div>
     };
 
@@ -308,16 +313,16 @@ const ProjectMemberDialog = (props) => {
                         className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
                     />
                 </div>
-                    <HvButtonWrapper {...AccessData.addMember}
+                   <HvButton
                         category="ghost"
                         id="add-member"
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
                         className={classes.addButton}
-                        disabled={openAddMember}
+                        disabled={openAddMember && !hasAccessPermissionAddMember}
                     >
                         {t("AddMember")}
-                    </HvButtonWrapper>  
+                    </HvButton>
             </div>
         )
     };
@@ -503,13 +508,13 @@ const ProjectMemberDialog = (props) => {
                             >
                                 {t("Cancel")}
                             </HvButton>
-                            <HvButtonWrapper {...AccessData.addMember}
+                            {hasAccessPermissionAddMember && <HvButton
                                 id="submit-btn"
                                 type="submit"
                                 category="primary"
                             >
                                 {t("Done")}
-                            </HvButtonWrapper>
+                            </HvButton> }
                         </div>
                     </HvDialogActions>
                     {

@@ -325,7 +325,6 @@ const WorkspaceHeaderView = (props) => {
     isEyeCanvasPublished,
     isProjectArchived,
     isWorkspaceOutdated,
-    saveDraftAggregator,
     isViewerRole,
     currWorkspaceIsEyeCanvas,
     allVersions,
@@ -409,14 +408,16 @@ const WorkspaceHeaderView = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-
+  const canDeleteVersion = getControlPermission(AccessData.deleteVersionLabel.accessId);
+  const canSaveTemplate = getControlPermission(AccessData.saveTemplateLabel.accessId);
+  const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
   const dropdownList = [
-    {
+    ...newVersionAccess ? [{
       label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
       name: NEW_VERSION
-    },
+    }]:[],
     {
       label: <HvTypography id="version-history-label">{t("VersionHistoryLabel")}</HvTypography>,
       id: "version-history-label",
@@ -425,7 +426,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       name: VERSION_HISTORY,
     },
-    {
+    ...canDeleteVersion ? [{
       label: (
         <HvTypography
         variant="selectedNavText"
@@ -436,10 +437,10 @@ const WorkspaceHeaderView = (props) => {
       ),
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
-      disabled: allVersions?.length === 1 || !getControlPermission(AccessData.deleteVersionLabel.accessId) || isPublished,
+      disabled: allVersions?.length === 1 || isPublished,
       name: DELETE_VERSIONS,
-    },
-    {
+    }]:[],
+    ...canSaveTemplate ? [{
       label: (
         <HvTypography
         variant="xxxsTitle"
@@ -458,7 +459,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       disabled: !getControlPermission(AccessData.saveTemplateLabel.accessId),
       name: SAVE_TEMPLATE,
-    },
+    }]:[],
     {
       label:<p> {t("ExportCanvas")}</p>,
       id: "export-canvas",

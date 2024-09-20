@@ -3,7 +3,7 @@ import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, Hv
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
-import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, ROLE_PRIVILEGES, PENDING_APPROVAL, PRIVATE, DEFAULT } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -113,13 +113,14 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 const SaveTemplatePopup = (props) => {
-  const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
-  const bannerAccessPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.CREATE_PUBLIC_TEMPLATE);
-  const superPrivilege = getPrivilegesData?.application[0]?.privileges?.includes(ROLE_PRIVILEGES.VIEW_ALL_PRIVATE_TEMPLATES);
-  const [isStandardApproved,setIsStandardApproved] = useState(!bannerAccessPrivilege && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated } =  useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
+  const { isAdministrator, isSuperAdmin } = userRolePermissions;
+  const isAdminOrSuper = (isAdministrator || isSuperAdmin);
+  const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
   const toggle = ()=> {
-    return (bannerAccessPrivilege && props?.name?.is_public_template === true) ||
-    (!bannerAccessPrivilege && (props?.name?.status === PENDING_PUBLIC || 
+    return (isAdminOrSuper && props?.name?.is_public_template === true) ||
+    (!isAdminOrSuper && (props?.name?.status === PENDING_PUBLIC || 
       props?.name?.status === PUBLIC)) 
   };
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -170,7 +171,7 @@ const SaveTemplatePopup = (props) => {
   const handlePublicSwitch = ()=>{
     setIsPublicTemplate(!isPublicTemplate);
     setIsFormDirty(true);
-    if(!bannerAccessPrivilege) {
+    if(!isAdminOrSuper) {
       setIsStandardApproved(!isStandardApproved);
     }
 
@@ -192,15 +193,11 @@ const SaveTemplatePopup = (props) => {
   
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
-  const requestMessage = `${t("RequestTemplateMsg")} ${isPublicTemplate ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
-  const { userRolePermissions } =  useControlPermissionService();
-  const { isAdministrator, isSuperAdmin } = userRolePermissions;
-  const isApprovalRequest = (status) =>{
-    return status === PENDING_APPROVAL
-  }
+  const requestMessage = `${t("RequestTemplateMsg")}.`
+  const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open && hasAccessPermission} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
@@ -270,14 +267,14 @@ const SaveTemplatePopup = (props) => {
               />
               <div>
               <HvSwitch 
-              disabled={((isAdministrator || isSuperAdmin) && isApprovalRequest(props?.name?.template_visibility_request_status) && approveReject)}
+              disabled={isApprovalRequest}
               id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
           </HvGrid>
         </HvDialogContent>
-       {bannerAccessPrivilege && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL &&
+       {isApprovalRequest &&
        <ApproveReject 
           newStatus={requestMessage} 
           reuesterName={props?.name?.full_name} 
@@ -314,7 +311,8 @@ SaveTemplatePopup.propTypes = {
   status: PropTypes.string,
   enable: PropTypes.bool,
   onSubmit: PropTypes.func,
-  setIsPublicChanged: PropTypes.func
+  setIsPublicChanged: PropTypes.func,
+  open: PropTypes.bool
 };
 
 export default React.memo(SaveTemplatePopup);

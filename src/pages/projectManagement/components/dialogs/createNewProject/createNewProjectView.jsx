@@ -11,7 +11,8 @@ import {
   HvTypography,
   HvPanel,
   HvTooltip,
-  HvButton
+  HvButton,
+  HvLoading
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -370,19 +371,19 @@ function CreateNewProject(props) {
     isConfigChange,
     isProjectNotArchived,
     isNewProject,
-    approvalAuthority,
     approveRequest,
     setApproveReject,
     approveReject,
     isStandardApproved,
-    userRolePermissions,
-    getControlPermission
+    isAdminOrSuper,
+    getControlPermission,
+    isAdministrator,
+    loading
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
   const styling = useStyles();
   const appStyles = defaultAppStyles();
-  const { isAdministrator } = userRolePermissions;
   const isPendingApproval = props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL;
  
   let projectNameData = AccessData.newProjectName;
@@ -434,6 +435,12 @@ function CreateNewProject(props) {
       ></Controller>
     );
   });
+
+  const createProjectLabel = () =>{
+    return (
+      isNewProject ? t("CreateProject") : t("Done")
+    );
+  }
 
 
   const renderStationName = (element, index, name) => {
@@ -800,7 +807,7 @@ function CreateNewProject(props) {
           {isProjectNotArchived ?
             <div id={"public_project"}>
               <HvSwitchWrapper {...projectPublicTemplateSwitchData}
-                andAccess = {approvalAuthority && isPendingApproval && approveReject}
+                andAccess = {isAdminOrSuper && isPendingApproval && approveReject}
                 id={projectPublicTemplateSwitchData.accessId}
                 label={t("PublicProject")}
                 classes={{
@@ -840,7 +847,7 @@ function CreateNewProject(props) {
                 {t("PublicProjectMessage")}
               </HvTypography>
             </div>}
-              {approvalAuthority && isProjectNotArchived && isPendingApproval && approveReject && 
+              {isAdminOrSuper && isProjectNotArchived && isPendingApproval && approveReject && 
               <ApproveReject 
                 newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
@@ -918,7 +925,8 @@ function CreateNewProject(props) {
             <HvButton
               id="cancel"
               category="ghost"
-              onClick={handleCancelDialog}
+              onClick={handleCancelDialog} 
+              disabled = {loading}
               >
               {t("Cancel")}
             </HvButton>
@@ -929,8 +937,8 @@ function CreateNewProject(props) {
               }}
               category="primary"
               type="submit"
-              >
-              {isNewProject ? t("CreateProject") : t("Done") }
+              > 
+              {loading ? <HvLoading color="white" small/> : createProjectLabel() }
             </HvButton>
           </HvDialogActions>
           }

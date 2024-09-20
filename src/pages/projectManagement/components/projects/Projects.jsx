@@ -104,7 +104,7 @@ function Projects({
       return (
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {projects?.map((e, index) => {
-            return projectCardDisplay(e, index);
+            return projectCardDisplay(e, index, e?.member_project_role[0]?.project_role);
           })}
         </HvSimpleGrid>)
     }
@@ -160,7 +160,7 @@ function Projects({
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
           {sortedPinedProjects?.map((e, index) => {
             if (e.project) {
-              return projectCardDisplay(e.project, index);
+              return projectCardDisplay(e.project, index, e.project?.member_project_role[0]?.project_role);
             }
             return null; // Skip rendering if project is null
           })}

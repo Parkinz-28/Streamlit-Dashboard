@@ -8,36 +8,38 @@ query GetListsOfProjectsTags($objects: search_projects_args!, $filter_limit: Int
     short_name
     updated_at
     status
-    visibility:project_status
-    pinned_projects:pinned_project(where: {user_id: {_eq: $user_id}}) {
-      project_id
-    }
+    visibility: project_status
     project_stage {
       name
       fore_color
       background_color
     }
+    member_project_role (where: {user_id: {_eq: $user_id}}) {
+      project_role
+    }
+    pinned_projects: pinned_project(where: {user_id: {_eq: $user_id}}) {
+      project_id
+    }
   }
 }`;
 
 export const GET_PINNED_PROJECTS = gql`
-query GetPinnedProjects($userid: uuid!, $status:  String) {
-  pinned_project(where: {_and: {user_id: {_eq: $userid},view_project: {status: {_eq: $status}}}},
-  order_by : [{view_project:{updated_at:desc_nulls_last},project_id:desc}]
-  distinct_on:project_id
-  )
-{
-  project:view_project{
+  query GetPinnedProjects($userid: uuid!, $status: String) {
+  pinned_project(where: {_and: {user_id: {_eq: $userid}, view_project: {status: {_eq: $status}}}}, order_by: [{view_project: {updated_at: desc_nulls_last}, project_id: desc}], distinct_on: project_id) {
+    project: view_project {
       project_id
       project_name
       short_name
       status
       updated_at
-      visibility:project_status
+      visibility: project_status
       project_stage {
         name
         fore_color
         background_color
+      }
+      member_project_role(where: {user_id: {_eq: $userid}}) {
+        project_role
       }
     }
   }

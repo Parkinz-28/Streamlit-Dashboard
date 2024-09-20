@@ -237,7 +237,11 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   const valueType = inputMetaData?.aliases?.[bindingKey]?.valueType;
   const name = inputMetaData?.aliases?.[bindingKey]?.name;
   const sourcePath = inputMetaData?.aliases?.[bindingKey]?.sourcePath;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name, sourcePath:sourcePath};
+  const columnSourceDisplayName = inputMetaData?.aliases?.[bindingKey]?.columnSourceDisplayName;
+  const sourceParamDisplayName = inputMetaData?.aliases?.[bindingKey]?.sourceParamDisplayName;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name, sourcePath:sourcePath,
+    columnSourceDisplayName: columnSourceDisplayName, sourceParamDisplayName: sourceParamDisplayName
+  };
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
