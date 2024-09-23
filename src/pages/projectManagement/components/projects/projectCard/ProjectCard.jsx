@@ -33,7 +33,6 @@ import {
   OWNER,
   EDITOR
 } from "@core/constants";
-import ProjectStatus from "./ProjectStatus";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
@@ -200,10 +199,6 @@ function ProjectCard({
       height: "16px",
       justifyContent: "space-between",
     },
-    archiveTagStyle:{
-      display:"flex", 
-      alignItems: "center",
-    },
     dropDownFocus: {
       zIndex: "99",
       "& li:nth-child(2)": {
@@ -328,9 +323,6 @@ function ProjectCard({
         >{data?.project_stage?.name}</HvTypography>
       </div>
     );
-  };
-  const handleGroupsCallBack = (event) => {
-    handleGroups(event, data?.project_stage?.name, data)
   };
  
   return (
@@ -470,15 +462,12 @@ function ProjectCard({
             }
           />
         </HvGrid>
-        <div className={pageStyles.archiveTagStyle}>
-        {data?.status.toUpperCase() !== projectStatus?.Active.toUpperCase() && <ProjectStatus handleGroupsCallBack={handleGroupsCallBack} data={data} />}
           <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)} 
             onKeyDown={() =>{}}><HvTag
             classes={{ disabled: pageStyles.tagDisable }}
             disabled={PENDING_VISIBILITY.includes(data?.visibility)}
             label={data?.visibility}
           /></div>
-          </div>
       </HvActionBar>
       {openDuplicateConfirmationDialog && (
         <DuplicateProjectDialogView
