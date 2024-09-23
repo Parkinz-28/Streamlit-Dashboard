@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
-import { setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
@@ -87,6 +87,7 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onHome = () => {
+    dispatch(setInvalidTaskDuplicateNodes([]));
     setProjectNavColor(true);
     dispatch(setProjectIconClick(true));
     dispatch(setHomeButtonClicked(true));
