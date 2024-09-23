@@ -118,6 +118,7 @@ const usePublishDialog = (props) => {
             setReleaseNote("");
             displayErrorSnackBar(t("FailedToPublish"));
             dispatch(setPublishDialog(false));
+            props?.setLoader(false);
           });
         });
       };

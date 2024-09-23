@@ -5,12 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useEdgesState, useNodesState} from "reactflow";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
-
 import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
 import { OPTIONCODES, projectStatus, taskNodeTypes, taskExecutionStatus } from "@core/enums";
-import { UPDATE_WORKSPACE, CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
+import { CREATE_NEW_STUDY_VERSION } from "@core/services/dataService/workSpace/mutations";
 import {
     SIMPLE_POPPER,
     SMALL,
@@ -39,7 +38,8 @@ import {
     DELETE_MULTIPLE_TASK,
     SELECTED_VERSION,
     NO_STORAGE_VERSION,
-    COPY_NODES
+    COPY_NODES,
+    ACTIVE
 } from "@core/constants";
 import {
     setProjectIconClick,
@@ -124,9 +124,7 @@ const useWorkSpaceCanvas = () => {
     const isPublishClicked = workSpaceSliceInfo.isPublished;
     const isUpdatePullClicked = workSpaceSliceInfo.updatePullClicked;
     const [selectedStudies, setSelectedStudies] = useState();
-    const [newNodesFromResponse, setNewNodesFromResponse] = useState(false);
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-    const [saveApiStatus, setSaveApiStatus]= useState(false);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
     const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes } = useAutoSave();
@@ -429,7 +427,6 @@ const useWorkSpaceCanvas = () => {
                                     res?.data?.get_specific_or_latest_workspace_version[0]
                                         .workspace_id,
                             });
-                        setNewNodesFromResponse(false)
                         return newItems;
                     });
                 } else {
@@ -439,7 +436,7 @@ const useWorkSpaceCanvas = () => {
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(!propsisProjectArchived));
+                    dispatch(displayTemplates(currentProjectStatus === ACTIVE));
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
                     dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
@@ -489,7 +486,7 @@ const useWorkSpaceCanvas = () => {
             getWorkspaceDetailsApi();
         }
     }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked]);
-    
+
     useEffect(() => {
         getProjectStatus({
             variables: {
@@ -1408,21 +1405,19 @@ const useWorkSpaceCanvas = () => {
     //for deleting text and task nodes
     const deleteNodes = (nodeID) => {
         const getAlledges = reactFlowInstance?.getEdges();
-        let allFoundEdges = multiDeleteNodesEdges()
 
         //DELETE TEXT NODE
         if(contextNode?.type === NODE_TEXT){
             let textNodeId = [contextNode?.id]
             const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
             reactFlowInstance.setNodes(removingDeletedNode);
-            deleteDependentNode(textNodeId)
+            let isTextNode = true
+            deleteDependentNode(textNodeId,isTextNode)
         }
         
         //MULTIPLE NODES AND EDGES TO BE DELETED
         if (Array.isArray(nodeID)) {
-            let newEdhesArray = getAlledges?.filter(obj1 => !allFoundEdges.some(obj2 => obj2.id === obj1.id));
             let newNodesData = reactFlowInstance?.getNodes()?.filter(item => !allSelectedNodes.includes(item.id));
-            reactFlowInstance?.setEdges(newEdhesArray)
             reactFlowInstance?.setNodes(newNodesData)
             dispatch(controlPanelClose());
             let idConvertArray = [nodeID]
@@ -1752,7 +1747,6 @@ const useWorkSpaceCanvas = () => {
 
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
-        setNewNodesFromResponse(false)
         if (workSpaceSliceInfo.projectIconClick) {
             dispatch(setProjectIconClick(false));
         }
@@ -1764,9 +1758,11 @@ const useWorkSpaceCanvas = () => {
     };
 
     function useCloseIfOutsideWindow(ref) {
-        const NodeType = contextNode?.type !== NODE_TEXT;
         useEffect(() => {
             function handleClickOutside(event) {
+                if (!ref?.current) return;
+
+                const NodeType = contextNode?.type !== NODE_TEXT;
                 if (
                     ref.current &&
                     !ref.current.contains(event.target) &&
@@ -1775,9 +1771,10 @@ const useWorkSpaceCanvas = () => {
                     setAddText(false);
                 }
                 if (ref.current && !ref.current.contains(event.target) && !NodeType) {
-                    let className = event?.target?.className?.split(" ")
-                    let filteredClasses = className?.filter((data) => data === TEXT_NODE_FONT_SIZE)
-                    if (filteredClasses?.length === 0) {
+                    let className = typeof event?.target?.className === 'string' ? event.target.className.split(" ") : [];
+                    let filteredClasses = className.filter((data) => data === TEXT_NODE_FONT_SIZE);
+
+                    if (filteredClasses.length === 0) {
                         setAnchorEl(false);
                     }
                 }
@@ -1786,8 +1783,9 @@ const useWorkSpaceCanvas = () => {
             return () => {
                 document.removeEventListener("mousedown", handleClickOutside);
             };
-        }, [ref, addText]);
+        }, [ref, addText, contextNode, setAddText, setAnchorEl]);
     }
+    
     useEffect(() => {
         if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isPublishButtonClicked || workSpaceSliceInfo.isDashboardButtonClicked || workSpaceSliceInfo.isStudyClicked)) {
             handleConfirmationModal()
@@ -1822,7 +1820,7 @@ const useWorkSpaceCanvas = () => {
     }, [isDirty, isAggregatorPanelDirty]);
 
 
-    const deleteDependentNode = (nodeId) => {
+    const deleteDependentNode = (nodeId,isTextNode) => {
         let nodeIdArrayToString = nodeId.join(',');
         const payload = {
             workspaceid: currentWorkspaceId,
@@ -1832,32 +1830,15 @@ const useWorkSpaceCanvas = () => {
         getToken(instance, utilityServiceApiRequest).then((data) => {
             const token = data?.accessToken;
             deleteNodeRequest(token, payload)
-                .then((res) => {
-                    if (res?.data?.workspace_jsonb.edges.length > 0 || res?.data?.workspace_jsonb.nodes.length > 0) {
-                        let newEdges = res?.data?.workspace_jsonb.edges
-                        let newNodeData = res?.data?.workspace_jsonb.nodes
-                        const newData = newNodeData.map((element) => ({
-                            ...element,
-                            data: {
-                                ...element.data,
-                                textNodeHandler,
-                                reactFlowInstance,
-                                setTaskNodeText,
-                                setTaskNodeId,
-                            },
-                        }));
-                        if (nodeId.length > 1) {
-                            displaySuccessSnackBar(t("tasksDeleted"));
-                        }
-                        else {
-                            displaySuccessSnackBar(t("taskDeleted"));
-                        }
-                        reactFlowInstance.setNodes(newData);
-                        reactFlowInstance.setEdges(newEdges);
+                .then(() => {
+                    if(isTextNode){
+                        displaySuccessSnackBar(t("TextDeleted"));
                     }
-                    else {
-                        dispatch(controlPanelClose());
-                        unSelectAllNodes();
+                    else if (Array.isArray(nodeId[0]) && nodeId[0]?.length > 1) {
+                        displaySuccessSnackBar(t("tasksDeleted"));
+                    }
+                    else if(nodeId) {
+                        displaySuccessSnackBar(t("taskDeleted"));
                     }
                 })
         });
@@ -1985,7 +1966,6 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanelOpen,
         studyShortName,
         closAggregatorPanel,
-        setNewNodesFromResponse,
         displaySuccessSnackBar,
         propsisProjectArchived,
         isPublished,
@@ -2004,7 +1984,6 @@ const useWorkSpaceCanvas = () => {
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,

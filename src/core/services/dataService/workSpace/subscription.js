@@ -21,6 +21,7 @@ export const GET_NODE_STATUS_ID = gql`
         task_instance_id
 
         workspace_id
+        type
       }
     }
   }

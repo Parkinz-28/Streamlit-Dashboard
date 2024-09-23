@@ -40,7 +40,7 @@ const useAutoBindSources = (props) => {
         if (shouldRefreshParameterMappings) {
             dispatch(resetRefreshParameterMappings());
             dispatch(updateLoadingDataStatus(true));
-            const sourceInstances = selectedSourceNodes.map((node) => {
+            const sourceInstances = [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => {
                 return {
                     "node_id": node?.sourceInstance?.nodeId,
                     "column_key": node?.sourceInstance?.type === INTEGRATOR[0] ? node?.sourceInstance?.selectedColumnKey : ''
@@ -49,7 +49,7 @@ const useAutoBindSources = (props) => {
             const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
             let sourceNodeIdsString = "";
             if(selectedSourceNodes){
-                sourceNodeIdsString = selectedSourceNodes.map((node) => node.sourceInstance?.nodeId).join(",")
+                sourceNodeIdsString =  [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => node.sourceInstance?.nodeId).join(",")
             }
                 getMappingParameters({
                     variables: {

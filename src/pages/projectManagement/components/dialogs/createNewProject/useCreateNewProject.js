@@ -623,7 +623,7 @@ const useCreateNewProject = (props) => {
       (res) => {
         const changedVisibility = res?.data?.fn_manage_project[0]?.visibility;
         if(!isNewProject && isAdministrator && projectRole === null && changedVisibility === PRIVATE) {
-          displaySuccessSnackBar(t("RequestSucessMessageOnPrivate"));
+          displaySuccessSnackBar(t("RequestSuccessMessageOnPrivate"));
           props.handleCreateProjectDialog(false, true, false);
         }else{
           props.handleCreateProjectDialog(false, true);
