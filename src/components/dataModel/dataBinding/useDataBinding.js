@@ -182,10 +182,10 @@ const useDataBinding = (props) => {
       return parametersResult
         .filter((data) => data.param_key === searchingKey )
         .map((data, index) => ({
-          label: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
+          label: `${data.disp_name} (${data.value ?? EMPTY_VAL} ${
             data.guiunit ? data.guiunit : ""
           })`,
-          value: `${data.disp_name} (${data.value ? data.value : EMPTY_VAL} ${
+          value: `${data.disp_name} (${data.value ?? EMPTY_VAL} ${
             data.guiunit ? data.guiunit : ""
           })`,
           value_type: data.value_type,
