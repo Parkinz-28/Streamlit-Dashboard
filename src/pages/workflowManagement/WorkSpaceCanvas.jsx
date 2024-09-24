@@ -13,6 +13,7 @@ import GatorTaskControlPanelView from "./components/gatorTaskControlPanel/GatorT
 import TSEControlPanelView from "./components/TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "./components/workspaceHeader/WorkspaceHeaderView";
 import ContextMenu from "./components/ContextMenu/ContextMenu";
+import { Info } from "@hitachivantara/uikit-react-icons";
 
 import {
     AGGREGATOR,
@@ -22,14 +23,16 @@ import {
     ID
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvLoading, HvBannerContent } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
+import { useTranslation } from "react-i18next";
 
 const WorkSpaceCanvas = (props) => {
+    const { t } = useTranslation();
     const ableLock = false;
     const appInsights = useAppInsightsContext();
     const metricData = {
@@ -126,7 +129,8 @@ const WorkSpaceCanvas = (props) => {
         redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop
+        onSelectionDragStop,
+        invalidTaskDuplicateNodes
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -197,6 +201,15 @@ const WorkSpaceCanvas = (props) => {
                             setDropDownOpen={setDropDownOpenHeader}
                             onHomeClick={redirectToHome}
                         />
+                        {invalidTaskDuplicateNodes?.length > 0 &&
+                            <HvBannerContent
+                                classes={{ root: classes.variantTestStyle }}
+                                customIcon={<Info color={["acce3", "acce1"]} aria-label="Error" />}
+                                showIcon
+                                content={t("NodeNameAlreadyExists")}
+                                variant={'error'}
+                            />
+                        }
                         <ReactFlowProvider>
                             <div className={`${classes.wrapperStyle} ${(isContextOutdated || outdatedPopup) ? classes.bannerVisible : ''}`}>
 

@@ -520,25 +520,27 @@ const useDataBinding = (props) => {
 
   const onSubmit = (data) => {
     setButtonLoader(true);
-    const matches = suggestionParamList?.filter((v) => v?.index === paramId);
-    const selectedSourceNode = suggestionList?.filter(
-      (obj) =>
-        (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) &&
-        obj?.label.toString().trim() === taskName.toString().trim()
-    );
-
-    const sourceNodeId = selectedSourceNode[0]?.id;
-    if (sourceNodeId !== undefined && matches?.length !== 0) {
-      props.boundDataCallBack(
-        path,
-        sourceParamValue,
-        sourceParamUnitValue,
-        sourceNodeId,
-        origin,
-        setButtonLoader,
-        sourceName
+    setTimeout(()=>{
+      const matches = suggestionParamList?.filter((v) => v?.index === paramId);
+      const selectedSourceNode = suggestionList?.filter(
+        (obj) =>
+          (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) &&
+          obj?.label.toString().trim() === taskName.toString().trim()
       );
-    }
+
+      const sourceNodeId = selectedSourceNode[0]?.id;
+      if (sourceNodeId !== undefined && matches?.length !== 0) {
+        props.boundDataCallBack(
+          path,
+          sourceParamValue,
+          sourceParamUnitValue,
+          sourceNodeId,
+          origin,
+          setButtonLoader,
+          sourceName
+        );
+      }
+    },10);
   };
   const clearAllClickHandler = () => {
     setTaskValue("");

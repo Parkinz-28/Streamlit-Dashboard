@@ -121,7 +121,7 @@ const SaveTemplatePopup = (props) => {
   const toggle = ()=> {
     return (isAdminOrSuper && props?.name?.is_public_template === true) ||
     (!isAdminOrSuper && (props?.name?.status === PENDING_PUBLIC || 
-      props?.name?.status === PUBLIC)) 
+      props?.name?.status === PUBLIC))
   };
   const { displayDefaultConfirmation } = useConfirmationService();
   const [saveCanvasApi, {loading}] = useMutation(SAVE_CANVAS_AS_TEMPLATE);

@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { useEdgesState, useNodesState} from "reactflow";
 import { useLazyQuery, useMutation, useSubscription } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
-
 import TaskNode from "./components/workspaceNodes/taskNode/TaskNode";
 import AggIntNodes from "./components/workspaceNodes/AggIntNodes/AggIntNodes";
 import planeTextNode from "./components/workspaceNodes/planeTextNode/planeTextNode";
@@ -39,7 +38,8 @@ import {
     DELETE_MULTIPLE_TASK,
     SELECTED_VERSION,
     NO_STORAGE_VERSION,
-    COPY_NODES
+    COPY_NODES,
+    ACTIVE
 } from "@core/constants";
 import {
     setProjectIconClick,
@@ -63,6 +63,7 @@ import {
     setIsStudyClicked,
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
+    setInvalidTaskDuplicateNodes
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -215,6 +216,10 @@ const useWorkSpaceCanvas = () => {
 
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
     const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
+    
+    let invalidTaskDuplicateNodes = useSelector(
+      (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
+    );
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -229,6 +234,7 @@ const useWorkSpaceCanvas = () => {
                   dispatch(setOutdatePopup(true));
                   dispatch(setOutdatedPopupStatus(true));
               }
+              dispatch(setInvalidTaskDuplicateNodes(result?.subscriptionData?.data?.workspace[0]?.invalid_task_nodes));
           }
         }
       );
@@ -436,7 +442,7 @@ const useWorkSpaceCanvas = () => {
                     };
                 }
                 if (res?.data?.allversions?.length === 0) {
-                    dispatch(displayTemplates(!propsisProjectArchived));
+                    dispatch(displayTemplates(currentProjectStatus === ACTIVE));
                     dispatch(cancelTemplate(false));
                     dispatch(setMajorVersion(1));
                     dispatch(setAllVersions([{ version_num: '1', display_name: '1' }]));
@@ -486,7 +492,7 @@ const useWorkSpaceCanvas = () => {
             getWorkspaceDetailsApi();
         }
     }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked]);
-    
+
     useEffect(() => {
         getProjectStatus({
             variables: {
@@ -1912,6 +1918,7 @@ const useWorkSpaceCanvas = () => {
       };
 
     return {
+        invalidTaskDuplicateNodes,
         reactFlowWrapper,
         addTextNode,
         nodes,

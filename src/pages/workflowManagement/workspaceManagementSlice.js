@@ -45,13 +45,17 @@ const initialState = {
   isHomeButtonClicked:false,
   isDashboardButtonClicked: false,
   isPublishButtonClicked: false,
-  isStudyClicked: false
+  isStudyClicked: false,
+  invalidTaskDuplicateNodes: [],
 };
 
 export const workspaceManagementSlice = createSlice({
   name: "workSpaceSaveInfo",
   initialState,
   reducers: {
+    setInvalidTaskDuplicateNodes: (state,action) => {
+      state.invalidTaskDuplicateNodes = action.payload;
+    },
     setIsStudyClicked: (state,action) => {
       state.isStudyClicked = action.payload;
     },
@@ -185,6 +189,8 @@ export const workspaceManagementSlice = createSlice({
 });
 
 export const {
+  invalidTaskDuplicateNodes,
+  setInvalidTaskDuplicateNodes,
   isStudyClicked,
   setIsStudyClicked,
   setIsPublishButtonClicked,
