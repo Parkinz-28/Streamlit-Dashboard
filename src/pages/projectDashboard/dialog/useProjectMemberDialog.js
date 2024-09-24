@@ -126,10 +126,10 @@ const useProjectMemberDialog = (props) => {
 
   useEffect(() => {
     addedMemberRoleDetails?.forEach((element) => {
-      setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
+      element?.savyintRoles?.includes(RESTRICTED) && setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
     });
     unapprovedMemberList.forEach((element) => {
-      setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
+      element?.savyintRoles?.includes(RESTRICTED) && setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
     });
   }, [addedMemberRoleDetails, unapprovedMemberList]);
 
