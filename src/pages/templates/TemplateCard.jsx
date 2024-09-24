@@ -10,15 +10,10 @@ import {
     HvEmptyState,
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
-import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE } from '@core/constants';
+import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE, PENDING_APPROVAL } from '@core/constants';
 import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
-
-const nodeDataList = [
-    { label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> },
-    { label: t("Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["acce3", "acce1"]} /> },
-];
 
 const useStyles = makeStyles((theme) => ({
     container: {
@@ -139,9 +134,17 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
             icon={<Info />}
         />
     ) : null;
-
     const { userRolePermissions } =  useControlPermissionService();
-    const { isStandard } = userRolePermissions;
+    const { isStandard, isAdministrator } = userRolePermissions;
+    const nodeDataList = (value)=>{
+        const deleteOption = { label: t("Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["acce3", "acce1"]} /> }
+        const result = [{ label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> }]
+        const isPendingWithAdmin = isAdministrator &&  value?.template_visibility_request_status === PENDING_APPROVAL;
+        if (!isPendingWithAdmin){
+          return [...result,deleteOption]
+        }
+        return result;
+      }
     const isCreator = (status) =>{
       return status === PENDING_PUBLIC || status === PRIVATE
     }
@@ -182,7 +185,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                         placement="left"
                                         classes={{ root: classes.root }}
                                         disablePortal
-                                        dataList={nodeDataList}
+                                        dataList={nodeDataList(data)}
                                         id = "templateMoreDropDown"
                                         expanded={
                                             editTemplatePopup === false &&

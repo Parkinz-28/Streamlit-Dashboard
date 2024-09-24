@@ -31,7 +31,7 @@ import {
 import { projectStatus } from "@core/enums";
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT} from "@core/constants";
+import { PROJECT_HISTORY, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT, OWNER} from "@core/constants";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
@@ -59,7 +59,8 @@ const ProjectDashboard = (props) => {
     handleProjectMember,
     openProjectMemberWindow,
     closeMemberDialog,
-    isProjectMember
+    isProjectMember,
+    projectRole
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -337,7 +338,7 @@ const ProjectDashboard = (props) => {
   const isArchived = projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase();
   let dropDownMenus = [projectHistoryButton];  
   if(isSuperAdmin || isProjectMember){
-    if(isSuperAdmin ||!isViewer){
+    if(isSuperAdmin || (!isViewer && projectRole === OWNER)){
       const archiveUnArchive = isArchived ? unArchivedButton : archivedButton;
       dropDownMenus = [...dropDownMenus, archiveUnArchive]
     }

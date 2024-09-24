@@ -242,18 +242,21 @@ const ProjectMemberDialog = (props) => {
     };
 
     const renderRoleRevoke = (role) => {
-        return <div>
-           <HvButton
-                category="ghost"
-                icon
-                onClick={() => onRemoveMemberClick(role)}
-                className={classes.revokeButton}
-                id="revoke-member"
-                disabled={!hasAccessPermissionRevokeMember}
+      return (
+        <div>
+          {hasAccessPermissionRevokeMember && (
+            <HvButton
+              category="ghost"
+              icon
+              onClick={() => onRemoveMemberClick(role)}
+              className={classes.revokeButton}
+              id="revoke-member"
             >
-                <CloseXS iconSize="S"></CloseXS>
+              <CloseXS iconSize="S"></CloseXS>
             </HvButton>
+          )}
         </div>
+      );
     };
 
     const renderNoResults = (icon, text, noResultFoundIcon) =>
@@ -313,16 +316,16 @@ const ProjectMemberDialog = (props) => {
                         className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
                     />
                 </div>
-                   <HvButton
+                  { hasAccessPermissionAddMember && <HvButton
                         category="ghost"
                         id="add-member"
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
                         className={classes.addButton}
-                        disabled={openAddMember && !hasAccessPermissionAddMember}
+                        disabled={openAddMember}
                     >
                         {t("AddMember")}
-                    </HvButton>
+                    </HvButton>}
             </div>
         )
     };

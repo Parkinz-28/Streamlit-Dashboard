@@ -21,6 +21,7 @@ export const GET_NODE_STATUS_ID = gql`
         task_instance_id
 
         workspace_id
+        type
       }
     }
   }
@@ -48,6 +49,9 @@ subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatori
       email_id
       family_name
       given_name
+    }
+    invalid_task_nodes(where: {type: {_eq: "duplicate"}}) {
+      workspace_id
     }
     workspace_updated_at{
       updated_at

@@ -1,6 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { COPY , TEMPLATE , BLANK, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants.js";
-import { setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
+import { setInvalidTaskDuplicateNodes, setShowVersionPopup, setVersionClose ,setSelectedDropdownVersionWorkspace } from "../../workspaceManagementSlice"
 import { cancelTemplate, createBasedWorkspace, displayTemplates ,createBlankWorkspace ,setVersionNote } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -37,6 +37,7 @@ const useNewVersionPopup = (props) => {
   }, [versionNotes]);
   // Function to handle the selected action when creating a new version
   const handleCreateVersionAction = () => {
+    dispatch(setInvalidTaskDuplicateNodes([]));
     let isCopyAction = selectedOption === TEMPLATE;
     handleCreateVersion(isCopyAction);
     if (selectedOption === BLANK ) {

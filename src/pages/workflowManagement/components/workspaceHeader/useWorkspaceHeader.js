@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setIsStudyClicked, setIsPublishButtonClicked, setIsDashboardButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, setIsDashboardButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONSTANT from "@core/routeConstants";
-import { STUDY, DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE } from "@core/constants";
+import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -42,6 +42,10 @@ const useWorkspaceHeader = (props) => {
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
+ 
+  const invalidTaskDuplicateNodes = useSelector(
+    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
+  );
   
   const [deleteVersion] = useMutation(DELETE_VERSION, {
     fetchPolicy: 'no-cache'
@@ -109,6 +113,7 @@ const useWorkspaceHeader = (props) => {
   }, [currWorkspaceIsEyeCanvas])
 
   const handleStudyTabsChange = (data) => {
+    dispatch(setInvalidTaskDuplicateNodes([]));
     let index = data?.key;
     dispatch(updateIsPublished(false));
 
@@ -160,6 +165,7 @@ const useWorkspaceHeader = (props) => {
       }).then((res) => {
         if (res?.data) {
           if (res?.data?.fn_delete_unpublished_version[0]?.is_version_deleted) {
+            dispatch(setInvalidTaskDuplicateNodes([]));
             displaySuccessSnackBar(t("DeleteVersion_Successful"));
             setSearchParams({});
             dispatch(controlPanelClose());
@@ -199,6 +205,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleVersionChange = (selectedVersion) => {
+    dispatch(setInvalidTaskDuplicateNodes([]));
     props.setOpenDrawer(false)
     if (selectedVersion === undefined || selectedVersion === null || majorVersion === selectedVersion?.version) {
       return;
@@ -259,6 +266,10 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handlePublishDialog = () => {
+    if(invalidTaskDuplicateNodes?.length > 0){
+      displayErrorSnackBar(t("DuplicateNodeErrorPublishMsg"));
+      return;
+    }
     if(isAggregatorPanelDirty || props?.isDirty){
       dispatch(setIsPublishButtonClicked(true))
     }else{
@@ -268,6 +279,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const navigateToLandingPage = () => {
+    dispatch(setInvalidTaskDuplicateNodes([]));
     if (majorVersion?.length !== 0 || majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }

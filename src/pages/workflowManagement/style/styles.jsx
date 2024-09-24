@@ -72,6 +72,14 @@ const useStyles = makeStyles((theme) => ({
       position: "absolute",
       height: "calc(100% - 55px)",
   },
+  variantTestStyle: {
+    "& .HvTypography-normalText": {
+      lineHeight: "21px !important"
+    },
+    "& .HvActionContainer-closeAction":{
+      display: "none"
+    }
+  },
 }));
 
   export default useStyles;
