@@ -176,8 +176,8 @@ const ProjectMemberDialog = (props) => {
                 disabled={role?.is_restricted_app_role && !hasAccessPermissionMemberRoleDesc}
                 labelContent={labelContent}
                 onChange={(event) => {
-                    const value = event.target.value
-                    updateProjectRoleDes(value, index)
+                    const value = event.target.value;
+                    updateProjectRoleDes(value, role?.user_id);
                     setValue(name, value, { shouldValidate: true });
                 }}
             />)
@@ -221,7 +221,7 @@ const ProjectMemberDialog = (props) => {
                     control={control}
                     render={({ field: { name } }) => (
                         <HvDropdown
-                            id= "member-role"
+                            id="member-role"
                             name={name}
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
@@ -232,7 +232,7 @@ const ProjectMemberDialog = (props) => {
                             disabled={role?.is_restricted_app_role && !hasAccessPermissionMemberRole}
                             onChange={(selection) => {
                                 const value = selection?.label;
-                                updateProjectRole(selection?.label, index);
+                                updateProjectRole(value, role?.user_id);
                                 setValue(PROJECTROLEDROPDOWN + [role?.user_id], value, { shouldValidate: true });
                             }}
                         />
