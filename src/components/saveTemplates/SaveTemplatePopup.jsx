@@ -170,6 +170,15 @@ const SaveTemplatePopup = (props) => {
     }
   }
 
+  const showCreateTemplateButton = () =>{
+    if(loading)
+    return (<HvLoading color="white" small/>);
+    else if (props.enable)
+    return t("Done");
+    else
+    return t("Create");
+  }
+
   const handlePublicSwitch = ()=>{
     setIsPublicTemplate(!isPublicTemplate);
     setIsFormDirty(true);
@@ -292,8 +301,8 @@ const SaveTemplatePopup = (props) => {
           />}
         <HvDialogActions className={styling.dialogActionsBorder}>
           <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{loading ? <HvLoading color="white" small/> : t("Done")}</HvButton>
-         : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{loading ? <HvLoading color="white" small/> : t("Create")}</HvButtonWrapper>}
+         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{showCreateTemplateButton()}</HvButton>
+         : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{showCreateTemplateButton()}</HvButtonWrapper>}
         </HvDialogActions>
     </HvDialog>
     </div>
