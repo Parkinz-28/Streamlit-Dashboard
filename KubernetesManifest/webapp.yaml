@@ -50,6 +50,7 @@ spec:
       labels:
         app: gridstarapp
     spec:
+      automountServiceAccountToken: false
       nodeSelector: 
         work : app
       containers:
