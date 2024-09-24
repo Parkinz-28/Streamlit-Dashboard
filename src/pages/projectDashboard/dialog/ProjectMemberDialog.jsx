@@ -20,7 +20,7 @@ import { ICONS } from "@assets/icons/icons";
 import { projectStatus } from "@core/enums";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE } from "@core/constants";
+import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, RESTRICTED } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
@@ -273,12 +273,13 @@ const ProjectMemberDialog = (props) => {
                 <span id={"profilePic"} className={memberDialogCss.userProfilePic}>
                     <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
                 </span>
-                {!role?.is_restricted_app_role ?
-                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
-                    : <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
+                {role?.savyintRoles?.includes(RESTRICTED) ?
+                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
                         {role?.app_user?.user_name}
-                        <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
-                    </HvTypography>}
+                        <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
+                    </HvTypography> :
+                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
+                }
             </div>
             {renderRoleDesInput(role, index)}
             {renderRoleDropdown(role, index)}
@@ -409,7 +410,7 @@ const ProjectMemberDialog = (props) => {
                                 <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
                                 : <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
                                     {role?.app_user?.user_name}
-                                    <HvTypography className={classes.restrictedUser}>{"Restricted User"}</HvTypography>
+                                    <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
                                 </HvTypography>}
                         </div>
                         {renderRoleDesInputPendingApproval(role, index)}

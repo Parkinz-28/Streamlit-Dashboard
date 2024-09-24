@@ -702,5 +702,7 @@
   "CancelChangeVisibility": "Request to change visibility cancelled",
   "RequestSuccessMessageOnPrivate": "The project visibility change request was successful. Only members can access private projects.",
   "TextDeleted":"Text deleted",
-  "DuplicateNodeErrorMsg": "Node name already exists"
+  "DuplicateNodeErrorMsg": "Node name already exists",
+  "RestrictedUser": "Restricted User",
+  "DemotedRestrictedUser": "Demoted to Restricted User"
 }

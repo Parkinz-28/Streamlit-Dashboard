@@ -87,6 +87,9 @@ const useProjectMemberDialog = (props) => {
     schemaDetails[PROJECTROLEDROPDOWN + element?.user_id] = yup
       .string()
       .required(t("SelectProjectRole"))
+      .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
+        return !(value === "Owner" && element.savyintRoles.includes(RESTRICTED));
+      });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
       .max(50, t("RoleDescriptionErrorMsg"));
@@ -182,15 +185,15 @@ const useProjectMemberDialog = (props) => {
     return newFilteredResults?.filter(user => !(existingUsersIds?.includes(user.id) || pendingApprovalUserIds?.includes(user?.id)));
   }
 
-  const handleSearch = () => {
-    getToken(instance, utilityServiceApiRequest).then((data) => {
-      const token = data?.accessToken;
-      getAllProjectRoles(token)
-        .then((res) => {
-          setAddMemberSuggestionList(res)
-        })
-    })
-  }
+  // const handleSearch = async () => {
+  //   await getToken(instance, utilityServiceApiRequest).then((data) => {
+  //     const token = data?.accessToken;
+  //     getAllProjectRoles(token)
+  //       .then((res) => {
+  //         setAddMemberSuggestionList(res)
+  //       })
+  //   })
+  // }
 
   const updateProjectMembers = () => {
     addProjectMember({
@@ -253,8 +256,12 @@ const useProjectMemberDialog = (props) => {
     dispatch(setIsMemberDialogDirty(true));
   };
 
-  const getInitialMembersInProject = () => {
-    setIsLoading(true)
+  const getInitialMembersInProject = async () => {
+    setIsLoading(true);
+    const data = await getToken(instance, utilityServiceApiRequest);
+    const token = data?.accessToken;
+    const savyintMembers =  await getAllProjectRoles(token);
+    setAddMemberSuggestionList(savyintMembers);
     getProjectMemberRole({
       variables: {
         projectid: urlProjectId
@@ -264,8 +271,13 @@ const useProjectMemberDialog = (props) => {
     }).then((res) => {
       const memberRoles = res?.data?.fn_get_all_project_members[0]?.project_member?.p_project?.members;
       const getApprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === null);
-      getApprovedMembers?.length && getApprovedMembers?.map((role) => {
-        setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false })
+      const approvedMember = getApprovedMembers?.map((role) => {
+        setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false });
+        const existMember = savyintMembers?.data?.success?.find((member) => member.id === role?.user_id);
+        if(existMember){
+          return {...role, savyintRoles: existMember?.roles}
+        };
+        return role;
       });
       const getUnapprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === PENDING_APPROVAL)?.map((role, index) => {
         setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false });
@@ -273,7 +285,7 @@ const useProjectMemberDialog = (props) => {
       });
       getUnapprovedMembers.sort(sortByDate);
       setUnapprovedMemberList([...getUnapprovedMembers]);
-      const sortingResult = getOrderedList(getApprovedMembers);
+      const sortingResult = getOrderedList(approvedMember);
       setMemberList(memberRoles);
       setMemberRoleDetails([...sortingResult]);
       setAddedMemberRoleDetails(sortingResult);
@@ -295,7 +307,7 @@ const useProjectMemberDialog = (props) => {
         email_id: memberDetails?.mail,
         user_name: memberDetails?.displayName
       },
-      is_restricted_app_role: restrictedRole
+      savyintRoles: memberDetails?.roles
     }
     return newMember;
   }
@@ -406,7 +418,7 @@ const useProjectMemberDialog = (props) => {
 
   const onAddMemberClick = () => {
     setOpenAddMember(true)
-    handleSearch();
+    //handleSearch();
   }
 
 
