@@ -63,6 +63,7 @@ import {
     setIsStudyClicked,
     setIsPublishButtonClicked,
     setIsDashboardButtonClicked,
+    setInvalidTaskDuplicateNodes
 } from "@pages/workflowManagement/workspaceManagementSlice";
 import ROUTECONSTANT from "@core/routeConstants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -215,6 +216,10 @@ const useWorkSpaceCanvas = () => {
 
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
     const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
+    
+    let invalidTaskDuplicateNodes = useSelector(
+      (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
+    );
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -229,6 +234,7 @@ const useWorkSpaceCanvas = () => {
                   dispatch(setOutdatePopup(true));
                   dispatch(setOutdatedPopupStatus(true));
               }
+              dispatch(setInvalidTaskDuplicateNodes(result?.subscriptionData?.data?.workspace[0]?.invalid_task_nodes));
           }
         }
       );
@@ -1912,6 +1918,7 @@ const useWorkSpaceCanvas = () => {
       };
 
     return {
+        invalidTaskDuplicateNodes,
         reactFlowWrapper,
         addTextNode,
         nodes,

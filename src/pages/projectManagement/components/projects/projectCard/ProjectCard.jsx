@@ -30,8 +30,7 @@ import {
   ARCHIVE,
   DUPLICATE_PROJECT,
   PENDING_VISIBILITY,
-  OWNER,
-  EDITOR
+  OWNER
 } from "@core/constants";
 import CreateNewProject from "../../dialogs/createNewProject/createNewProjectView";
 import { SHOW_TAGS } from "@core/config";
@@ -280,7 +279,7 @@ function ProjectCard({
   }
  
   let dropDownMenus = [duplicateProjectMenuBtn];
-  if(projectRole === OWNER || projectRole === EDITOR ){
+  if(projectRole === OWNER ){
     dropDownMenus = [...dropDownMenus, projectStatusData(data.status)]
   }
   

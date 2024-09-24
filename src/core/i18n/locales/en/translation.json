@@ -703,6 +703,8 @@
   "RequestSuccessMessageOnPrivate": "The project visibility change request was successful. Only members can access private projects.",
   "TextDeleted":"Text deleted",
   "DuplicateNodeErrorMsg": "Node name already exists",
+  "DuplicateNodeErrorPublishMsg":"Unable to publish due to the duplicate node names in the canvas",
+  "NodeNameAlreadyExists":"Duplicate node names exists.",
   "RestrictedUser": "Restricted User",
   "DemotedRestrictedUser": "Demoted to Restricted User"
 }
