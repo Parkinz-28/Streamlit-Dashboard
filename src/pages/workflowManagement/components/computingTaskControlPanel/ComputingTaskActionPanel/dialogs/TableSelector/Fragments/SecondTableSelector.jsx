@@ -33,6 +33,7 @@ import useArresterTable from "../useArresterTable";
 import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { getActualValue } from "@core/services/executionService/ArresterUtils";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useStyles = makeStyles((theme) => ({
   firstLayout: {
@@ -350,6 +351,8 @@ const SecondTableSelector = (props) => {
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
+  const { getControlPermissionWithoutContextOutdated } = useControlPermissionService();
+  const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)
   const getArresterTableData = generateArresterData?.Arrester_Table;
   let indexColumn = 0;
   let spliceHeader = [];
@@ -389,12 +392,14 @@ const SecondTableSelector = (props) => {
                 name="arrest"
                 value={cellData.cell.row.original.index}
                 onChange={(e) => {
-                  setCheckedIndex(cellData.cell.row.original.index);
-                  dispatch(
-                    updateSelectedArresterTableRecord(
-                      unFormatData(cellData.cell?.row?.original?.index)
-                    )
-                  );
+                  if(hasAccess){
+                    setCheckedIndex(cellData.cell.row.original.index);
+                    dispatch(
+                      updateSelectedArresterTableRecord(
+                        unFormatData(cellData.cell?.row?.original?.index)
+                      )
+                    );
+                  }
                 }}
                 checked={
                   currentIndex && currentIndex !== null
@@ -457,12 +462,15 @@ const SecondTableSelector = (props) => {
             >
               <HvTypography className={classes.cellData}
                 onClick={(e) => {
-                  setCheckedIndex(cellData.cell.row.original.index);
-                  dispatch(
-                    updateSelectedArresterTableRecord(
-                      unFormatData(cellData.cell?.row?.original?.index)
-                    )
-                  );
+                  if(hasAccess)
+                  {
+                    setCheckedIndex(cellData.cell.row.original.index);
+                    dispatch(
+                      updateSelectedArresterTableRecord(
+                        unFormatData(cellData.cell?.row?.original?.index)
+                      )
+                    );
+                  }
                 }}
               >
                 {cellData.cell.row.original[e]}
@@ -600,9 +608,9 @@ const SecondTableSelector = (props) => {
                   inputProps={{ autoComplete: "off" }}
                   singleSelectionToggle={false}
                   onChange={(event) => {
-                    let value = event?.label;
-                    let key = e?.groupKey;
-                    updateValueForCurrentSharingParam(key, value, key);
+                      let value = event?.label;
+                      let key = e?.groupKey;
+                      updateValueForCurrentSharingParam(key, value, key);
                   }}
                 ></HvInputWrapper>
               )}
