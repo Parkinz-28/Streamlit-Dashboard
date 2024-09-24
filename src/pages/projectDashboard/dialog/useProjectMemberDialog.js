@@ -197,16 +197,6 @@ const useProjectMemberDialog = (props) => {
     return newFilteredResults?.filter(user => !(existingUsersIds?.includes(user.id) || pendingApprovalUserIds?.includes(user?.id)));
   }
 
-  // const handleSearch = async () => {
-  //   await getToken(instance, utilityServiceApiRequest).then((data) => {
-  //     const token = data?.accessToken;
-  //     getAllProjectRoles(token)
-  //       .then((res) => {
-  //         setAddMemberSuggestionList(res)
-  //       })
-  //   })
-  // }
-
   const updateProjectMembers = () => {
     addProjectMember({
       variables: {
@@ -435,8 +425,7 @@ const useProjectMemberDialog = (props) => {
 
   const onAddMemberClick = () => {
     setOpenAddMember(true)
-    //handleSearch();
-  }
+  };
 
 
   const onRemoveMemberClick = (role) => {
