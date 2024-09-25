@@ -398,6 +398,7 @@ const useDataBinding = (props) => {
 
   const setIntegratorParamData = () => {
     setPath(output[paramId].cell_key);
+    setSourceName(output[paramId]?.column_source_display_name +"."+ output[paramId].param_target_display_name)
     setValue(BIND_VALUE, output[paramId].value);
     const targetValue = convertBindingValueToString(output[paramId].value);
     const GuiUnit = `${

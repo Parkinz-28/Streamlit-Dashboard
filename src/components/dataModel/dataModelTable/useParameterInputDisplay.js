@@ -138,7 +138,7 @@ const useParameterInputDisplay = (props) => {
     sourceNodeId,
     origin,
     setButtonLoader,
-    name,
+    name
   ) => {
     if (!isVectorValidationRequired) {
       isVectorValidationRequired = parameterDetails?.value?.InputParameterDimensionType === '1D' ||  parameterDetails?.value?.InputParameterDimensionType === '2D'
@@ -176,7 +176,7 @@ const useParameterInputDisplay = (props) => {
         origin: origin,
         sourceUnit: sourceParamUnitValue,
         valueType: parameterDetails?.value?.value_type,
-        name: name 
+        name: name
       };
 
       const newValue = {
