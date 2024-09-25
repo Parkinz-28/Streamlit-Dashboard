@@ -176,26 +176,29 @@ const ProjectMemberDialog = (props) => {
     }
 
     const renderRoleDescInputValues = (role, name, index, labelContent) => {
-        const isUserRoleRestricted = role?.savyintRoles?.includes(RESTRICTED);
-        return (
-            (isUserRoleRestricted && role?.project_role === VIEWER) || !hasAccessPermissionMemberRoleDesc ? (<HvTypography className={memberDialogCss.userDescription}>
-                {role?.role_desc}
-            </HvTypography>) :(
-            <HvInput
-                id= "member-role-description"
-                key={role?.user_id}
-                className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
-                name={name}
-                status={parseStatus(name)}
-                statusMessage={parseStatusMessage(name)}
-                value={role?.role_desc}
-                labelContent={labelContent}
-                onChange={(event) => {
-                    const value = event.target.value;
-                    updateProjectRoleDes(value, role?.user_id);
-                    setValue(name, value, { shouldValidate: true });
-                }}
-            />))
+      const isUserRoleRestricted = role?.savyintRoles?.includes(RESTRICTED);
+      return (!hasAccessPermissionMemberRoleDesc ?
+        (<HvTypography className={memberDialogCss.userDescription}>
+          {role?.role_desc}
+        </HvTypography>) :
+        (
+          <HvInput
+            id="member-role-description"
+            key={role?.user_id}
+            className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
+            name={name}
+            status={parseStatus(name)}
+            statusMessage={parseStatusMessage(name)}
+            value={role?.role_desc}
+            disabled={(isUserRoleRestricted && role?.project_role === VIEWER)}
+            labelContent={labelContent}
+            onChange={(event) => {
+              const value = event.target.value;
+              updateProjectRoleDes(value, role?.user_id);
+              setValue(name, value, { shouldValidate: true });
+            }}
+          />
+        ));
     };
 
     const renderRoleDesInput = (role, index) => {
@@ -237,26 +240,27 @@ const ProjectMemberDialog = (props) => {
                 name={PROJECTROLEDROPDOWN + [role?.user_id]}
                 control={control}
                 render={({ field: { name } }) => (
-                    ((isUserRoleRestricted && role?.project_role === VIEWER) || !hasAccessPermissionMemberRole) ?
-                        getDropdownValues(role).map(item => (item.selected && <HvTypography key={role?.user_id} className={memberDialogCss.userRole}>
-                            {item.label}
-                        </HvTypography>)) :
-                        (
-                            <HvDropdown
-                                id="member-role"
-                                name={name}
-                                status={parseStatus(name)}
-                                statusMessage={parseStatusMessage(name)}
-                                className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userRole}`}
-                                values={getDropdownValues(role, isUserRoleRestricted)}
-                                labelContent={roleLabel}
-                                singleSelectionToggle={false}
-                                onChange={(selection) => {
-                                    const value = selection?.label;
-                                    updateProjectRole(value, role?.user_id);
-                                    setValue(PROJECTROLEDROPDOWN + [role?.user_id], value, { shouldValidate: true });
-                                }}
-                            />)
+                  !hasAccessPermissionMemberRole ?
+                    getDropdownValues(role).map(item => (item.selected && <HvTypography key={role?.user_id} className={memberDialogCss.userRole}>
+                      {item.label}
+                    </HvTypography>)) :
+                    (
+                      <HvDropdown
+                        id="member-role"
+                        name={name}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userRole}`}
+                        values={getDropdownValues(role, isUserRoleRestricted)}
+                        disabled={(isUserRoleRestricted && role?.project_role === VIEWER)}
+                        labelContent={roleLabel}
+                        singleSelectionToggle={false}
+                        onChange={(selection) => {
+                          const value = selection?.label;
+                          updateProjectRole(value, role?.user_id);
+                          setValue(PROJECTROLEDROPDOWN + [role?.user_id], value, { shouldValidate: true });
+                        }}
+                      />)
                 )}
             />
         );
