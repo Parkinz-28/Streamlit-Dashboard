@@ -68,11 +68,11 @@ const useTaskNode = (props) => {
     );
     let isDuplicate = filteredTaskNodes?.filter(
       (node) =>
-        node?.data?.label?.trim().toLowerCase() === text.trim().toLowerCase()
+        node?.data?.label?.trim().toLowerCase() === trimmedText.trim().toLowerCase()
     );
     //if duplicate text found revert value to initial value
     if (isDuplicate.length > 0) {
-      if (initialText.trim().toLowerCase() !== text.trim().toLowerCase()) {
+      if (initialText.trim().toLowerCase() !== trimmedText.trim().toLowerCase()) {
         displayErrorSnackBar(t("NameAlreadyTaken"))
         setText(initialText);
       }
