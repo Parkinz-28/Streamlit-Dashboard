@@ -44,8 +44,6 @@ import {
 import {
     setProjectIconClick,
     setCanvasInstance,
-    removeUnsavedEdges,
-    conformationPopUpState,
     setShowVersionPopup,
     setSelectedDropdownVersion,
     setMajorVersion,
@@ -207,7 +205,6 @@ const useWorkSpaceCanvas = () => {
     const selectedNodeDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode);
     const [updatedAt, setUpdatedAt] = useState("");
     const [isOverride, setIsOverride] = useState(false);
-    const [unsavedBindingRemoved,setUnsavedBindingRemoved,] = useState(false)
     const projectVisibility = useSelector((appStore) => appStore.predefinedTemplatesStore.selectedStudies);
     const stationData = useSelector((store) => store.workspaceStore.stationData);
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
@@ -259,19 +256,6 @@ const useWorkSpaceCanvas = () => {
             },
         }
     );
-
-    useSubscription(GET_EDGES, {
-        variables: {
-            workspace_id:
-              currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
-          },
-          onData: (result) => {
-            if(result && result?.data?.data?.workspace?.edges){
-                const edges = result?.data?.data?.workspace?.edges;
-                reactFlowInstance.setEdges(edges);
-            }
-          }
-    });
 
     const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
     const historyParamId = searchParams?.get(HISTORY);
@@ -669,21 +653,6 @@ const useWorkSpaceCanvas = () => {
         currentWorkspace,
         taskInstanceId
     ]);
-
-    useEffect(() => {
-        if(unsavedBindingRemoved){
-            setSelection(index);
-            if (study && study?.study_id) {
-                handleStudyChange(study.study_id);
-            }
-            Navigate(
-                `/${ROUTECONSTANT.WORKSPACE}/${urlProjectId}/${study?.short_name}/V${workSpaceSliceInfo?.majorVersion}`
-            );
-            resetDefaults();
-            setUnsavedBindingRemoved(false)
-        }
-    }, [unsavedBindingRemoved])
-
     /**
      * function to set modal and panel to true when isDirty is true
      */
@@ -712,7 +681,6 @@ const useWorkSpaceCanvas = () => {
 
             batch(() => {
                 dispatch(setCanvasInstance(reactFlowInstance));
-                dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
                 dispatch(confirmtionModalPopup(setConfirmationModalTrue));
             });
@@ -1144,18 +1112,6 @@ const useWorkSpaceCanvas = () => {
         };
         restoreFlow();
     };
-
-    const onSave = useCallback(
-        (handleSaveCallback) => {
-            if (reactFlowInstance) {
-                const flow = reactFlowInstance.toObject();
-
-                if (handleSaveCallback)
-                    handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
-            }
-        },
-        [reactFlowInstance]
-    );
 
     /**
      * Handling the bottom drawer for show zoom in out control in UI
@@ -1619,14 +1575,6 @@ const useWorkSpaceCanvas = () => {
         }
     };
 
-
-    const undoUnsavedBindingConnections = (changeStudy) => {
-        if(changeStudy) {
-            setUnsavedBindingRemoved(true)
-        }
-    };
-    
-
     // handle Save confirmation Dialog  and save the workspace details
     const handleSaveConfirmation = () => {
         if (isDirty || isAggregatorPanelDirty) {
@@ -1668,8 +1616,6 @@ const useWorkSpaceCanvas = () => {
                 resetDefaults();
                 dispatch(updateNavigationNodeDetails({}));
             } else if (workSpaceSliceInfo.isStudyClicked) {
-                let changeStudy = true
-                undoUnsavedBindingConnections(changeStudy)
                 setOpenDrawer(false);
             } else if (DROPDOWN_VERSION === studyOrStageLabel) {
                 dispatch(setShowVersionPopup(versionValue));
@@ -1722,9 +1668,6 @@ const useWorkSpaceCanvas = () => {
         dispatch(setControlPanelDirty(false));
         setSearchParams({});
         dispatch(setSelectedNodeDetails({}));
-        setTimeout(() => {
-            undoUnsavedBindingConnections();
-        }, 100)
     };
 
     // handle cancel confirmation Dialog Close and refetch the workspace details
