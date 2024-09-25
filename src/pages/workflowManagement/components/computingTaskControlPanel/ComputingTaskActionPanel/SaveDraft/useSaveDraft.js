@@ -71,7 +71,7 @@ const useSaveDraft = (props) => {
         );
         handleSaveDraftResponse(res);
         if(shouldDisplayToastMessage) {
-          props.checkIsValid();
+          props.checkIsValid(false);
           displaySuccessSnackBar(t("SaveDraftMessage"));
         }
         dispatch(checkErrorOnSaveDraft(cleanedInputData));
@@ -88,7 +88,7 @@ const useSaveDraft = (props) => {
 
   // Save draft data
   const handleSaveDraftClick = (shouldDisplayToastMessage = true) => {
-      props.checkIsValid();
+      props.checkIsValid(false);
       saveApiHandler(shouldDisplayToastMessage);
       dispatch(setControlPanelStatus(false));
     if (outputToggle) {

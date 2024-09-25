@@ -66,6 +66,7 @@ function TSETaskControlPanelView(props) {
     description,
     nodeDetails,
     isArchivedOrPublished,
+    checkIsValid
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -199,7 +200,8 @@ function TSETaskControlPanelView(props) {
                   <SaveDraftView
                     handleSaveDraftResponse={handleApiResponse}
                     setIsDiscard={() => {}}
-                  ></SaveDraftView>
+                    checkIsValid={checkIsValid}
+                  />
                 )}
               {!loadingInOut && !isArchivedOrPublished && !isViewerRole && (
                 <>

@@ -325,7 +325,12 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
-    dispatch(initiateCalculation())
+    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true}))
+  }
+
+  const checkIsValid = async(triggerCalculate) => {
+    dispatch(initiateCalculation({aliasError: false, triggerCalculate: triggerCalculate}));
+    return false;
   }
 
   const handleEditClick = async()=>{
@@ -379,6 +384,7 @@ const useTSETaskControlPanel = (props) => {
     description,
     nodeDetails,
     isArchivedOrPublished,
+    checkIsValid
   };
 };
 

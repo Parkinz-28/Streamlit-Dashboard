@@ -516,9 +516,9 @@ const useComputingTaskControlPanel = (props) => {
     setOpen(false);
   };
 
-  const checkIsValid = async() => {
+  const checkIsValid = async(triggerCalculate) => {
     let aliasError = await isAliasNameUnique();
-    dispatch(initiateCalculation(aliasError));
+    dispatch(initiateCalculation({aliasError: aliasError, triggerCalculate: triggerCalculate}));
     return false;
   }
 
