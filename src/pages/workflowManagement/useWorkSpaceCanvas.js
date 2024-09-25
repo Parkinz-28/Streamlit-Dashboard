@@ -23,8 +23,6 @@ import {
     AGGREGATOR,
     INTEGRATOR,
     TEXT_NODE_FONT_SIZE,
-    EDGES_ARRAY_AFTER_EDIT,
-    SAVE_EDGES_ARRAY,
     STUDY,
     NEXT_NODEID,
     EXPAND,
@@ -546,11 +544,6 @@ const useWorkSpaceCanvas = () => {
     //management functions end
 
     useEffect(() => {
-
-        if (!isPanelOpen && !outdatedPopup) {
-            sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
-            sessionStorage.removeItem(SAVE_EDGES_ARRAY)
-        }
         if (!outdatedPopup) {
             if (isDirty || isAggregatorPanelDirty) {
                 window.addEventListener("beforeunload", handleLeavePage);

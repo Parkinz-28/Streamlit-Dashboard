@@ -57,7 +57,6 @@ const getValueByPath = (model, path) => {
 }
 
 export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequired = true) => {
-  let edgesRemovalArray = [];
   Object.entries(obj).forEach((item) => {
     const [key, value] = item;
     let currentParam = getValueByPath(model, value.path);
@@ -71,7 +70,6 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
       ) {
         if (value?.isBinding && !value?.isVectorGenerated) {
           const aliasKey = value?.value?.toString()?.replace(ALIAS_START, "").replace(ALIAS_END, "");
-          edgesRemovalArray?.push(metaData?.aliases?.[aliasKey]?.sourceNodeId);
           delete metaData?.aliases?.[aliasKey];
         }
         if (value?.isVectorGenerated) {
@@ -79,7 +77,6 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
           parameterObject?.values?.forEach((vecValue) => {
             if(vecValue?.toString().startsWith(ALIAS_START)){
               const aliasKey = vecValue?.toString()?.replace(ALIAS_START, "").replace(ALIAS_END, "");
-              edgesRemovalArray?.push(metaData?.aliases?.[aliasKey]?.sourceNodeId);
               delete metaData?.aliases?.[aliasKey];
             }
           })
@@ -115,5 +112,5 @@ export const clearInputFlatJson = (obj, model, metaData,  isVectorConversionRequ
       }
     });
   });
-  return {clearedInput: obj, edgesRemovalArray: edgesRemovalArray, metaData: metaData};
+  return {clearedInput: obj, metaData: metaData};
 };
