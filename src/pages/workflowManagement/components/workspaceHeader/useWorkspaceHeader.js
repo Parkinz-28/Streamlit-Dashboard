@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONSTANT from "@core/routeConstants";
-import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE } from "@core/constants";
+import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE, CURRENTSTATUS } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -64,6 +64,8 @@ const useWorkspaceHeader = (props) => {
   );
 
   const { openPublishDialog, workSpaceId, allVersions, majorVersion, isCurrentVersionPublished, showVersionPopup } = useSelector(getWorkSpaceSaveInfo);
+  const workSpaceDetail = allVersions?.filter(v => parseFloat(v.version_num) === parseFloat(majorVersion))[0];
+  const isWorkSpaceInitialized = CURRENTSTATUS in (workSpaceDetail ?? {});
 
   const { data: latestUpdatedWorkspaceTime } = useSubscription(
     UPDATE_TIME_SUBSCRIPTION,
@@ -370,7 +372,8 @@ const useWorkspaceHeader = (props) => {
     majorVersion,
     isCurrentVersionPublished, 
     showVersionPopup,
-    autoUpdateTime: latestUpdatedWorkspaceTime?.workspace[0]?.workspace_updated_at?.updated_at
+    autoUpdateTime: latestUpdatedWorkspaceTime?.workspace[0]?.workspace_updated_at?.updated_at,
+    isWorkSpaceInitialized
   };
 }
 export default useWorkspaceHeader;

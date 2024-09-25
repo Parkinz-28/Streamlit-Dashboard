@@ -471,7 +471,7 @@ const useWorkSpaceCanvas = () => {
         if (urlProjectId && studyId) {
             getWorkspaceDetailsApi();
         }
-    }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked]);
+    }, [studyId, studyFlag, studyShortName, workSpaceSliceInfo.majorVersion, isPublishClicked, workSpaceSliceInfo.overRideFlag, selectedStudies, isUpdatePullClicked, currentProjectStatus]);
 
     useEffect(() => {
         getProjectStatus({

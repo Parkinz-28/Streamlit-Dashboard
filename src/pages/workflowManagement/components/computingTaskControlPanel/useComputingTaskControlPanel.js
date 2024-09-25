@@ -58,6 +58,9 @@ const useComputingTaskControlPanel = (props) => {
   const ucValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.Uc?.value);
   const ccovValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.CCOV?.value);
   const ucBinding = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.Uc?.isBinding);
+  const ccovBinding = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.CCOV?.isBinding);
+  const dcovBinding = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.DCOV?.isBinding);
+  const dcovValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.initInputValues?.DCOV?.value);
   const inputJsonb = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
   const general_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.general_inputs);
   const sipl_and_lipl_inputs = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb?.sipl_and_lipl_inputs);
@@ -594,21 +597,10 @@ const useComputingTaskControlPanel = (props) => {
   };
 
   const handleArresterTableDialog = () => {
-    const UcOrCCOV = ucValue || ccovValue
-    const resolvedVal = resolveAliases(
-      UcOrCCOV,
-      inputMetaDataDetails,
-      "sourceValue"
-    );
-
     if (arresterError) {
       dispatch(setToggleTableArresterWindow(false));
       setShowArresterTable(true);
-    } else if (
-      ucValue === EMPTY_VALUE ||
-      (ucBinding &&
-        (resolvedVal=== null) || (resolvedVal=== EMPTY_VALUE)) 
-    ) {
+    } else if (checkIsNullBindingOrEmptyValue()) {
       setShowArresterTable(true);
     } else {
       generateArresterData(
@@ -626,6 +618,30 @@ const useComputingTaskControlPanel = (props) => {
    */
   const handleArresterTableDialogPopup = () => {
     setShowArresterTable(false);
+  }
+
+  function checkIsNullBindingOrEmptyValue(){
+    const UcresolvedVal = resolveAliases(
+      ucValue,
+      inputMetaDataDetails,
+      "sourceValue"
+    );
+
+    const ccovResolvedValue = resolveAliases(
+      ccovValue,
+      inputMetaDataDetails,
+      "sourceValue"
+    );
+
+    const dcovResolvedValue = resolveAliases(
+      dcovValue,
+      inputMetaDataDetails,
+      "sourceValue"
+    );
+    return (ucValue === EMPTY_VALUE || ccovValue === EMPTY_VALUE || dcovValue === EMPTY_VALUE || 
+    (ucBinding && (UcresolvedVal === null || UcresolvedVal === EMPTY_VALUE)) || 
+    (ccovBinding && (ccovResolvedValue === null || ccovResolvedValue === EMPTY_VALUE)) ||
+    (dcovBinding && (dcovResolvedValue === null || dcovResolvedValue === EMPTY_VALUE)));
   }
 
   const handleFormulaDialogResults=(formulaExpressions,  formulaVariables, aliasesData)=>{
