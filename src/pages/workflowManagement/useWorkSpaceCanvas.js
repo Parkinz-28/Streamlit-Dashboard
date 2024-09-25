@@ -1341,21 +1341,14 @@ const useWorkSpaceCanvas = () => {
 
     let checkSourceNodeIsPresent = () => {
         const getAlledges = reactFlowInstance?.getEdges()
-        let results = [];
         let matchedIDs = new Set();
         allSelectedNodes.forEach(num => {
-            let tID = "t" + num;
-            let sID = "s" + num;
 
-            let tResults = getAlledges?.filter(obj => obj.id.includes(tID) && !matchedIDs.has(obj.id));
-            let sResults = getAlledges?.filter(obj => obj.id.includes(sID) && !matchedIDs.has(obj.id));
+            let sResults = getAlledges?.filter(obj => obj?.source === num && !allSelectedNodes.includes(obj?.target));
+            sResults?.forEach(result => matchedIDs?.add(result?.id));
 
-            tResults?.forEach(result => matchedIDs.add(result.id));
-            sResults?.forEach(result => matchedIDs.add(result.id));
-
-            if (sResults?.length > 0) results.push(...sResults);
         });
-        return results
+        return matchedIDs
     }
 
 
@@ -1473,7 +1466,6 @@ const useWorkSpaceCanvas = () => {
         }
         if (item.id === DELETE_MULTIPLE_TASK) {
             const isSourceNodePresent = checkSourceNodeIsPresent();
-
             const alertOptions = {
                 onSubmitCallBackFn: () => {
                     deletNodeConfirmation();
@@ -1481,7 +1473,7 @@ const useWorkSpaceCanvas = () => {
                     setAnchorEl(false);
                 }
             };
-            if (isSourceNodePresent.length >= 1) {
+            if (isSourceNodePresent.size >= 1) {
                 // Source node present with dependency
                 displayAlertConfirmation({
                     ...alertOptions,
