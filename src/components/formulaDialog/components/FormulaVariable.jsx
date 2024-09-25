@@ -104,7 +104,6 @@ function FormulaVariable(props) {
       width: 90,
     },
     inputDefaultStyles: {
-      height: 32,
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",

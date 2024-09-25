@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, setIsDashboardButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setWorkspaceId, setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, setIsDashboardButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
@@ -279,6 +279,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const navigateToLandingPage = () => {
+    dispatch(setWorkspaceId(null));
     dispatch(setInvalidTaskDuplicateNodes([]));
     if (majorVersion?.length !== 0 || majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
@@ -336,6 +337,7 @@ const useWorkspaceHeader = (props) => {
   }, [historyParamId]);
 
   return {
+    invalidTaskDuplicateNodes,
     handleStudyTabsChange,
     selectedStudyData,
     studyShortName,

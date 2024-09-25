@@ -146,17 +146,21 @@ const useProjectMemberDialog = (props) => {
     }
   };
 
-  const updateProjectRole = (value, index) => {
-    const updatedList = memberRoleDetails;
-    updatedList[index].project_role = value
+  const updateProjectRole = (value, userId) => {
+    const updatedList = [...memberRoleDetails];
+    const userToUpdate = updatedList.find(user => {
+        return user?.user_id === userId;
+    });
+    userToUpdate.project_role = value;
     setMemberRoleDetails(updatedList);
     setToShowUpdatedMemberToaster(true);
     dispatch(setIsMemberDialogDirty(true))
   }
 
-  const updateProjectRoleDes = (value, index) => {
+  const updateProjectRoleDes = (value, userId) => {
     let updatedList = [...memberRoleDetails];
-    updatedList[index].role_desc = value;
+    const userToUpdate = updatedList.find(user => user?.user_id === userId);
+    userToUpdate.role_desc = value;
     setMemberRoleDetails(updatedList);
     setToShowUpdatedMemberToaster(true);
     dispatch(setIsMemberDialogDirty(true))
