@@ -216,10 +216,6 @@ const useWorkSpaceCanvas = () => {
 
     const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
     const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
-    
-    let invalidTaskDuplicateNodes = useSelector(
-      (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
-    );
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -1918,7 +1914,6 @@ const useWorkSpaceCanvas = () => {
       };
 
     return {
-        invalidTaskDuplicateNodes,
         reactFlowWrapper,
         addTextNode,
         nodes,

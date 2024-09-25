@@ -337,6 +337,7 @@ const useWorkspaceHeader = (props) => {
   }, [historyParamId]);
 
   return {
+    invalidTaskDuplicateNodes,
     handleStudyTabsChange,
     selectedStudyData,
     studyShortName,

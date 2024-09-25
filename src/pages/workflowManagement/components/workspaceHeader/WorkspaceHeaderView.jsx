@@ -8,7 +8,8 @@ import {
   HvTypography,
   HvDropDownMenu,
   HvBanner,
-  HvGrid
+  HvGrid,
+  HvBannerContent
 } from "@hitachivantara/uikit-react-core";
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
@@ -330,7 +331,8 @@ const WorkspaceHeaderView = (props) => {
     allVersions,
     majorVersion,
     showVersionPopup,
-    autoUpdateTime
+    autoUpdateTime,
+    invalidTaskDuplicateNodes
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -671,6 +673,18 @@ const WorkspaceHeaderView = (props) => {
           }}
         />
       )}
+      {invalidTaskDuplicateNodes?.length > 0 &&
+        <HvBannerContent
+          classes={{
+            root: classes.banner,
+            anchorOriginTopCenter: classes.bannerTop
+          }}
+          customIcon={<Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" />}
+          showIcon
+          content={t("NodeNameAlreadyExists")}
+          variant={'error'}
+        />
+      }
       { showVersionPopup &&
         <NewVersionPopup
           closAggregatorPanel={props.closAggregatorPanel}
