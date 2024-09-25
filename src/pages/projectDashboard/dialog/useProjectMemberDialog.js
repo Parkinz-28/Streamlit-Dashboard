@@ -262,6 +262,10 @@ const useProjectMemberDialog = (props) => {
     dispatch(setIsMemberDialogDirty(true));
   };
 
+  const compareSavyintId = (role) => {
+    return (member) => member.id === role?.user_id;
+  };
+
   const getInitialMembersInProject = async () => {
     setIsLoading(true);
     const data = await getToken(instance, utilityServiceApiRequest);
@@ -279,7 +283,7 @@ const useProjectMemberDialog = (props) => {
       const getApprovedMembers = memberRoles.filter((member) => member?.project_members_request_status === null);
       const approvedMembers = getApprovedMembers?.map((role) => {
         setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false });
-        const existMember = savyintMembers?.data?.success?.find((member) => member.id === role?.user_id);
+        const existMember = savyintMembers?.data?.success?.find(compareSavyintId(role));
         if(existMember){
           return {...role, savyintRoles: existMember?.roles}
         };
@@ -288,7 +292,7 @@ const useProjectMemberDialog = (props) => {
       const getUnapprovedMembers = memberRoles?.filter((member) => member?.project_members_request_status === PENDING_APPROVAL);
       const unApprovedMembers = getUnapprovedMembers?.map((role) => {
         setValue((PROJECTROLEDROPDOWN + role?.user_id), role?.project_role, { shouldValidate: false });
-        const existMember = savyintMembers?.data?.success?.find((member) => member.id === role?.user_id);
+        const existMember = savyintMembers?.data?.success?.find(compareSavyintId(role));
         if(existMember){
           return {...role, savyintRoles: existMember?.roles}
         };
