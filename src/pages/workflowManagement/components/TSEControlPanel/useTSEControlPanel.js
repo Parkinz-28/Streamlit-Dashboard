@@ -280,7 +280,6 @@ const useTSETaskControlPanel = (props) => {
 
   const handleDiscardDraft = () => {
     dispatch(setonClickDiscardButton(true));
-    //discard all edges of the target node
     setTimeout(() => {
       setIsLoading(true);
       discardDraftChanges({

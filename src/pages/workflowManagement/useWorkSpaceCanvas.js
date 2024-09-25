@@ -23,8 +23,6 @@ import {
     AGGREGATOR,
     INTEGRATOR,
     TEXT_NODE_FONT_SIZE,
-    EDGES_ARRAY_AFTER_EDIT,
-    SAVE_EDGES_ARRAY,
     STUDY,
     NEXT_NODEID,
     EXPAND,
@@ -44,7 +42,6 @@ import {
 import {
     setProjectIconClick,
     setCanvasInstance,
-    removeUnsavedEdges,
     conformationPopUpState,
     setShowVersionPopup,
     setSelectedDropdownVersion,
@@ -255,19 +252,6 @@ const useWorkSpaceCanvas = () => {
             },
         }
     );
-
-    useSubscription(GET_EDGES, {
-        variables: {
-            workspace_id:
-              currentWorkspace?.workspaceId || workSpaceSliceInfo.workSpaceId,
-          },
-          onData: (result) => {
-            if(result && result?.data?.data?.workspace?.edges){
-                const edges = result?.data?.data?.workspace?.edges;
-                reactFlowInstance.setEdges(edges);
-            }
-          }
-    });
 
     const isContextOutdated = contextOutdatedData?.workspace[0]?.is_context_outdated;
     const historyParamId = searchParams?.get(HISTORY);
@@ -562,11 +546,6 @@ const useWorkSpaceCanvas = () => {
     //management functions end
 
     useEffect(() => {
-
-        if (!isPanelOpen && !outdatedPopup) {
-            sessionStorage.removeItem(EDGES_ARRAY_AFTER_EDIT)
-            sessionStorage.removeItem(SAVE_EDGES_ARRAY)
-        }
         if (!outdatedPopup) {
             if (isDirty || isAggregatorPanelDirty) {
                 window.addEventListener("beforeunload", handleLeavePage);
@@ -708,7 +687,6 @@ const useWorkSpaceCanvas = () => {
 
             batch(() => {
                 dispatch(setCanvasInstance(reactFlowInstance));
-                dispatch(removeUnsavedEdges(undoUnsavedBindingConnections));
                 dispatch(setInitialNodesData(currentWorkspace?.workspace_jsonb?.nodes))
                 dispatch(confirmtionModalPopup(setConfirmationModalTrue));
             });
@@ -1141,18 +1119,6 @@ const useWorkSpaceCanvas = () => {
         restoreFlow();
     };
 
-    const onSave = useCallback(
-        (handleSaveCallback) => {
-            if (reactFlowInstance) {
-                const flow = reactFlowInstance.toObject();
-
-                if (handleSaveCallback)
-                    handleSaveCallback(flow.nodes, flow.edges, flow.viewport);
-            }
-        },
-        [reactFlowInstance]
-    );
-
     /**
      * Handling the bottom drawer for show zoom in out control in UI
      */
@@ -1437,18 +1403,6 @@ const useWorkSpaceCanvas = () => {
                     let idConvertArray = [nodeID]
                     deleteDependentNode(idConvertArray);
                 }else{
-                    let sourceEdgeID = `t${taskNodeId}`;
-                    let foundEdges = getAlledges.filter(
-                        (data) =>
-                            data?.id !== undefined &&
-                            `${data.id.substring(0, data.id.indexOf("-"))}` === sourceEdgeID
-                    );
-                    //deleting edges of taget node if any are present
-                    let someArray = getAlledges?.filter(function (obj) {
-                        return !this.has(obj.id);
-                    }, new Set(foundEdges?.map((obj) => obj.id)));
-    
-                    reactFlowInstance?.setEdges(someArray);
                     const removingDeletedNode = reactFlowInstance?.getNodes()?.filter((el) => el.id !== nodeID)
                     reactFlowInstance.setNodes(removingDeletedNode);
                     dispatch(removingNodeInWorkspace(removingDeletedNode))

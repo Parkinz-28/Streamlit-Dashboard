@@ -61,7 +61,6 @@ const useTaskNode = (props) => {
     let trimmedText = removeExtraSpace(text);
     setText(trimmedText);
 
-    //Get all edges data and compare labels of all node to text
     let isIntegratorDuplicateNode = false;
     let getInitalNodes = workSpaceSliceInfo?.reactFlowInstance?.getNodes();
     let filteredTaskNodes = getInitalNodes?.filter(

@@ -404,7 +404,6 @@ const useArresterTable = (props) => {
       ) || 0;
 
       let sourceNodes = [];
-      let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
         const targetGroupKey = map.target_group;
         if (map?.validdatabinding) {
@@ -414,7 +413,6 @@ const useArresterTable = (props) => {
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {
               const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
-              const binding = tempInputMetaData?.aliases[bindingKey]
               dispatch(
                 removeBindingValueInTempData({
                   groupKey: 'general_inputs',
@@ -424,7 +422,6 @@ const useArresterTable = (props) => {
                   valueToBeDeleted: bindingKey,
                 })
               );
-              deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
             }
           }
           const sourceVal = convertBindingValueToString(map?.source_value);
