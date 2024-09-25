@@ -119,9 +119,13 @@ const SaveTemplatePopup = (props) => {
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
   const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
   const toggle = ()=> {
-    return (isAdminOrSuper && props?.name?.is_public_template === true) ||
+    const statusVisibility = (isAdminOrSuper && props?.name?.is_public_template === true) ||
     (!isAdminOrSuper && (props?.name?.status === PENDING_PUBLIC || 
-      props?.name?.status === PUBLIC))
+      props?.name?.status === PUBLIC));
+      if (props?.enable){
+      props?.setIsPublicChanged(statusVisibility);
+      }
+      return statusVisibility;
   };
   const { displayDefaultConfirmation } = useConfirmationService();
   const [saveCanvasApi, {loading}] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
