@@ -710,7 +710,8 @@ function ComputingTaskControlPanelView(props) {
                       outputToggle={outputToggle}
                       handleSaveDraftResponse={handleApiResponse}
                       setIsDiscard={setIsDiscard}
-                    ></SaveDraftView>
+                      checkIsValid={checkIsValid}
+                    />
                   )}
                 {!loadingInOut && !isLoading && (
                   <CalculateButton

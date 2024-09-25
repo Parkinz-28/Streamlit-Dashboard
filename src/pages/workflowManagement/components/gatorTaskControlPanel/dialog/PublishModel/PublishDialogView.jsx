@@ -148,7 +148,7 @@ const PublishDialogView = (props) => {
                 hideCounter
                 blockMax
                 className={styling.textArea}
-                defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes}
+                defaultValue={isEyeCanvasPublished === true ? '' : releasedNotes?.trim()}
                 onBlur={(e) => getReleaseNotes(e)}
                 label={t("ReleaseNotes")}
                 status={parseStatus(name)}

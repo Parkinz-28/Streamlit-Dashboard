@@ -189,8 +189,8 @@ const ProjectMemberDialog = (props) => {
                 disabled={(isUserRoleRestricted && role?.project_role === VIEWER) || !hasAccessPermissionMemberRoleDesc}
                 labelContent={labelContent}
                 onChange={(event) => {
-                    const value = event.target.value
-                    updateProjectRoleDes(value, index)
+                    const value = event.target.value;
+                    updateProjectRoleDes(value, role?.user_id);
                     setValue(name, value, { shouldValidate: true });
                 }}
             />)
@@ -228,6 +228,7 @@ const ProjectMemberDialog = (props) => {
                 </HvTypography>
             </div>
         );
+
         const isUserRoleRestricted = role?.savyintRoles?.includes(RESTRICTED);
         return (
             <Controller
@@ -246,7 +247,7 @@ const ProjectMemberDialog = (props) => {
                         disabled={(isUserRoleRestricted && role?.project_role === VIEWER) || !hasAccessPermissionMemberRole}
                         onChange={(selection) => {
                             const value = selection?.label;
-                            updateProjectRole(selection?.label, index);
+                            updateProjectRole(value, role?.user_id);
                             setValue(PROJECTROLEDROPDOWN + [role?.user_id], value, { shouldValidate: true });
                         }}
                     />
