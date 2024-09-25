@@ -211,7 +211,7 @@ const SaveTemplatePopup = (props) => {
   const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open && hasAccessPermission} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && hasAccessPermission} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>

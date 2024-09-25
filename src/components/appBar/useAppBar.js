@@ -92,7 +92,7 @@ const useAppBar = () => {
     setProjectNavColor(true);
     dispatch(setProjectIconClick(true));
     dispatch(setHomeButtonClicked(true));
-    if (workSpaceSliceInfo?.majorVersion?.length !== 0 || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
+    if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
     if ((isDirty || isAggregatorPanelDirty) && !outdatedPopup) {

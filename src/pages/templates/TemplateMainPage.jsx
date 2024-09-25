@@ -104,7 +104,7 @@ function TemplateMainPage() {
             setInputChanged={setInputChanged}
             setDesChanged={setDesChanged}
             setIsPublicChanged={setIsPublicChanged}
-            etPreviousValueID={setPreviousValueID}
+            setPreviousValueID={setPreviousValueID}
           />
         )}
 

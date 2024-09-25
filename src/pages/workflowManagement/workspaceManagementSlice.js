@@ -7,7 +7,6 @@ const initialState = {
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
-  removeUnsavedEdges: null,
   setTaskNodeFunc: null,
   saveDraftFunction: null,
   copiedNodeStatus: "Not saved",
@@ -82,9 +81,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setCanvasInstance: (state, action) => {
       state.reactFlowInstance = action.payload;
-    },
-    removeUnsavedEdges: (state, action) => {
-      state.removeUnsavedEdges = action.payload;
     },
     setTaskNodeFunc: (state, action) => {
       state.setTaskNodeFunc = action.payload;
@@ -202,7 +198,6 @@ export const {
   setWorkspaceId,
   setCanvasInstance,
   setSelectedNode,
-  removeUnsavedEdges,
   setTaskNodeFunc,
   saveDraftFunction,
   checkCopiedNodeStatus,

@@ -332,7 +332,8 @@ const WorkspaceHeaderView = (props) => {
     majorVersion,
     showVersionPopup,
     autoUpdateTime,
-    invalidTaskDuplicateNodes
+    invalidTaskDuplicateNodes,
+    isWorkSpaceInitialized
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -559,7 +560,7 @@ const WorkspaceHeaderView = (props) => {
               }
               <HvDropdown
                 id="version-dropdown"
-                disabled={showTemplatePopup}
+                disabled={showTemplatePopup || (!isWorkSpaceInitialized && isProjectArchived)}
                 className={getVersionDropdownStyle()}
                 classes={{
                   rootList: classes.dropdownListContainer,

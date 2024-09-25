@@ -233,11 +233,6 @@ const useGatorDataModel = (props) => {
         setOpenFormulaDialog(true)
     }
 
-    /**
-     * delete Edges after removing the column
-     * @param {*} column 
-     */
-
     const onColumnClick = (column, item) =>{
         dispatch(deleteColumn({columnKey: column?.key, sourceName: column?.sourceDisplayName, description : column.description}));
     }
