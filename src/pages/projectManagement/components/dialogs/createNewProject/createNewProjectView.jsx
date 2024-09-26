@@ -378,7 +378,8 @@ function CreateNewProject(props) {
     isAdminOrSuper,
     getControlPermission,
     isAdministrator,
-    loading
+    loading,
+    setToggle
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -470,17 +471,19 @@ function CreateNewProject(props) {
     );
   };
 
+  const getClassName = (index, hasActionsAccess, styling) => {
+    if (index === 0) {
+      return hasActionsAccess ? styling.shortNameStation : styling.shortNameStationDecreasePadding;
+    } else {
+      return hasActionsAccess ? styling.shortNameStation1 : styling.shortNameStation1IncreasePadding;
+    }
+  };
+
   const displayStation = () => {
     return stations.map((element, index) => {
       const dropDownStationEnvironment =  STATION_ENVIRONMENT_SCHEMA + [index] === STATION_ENVIRONMENT_ZERO ? t("StationEnvironment") : null;
       const stationConfigurationName = STATION_CONFIGURATION_SCHEMA + [index] === STATION_CONFIGURATION_ZERO ? t("StationConfiguration") : null;
-      const getClassName = (index, hasActionsAccess, styling) => {
-        if (index === 0) {
-          return hasActionsAccess ? styling.shortNameStation : styling.shortNameStationDecreasePadding;
-        } else {
-          return hasActionsAccess ? styling.shortNameStation1 : styling.shortNameStation1IncreasePadding;
-        }
-      };
+
       return (
         <HvGrid container spacing={2} key={STATION_NAME_SCHEMA + [index]}>
           <HvGrid
@@ -548,6 +551,7 @@ function CreateNewProject(props) {
                         showSearch
                         statusMessage={parseStatusMessage(name)}
                         placeholder={t("DropdownDescriptionPlaceholder")}
+                        onToggle={(e, open) => setToggle(open)}
                       />
                     </HvTooltip>
                   )}
@@ -595,6 +599,7 @@ function CreateNewProject(props) {
                       classes={{
                         rootList: styling.dropDownList,
                       }}
+                      onToggle={(e, open) => setToggle(open)}
                     />
                   )}
                 />
@@ -631,6 +636,7 @@ function CreateNewProject(props) {
                       classes={{
                         rootList: styling.dropDownList,
                       }}
+                      onToggle={(e, open) => setToggle(open)}
                     />
                   )}
                 />
@@ -722,7 +728,7 @@ function CreateNewProject(props) {
       firstFocusable="projectName"
       className={styling.dialogPopUp}
     >
-      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur">
+      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
         {
           checkProjectConfigClicked ?
             <HvDialogTitle id="config-title" customIcon={<Tool />}>{t('ProjectConfiguration')}</HvDialogTitle> :

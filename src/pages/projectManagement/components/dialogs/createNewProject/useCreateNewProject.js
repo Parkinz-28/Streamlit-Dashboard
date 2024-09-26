@@ -71,7 +71,9 @@ const useCreateNewProject = (props) => {
   const [isPublicProject, setIsPublicProject] = useState(toggleStatus);
   const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL);
   const [defaultValues, setDefaultValue] = useState({});
-  const [approveReject,setApproveReject] = useState(true)
+  const [approveReject,setApproveReject] = useState(true);
+  const [toggle, setToggle] = useState(false);
+  
   const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
@@ -103,6 +105,14 @@ const useCreateNewProject = (props) => {
       },
     ],
   });
+
+  useEffect(() => {
+      const parentDiv = document.querySelector('.HvDropdownList-searchContainer');
+      if (parentDiv) {
+        const inputElement = parentDiv.querySelector('input');
+        if (inputElement) inputElement.setAttribute('autocomplete', 'off');
+      }
+  }, [toggle]);
 
   const { data } = useQuery(GET_ALL_STUDY);
   const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
@@ -724,7 +734,8 @@ const useCreateNewProject = (props) => {
     getControlPermission,
     projectRole,
     loading,
-    isAdministrator
+    isAdministrator,
+    setToggle
   };
 };
 
