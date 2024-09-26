@@ -68,6 +68,7 @@ const useDataBinding = (props) => {
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
   const { displayErrorSnackBar } = useSnackBarService();
+  const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data);
 
   const getWorkSpaceStoreData = createSelector((state)=> state.workspaceStore.canvas.selectedNode, (selectedNodeData)=> ({
     inputMetaDataDetails: selectedNodeData.InputMetadata,
@@ -109,7 +110,7 @@ const useDataBinding = (props) => {
     nodesDetails?.forEach((arr) => {
       if (
         (arr.type === TASK.toLowerCase() || arr.node_type === TASK.toLowerCase() ||
-          arr.node_type === taskNodeTypes.integrator) && props.taskLabel !== arr.node_label
+          arr.node_type === taskNodeTypes.integrator) && parseInt(selectedNodeData?.id) !== arr?.node_id
       ) {
         suggestions.push({
           type: arr?.node_type || arr?.type,

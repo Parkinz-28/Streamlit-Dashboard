@@ -101,7 +101,7 @@ export const autoBindSlice = createSlice({
             const {suggestions, selectedNode} = action.payload || [];
             state.sourceSuggestions = [];
             suggestions?.forEach((node) => {
-                if(node?.source_node_name !== selectedNode?.nodeDetails?.data?.label) {
+                if(node?.source_node_id !== parseInt(selectedNode?.nodeDetails?.data?.id)) {
                     state.sourceSuggestions.push({
                         type: node?.source_type,
                         id: node?.source_node_id,
