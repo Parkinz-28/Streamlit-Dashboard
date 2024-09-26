@@ -300,6 +300,9 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     minWidth: 2,
   },
+  formatTimeSentenceCase:{
+    textTransform: "lowercase"
+  }
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -545,11 +548,13 @@ const WorkspaceHeaderView = (props) => {
                  {autoUpdateTime &&
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
                     <span className={classes.lastSavedText}>{`${t("LastSaved")}`}</span>
+                    <span className={classes.formatTimeSentenceCase}>
                       <HvTimeAgo
                         justText={true}
                         locale="en"
                         timestamp={autoUpdateTime}
                       />
+                      </span>
                  </HvTypographyWrapper> }
                 </>
               ) 
