@@ -146,7 +146,7 @@ const useCalculateButton = (props) => {
       setCalculateClicked(true);
     }
     props.setOutputToggle(false);
-    props.checkIsValid();
+    props.checkIsValid(true);
       if (isDirty || isAggregatorPanelDirty) {
         if (!isInputsHasAnyValidationErrors) {
           dispatch(callSaveDraft());

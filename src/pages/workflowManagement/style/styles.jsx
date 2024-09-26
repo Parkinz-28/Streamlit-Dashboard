@@ -42,16 +42,12 @@ const useStyles = makeStyles((theme) => ({
       height: "100%",
   },
   wrapperStyle: {
-      height: "calc(100vh - 100px)",
       width: "100%",
       display: "flex",
       flexDirection: "row",
       flexGrow: 1,
       userSelect: "none",
       msUserSelect: "none",
-  },
-  bannerVisible:{
-    height: "calc(100vh - 152px)",
   },
   flowStyle: {
       flexGrow: 1,
@@ -63,6 +59,9 @@ const useStyles = makeStyles((theme) => ({
       top: "auto !important",
   },
   visible: {
+      height: "100%",
+      display: "flex",
+      flexDirection: "column",
       "&:focus-visible": {
           outline: "none",
       },

@@ -1,5 +1,5 @@
 import { useMutation } from '@apollo/client';
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography } from '@hitachivantara/uikit-react-core'
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvLoading } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
@@ -119,12 +119,16 @@ const SaveTemplatePopup = (props) => {
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
   const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
   const toggle = ()=> {
-    return (isAdminOrSuper && props?.name?.is_public_template === true) ||
+    const statusVisibility = (isAdminOrSuper && props?.name?.is_public_template === true) ||
     (!isAdminOrSuper && (props?.name?.status === PENDING_PUBLIC || 
-      props?.name?.status === PUBLIC))
+      props?.name?.status === PUBLIC));
+      if (props?.enable){
+      props?.setIsPublicChanged(statusVisibility);
+      }
+      return statusVisibility;
   };
   const { displayDefaultConfirmation } = useConfirmationService();
-  const [saveCanvasApi] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
+  const [saveCanvasApi, {loading}] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
   const styling = useStyles();
   const [isFormDirty,setIsFormDirty] = useState(false);
   const [isPublicTemplate, setIsPublicTemplate] = useState(toggle);
@@ -138,6 +142,8 @@ const SaveTemplatePopup = (props) => {
   });
   const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
   const onSubmit = (data) => {
+    if(loading)
+    return
     saveCanvasApi({
       variables:{
         "workspaceid": workSpaceId,
@@ -165,6 +171,18 @@ const SaveTemplatePopup = (props) => {
       props.setPreviousValueID(-1);
     } else{
       props?.onNewTemplatePopupClose();
+    }
+  }
+
+  const showCreateTemplateButton = () =>{
+    if(loading){
+      return (<HvButton type='submit' onClick={props.onSubmit}>{<HvLoading color="white" small/>}</HvButton>);
+    }
+    else if(props?.enable){
+      return (<HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>);
+    }
+    else{
+      return (<HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>)
     }
   }
 
@@ -197,7 +215,7 @@ const SaveTemplatePopup = (props) => {
   const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open && hasAccessPermission} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && hasAccessPermission} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
@@ -289,9 +307,8 @@ const SaveTemplatePopup = (props) => {
          variant={DEFAULT}
           />}
         <HvDialogActions className={styling.dialogActionsBorder}>
-          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
-         : <HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>}
+          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Cancel")}</HvButton>
+         {showCreateTemplateButton()}
         </HvDialogActions>
     </HvDialog>
     </div>

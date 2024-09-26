@@ -149,7 +149,7 @@ function FormulaExpression(props) {
     },
     errorInputStyle: {
       border: `1px solid ${theme.hv.palette.accent.acce3}`,
-      width: 380,
+      width: 347,
       marginRight: 4,
     },
     gridContainer: {

@@ -13,7 +13,6 @@ import GatorTaskControlPanelView from "./components/gatorTaskControlPanel/GatorT
 import TSEControlPanelView from "./components/TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "./components/workspaceHeader/WorkspaceHeaderView";
 import ContextMenu from "./components/ContextMenu/ContextMenu";
-import { Info } from "@hitachivantara/uikit-react-icons";
 
 import {
     AGGREGATOR,
@@ -23,16 +22,14 @@ import {
     ID
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
-import { HvLoading, HvBannerContent } from "@hitachivantara/uikit-react-core";
+import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
-import { useTranslation } from "react-i18next";
 
 const WorkSpaceCanvas = (props) => {
-    const { t } = useTranslation();
     const ableLock = false;
     const appInsights = useAppInsightsContext();
     const metricData = {
@@ -130,7 +127,6 @@ const WorkSpaceCanvas = (props) => {
         onNodeDragStart,
         onSelectionDragStart,
         onSelectionDragStop,
-        invalidTaskDuplicateNodes
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -178,40 +174,32 @@ const WorkSpaceCanvas = (props) => {
                         tabIndex={0}
                         ref={reactFlowWrapper}
                     >
-                        <WorkspaceHeaderView
-                            setClicked={setClicked}
-                            setShowPaneContext={setShowPaneContext}
-                            isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
-                            setIsDirty={() => { }}
-                            studyFlag={studyFlag}
-                            setStudyFlag={setStudyFlag}
-                            setStudy={setStudy}
-                            headerChangeHandler={headerChangeHandler}
-                            setStudyId={setStudyId}
-                            studyId={studyId}
-                            selectedStudies={selectedStudies}
-                            setOpenDrawer={setOpenDrawer}
-                            setSelection={setSelection}
-                            setIndex={setIndex}
-                            isProjectArchived={propsisProjectArchived}
-                            initialClickedData={initialClickedData}
-                            closAggregatorPanel={closAggregatorPanel}
-                            isAggregatorPanelOpen={isAggregatorPanelOpen}
-                            dropDownOpen={dropDownOpenHeader}
-                            setDropDownOpen={setDropDownOpenHeader}
-                            onHomeClick={redirectToHome}
-                        />
-                        {invalidTaskDuplicateNodes?.length > 0 &&
-                            <HvBannerContent
-                                classes={{ root: classes.variantTestStyle }}
-                                customIcon={<Info color={["acce3", "acce1"]} aria-label="Error" />}
-                                showIcon
-                                content={t("NodeNameAlreadyExists")}
-                                variant={'error'}
+                            <WorkspaceHeaderView
+                                setClicked={setClicked}
+                                setShowPaneContext={setShowPaneContext}
+                                isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
+                                setIsDirty={() => { }}
+                                studyFlag={studyFlag}
+                                setStudyFlag={setStudyFlag}
+                                setStudy={setStudy}
+                                headerChangeHandler={headerChangeHandler}
+                                setStudyId={setStudyId}
+                                studyId={studyId}
+                                selectedStudies={selectedStudies}
+                                setOpenDrawer={setOpenDrawer}
+                                setSelection={setSelection}
+                                setIndex={setIndex}
+                                isProjectArchived={propsisProjectArchived}
+                                initialClickedData={initialClickedData}
+                                closAggregatorPanel={closAggregatorPanel}
+                                isAggregatorPanelOpen={isAggregatorPanelOpen}
+                                dropDownOpen={dropDownOpenHeader}
+                                setDropDownOpen={setDropDownOpenHeader}
+                                onHomeClick={redirectToHome}
                             />
-                        }
                         <ReactFlowProvider>
-                            <div className={`${classes.wrapperStyle} ${(isContextOutdated || outdatedPopup) ? classes.bannerVisible : ''}`}>
+                            
+                        <div className={classes.wrapperStyle}>
 
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""

@@ -85,13 +85,11 @@ function AppView() {
       <DialogsComponent />
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
-            {!isNotAuthorised && (
-              <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
-                <header className={`${classes.header}`}>
-                  <AppBarView />
-                </header>
-              </HvSnackbarProvider>
-            )}
+            <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
+              <header className={`${classes.header}`}>
+                <AppBarView />
+              </header>
+            </HvSnackbarProvider>
           </AuthenticatedTemplate>
         )}
         <main className={classes.mainContainer}>

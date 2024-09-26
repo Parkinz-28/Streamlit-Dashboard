@@ -680,7 +680,7 @@
   "Results": "Results",
   "NoUsers": "no users",
   "FailedToPublish": "Failed to publish",
-  "LastSaved": "last saved",
+  "LastSaved": "Last saved",
   "Approve": "Approve",
   "Reject": "Reject",
   "FailedToSaveMembers": "Failed to save project members.",
@@ -704,5 +704,7 @@
   "TextDeleted":"Text deleted",
   "DuplicateNodeErrorMsg": "Node name already exists",
   "DuplicateNodeErrorPublishMsg":"Unable to publish due to the duplicate node names in the canvas",
-  "NodeNameAlreadyExists":"Duplicate node names exists."
+  "NodeNameAlreadyExists":"Duplicate node names exists.",
+  "RestrictedUser": "Restricted User",
+  "DemotedRestrictedUser": "Demoted to Restricted User"
 }

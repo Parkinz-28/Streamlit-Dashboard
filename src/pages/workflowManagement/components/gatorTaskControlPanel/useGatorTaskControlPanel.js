@@ -466,21 +466,18 @@ const useGatorTaskControlPanel = (props) => {
       ) || 0;
 
       let sourceNodes = [];
-      let deleteEdgeSourceNodeIds = [];
       appliedMappings.forEach((map) => {
         if (map?.validdatabinding && gatorTableAvailableParameters?.includes(map?.target_param_key_displayname)) {
             const paramValue = gatorDataValues[`${targetColumnKey}.${map.target_param_key}`]?.value;
             const isBinding = paramValue?.toString()?.includes(ALIAS_START);
             if (isBinding) {
               const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
-              const binding = InputMetadata?.aliases[bindingKey]
               dispatch(
                 removeBindingValueInControlPanel({
                   groupKey: `${targetColumnKey}.${map.target_param_key}`,
                   valueToBeDeleted: bindingKey,
                 })
               );
-              deleteEdgeSourceNodeIds = [...deleteEdgeSourceNodeIds, binding?.sourceNodeId.toString()];
             }
 
           const aliasesData = {

@@ -40,7 +40,12 @@ const useApp = () => {
   const updateApplicationRoleOnInterval = () => {
       getToken(instance, utilityServiceApiRequest).then((res) => {
         const token = res?.accessToken;
-        updateApplicationRoleRequest(token);
+        updateApplicationRoleRequest(token).then((res) => {
+          if(res?.success) {
+            localStorage.setItem(IS_LOGGED_IN, true);
+            getLazyPrivilege().then(() => setLoadMainPage(true));
+          }
+        })
       });
   };
 
@@ -49,8 +54,6 @@ const useApp = () => {
      if ( checkRequiredValues(userInfo)) {
       if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
         updateApplicationRoleOnInterval();
-        localStorage.setItem(IS_LOGGED_IN, true);
-        getLazyPrivilege().then(() => setLoadMainPage(true));
       }
     }
   }, [

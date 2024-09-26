@@ -563,6 +563,7 @@ export const workspaceSlice = createSlice({
       };
     },
     initiateCalculation: (state, action) => {
+      const { aliasError, triggerCalculate} = action.payload;
       state.canvas.selectedNode.OutputToggle = false;
       const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
       let hasAnyError = updateAllParameterErrors(
@@ -570,13 +571,13 @@ export const workspaceSlice = createSlice({
         isVectorValidationRequired,
         state.canvas.selectedNode,
         state.canvas.workSpace.Nodes,
-        action.payload,
+        aliasError,
         state.canvas.selectedNode.Input.initInputValues
       );
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors =
         hasAnyError;
       if (!hasAnyError) {
-        state.shouldTriggerCalculation = true;
+        state.shouldTriggerCalculation = triggerCalculate;
       }
     },
     resetCalculationTrigger: (state, action) => {
