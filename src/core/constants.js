@@ -730,3 +730,4 @@ export const TASK_STATUS_DUPLICATE ="duplicate";
 export const NULL = "NULL";
 export const CURRENTSTATUS = "current_status";
 export const MCA_TASK_INSTANCE_ID = [3,4];
+export const TASK_STATUS_METADETA ="metadata";

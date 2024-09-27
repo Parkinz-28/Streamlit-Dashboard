@@ -66,6 +66,7 @@ const useDataBinding = (props) => {
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
   const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
+  const [selectedTaskId, setSelectedTaskId] = useState('');
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
   const { displayErrorSnackBar } = useSnackBarService();
   const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data);
@@ -395,7 +396,7 @@ const useDataBinding = (props) => {
       setTargetValue(EMPTY_VAL);
       setSuggestionParamList([]);
     }
-  }, [taskValue,!suggestionList.length]);
+  }, [selectedTaskId, taskValue,!suggestionList.length]);
 
   const setIntegratorParamData = () => {
     setPath(output[paramId].cell_key);
@@ -483,6 +484,7 @@ const useDataBinding = (props) => {
     setValue(BIND_PARAM, "");
     setSuggestionParamList([]);
     setTaskValue(val?.label?.props?.label);
+    setSelectedTaskId(val?.label?.props?.id)
   };
 
   //Handle Parameter change
@@ -545,6 +547,7 @@ const useDataBinding = (props) => {
     },10);
   };
   const clearAllClickHandler = () => {
+    setSelectedTaskId("");
     setTaskValue("");
     setSuggestionParamList([]);
     setTargetValue(EMPTY_VAL);
@@ -557,6 +560,7 @@ const useDataBinding = (props) => {
   };
 
   return {
+    selectedTaskId,
     handleTaskChange,
     suggestionList,
     handleParamChange,

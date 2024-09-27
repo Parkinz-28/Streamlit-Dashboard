@@ -139,8 +139,17 @@ const useTaskNode = (props) => {
     setAnchorEl(event.currentTarget);
     setOpen(false);
   };
+  
+  const findDuplicateORStationTaggingError = (invalidArray, typeVal) => {
+    const metadataObj = invalidArray.find((data) => {
+      return data?.type === typeVal;
+    }) || {};
+    
+    return Object.keys(metadataObj).length > 0;
+  };
 
   return {
+    findDuplicateORStationTaggingError,
     statusData,
     statusLoading,
     open,

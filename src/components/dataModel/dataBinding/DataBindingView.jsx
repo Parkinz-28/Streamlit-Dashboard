@@ -400,7 +400,8 @@ const DataBindingView = (props) => {
     handleTaskDropdownToggle,
     toggleCheck,
     isParameterDropdownOpen,
-    buttonLoader
+    buttonLoader,
+    selectedTaskId
   } = useDataBinding(props);
   const TaskControlIcon = ({ Status, label, type, disabledTask,id }) => {
    const status = Status 
@@ -527,7 +528,7 @@ const DataBindingView = (props) => {
           taskId: arr?.taskId,
           status: arr?.status,
           groupID: arr?.groupID,
-          selected: taskValue?.trim() === arr?.label?.trim(),
+          selected: selectedTaskId === arr?.id,
           searchValue: arr?.label?.trim(),
           type: arr?.type?.toString()?.trim(),
           disabled: isDisabled,
