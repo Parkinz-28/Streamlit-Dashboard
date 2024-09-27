@@ -18,7 +18,8 @@ import {
   MMT_TASKID,
   NO_TAG,
   ARCHIVED,
-  TASK_STATUS_DUPLICATE
+  TASK_STATUS_DUPLICATE,
+  TASK_STATUS_METADETA
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
@@ -75,7 +76,8 @@ const TaskNode = (props) => {
     showBorder,
     textareaRef,
     selectedStudyId,
-    taskInstanceId
+    taskInstanceId,
+    findDuplicateORStationTaggingError
   } = useTaskNode(props);
   
   const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
@@ -329,6 +331,11 @@ const TaskNode = (props) => {
         props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
       }`;
   }
+  
+  const invalidMetadata = statusData?.task_instance_execution[0]?.invalid?.length > 0 && 
+  findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_METADETA);
+
+  const invalidDuplicateData =  (statusData?.task_instance_execution[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_DUPLICATE));
 
   return (
     
@@ -336,17 +343,15 @@ const TaskNode = (props) => {
         className={className}
         onContextMenu={(e) => e.preventDefault()}
       >
-      <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${statusData &&
-          statusData?.task_instance_execution?.length > 0 &&
-          statusData?.task_instance_execution[0]?.invalid !== null ? classes.invalidNode : "" }`}>
+      <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
         {!statusLoading &&
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
           (statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED ||  statusData?.task_instance_execution[0]?.invalid?.type ===
-            TASK_STATUS_DUPLICATE) && (
+            TASK_STATUS_FAILED || invalidDuplicateData
+          ) && (
             <CurrentStep
               className={classes.statusIcon}
               onMouseLeave={handleClickInfoLeave}
@@ -386,8 +391,7 @@ const TaskNode = (props) => {
           </>
         }
         {
-            statusData?.task_instance_execution[0]?.invalid?.type ===
-            TASK_STATUS_DUPLICATE &&
+            invalidDuplicateData &&
             <HvTypography variant="normalText" className={classes.taskNodeDuplicateErrorMsg}>
               {t("DuplicateNodeErrorMsg")}
             </HvTypography>

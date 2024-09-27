@@ -144,6 +144,7 @@ import Ampersand from "./Ampersand.svg";
 import Play from "./Play.svg";
 import TickIconGreen from "./TickIconGreen.svg";
 import CloseIconRed from "./CloseIconRed.svg";
+import People from "./People.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -291,5 +292,6 @@ export const ICONS = {
   CROSS_ICON: RejectButtonIcon,
   TICK_ICON: ApproveButtonIcon,
   TICK_ICON_NOCIRCLE: TickIconGreen,
-  CROSS_ICON_NOCIRCLE: CloseIconRed
+  CROSS_ICON_NOCIRCLE: CloseIconRed,
+  PEOPLE_ICON: People
 };

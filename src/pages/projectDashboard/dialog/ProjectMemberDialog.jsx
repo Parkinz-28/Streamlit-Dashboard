@@ -176,7 +176,6 @@ const ProjectMemberDialog = (props) => {
     }
 
     const renderRoleDescInputValues = (role, name, labelContent) => {
-      const isUserRoleRestricted = role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED);
       return (!hasAccessPermissionMemberRoleDesc ?
         (<HvTypography className={memberDialogCss.userDescription}>
           {role?.role_desc}
@@ -190,7 +189,6 @@ const ProjectMemberDialog = (props) => {
             status={parseStatus(name)}
             statusMessage={parseStatusMessage(name)}
             defaultValue={role?.role_desc?.trim()}
-            disabled={(isUserRoleRestricted && role?.project_role === VIEWER)}
             labelContent={labelContent}
             onChange={(event) => {
               const value = event.target.value || "";
@@ -373,7 +371,6 @@ const ProjectMemberDialog = (props) => {
     };
 
     const renderRoleDesInputPendingApproval = (role, index) => {
-        const isUserRoleRestricted = role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED);
         return (
             <Controller
                 name={ROLEDESCRIPTIONVALUE + [role?.user_id]}
@@ -388,7 +385,6 @@ const ProjectMemberDialog = (props) => {
                             status={parseStatus(name)}
                             statusMessage={parseStatusMessage(name)}
                             value={role?.role_desc}
-                            disabled={isUserRoleRestricted && role?.project_role === VIEWER}
                             onChange={(event) => {
                                 const value = event.target.value || "";
                                 unapprovedRoleDescriptionChangeHandler(value, index);
@@ -475,7 +471,7 @@ const ProjectMemberDialog = (props) => {
         <HvDialogTitle
           id="member-dialog-title"
           className={classes.dialogTitle}
-          customIcon={<img alt="user-info" src={ICONS.MEMBERS}></img>}
+          customIcon={<img alt="user-info" src={ICONS.PEOPLE_ICON}></img>}
         >
           {t("ProjectMemberLabel")}
           {!isArchivedProject ? renderRequestToJoin() : ""}
@@ -553,24 +549,25 @@ const ProjectMemberDialog = (props) => {
             </HvPanel>
           )}
           <div className={classes.actionStyleContainer}>
-            <HvDialogActions className={classes.actionStyle}>
-              <div>
-                {hasAccessPermissionAddMember && (
-                  <HvButton
-                    id="cancel"
-                    category="ghost"
-                    onClick={closeProjectMemberDialog}
-                  >
-                    {t("Cancel")}
-                  </HvButton>
-                )}
-                {hasAccessPermissionAddMember && (
-                  <HvButton id="submit-btn" type="submit" category="primary">
-                    {t("Done")}
-                  </HvButton>
-                )}
-              </div>
-            </HvDialogActions>
+            {
+              hasAccessPermissionAddMember && 
+              (
+                <HvDialogActions className={classes.actionStyle}>
+                  <>
+                      <HvButton
+                        id="cancel"
+                        category="ghost"
+                        onClick={closeProjectMemberDialog}
+                      >
+                        {t("Cancel")}
+                      </HvButton>
+                      <HvButton id="submit-btn" type="submit" category="primary">
+                        {t("Done")}
+                      </HvButton>
+                  </>
+                </HvDialogActions>
+              )
+            }
             {!isLoading && !isAddToJoinReqPending && (
               <div className={classes.pendingDisclaimerWrapper}>
                 <img alt="user-info" src={ICONS.INFO} />

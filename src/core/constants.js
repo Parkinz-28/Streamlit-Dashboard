@@ -727,5 +727,7 @@ export const PENDING_PUBLIC = 'Pending Public';
 export const APPROVAL_VISIBILITY_ACTIONS = ["VISIBILITY_REQUEST_CREATED", "VISIBILITY_REQUEST_APPROVED", "VISIBILITY_REQUEST_REJECTED", "VISIBILITY_REQUEST_CANCELLED"];
 export const ERROR_CODE_NOT_FOUND = "/404";
 export const TASK_STATUS_DUPLICATE ="duplicate";
+export const NULL = "NULL";
 export const CURRENTSTATUS = "current_status";
 export const MCA_TASK_INSTANCE_ID = [3,4];
+export const TASK_STATUS_METADETA ="metadata";

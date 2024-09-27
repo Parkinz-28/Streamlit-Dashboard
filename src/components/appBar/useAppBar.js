@@ -13,7 +13,8 @@ import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
 import { setBannerDetails } from "@app/appSlice";
@@ -91,7 +92,6 @@ const useAppBar = () => {
    * Redirect to home page
    */
   const onHome = () => {
-    dispatch(setWorkspaceId(null));
     dispatch(setInvalidTaskDuplicateNodes([]));
     setProjectNavColor(true);
     dispatch(setProjectIconClick(true));
@@ -100,7 +100,7 @@ const useAppBar = () => {
       dispatch(displayTemplates(false));
     }
     if ((isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
-      return
+      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));
@@ -110,10 +110,19 @@ const useAppBar = () => {
       dispatch(resetButtons());
       dispatch(setSelectedNodeDetails({}));
       sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+      dispatch(setWorkspaceId(null));
     }
     document.title = t('Gridstar');
   };
 
+  const handleConfirmationWindow = () => {
+    dispatch(controlPanelClose()); 
+    dispatch(setControlPanelDirty(false));
+    dispatch(setAggregatorPanelDirty(false));
+    Navigate(`/${ROUTECONSTANT.PROJECT}`)  
+    dispatch(setWorkspaceId(null));
+  }
+  
   useEffect(() => {
     if(workSpaceSliceInfo.isHomeButtonClicked){
        onHome();
