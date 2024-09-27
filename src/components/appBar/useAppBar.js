@@ -20,6 +20,8 @@ import { setBannerDetails } from "@app/appSlice";
 import { loadPermissions, resetAppRoleFlag, resetProjectRoleFlag } from "./store/permissionsSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { createSelector } from "@reduxjs/toolkit";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from "@core/controlAccessIds";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -56,6 +58,8 @@ const useAppBar = () => {
 }));
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displayErrorSnackBar } = useSnackBarService();
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
 
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
@@ -209,7 +213,9 @@ const useAppBar = () => {
     setProjectNavColor(false);
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
-  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate }
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate,
+    hasAccessPermissionTemplateBtn
+   }
 };
 
 export default useAppBar;

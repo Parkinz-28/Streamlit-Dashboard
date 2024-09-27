@@ -34,7 +34,6 @@ import { CreateNewProject } from "@pages/projectManagement/components";
 import { PROJECT_HISTORY, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT, OWNER} from "@core/constants";
 import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
-import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
@@ -303,7 +302,8 @@ const ProjectDashboard = (props) => {
 
   const classes = useStyles();
   const uid = uuidv4();
-  const { userRolePermissions }=useControlPermissionService();
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.stageButton.accessId);
   const { isSuperAdmin, isViewer } = userRolePermissions;
 
   const breakPointsArray = [
@@ -410,7 +410,8 @@ const ProjectDashboard = (props) => {
                     {t("ArchivedLabel")}
                   </HvButton>
                 )}
-                 <HvButtonWrapper {...AccessData?.stageButton}
+                 {
+                 hasAccessPermission && <HvButton
                   className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
                   onClick={() => {
                     if (projectInfo?.projectStatus !== ARCHIVED) {
@@ -424,7 +425,8 @@ const ProjectDashboard = (props) => {
                   id="stage-button"
                 >
                   {projectInfo?.groupName}
-                </HvButtonWrapper>
+                </HvButton>
+                  }
                 <HvDropDownMenu
                   className={classes.moreActionsButton}
                   placement="left"
