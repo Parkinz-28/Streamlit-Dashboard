@@ -1,4 +1,4 @@
-import {  useEffect,useRef,useState } from 'react';
+import {  useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
@@ -12,7 +12,8 @@ const useAutoBindSources = (props) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-    const [hoveredRow, setHoveredRow] = useState([])
+    const [hoveredRow, setHoveredRow] = useState([]);
+    const [toggle, setToggle] = useState(false);
     const { workSpaceId, TargetInstance, inputMetaDataDetails } = props;
     const { displayErrorSnackBar } = useSnackBarService();
     const [getMappingParameters, { loading: parametersLoading  }] = useLazyQuery(GET_MAPPING_PARAMETERS_LIST, { fetchPolicy: 'no-cache' });
@@ -35,6 +36,13 @@ const useAutoBindSources = (props) => {
             }
         }
     );
+
+    useEffect(() => {
+        // Setting autocomplete attributes dynamically
+        const taskInput = document.getElementById('autoBindNodeTask-values-search-input');
+
+        if (taskInput) taskInput.setAttribute('autocomplete', 'off');
+      }, [toggle]);
 
     const loadParameters = () => {
         if (shouldRefreshParameterMappings) {
@@ -195,7 +203,8 @@ const useAutoBindSources = (props) => {
         isDataLoading,
         parametersLoading,
         columnSuggestionData,
-        handleSourceColumnChange
+        handleSourceColumnChange,
+        setToggle
     };
 };
 

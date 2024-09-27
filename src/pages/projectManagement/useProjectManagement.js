@@ -61,7 +61,7 @@ const useProjectManagement = () => {
   useEffect(() => {
     if (filterStatus === ACTIVE) {
       getPinnedProjects();
-      getAssignedToYouProjects();
+      getAssignedToYouProjects({ orderBy: getSortingOptionFromLocalStorage() });
     }
   },[filterStatus])
 
@@ -133,12 +133,13 @@ const useProjectManagement = () => {
     setSearchDisplay(false);
   };
   
-  const getAssignedToYouProjects = () => {
+  const getAssignedToYouProjects = ({ orderBy }) => {
     getAssignedToYouProjectsData(
       {
         variables: {
           status: filterStatus,
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+          orderby: orderBy || null,
         },
       },
       {
@@ -199,7 +200,8 @@ const useProjectManagement = () => {
   };
 
   const changeDetector = (e, value) => {
-    setSearchValue(e.target.value);
+    const targetValue = e.target.value || "";
+    setSearchValue(targetValue);
     if (value === '' || value === null) {
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
@@ -240,6 +242,7 @@ const useProjectManagement = () => {
       setSortingOptionInLocalStorage(item?.label);
     }
     updateFilterStatusDetails();
+    getAssignedToYouProjects({ orderBy: item.label });
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
 

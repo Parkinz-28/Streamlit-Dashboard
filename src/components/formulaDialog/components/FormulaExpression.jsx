@@ -27,7 +27,8 @@ function FormulaExpression(props) {
     handleAutoSuggestion,
     handlingSuggestionClick,
     suggestionList,
-    hideSuggestions
+    hideSuggestions,
+    setToggle
     } = useFormulaExpression(props);
 
   const isLastParameter = props.index + 1 === props.expressionList.length;
@@ -237,6 +238,7 @@ function FormulaExpression(props) {
           id={props.expressionDetails?.expressionName}
           classes={{ rootList: classes.rootDropdown }}
           placeholder="Select parameter..."
+          onToggle={(e, open) => setToggle(open)}
         ></HvDropdown>
         {isNew && (
           <HvButton

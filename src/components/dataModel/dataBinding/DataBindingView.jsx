@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect} from "react";
 import {
   HvDialog,
   HvDialogTitle,
@@ -412,6 +412,15 @@ const DataBindingView = (props) => {
     : status === integratorStatus.NotAvailable
     ? classes.NotAvailableStyle
     : classes.notExecutedNode}`;
+
+    useEffect(() => {
+      // Setting autocomplete attributes dynamically
+      const taskInput = document.getElementById('nodeTask-values-search-input');
+      const parameterInput = document.getElementById('taskParameter-values-search-input');
+      
+      if (taskInput) taskInput.setAttribute('autocomplete', 'off');
+      if (parameterInput) parameterInput.setAttribute('autocomplete', 'off');
+    }, []);
      
     const stationShortName = workSpaceSliceInfo?.reactFlowInstance?.getNode(id)?.data?.station;
       return(

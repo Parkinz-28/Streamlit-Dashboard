@@ -204,6 +204,11 @@ const SaveTemplatePopup = (props) => {
     }
   }
   const handleName = (e)=> {
+    setValue(NAME_SCHEMA, e.target.value?.trim(), {
+      shouldValidate: true,
+      shouldDirty: true
+    });
+    setIsFormDirty(true);
     if (props?.enable){
     props.setInputChanged(e.target.value);
     }
@@ -215,7 +220,7 @@ const SaveTemplatePopup = (props) => {
   const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && hasAccessPermission} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin)} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
@@ -243,14 +248,7 @@ const SaveTemplatePopup = (props) => {
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
                 inputProps={{ autoComplete: "off" }}
-                onBlur={(e) =>{
-                  setValue(NAME_SCHEMA, e.target.value?.trim(), {
-                    shouldValidate: true,
-                    shouldDirty: true
-                  });
-                  setIsFormDirty(true);
-                }}
-                onChange={(e)=> handleName(e)}
+                onBlur={(e) => handleName(e)}
                 disableClear={true}
               />
               <HvTextArea

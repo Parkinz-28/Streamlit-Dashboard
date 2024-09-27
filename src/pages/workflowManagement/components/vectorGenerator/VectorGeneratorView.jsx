@@ -301,11 +301,11 @@ const VectorGeneratorView = (props) => {
         )}
         {isArchivedOrPublished || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
           <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
-            {!hasAnyParameters && lastParameterValues.length === 75 && (<div className={classes.noParam}><img
+            {!hasAnyParameters && (<div className={classes.noParam}><img
               src={ICONS.NOPARAMETERS}
               alt={`${t("NoParametres")}`}
             /></div>)}
-            {!isPreviewMode  && !isPublished && !hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButtonWrapper
+            {!isPreviewMode  && !isPublished && !hasAnyParameters && <HvButtonWrapper
               accessId = { AccessData.addParamSec.accessId}
               accessType={AccessType.enablement} 
               andAccess = {isParam}

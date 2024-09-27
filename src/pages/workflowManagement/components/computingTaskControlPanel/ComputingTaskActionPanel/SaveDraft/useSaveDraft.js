@@ -48,8 +48,9 @@ const useSaveDraft = (props) => {
   const saveApiHandler = (shouldDisplayToastMessage = true) => {
     setButtonLoader(true);
     props.setIsDiscard(false);
+    const isTSE_Node = TSE_TASK_IDS.includes(taskId)
     let cleanedInputData = cleanInput(JSON.parse(JSON.stringify(inputJsonb)), false, aliases);
-    const inputTSEDataModel = TSE_TASK_IDS.includes(taskId) ? cleanedInputData : null; 
+    const inputTSEDataModel = isTSE_Node ? cleanedInputData : null; 
     updateDraftData({
       variables: {
         task_instance_id: taskInstanceId,
@@ -70,11 +71,13 @@ const useSaveDraft = (props) => {
           )
         );
         handleSaveDraftResponse(res);
+        props.checkIsValid(false);
         if(shouldDisplayToastMessage) {
-          props.checkIsValid(false);
           displaySuccessSnackBar(t("SaveDraftMessage"));
         }
-        dispatch(checkErrorOnSaveDraft(cleanedInputData));
+        if(!isTSE_Node) {
+          dispatch(checkErrorOnSaveDraft(cleanedInputData));
+        }
         dispatch(setControlPanelDirty(false));
       }
     }).catch(error => {

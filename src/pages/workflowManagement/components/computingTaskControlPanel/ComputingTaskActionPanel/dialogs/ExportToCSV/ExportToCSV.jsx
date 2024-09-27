@@ -362,9 +362,11 @@ const ExportToCSV = (props) => {
             >
               {t("InputParameterLabel")}
             </div>
-            <div className={styling.showCheckbox}>
-              {displaySelectAllCheckbox()}
-            </div>
+            {isSwitchClicked && (
+              <div className={styling.showCheckbox}>
+                {displaySelectAllCheckbox()}
+              </div>
+            )}
           </HvTypography>
           {isError ? (
             <HvWarningText isVisible={true}>

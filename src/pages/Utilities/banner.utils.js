@@ -9,9 +9,9 @@ export const convertYYYMMDDFormat = (dateString) => {
     return `${year}-${month}-${day}`;
   };
   export const convertTime = (timeString) => {
-    const hours = String(timeString.hours).padStart(2, '0');
-    const minutes = String(timeString.minutes).padStart(2, '0');
-    const seconds = String(timeString.seconds).padStart(2, '0');
+    const hours = String(timeString?.hours).padStart(2, '0');
+    const minutes = String(timeString?.minutes).padStart(2, '0');
+    const seconds = String(timeString?.seconds).padStart(2, '0');
 
     return `${hours}:${minutes}:${seconds}`
   };

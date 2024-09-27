@@ -10,7 +10,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setWorkspaceId, setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -20,6 +20,8 @@ import { setBannerDetails } from "@app/appSlice";
 import { loadPermissions, resetAppRoleFlag, resetProjectRoleFlag } from "./store/permissionsSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { createSelector } from "@reduxjs/toolkit";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from "@core/controlAccessIds";
 
 const useAppBar = () => {
   const { t } = useTranslation();
@@ -56,6 +58,8 @@ const useAppBar = () => {
 }));
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displayErrorSnackBar } = useSnackBarService();
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
 
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
@@ -190,8 +194,6 @@ const useAppBar = () => {
   const onLogout = () => {
     handleLogout(instance);
     Navigate(`/${ROUTECONSTANT.LOGIN}`);
-    localStorage.removeItem(IS_LOGGED_IN);
-    localStorage.removeItem(IS_EXPANDED);
   }
 
   const onProfile = (event) => {
@@ -209,7 +211,9 @@ const useAppBar = () => {
     setProjectNavColor(false);
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
-  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate }
+  return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate,
+    hasAccessPermissionTemplateBtn
+   }
 };
 
 export default useAppBar;

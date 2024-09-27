@@ -125,7 +125,8 @@ const useAutoSave = () => {
     autoSaveRepositionNode,
     autoSaveCanvasTextNode,
     autoSaveCanvasStationTagging,
-    autoSaveCopiedNodes
+    autoSaveCopiedNodes,
+    reloadOnApiFail
   }  
 };
 

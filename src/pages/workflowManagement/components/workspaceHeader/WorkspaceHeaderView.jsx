@@ -300,6 +300,9 @@ const useStyles = makeStyles((theme) => ({
     padding: 0,
     minWidth: 2,
   },
+  formatTimeSentenceCase:{
+    textTransform: "lowercase"
+  }
 }));
 
 const WorkspaceHeaderView = (props) => {
@@ -346,9 +349,9 @@ const WorkspaceHeaderView = (props) => {
       item?.type === AGGREGATOR[0]
   ).length;
 
-  const { getControlPermission, getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const { getControlPermission, getControlPermissionWithoutContextOutdated, userRolePermissions }=useControlPermissionService();
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.canvasAccess.accessId);
-
+  const { isSuperAdmin } = userRolePermissions;
   const projectName = useSelector(
     (state) => state?.workspaceStore?.selectedProject?.projectName
   );
@@ -412,8 +415,15 @@ const WorkspaceHeaderView = (props) => {
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const canDeleteVersion = getControlPermission(AccessData.deleteVersionLabel.accessId);
-  const canSaveTemplate = getControlPermission(AccessData.saveTemplateLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
+  const disableExportCanvas = workSpaceNodes?.length === 0 ||
+    (isWorkSpaceContainsAggIntOnly === 0 &&
+      isWorkSpaceContainsTaskOnly === 0) ||
+    (!isSuperAdmin &&
+      !getControlPermissionWithoutContextOutdated(
+        AccessData.exportCanvas.accessId
+      ));
+  
   const dropdownList = [
     ...newVersionAccess ? [{
       label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
@@ -443,7 +453,7 @@ const WorkspaceHeaderView = (props) => {
       disabled: allVersions?.length === 1 || isPublished,
       name: DELETE_VERSIONS,
     }]:[],
-    ...canSaveTemplate ? [{
+    {
       label: (
         <HvTypography
         variant="xxxsTitle"
@@ -460,18 +470,15 @@ const WorkspaceHeaderView = (props) => {
         style={{ width: 32, height: 32 }}
         ></img>
       ),
-      disabled: !getControlPermission(AccessData.saveTemplateLabel.accessId),
+      disabled: !isSuperAdmin && !getControlPermission(AccessData.saveTemplateLabel.accessId),
       name: SAVE_TEMPLATE,
-    }]:[],
+    },
     {
       label:<p> {t("ExportCanvas")}</p>,
       id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
       name: EXPORT_CANVAS,
-      disabled: workSpaceNodes?.length === 0 
-      || isWorkSpaceContainsAggIntOnly === 0 
-      && isWorkSpaceContainsTaskOnly === 0 
-      || !getControlPermissionWithoutContextOutdated(AccessData.exportCanvas.accessId),
+      disabled: disableExportCanvas
     },
   ];
 
@@ -545,11 +552,13 @@ const WorkspaceHeaderView = (props) => {
                  {autoUpdateTime &&
                  <HvTypographyWrapper {...AccessData.lastSavedInfo} className={classes.autoSavedText} id= "last-saved-info">
                     <span className={classes.lastSavedText}>{`${t("LastSaved")}`}</span>
+                    <span className={classes.formatTimeSentenceCase}>
                       <HvTimeAgo
                         justText={true}
                         locale="en"
                         timestamp={autoUpdateTime}
                       />
+                      </span>
                  </HvTypographyWrapper> }
                 </>
               ) 
@@ -599,7 +608,7 @@ const WorkspaceHeaderView = (props) => {
                 onContainerCreation={() => { }}
               />
 
-              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv) ? (
+              {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv && !outdatedPopup) ? (
                 <>
                    <HvButtonWrapper {...AccessData.publishStudyBtn}
                     category="semantic"
@@ -699,7 +708,7 @@ const WorkspaceHeaderView = (props) => {
         />
       )}
       {hasAccessPermission && isEditWorkSpacePriv && showTemplatePopup && <PredefinedTemplatesPopup/>}
-      {openExportCanvasPopup && (
+      {openExportCanvasPopup && !disableExportCanvas && (
         <ExportCanvas
           openDialog={openExportCanvasPopup}
           closeDialog={closeExporCanvasWindow}

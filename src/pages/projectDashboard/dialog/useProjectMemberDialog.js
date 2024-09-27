@@ -88,7 +88,7 @@ const useProjectMemberDialog = (props) => {
       .string()
       .required(t("SelectProjectRole"))
       .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
-        return !(value === OWNER && element?.savyintRoles?.includes(RESTRICTED));
+        return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value === OWNER);
       });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
@@ -100,7 +100,7 @@ const useProjectMemberDialog = (props) => {
       .string()
       .required(t("SelectProjectRole"))
       .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
-        return !(value === OWNER && element?.savyintRoles?.includes(RESTRICTED));
+        return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value === OWNER);
       });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
@@ -126,10 +126,10 @@ const useProjectMemberDialog = (props) => {
 
   useEffect(() => {
     addedMemberRoleDetails?.forEach((element) => {
-      element?.savyintRoles?.includes(RESTRICTED) && setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
+      element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
     });
     unapprovedMemberList.forEach((element) => {
-      element?.savyintRoles?.includes(RESTRICTED) && setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
+      element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && setValue((PROJECTROLEDROPDOWN + element?.user_id), element?.project_role, { shouldValidate: true });
     });
   }, [addedMemberRoleDetails, unapprovedMemberList]);
 

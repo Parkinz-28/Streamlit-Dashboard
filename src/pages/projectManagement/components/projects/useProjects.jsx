@@ -39,7 +39,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     return sortedInfo;
   }
   let sortedPinedProjects = sortProjects(pinnedProjectsData?.pinned_project);
-  let assignedToYouSortedProjects = sortProjects(allAssignedToYouProjectsData?.member_project_role);
+  let assignedToYouSortedProjects = sortProjects(allAssignedToYouProjectsData?.get_assigned_to_you_projects);
 
   const fetchMore = () => {
     setAllProjectsCount(prev => prev + DISPLAY_PROJECTS_MAX)

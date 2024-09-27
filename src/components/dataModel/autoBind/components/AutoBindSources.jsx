@@ -28,6 +28,7 @@ const AutoBindSources = (props) => {
         targetStation,
         columnSuggestionData,
         handleSourceColumnChange,
+        setToggle
     } = useAutoBindSources(props);
 
     const hasUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || 0;
@@ -188,6 +189,7 @@ const AutoBindSources = (props) => {
                                         values={suggestionData()}
                                         onChange={(node) => onSourceChange(node, sourceNode.precedence)}
                                         showSearch
+                                        onToggle={(e, open) => setToggle(open)}
                                     />
                                     {prepareRightArrow(sourceNode, index)}
                                 </div>

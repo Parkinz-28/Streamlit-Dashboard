@@ -12,6 +12,7 @@ const useFormulaExpression = (props) => {
   );
   const [showAutoSuggestion, setShowAutoSuggestion] = useState(false)
   const [suggestionList, setSuggestionList] = useState([]);
+  const [toggle, setToggle] = useState(false);
   const inputMetaDataDetails = useSelector(
     (state) => state.gatorStore?.InputMetadata
   );
@@ -24,6 +25,18 @@ const useFormulaExpression = (props) => {
     const requiredSuggestionList = returnOptionsList(props.variablesList ?? [])
     setSuggestionList([...requiredSuggestionList])
   }, [props.variablesList]);
+
+
+
+  useEffect(() => {
+    const parentDiv = document.querySelector('.HvDropdownList-searchContainer');
+    if (parentDiv) {
+      const inputElement = parentDiv.querySelector('input');
+
+      if (inputElement) inputElement.setAttribute('autocomplete', 'off');
+    }
+}, [toggle]);
+
 
   useEffect(() => {
     const requiredList = getFilteredParameters(
@@ -208,6 +221,7 @@ const handleAutoSuggestion = (event) => {
     handlingSuggestionClick,
     suggestionList,
     hideSuggestions,
+    setToggle
   };
 };
 

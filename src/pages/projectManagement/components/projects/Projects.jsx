@@ -118,11 +118,8 @@ function Projects({
       }
       return (
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-          {projects?.map((e, index) => {
-            if (e.project) {
-              return projectCardDisplay(e.project, index, e.project_role);
-            }
-            return <></>; // Skip rendering if project is null
+          {projects?.map((project, index) => {
+            return projectCardDisplay(project, index, project.project_role);
           })}
         </HvSimpleGrid>)
     }
@@ -244,7 +241,6 @@ function Projects({
       </InfiniteScroll>
     )
   }
-                                                                                                                                                        
   return (
     <HvContainer className={pageStyles.containerStyle} id={scrollableDivElement}>
       {!searchDisplay && checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
@@ -293,7 +289,9 @@ function Projects({
   );
 }
 Projects.propTypes = {
-  allAssignedToYouProjectsData:PropTypes.array,
+  allAssignedToYouProjectsData: PropTypes.shape({
+    get_assigned_to_you_projects:PropTypes.array
+  }),
   assignedToYouProjectsCalled: PropTypes.bool,
   assignedToYouProjectsLoading: PropTypes.bool,
   allProjectsData: PropTypes.shape({

@@ -8,14 +8,17 @@ import {
   HvLabel,
   HvTag,
   HvButton,
+  HvTextArea,
+  HvDropdown,
 } from "@hitachivantara/uikit-react-core";
 import { Next } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
-import { HvTextAreaWrapper, HvButtonWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
-import { AccessData, AccessType } from "@core/controlAccessIds";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const SelectStageDialog = (props) => {
   const useStyles = makeStyles((theme) => ({
@@ -189,6 +192,8 @@ const SelectStageDialog = (props) => {
   } = useSelectStageDialog(props);
   const classes = useStyles();
   const { t } = useTranslation();
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermissionChangeStage = getControlPermissionWithoutContextOutdated(AccessData.changeStage.accessId);
 
   const DropdownColor = ({ label, backgroundColor, textColor, status }) => {
     return (
@@ -272,7 +277,7 @@ const SelectStageDialog = (props) => {
                   name="stageListValues"
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvDropdownWrapper {...AccessData.changeStage}
+                    <HvDropdown
                       height={200}
                       className={
                         selectedDropdownValue !== "" &&
@@ -297,6 +302,7 @@ const SelectStageDialog = (props) => {
                         rootList: classes.dropDownList,
                       }}
                       placeholder={t("SelectStatePlaceholder")}
+                      disabled={!hasAccessPermissionChangeStage}
                     />
                   )}
                 />
@@ -306,8 +312,7 @@ const SelectStageDialog = (props) => {
               name="stageNote"
               control={control}
               render={({ field: { name } }) => (
-                <HvTextAreaWrapper {...AccessData.changeStage}
-                  accessType={AccessType.readOnly}
+                <HvTextArea
                   label={t("NoteLabel")}
                   placeholder={t("NoteDescription")}
                   id={"selected-stage-note"}
@@ -319,6 +324,7 @@ const SelectStageDialog = (props) => {
                     setIsDirty(true);
                     setNoteValue(value);
                   }}
+                  readOnly={!hasAccessPermissionChangeStage}
                 />
               )}
             />
@@ -346,13 +352,14 @@ const SelectStageDialog = (props) => {
             >
               {t("Cancel")}
             </HvButton>
-            <HvButtonWrapper {...AccessData.changeStage}
+            <HvButton
               type="submit"
               id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}
+              disabled={!hasAccessPermissionChangeStage}
             >
               {t("SubmitBtnLabel")}
-            </HvButtonWrapper>
+            </HvButton>
           </HvDialogActions>
         </form>
       </HvDialog>

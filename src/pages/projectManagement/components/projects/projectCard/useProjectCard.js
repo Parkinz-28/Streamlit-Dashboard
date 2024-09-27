@@ -193,10 +193,6 @@ const useProjectCard = () => {
                 data?.pinned_projects.length === 0
   }
 
-  const stateViewer = (data) => {
-  return (applicationRoles && applicationRoles[0]?.privileges.includes(ROLE_PRIVILEGES.EDIT_PROJECT)) || 
-  (projectRoles && projectRoles?.map((e) => e.scope_id).includes(data.project_id))}
-
   return {
     overflowActive,
     projectTitleRef,
@@ -224,7 +220,6 @@ const useProjectCard = () => {
     roles,
     openProjectInfo,
     dataPinnedProject,
-    stateViewer
   };
 };
 

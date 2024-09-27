@@ -82,7 +82,7 @@ const useStyles = makeStyles((theme) => ({
     suggestInput: {
         "& .HvSuggestions-list": {
             width: "300px",
-            height: "180px",
+            maxHeight: "180px",
             overflowY: "auto",
             margin: "35px -300px",
             "& .HvListItem-root.HvListItem-condensed": {
@@ -446,7 +446,22 @@ const useStyles = makeStyles((theme) => ({
         "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
             padding: "1vh 0.7vw",
             border: "none"
-        }
+        },
+        "& .HvBaseInput-root:hover": {
+            "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+                border: "none"
+            },
+        },
+        "& .HvBaseInput-root:focus-within": {
+            "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+                border: "none"
+            },
+        },
+        "& .HvBaseInput-invalid:not(.HvBaseInput-disabled)": {
+            "& .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+                border: "none"
+            },
+        },
     },
     pendingDisclaimerWrapper: {
         backgroundColor: "#D3E3F6", 

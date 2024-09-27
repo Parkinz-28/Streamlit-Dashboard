@@ -1,28 +1,24 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-
-import { ERROR, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constants";
-import SnackBarView from "../snackBar/SnackBarView";
-import useErrorNotifier from "./useErrorNotifier";
+import useSnackBarService from "@core/utilities/useSnackBarService";
 
 function ErrorNotifier({ children }) {
   const [doShowError, setDoShowError] = useState(false);
-  const showError = useCallback(() => setDoShowError(true), [doShowError]);
-  const { openSnack, handleSnackClose } = useErrorNotifier();
+  const showError = useCallback(() => {
+      setDoShowError(true)
+  }, [doShowError]);
   const { t } = useTranslation();
+  const { displayErrorSnackBar } = useSnackBarService();
+
+  useEffect(() => {
+    if(doShowError){
+      displayErrorSnackBar(t("UNAUTHORISED_ACCESS"));
+    };
+  }, [doShowError]);
+
 
   return (
     <>
-      {doShowError ? (
-        <SnackBarView
-          customized={true}
-          variant={ERROR}
-          snackMessage={t("UNAUTHORISED_ACCESS")}
-          openSnack={openSnack}
-          handleSnackClose={handleSnackClose}
-          autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}
-        />
-      ) : null}
       {children(showError)}
     </>
   );
