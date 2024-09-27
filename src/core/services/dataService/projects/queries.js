@@ -47,25 +47,23 @@ export const GET_PINNED_PROJECTS = gql`
 `;
 
  export const GET_ASSIGNED_TO_YOU_PROJECTS = gql`
-  query GetAssignedToYouProjects($userid: uuid!, $status: String) {
-  member_project_role(where: {_and: {user_id: {_eq: $userid}, view_project: {status: {_eq: $status}}}}, order_by: [{view_project: {updated_at: desc_nulls_last}, project_id: desc}], distinct_on: project_id) {
-    project: view_project {
-      project_id
-      project_name
-      short_name
-      status
-      updated_at
-      visibility: project_status
-      pinned_projects: pinned_project(where: {user_id: {_eq: $userid}}) {
-        project_id
-      }
-      project_stage {
-        name
-        fore_color
-        background_color
-      }
-    }
+ query GetAssignedToYouProjects($userid: uuid!, $status: String, $orderby: String) {
+  get_assigned_to_you_projects(args: {filter_status: $status, orderby: $orderby }) {
+    project_id
+    project_name
     project_role
+    short_name
+    status
+    updated_at
+    visibility
+    pinned_projects(where: {user_id: {_eq: $userid}}) {
+      project_id
+    }
+    project_stage {
+      name
+      background_color
+      fore_color
+    }
   }
 }`;
 
