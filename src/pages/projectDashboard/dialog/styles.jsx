@@ -16,6 +16,10 @@ const useStyles = makeStyles((theme) => ({
         marginBottom: "15px",
         fontSize: "16px",
         borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+
+        "& .HvDialogTitle-textWithIcon": {
+            marginLeft: 4,
+        },
     },
     searchButton: {
         width: "200px",
@@ -29,7 +33,7 @@ const useStyles = makeStyles((theme) => ({
     },
     addToProjectButtonWrapper: {
         position: "absolute",
-        top: "20px",
+        top: "16px",
         right: "65px",
         "& .HvButton-ghostDisabled": {
             border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
@@ -212,7 +216,7 @@ const useStyles = makeStyles((theme) => ({
             right: "16px",
         },
         "& .HvDialogContent-root": {
-            padding: "0 16px 20px"
+            padding: "3px 16px 20px"
         },
         "& .HvDialogActions-root": {
             marginBottom: "0",

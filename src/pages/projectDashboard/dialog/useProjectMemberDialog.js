@@ -348,7 +348,6 @@ const useProjectMemberDialog = (props) => {
     return memberDetails?.roles?.length === 1 && memberDetails?.roles?.includes(RESTRICTED);
   };
 
-
   const searchValueChange = (e, value) => {
     const input = e?.target?.value
     if (value !== "") {
