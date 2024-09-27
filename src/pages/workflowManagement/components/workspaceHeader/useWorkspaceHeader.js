@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from 'react-redux';
-import {setWorkspaceId, setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, setIsDashboardButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
+import {setWorkspaceId, setInvalidTaskDuplicateNodes, setIsStudyClicked, setIsPublishButtonClicked, removeDeletedVersion, setMajorVersion, setSelectedDropdownVersion, setShowVersionPopup, setPublishDialog } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
@@ -11,7 +11,8 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/subscription";
-import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose } from "../store/workspaceSlice";
+import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty } from "../store/workspaceSlice";
+import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
@@ -26,7 +27,7 @@ const useWorkspaceHeader = (props) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   let navigate = useNavigate();
-  const { displayDefaultConfirmation, closeConfirmationPopUp, displayOKDefaultConfirmation } = useConfirmationService();
+  const { displayDefaultConfirmation, displayOKDefaultConfirmation } = useConfirmationService();
   const [openSaveTemplatePopup, setOpenSaveTemplatePopup] = useState(false);
   const [openExportCanvasPopup, setOpenExportCanvasPopup] = useState(false);
   const saveDraftAggregator = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.isAggregatorPanelDirty);
@@ -170,10 +171,9 @@ const useWorkspaceHeader = (props) => {
             dispatch(setInvalidTaskDuplicateNodes([]));
             displaySuccessSnackBar(t("DeleteVersion_Successful"));
             setSearchParams({});
-            dispatch(controlPanelClose());
+            handleCommonConfirmation()
             dispatch(removeDeletedVersion());
             sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION); // clearing the session on delete version
-            dispatch(setSelectedNodeDetails({}));
           } else {
             displayErrorSnackBar(t("DeleteVersion_Failed"));
           }
@@ -199,9 +199,7 @@ const useWorkspaceHeader = (props) => {
   }
 
   const handleConfirmationWindow = () => {
-    closeConfirmationPopUp(); 
-    dispatch(controlPanelClose()); 
-    dispatch(setSelectedNodeDetails({}));
+    handleCommonConfirmation(); 
     dispatch(setShowVersionPopup(true));
     setSearchParams({});
   }
@@ -215,17 +213,22 @@ const useWorkspaceHeader = (props) => {
       props.setShowPaneContext(false);
       if (props.isDirty) {
         props.headerChangeHandler(t("newVersion"), selectedVersion?.version);
+        displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowVersionChange(selectedVersion)}});
       } else {
-        sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
-        dispatch(setSelectedDropdownVersion(selectedVersion?.version));
-        dispatch(setMajorVersion(selectedVersion?.version));
-        dispatch(setSelectedNodeDetails({}));
-        dispatch(controlPanelClose());
-        setSearchParams({});
+        handleConfirmationWindowVersionChange(selectedVersion)
       }
     }
   };
 
+  const handleConfirmationWindowVersionChange = (selectedVersion) => { 
+    handleCommonConfirmation(); 
+    dispatch(setSelectedNodeDetails({}));
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+    dispatch(setSelectedDropdownVersion(selectedVersion?.version));
+    dispatch(setMajorVersion(selectedVersion?.version));
+    dispatch(controlPanelClose());
+    setSearchParams({});
+  }
 
   const onCanvasMenuOptionClick = (selectedOption) => {
     switch (selectedOption?.name) {
@@ -281,20 +284,34 @@ const useWorkspaceHeader = (props) => {
   }
 
   const navigateToLandingPage = () => {
-    dispatch(setWorkspaceId(null));
     dispatch(setInvalidTaskDuplicateNodes([]));
     if (majorVersion?.length !== 0 || majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if (props?.isDirty === true) {
-      dispatch(setIsDashboardButtonClicked(true));
+    if (props?.isDirty) {
+      displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindowLandingPage()}});
     } else {
         navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
         sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
         dispatch(setSelectedNodeDetails({}));
+        dispatch(setWorkspaceId(null));
     }
   }
 
+  const handleConfirmationWindowLandingPage = () => {
+    handleCommonConfirmation(); 
+    navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
+    sessionStorage.setItem(SELECTED_VERSION, NO_STORAGE_VERSION);
+    dispatch(setWorkspaceId(null));
+  }
+
+  const handleCommonConfirmation =()=>{
+    dispatch(controlPanelClose()); 
+    dispatch(setSelectedNodeDetails({}));
+    dispatch(setAggregatorPanelDirty(false));    
+    dispatch(setControlPanelDirty(false));
+  }
+  
   const canvasVersionHistory = async() => {
     try { 
       const res = await canvasHistory({

@@ -317,7 +317,8 @@ function ComputingTaskControlPanelView(props) {
         backgroundColor: theme.hv.palette.semantic.sema9,
         "&:hover":{
           backgroundColor: theme.hv.palette.semantic.sema9,
-        }
+        },
+        marginRight: "7px"
     },
     autoBindButton: {
       margin: "5px 10px 0px 10px",

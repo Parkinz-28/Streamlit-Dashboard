@@ -1585,10 +1585,12 @@ const useWorkSpaceCanvas = () => {
                     setSearchParams({
                         expand: navigationNode?.data?.label?.toLowerCase(), id: navigationNode?.id
                     });
-                    handleOpenPanel();
                     dispatch(setSelectedNodeDetails(navigationNode));
+                    handleOpenPanel();                   
                     dispatch(updateNavigationNodeDetails({}));
+                    dispatch(setControlPanelDirty(false));
                     dispatch(setAggregatorPanelDirty(false));
+                    openControlPanelClick(navigationNode)
                 }
                 resetDefaults();
             } else if (isAggregatorPanelOpen === false && clicked.isAggregatorPanel) {
