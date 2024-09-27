@@ -66,7 +66,6 @@ function ProjectCard({
     projectTitleRef,
     overflowActive,
     dataPinnedProject,
-    stateViewer
   } = useProjectCard({ allProjectsRefetch, studiesData });
   
   const useStyles = makeStyles((theme) => ({
@@ -198,14 +197,6 @@ function ProjectCard({
       height: "16px",
       justifyContent: "space-between",
     },
-    dropDownFocus: {
-      zIndex: "99",
-      "& li:nth-child(2)": {
-        borderBottom: `${
-          stateViewer(data) ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : ""
-        }`,
-      },
-    },
     avatarIcon: {
       opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
       pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "none" : 1}`,
@@ -278,7 +269,10 @@ function ProjectCard({
     icon: <img alt="" src={ICONS.DUPLICATE} />,
   }
  
-  let dropDownMenus = [duplicateProjectMenuBtn];
+  let dropDownMenus = [];
+  if(data?.status !== projectStatus?.Archived.toUpperCase()) {
+    dropDownMenus = [duplicateProjectMenuBtn];
+  }
   if(projectRole === OWNER ){
     dropDownMenus = [...dropDownMenus, projectStatusData(data.status)]
   }
@@ -384,7 +378,8 @@ function ProjectCard({
                 )}
               </HvButton>
               {
-                <HvDropDownMenuWrapper {...AccessData.projectCardMoreOption}
+                  dropDownMenus.length ? 
+                  <HvDropDownMenuWrapper {...AccessData.projectCardMoreOption}
                   className={pageStyles.moreActionsButton}
                   key={data?.project_name}
                   id={data?.project_name}
@@ -394,16 +389,14 @@ function ProjectCard({
                   }}
                   disablePortal={true}
                   keepOpened={false}
-                  dataList={
-                    stateViewer(data) ? dropDownMenus : dropDownMenus.slice(0, 2)
-                  }
+                  dataList={dropDownMenus}
                   onClickOutside={(e) => {
                     setAnchorEl(null);
                   }}
                   onToggle={(e, s) => {
                     setAnchorEl(null);
                   }}
-                />
+                /> : null
               }
               {(openEditProject || openProjectInfo) && (
                 <CreateNewProject
