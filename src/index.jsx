@@ -1,12 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import { Provider } from "react-redux";
 import { HvProvider } from "@hitachivantara/uikit-react-core";
 import { createTheme } from '@mui/system';
 import { MsalProvider } from "@azure/msal-react";
 import { defaultAppTheme } from "@core/themes/defaultTheme";
 import reportWebVitals from './reportWebVitals';
 import { initMsal } from '@core/services/authService/authService.js';
-import ErrorNotifier from '@components/unAuthorisedError/ErrorNotifier';
 import GridstarApolloProvider from '@core/services/dataService/GridstarApolloProvider';
 import {store} from './redux/store';
 const msalInstance = initMsal();
@@ -16,17 +16,13 @@ ReactDOM.render(
   <React.StrictMode>
     <MsalProvider instance={msalInstance}>
       <HvProvider theme={defaultTheme}>
-        <ErrorNotifier>
-          {(showError) => {
-            return (
-              <GridstarApolloProvider
-                instance={msalInstance}
-                showError={showError}
-              >
-              </GridstarApolloProvider>
-            );
-          }}
-        </ErrorNotifier>
+        <Provider store={store}>
+          <GridstarApolloProvider
+            instance={msalInstance}
+            showError={() => {}}
+          >
+          </GridstarApolloProvider>
+        </Provider>
       </HvProvider>
     </MsalProvider>
   </React.StrictMode>,
