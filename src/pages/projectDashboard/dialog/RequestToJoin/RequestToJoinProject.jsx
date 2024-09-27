@@ -136,6 +136,7 @@ const RequestToJoinProject = (props) => {
                         <div className={classes.joinProjectField}>
                             <HvTypography
                                 className={classes.columnTextFont}
+                                id={"request-role-desctiption"}
                             >
                                 {t("RoleDesc")}
                             </HvTypography>
@@ -144,6 +145,7 @@ const RequestToJoinProject = (props) => {
                         <div className={classes.joinProjectField}>
                             <HvTypography
                                 className={classes.columnTextFont}
+                                id={"project-role-selection"}
                             >
                                 {t("ProjectMemberRole")}
                             </HvTypography>
@@ -154,6 +156,7 @@ const RequestToJoinProject = (props) => {
                         <div className={classes.joinProjectField}>
                             <HvTypography
                                 className={classes.columnTextFont}
+                                id={"request-note-to-projectOwner"}
                             >
                                 {t("NoteToProjectOwner")}
                             </HvTypography>
