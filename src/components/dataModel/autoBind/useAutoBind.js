@@ -161,6 +161,7 @@ const useAutoBind = () => {
                             value: newValue,
                             metaDataKey: metaDataKey,
                             aliasesData: {
+                                name: map?.source_param_key_displayname,
                                 sourceNodeId: map?.sourcenodeid,
                                 path: map?.source_param_path,
                                 sourceValue: convertBindingValueToString(map?.source_value) || null,

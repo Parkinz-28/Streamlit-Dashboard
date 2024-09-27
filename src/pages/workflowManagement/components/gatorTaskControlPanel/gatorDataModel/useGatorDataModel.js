@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar, deleteRow } from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
+import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT ,NULL} from "@core/constants";
 import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
@@ -94,10 +94,13 @@ const useGatorDataModel = (props) => {
     const boundedPathValue = (item) => {
         const result = sourceNodeDetails(item);
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+
         const value = convertBindingValueToString(aliaseData?.sourceValue);
         const hasValue = value === EMPTY_VAL ? "" : aliaseData?.sourceUnit
-        const displayName = `${aliaseData?.columnSourceDisplayName}.${aliaseData?.sourceParamDisplayName}`
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name: displayName}(${value} ${hasValue})`
+        const displayName = aliaseData?.name || 
+        (aliaseData?.columnSourceDisplayName !== NULL && aliaseData?.columnSourceDisplayName ? aliaseData.columnSourceDisplayName : '') + 
+        (aliaseData?.sourceParamDisplayName ? (aliaseData?.columnSourceDisplayName !== NULL ? `.${aliaseData.sourceParamDisplayName}` : aliaseData.sourceParamDisplayName) : '');
+        return `${result?.data?.label}.${displayName}(${value} ${hasValue})`;
     };
 
     //get bounded values
@@ -205,7 +208,7 @@ const useGatorDataModel = (props) => {
             sourceUnit: sourceParamUnitValue,
             valueType: currentParam?.value_type
         };
-
+        
         const newValue = {
             value: `[[${metaDataKey}]]`
         };

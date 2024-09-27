@@ -156,6 +156,17 @@ function ComputingTaskControlPanelView(props) {
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
   const ifRenderVectorGeneratorButton = isVectorValidationRequired && !MMT_TASKID?.includes(taskId) && !CTL_HARMONICS_TASKID?.includes(taskId) && taskId !== CTL_PRE_PROCESSING_TASKID;
+  const isAutoBindButtonVisible = 
+        !isPublished &&
+        !arresterTaskIdExists(studyResourceGroupId) &&
+        !isArchivedOrPublished &&
+        !isViewerRole &&
+        !isCurrentNodeSuccess &&
+        !loadingInOut &&
+        !MMT_TASKID?.includes(taskId) &&
+        !currentExecutingStatus(nodeStatus) &&
+        !newCalculateButtonVisible;
+
   const useStyles = makeStyles((theme) => ({
     vectorgeneratedStyle: {
       "&:hover": {
@@ -388,7 +399,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderAutoBindButton = () => {
-    return !isPublished && !arresterTaskIdExists(studyResourceGroupId) && !isArchivedOrPublished && !isViewerRole && !isCurrentNodeSuccess && !loadingInOut && !MMT_TASKID?.includes(taskId) && !currentExecutingStatus(nodeStatus) &&
+    return isAutoBindButtonVisible &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={currentExecutingStatus(nodeStatus)}
           id="autobind-btn"
