@@ -204,6 +204,11 @@ const SaveTemplatePopup = (props) => {
     }
   }
   const handleName = (e)=> {
+    setValue(NAME_SCHEMA, e.target.value?.trim(), {
+      shouldValidate: true,
+      shouldDirty: true
+    });
+    setIsFormDirty(true);
     if (props?.enable){
     props.setInputChanged(e.target.value);
     }
@@ -243,14 +248,7 @@ const SaveTemplatePopup = (props) => {
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
                 inputProps={{ autoComplete: "off" }}
-                onBlur={(e) =>{
-                  setValue(NAME_SCHEMA, e.target.value?.trim(), {
-                    shouldValidate: true,
-                    shouldDirty: true
-                  });
-                  setIsFormDirty(true);
-                }}
-                onChange={(e)=> handleName(e)}
+                onBlur={(e) => handleName(e)}
                 disableClear={true}
               />
               <HvTextArea
