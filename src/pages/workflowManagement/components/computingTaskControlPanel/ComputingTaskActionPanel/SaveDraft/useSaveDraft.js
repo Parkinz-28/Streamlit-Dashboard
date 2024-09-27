@@ -71,8 +71,8 @@ const useSaveDraft = (props) => {
           )
         );
         handleSaveDraftResponse(res);
+        props.checkIsValid(false);
         if(shouldDisplayToastMessage) {
-          props.checkIsValid(false);
           displaySuccessSnackBar(t("SaveDraftMessage"));
         }
         if(!isTSE_Node) {
