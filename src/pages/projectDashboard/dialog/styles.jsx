@@ -82,7 +82,7 @@ const useStyles = makeStyles((theme) => ({
     suggestInput: {
         "& .HvSuggestions-list": {
             width: "300px",
-            height: "180px",
+            maxHeight: "180px",
             overflowY: "auto",
             margin: "35px -300px",
             "& .HvListItem-root.HvListItem-condensed": {

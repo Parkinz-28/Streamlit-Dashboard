@@ -32,6 +32,7 @@ const useStyles = makeStyles((theme) => ({
   dialogStyles: {
     display: "flex",
     alignItems: "center",
+    marginLeft: "-7px"
   },
   toggleStyle: {
     display: "flex",
@@ -78,6 +79,9 @@ const useStyles = makeStyles((theme) => ({
       border:"none",
       outline:"none",
       boxShadow:"none",
+    },
+    "& .HvBaseInput-readOnly .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
+      padding: 0
     }
   }
 }));

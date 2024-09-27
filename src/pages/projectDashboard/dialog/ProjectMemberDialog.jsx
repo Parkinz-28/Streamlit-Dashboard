@@ -189,7 +189,7 @@ const ProjectMemberDialog = (props) => {
             name={name}
             status={parseStatus(name)}
             statusMessage={parseStatusMessage(name)}
-            value={role?.role_desc}
+            defaultValue={role?.role_desc?.trim()}
             disabled={(isUserRoleRestricted && role?.project_role === VIEWER)}
             labelContent={labelContent}
             onChange={(event) => {
