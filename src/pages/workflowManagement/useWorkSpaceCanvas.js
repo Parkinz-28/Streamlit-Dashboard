@@ -124,7 +124,7 @@ const useWorkSpaceCanvas = () => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const [dropDownOpen,setDropDownOpen] = useState(false);
     const [dropDownOpenHeader,setDropDownOpenHeader] = useState(false);
-    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes } = useAutoSave();
+    const { autoSaveDroppedNodeDetails, autoSaveRepositionNode, autoSaveCanvasTextNode, autoSaveCanvasStationTagging, autoSaveCopiedNodes, reloadOnApiFail } = useAutoSave();
 
     const [getSelectedStudiesLazy, { refetch }] = useLazyQuery(GET_PROJECT_SELECTED_STUDIES, { fetchPolicy: 'network-only' });
     let initialWorkspaceState = {
@@ -143,7 +143,7 @@ const useWorkSpaceCanvas = () => {
     const [currentWorkspace, setCurrentWorkspace] = useState(initialWorkspaceState);
     //mangement usestates end
 
-    const { displaySuccessSnackBar } = useSnackBarService();
+    const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
     const reactFlowWrapper = useRef(null);
     const [study, setStudy] = useState();
     const [nodes, setNodes, onNodesChange] = useNodesState(
@@ -1748,6 +1748,10 @@ const useWorkSpaceCanvas = () => {
                         displaySuccessSnackBar(t("taskDeleted"));
                     }
                 })
+                .catch(() => {
+                    displayErrorSnackBar(t("WorkspaceFailedMsg"));
+                    reloadOnApiFail();
+                });
         });
     };
 
