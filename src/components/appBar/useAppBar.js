@@ -10,7 +10,7 @@ import ROUTECONSTANT from "@core/routeConstants";
 import { handleLogout } from "@core/services/authService/authService";
 import { setWorkspaceId, setInvalidTaskDuplicateNodes, setProjectIconClick, setAllVersions, setHomeButtonClicked, setOutdatePopup, setOutdatedPopupStatus, setWorkspaceUsedBy, resetButtons, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
-import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, IS_EXPANDED, EVENTS, SESSION_EXPIRY_DURATION, IS_LOGGED_IN, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
+import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { updateIsPublished, setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -194,8 +194,6 @@ const useAppBar = () => {
   const onLogout = () => {
     handleLogout(instance);
     Navigate(`/${ROUTECONSTANT.LOGIN}`);
-    localStorage.removeItem(IS_LOGGED_IN);
-    localStorage.removeItem(IS_EXPANDED);
   }
 
   const onProfile = (event) => {

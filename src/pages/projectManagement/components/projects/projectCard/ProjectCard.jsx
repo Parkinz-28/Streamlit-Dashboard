@@ -37,6 +37,7 @@ import { SHOW_TAGS } from "@core/config";
 import DuplicateProjectDialogView from "../../dialogs/duplicateProject/DuplicateProjectDialogView";
 import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from '@core/controls/useControlPermissionService';
 
 function ProjectCard({
   data,
@@ -248,6 +249,8 @@ function ProjectCard({
   }));
 
   const pageStyles = useStyles();
+  const { userRolePermissions }=useControlPermissionService();
+  const { isSuperAdmin } = userRolePermissions;
 
   const projectStatusData = (status) => {
     return status.toUpperCase() === projectStatus?.Archived.toUpperCase()
@@ -273,7 +276,7 @@ function ProjectCard({
   if(data?.status !== projectStatus?.Archived.toUpperCase()) {
     dropDownMenus = [duplicateProjectMenuBtn];
   }
-  if(projectRole === OWNER ){
+  if(projectRole === OWNER || isSuperAdmin){
     dropDownMenus = [...dropDownMenus, projectStatusData(data.status)]
   }
   
