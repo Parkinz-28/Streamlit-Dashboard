@@ -1,4 +1,4 @@
-import { FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
+import { BOOLEAN, FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {
@@ -29,7 +29,9 @@ export const getFilteredParameters = (taskParameters, existingParameters) => {
 export const getNewParameters = (taskParam, existingParameters, lastParameter = null) => {
   const Names = Object.keys(existingParameters);
   let taskParameters = sortParameterValues(taskParam);
-  return taskParameters.filter(parameter => (!Names.includes(parameter.name) || lastParameter === parameter.name))
+  return taskParameters 
+  .filter(parameter => parameter.type !== BOOLEAN || parameter.type !== STRING)
+  .filter(parameter => (!Names.includes(parameter.name) || lastParameter === parameter.name))
     .map((parameter) => {
       return { id: parameter.name, label: parameter.name, selected: lastParameter === parameter.name, disabled: !parameter.isEnabled }
     })
