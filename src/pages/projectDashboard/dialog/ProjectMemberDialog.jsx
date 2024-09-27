@@ -193,7 +193,7 @@ const ProjectMemberDialog = (props) => {
             disabled={(isUserRoleRestricted && role?.project_role === VIEWER)}
             labelContent={labelContent}
             onChange={(event) => {
-              const value = event.target.value;
+              const value = event.target.value || "";
               updateProjectRoleDes(value, role?.user_id);
               setValue(name, value, { shouldValidate: true });
             }}
@@ -390,7 +390,7 @@ const ProjectMemberDialog = (props) => {
                             value={role?.role_desc}
                             disabled={isUserRoleRestricted && role?.project_role === VIEWER}
                             onChange={(event) => {
-                                const value = event.target.value;
+                                const value = event.target.value || "";
                                 unapprovedRoleDescriptionChangeHandler(value, index);
                                 setValue(name, value, { shouldValidate: true });
                             }}

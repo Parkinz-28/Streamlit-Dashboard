@@ -199,7 +199,8 @@ const useProjectManagement = () => {
   };
 
   const changeDetector = (e, value) => {
-    setSearchValue(e.target.value);
+    const targetValue = e.target.value || "";
+    setSearchValue(targetValue);
     if (value === '' || value === null) {
       updateFilterStatusDetails();
       getProjects({ shortname: "", projectname: "", itemLabel: getSortingOptionFromLocalStorage() });
