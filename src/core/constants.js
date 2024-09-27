@@ -728,3 +728,4 @@ export const APPROVAL_VISIBILITY_ACTIONS = ["VISIBILITY_REQUEST_CREATED", "VISIB
 export const ERROR_CODE_NOT_FOUND = "/404";
 export const TASK_STATUS_DUPLICATE ="duplicate";
 export const CURRENTSTATUS = "current_status";
+export const MCA_TASK_INSTANCE_ID = [3,4];

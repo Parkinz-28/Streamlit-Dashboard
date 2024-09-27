@@ -126,7 +126,7 @@ const WorkSpaceCanvas = (props) => {
         redirectToHome,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop,
+        onSelectionDragStop
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -136,7 +136,7 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-
+    const isCanvasLocked = useSelector(store => store.workspaceStore.isCanvasLocked);
     const { getControlPermission } = useControlPermissionService();
     const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
@@ -243,7 +243,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={hasAccessPermission && !isPublished}
+                                        nodesDraggable={hasAccessPermission && !isPublished && !isCanvasLocked && !outdatedPopup}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}

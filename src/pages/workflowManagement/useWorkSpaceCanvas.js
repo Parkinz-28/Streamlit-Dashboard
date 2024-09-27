@@ -224,6 +224,7 @@ const useWorkSpaceCanvas = () => {
                   dispatch(setWorkSpaceChangesDoneBy({...result?.subscriptionData?.data?.workspace[0]?.updated_by_user , lastupdated_at: result?.subscriptionData?.data?.workspace[0]?.workspace_updated_at?.updated_at} ));
                   dispatch(setOutdatePopup(true));
                   dispatch(setOutdatedPopupStatus(true));
+                  dispatch(lockCanvasOutdated(true));
               }
               dispatch(setInvalidTaskDuplicateNodes(result?.subscriptionData?.data?.workspace[0]?.invalid_task_nodes));
           }
@@ -1908,7 +1909,8 @@ const useWorkSpaceCanvas = () => {
         onNodeDragStop,
         onNodeDragStart,
         onSelectionDragStart,
-        onSelectionDragStop
+        onSelectionDragStop,
+        
     };
 };
 
