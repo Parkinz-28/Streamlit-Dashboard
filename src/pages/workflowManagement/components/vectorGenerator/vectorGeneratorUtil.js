@@ -30,7 +30,7 @@ export const getNewParameters = (taskParam, existingParameters, lastParameter = 
   const Names = Object.keys(existingParameters);
   let taskParameters = sortParameterValues(taskParam);
   return taskParameters 
-  .filter(parameter => parameter.type !== BOOLEAN || parameter.type !== STRING)
+  .filter(parameter => parameter.type !== BOOLEAN && parameter.type !== STRING)
   .filter(parameter => (!Names.includes(parameter.name) || lastParameter === parameter.name))
     .map((parameter) => {
       return { id: parameter.name, label: parameter.name, selected: lastParameter === parameter.name, disabled: !parameter.isEnabled }
