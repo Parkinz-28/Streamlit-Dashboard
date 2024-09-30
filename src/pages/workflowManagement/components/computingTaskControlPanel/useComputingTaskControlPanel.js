@@ -215,27 +215,27 @@ const useComputingTaskControlPanel = (props) => {
     }
   }, [nodeDetails]);
 
-  const { data: statusData, loading: statusLoading } = useSubscription(
+  useSubscription(
     GET_NODE_STATUS_ID,
     {
       variables: {
         workspace_id: parseInt(currentWorkSpaceId),
         task_instance_id: parseInt(taskInstanceId)
       },
-    }
-  );
-
-  useEffect(() => {
-    let isCalculatingStatus = nodeStatus === taskExecutionStatus.Calculating;
-    if (!statusLoading && statusData && statusData.task_instance_execution !== undefined && statusData.task_instance_execution[0]?.task_instance_id === parseInt(taskInstanceId)) {
-      setExecutionStatus(statusData.task_instance_execution[0]?.execution_status);
-      if (statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Success || statusData.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed) {
-        if (isCalculatingStatus) {
-          getTaskDetailsOutput(modelData.input);
+      onData:(result) => {
+        let data = result.data.data.task_instance_execution?.[0];
+        let isCalculatingStatus = nodeStatus === taskExecutionStatus.Calculating || nodeStatus === taskExecutionStatus.Queued;
+        if (data && data !== undefined && data?.task_instance_id === parseInt(taskInstanceId)) {
+          setExecutionStatus(data?.execution_status);
+          if (data?.execution_status === taskExecutionStatus.Success || data?.execution_status === taskExecutionStatus.Failed) {
+            if (isCalculatingStatus) {
+              getTaskDetailsOutput(modelData.input);
+            }
+          }
         }
       }
     }
-  }, [statusData, statusLoading]);
+  );
 
   const getTaskData = async ()=>{
     await getTaskDetails({
