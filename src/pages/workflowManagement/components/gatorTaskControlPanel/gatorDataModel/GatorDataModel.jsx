@@ -538,6 +538,11 @@ function GatorDataModel(props) {
     },
     bindingBtn: {
       minWidth:'32px',
+      padding:'0px',
+      borderRadius:'0px',
+      "& .HvButton-startIcon":{
+        marginLeft: "0px"
+      },
       "&:hover": {
         background: theme.hv.palette.accent.acce7
       },
