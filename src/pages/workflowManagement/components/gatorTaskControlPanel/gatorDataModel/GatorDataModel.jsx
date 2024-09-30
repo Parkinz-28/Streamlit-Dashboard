@@ -539,10 +539,6 @@ function GatorDataModel(props) {
     bindingBtn: {
       minWidth:'32px',
       padding:'0px',
-      borderRadius:'0px',
-      "& .HvButton-startIcon":{
-        marginLeft: "0px"
-      },
       "&:hover": {
         background: theme.hv.palette.accent.acce7
       },
@@ -716,14 +712,13 @@ function GatorDataModel(props) {
                           variant="ghost"
                           onClick={() => autoBindClickHandler(column)}
                           className={classes.bindingBtn}
-                          startIcon={
-                            <img
-                              alt=""
-                              src={ICONS.AUTOBIND}
-                              className={classes.autoBindIcon}
-                            />
-                          }
-                        />
+                        >
+                          <img
+                            alt=""
+                            src={ICONS.AUTOBIND}
+                            className={classes.autoBindIcon}
+                          />
+                        </HvButtonWrapper>
                       )}
                     
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
