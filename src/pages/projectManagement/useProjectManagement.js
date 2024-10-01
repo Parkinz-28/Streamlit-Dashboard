@@ -237,6 +237,15 @@ const useProjectManagement = () => {
     }
   }
 
+  useEffect(() => {
+    const currentPage = param[1];
+    if (currentPage === ROUTECONSTANT.ARCHIVEDPROJECTS) {
+      setDisplayNewProjectButton(false);
+    } else if (currentPage === ROUTECONSTANT.PROJECT) {
+      setDisplayNewProjectButton(true);
+    }
+  }, [param, selectProjectTypeOption]);
+
   const handleChange = (item) => {
     if (item?.label) {
       setSortingOptionInLocalStorage(item?.label);
