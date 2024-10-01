@@ -44,6 +44,8 @@ function FormulaVariable(props) {
     isFormulaBinding,
     setIsFormulaBinding,
     isPublished,
+    setSourceNodeId,
+    sourceNodeId,
   } = useFormulaVariable(props);
 
   const isNew = props.isNew;
@@ -237,6 +239,8 @@ function FormulaVariable(props) {
       )}
       {openDataBindingDialog && (
         <DataBindingView
+          setSourceNodeId={setSourceNodeId}
+          sourceNodeId={sourceNodeId}
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
           unitValue={unitValue}

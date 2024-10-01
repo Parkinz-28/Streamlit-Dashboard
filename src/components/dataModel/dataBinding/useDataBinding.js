@@ -53,7 +53,6 @@ const useDataBinding = (props) => {
   const [paramId, setParamId] = useState();
   const [output, setOutput] = useState({});
   const [guiUnit, setGuiUnit] = useState("");
-  const [taskName, setTaskName] = useState("");
   const [paramValue, setParamValue] = useState("");
   const [isTaskLoading, setIsTaskLoading] = useState(false);
   const [targetValue, setTargetValue] = useState(EMPTY_VAL);
@@ -66,7 +65,7 @@ const useDataBinding = (props) => {
   const [isParamDropDownOpen, setIsParamDropDownOpen] = useState(false);
   const [isParameterDropdownOpen, setParameterDropdownOpen] = useState(false);
   const [taskValue, setTaskValue] = useState(props?.sourceNodeName ? props?.sourceNodeName : "");
-  const [selectedTaskId, setSelectedTaskId] = useState('');
+  const [selectedTaskId, setSelectedTaskId] = useState(props?.sourceNodeId ? props?.sourceNodeId : "");
   const [isEditBinding, setIsEditBinding] = useState(props?.bindingItemData?.value?.isBinding ? 1 : null);
   const { displayErrorSnackBar } = useSnackBarService();
   const selectedNodeData = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails.data);
@@ -121,7 +120,7 @@ const useDataBinding = (props) => {
           status: arr?.node_status,
           station: arr?.station_name || arr?.data?.station,
           tableId: arr?.table_id,
-          selected: props?.sourceNodeName?.toString()?.trim() === arr.node_label,
+          selected: selectedTaskId === arr.node_id,
           aggregatorInstanceId: arr?.aggregator_instance_id,
          });
          
@@ -286,10 +285,8 @@ const useDataBinding = (props) => {
         }
       ).then((res) => {
         setIsTaskLoading(true);
-        let taskName = taskValue;
         setValue(BIND_TASK, taskValue);
         const data = res?.data?.fn_get_param_list_for_aggregator
-        setTaskName(taskName);
         setOutput(data);
         let result = [];
         result = data?.map((d, index) => {
@@ -333,7 +330,7 @@ const useDataBinding = (props) => {
       setSuggestionParamList([]);
     } else {
       const selectedTaskDetails = suggestionList.find((data) => {
-        return data?.label.toString().trim() === taskValue.toString().trim();
+        return parseInt(data?.id) === parseInt(selectedTaskId);
       });
         if (
           selectedTaskDetails?.type === taskNodeTypes.integrator
@@ -364,7 +361,6 @@ const useDataBinding = (props) => {
               const data = res?.data?.fn_get_param_list_for_data_binding;
               if (data) {
                 setValue(BIND_TASK, taskValue);
-                setTaskName(taskValue);
                 setOutput(data);
                 let result = [];
                 if (props?.parameterSelectionRule) {
@@ -504,6 +500,7 @@ const useDataBinding = (props) => {
     props.setUnitValue([]);
     props.setBindingItemData({});
     props.setSourceNodeName("");
+    props?.setSourceNodeId("");
   };
 
 
@@ -529,7 +526,7 @@ const useDataBinding = (props) => {
       const selectedSourceNode = suggestionList?.filter(
         (obj) =>
           (obj?.type === BIND_TASK || obj?.type === taskNodeTypes.integrator) &&
-          obj?.label.toString().trim() === taskName.toString().trim()
+          obj?.id === selectedTaskId
       );
 
       const sourceNodeId = selectedSourceNode[0]?.id;

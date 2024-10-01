@@ -46,6 +46,7 @@ const useParameterInputDisplay = (props) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [bindingItemData, setBindingItemData] = useState({});
   const [sourceNodeName, setSourceNodeName] = useState("");
+  const [sourceNodeId, setSourceNodeId] = useState("");
   const [openArrester, setOpenArrester] = useState(false);
   // State for editModel
   const [showTextModel, setShowTextModel] = useState(false);
@@ -216,6 +217,7 @@ const useParameterInputDisplay = (props) => {
     } else {
       setBindingItemData({});
       setSourceNodeName("");
+      setSourceNodeId("");
       handleDataBinding();
       const selectedUnitVal = parameter?.guiunit?.value;
       parameter?.guiunit?.options.map((val, index) => {
@@ -240,6 +242,7 @@ const useParameterInputDisplay = (props) => {
     const selectedUnitVal = item?.guiunit;
     let result = sourceNodeDetails(item);
     setSourceNodeName(result?.data?.label);
+    setSourceNodeId(result?.data?.id);
 
     paramDetails?.guiunit?.options.map((val, index) => {
       setUnitValue((prevValue) => [
@@ -390,6 +393,8 @@ const useParameterInputDisplay = (props) => {
   };
 
   return {
+    setSourceNodeId,
+    sourceNodeId,
     handleShowVectorGenerator,
     displayEdit,
     parameterInputVal,

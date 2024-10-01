@@ -162,12 +162,15 @@ const useBinding = (props) => {
         setSelectedParameterName('')
         setBindingItemData({})
         setSourceNodeName('')
+        setSourceNodeId('')
         setBoundedPath('')
         setUnitValue([])
         setSourceNodeId("")
     }
 
     return {
+        setSourceNodeId,
+        sourceNodeId,
         dataBindingPopup,
         selectedParameterName,
         unitValue,

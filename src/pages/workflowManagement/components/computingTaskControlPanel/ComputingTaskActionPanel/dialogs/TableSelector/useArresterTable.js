@@ -59,6 +59,7 @@ const useArresterTable = (props) => {
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [unitValue, setUnitValue] = useState([]);
   const [sourceNodeName, setSourceNodeName] = useState("");
+  const [sourceNodeId, setSourceNodeId] = useState("");
   const [bindingItemData, setBindingItemData] = useState(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [boundedPath, setBoundedPath] = useState({});
@@ -329,6 +330,7 @@ const useArresterTable = (props) => {
     };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
+    setSourceNodeId(result?.data?.id);
     setUnitValue([]);
   };
 
@@ -354,6 +356,7 @@ const useArresterTable = (props) => {
   const resetBindingData = () => {
     setBindingItemData({});
     setSourceNodeName("");
+    setSourceNodeId("");
     setBoundedPath("");
     setUnitValue([]);
   };
@@ -478,6 +481,8 @@ const useArresterTable = (props) => {
   }
 
   return {
+    setSourceNodeId,
+    sourceNodeId,
     selectedNode,
     isViewerRole,
     displayEdit,

@@ -85,7 +85,9 @@ function GatorDataModel(props) {
     onColumnClick,
     rowColAutoScroll,
     onDeleteRowData,
-    autoBindClickHandler
+    autoBindClickHandler,
+    setSourceNodeId,
+    sourceNodeId,
   } = useGatorDataModel(props);
 
   const dispatch = useDispatch();
@@ -1226,6 +1228,8 @@ function GatorDataModel(props) {
       {getGatorTable()}
       {openDataBindingDialog && (
         <DataBindingView
+          setSourceNodeId={setSourceNodeId}
+          sourceNodeId={sourceNodeId}
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
           unitValue={unitValue}
