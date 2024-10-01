@@ -226,6 +226,7 @@ function GatorDataModel(props) {
     tableCell: {
       display: "flex",
       width: 241,
+      justifyContent:"end"
     },
     tableCellPublished: {
       display: "flex",
@@ -390,6 +391,7 @@ function GatorDataModel(props) {
     parameterDisplayName: {
       flex: "auto",
       display: "flex",
+      alignItems: "center",
       "& .HvTypography-normalText": {
         width: "225px",
         fontSize: "14px",

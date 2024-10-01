@@ -44,10 +44,8 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
-  okBtnStyle: {
-    marginRight: "253px",
-  },
   dialogAction: {
+    justifyContent: "center",
     padding: "6px",
     "& .HvButton-ghostDisabled": {
       color: theme.hv.palette.accent.acce1,
