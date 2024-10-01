@@ -29,7 +29,8 @@ function Projects({
   assignedToYouProjectsRefetch,
   allAssignedToYouProjectsData,
   assignedToYouProjectsCalled,
-  assignedToYouProjectsLoading
+  assignedToYouProjectsLoading,
+  allPinnedProjectsLoading
 }) {
   const { t } = useTranslation();
   const {  assignedToYouProjectsCount,
@@ -155,11 +156,8 @@ function Projects({
         onChange={() => handleExpandChange(IS_EXPANDED_PINNED)}
       >
         <HvSimpleGrid breakpoints={breakPointsArray} spacing="sm">
-          {sortedPinedProjects?.map((e, index) => {
-            if (e.project) {
-              return projectCardDisplay(e.project, index, e.project?.member_project_role[0]?.project_role);
-            }
-            return null; // Skip rendering if project is null
+          {sortedPinedProjects?.map((project, index) => {
+            return projectCardDisplay(project, index, project?.member_project_role[0]?.project_role);
           })}
         </HvSimpleGrid>
       </HvAccordion>
@@ -244,10 +242,12 @@ function Projects({
   return (
     <HvContainer className={pageStyles.containerStyle} id={scrollableDivElement}>
       {!searchDisplay && checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (
-        <>
-          {getPinnedAccordion(sortedPinedProjects)}
-          {<hr className={pageStyles.rulerStyles} />}
-        </>
+        <>{allPinnedProjectsLoading ? <HvLoading className={pageStyles.centerLoader}></HvLoading> :
+          <>
+            {getPinnedAccordion(sortedPinedProjects)}
+            {<hr className={pageStyles.rulerStyles} />}
+          </>
+        } </>
       )}
       {!searchDisplay && checkTheProjectsLength(assignedToYouSortedProjects?.length) && filterStatus === ACTIVE && (
         <> {assignedToYouProjectsLoading ? <HvLoading className={pageStyles.centerLoader}></HvLoading> :
@@ -289,6 +289,7 @@ function Projects({
   );
 }
 Projects.propTypes = {
+  allPinnedProjectsLoading:PropTypes.bool,
   allAssignedToYouProjectsData: PropTypes.shape({
     get_assigned_to_you_projects:PropTypes.array
   }),

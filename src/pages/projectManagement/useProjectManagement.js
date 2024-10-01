@@ -54,23 +54,24 @@ const useProjectManagement = () => {
   const [getAssignedToYouProjectsData, { data: allAssignedToYouProjectsData, loading: assignedToYouProjectsLoading, refetch: assignedToYouProjectsRefetch, called: assignedToYouProjectsCalled }] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
-  const [getPinnedProjectsData] = useLazyQuery(GET_PINNED_PROJECTS,
+  const [getPinnedProjectsData, { loading: allPinnedProjectsLoading}] = useLazyQuery(GET_PINNED_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
   
   useEffect(() => {
     if (filterStatus === ACTIVE) {
-      getPinnedProjects();
+      getPinnedProjects({ orderBy: getSortingOptionFromLocalStorage() });
       getAssignedToYouProjects({ orderBy: getSortingOptionFromLocalStorage() });
     }
   },[filterStatus])
 
-  const getPinnedProjects = () => {
+  const getPinnedProjects = ({ orderBy }) => {
     getPinnedProjectsData(
       {
         variables: {
           status: filterStatus,
           userid: instance.getActiveAccount()?.idTokenClaims?.oid,
+          orderby: orderBy || null,
         },
       },
       {
@@ -112,7 +113,7 @@ const useProjectManagement = () => {
 
   useEffect(() => {
     if (filterStatus === ACTIVE) {
-      getPinnedProjects();
+      getPinnedProjects({ orderBy: getSortingOptionFromLocalStorage() })
       assignedToYouProjectsRefetch();
     }
     allProjectsRefetch();
@@ -251,6 +252,7 @@ const useProjectManagement = () => {
       setSortingOptionInLocalStorage(item?.label);
     }
     updateFilterStatusDetails();
+    getPinnedProjects({ orderBy: item.label });
     getAssignedToYouProjects({ orderBy: item.label });
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: item.label })
   }
@@ -268,6 +270,7 @@ const useProjectManagement = () => {
   };
 
   return {
+    allPinnedProjectsLoading,
     allAssignedToYouProjectsData,
     assignedToYouProjectsCalled,
     assignedToYouProjectsLoading,

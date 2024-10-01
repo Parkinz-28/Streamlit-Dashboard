@@ -38,7 +38,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     );
     return sortedInfo;
   }
-  let sortedPinedProjects = sortProjects(pinnedProjectsData?.pinned_project);
+  let sortedPinedProjects = sortProjects(pinnedProjectsData?.get_pinned_projects);
   let assignedToYouSortedProjects = sortProjects(allAssignedToYouProjectsData?.get_assigned_to_you_projects);
 
   const fetchMore = () => {
