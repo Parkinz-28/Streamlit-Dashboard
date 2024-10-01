@@ -25,25 +25,31 @@ const hasAnySources = (state) => {
     const hasTaskSuggestions = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === NODE_TASK)
         .filter((task) => !state.selectedSourceNodes?.some((item) => item?.sourceInstance?.label === task?.label)) || []
 
-    let AllintegratorsColumnCount = 0;
-    let AllselectedintegratorsColumnCount = 0;
+    let allIntegratorsColumnCount = 0;
+    let allSelectedIntegratorsColumnCount = 0;
 
     // checking node type is integrator
-    const Allintegrators = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === INTEGRATOR[0])
-    if (Allintegrators?.length > 0) {
-        AllintegratorsColumnCount = Allintegrators?.reduce((acc, item) => acc + item?.columns?.length, 0) // getting the total number of columns count
+    const allIntegrators = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === INTEGRATOR[0])
+    if (allIntegrators?.length > 0) {
+        allIntegratorsColumnCount = allIntegrators?.reduce((acc, item) => acc + item?.columns?.length, 0) // getting the total number of columns count
     }
 
     //checking the selected column count of type integrator
-    const Allselectedintegrators = [...state.selectedSourceNodes]?.filter((suggestion) => suggestion?.sourceInstance?.type === INTEGRATOR[0])
-    if (Allselectedintegrators?.length) {
-        AllselectedintegratorsColumnCount = Allselectedintegrators?.filter((item) => item?.selectedColumn !== '')?.length // getting the count of the selected column from dropdown
+    const allSelectedIntegrators = [...state.selectedSourceNodes]?.filter((suggestion) => suggestion?.sourceInstance?.type === INTEGRATOR[0])
+    if (allSelectedIntegrators?.length) {
+        allSelectedIntegratorsColumnCount = allSelectedIntegrators?.filter((item) => item?.selectedColumn !== '')?.length // getting the count of the selected column from dropdown
     }
-    // if AllintegratorsColumnCount > AllselectedintegratorsColumnCount means Add Source button is enabled
+    const isSourceColumNotSelected = allSelectedIntegrators?.some(item => item.sourceInstance.selectedColumn === '')
+     
+    // if allIntegratorsColumnCount > allSelectedIntegratorsColumnCount means Add Source button is enabled
     // meaning there are still some columns to be selected if user wants to
-    const hasAnyPendingColumns = AllintegratorsColumnCount > AllselectedintegratorsColumnCount;
+    const hasAnyPendingColumns = allIntegratorsColumnCount > allSelectedIntegratorsColumnCount;
 
-    return hasTaskSuggestions?.length > 0 || hasAnyPendingColumns
+    if (isSourceColumNotSelected) {
+      return false;
+    } else {
+      return hasTaskSuggestions?.length > 0 || hasAnyPendingColumns;
+    }
 };
 const hasAnyEmptySource = (state) => {
     const emptySource = state.selectedSourceNodes.find((node)=> node.sourceInstance === null);
