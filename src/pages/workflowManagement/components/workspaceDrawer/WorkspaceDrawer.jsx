@@ -119,7 +119,7 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   panelStyle: {
-    height: "100%",
+    height: "calc(100vh - 130px)",
     width: "calc(103vh / 2)",
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
     "& .HvPanel-root": {

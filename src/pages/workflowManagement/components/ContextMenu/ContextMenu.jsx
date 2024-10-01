@@ -269,8 +269,7 @@ const ContextMenu = (props) => {
   );
 
 
-  const panClass = !isPan ? classes.borderBottomList : "";
-  const rootClass = isMultiSelection ? "" : panClass;
+  const rootClass = !isPan ? classes.borderBottomList : "";
 
   return (
     <>
