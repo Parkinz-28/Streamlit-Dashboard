@@ -371,7 +371,7 @@ const MinMaxDialogView = (props) => {
                             checked={item.selected}
                             className={styling.tagCheckBox}
                             onChange={(_evt, checked) =>
-                              handleSubTaskChange(_evt.target.value)
+                              handleSubTaskChange(_evt.target.value, item?.id)
                             }
                           />
                         ))}

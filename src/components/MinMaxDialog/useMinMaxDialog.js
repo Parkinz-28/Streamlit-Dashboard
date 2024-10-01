@@ -169,9 +169,9 @@ const useMinMaxDialog = (props) => {
   /**
    * To handle Task drop down change
    */
-  const handleSubTaskChange = (val) => {
+  const handleSubTaskChange = (val, id) => {
     const selected = selectSubTask.map((v) => {
-      if (v.label === val) {
+      if (v.label === val && id === v?.id) {
         return { ...v, selected: !v.selected };
       } else {
         return { ...v };
