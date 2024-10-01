@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from 'react-i18next';
 import { useMsal } from "@azure/msal-react";
@@ -22,6 +22,7 @@ import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
+import { setTaskComponentName } from "@components/HistoryDialog/store/projectHistorySlice";
 import { generateQuery, removeAllSelection, resolveInput, updateValue } from "../store/store.utils";
 import jsonLogic from "json-logic-js-enhanced";
 import { createSelector } from "@reduxjs/toolkit";
@@ -201,6 +202,7 @@ const useComputingTaskControlPanel = (props) => {
   useEffect(() => {
     if(taskInstanceId == parseInt(taskInstanceId)){
       getTaskDetailsInOut();
+      dispatch(setTaskComponentName(""));
     }
     return () => {
     }
