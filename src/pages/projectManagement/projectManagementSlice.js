@@ -4,7 +4,6 @@ const initialState = {
   filterStatus: "",
   isMemberDialogDirty: false,
   assignedToYouProjectsData: "",
-  pinnedProjectsData: null,
   visibilityTempData: [],
 };
 
@@ -14,9 +13,6 @@ export const projectManagementSlice = createSlice({
   reducers: {
     setVisibilityTempData: (state,action) => {
       state.visibilityTempData = action.payload;
-    },
-    setPinnedProjectsData: (state,action) => {
-      state.pinnedProjectsData = action.payload;
     },
     setAssignedToYouProjectsData: (state,action) => {
       state.assignedToYouProjectsData = action.payload;
@@ -33,8 +29,6 @@ export const projectManagementSlice = createSlice({
 export const {
   visibilityTempData,
   setVisibilityTempData,
-  setPinnedProjectsData,
-  pinnedProjectsData,
   assignedToYouProjectsData,
   setAssignedToYouProjectsData,
   filterStatus,

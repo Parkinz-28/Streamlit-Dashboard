@@ -30,7 +30,8 @@ function Projects({
   allAssignedToYouProjectsData,
   assignedToYouProjectsCalled,
   assignedToYouProjectsLoading,
-  allPinnedProjectsLoading
+  allPinnedProjectsLoading,
+  allPinnedProjectsData
 }) {
   const { t } = useTranslation();
   const {  assignedToYouProjectsCount,
@@ -43,7 +44,8 @@ function Projects({
       allProjectsRefetch,
       assignedToYouProjectsRefetch,
       searchValue,
-      allAssignedToYouProjectsData
+      allAssignedToYouProjectsData,
+      allPinnedProjectsData
     });
    const allSectionRef = useRef(null); 
    const scrollableDivElement = "scrollableDiv";
@@ -289,6 +291,9 @@ function Projects({
   );
 }
 Projects.propTypes = {
+  allPinnedProjectsData: PropTypes.shape({
+    get_pinned_projects:PropTypes.array
+  }),
   allPinnedProjectsLoading:PropTypes.bool,
   allAssignedToYouProjectsData: PropTypes.shape({
     get_assigned_to_you_projects:PropTypes.array

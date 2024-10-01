@@ -49,7 +49,8 @@ function ProjectManagementView() {
     assignedToYouProjectsCalled,
     assignedToYouProjectsLoading,
     displayNewProjectButton,
-    allPinnedProjectsLoading
+    allPinnedProjectsLoading,
+    allPinnedProjectsData
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
@@ -270,6 +271,7 @@ function ProjectManagementView() {
             assignedToYouProjectsCalled={assignedToYouProjectsCalled}
             assignedToYouProjectsLoading={assignedToYouProjectsLoading}
             allPinnedProjectsLoading={allPinnedProjectsLoading}
+            allPinnedProjectsData={allPinnedProjectsData}
           />
         ) : (
           ""
