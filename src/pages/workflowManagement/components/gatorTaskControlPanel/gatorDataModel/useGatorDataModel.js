@@ -34,6 +34,7 @@ const useGatorDataModel = (props) => {
     const [anchorEl, setAnchorEl] = useState(null);
     const [bindingItemData, setBindingItemData] = useState({});
     const [sourceNodeName, setSourceNodeName] = useState("");
+    const [sourceNodeId, setSourceNodeId] = useState("");
     const [colAndRow, setColAndRow] = useState("");
     const [currentParam, setCurrentParam] = useState();
     const [tempGatorDataValue, setTempGatorDataValue] = useState(gatorDataValues);
@@ -63,6 +64,7 @@ const useGatorDataModel = (props) => {
     },[autoScrollBar])
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
+        setSourceNodeId("");
         setSourceNodeName("");
         setBindingItemData({});
         setCurrentParam(param);
@@ -127,6 +129,7 @@ const useGatorDataModel = (props) => {
         setAnchorEl(event.target.parentElement);
         let result = sourceNodeDetails(item);
         setSourceNodeName(result?.data?.label);
+        setSourceNodeId(result?.data?.id);
         setBindingItemData({ "value": { ...item } });
     };
 
@@ -159,6 +162,7 @@ const useGatorDataModel = (props) => {
             })
         );
         setBindingItemData({});
+        setSourceNodeId("");
         setSourceNodeName("");
         setUnitValue([]);
     };
@@ -249,6 +253,8 @@ const useGatorDataModel = (props) => {
     }
 
     return {
+        setSourceNodeId,
+        sourceNodeId,
         isViewerRole,
         openDataBindingDialog,
         handleBinidngBtnClick,

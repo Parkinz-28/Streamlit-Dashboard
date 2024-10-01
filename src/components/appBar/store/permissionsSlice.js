@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-
+ 
 const initialState = {
+    appHighestRole: null,
     appRole: null,
     projectRole: null,
     projectId: null,
@@ -12,6 +13,11 @@ const initialState = {
     isProjectRoleChanged:false,
 
 };
+const updateHighestRole = (appRole)=>{
+    const roles = appRole?.split(',') || [];
+    if(roles.length > 0){ return roles[0]; }
+    return null;
+}
 const updateRoleChanges=(state,newPayload)=>{
     const { app_role, project_role, projectId } = newPayload;
     const appRoleChanged = state.appRole !== null && app_role !== state.appRole;
@@ -22,7 +28,7 @@ const updateRoleChanges=(state,newPayload)=>{
     }
     else { 
         if(state.projectId !== null && state.projectId === projectId){
-                state.isProjectRoleChanged = project_role !== state.projectRole;
+            state.isProjectRoleChanged = project_role !== state.projectRole;
         }
     }
 }
@@ -35,6 +41,7 @@ export const permissionsSlice = createSlice({
             const { app_role, permissions_jsonb, project_role, projectId } = action.payload;
             state.controlPermissions = permissions_jsonb;
             state.appRole = app_role;
+            state.appHighestRole = updateHighestRole(app_role);
             state.projectRole = project_role;
             state.projectId = projectId;
         },

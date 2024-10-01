@@ -210,7 +210,8 @@ const FirstTableSelector = (props) => {
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
 
-  const { displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
+  const {  setSourceNodeId,
+    sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
     setBindingItemData, isViewerRole,
     setOpenDataBindingPopup, boundDataCallBack, resolveBoundedPath, handleBindingRightClick, anchorEl, label, taskId,
@@ -424,6 +425,8 @@ const FirstTableSelector = (props) => {
       ))}
       {openDataBindingPopup && (
         <DataBindingView
+          setSourceNodeId={setSourceNodeId}
+          sourceNodeId={sourceNodeId}
           openDataBindingDialog={openDataBindingPopup}
           setOpenDataBindingDialog={setOpenDataBindingPopup}
           unitValue={unitValue}

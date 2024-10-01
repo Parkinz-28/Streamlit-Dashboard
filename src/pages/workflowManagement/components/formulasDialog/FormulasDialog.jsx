@@ -112,7 +112,9 @@ const FormulasDialog = (props) => {
     displayEdit,
     isViewerRole,
     showValues,
-    isArchivedOrPublished
+    isArchivedOrPublished,
+    setSourceNodeId,
+    sourceNodeId
   } = useFormulasDialog(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -804,6 +806,8 @@ const FormulasDialog = (props) => {
       </HvDialog>
       {openDataBindingPopup && (
         <DataBindingView
+          setSourceNodeId={setSourceNodeId}
+          sourceNodeId={sourceNodeId}
           openDataBindingDialog={openDataBindingPopup}
           setOpenDataBindingDialog={setOpenDataBindingPopup}
           unitValue={unitValue}

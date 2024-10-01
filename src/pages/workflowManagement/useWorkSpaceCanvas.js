@@ -780,7 +780,7 @@ const useWorkSpaceCanvas = () => {
             dispatch(controlPanelClose());
             setSearchParams({});
             dispatch(setSelectedNodeDetails({}));
-            let nodeId = nextNodeId + 1;
+            let nodeId = nextNodeId?.toString();
 
             // check if the dropped element is valid
             let fontSize = SMALL
@@ -792,7 +792,7 @@ const useWorkSpaceCanvas = () => {
 
             if (addText) {
                 const newNode = {
-                    id: nodeId?.toString(),
+                    id: nodeId,
                     type: taskNodeTypes.text,
                     position,
                     width: 300,
@@ -809,7 +809,7 @@ const useWorkSpaceCanvas = () => {
                 dispatch(addingNodeToWorkspace(newNode));
                 setNodeText("");
                 setFontSize("");
-                setnextNodeId(nodeId);
+                setnextNodeId(nextNodeId + 1);
                 setAddText(false);
                 autoSaveCanvasTextNode(nodeId, position?.x , position?.y,textValue,fontSize);
             }
@@ -983,7 +983,8 @@ const useWorkSpaceCanvas = () => {
             }
         };
 
-        let nodeId = (nextNodeId + 1);
+        setnextNodeId(nextNodeId + 1);
+        let nodeId = nextNodeId?.toString();
 
         const data = JSON.parse(
             event.dataTransfer.getData("application/reactflow")
@@ -1055,7 +1056,7 @@ const useWorkSpaceCanvas = () => {
         let defaultStationSiteName = stationData?.filter((data)=>data?.station_shortname === DEFAULT_STATION)[0]?.station_name
 
         newNode = {
-            id: nodeId.toString(),
+            id: nodeId,
             type:
                 data?.task_type === INTEGRATOR[1]
                     ? taskNodeTypes.integrator
@@ -1067,7 +1068,7 @@ const useWorkSpaceCanvas = () => {
             height: 60,
             data: {
                 label: `${data?.task_name} ${counter === 0 ? "" : counter}`.trim(),
-                id: nodeId.toString(),
+                id: nodeId,
                 taskId: data?.task_id,
                 description: data?.description,
                 taskName: data?.task_name,
@@ -1080,7 +1081,7 @@ const useWorkSpaceCanvas = () => {
                 station_name:defaultStationSiteName,
             },
         };
-            setnextNodeId(nodeId);
+
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
             autoSaveDroppedNodeDetails(nodeId, newNode);
@@ -1301,14 +1302,14 @@ const useWorkSpaceCanvas = () => {
 };
     //Copy a text node from the context menu
     const copyTextNode = (event) => {
-        let nodeId = nextNodeId + 1;
+        let nodeId = nextNodeId?.toString();
         const position = reactFlowInstance.screenToFlowPosition({
             x: event.clientX,
             y: event.clientY,
         });
         setFontSize(copiedNodeDetails.data.fontSize);
         const newNode = {
-            id: nodeId.toString(),
+            id: nodeId,
             type: taskNodeTypes.text,
             position,
             width: 300,
@@ -1324,6 +1325,7 @@ const useWorkSpaceCanvas = () => {
 
             reactFlowInstance.addNodes(newNode);
             dispatch(addingNodeToWorkspace(newNode));
+            setnextNodeId(nextNodeId + 1);
             setAddText(false);
             setTextNodeId(nodeId);
             setShowPaneContext(false);

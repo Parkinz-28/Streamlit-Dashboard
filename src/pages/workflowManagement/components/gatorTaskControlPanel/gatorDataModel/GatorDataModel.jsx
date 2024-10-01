@@ -85,7 +85,9 @@ function GatorDataModel(props) {
     onColumnClick,
     rowColAutoScroll,
     onDeleteRowData,
-    autoBindClickHandler
+    autoBindClickHandler,
+    setSourceNodeId,
+    sourceNodeId,
   } = useGatorDataModel(props);
 
   const dispatch = useDispatch();
@@ -538,6 +540,7 @@ function GatorDataModel(props) {
     },
     bindingBtn: {
       minWidth:'32px',
+      padding:'0px',
       "&:hover": {
         background: theme.hv.palette.accent.acce7
       },
@@ -711,14 +714,13 @@ function GatorDataModel(props) {
                           variant="ghost"
                           onClick={() => autoBindClickHandler(column)}
                           className={classes.bindingBtn}
-                          startIcon={
-                            <img
-                              alt=""
-                              src={ICONS.AUTOBIND}
-                              className={classes.autoBindIcon}
-                            />
-                          }
-                        />
+                        >
+                          <img
+                            alt=""
+                            src={ICONS.AUTOBIND}
+                            className={classes.autoBindIcon}
+                          />
+                        </HvButtonWrapper>
                       )}
                     
                     {tabelStatus !== aggregatorPanelStatus.Draft &&
@@ -1226,6 +1228,8 @@ function GatorDataModel(props) {
       {getGatorTable()}
       {openDataBindingDialog && (
         <DataBindingView
+          setSourceNodeId={setSourceNodeId}
+          sourceNodeId={sourceNodeId}
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
           unitValue={unitValue}

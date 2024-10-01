@@ -436,6 +436,7 @@ export const EVENTS = [
   "load",
 ];
 export const SESSION_EXPIRY_DURATION = 60;
+export const MINUTES_PER_HOUR = 60;
 export const MILLI_SECONDS = 1000;
 export const MCP_CALC_TASKIDS = [5, 6];
 export const GENERAL_INPUTS = "general_inputs";

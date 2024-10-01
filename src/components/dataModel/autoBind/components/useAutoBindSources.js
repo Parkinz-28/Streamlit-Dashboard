@@ -57,18 +57,19 @@ const useAutoBindSources = (props) => {
             const targetValue = targetColumnSuggestions?.find(item => item.selected === true)?.key;
             let sourceNodeIdsString = "";
             if(selectedSourceNodes){
-                sourceNodeIdsString =  [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => node.sourceInstance?.nodeId).join(",")
+                sourceNodeIdsString =  [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => node.sourceInstance?.nodeId)?.
+                filter(item => item !== '' && item !== null && item !== undefined)?.join(',')
             }
                 getMappingParameters({
                     variables: {
                         "workspaceid": workSpaceId,
                         "target": {
-                            "node_id": TargetInstance.id,
+                            "node_id": TargetInstance?.id,
                             "column_key": TargetInstance?.type === AGGREGATOR[0] ? targetValue : ''
                         },
                         "sources": sourceInstances,
                         "source_node_ids":`{${sourceNodeIdsString}}`,
-                        "p_target_node_id":TargetInstance.id,
+                        "p_target_node_id":TargetInstance?.id,
                         "target_node_metadata": inputMetaDataDetails,
                     }
                 }, {

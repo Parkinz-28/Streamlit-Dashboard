@@ -94,7 +94,9 @@ function ParameterInputDisplay(props) {
     currentStatus,
     studyResourceGroupId,
     isViewerRole,
-    outdatedPopup
+    outdatedPopup,
+    setSourceNodeId,
+    sourceNodeId,
   } = useParameterInputDisplay(props);
 
   const isexcutionSuccessorFailed = props.nodeStatus === taskExecutionStatus.Success || props.nodeStatus === taskExecutionStatus.Failed;
@@ -445,8 +447,10 @@ function ParameterInputDisplay(props) {
           renderBindingCells() : !initInputKeys?.isFormulaGenerated ? renderVectorGeneratorButton() : renderFormulaIconButton()
       )}
 
-      {openDataBindingDialog && (
+      {openDataBindingDialog && ( 
         <DataBindingView
+          sourceNodeId={sourceNodeId}
+          setSourceNodeId={setSourceNodeId}
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
           unitValue={unitValue}

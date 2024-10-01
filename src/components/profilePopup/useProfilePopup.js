@@ -1,6 +1,8 @@
 import { ESCAPE } from "@core/constants";
+import { useSelector } from "react-redux";
 
 const useProfilepopup = (props) => {
+    const appRoles = useSelector((store) => store.permissionsStore?.appRole);
     const handleClose = () => {
         props?.setAnchorEl(null);
     };
@@ -33,7 +35,8 @@ const useProfilepopup = (props) => {
         keydownHandler,
         openReportIssueWindow,
         openAccessWindow,
-        openDocumentationWindow
+        openDocumentationWindow,
+        appRoles
     }
 }
 

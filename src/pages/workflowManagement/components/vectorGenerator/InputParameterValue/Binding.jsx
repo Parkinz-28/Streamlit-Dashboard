@@ -71,7 +71,9 @@ const Binding = (props) => {
     displayEdit,
     isViewerRole,
     label,
-    taskId
+    taskId,
+    sourceNodeId,
+    setSourceNodeId
   } = useBinding(props);
   const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
   return (
@@ -122,6 +124,8 @@ const Binding = (props) => {
       )}
       {dataBindingPopup && (
         <DataBindingView
+          sourceNodeId={sourceNodeId}
+          setSourceNodeId={setSourceNodeId}
           isVectorBinding={true}
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}

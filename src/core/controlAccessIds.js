@@ -16,7 +16,7 @@ export const AccessData = {
     arresterTableAccess: { accessId: "arresterTableAccess", accessType: AccessType.enablement },
     changeStage: { accessId: "changeStage", accessType: AccessType.enablement },
     exportCanvasToExcel: { accessId: "exportCanvasToExcel", accessType: AccessType.enablement },
-    editInputPopup: { accessId: "editInputPopup", accessType: AccessType.enablement },
+    editInputPopup: { accessId: "editInputPopup", accessType: AccessType.visibility },
     selectParameters: { accessId: "selectParameters", accessType: AccessType.enablement },
     submitBtnUpdate: { accessId: "submit-btn-update", accessType: AccessType.enablement },
 

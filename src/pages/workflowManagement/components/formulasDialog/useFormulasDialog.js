@@ -91,6 +91,7 @@ const useFormulasDialog = (props) => {
 
   const [openDataBindingPopup, setOpenDataBindingPopup] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState("");
+  const [sourceNodeId, setSourceNodeId] = useState("");
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [selectedParameterName, setSelectedParameterName] = useState("");
@@ -893,6 +894,7 @@ const useFormulasDialog = (props) => {
     setSelectedParameterName(obj?.name);
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
+    setSourceNodeId(result?.data?.id);
     setUnitValue([]);
     const foundSuggestedVariable = suggestedVariablesSource.find((v) => v.variable === obj.name);
     if (foundSuggestedVariable) {
@@ -940,6 +942,7 @@ const useFormulasDialog = (props) => {
     setSelectedParameterName("");
     setBindingItemData({});
     setSourceNodeName("");
+    setSourceNodeId("");
     setBoundedPath("");
     setUnitValue([]);
   };
@@ -953,6 +956,8 @@ const useFormulasDialog = (props) => {
   }
 
   return {
+    setSourceNodeId,
+    sourceNodeId,
     isViewerRole,
     displayEdit,
     formulaVariables,

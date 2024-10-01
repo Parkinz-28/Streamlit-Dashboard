@@ -29,6 +29,7 @@ const useFormulaVariable = (props) => {
   const [, setSearchParams] = useSearchParams(); // NOSONAR
   const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
   const [sourceNodeName, setSourceNodeName] = useState(EMPTY_VALUE);
+  const [sourceNodeId, setSourceNodeId] = useState("");
   const [unitValue, setUnitValue] = useState([]);
   const [bindingItemData, setBindingItemData] = useState(null);
   const [isFormulaBinding, setIsFormulaBinding] = useState(false);
@@ -182,6 +183,7 @@ const useFormulaVariable = (props) => {
         );
         setUnitValue([]);
         setSourceNodeName(EMPTY_VALUE);
+        setSourceNodeId(EMPTY_VALUE);
         setBindingItemData(null);
         bindingPopupVisibility(false);
       };
@@ -210,6 +212,7 @@ const useFormulaVariable = (props) => {
     };
     setBindingItemData({ ...parameterValues });
     setSourceNodeName(result?.data?.label);
+    setSourceNodeId(result?.data?.id)
     setUnitValue([]);
     setIsFormulaBinding(true);
   };
@@ -256,6 +259,8 @@ const useFormulaVariable = (props) => {
   };
 
   return {
+    setSourceNodeId,
+    sourceNodeId,
     openDataBindingDialog,
     setOpenDataBindingDialog,
     unitValue,
