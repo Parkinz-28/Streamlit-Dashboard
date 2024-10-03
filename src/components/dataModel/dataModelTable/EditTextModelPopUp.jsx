@@ -151,7 +151,7 @@ const EditTextModelPopUp = (props) => {
             />
           </form>
         </HvDialogContent>
-        {!props.isPublished && props?.valueType !== OBJECT ? (
+        {!props.isPublished && !isReadOnly && props?.valueType !== OBJECT ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.editInputPopup}
               andAccess={isReadOnly || props.isPublished}
