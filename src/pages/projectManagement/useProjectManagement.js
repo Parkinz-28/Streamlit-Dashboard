@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { visibilityLableArray, dateFormating } from "@core/utilities/dateFormatUtilities";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import { setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setPinnedProjectsData,setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
+import { setFilterStatus } from "@pages/projectManagement/projectManagementSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 
@@ -54,7 +54,7 @@ const useProjectManagement = () => {
   const [getAssignedToYouProjectsData, { data: allAssignedToYouProjectsData, loading: assignedToYouProjectsLoading, refetch: assignedToYouProjectsRefetch, called: assignedToYouProjectsCalled }] = useLazyQuery(GET_ASSIGNED_TO_YOU_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
-  const [getPinnedProjectsData, { loading: allPinnedProjectsLoading}] = useLazyQuery(GET_PINNED_PROJECTS,
+  const [getPinnedProjectsData, { data: allPinnedProjectsData, loading: allPinnedProjectsLoading, refetch: pinnedProjectsRefetch}] = useLazyQuery(GET_PINNED_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
   
@@ -76,10 +76,6 @@ const useProjectManagement = () => {
       },
       {
         fetchPolicy: 'network-only',
-      }).then((res) => {
-        if (res) {
-          dispatch(setPinnedProjectsData(res?.data));
-        }
       });
   }
 
@@ -113,7 +109,7 @@ const useProjectManagement = () => {
 
   useEffect(() => {
     if (filterStatus === ACTIVE) {
-      getPinnedProjects({ orderBy: getSortingOptionFromLocalStorage() })
+      pinnedProjectsRefetch();
       assignedToYouProjectsRefetch();
     }
     allProjectsRefetch();
@@ -268,8 +264,9 @@ const useProjectManagement = () => {
       filterStatusDetails = `{${ARCHIVED}}`;
     }
   };
-
+  
   return {
+    allPinnedProjectsData,
     allPinnedProjectsLoading,
     allAssignedToYouProjectsData,
     assignedToYouProjectsCalled,

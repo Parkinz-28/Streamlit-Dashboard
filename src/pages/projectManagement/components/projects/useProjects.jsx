@@ -8,7 +8,7 @@ import { DISPLAY_PROJECTS_MAX } from "@core/config";
 import ProjectCard from './projectCard/ProjectCard';
 import { IS_EXPANDED } from "@core/constants";
 
-const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, assignedToYouProjectsRefetch, searchValue, allAssignedToYouProjectsData }) => {
+const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, assignedToYouProjectsRefetch, searchValue, allAssignedToYouProjectsData, allPinnedProjectsData }) => {
   const initialExpanded = {
     'expandedPinned': true,
     'expandedAll': true,
@@ -23,7 +23,6 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   const [assignedToYouProjectsCount, setAssignedToYouProjectsCount] = useState(DISPLAY_PROJECTS_MAX);
   const isBannerDetail = useSelector((appSlice) => appSlice.appPrivileges.isBannerDetail);
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
-  const pinnedProjectsData = useSelector((state) => state?.projectDetailsSaveInfo?.pinnedProjectsData)
   
   useEffect(() => {
     setAllProjectsCount(DISPLAY_PROJECTS_MAX);
@@ -38,7 +37,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     );
     return sortedInfo;
   }
-  let sortedPinedProjects = sortProjects(pinnedProjectsData?.get_pinned_projects);
+  let sortedPinedProjects = sortProjects(allPinnedProjectsData?.get_pinned_projects);
   let assignedToYouSortedProjects = sortProjects(allAssignedToYouProjectsData?.get_assigned_to_you_projects);
 
   const fetchMore = () => {
@@ -52,7 +51,7 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
   const { data: studiesData } = useQuery(GET_ALL_STUDIES_IN_PROJECT);
 
   const projectCardDisplay = (projectCardData, index, projectRole = "") => {
-    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} pinnedProjectsData={pinnedProjectsData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} projectRole={projectRole}/>
+    return <ProjectCard assignedToYouProjectsRefetch={assignedToYouProjectsRefetch} data={projectCardData} isPinnedClicked={isPinnedClicked} setIsPinnedClicked={setIsPinnedClicked} allProjectsRefetch={allProjectsRefetch} studiesData={studiesData} key= {index} projectRole={projectRole}/>
   }
 
   const handleExpandChange = (expandedItem) => {
@@ -80,7 +79,6 @@ const useProjects = ({ isPinnedClicked, setIsPinnedClicked, allProjectsRefetch, 
     filterStatus,
     expanded,
     getIsExpandedOptionsFromLocalStorage,
-    pinnedProjectsData,
     allProjectsCount,
     fetchMore,
     projectCardDisplay,

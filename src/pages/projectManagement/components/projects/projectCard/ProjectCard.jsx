@@ -41,7 +41,6 @@ import useControlPermissionService from '@core/controls/useControlPermissionServ
 
 function ProjectCard({
   data,
-  pinnedProjectsData,
   isPinnedClicked,
   setIsPinnedClicked,
   allProjectsRefetch,
@@ -361,7 +360,6 @@ function ProjectCard({
                     onClick={() =>
                       pinningProject(
                         data,
-                        pinnedProjectsData,
                         isPinnedClicked,
                         setIsPinnedClicked
                       )

@@ -42,10 +42,8 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
-  okBtnStyle: {
-    marginRight: "253px",
-  },
   dialogAction: {
+    justifyContent: "center",
     padding: "6px",
     "& .HvButton-ghostDisabled": {
       color: theme.hv.palette.accent.acce1,
@@ -100,6 +98,7 @@ const displayDefaultValue = () => {
   }
   return result;
 };
+
   return (
     <div>
       <HvDialog
@@ -139,7 +138,8 @@ const displayDefaultValue = () => {
             />
           </form>
         </HvDialogContent>
-        {!isPublished ? (
+        { 
+        !isPublished && !isReadOnly && !isCanvasLocked? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               andAccess={isReadOnly || isPublished || isCanvasLocked}
