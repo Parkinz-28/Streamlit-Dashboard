@@ -88,7 +88,7 @@ const useProjectMemberDialog = (props) => {
       .string()
       .required(t("SelectProjectRole"))
       .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
-        return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value === OWNER);
+        return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value !== VIEWER);
       });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
@@ -100,7 +100,7 @@ const useProjectMemberDialog = (props) => {
       .string()
       .required(t("SelectProjectRole"))
       .test('demoted-restrict-user-check', t("DemotedRestrictedUser"), function (value) {
-        return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value === OWNER);
+        return !(element?.savyintRoles?.length === 1 && element?.savyintRoles?.includes(RESTRICTED) && value !== VIEWER);
       });
     schemaDetails[ROLEDESCRIPTIONVALUE + element?.user_id] = yup
       .string()
