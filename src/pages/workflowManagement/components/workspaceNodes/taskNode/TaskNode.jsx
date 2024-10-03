@@ -24,7 +24,8 @@ import {
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
 import { useSelector } from "react-redux";
-
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import { HvTextAreaWrapper } from "@core/controls/Wrappers";
 
 const SpinnerAnimation = keyframes`
   to {
@@ -152,16 +153,30 @@ const TaskNode = (props) => {
       width: "200%",
       top: "62px",
       left: "-28px",
-      textAlign: "center",
-      backgroundColor: "transparent",
-      resize: "none",
-      border: "none",
-      outline: "none",
-      fontSize: "12px",
-      fontWeight: "600",
-      lineHeight: "16px",
-      fontFamily: "unset",
-      overflow: "hidden",
+      "& .HvBaseInput-root ": {
+        "& .HvBaseInput-inputRootMultiline": {
+          "& .HvBaseInput-input": {
+            padding: "0px",
+            textAlign: "center",
+            backgroundColor: "transparent",
+            resize: "none",
+            border: "none",
+            outline: "none",
+            fontSize: "12px",
+            fontWeight: "600",
+            lineHeight: "16px",
+            fontFamily: "unset",
+            overflow: "hidden",
+          },
+        },
+        "& .HvBaseInput-inputRootFocused:hover": {
+          backgroundColor: "transparent",
+        },
+        "& .HvBaseInput-inputRootFocused": {
+          outlineColor: "transparent",
+          boxShadow: "none"
+        }
+      }
     },
     selectedNotExecutedNode: {
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
@@ -421,10 +436,10 @@ const TaskNode = (props) => {
           position="right"
           onClick={(e) => e.stopPropagation()}
         />
-        <textarea
-          className={`${classes.labelWrapper} ${
-            border ? classes.inputBorder : classes.borderNone
-          }`}
+        <HvTextAreaWrapper {...AccessData.editInputPopup}
+          accessType={AccessType.readOnly}
+          className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone
+            }`}
           value={text}
           onContextMenu={(event) => {
             if (event.button === 2) {
@@ -437,7 +452,7 @@ const TaskNode = (props) => {
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
-            adjustCanvasViewport(textareaRef,reactFlowInstance)
+            adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
           onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClick()}
@@ -452,10 +467,10 @@ const TaskNode = (props) => {
             props?.data?.label?.length <= 16
               ? ROWS.ONE_ROW
               : props?.data?.label?.length <= 26
-              ? ROWS.TWO_ROW
-              : props?.data?.label?.length <= 32
-              ? ROWS.THREE_ROW
-              : ROWS.FOUR_ROW
+                ? ROWS.TWO_ROW
+                : props?.data?.label?.length <= 32
+                  ? ROWS.THREE_ROW
+                  : ROWS.FOUR_ROW
           }
           spellCheck="false"
           ref={textareaRef}
