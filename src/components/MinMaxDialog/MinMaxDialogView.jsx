@@ -334,7 +334,7 @@ const MinMaxDialogView = (props) => {
                       }}
                       onBlur={() => setTagsFocus(false)}
                       onDelete={(e, value) => {
-                        handleSubTaskChange(value.label);
+                        handleSubTaskChange(value?.label,value?.id);
                       }}
                       classes={{
                         suggestionsContainer: styling.suggestionsContainer,

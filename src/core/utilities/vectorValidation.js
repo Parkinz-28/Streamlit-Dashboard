@@ -2,12 +2,18 @@ import { vectorType } from "../enums";
 import { splitByChar } from './misc';
 
 let totalRows = 0, totalColumns = 0;
-export function isVectorSizeValid(value) {
+const shouldExcludeScalars = (length,excludeScalars) =>{
+  if(excludeScalars){
+    return length > 1
+  }
+  return true
+}
+export function isVectorSizeValid(value,excludeScalars=true) {
   let temp = trimSpecialchars(value);
   let type = getVectorType(temp);
   switch (type) {
     case vectorType.ROWSCOLUMNS:
-      if (isRowColumnSizeValid(value)) {
+      if (isRowColumnSizeValid(value,excludeScalars)) {
         return true;
       }
       break;
@@ -15,7 +21,7 @@ export function isVectorSizeValid(value) {
       let currentRowLength = getLength(';', value);
       if (totalRows === 0) {
         totalRows = currentRowLength;
-      } else if (checkRowSize(currentRowLength)) {
+      } else if (shouldExcludeScalars(currentRowLength,excludeScalars) && checkRowSize(currentRowLength)) {
         return true;
       }
       break;
@@ -23,7 +29,7 @@ export function isVectorSizeValid(value) {
       let currentColLength = getLength(',', value);
       if (totalColumns === 0) {
         totalColumns = currentColLength;
-      } else if (checkColSize(currentColLength)) {
+      } else if (shouldExcludeScalars(currentColLength,excludeScalars) && checkColSize(currentColLength)) {
         return true
       }
       break;
@@ -46,13 +52,13 @@ export function getMaxRowsAndColumns() {
   return { maxRows, maxColumns }
 }
 
-function isRowColumnSizeValid(input) {
+function isRowColumnSizeValid(input,excludeScalars) {
   let isError = false;
   let inputRowLength = getLength(';', input);
   if (totalRows === 0) {
     totalRows = inputRowLength;
   }
-  if (checkRowSize(inputRowLength)) {
+  if (shouldExcludeScalars(inputRowLength,excludeScalars) && checkRowSize(inputRowLength)) {
     isError = true;
   }
   splitByChar(input, ';').forEach((s) => {
@@ -60,7 +66,7 @@ function isRowColumnSizeValid(input) {
     if (totalColumns === 0) {
       totalColumns = inputColumnsLength;
     }
-    if (checkColSize(inputColumnsLength)) {
+    if (shouldExcludeScalars(inputColumnsLength,excludeScalars)  && checkColSize(inputColumnsLength)) {
       isError = true;
     }
   });

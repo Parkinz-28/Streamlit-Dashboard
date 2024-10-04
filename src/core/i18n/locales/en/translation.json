@@ -611,7 +611,7 @@
   "MoreFileFiles": "files",
   "publishUpdateCanvasWarningMsg": "This canvas version was based on a different project configuration than the present configuration. Create new version to get up to date.",
   "BannerNotActivated": "BANNER NOT ACTIVATED" ,
-  "BannerSettings" : "Banner Settings",
+  "BannerSettings" : "GridStar settings",
   "BannerText": "Banner Text",
   "Start": "Start",
   "End": "End",

@@ -349,9 +349,14 @@ const useParameterInputDisplay = (props) => {
     const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
     const value = convertBindingValueToString(aliaseData?.sourceValue);
     if(aliaseData?.origin === INTEGRATOR[0]) {
-      return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.sourcePath}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+      if(aliaseData?.sourcePath) {
+        return `${result?.data?.label}.${aliaseData?.sourcePath}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+      } else {
+        return `${result?.data?.label}.${aliaseData?.name}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
+      }
+    } else {
+      return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
     } 
-    return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${aliaseData?.sourceValue === null ? "" : aliaseData?.sourceUnit})`
   };
 
   const handleArresterTableDialogPopup = () => {

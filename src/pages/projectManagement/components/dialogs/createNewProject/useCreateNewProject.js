@@ -33,7 +33,7 @@ import useControlPermissionService from "@core/controls/useControlPermissionServ
 
 const useCreateNewProject = (props) => {
   const { t } = useTranslation();
-  const { userRolePermissions, getControlPermission } = useControlPermissionService();
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated } = useControlPermissionService();
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
   const toggleStatus = ()=> {
@@ -731,11 +731,11 @@ const useCreateNewProject = (props) => {
     setApproveReject,
     isStandardApproved,
     isAdminOrSuper,
-    getControlPermission,
     projectRole,
     loading,
     isAdministrator,
-    setToggle
+    setToggle,
+    getControlPermissionWithoutContextOutdated
   };
 };
 

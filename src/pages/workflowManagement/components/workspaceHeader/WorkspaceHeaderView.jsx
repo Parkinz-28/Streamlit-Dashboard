@@ -416,6 +416,7 @@ const WorkspaceHeaderView = (props) => {
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const canDeleteVersion = getControlPermission(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
+  const canSaveTemplate = isSuperAdmin || getControlPermission(AccessData.saveTemplateLabel.accessId)
   const disableExportCanvas = workSpaceNodes?.length === 0 ||
     (isWorkSpaceContainsAggIntOnly === 0 &&
       isWorkSpaceContainsTaskOnly === 0) ||
@@ -453,7 +454,7 @@ const WorkspaceHeaderView = (props) => {
       disabled: allVersions?.length === 1 || isPublished,
       name: DELETE_VERSIONS,
     }]:[],
-    {
+    ...canSaveTemplate ? [{
       label: (
         <HvTypography
         variant="xxxsTitle"
@@ -470,16 +471,14 @@ const WorkspaceHeaderView = (props) => {
         style={{ width: 32, height: 32 }}
         ></img>
       ),
-      disabled: !isSuperAdmin && !getControlPermission(AccessData.saveTemplateLabel.accessId),
       name: SAVE_TEMPLATE,
-    },
-    {
+    }]: [],
+    ...!disableExportCanvas ? [{
       label:<p> {t("ExportCanvas")}</p>,
       id: "export-canvas",
       icon: <DocExcel semantic="acce1" />,
-      name: EXPORT_CANVAS,
-      disabled: disableExportCanvas
-    },
+      name: EXPORT_CANVAS
+    }] :[],
   ];
 
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);

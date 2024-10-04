@@ -14,6 +14,7 @@ import Fit from "./Fit.svg";
 import Function from "./Function.svg";
 import Grid from "./Grid.svg";
 import History from "./History.svg";
+import GridstarSetting from "./GridstarSetting.svg"
 import Information from "./Information.svg";
 import Input from "./Input.svg";
 import InputandOutput from "./InputandOutput.svg";
@@ -169,6 +170,7 @@ export const ICONS = {
   FUNCTION: Function,
   GRID: Grid,
   HISTORY: History,
+  GRIDSTARSETTING: GridstarSetting,
   INFORMATION: Information,
   INPUT: Input,
   INPUTANDOUTPUT: InputandOutput,

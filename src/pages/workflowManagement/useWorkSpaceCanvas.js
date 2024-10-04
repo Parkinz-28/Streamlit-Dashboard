@@ -619,7 +619,7 @@ const useWorkSpaceCanvas = () => {
 
         if (
             selectedNodeData === undefined &&
-            currentWorkspace?.workspace_jsonb?.nodes.length > 0 &&
+            currentWorkspace?.workspace_jsonb?.nodes?.length > 0 &&
             taskInstanceId
         ) {
             setSearchParams({});
@@ -677,7 +677,7 @@ const useWorkSpaceCanvas = () => {
 
             setnextNodeId(allTaskNodes.nextNodeId);
 
-            const addCustom = allTaskNodes.nodes.map((element) => ({
+            const addCustom = allTaskNodes?.nodes?.map((element) => ({
                 ...element,
                 data: {
                     ...element.data,

@@ -145,10 +145,14 @@ const useAutoBindSources = (props) => {
    * Event to display the error message on mouse hover
    */
     const onMouseHover = (event, items) => {
-        let arr = items?.invaliddatabindingreason?.length ? items?.invaliddatabindingreason?.join('') : INCOMPATIBLE_DATA_TYPE
+        let arr = items?.invaliddatabindingreason?.length ? items?.invaliddatabindingreason : [INCOMPATIBLE_DATA_TYPE]
         let reasonArray = [];
-            if(!reasonArray?.includes(SKIPPED_PARAMS_REASON[arr]))
-                reasonArray?.push(SKIPPED_PARAMS_REASON[arr])
+        arr.forEach(item => {
+            let reasonValue = SKIPPED_PARAMS_REASON[item];
+            if(reasonValue && !reasonArray?.includes(item)) {
+                reasonArray?.push(reasonValue)
+            }
+        })
         setHoveredRow(reasonArray)
         setAnchorEl(event.currentTarget);
         setOpen(true);

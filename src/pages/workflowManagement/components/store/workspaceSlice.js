@@ -28,6 +28,7 @@ const getOperatingPoint = (parameterKey)=>{
   return null;
 }
 const initialState = {
+  IsBannerSettingDirty: false,
   OperatingPoint: null,
   shouldTriggerCalculation: false,
   selectedProject: null,
@@ -236,6 +237,9 @@ export const workspaceSlice = createSlice({
     },
     setAggregatorPanelDirty: (state, action) => {
       state.canvas.selectedNode.Input.isAggregatorPanelDirty = action.payload;
+    },
+    setBannerPageDirty: (state, action) => {
+      state.IsBannerSettingDirty = action.payload;
     },
     addGroup: (state, action) => {
       const { keyPath, key, value } = action.payload;
@@ -597,6 +601,7 @@ export const workspaceSlice = createSlice({
     },
     setNodeExecutionStatus: (state, action) => {
       state.canvas.selectedNode.nodeStatus = action.payload;
+      state.canvas.selectedNode.Input.IsInputDirty = false;
     },
     updateVectorDetailsInInput: (state, action) => {
       const { initValues, inputMetaData } = action.payload;
@@ -695,6 +700,7 @@ export const {
   updateTaskDetails,
   setControlPanelDirty,
   setAggregatorPanelDirty,
+  setBannerPageDirty,
   updateControlPanelValues,
   updatedBindingValueInControlPanel,
   updateFormulaVariablesInControlPanel,

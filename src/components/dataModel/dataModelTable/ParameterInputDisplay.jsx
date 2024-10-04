@@ -107,7 +107,8 @@ function ParameterInputDisplay(props) {
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
-
+  const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  
   const renderBindingButtonwithInput = () => {
     const parameterOrGroupkeyCheck = (props?.parameterKey === ARRESTERTABLE || props?.groupKey === GENERAL_INPUTS) && AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId);
     
@@ -145,7 +146,7 @@ function ParameterInputDisplay(props) {
           ></HvButtonWrapper>
           ) : (
           !parameterDetails?.value?.restrictBinding && (
-          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
+          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
             andAccess={isPublished || currentExecutingStatus || isPreliminaryApproved ||
               (initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed}
@@ -206,8 +207,9 @@ function ParameterInputDisplay(props) {
                   ((parameterDetails?.isArresterTable ||
                     parameterDetails?.groupKey === GENERAL_INPUTS) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
-                    ${parameterDetails?.value?.restrictBinding && styling.wideInputBox}
-                    ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}`}
+                    ${(parameterDetails?.value?.restrictBinding || !bindingButtonPermission) && styling.wideInputBox}
+                    ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}
+                    `}
               disableClear={true}
               onChange={(e) => {
                 if(hasAccessPermission){

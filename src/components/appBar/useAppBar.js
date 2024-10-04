@@ -13,7 +13,7 @@ import { GET_PROJECT_NAME } from "@core/services/dataService/workSpace/queries";
 import { ROLE_CHANGE_MESSAGE, ROLE_REMOVE_MESSAGE, EVENTS, SESSION_EXPIRY_DURATION, SELECTED_VERSION, NO_STORAGE_VERSION, IS_LOGGED_IN } from "@core/constants";
 import { minutesDiff } from "@core/utilities/dateFormatUtilities";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
-import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty, setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import useReduxSideEffects from "@core/utilities/reduxSideEffects";
 import { GET_UPDATED_BANNER_SETTINGS, GET_CONTROL_PERMISSIONS } from "@core/services/dataService/workSpace/subscription";
@@ -47,6 +47,7 @@ const useAppBar = () => {
   const dispatch = useDispatch();
   const [projectDetail, setProjectDetail] = useState();
   const isDirty = useSelector((state) => state.workspaceStore.canvas?.selectedNode?.Input.IsInputDirty);
+  const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const projectInfo = useSelector(
@@ -58,7 +59,7 @@ const useAppBar = () => {
     projectRole: store.projectRole 
 }));
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
-  const { displayErrorSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
 
@@ -99,7 +100,7 @@ const useAppBar = () => {
     if (workSpaceSliceInfo?.majorVersion !== null || workSpaceSliceInfo?.majorVersion?.length !== undefined) {
       dispatch(displayTemplates(false));
     }
-    if ((isDirty || isAggregatorPanelDirty) && !outdatedPopup) {
+    if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
       return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
@@ -119,6 +120,7 @@ const useAppBar = () => {
     dispatch(controlPanelClose()); 
     dispatch(setControlPanelDirty(false));
     dispatch(setAggregatorPanelDirty(false));
+    dispatch(setBannerPageDirty(false));
     Navigate(`/${ROUTECONSTANT.PROJECT}`)  
     dispatch(setWorkspaceId(null));
   }
@@ -150,17 +152,17 @@ const useAppBar = () => {
 
   useEffect(() => {
     if(isAppRoleChanged){
-      displayErrorSnackBar(ROLE_CHANGE_MESSAGE)
+      displaySuccessSnackBar(ROLE_CHANGE_MESSAGE)
       dispatch(resetAppRoleFlag())
       Navigate(`/`)
     }
     else if(isProjectRoleChanged){
       dispatch(resetProjectRoleFlag())
       if(projectRole===null){
-        displayErrorSnackBar(ROLE_REMOVE_MESSAGE)
+        displaySuccessSnackBar(ROLE_REMOVE_MESSAGE)
         Navigate(`/`)
       }else{
-        displayErrorSnackBar(ROLE_CHANGE_MESSAGE)
+        displaySuccessSnackBar(ROLE_CHANGE_MESSAGE)
       }
     }
  }, [isAppRoleChanged,isProjectRoleChanged]);
