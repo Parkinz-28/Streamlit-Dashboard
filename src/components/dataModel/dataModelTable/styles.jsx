@@ -152,6 +152,12 @@ const useStyles = makeStyles((theme) => ({
   },
   outputStyle: {
     textAlign: "right",
+    cursor: 'default',
+    "& .HvBaseInput-input" :{
+      cursor: 'default',
+      height: 18,
+      width: 60
+    }
   },
   accordionContainer: {
     width: "100%",
@@ -740,6 +746,19 @@ const useStyles = makeStyles((theme) => ({
   },
   wideInputBox:{
     width: 220,
+    "& .HvBaseInput-input" :{
+      cursor: 'default',
+      height: 18,
+      width: 60
+    }
+  },
+  cursorInput: {
+   cursor: "default",
+   "& .PrivateSwitchBase-input" :{
+    cursor: 'default',
+    height: 33,
+    width: 33
+  }
   },
 
 }));

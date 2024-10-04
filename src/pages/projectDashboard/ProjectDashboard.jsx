@@ -411,13 +411,14 @@ const ProjectDashboard = (props) => {
                   </HvButton>
                 )}
                  {
-                 hasAccessPermission && <HvButton
+                 <HvButton
                   className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
                   onClick={() => {
                     if (projectInfo?.projectStatus !== ARCHIVED) {
                       openStagePopUp();
                     }
                   }}
+                  disabled = {!hasAccessPermission}
                   style={{
                     background: projectInfo?.projectStage?.background_color,
                     color: projectInfo?.projectStage?.fore_color,

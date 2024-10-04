@@ -54,12 +54,16 @@ const ParameterCheckBoxControl = ({
   isEnabled,
   readOnly,
   styling,
-}) => (
-  <div
+}) => {
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
+  return ( <div
     className={
-      !("guiunit" in parameterDetails) && !("value" in parameterDetails)
+      `{ ${!("guiunit" in parameterDetails) && !("value" in parameterDetails)
         ? styling.checkBox
-        : styling.checkBoxProperty
+        : styling.checkBoxProperty}
+        ${!hasAccessPermission ? styling.cursorInput : ''}
+        }`
     }
   >
     <CheckBoxControl
@@ -72,7 +76,7 @@ const ParameterCheckBoxControl = ({
       readOnly={readOnly}
     />
   </div>
-);
+)};
 
 const ParameterDropDownControl = ({
   groupKey,
@@ -286,7 +290,7 @@ const Parameter = (props) => {
         }
         key={parameterKey}
       >
-        <div className={styling.parameterDisplayName}>
+        <div className={` ${styling.parameterDisplayName} ${!hasAccessPermission ? styling.cursorInput : ''} `}>
           <ParameterTooltip title={parameterDetails?.description}>
             <HvTypography id={`${parameterKey}${"_"}${t("INPUT")}`}>
               {parameterDetails?.displayName}
@@ -359,7 +363,7 @@ const Parameter = (props) => {
           !isAcDcGroupIds &&
           !paramValueKey &&
           !isMcpCreepageNode ? (
-            <div className={styling.singleDropDown}>
+            <div className={`${styling.singleDropDown} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
               <DropDownControl
                 groupKey={groupKey}
                 parameterKey={parameterKey}
@@ -406,7 +410,7 @@ const Parameter = (props) => {
                 )}
               </div>
             ) : (
-              <div className={`${dropdownClass} ${parameterOption}`}>
+              <div className={`${dropdownClass} ${parameterOption} ${!hasAccessPermission ? styling.cursorInput : ''}`}>
                 <DropDownControl
                   groupKey={groupKey}
                   parameterKey={parameterKey}
@@ -420,7 +424,7 @@ const Parameter = (props) => {
             )}
           </div>
         ) : !MMT_TASKID?.includes(taskId) ? (
-          <div className={styling.emptyDropdown}></div>
+          <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
           ""
         )}
