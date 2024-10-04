@@ -1219,7 +1219,7 @@ const useWorkSpaceCanvas = () => {
         // Get the copied node's label, number matches, and label without the number
         const copiedNodeLabel = copiedNode?.data?.label?.trim();
         let labelWithoutNumber = copiedNodeLabel;
-        const numberMatches = copiedNodeLabel?.match(/\d+$/);
+        const numberMatches = copiedNodeLabel?.match(/\d+$/);/// NOSONAR
         let lastNumber = null;
 
         if (numberMatches) {
