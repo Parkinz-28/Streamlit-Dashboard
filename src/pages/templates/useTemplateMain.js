@@ -241,17 +241,21 @@ function useTemplateMain() {
     const studyFilteredTemplates = state.initialLoadTemplates.filter(template => 
       template.study_id === studyId
     );
-
+  
+    // Filter the templates based on the search term
     const filteredTemplates = studyFilteredTemplates.filter(template =>
       template.template_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
+  
+    const sortedFilteredTemplates = getSortTemplatesByLocalStorage(filteredTemplates);
+
     setState(prevState => ({
       ...prevState,
       search: searchTerm,
-      allTemplates: filteredTemplates // Update allTemplates only with the filtered results
+      allTemplates: sortedFilteredTemplates // Update allTemplates with filtered and sorted results
     }));
-  }, [state.initialLoadTemplates, state.userSelectedNav, state.navValue]);
-
+  }, [state.initialLoadTemplates, state.userSelectedNav, state.navValue, getSortTemplatesByLocalStorage]);
+  
 
   const handleSortChange = useCallback((selectedOption) => {
     const sortBy = selectedOption?.value;
