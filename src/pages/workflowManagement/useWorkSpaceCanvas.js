@@ -844,7 +844,7 @@ const useWorkSpaceCanvas = () => {
     }
 
     const openControlPanelClick = useCallback((event, node) => {
-        event.stopPropagation();
+        event?.stopPropagation();
         if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
@@ -1224,7 +1224,7 @@ const useWorkSpaceCanvas = () => {
 
         if (numberMatches) {
             lastNumber = numberMatches[0];
-            labelWithoutNumber = copiedNodeLabel.slice(0, copiedNodeLabel.lastIndexOf(lastNumber)).trim();
+            labelWithoutNumber = copiedNodeLabel?.slice(0, copiedNodeLabel?.lastIndexOf(lastNumber)).trim();
         }
 
         // Find the maximum value of numbers for the copied node's taskName
