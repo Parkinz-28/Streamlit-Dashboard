@@ -1218,13 +1218,13 @@ const useWorkSpaceCanvas = () => {
 
         // Get the copied node's label, number matches, and label without the number
         const copiedNodeLabel = copiedNode?.data?.label?.trim();
-        const numberMatches = copiedNodeLabel?.match(/[0-9]+/g);
         let labelWithoutNumber = copiedNodeLabel;
+        const numberMatches = copiedNodeLabel?.match(/\d+$/);
         let lastNumber = null;
 
         if (numberMatches) {
-            lastNumber = numberMatches[numberMatches?.length - 1];
-            labelWithoutNumber = copiedNodeLabel?.substring(0, copiedNodeLabel.lastIndexOf(lastNumber)).trim();
+            lastNumber = numberMatches[0];
+            labelWithoutNumber = copiedNodeLabel.slice(0, copiedNodeLabel.lastIndexOf(lastNumber)).trim();
         }
 
         // Find the maximum value of numbers for the copied node's taskName
