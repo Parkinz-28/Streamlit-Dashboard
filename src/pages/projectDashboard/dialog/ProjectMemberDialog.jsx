@@ -24,7 +24,6 @@ import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLED
 import ProfilePic from "@components/profilePic/ProfilePic";
 import useStyles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
-import { HvInputLabelWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
@@ -376,22 +375,29 @@ const ProjectMemberDialog = (props) => {
                 name={ROLEDESCRIPTIONVALUE + [role?.user_id]}
                 control={control}
                 render={({ field: { name } }) => (
-                    <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 30) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
-                        <HvInputLabelWrapper {...AccessData.memberRoleDescription}
-                            id={"roleDescription_value"}
-                            key={role?.user_id}
-                            className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescriptionUapp}`}
-                            name={name}
-                            status={parseStatus(name)}
-                            statusMessage={parseStatusMessage(name)}
-                            value={role?.role_desc}
-                            onChange={(event) => {
-                                const value = event.target.value || "";
-                                unapprovedRoleDescriptionChangeHandler(value, index);
-                                setValue(name, value, { shouldValidate: true });
-                            }}
+                  <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 30) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
+                    {hasAccessPermissionMemberRoleDesc ?
+                      (
+                        <HvInput
+                          id={"roleDescription_value"}
+                          key={role?.user_id}
+                          className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescriptionUapp}`}
+                          name={name}
+                          status={parseStatus(name)}
+                          statusMessage={parseStatusMessage(name)}
+                          value={role?.role_desc}
+                          onChange={(event) => {
+                            const value = event.target.value || "";
+                            unapprovedRoleDescriptionChangeHandler(value, index);
+                            setValue(name, value, { shouldValidate: true });
+                          }}
                         />
-                    </HvTooltip>
+                      ) :
+                      (<HvTypography className={memberDialogCss.userDescriptionUapp}>
+                        {role?.role_desc}
+                      </HvTypography>)
+                    }
+                  </HvTooltip>
                 )}
             />
         );
