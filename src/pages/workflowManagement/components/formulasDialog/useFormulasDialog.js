@@ -732,7 +732,7 @@ const useFormulasDialog = (props) => {
         return searchText = e
       }
     })
-    if (typeof searchText !== STRING || searchText.trim() === "") return null;
+    if (typeof searchText !== STRING) return null;
     const predefinedListFromDB =
       predefinedLiplSiplData?.predefined_expression?.find(
         (e) => e.param_name === key
@@ -751,6 +751,7 @@ const useFormulasDialog = (props) => {
     let beforeVal = EMPTY_VAL;
     let afterVal = EMPTY_VAL;
     let result = foundValues.map((e, index) => ({ id: index + 1, label: e.name, value: e.name }));
+    if(searchText.trim() === "") return result;
     if (diffIndex === expressionInput.length - 1) {
       beforeVal = expressionInput.slice(0, expressionInput.length - 1).join("");
       result = foundValues.map((e, index) => ({
@@ -779,9 +780,29 @@ const useFormulasDialog = (props) => {
     return result || [];
   };
 
-  const expressionNameOnChangeHandler = (Name, key) => {
+  const updateTempData = (key, missedKey, enteredName) => {
+    setTempExpressions((prevValue) => ({
+      ...prevValue,
+      [key]: { ...prevValue?.[key], formula: enteredName, value: null },
+      [missedKey]: { ...prevValue?.[missedKey], value: null }
+    }));
+    setTempData({ ...tempData, [key]: enteredName });
+  }
+
+  const getEnteredName = (Name) => {
+    return (Name && Name?.toString().length > 0) ? Name : undefined;
+  }
+
+  const expressionNameOnChangeHandler = (event, Name, key) => {
     dispatch(makeFormDirty(true));
     let missedKey = key !== LIPL ? LIPL : SIPL
+    if(event?.type === "click"){
+      let previousValueArray = (tempData[key] ?? "").split(stringSplitRegex);
+      previousValueArray[previousValueArray?.length - 1] = event?.target?.textContent;
+      let enteredName = previousValueArray.join("");
+      updateTempData(key, missedKey, enteredName);
+      return;
+    }
     let previousValue = tempData;
     const predefinedListFromDB =
       predefinedLiplSiplData?.predefined_expression?.find(
@@ -816,31 +837,16 @@ const useFormulasDialog = (props) => {
       })
     }
     if (isPreviousValueKey) {
-      let enteredName = Name?.toString().length > 0 ? Name : null;
-      setTempExpressions((prevValue) => ({
-        ...prevValue,
-        [key]: { ...prevValue[key], formula: enteredName, value: null },
-        [missedKey]: { ...prevValue[missedKey], value: null }
-      }));
-      setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
+      let enteredName = getEnteredName(Name);
+      updateTempData(key, missedKey, enteredName);
     } else if (isPreviousValueSplitFiltered) {
       let previousValueArray = previousValue[key].split(stringSplitRegex);
       previousValueArray[selectedIndex] = Name;
       let enteredName = previousValueArray.join("")
-      setTempExpressions((prevValue) => ({
-        ...prevValue,
-        [key]: { ...prevValue[key], formula: enteredName, value: null },
-        [missedKey]: { ...prevValue[missedKey], value: null }
-      }));
-      setTempData({ ...tempData, [key]: enteredName });
+      updateTempData(key, missedKey, enteredName);
     } else {
-      let enteredName = Name?.toString().length > 0 ? Name : null;
-      setTempExpressions((prevValue) => ({
-        ...prevValue,
-        [key]: { ...prevValue[key], formula: enteredName, value: null },
-        [missedKey]: { ...prevValue[missedKey], value: null }
-      }));
-      setTempData({ ...tempData, [key]: Name.trim().length === 0 ? undefined : enteredName });
+      let enteredName = getEnteredName(Name);
+      updateTempData(key, missedKey, enteredName);
     }
     setShowExpressionExpanded(false);
   };

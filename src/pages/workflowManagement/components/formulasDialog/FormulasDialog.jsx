@@ -570,7 +570,7 @@ const FormulasDialog = (props) => {
                   value={checkIsNullOrUndefined ? EMPTY_VALUE : tempExpressions[key]?.formula}
                   className={`${appStyles.inputDefaultStyle} ${classes.variableInputBoxStyles}`}
                   onChange={(e, name) =>
-                    expressionNameOnChangeHandler(name, key)
+                    expressionNameOnChangeHandler(e, name, key)
                   }
                   suggestionListCallback={(val) =>{
                     if(!hasAccessPermission) return []; 
