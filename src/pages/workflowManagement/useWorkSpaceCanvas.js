@@ -1184,13 +1184,15 @@ const useWorkSpaceCanvas = () => {
     let allCopiedNodes = [];
     let uniqueNodeId = nextNodeId;
 
-    // Helper function to extract the last number from a label
-    const getLastNumberFromLabel = (label, array) => {
-        const numberMatches = label?.match(/[0-9]+/g);
-        if (numberMatches) {
-            array?.push(parseInt(numberMatches[numberMatches?.length - 1], 10));
-        }
-    };
+        // Helper function to extract the last number from a label
+        const getLastNumberFromLabel = (label, array) => {
+            if (label && label.length < 100) { // Adjust max length to prevent ReDoS
+                const numberMatches = label.match(/\d+$/); // Simple regex to match digits at the end of the string
+                if (numberMatches) {
+                    array.push(parseInt(numberMatches[0], 10));
+                }
+            }
+        };
 
     // Helper function to generate a unique node ID
     const getUniqueNodeId = (existingNodes) => {
