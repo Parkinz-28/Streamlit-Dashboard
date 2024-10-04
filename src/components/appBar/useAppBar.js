@@ -59,7 +59,7 @@ const useAppBar = () => {
     projectRole: store.projectRole 
 }));
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
-  const { displayErrorSnackBar } = useSnackBarService();
+  const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
 
@@ -152,17 +152,17 @@ const useAppBar = () => {
 
   useEffect(() => {
     if(isAppRoleChanged){
-      displayErrorSnackBar(ROLE_CHANGE_MESSAGE)
+      displaySuccessSnackBar(ROLE_CHANGE_MESSAGE)
       dispatch(resetAppRoleFlag())
       Navigate(`/`)
     }
     else if(isProjectRoleChanged){
       dispatch(resetProjectRoleFlag())
       if(projectRole===null){
-        displayErrorSnackBar(ROLE_REMOVE_MESSAGE)
+        displaySuccessSnackBar(ROLE_REMOVE_MESSAGE)
         Navigate(`/`)
       }else{
-        displayErrorSnackBar(ROLE_CHANGE_MESSAGE)
+        displaySuccessSnackBar(ROLE_CHANGE_MESSAGE)
       }
     }
  }, [isAppRoleChanged,isProjectRoleChanged]);

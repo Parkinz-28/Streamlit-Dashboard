@@ -285,7 +285,7 @@ const validateVectorSizeValidaion = (props, selectedNode) => {
     }
     const stringValue = convertVectorArrayToString(prop?.value);
     if (isEligibleVectorProperty(prop, selectedNode)) {
-        const isVectorSizeNOTValid = isVectorSizeValid(stringValue);
+        const isVectorSizeNOTValid = isVectorSizeValid(stringValue,selectedNode?.additional_configuration?.ExcludeScalarUserValues);
         if (isVectorSizeNOTValid) {
             isVectorSizeErrorFound = true;
         }
