@@ -844,7 +844,7 @@ const useWorkSpaceCanvas = () => {
     }
 
     const openControlPanelClick = useCallback((event, node) => {
-        event.stopPropagation();
+        event?.stopPropagation();
         if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
@@ -1186,7 +1186,7 @@ const useWorkSpaceCanvas = () => {
 
     // Helper function to extract the last number from a label
     const getLastNumberFromLabel = (label, array) => {
-        const numberMatches = label?.match(/[0-9]+/g);
+        const numberMatches = label?.match(/[0-9]+/g);// NOSONAR
         if (numberMatches) {
             array?.push(parseInt(numberMatches[numberMatches?.length - 1], 10));
         }
@@ -1218,13 +1218,13 @@ const useWorkSpaceCanvas = () => {
 
         // Get the copied node's label, number matches, and label without the number
         const copiedNodeLabel = copiedNode?.data?.label?.trim();
-        const numberMatches = copiedNodeLabel?.match(/[0-9]+/g);
         let labelWithoutNumber = copiedNodeLabel;
+        const numberMatches = copiedNodeLabel?.match(/\d+$/);/// NOSONAR
         let lastNumber = null;
 
         if (numberMatches) {
-            lastNumber = numberMatches[numberMatches?.length - 1];
-            labelWithoutNumber = copiedNodeLabel?.substring(0, copiedNodeLabel.lastIndexOf(lastNumber)).trim();
+            lastNumber = numberMatches[0];
+            labelWithoutNumber = copiedNodeLabel?.slice(0, copiedNodeLabel?.lastIndexOf(lastNumber)).trim();
         }
 
         // Find the maximum value of numbers for the copied node's taskName
