@@ -34,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
     addToProjectButtonWrapper: {
         position: "absolute",
         top: "16px",
-        right: "65px",
+        right: "64px",
         "& .HvButton-ghostDisabled": {
             border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
             pointerEvents: "none"

@@ -125,14 +125,13 @@ const ParameterToleranceInput = ({
       )
     }
   >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
+    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished || readOnly}
       id={id}
       inputProps={{ autoComplete: "off" }}
       className={styling?.inputMinBoxContainer}
       defaultValue={defaultValue}
       disableClear={true}
       placeholder={placeholder}
-      readOnly={readOnly}
       onBlur={onBlur}
       endAdornment={
         <InputAdornment className={styling?.percentageIcon}>
