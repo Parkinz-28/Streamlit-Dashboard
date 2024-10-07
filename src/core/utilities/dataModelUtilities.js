@@ -329,6 +329,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
 }
 
 export const getRangeCheckError = (value, errorRule) => {
+  if(value === EMPTY_VALUE) return [];
   let parsedValue = parseFloat(value);
   const isValueINF = value === INF || value === NEGATIVE_INF;
   const isValidvalue =
