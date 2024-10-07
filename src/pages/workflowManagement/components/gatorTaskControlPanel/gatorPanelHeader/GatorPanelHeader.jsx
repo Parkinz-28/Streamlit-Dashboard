@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@mui/styles';
-import { taskNodeTypes, integratorStatus, aggregatorPanelStatus } from "@core/enums";
+import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
 import {
   HvTypography,

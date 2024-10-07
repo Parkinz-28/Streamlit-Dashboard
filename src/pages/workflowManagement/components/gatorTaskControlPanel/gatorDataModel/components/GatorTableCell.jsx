@@ -525,8 +525,8 @@ function GatorTableCell({
           <Caution />
           <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
         </div>
-        {errorMessages.map((e, index) => (
-          <div key={index} className={classes.bodyStyles}>
+        {errorMessages.map((e) => (
+          <div key={e} className={classes.bodyStyles}>
             <HvTypography
               className= {classes.bodyTextStyles}
             >
