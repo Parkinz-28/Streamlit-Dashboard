@@ -25,9 +25,6 @@ const useFormulasWindow = (props) => {
 
   const gatorData = useSelector((state) => state.gatorStore?.gatorRenderData);
   const gatorDataValues = useSelector((state) => state.gatorStore?.gatorDataValues);
-  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const [addClicked, setAddClicked] = useState(false);
 
   useEffect(() => {
@@ -264,11 +261,8 @@ const useFormulasWindow = (props) => {
     validateAllVariables,
     closeFormulaDialog,
     isFormulaWindowDirty,
-    isProjectArchived,
-    isPublished,
     selectedIndex,
     setSelectedIndex,
-    outdatedPopup,
     addClicked,
     setAddClicked
   };

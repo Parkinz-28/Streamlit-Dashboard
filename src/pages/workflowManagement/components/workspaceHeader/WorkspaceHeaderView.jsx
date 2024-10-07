@@ -476,7 +476,7 @@ const WorkspaceHeaderView = (props) => {
     ...!disableExportCanvas ? [{
       label:<p> {t("ExportCanvas")}</p>,
       id: "export-canvas",
-      icon: <DocExcel semantic="acce1" />,
+      icon: <DocExcel />,
       name: EXPORT_CANVAS
     }] :[],
   ];

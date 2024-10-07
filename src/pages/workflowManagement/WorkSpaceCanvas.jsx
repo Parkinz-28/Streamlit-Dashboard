@@ -150,7 +150,7 @@ const WorkSpaceCanvas = (props) => {
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
-                        handleConfirmationModal={handleConfirmationModal}
+                        key={selectedNode.id} handleConfirmationModal={handleConfirmationModal}
                     />
                 );
             case expandDescription !== null:
