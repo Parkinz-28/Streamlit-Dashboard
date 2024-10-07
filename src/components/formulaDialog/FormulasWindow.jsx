@@ -16,7 +16,6 @@ import useFormulasWindow from "./useFormulasWindow";
 import FormulaVariable from "./components/FormulaVariable";
 import FormulaExpression from "./components/FormulaExpression";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { aggregatorPanelStatus } from "@core/enums";
 import EmptyComponent from "./components/EmptyComponent";
 import { EXPRESSION, VARIABLE } from "@core/constants";
 import { HvButtonWrapper } from "@core/controls/Wrappers";

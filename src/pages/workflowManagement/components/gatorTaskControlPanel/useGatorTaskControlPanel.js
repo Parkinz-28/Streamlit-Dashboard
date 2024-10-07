@@ -6,15 +6,14 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
-  ALIAS_END, ALIAS_START, EMPTY_VAL } from "@core/constants";
+import { EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, ALIAS_PREFIX, EMPTY_VAL } from "@core/constants";
 import { aggregatorPanelStatus, projectStatus, integratorStatus, taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import {
-  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS, GET_LAST_AGG_AUDIT_SEEN
+  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { getToken } from "@core/services/authService/authService";
@@ -28,7 +27,7 @@ import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagem
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
-import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, removeBindingValueIfExists, saveGatorData } from "./store/gatorSlice";
+import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 
 const useGatorTaskControlPanel = (props) => {

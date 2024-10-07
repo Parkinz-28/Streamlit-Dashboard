@@ -202,11 +202,6 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
-  tooltipStyle: {
-    maxHeight: 220,
-    overflow: "auto !important",
-    maxWidth: 450,
-  },
   bindingBtnStyle: {
     textDecoration: "none",
     height: 33,
@@ -470,7 +465,7 @@ function GatorTableCell({
   };
 
   const gatorDataValueErrorsStyle = () => {
-    return data?.errors?.length ? classes.warningErrorStyle : `${classes.modelInputStyle} ${readOnly ? '' : 'editable'}`;
+    return data?.errors?.length ? classes.warningErrorStyle : `${classes.modelInputStyle} ${!readOnly && 'editable'}`;
   }
 
   const getPulledStatus = () => {
@@ -502,6 +497,11 @@ function GatorTableCell({
     }
   }
 
+  const getBindingButtonForInputStyle = () => {
+    if (pulledStatus === integratorStatus.Available) { return classes.bindingButton; }
+    return readOnly ? classes.bindingBtnPublish : classes.bindingButtonStyle;
+  }
+
   const getBindingStyle = () => {
     if (isPublished) {
       return `${classes.bindingStyleWhenPublish}`;
@@ -514,7 +514,7 @@ function GatorTableCell({
 
   const getBindingButtonTooltipTitle = () => {
     return nodeType === taskNodeTypes.integrator 
-      ? '' 
+      ? null
       : <HvTypography>{boundFormulaValue}</HvTypography>
   }
 
@@ -525,8 +525,8 @@ function GatorTableCell({
           <Caution />
           <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
         </div>
-        {errorMessages.map((e) => (
-          <div className={classes.bodyStyles}>
+        {errorMessages.map((e, index) => (
+          <div key={index} className={classes.bodyStyles}>
             <HvTypography
               className= {classes.bodyTextStyles}
             >
@@ -545,176 +545,183 @@ function GatorTableCell({
     return value;
   };
 
+  const renderFormulaCell = () => (
+    <>
+      <HvTooltip
+        className={getBindingButtonStyle()}
+        title={getBindingButtonTooltipTitle()}
+      >
+        <HvTypography
+          variant="link"
+          onClick={() => {
+            if (nodeType !== taskNodeTypes.integrator) {
+              setOpenFormulaDialog(true);
+            }
+          }}
+        >
+          {nodeType === taskNodeTypes.integrator ? "" : (
+            <img alt="formulaIcon" src={ICONS.FORMULAICON} />
+          )}
+        </HvTypography>
+      </HvTooltip>
+      <HvTooltip
+        title={
+          boundFormulaValue?.toString().length >
+          MIN_CHAR_INPUT_LIMIT_DMT ? (
+            <HvTypography className={classes.tooltipStyle}>
+              {boundFormulaValue}
+            </HvTypography>
+          ) : ""
+        }
+      >
+        <HvTypography className={`${getBindingStyle()} ${getEmptyBoundedValueStyle(boundFormulaValue)}`}>
+          <HvOverflowTooltip
+            open={false}
+            className={classes.overflowTool}
+            data={boundFormulaValue === null ? EMPTY_VAL : boundFormulaValue}
+          />
+          <HvLabel
+            className={classes.bindingParam}
+            label={
+              <HvOverflowTooltip data={param.guiunit} placement="top" />
+            }
+          />
+        </HvTypography>
+      </HvTooltip>
+    </>
+  );
+
+  const renderBindingCell = () => (
+    <>
+      {nodeType !== taskNodeTypes.integrator && (
+        <HvTooltip
+          className={getBindingButtonStyle()}
+          title={
+            <HvTypography className={classes.tooltipStyle}>
+              {boundedPathValue(data)}
+            </HvTypography>
+          }
+        >
+          <HvTypography
+            onClick={(e) => handleBindNavigation(e, data)}
+            onContextMenu={(event) => {
+              if (!readOnly) {
+                handleBindingRightClick(event, data, cellKey, param);
+              }
+            }}
+          >
+            <img alt="binded-value" src={ICONS.AMPERSAND} />
+          </HvTypography>
+        </HvTooltip>
+      )}
+      <HvTooltip
+        title={
+          boundedValue(data)?.toString().length >
+          MIN_CHAR_INPUT_LIMIT_DMT ? (
+            <HvTypography className={classes.tooltipStyle}>
+              {boundedValue(data)}
+            </HvTypography>
+          ) : ""
+        }
+      >
+        <HvTypography
+          variant={nodeType !== taskNodeTypes.integrator && "link"}
+          className={`
+            ${getBindingStyle()}
+            ${getEmptyBoundedValueStyle(boundedValue(data))}
+            ${nodeType === taskNodeTypes.integrator && classes.bindingStyleIntegrator}
+          `}
+        >
+          <HvOverflowTooltip
+            open={false}
+            className={classes.overflowTool}
+            data={boundedValue(data)}
+          />
+          <HvLabel
+            className={classes.bindingParam}
+            label={
+              <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip}/>
+            }
+          ></HvLabel>
+        </HvTypography>
+      </HvTooltip>
+    </>
+  );
+
+  const renderInputCell = () => (
+    <>
+      <HvButtonWrapper {...AccessData.inputPanelAccess}
+        className={getBindingButtonForInputStyle()}
+        category="ghost"
+        startIcon={readOnly ? "" : <img alt="" src={ICONS.BIND} />}
+        onClick={() => handleBinidngBtnClick(column, param)}
+        disabled={readOnly}
+        tabIndex={-1}
+      />
+      {data?.errors?.length && (
+        <HvTooltip title={getErrorsTooltip(data.errors)}>
+          <img alt="warning" src={ICONS.WARNINGTRIANGLE} />
+        </HvTooltip>
+      )}
+      <HvTooltip
+        title={
+          data?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT && (
+            <HvTypography className={classes.tooltipStyle}>
+              {data?.isBinding
+                ? getResolvedValue(resolvedValue)
+                : (data?.value || '')
+              }
+            </HvTypography>
+          )
+        }
+      >
+        <HvInputWrapper 
+          {...AccessData.inputPanelAccess} 
+          accessType={AccessType.readOnly}
+          andAccess={readOnly}
+          value={data?.isBinding ? getResolvedValue(resolvedValue) : data?.value}
+          className={inputStyling()}
+          disableClear={true}
+          inputProps={{ autoComplete: "off" }}
+          onChange={(e) => {
+            dispatch(updatevalues({value: e.target.value, param, column, skipValidation: true}));
+          }}
+          onBlur={(e) => {
+            const parsedValue = getParsedValues(e.target.value);
+            dispatch(updatevalues({value: parsedValue, param, column}));
+          }}
+          readOnly={readOnly}
+          onKeyDown={handleKeyDown}
+        />
+      </HvTooltip>
+      <HvLabel
+        id="parameterLabel"
+        label={
+          <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip}/>
+        }
+        className={classes.labelParameter}
+      />
+
+      <DropRightXS
+        className={classes.inputEditIconStyle}
+        onClick={() => setOpenLargeView(true)}
+      />
+    </>
+  );
+
+  const renderCell = () => {
+    if (data?.isFormulaGenerated) { return renderFormulaCell(); }
+    if (data?.isBinding && !isSourceNodeUndefined) { return renderBindingCell(); }
+    return renderInputCell();
+  }
+
   return (
     <td
       className={data?.errors?.length ? classes.tableRowError : classes.tableRow}
       id={`cell_${paramIndex}_${columnIndex}`}
-      onKeyDown={handleKeyDown}
     >
       <div className={cellStyling()}>
-        {data?.isFormulaGenerated ? (
-          <>
-            <HvTooltip
-              className={getBindingButtonStyle()}
-              title={getBindingButtonTooltipTitle()}
-            >
-              <HvTypography
-                variant="link"
-                onClick={() => {
-                  if (nodeType !== taskNodeTypes.integrator) {
-                    setOpenFormulaDialog(true);
-                  }
-                }}
-              >
-                {nodeType === taskNodeTypes.integrator ? "" : (
-                  <img alt="formulaIcon" src={ICONS.FORMULAICON} />
-                )}
-              </HvTypography>
-            </HvTooltip>
-            <HvTooltip
-              title={
-                boundFormulaValue?.toString().length >
-                MIN_CHAR_INPUT_LIMIT_DMT ? (
-                  <HvTypography className={classes.tooltipStyle}>
-                    {boundFormulaValue}
-                  </HvTypography>
-                ) : ""
-              }
-            >
-              <HvTypography className={`${getBindingStyle()} ${getEmptyBoundedValueStyle(boundFormulaValue)}`}>
-                <HvOverflowTooltip
-                  open={false}
-                  className={classes.overflowTool}
-                  data={boundFormulaValue === null ? EMPTY_VAL : boundFormulaValue}
-                />
-                <HvLabel
-                  className={classes.bindingParam}
-                  label={
-                    <HvOverflowTooltip data={param.guiunit} placement="top" />
-                  }
-                />
-              </HvTypography>
-            </HvTooltip>
-          </>
-        ) : data?.isBinding && !isSourceNodeUndefined ? (
-          <>
-            {nodeType !== taskNodeTypes.integrator && (
-              <HvTooltip
-                className={getBindingButtonStyle()}
-                title={
-                  <HvTypography className={classes.tooltipStyle}>
-                    {boundedPathValue(data)}
-                  </HvTypography>
-                }
-              >
-                <HvTypography
-                  onClick={(e) => handleBindNavigation(e, data)}
-                  onContextMenu={(event) => {
-                    if (!readOnly) {
-                      handleBindingRightClick(event, data, cellKey, param);
-                    }
-                  }}
-                >
-                  <img alt="binded-value" src={ICONS.AMPERSAND} />
-                </HvTypography>
-              </HvTooltip>
-            )}
-            <HvTooltip
-              title={
-                boundedValue(data)?.toString().length >
-                MIN_CHAR_INPUT_LIMIT_DMT ? (
-                  <HvTypography className={classes.tooltipStyle}>
-                    {boundedValue(data)}
-                  </HvTypography>
-                ) : ""
-              }
-            >
-              <HvTypography
-                variant={nodeType !== taskNodeTypes.integrator && "link"}
-                className={`
-                  ${getBindingStyle()}
-                  ${getEmptyBoundedValueStyle(boundedValue(data))}
-                  ${nodeType === taskNodeTypes.integrator && classes.bindingStyleIntegrator}
-                `}
-              >
-                <HvOverflowTooltip
-                  open={false}
-                  className={classes.overflowTool}
-                  data={boundedValue(data)}
-                />
-                <HvLabel
-                  className={classes.bindingParam}
-                  label={
-                    <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip}/>
-                  }
-                ></HvLabel>
-              </HvTypography>
-            </HvTooltip>
-          </>
-        ) : (
-          <>
-            <HvButtonWrapper {...AccessData.inputPanelAccess}
-              className={
-                pulledStatus === integratorStatus.Available
-                  ? classes.bindingButton
-                  : (
-                    readOnly
-                      ? classes.bindingBtnPublish
-                      : classes.bindingButtonStyle
-                  )
-              }
-              category="ghost"
-              startIcon={readOnly ? "" : <img alt="" src={ICONS.BIND} />}
-              onClick={() => handleBinidngBtnClick(column, param)}
-              disabled={readOnly}
-              tabIndex={-1}
-            />
-            {data?.errors?.length && (
-              <HvTooltip title={getErrorsTooltip(data.errors)}>
-                <img src={ICONS.WARNINGTRIANGLE} />
-              </HvTooltip>
-            )}
-            <HvTooltip
-              title={
-                data?.value?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT && (
-                  <HvTypography className={classes.tooltipStyle}>
-                    {data?.isBinding
-                      ? getResolvedValue(resolvedValue)
-                      : (data?.value || '')
-                    }
-                  </HvTypography>
-                )
-              }
-            >
-              <HvInputWrapper 
-                {...AccessData.inputPanelAccess} 
-                accessType={AccessType.readOnly}
-                andAccess={readOnly}
-                value={data?.isBinding ? getResolvedValue(resolvedValue) : data?.value}
-                className={inputStyling()}
-                disableClear={true}
-                inputProps={{ autoComplete: "off" }}
-                onChange={(e) => {
-                  const parsedValue = getParsedValues(e.target.value);
-                  dispatch(updatevalues({value: parsedValue, param, column}));
-                }}
-                readOnly={readOnly}
-              />
-            </HvTooltip>
-            <HvLabel
-              id="parameterLabel"
-              label={
-                <HvOverflowTooltip data={param.guiunit} placement="top" className={classes.guiunitTooltip}/>
-              }
-              className={classes.labelParameter}
-            />
-
-            <DropRightXS
-              className={classes.inputEditIconStyle}
-              onClick={() => setOpenLargeView(true)}
-            />
-          </>
-        )}
+        {renderCell()}
       </div>
       {openLargeView && (
         <LargeViewModal

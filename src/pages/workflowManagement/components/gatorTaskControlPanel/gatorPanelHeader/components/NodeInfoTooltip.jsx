@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { Popper } from '@mui/material';
 import { GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useLazyQuery } from '@apollo/client';
+import PropTypes from 'prop-types';
 
 const useStyles = makeStyles((theme) => ({
   popperStyle: {
@@ -15,9 +16,6 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: 4,
     width: 255,
     backgroundColor: theme.hv.palette.atmosphere.atmo1,
-  },
-  taskGroupTitle: {
-    marginBottom: theme.spacing(1),
   },
   taskGroupTitle: {
     paddingBottom: 10,
@@ -51,7 +49,7 @@ function NodeInfoTooltip({ updateTrigger }) {
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
     if (!data) { return false }
-    if (!data.aggregator_instance || !data.aggregator_instance.length) { return false; }
+    if (!data.aggregator_instance?.length) { return false; }
     return !!data.aggregator_instance[0].updated_data_model;
   }
 
@@ -105,3 +103,7 @@ function NodeInfoTooltip({ updateTrigger }) {
 }
 
 export default React.memo(NodeInfoTooltip);
+
+NodeInfoTooltip.propTypes = {
+  updateTrigger: PropTypes.bool
+};

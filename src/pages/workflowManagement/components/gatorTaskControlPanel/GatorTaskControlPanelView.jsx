@@ -1,6 +1,5 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import {
   HvPanel,
@@ -115,7 +114,6 @@ function GatorTaskControlPanelView(props) {
   }));
 
   const classes = useStyles();
-  const { t } = useTranslation();
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :

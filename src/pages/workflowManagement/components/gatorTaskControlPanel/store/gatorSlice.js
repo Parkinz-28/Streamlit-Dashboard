@@ -81,16 +81,19 @@ export const gatorSlice = createSlice({
       state.InputMetadata = action.payload;
     },
     updatevalues: (state, action) => {
-      const { value, param, column } = action.payload;
+      const { value, param, column, skipValidation } = action.payload;
       let groupKey = `${column.key}.${param.key}`;
       state.gatorDataValues[groupKey].value = value;
       if (value !== "") {
         state.IsAggreInputDirty = true;
       }
       let errors = handleErrors(false, value, param, false, null, state.additionalConfData);
-      if (errors) {
+      // if skipValidation is true, don't add new errors for this cell
+      // (i.e. skipValidation is set to true while the user is still typing, so we give them time to type everything they want before showing any errors)
+      if (errors && !skipValidation) {
         state.gatorDataValues[groupKey]["errors"] = errors;
       }
+      // even if skipValidation is true, we can remove errors from the cell if new input is now valid
       if (!errors && state.gatorDataValues[groupKey]["errors"]) {
         delete state.gatorDataValues[groupKey]["errors"];
       }
