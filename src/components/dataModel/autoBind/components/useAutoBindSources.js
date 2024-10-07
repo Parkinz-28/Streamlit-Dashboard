@@ -190,6 +190,16 @@ const useAutoBindSources = (props) => {
         const selectedSourceColumnKey = selection?.key
         dispatch(updateSourceColumnName({sourceNodeName: sourceNodeName?.sourceInstance, selectedSourceColumnKey: selectedSourceColumnKey,selectedSourceColumn: selectedSourceColumn, precedence: sourceNode?.precedence}));
     }
+    const sourceSuggestionsData = (sourceNode) => {
+        const sourceAllColumns = sourceSuggestions.find((s)=>{ return s.id === sourceNode.sourceInstance.nodeId})?.columns || [];
+        return sourceAllColumns?.map(item => {
+            return {
+            key: item?.key,
+            label: item?.sourceDisplayName,
+            selected: sourceNode.sourceInstance?.selectedColumn === item?.sourceDisplayName
+            }
+        })
+    }
     return {
         openPrecedenceMenu,
         getBindingsCount,
@@ -209,7 +219,8 @@ const useAutoBindSources = (props) => {
         parametersLoading,
         columnSuggestionData,
         handleSourceColumnChange,
-        setToggle
+        setToggle,
+        sourceSuggestionsData
     };
 };
 
