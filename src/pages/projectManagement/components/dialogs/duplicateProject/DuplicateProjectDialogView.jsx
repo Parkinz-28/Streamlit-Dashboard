@@ -35,7 +35,7 @@ const useStyles = makeStyles((theme) => ({
 
 const DuplicateProjectDialogView = (props) => {
   const { t } = useTranslation();
-  const { handleClose, handleDuplicateProjectClick } =
+  const { handleClose, handleDuplicateProjectClick, isDisabled } =
     useDuplicateProjectDialog(props);
   const classes = useStyles();
   return (
@@ -61,6 +61,7 @@ const DuplicateProjectDialogView = (props) => {
           {t("Cancel")}
         </HvButton>
         <HvButton
+          disabled= {isDisabled}
           onClick={() => {
             handleDuplicateProjectClick(false);
           }}
@@ -71,6 +72,7 @@ const DuplicateProjectDialogView = (props) => {
           {t("ClearData")}
         </HvButton>
         <HvButton
+          disabled= {isDisabled}
           onClick={() => {
             handleDuplicateProjectClick(true);
           }}
