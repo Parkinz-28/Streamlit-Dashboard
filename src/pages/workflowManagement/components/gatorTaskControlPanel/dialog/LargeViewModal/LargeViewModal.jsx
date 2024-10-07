@@ -147,6 +147,10 @@ LargeViewModal.propTypes = {
   openLargeView: PropTypes.bool,
   readOnly: PropTypes.bool,
   setOpenLargeView: PropTypes.func,
+  saveGatorTableData: PropTypes.shape({
+    param: PropTypes.object,
+    column: PropTypes.object
+  })
 };
 
 export default React.memo(LargeViewModal);

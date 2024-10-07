@@ -176,7 +176,6 @@ function FormulasWindow(props) {
                     updateFormulaWindowDisplay={
                       props.updateFormulaWindowDisplay
                     }
-                    tabelStatus={props.tabelStatus}
                   />
                 ))
               ) : (

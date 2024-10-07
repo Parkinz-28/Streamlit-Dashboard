@@ -9,7 +9,6 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import { useDispatch } from "react-redux";
 import {
   DELETE_COLUMN,
 } from "@core/constants";
@@ -59,7 +58,6 @@ function GatorDataModel(props) {
     boundedValue
   } = useGatorDataModel(props);
 
-  const dispatch = useDispatch();
   let { readOnly, pulledStatus, nodeType } = props;
   const useStyles = makeStyles((theme) => ({
     tableRow: {
@@ -185,7 +183,7 @@ function GatorDataModel(props) {
             <th className={classes.firstColumn} id="ParametersBtn">{t("Parameters")}</th>
             {gatorData.columns &&
               gatorData.columns.map((column, index) => (
-                <th key={column.id} className={classes.columnTr}>
+                <th key={column.key} className={classes.columnTr}>
                   <div className={classes.ColumnStyle}>
                     <div className={classes.typoText}>
                     <HvTypography

@@ -24,6 +24,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import NodeInfoTooltip from './components/NodeInfoTooltip';
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   panelHeader: {
@@ -456,3 +457,41 @@ function GatorPanelHeader({
 }
 
 export default React.memo(GatorPanelHeader);
+
+GatorPanelHeader.propTypes = {
+  selectedTaskNodeDetails: PropTypes.shape({
+    type: PropTypes.string,
+    data: PropTypes.shape({
+      label: PropTypes.string
+    })
+  }),
+  isLoading: PropTypes.bool,
+  unEditable: PropTypes.bool,
+  readOnly: PropTypes.bool,
+  isAggregator: PropTypes.bool,
+  toggleEdit: PropTypes.func,
+  isViewerRole: PropTypes.bool,
+  isProjectArchived: PropTypes.bool,
+  isPublished: PropTypes.bool,
+  addRowClickHandler: PropTypes.func,
+  addColumnClickHandler: PropTypes.func,
+  handleFormulasButtonClick: PropTypes.func,
+  isFormulaGenerated: PropTypes.bool,
+  studyName: PropTypes.string,
+  pulledStatus: PropTypes.string,
+  showVersion: PropTypes.shape({
+    version_num: PropTypes.string
+  }),
+  isPublishedOutdated: PropTypes.bool,
+  handleUpdatePulledData: PropTypes.func,
+  highlightVersionText: PropTypes.string,
+  pulledVersion: PropTypes.string,
+  releaseStatus: PropTypes.string,
+  renderIcon: PropTypes.string,
+  handlePublishDialog: PropTypes.func,
+  panelToggle: PropTypes.bool,
+  handleExpandPanel: PropTypes.func,
+  handlePanelClose: PropTypes.func,
+  onDownloadClick: PropTypes.func,
+  autoBindClickHandler: PropTypes.func
+};

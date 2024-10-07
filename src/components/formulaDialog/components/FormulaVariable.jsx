@@ -142,7 +142,6 @@ function FormulaVariable(props) {
     },
   }));
   const classes = useStyles();
-  const isReadOnly = props.tabelStatus === DRAFT_PUBLISH || isPublished;
 
   return (
     <>
@@ -205,7 +204,7 @@ function FormulaVariable(props) {
               category="ghost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
-                if(!isReadOnly && isNew)
+                if(isNew)
                 {bindingPopupVisibility(true)}
               }}
               tabIndex={-1}

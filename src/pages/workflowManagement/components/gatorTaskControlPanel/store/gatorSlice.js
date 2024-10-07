@@ -58,7 +58,7 @@ export const saveGatorData = createAsyncThunk(
     await saveRequestWrapper({ gatorDataValues, InputMetadata, gatorRenderData });
 
     // after save we mark the form as not dirty
-    // TODO: This is not fool-proof as what if user made some more changes while the save was happening?
+    // TO-DO: This is not fool-proof as what if user made some more changes while the save was happening?
     dispatch(setAggregatorPanelDirty(false));
     dispatch(setIsAddOrDeleteCol(false));
   }
@@ -116,7 +116,7 @@ export const gatorSlice = createSlice({
 
         // check if a previously applied binding exists at this cell
         // if so, we must first delete that old binding properly
-        // TODO: do we even need this check? It seems like all the relevant values in state will be overwritten properly anyway
+        // TO-DO: do we even need this check? It seems like all the relevant values in state will be overwritten properly anyway
         const currentValue = state.gatorDataValues[groupKey].value;
         const doesBindingAlreadyExist = currentValue?.toString().includes(ALIAS_START);
         if (doesBindingAlreadyExist) {

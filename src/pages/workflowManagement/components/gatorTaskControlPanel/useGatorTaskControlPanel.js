@@ -139,7 +139,7 @@ const useGatorTaskControlPanel = (props) => {
 
   // on first load we fetch the parameter data of the gator
   // also define a clean up function for when the component unmounts, we reset any gator validation errors
-  // TODO: Do we need to add anything more in the cleanup function here?
+  // TO-DO: Do we need to add anything more in the cleanup function here?
   useEffect(() => {
     getParameterData();
 

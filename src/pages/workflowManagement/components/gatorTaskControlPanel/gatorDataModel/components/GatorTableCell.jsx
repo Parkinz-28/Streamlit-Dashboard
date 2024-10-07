@@ -2,9 +2,8 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation} from 'react-i18next';
 import { makeStyles } from '@mui/styles';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { ICONS } from "@assets/icons/icons";
-import { useDispatch } from "react-redux";
 import {
   MIN_CHAR_INPUT_LIMIT_DMT,
   EMPTY_VAL,
@@ -29,6 +28,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import LargeViewModal from "../../dialog/LargeViewModal/LargeViewModal";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   tableRow: {
@@ -473,7 +473,6 @@ function GatorTableCell({
     return data?.errors?.length ? classes.warningErrorStyle : `${classes.modelInputStyle} ${readOnly ? '' : 'editable'}`;
   }
 
-  // TODO: WHAT IS THIS FN 
   const getPulledStatus = () => {
     if (
       (nodeType === AGGREGATOR[0] &&
@@ -730,3 +729,22 @@ function GatorTableCell({
 }
 
 export default React.memo(GatorTableCell);
+
+GatorTableCell.propTypes = {
+  param: PropTypes.object,
+  column: PropTypes.object,
+  cellKey: PropTypes.string,
+  paramIndex: PropTypes.number,
+  columnIndex: PropTypes.number,
+  nodeType: PropTypes.string,
+  isPublished: PropTypes.bool,
+  pulledStatus: PropTypes.string,
+  setOpenFormulaDialog: PropTypes.func,
+  boundedPathValue: PropTypes.func,
+  handleBindNavigation: PropTypes.func,
+  handleBindingRightClick: PropTypes.func,
+  boundedValue: PropTypes.func,
+  readOnly: PropTypes.bool,
+  handleBinidngBtnClick: PropTypes.func,
+  availableNodesForBinding: PropTypes.array
+};

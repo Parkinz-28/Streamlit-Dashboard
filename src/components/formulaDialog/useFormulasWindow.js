@@ -1,4 +1,4 @@
-import { NULL_BINDING, ARCHIVED, FLOAT } from "@core/constants";
+import { NULL_BINDING, FLOAT } from "@core/constants";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
