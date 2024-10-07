@@ -341,13 +341,17 @@ const useCreateNewProject = (props) => {
 
   //Function to add stations dynamically
   const addStation = () => { 
-    const element = document.getElementById("AddStation");
-    element?.scrollIntoView(); 
     if(props?.openEditProject){
       addStationData(changedContextData,  { stationName: "", stationCountry: "", stationEnvironment: ONSHORE , stationConfiguration: "" });
     }
     const defaultEnvironment = addDefaultEnvironment();
     setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
+    
+    // Scrolling to bottom after clicking on add station button
+    const element = document.getElementById("newProjectDetailsDialog")
+    window.requestAnimationFrame(function() {
+      element.scrollTop = element.scrollHeight;
+   });
   };
 
   const addStationName = (event, index) => {

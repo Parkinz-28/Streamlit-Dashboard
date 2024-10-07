@@ -780,7 +780,7 @@ function CreateNewProject(props) {
             renderDialogTitle()
         }
         <div className={styling.dialogHeaderBorder}></div>
-        <HvDialogContent className={styling.contentScrollStyle}>
+        <HvDialogContent id="newProjectDetailsDialog" className={styling.contentScrollStyle}>
           <div className={styling.nameInputs}>
             <HvGrid container spacing={2}>
               <HvGrid
