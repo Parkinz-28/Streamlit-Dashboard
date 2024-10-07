@@ -117,9 +117,9 @@ function ParameterInputDisplay(props) {
       <div
         tabIndex={-1}
         id="bindingInDataModel"
-        className={ parameterOrGroupkeyCheck 
+        className={` ${parameterOrGroupkeyCheck 
           ? styling.textboxDropdownArrester
-          : styling.bindingBtn
+          : styling.bindingBtn} ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`
         }
       >
         { parameterOrGroupkeyCheck ? (
@@ -146,19 +146,19 @@ function ParameterInputDisplay(props) {
           ></HvButtonWrapper>
           ) : (
           !parameterDetails?.value?.restrictBinding && (
-          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
+          <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
             andAccess={isPublished || currentExecutingStatus || isPreliminaryApproved ||
               (initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
             category="ghost"
-            className={`${currentExecutingStatus || isPreliminaryApproved ||
+            className={`${currentExecutingStatus || isPreliminaryApproved || !bindingButtonPermission ||
               ( initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
               ? styling.opacityClass
               : ""
-              }`}
+              } ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}`}
             startIcon={<img alt="" src={ICONS.BIND} 
             onClick={() => {
               handleBinidngBtnClick(parameterDetails);
@@ -196,18 +196,18 @@ function ParameterInputDisplay(props) {
               andAccess={(parameterDetails?.value?.isReadOnly || parameterOrGroupkeyCheck || inputReadOnlyMode)}
               id={props.parameterKey + "-input1"}
               inputProps={{autoComplete: "off"}}
-              disabled={ parameterOrGroupkeyCheck  ? false : !parameterDetails?.value?.isEnabled}
+              disabled={ parameterOrGroupkeyCheck  ? false : !parameterDetails?.value?.isEnabled || !bindingButtonPermission}
               value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
                 inputMetaDataDetails?.aliases,
                 true) : parameterInputVal}
-              className={`${styling.modelInputStyle} 
+              className={`${styling.modelInputStyle} ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}
               ${resolveAlias( initInputKeys?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys?.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
                ${ initInputKeys?.value === EMPTY_VAL && 
                   ( isexcutionSuccessorFailed ||
                   ((parameterDetails?.isArresterTable ||
                     parameterDetails?.groupKey === GENERAL_INPUTS) &&
                     AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId))) ? styling.fontAggItalicStyle : ""}
-                    ${(parameterDetails?.value?.restrictBinding || !bindingButtonPermission) && styling.wideInputBox}
+                    ${ parameterDetails?.value?.restrictBinding && styling.wideInputBox}
                     ${parameterDetails?.displayName === ARRESTER_BLOCK_SELECTION && styling.disabledBack}
                     `}
               disableClear={true}
