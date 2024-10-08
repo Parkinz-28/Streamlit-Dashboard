@@ -121,7 +121,7 @@ const useAutoBindSources = (props) => {
         const column = sourceNode?.sourceInstance?.selectedColumnKey; 
         count = appliedMappings?.reduce((acc, map) => { 
             if (map?.sourcenodeid === sourceNodeId) { 
-                if (!isIntegratorSelection || (isIntegratorSelection && map?.source_param_path?.split('.')[0] === column)) { 
+                if (!isIntegratorSelection || (isIntegratorSelection && (map?.source_param_path?.split('.')[0] === column || map?.source_param_path === null))) { 
                     return acc + 1; 
                 } 
             } 
