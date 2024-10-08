@@ -254,8 +254,8 @@ export const EMPTY_VECTOR_VALUES =
   "Some vectors are empty. Results may vary after dependency task(s) are recalculated.";
 export const ALIASES = "aliases";
 export const MAX_TEXT_LIMIT = 1000;
-export const MCPCREEPAGE_ASYMMETRICAL_TASKID = 5;
-export const MCPCREEPAGE_SYMMETRICAL_TASKIDS = [6,53];
+export const MCPCREEPAGE_ASYMMETRICAL_TASKIDS = [5,78];
+export const MCPCREEPAGE_SYMMETRICAL_TASKIDS = [6,53,77];
 export const ASYMMETRICAL = "Asymmetrical";
 export const SYMMETRICAL = "Symmetrical";
 export const URLBLOBIMAGE = "/BlobStorage/DownloadSLDImage";
@@ -371,47 +371,6 @@ export const TARGETUNITVALUE = "targetUnitValue";
 export const UNIT_CONVERSION = "unit_conversion";
 export const NULL_BINDING = "Data binding values missing";
 export const INVALID_VARIABLE_NAME = "Invalid variable name";
-export const COMMON_CREEPAGE_PARAMETERS = [
-  "COV_A",
-  "CCOV_CB",
-  "CCOV_DB",
-  "COV_R",
-  "fi",
-  "Ucpeak",
-  "Uvpeak",
-  "UDCpeakripple",
-];
-export const ARRESTER = "Arrester";
-export const MCP_SYMMETRICAL_PARAMETERS = [
-  "COV_Ys",
-  "COV_V",
-  "COV_T",
-  "COV_A",
-  "CCOV_CB",
-  "CCOV_DB",
-  "COV_R",
-  "fi",
-  "Ucpeak",
-  "Uvpeak",
-  "UDCpeakripple",
-];
-export const MCP_ASYMMETRICAL_PARAMETERS = [
-  "CCOV_E",
-  "CCOV_EL",
-  "CCOV_EM",
-  "CCOV_T",
-  "CCOV_V",
-  "COV_A",
-  "CCOV_CB",
-  "CCOV_DB",
-  "COV_R",
-  "fi",
-  "Ucpeak",
-  "Uvpeak",
-  "UDCpeakripple",
-];
-export const MCP_CREEPAGE_SYMMETRICAL = "MCP Creepage Calc Symmetrical";
-export const MCP_CREEPAGE_ASYMMETRICAL = "MCP Creepage Calc Asymmetrical";
 export const REQUIRED = "Required";
 export const ARRAY = "array";
 export const SINGLE_SPACE = " ";
@@ -438,7 +397,6 @@ export const EVENTS = [
 export const SESSION_EXPIRY_DURATION = 60;
 export const MINUTES_PER_HOUR = 60;
 export const MILLI_SECONDS = 1000;
-export const MCP_CALC_TASKIDS = [5, 6];
 export const GENERAL_INPUTS = "general_inputs";
 export const STATUS = "status";
 export const JWT_TOKEN_MESSAGE =
@@ -516,7 +474,6 @@ export const NAMEWITHTYPE = "NameWithType";
 export const SAVE_TEMPLATE = "SAVE_TEMPLATE";
 export const DELETE_VERSIONS = "DELETE_VERSION";
 export const EXPORT_CANVAS = "ExportCanvas";
-export const OUTPUT_BINDING = "output";
 export const ERRORS = "errors";
 export const DOWNLOAD_TEXT = "download";
 export const HIDDEN_TEXT = "hidden";
