@@ -757,11 +757,8 @@ function CreateNewProject(props) {
       }}
     />)
   };
-
-  const renderEditStudiesData = () => {
-    return editStudyData || <div className={styling.emptyDiv}></div>;
-  };
-
+  
+  const hasData = studyData && countryList && environmentList && configurationList;
   const requestMessage = `${t("RequestProjectMsg")} ${props?.selectedProjectData?.new_visibility_status === PRIVATE ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
 
   return (
@@ -773,7 +770,7 @@ function CreateNewProject(props) {
       firstFocusable="projectName"
       className={styling.dialogPopUp}
     >
-      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
+     {hasData && (<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
         {
           checkProjectConfigClicked ?
             <HvDialogTitle id="config-title" customIcon={<Tool />}>{t('ProjectConfiguration')}</HvDialogTitle> :
@@ -907,7 +904,7 @@ function CreateNewProject(props) {
             {t("StudiesLabel")}
           </HvDialogTitle>
           <div className={styling.studiesStyle}>
-            {renderEditStudiesData()}
+            {editStudyData}
             {studyCount < 1 ? (
               <HvPanel className={styling.errorStyle}>
                 <Fail></Fail>
@@ -978,7 +975,7 @@ function CreateNewProject(props) {
             </HvButton>
           </HvDialogActions>
           }
-      </form>
+      </form>)} 
     </HvDialog>
   );
 }
