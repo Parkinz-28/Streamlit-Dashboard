@@ -58,6 +58,7 @@ const useAppBar = () => {
     isProjectRoleChanged: store.isProjectRoleChanged, 
     projectRole: store.projectRole 
 }));
+  const dirtyMessageToDisplay = isBannerDirty ? "OnCancelConfimationMessage" : "WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
@@ -101,7 +102,7 @@ const useAppBar = () => {
       dispatch(displayTemplates(false));
     }
     if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
-      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
+      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));
