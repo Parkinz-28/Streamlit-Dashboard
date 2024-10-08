@@ -193,7 +193,7 @@ const useStyles = makeStyles((theme) => ({
     noUserAvailable: {
         display: "flex",
         width: "100%",
-        height: "245px",
+        height: "240px",
         justifyContent: "center",
         alignItems: "center"
     },

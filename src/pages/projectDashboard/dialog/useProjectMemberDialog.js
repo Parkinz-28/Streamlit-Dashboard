@@ -183,10 +183,10 @@ const useProjectMemberDialog = (props) => {
 
   const getNewFilteredResult = (labelAddResults, input) => {
       const sortingSearchedMemberList = labelAddResults?.sort((a,b) => a?.displayName?.localeCompare(b?.displayName));
-
-      const searchByDisplayName = sortingSearchedMemberList?.filter(user =>
-        user?.displayName?.toLowerCase().startsWith(input?.toLowerCase()));
-
+      const searchByDisplayName = sortingSearchedMemberList?.filter(user => {
+        let username = user?.givenName + " " + user?.surname;
+        return username?.toLowerCase().startsWith(input?.toLowerCase());
+      });
       const searchByMailid = sortingSearchedMemberList?.filter(user => user?.mail?.toLowerCase().includes(input?.toLowerCase()));
 
       if(searchByDisplayName?.length > 0){
@@ -331,7 +331,7 @@ const useProjectMemberDialog = (props) => {
     if (val === "") return null;
     let displayMemberName = [];
     filteredResult?.map((user) => {
-      displayMemberName.push(user.displayName)
+      displayMemberName.push(user?.givenName + " " + user?.surname);
     })
     return displayMemberName;
   }
