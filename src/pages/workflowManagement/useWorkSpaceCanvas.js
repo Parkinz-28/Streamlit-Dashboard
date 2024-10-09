@@ -209,8 +209,7 @@ const useWorkSpaceCanvas = () => {
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
 
-    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
-    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
+    const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -708,7 +707,7 @@ const useWorkSpaceCanvas = () => {
             dispatch(controlPanelClose());
         }
 
-    }, [currentWorkspace.workspace_jsonb, reactFlowInstance]);
+    }, [currentWorkspace.workspace_jsonb, reactFlowInstance ]);
 
     useEffect(() => {
         if (textNodeId) {
@@ -1654,7 +1653,6 @@ const useWorkSpaceCanvas = () => {
         setSearchParams({});
         dispatch(setSelectedNodeDetails({}));
     };
-
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
         if (workSpaceSliceInfo.projectIconClick) {
@@ -1700,7 +1698,7 @@ const useWorkSpaceCanvas = () => {
         if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isPublishButtonClicked || workSpaceSliceInfo.isDashboardButtonClicked || workSpaceSliceInfo.isStudyClicked)) {
             handleConfirmationModal()
         }
-    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isPublishButtonClicked, workSpaceSliceInfo.isDashboardButtonClicked, workSpaceSliceInfo.isStudyClicked]);
+    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isPublishButtonClicked, workSpaceSliceInfo.isDashboardButtonClicked, workSpaceSliceInfo.isStudyClicked ]);
     /**
      * function to set confirmation modal to true
      */

@@ -677,6 +677,7 @@ const DataBindingView = (props) => {
                           showSearch
                           statusMessage={parseStatusMessage(name)}
                           onToggle={(e, isOpen) => handleTaskDropdownToggle(isOpen)} // Toggle task dropdown state
+                          singleSelectionToggle={false}
                         />
                       )}
                     />
@@ -700,6 +701,7 @@ const DataBindingView = (props) => {
                               suggestionParamList
                             )}
                             onToggle={(e, open) => toggleCheck(e, open)}
+                            singleSelectionToggle={false}
                             onChange={handleParamChange}
                             status={parseStatus(name)}
                             showSearch
