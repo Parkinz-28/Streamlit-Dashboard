@@ -446,7 +446,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
     if (validatableObj?.isFormulaGenerated){
-        validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
+        validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
 
     if(MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)){

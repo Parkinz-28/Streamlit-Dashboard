@@ -10,8 +10,14 @@ export function getToken(instance, request) {
             resolve(tokenResponse);
         }).catch(async (error) => {
             if (error instanceof InteractionRequiredAuthError) {
-                // fallback to interaction when silent call fails
-                return instance.acquireTokenPopup(request);
+                try{
+                    // fallback to interaction when silent call fails
+                    const acquireTokenRes = await instance.acquireTokenPopup(request);
+                    resolve(acquireTokenRes);
+                } catch (acquirePopupErr){
+                    reject(acquirePopupErr);
+                    handleLogout(instance);
+                }
             }
         }).catch(error => {
             reject(error);

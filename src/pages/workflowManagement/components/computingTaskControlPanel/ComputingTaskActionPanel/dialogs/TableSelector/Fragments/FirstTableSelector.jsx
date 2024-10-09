@@ -31,6 +31,7 @@ import useArresterTable from "../useArresterTable";
 import PropTypes from "prop-types";
 import { HvButtonWrapper, HvInputWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useStyles = makeStyles((theme) => ({
   autoBindContainer: {
@@ -209,6 +210,8 @@ const FirstTableSelector = (props) => {
   const dispatch = useDispatch();
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId);
 
   const {  setSourceNodeId,
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
@@ -335,7 +338,7 @@ const FirstTableSelector = (props) => {
                         <HvTypography
                           variant="link"
                           onContextMenu={(evt) => {
-                            handleBindingRightClick(evt, initArresterInputData, item);
+                            hasAccessPermission && handleBindingRightClick(evt, initArresterInputData, item);
                           }}
                           onClick={() => {
                             handleBindingNavigation(initArresterInputData?.[item?.groupKey]?.value);
