@@ -216,7 +216,8 @@ const useStyles = makeStyles((theme) => ({
             right: "16px",
         },
         "& .HvDialogContent-root": {
-            padding: "3px 16px 20px"
+            padding: "0 16px 20px",
+            marginTop: "3px"
         },
         "& .HvDialogActions-root": {
             marginBottom: "0",
