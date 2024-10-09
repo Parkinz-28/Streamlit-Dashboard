@@ -117,7 +117,7 @@ export const getParameterVectors = (source) => {
   let prameterVectors = getParameterVectorValues(vectorGenerator);
   let vectorValues = [];
   Object.keys(source).forEach((key, index) => {
-    if (prameterVectors[index]) {
+    if (prameterVectors[index] || prameterVectors[index] === "") {
       vectorValues.push({
         parameterName: key,
         parameterVectorValue: prameterVectors[index],
