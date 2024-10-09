@@ -60,6 +60,7 @@ const PredefinedTemplatesPopup = (props) => {
     setIsPublicChanged,
     previousValueID,
     setPreviousValueID,
+    setIsRequestApprove
   } = usePredefinedTemplate();
 
 
@@ -522,6 +523,7 @@ const PredefinedTemplatesPopup = (props) => {
           setDesChanged={setDesChanged}
           setIsPublicChanged={setIsPublicChanged}
           setPreviousValueID={setPreviousValueID}
+          setIsRequestApprove={setIsRequestApprove}
         />
       )}
       <DeleteConfirmatioView

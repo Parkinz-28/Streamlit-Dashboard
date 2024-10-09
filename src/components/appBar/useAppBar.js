@@ -58,6 +58,7 @@ const useAppBar = () => {
     isProjectRoleChanged: store.isProjectRoleChanged, 
     projectRole: store.projectRole 
 }));
+  const dirtyMessageToDisplay = isBannerDirty ? "OnCancelConfimationMessage" : "WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
@@ -71,24 +72,30 @@ const useAppBar = () => {
   });
 
   
+  useEffect(() => {
+    let currentTime = new Date();
+    let logOutTimer = currentTime;
+    const resetTimer = () => {
+      currentTime = new Date();
+      logOutTimer = new Date();
+    };
 
-  let currentTime = new Date();
-  let logOutTimer = currentTime;
-  const resetTimer = () => {
-    currentTime = new Date();
-    logOutTimer = new Date();
-  }
-
-  EVENTS.forEach(function (name) {
-    document.addEventListener(name, resetTimer, true);
-  });
-
-  setInterval(() => {
-    currentTime = new Date();
-    if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
-      onLogout();
+    EVENTS.forEach(function (name) {
+      document.addEventListener(name, resetTimer, true);
+    });
+   const intervalId = setInterval(() => {
+      currentTime = new Date();
+      if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
+        onLogout();
+      }
+    }, 1000);
+    return ()=>{
+      clearInterval(intervalId);
+      EVENTS.forEach((name)=>{
+        document.removeEventListener(name, resetTimer, true);
+      })
     }
-  }, 1000);
+  }, []);
   /**
    * Redirect to home page
    */
@@ -101,7 +108,7 @@ const useAppBar = () => {
       dispatch(displayTemplates(false));
     }
     if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
-      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
+      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));

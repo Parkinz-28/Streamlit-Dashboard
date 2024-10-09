@@ -100,7 +100,7 @@ const useWorkSpaceCanvas = () => {
     );
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
     const [selectedNode, setNode] = useState(null);
-    const [multiCopiedNode,setMultiCopiedNode] = useState([])
+    const [multiSelectedNode,setMultiSelectedNode] = useState([])
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
     const propsisProjectArchived = currentProjectStatus?.toUpperCase() === projectStatus.Archived.toUpperCase() || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
@@ -209,8 +209,7 @@ const useWorkSpaceCanvas = () => {
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
 
-    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
-    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
+    const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
 
     useSubscription(
         UPDATE_TIME_SUBSCRIPTION,
@@ -708,7 +707,7 @@ const useWorkSpaceCanvas = () => {
             dispatch(controlPanelClose());
         }
 
-    }, [currentWorkspace.workspace_jsonb, reactFlowInstance]);
+    }, [currentWorkspace.workspace_jsonb, reactFlowInstance ]);
 
     useEffect(() => {
         if (textNodeId) {
@@ -844,7 +843,7 @@ const useWorkSpaceCanvas = () => {
     }
 
     const openControlPanelClick = useCallback((event, node) => {
-        event.stopPropagation();
+        event?.stopPropagation();
         if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
@@ -1186,7 +1185,7 @@ const useWorkSpaceCanvas = () => {
 
     // Helper function to extract the last number from a label
     const getLastNumberFromLabel = (label, array) => {
-        const numberMatches = label?.match(/[0-9]+/g);
+        const numberMatches = label?.match(/[0-9]+/g);// NOSONAR
         if (numberMatches) {
             array?.push(parseInt(numberMatches[numberMatches?.length - 1], 10));
         }
@@ -1218,13 +1217,13 @@ const useWorkSpaceCanvas = () => {
 
         // Get the copied node's label, number matches, and label without the number
         const copiedNodeLabel = copiedNode?.data?.label?.trim();
-        const numberMatches = copiedNodeLabel?.match(/[0-9]+/g);
         let labelWithoutNumber = copiedNodeLabel;
+        const numberMatches = copiedNodeLabel?.match(/\d+$/);/// NOSONAR
         let lastNumber = null;
 
         if (numberMatches) {
-            lastNumber = numberMatches[numberMatches?.length - 1];
-            labelWithoutNumber = copiedNodeLabel?.substring(0, copiedNodeLabel.lastIndexOf(lastNumber)).trim();
+            lastNumber = numberMatches[0];
+            labelWithoutNumber = copiedNodeLabel?.slice(0, copiedNodeLabel?.lastIndexOf(lastNumber)).trim();
         }
 
         // Find the maximum value of numbers for the copied node's taskName
@@ -1298,7 +1297,7 @@ const useWorkSpaceCanvas = () => {
     setnextNodeId(uniqueNodeId);
     reactFlowInstance.addNodes(allCopiedNodes);
     dispatch(addingNodeToWorkspace(allCopiedNodes));
-    setMultiCopiedNode([]);
+    setMultiSelectedNode([]);
 };
     //Copy a text node from the context menu
     const copyTextNode = (event) => {
@@ -1385,6 +1384,7 @@ const useWorkSpaceCanvas = () => {
             setOpenContext(false);
             setAnchorEl(false);
             setSearchParams({});
+            setMultiSelectedNode([]);
             dispatch(controlPanelClose());
             reactFlowWrapper.current.focus();
     };
@@ -1447,7 +1447,7 @@ const useWorkSpaceCanvas = () => {
                 copyTextNode(event);
             } else {
                 copyNode(
-                    copiedNodeDetails?.length > 1 || multiCopiedNode?.length === 1
+                    copiedNodeDetails?.length > 1 || multiSelectedNode?.length === 1
                         ? copiedNodeDetails
                         : [copiedNodeDetails]
                 );
@@ -1486,7 +1486,7 @@ const useWorkSpaceCanvas = () => {
             }
         }
         if(item.id === COPY_NODES){
-            setCopiedNodeDetails(multiCopiedNode);
+            setCopiedNodeDetails(multiSelectedNode);
             setShowPaneContext(true);
             setOpenContext(false);
             setAnchorEl(false);
@@ -1653,7 +1653,6 @@ const useWorkSpaceCanvas = () => {
         setSearchParams({});
         dispatch(setSelectedNodeDetails({}));
     };
-
     // handle cancel confirmation Dialog Close and refetch the workspace details
     const confirmationDialogClose = () => {
         if (workSpaceSliceInfo.projectIconClick) {
@@ -1699,7 +1698,7 @@ const useWorkSpaceCanvas = () => {
         if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isPublishButtonClicked || workSpaceSliceInfo.isDashboardButtonClicked || workSpaceSliceInfo.isStudyClicked)) {
             handleConfirmationModal()
         }
-    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isPublishButtonClicked, workSpaceSliceInfo.isDashboardButtonClicked, workSpaceSliceInfo.isStudyClicked]);
+    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isPublishButtonClicked, workSpaceSliceInfo.isDashboardButtonClicked, workSpaceSliceInfo.isStudyClicked ]);
     /**
      * function to set confirmation modal to true
      */
@@ -1795,7 +1794,7 @@ const useWorkSpaceCanvas = () => {
 
     const onSelectionContextMenu = (e, nodes) => {
         setSingleNodeSelectionRubberband([])
-        setMultiCopiedNode(nodes)
+        setMultiSelectedNode(nodes)
         let isGatorOrTextNode = false
         e.preventDefault()
         let allSelectedNodesId = []

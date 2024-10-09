@@ -183,7 +183,7 @@ const NewVersionPopup = (props) => {
     if(data?.current_status === OUTDATED){
     return classes.versionOutdated
     }
-    if(data?.current_status === CURRENT && contextOutdated && selectedOption === COPY){
+    if(data?.current_status === CURRENT && contextOutdated){
     return classes.obsoleteVersion
     }
     else{
@@ -273,8 +273,7 @@ const NewVersionPopup = (props) => {
                       {`${data.display_name}`.toUpperCase()}
                     </HvTypography>
                     {data?.current_status === CURRENT &&
-                    data?.workspace?.is_context_outdated === true &&
-                    selectedOption === COPY ? (
+                    data?.workspace?.is_context_outdated === true ? (
                       <img
                         alt=""
                         src={ICONS.OBSOLETEROCKET}

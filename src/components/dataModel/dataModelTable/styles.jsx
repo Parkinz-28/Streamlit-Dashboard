@@ -155,8 +155,6 @@ const useStyles = makeStyles((theme) => ({
     cursor: 'default',
     "& .HvBaseInput-input" :{
       cursor: 'default',
-      height: 18,
-      width: 60
     }
   },
   accordionContainer: {
@@ -744,20 +742,22 @@ const useStyles = makeStyles((theme) => ({
   parameterPadding: {
     paddingLeft: (parentPaddingLeft) => parentPaddingLeft - 15,
   },
-  wideInputBox:{
-    width: 220,
+  inputCursorIconStyle:{
+     cursor: 'default',
     "& .HvBaseInput-input" :{
       cursor: 'default',
-      height: 18,
-      width: 60
+    },
+    "& .MuiInput-root" :{
+      cursor: 'default',
     }
+  },
+  wideInputBox:{
+    width: 220,
   },
   cursorInput: {
    cursor: "default",
    "& .PrivateSwitchBase-input" :{
     cursor: 'default',
-    height: 33,
-    width: 33
   }
   },
 

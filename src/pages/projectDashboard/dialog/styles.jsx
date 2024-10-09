@@ -34,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
     addToProjectButtonWrapper: {
         position: "absolute",
         top: "16px",
-        right: "65px",
+        right: "64px",
         "& .HvButton-ghostDisabled": {
             border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
             pointerEvents: "none"
@@ -193,7 +193,7 @@ const useStyles = makeStyles((theme) => ({
     noUserAvailable: {
         display: "flex",
         width: "100%",
-        height: "245px",
+        height: "240px",
         justifyContent: "center",
         alignItems: "center"
     },
@@ -216,7 +216,8 @@ const useStyles = makeStyles((theme) => ({
             right: "16px",
         },
         "& .HvDialogContent-root": {
-            padding: "3px 16px 20px"
+            padding: "0 16px 20px",
+            marginTop: "3px"
         },
         "& .HvDialogActions-root": {
             marginBottom: "0",

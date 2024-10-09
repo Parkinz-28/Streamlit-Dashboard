@@ -21,7 +21,9 @@ import {
   PENDING_APPROVAL,
   PUBLIC,
   PRIVATE,
-  ARCHIVED
+  ARCHIVED,
+  APPROVED, 
+  PENDING
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
@@ -36,12 +38,14 @@ const useCreateNewProject = (props) => {
   const { userRolePermissions, getControlPermissionWithoutContextOutdated } = useControlPermissionService();
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
+  const [isRequestApprove,setIsRequestApprove] = useState(PENDING);
   const toggleStatus = ()=> {
     
     if(props?.selectedProjectData?.project_visibility_request_status !== PENDING_APPROVAL){
       return props?.selectedProjectData?.visibility === PUBLIC;
     }
     if (isAdminOrSuper){
+      setIsRequestApprove(PENDING);
       return props?.selectedProjectData?.visibility === PUBLIC;
     }
     else if(!isAdminOrSuper) {
@@ -73,6 +77,9 @@ const useCreateNewProject = (props) => {
   const [defaultValues, setDefaultValue] = useState({});
   const [approveReject,setApproveReject] = useState(true);
   const [toggle, setToggle] = useState(false);
+  const isPendingApproval = props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL;
+  const isProjectNotArchived = props?.selectedProjectData?.status !== ARCHIVED;
+  const isApprovalRequest = isAdminOrSuper && isProjectNotArchived && isPendingApproval && approveReject;
   
   const dispatch = useDispatch();
   const isNewProject =
@@ -232,8 +239,6 @@ const useCreateNewProject = (props) => {
     }             
   }, [props?.selectedProjectData, countryList,environmentList,configurationList]);
 
-  const isProjectNotArchived = props?.selectedProjectData?.status !== ARCHIVED;
-  
   const compareProjectData = ()=>{
     const prevSetting = JSON.stringify(props?.selectedProjectData || []);
     const currSetting  = JSON.stringify(changedContextData);
@@ -341,13 +346,17 @@ const useCreateNewProject = (props) => {
 
   //Function to add stations dynamically
   const addStation = () => { 
-    const element = document.getElementById("AddStation");
-    element?.scrollIntoView(); 
     if(props?.openEditProject){
       addStationData(changedContextData,  { stationName: "", stationCountry: "", stationEnvironment: ONSHORE , stationConfiguration: "" });
     }
     const defaultEnvironment = addDefaultEnvironment();
     setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
+    
+    // Scrolling to bottom after clicking on add station button
+    const element = document.getElementById("newProjectDetailsDialog")
+    window.requestAnimationFrame(function() {
+      element.scrollTop = element.scrollHeight;
+   });
   };
 
   const addStationName = (event, index) => {
@@ -622,6 +631,7 @@ const useCreateNewProject = (props) => {
               selected_studies:  studiesId,
               visibility: isPublicProject ? t("Public") : t("Private"),
               stations: stationsValue,
+              isRequestApprove: isRequestApprove,
             }
           },
         });
@@ -680,6 +690,7 @@ const useCreateNewProject = (props) => {
   const approveRequest = ()=>{
       setIsPublicProject(!isPublicProject);
       setIsDirty(true);
+      setIsRequestApprove(!isPublicProject && isApprovalRequest ? APPROVED : PENDING)
   }
  
 
@@ -735,7 +746,9 @@ const useCreateNewProject = (props) => {
     loading,
     isAdministrator,
     setToggle,
-    getControlPermissionWithoutContextOutdated
+    getControlPermissionWithoutContextOutdated,
+    setIsRequestApprove,
+    isApprovalRequest
   };
 };
 

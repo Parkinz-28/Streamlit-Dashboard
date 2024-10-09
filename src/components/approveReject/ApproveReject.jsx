@@ -4,6 +4,7 @@ import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
 import { ICONS } from "@assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
+import { REJECTED } from "@core/constants";
 
 const useStyles = makeStyles((theme) => ({
     pendingApprovalContainer: {
@@ -76,6 +77,7 @@ const ApproveReject = (props) => {
             onClick={() => {
               props?.setIsDirty(true);
               props?.setApproveReject(false);
+              props?.setIsRequestApprove(REJECTED);
             }}>
             <img alt="user-info" src={ICONS.CROSS_ICON_NOCIRCLE} />
             {t("Reject")}
@@ -91,7 +93,8 @@ ApproveReject.propTypes = {
   reuesterEmail: PropTypes.string,
   reuesterName: PropTypes.string,
   newStatus: PropTypes.string,
-  approveRequest: PropTypes.function
+  approveRequest: PropTypes.function,
+  setIsRequestApprove: PropTypes.string
 };
 
 export default React.memo(ApproveReject);

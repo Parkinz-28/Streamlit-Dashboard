@@ -14,7 +14,7 @@ import {
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import SLDAsymWithLabels from "./SLDAsymWithLabels";
 import SLDSymWithLabels from "./SLDSymWithLabels";
-import { MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKIDS} from "@core/constants";
+import { MCPCREEPAGE_ASYMMETRICAL_TASKIDS, MCPCREEPAGE_SYMMETRICAL_TASKIDS} from "@core/constants";
 
 
 const useStyles = makeStyles((theme) => ({
@@ -78,7 +78,7 @@ const CreepageVoltageView = (props) => {
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.imgBoxStyle}>
-            {taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ? 
+            {MCPCREEPAGE_ASYMMETRICAL_TASKIDS.includes(taskId) ? 
               (<SLDAsymWithLabels />) :  MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (<SLDSymWithLabels />)
              : (
               <HvLoading className={classes.content} />

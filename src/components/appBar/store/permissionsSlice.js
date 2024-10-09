@@ -20,14 +20,14 @@ const updateHighestRole = (appRole)=>{
 }
 const updateRoleChanges=(state,newPayload)=>{
     const { app_role, project_role, projectId } = newPayload;
-    const appRoleChanged = app_role && state.appRole !== null && app_role !== state.appRole;
+    const appRoleChanged = app_role !== undefined && state.appRole !== null && app_role !== state.appRole;
     if(appRoleChanged){
         state.isAppRoleChanged = appRoleChanged;
         state.appRole = null;
         state.projectRole = null;
     }
     else { 
-        if(project_role && state.projectId !== null && state.projectId === projectId){
+        if(project_role !== undefined && state.projectId !== null && state.projectId === projectId){
             state.isProjectRoleChanged = project_role !== state.projectRole;
         }
     }

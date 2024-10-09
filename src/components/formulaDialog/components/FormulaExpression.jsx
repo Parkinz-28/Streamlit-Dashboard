@@ -129,7 +129,7 @@ function FormulaExpression(props) {
       },
     },
     hasErrorStyle: {
-      height: "20px",
+      minHeight: "20px",
       justifyContent: "flex-start",
       "& .HvEmptyState-messageContainer": {
         color: theme.hv.palette.accent.acce3,

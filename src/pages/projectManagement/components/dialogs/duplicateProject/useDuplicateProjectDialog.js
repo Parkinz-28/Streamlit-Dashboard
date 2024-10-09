@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMsal } from "@azure/msal-react";
 import { useTranslation } from 'react-i18next';
 import { useMutation } from "@apollo/client";
@@ -16,6 +17,7 @@ const useDuplicateProjectDialog = (props) => {
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const { instance } = useMsal();
   const { t } = useTranslation();
+  const [isDisabled, setIsDisabled] = useState(false);  
   const [duplicateProject] = useMutation(DUPLICATE_PROJECT, {
     refetchQueries: [
       {
@@ -62,24 +64,26 @@ const useDuplicateProjectDialog = (props) => {
   *Handling Duplicate the Project
   */
   const handleDuplicateProjectClick = (isWithData) => {
+    setIsDisabled(true);
     duplicateProject({
       variables: {
         proj_id: props.projectId,
         keep_data_flag: isWithData
       }
     }).then((res) => {
+      handleClose();
       displaySuccessSnackBar(`${t("ProjectDuplicated")} as ${res.data.fn_duplicate_project[0].project_name}`)
       props.allProjectsRefetch();
       props.assignedToYouProjectsRefetch();
-      handleClose();
     },
       (err) => {
+        setIsDisabled(false);
         displayErrorSnackBar(t("FailedToDuplicateProject"))
       })
   }
 
   return {
-    handleClose, handleDuplicateProjectClick
+    handleClose, handleDuplicateProjectClick, isDisabled
   };
 }
 

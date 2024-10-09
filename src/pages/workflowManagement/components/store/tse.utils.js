@@ -153,14 +153,13 @@ const getSelectedRoomNamesByEnvType = (initValues,envType) => {
 
 const updateRoomNamesinAllOtherRooms = (model,selectedIndex,selectedEnvTypeValue,selectedRoomValue,initValues) => {
     const { INDOOR, MAIN_CIRCUIT, INDOOR_ENV_TYPE, INDOOR_ENV_TYPEDAT, ROOM_HALL, ROOM_HALL_NAME, ROOM_HALL_NAMEDAT, CUSTOM } = TSEMODEL_KEYS;
-
     Object.keys(model[INDOOR]).forEach((key)=>{
         if(key.endsWith(ROOM_HALL)){
             const index = key.split('.').map((part) => part.split('-')[0]).find((res) => !isNaN(Number(res)));
             const roomHall = model[INDOOR][`${index}-${ROOM_HALL}`];
             let mainCircuit = roomHall[`${index}-${MAIN_CIRCUIT}`];
             let envTypeValue = initValues[`${index}-${INDOOR_ENV_TYPE}`][`${index}-${INDOOR_ENV_TYPEDAT}`];
-            if(selectedEnvTypeValue = envTypeValue && index !== selectedIndex && selectedRoomValue !== CUSTOM){
+            if(selectedEnvTypeValue === envTypeValue && index !== selectedIndex && selectedRoomValue !== CUSTOM){
                 let room = mainCircuit[`${index}-${ROOM_HALL_NAME}`][`${index}-${ROOM_HALL_NAMEDAT}`];
                 room.options = room.options.filter((room)=> room !== selectedRoomValue);
             }

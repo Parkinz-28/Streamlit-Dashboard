@@ -41,7 +41,8 @@ function TemplateMainPage() {
     handleSortChange,
     handleDropDownChange,
     selectedSortOption,
-    containerRef
+    containerRef,
+    setIsRequestApprove
   } = useTemplateMain();
 
   const styles = {
@@ -105,6 +106,7 @@ function TemplateMainPage() {
             setDesChanged={setDesChanged}
             setIsPublicChanged={setIsPublicChanged}
             setPreviousValueID={setPreviousValueID}
+            setIsRequestApprove={setIsRequestApprove}
           />
         )}
 

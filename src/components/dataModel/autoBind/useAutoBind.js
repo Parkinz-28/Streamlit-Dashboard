@@ -37,10 +37,11 @@ const useAutoBind = () => {
         appliedMappings: store.mappings.appliedMappings || [],
         includeAutoSaveDraft: store.includeAutoSaveDraft,
         submitCallBackFunc: store.submitCallBackFunc,
-        targetColumnSuggestions: store.targetColumnSuggestions || []
+        targetColumnSuggestions: store.targetColumnSuggestions || [],
+        isCircularConnection: store.isCircularConnection
     }));
     const { isDataLoading, openAutobind, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc,
-        targetColumnSuggestions
+        targetColumnSuggestions, isCircularConnection
      } = useSelector(getAutoBindStoreDetails);
 
 
@@ -151,7 +152,7 @@ const useAutoBind = () => {
                         if(map?.source_type === INTEGRATOR[0]){
                             const [columnKey] = map?.source_param_path?.split('.'); 
                             const selectedSource = selectedSourceNodes?.find((node)=>{ return node?.sourceInstance?.selectedColumnKey  === columnKey}) || [];
-                            aliasPath = `${selectedSource?.sourceInstance?.selectedColumn}.${map?.target_param_key}`
+                            aliasPath = `${selectedSource?.sourceInstance?.selectedColumn}.${map?.target_param_key_displayname}`
                         }
                         bindingsToBeProcessed.push({
                             groupKey: targetGroupKey,
@@ -209,7 +210,8 @@ const useAutoBind = () => {
         buttonLoader,
         setButtonLoader,
         targetColumnSuggestions,
-        inputMetaDataDetails
+        inputMetaDataDetails,
+        isCircularConnection
     };
 };
 

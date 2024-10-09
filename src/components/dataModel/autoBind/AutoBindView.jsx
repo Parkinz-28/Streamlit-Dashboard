@@ -37,7 +37,8 @@ const AutoBindView = (props) => {
     buttonLoader,
     setButtonLoader,
     targetColumnSuggestions,
-    inputMetaDataDetails
+    inputMetaDataDetails,
+    isCircularConnection
   } = useAutoBind(props);
   const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && node?.sourceInstance.type !== INTEGRATOR[0])
   return (
@@ -90,7 +91,7 @@ const AutoBindView = (props) => {
           category="ghost" onClick={() => { onCloseClickHandler() }}>
           {t("Cancel")}
         </HvButton>
-        <HvButtonWrapper {...AccessData.autoBindAccess}
+        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
           id="create-bindings-btn"
           startIcon={
             buttonLoader && (
@@ -107,6 +108,7 @@ const AutoBindView = (props) => {
               onSubmitClickHandler();
             }
           }}
+          andAccess={isCircularConnection}
         >
           {t("CreateBindings")}
         </HvButtonWrapper>

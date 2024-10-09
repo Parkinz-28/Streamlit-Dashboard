@@ -116,7 +116,7 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvBaseInput-invalid": {
         "& .HvBaseInput-inputRoot": {
-         border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+         border: bannerActivate ? `1px solid ${theme.hv.palette.semantic.sema4}` : "unset",
           "&:hover": {
             border: `1px solid ${theme.hv.palette.semantic.sema4}`,
           },

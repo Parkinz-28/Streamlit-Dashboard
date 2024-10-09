@@ -242,7 +242,7 @@ const ExportCanvas = (props) => {
                       onChange={(e) => handleCheckboxClick(e, item)}
                       label={item?.node_name}
                       disabled={item?.execution_status === UNINITIALISED}
-                      id= "selection-of-node"
+                      id={`selection-of-node-${item?.task_instance_id}`}
                     />
                   </div>
                 );
