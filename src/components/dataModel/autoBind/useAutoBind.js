@@ -37,10 +37,11 @@ const useAutoBind = () => {
         appliedMappings: store.mappings.appliedMappings || [],
         includeAutoSaveDraft: store.includeAutoSaveDraft,
         submitCallBackFunc: store.submitCallBackFunc,
-        targetColumnSuggestions: store.targetColumnSuggestions || []
+        targetColumnSuggestions: store.targetColumnSuggestions || [],
+        isCircularConnection: store.isCircularConnection
     }));
     const { isDataLoading, openAutobind, sourceSuggestions, canAddSource, appliedMappings, selectedSourceNodes, includeAutoSaveDraft, submitCallBackFunc,
-        targetColumnSuggestions
+        targetColumnSuggestions, isCircularConnection
      } = useSelector(getAutoBindStoreDetails);
 
 
@@ -209,7 +210,8 @@ const useAutoBind = () => {
         buttonLoader,
         setButtonLoader,
         targetColumnSuggestions,
-        inputMetaDataDetails
+        inputMetaDataDetails,
+        isCircularConnection
     };
 };
 

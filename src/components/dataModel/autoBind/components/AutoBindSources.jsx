@@ -29,7 +29,7 @@ const AutoBindSources = (props) => {
         columnSuggestionData,
         handleSourceColumnChange,
         setToggle,
-        sourceSuggestionsData
+        sourceSuggestionsData,
     } = useAutoBindSources(props);
     const isLastParameterIndex = selectedSourceNodes.length - 1;
 

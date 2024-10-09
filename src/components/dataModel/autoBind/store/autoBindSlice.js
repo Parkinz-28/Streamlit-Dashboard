@@ -18,7 +18,8 @@ const initialState = {
     autoBindIconClicked: false,
     captureColumnOnIconClick: null,
     targetColumnSuggestions: [],
-    selectedTargetColumn: null
+    selectedTargetColumn: null,
+    isCircularConnection: false,
 };
 const hasAnySources = (state) => {
     // checking the if the node type is task and has suggestions
@@ -275,6 +276,9 @@ export const autoBindSlice = createSlice({
            }
            state.hasError = {};
         },
+        setCircularConnection: (state, action) => {
+            state.isCircularConnection = action.payload;
+        }
     }
 });
 
@@ -297,6 +301,7 @@ export const {
     resetRefreshParameterMappings,
     loadTargetDetails,
     updateSourceColumnName,
+    setCircularConnection,
 } = autoBindSlice.actions;
 
 export default autoBindSlice.reducer;

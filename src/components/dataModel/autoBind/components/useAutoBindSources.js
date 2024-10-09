@@ -2,7 +2,7 @@ import {  useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLazyQuery } from "@apollo/client";
 import { useSelector, useDispatch } from 'react-redux';
-import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName } from '../store/autoBindSlice';
+import { updateSource, deleteSource, increasePrecedence, decreasePrecedence, loadParameterMappings, resetRefreshParameterMappings, updateLoadingDataStatus, updateSourceColumnName, setCircularConnection } from '../store/autoBindSlice';
 import { ERROR_CIRCULAR_CONNECTION, SKIPPED_PARAMS_REASON, AGGREGATOR, INTEGRATOR, INCOMPATIBLE_DATA_TYPE, NODE_TASK } from '@core/constants';
 import { GET_MAPPING_PARAMETERS_LIST } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
@@ -36,6 +36,7 @@ const useAutoBindSources = (props) => {
             }
         }
     );
+    const [ isSourceChanged, setIsSourceChanged ] = useState(false);
 
     useEffect(() => {
         // Setting autocomplete attributes dynamically
@@ -45,7 +46,7 @@ const useAutoBindSources = (props) => {
       }, [toggle]);
 
     const loadParameters = () => {
-        if (shouldRefreshParameterMappings) {
+        if (shouldRefreshParameterMappings || isSourceChanged) {
             dispatch(resetRefreshParameterMappings());
             dispatch(updateLoadingDataStatus(true));
             const sourceInstances = [...selectedSourceNodes]?.sort((a,b) => a?.precedence - b?.precedence)?.map((node) => {
@@ -76,23 +77,28 @@ const useAutoBindSources = (props) => {
                     fetchPolicy: 'network-only'
                 }).then((res) => {
                     if (res?.error?.message === ERROR_CIRCULAR_CONNECTION) {
+                        dispatch(setCircularConnection(true))
                         displayErrorSnackBar(t("CircularReferenceDetected"));
                         return;
                     }
+                    dispatch(setCircularConnection(false))
                     dispatch(updateLoadingDataStatus(false));
                     const { mappings, non_applied_mappings } = res?.data?.fn_get_node_parameter_list_mapping[0] ?? [];
                     dispatch(loadParameterMappings({ appliedMappings: mappings, deletedMappings: non_applied_mappings }));
                 }).catch(()=>{
                     dispatch(updateLoadingDataStatus(false));
+                }).finally(() => {
+                    setIsSourceChanged(false);
                 });
         }
     }
     useEffect(() => {
-            loadParameters();   
-       
-    }, [shouldRefreshParameterMappings]);
+        if(shouldRefreshParameterMappings && !isSourceChanged)
+            loadParameters();
+        }, [shouldRefreshParameterMappings]);
 
     const onSourceChange = (selectedNode, precedence) => {
+        setIsSourceChanged(true);
         const sourceNodeId = selectedNode?.id;
         const reactFlowInstance = getCanvasDetails?.reactFlowInstance;
         const allNodes = reactFlowInstance?.getNodes();
@@ -101,6 +107,7 @@ const useAutoBindSources = (props) => {
             return;
         };
         dispatch(updateSource({ selectedNode, precedence }));
+        loadParameters();
     };
     const onDeleteSourceNode = (node) => {
         dispatch(deleteSource(node));
@@ -220,7 +227,7 @@ const useAutoBindSources = (props) => {
         columnSuggestionData,
         handleSourceColumnChange,
         setToggle,
-        sourceSuggestionsData
+        sourceSuggestionsData,
     };
 };
 
