@@ -100,7 +100,7 @@ const useWorkSpaceCanvas = () => {
     );
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
     const [selectedNode, setNode] = useState(null);
-    const [multiCopiedNode,setMultiCopiedNode] = useState([])
+    const [multiSelectedNode,setMultiSelectedNode] = useState([])
     const [studyFlag, setStudyFlag] = useState(false);
     const [currentProjectStatus, setCurrentProjectStatus] = useState(null);
     const propsisProjectArchived = currentProjectStatus?.toUpperCase() === projectStatus.Archived.toUpperCase() || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  //TODO: update with currentProjectStatus === projectStatus.ARCHIVED
@@ -1298,7 +1298,7 @@ const useWorkSpaceCanvas = () => {
     setnextNodeId(uniqueNodeId);
     reactFlowInstance.addNodes(allCopiedNodes);
     dispatch(addingNodeToWorkspace(allCopiedNodes));
-    setMultiCopiedNode([]);
+    setMultiSelectedNode([]);
 };
     //Copy a text node from the context menu
     const copyTextNode = (event) => {
@@ -1385,6 +1385,7 @@ const useWorkSpaceCanvas = () => {
             setOpenContext(false);
             setAnchorEl(false);
             setSearchParams({});
+            setMultiSelectedNode([]);
             dispatch(controlPanelClose());
             reactFlowWrapper.current.focus();
     };
@@ -1447,7 +1448,7 @@ const useWorkSpaceCanvas = () => {
                 copyTextNode(event);
             } else {
                 copyNode(
-                    copiedNodeDetails?.length > 1 || multiCopiedNode?.length === 1
+                    copiedNodeDetails?.length > 1 || multiSelectedNode?.length === 1
                         ? copiedNodeDetails
                         : [copiedNodeDetails]
                 );
@@ -1486,7 +1487,7 @@ const useWorkSpaceCanvas = () => {
             }
         }
         if(item.id === COPY_NODES){
-            setCopiedNodeDetails(multiCopiedNode);
+            setCopiedNodeDetails(multiSelectedNode);
             setShowPaneContext(true);
             setOpenContext(false);
             setAnchorEl(false);
@@ -1795,7 +1796,7 @@ const useWorkSpaceCanvas = () => {
 
     const onSelectionContextMenu = (e, nodes) => {
         setSingleNodeSelectionRubberband([])
-        setMultiCopiedNode(nodes)
+        setMultiSelectedNode(nodes)
         let isGatorOrTextNode = false
         e.preventDefault()
         let allSelectedNodesId = []
