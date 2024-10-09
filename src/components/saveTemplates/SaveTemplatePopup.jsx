@@ -3,7 +3,7 @@ import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, Hv
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
-import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -117,6 +117,8 @@ const SaveTemplatePopup = (props) => {
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
+  const [approveReject,setApproveReject] = useState(true)
+  const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
   const toggle = ()=> {
     const statusVisibility = (isAdminOrSuper && props?.name?.is_public_template === true) ||
@@ -124,6 +126,7 @@ const SaveTemplatePopup = (props) => {
       props?.name?.status === PUBLIC));
       if (props?.enable){
       props?.setIsPublicChanged(statusVisibility);
+      props?.setIsRequestApprove(PENDING)
       }
       return statusVisibility;
   };
@@ -132,7 +135,7 @@ const SaveTemplatePopup = (props) => {
   const styling = useStyles();
   const [isFormDirty,setIsFormDirty] = useState(false);
   const [isPublicTemplate, setIsPublicTemplate] = useState(toggle);
-  const [approveReject,setApproveReject] = useState(true)
+ 
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
@@ -195,6 +198,7 @@ const SaveTemplatePopup = (props) => {
 
     if (props?.enable){
     props.setIsPublicChanged(!isPublicTemplate)
+    props?.setIsRequestApprove(!isPublicTemplate && isApprovalRequest ? APPROVED : PENDING)
     } 
   }
   
@@ -217,7 +221,7 @@ const SaveTemplatePopup = (props) => {
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
   const requestMessage = `${t("RequestTemplateMsg")}.`
-  const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
+ 
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin)} onClose={handleCancelButton}>
@@ -298,6 +302,7 @@ const SaveTemplatePopup = (props) => {
           approveRequest={handlePublicSwitch}
           setIsDirty={setIsFormDirty}
           setApproveReject={setApproveReject}
+          setIsRequestApprove={props?.setIsRequestApprove}
        />}
         {isStandardApproved &&
          <RequestBanner
@@ -327,7 +332,8 @@ SaveTemplatePopup.propTypes = {
   enable: PropTypes.bool,
   onSubmit: PropTypes.func,
   setIsPublicChanged: PropTypes.func,
-  open: PropTypes.bool
+  open: PropTypes.bool,
+  setIsRequestApprove: PropTypes.string
 };
 
 export default React.memo(SaveTemplatePopup);

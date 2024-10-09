@@ -382,7 +382,9 @@ function CreateNewProject(props) {
     isAdministrator,
     loading,
     setToggle,
-    getControlPermissionWithoutContextOutdated
+    getControlPermissionWithoutContextOutdated,
+    setIsRequestApprove,
+    isApprovalRequest
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -875,7 +877,7 @@ function CreateNewProject(props) {
               {t("PublicProjectMessage")}
             </HvTypography>
           </div>
-              {isAdminOrSuper && isProjectNotArchived && isPendingApproval && approveReject && 
+              {isApprovalRequest && 
               <ApproveReject 
                 newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
@@ -883,6 +885,7 @@ function CreateNewProject(props) {
                 approveRequest={approveRequest}
                 setIsDirty={setIsDirty}
                 setApproveReject={setApproveReject}
+                setIsRequestApprove={setIsRequestApprove}
                 />}
           {SHOW_TAGS ? (
             <>

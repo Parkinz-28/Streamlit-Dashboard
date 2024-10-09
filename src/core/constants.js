@@ -689,3 +689,5 @@ export const NULL = "NULL";
 export const CURRENTSTATUS = "current_status";
 export const MCA_TASK_INSTANCE_ID = [3,4];
 export const TASK_STATUS_METADETA ="metadata";
+export const PENDING = "Pending";
+export const REJECTED = "Rejected";

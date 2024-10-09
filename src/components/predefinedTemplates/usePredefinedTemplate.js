@@ -13,7 +13,7 @@ import {
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import { GETTEMPLATE } from "@core/services/dataService/workSpace/queries";
 import useSnackBarService from '@core/utilities/useSnackBarService';
-import {DELETE_EDIT_PUBLIC_TEMPLATE,TEMPLATE_UNIQUENESS_CHECK,TEMPLATE_PUBLIC_UNIQUENESS_CHECK} from '@core/constants';
+import {DELETE_EDIT_PUBLIC_TEMPLATE,PENDING} from '@core/constants';
 
 const usePredefinedTemplate = () => {
   const dispatch = useDispatch();
@@ -42,7 +42,7 @@ const usePredefinedTemplate = () => {
   const [desChanged,setDesChanged] = useState(showData?.template_desc);
   const [isPublicChanged,setIsPublicChanged] = useState(showData?.is_public_template);
   const [previousValueID,setPreviousValueID] = useState(-1);
-
+  const [isRequestApprove,setIsRequestApprove] = useState(PENDING)
   const {displaySuccessSnackBar} = useSnackBarService();
   const disabled = getPrivilegesData.application[0].privileges.includes(DELETE_EDIT_PUBLIC_TEMPLATE)
 
@@ -125,7 +125,8 @@ const usePredefinedTemplate = () => {
            "templateName": inputChanged,
            "templateDesc": desChanged,
            "isPublic": isPublicChanged,
-           "studyId": showData?.study_id
+           "studyId": showData?.study_id,
+           "isRequestApprove": isRequestApprove,
          }
         }).then(res => {
         if(res?.data){
@@ -204,7 +205,8 @@ const usePredefinedTemplate = () => {
     setIsPublicChanged,
     disabled,
     previousValueID,
-    setPreviousValueID
+    setPreviousValueID,
+    setIsRequestApprove
   };
 };
 

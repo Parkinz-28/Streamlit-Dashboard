@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { ALL_TEMPLATE_DATA } from "@core/services/dataService/studyManagement/queries";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { useDispatch, useSelector } from "react-redux";
-import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE, EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP } from '@core/constants';
+import { DELETE_EDIT_PUBLIC_TEMPLATE, RECENT, ALPHABATICAL, TEMPLATE_SORT_PREFERENCE, EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING } from '@core/constants';
 import { DELETE_TEMP, EDIT_TEMPLATE } from "@core/services/dataService/workSpace/mutations";
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from "i18next";
@@ -50,7 +50,8 @@ function useTemplateMain() {
     isEdit: false,
     isLoading: false,
     search: "",
-    selectedSortOption: setLocalStorageForSorting()
+    selectedSortOption: setLocalStorageForSorting(),
+    isRequestApprove: PENDING
   });
 
   const getPrivilegesData = useSelector((appSlice) => appSlice?.appPrivileges);
@@ -218,7 +219,8 @@ function useTemplateMain() {
           templateName: state.inputChanged,
           templateDesc: state.desChanged,
           isPublic: state.isPublicChanged,
-          studyId: state.showData.study_id
+          studyId: state.showData.study_id,
+          isRequestApprove: state.isRequestApprove,
         }
       }).then(res => {
         if (res?.data) {
@@ -340,7 +342,8 @@ function useTemplateMain() {
     handleSortChange,
     handleDropDownChange,
     selectedSortOption: state.selectedSortOption,
-    containerRef
+    containerRef,
+    setIsRequestApprove: (value) => setState(prevState => ({ ...prevState, isRequestApprove: value })),
   };
 }
 
