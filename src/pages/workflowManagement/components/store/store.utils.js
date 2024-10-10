@@ -41,7 +41,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   //validatableObj.isBinding = false;
                 }
                 if (validatableObj?.isFormulaGenerated) {
-                  validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);
+                  validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseFloat(selectedNode?.InputMetadata?.formulas[pkey]?.value);
                 }
                 let errors = getValidationRuleErrors(
                   selectedNode,
