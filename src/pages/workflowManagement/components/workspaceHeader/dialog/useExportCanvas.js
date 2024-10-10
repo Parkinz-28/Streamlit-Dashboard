@@ -76,7 +76,6 @@ const useExportCanvas = (props) => {
         
     }
     const onExportClick = () => {
-        console.log(projectStage)
         const updatedStageName = projectStage?.name;
          const aggregatorName = selectedAggreItems?.filter((item) =>  item.selectedItem).map((item) => ({
             "aggregatorTaskInstanceId": item.aggregator_instance_id,
