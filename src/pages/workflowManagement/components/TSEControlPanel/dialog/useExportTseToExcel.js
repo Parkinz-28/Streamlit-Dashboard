@@ -5,7 +5,6 @@ import { useSelector } from "react-redux";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
-import { useParams } from "react-router-dom";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 
 const useExportTseToExcel = (props) => {
