@@ -162,6 +162,9 @@ export const workspaceSlice = createSlice({
         projectStage
       };
     },
+    setprojectStage: (state, action) => {
+      state.selectedProject.projectStage = action.payload;
+    },
     showVectorGenerator:(state)=>{
       state.showVectorGenerator = true;
     },
@@ -739,7 +742,8 @@ export const {
   getStatusOfPublishBtnOnCanvasLoad,
   getFileEstimationOnCtrlPanelLoad,
   controlPanelOpen,
-  controlPanelClose
+  controlPanelClose,
+  setprojectStage
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;
