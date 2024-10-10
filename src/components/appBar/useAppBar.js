@@ -63,6 +63,7 @@ const useAppBar = () => {
   const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
+  const hasAccessPermissionBannerSettingsBtn = getControlPermissionWithoutContextOutdated(AccessData.bannerSettingsBtn.accessId); 
 
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
@@ -223,6 +224,9 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
   }
 
+  const navigateToBannerDashboard = () => {
+    Navigate(`/${ROUTECONSTANT.BannerSettings}`)
+  }
   /**
    * Redirect to Role Management page
    */
@@ -231,7 +235,7 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
   return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate,
-    hasAccessPermissionTemplateBtn
+    hasAccessPermissionTemplateBtn, navigateToBannerDashboard, hasAccessPermissionBannerSettingsBtn
    }
 };
 

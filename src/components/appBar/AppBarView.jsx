@@ -1,5 +1,5 @@
 import React from "react";
-import { Info,Template } from "@hitachivantara/uikit-react-icons";
+import { Info, Settings, Template } from "@hitachivantara/uikit-react-icons";
 import {
   HvHeader,
   HvButton,
@@ -25,7 +25,9 @@ const AppBarView = () => {
     redirectToLogout,
     updatedBannerDetails,
     navigateToTemplate,
-    hasAccessPermissionTemplateBtn
+    hasAccessPermissionTemplateBtn,
+    navigateToBannerDashboard,
+    hasAccessPermissionBannerSettingsBtn
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -118,9 +120,9 @@ const AppBarView = () => {
       padding: "0px",
       minWidth: "0px",
       "& .HvButton-startIcon": {
-          marginLeft: "0px"
+        marginLeft: "0px"
       },
-  },
+    },
   }));
   const classes = useStyles();
 
@@ -153,24 +155,33 @@ const AppBarView = () => {
         </HvButton>
         <HvHeaderActions>
           {!hasAccessPermissionTemplateBtn ||
-            window.location.pathname !== ERROR_CODE_NO_ACCESS ||
-            window.location.pathname !== ERROR_CODE_NOT_FOUND ? (
-            <HvButton
-              onClick={() => navigateToTemplate()}
-              className={classes.templateButton}
-              variant="ghost"
-              startIcon={<Template />}
-              id="template-management-btn"
-            />
-          ) : null}
-          <HvButton icon overrideIconColors={false} onClick={onProfile} id= "appHeaderUserBtn">
+            window.location.pathname === ERROR_CODE_NO_ACCESS ||
+            window.location.pathname === ERROR_CODE_NOT_FOUND ? null :
+            (
+              <HvButton
+                onClick={() => navigateToTemplate()}
+                className={classes.templateButton}
+                variant="ghost"
+                startIcon={<Template />}
+                id="template-management-btn"
+              />
+            )}
+          {hasAccessPermissionBannerSettingsBtn && 
+          <HvButton
+            onClick={() => navigateToBannerDashboard()}
+            className={classes.templateButton}
+            variant="ghost"
+            startIcon={<Settings />}
+          />
+          }
+          <HvButton icon overrideIconColors={false} onClick={onProfile} id="appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
         <SnackBarView />
       </HvHeader>
       <ProfilePopup
-        id= "appHeaderProfilePopup"
+        id="appHeaderProfilePopup"
         onLogout={redirectToLogout}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
