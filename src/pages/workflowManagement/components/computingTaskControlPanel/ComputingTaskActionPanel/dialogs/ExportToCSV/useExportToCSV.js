@@ -246,7 +246,12 @@ const useExportToCSV = (props) => {
         }
     }
 
-    const handleSwitchClick = () => {
+    const handleSwitchClick = () => {  
+        let paramValues = getAllCheckedParams(parameter);   
+        let inputParams = getAllCheckedParams(inputData);
+        if(paramValues.length !== 0 || inputParams.length !== 0){
+          setIsError(false);
+        }
         setIsSwitchClicked(!isSwitchClicked);
         setCheckboxChecked(!checkboxChecked);
     }
