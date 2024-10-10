@@ -1704,6 +1704,7 @@ const useWorkSpaceCanvas = () => {
      */
     const handleConfirmationModal = () => {
        displayDefaultConfirmation({ message: checkToDisplayConfMessage, onSubmitCallBackFn: () => { handleSaveConfirmation(); }, onCloseCallBackFn: () => { confirmationDialogClose(); } });
+       resetDefaults();
     };
 
     /**
