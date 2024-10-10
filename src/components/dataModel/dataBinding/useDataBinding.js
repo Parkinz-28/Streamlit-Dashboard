@@ -476,13 +476,16 @@ const useDataBinding = (props) => {
 
   // Handle Task change
   const handleTaskChange = (val) => {
-    setValue(BIND_TASK, val?.label?.props?.label, { shouldValidate: true });
-    setValue(BIND_PARAM, "");
-    setSuggestionParamList([]);
-    setTaskValue(val?.label?.props?.label);
-    setSelectedTaskId(val?.label?.props?.id)
+    const newTaskLabel = val?.label?.props?.label;
+    const newTaskId = val?.label?.props?.id;
+    if (newTaskLabel !== taskValue || newTaskId !== selectedTaskId) {
+      setValue(BIND_TASK, newTaskLabel, { shouldValidate: true });
+      setValue(BIND_PARAM, ""); 
+      setSuggestionParamList([]);
+      setTaskValue(newTaskLabel); 
+      setSelectedTaskId(newTaskId); 
+    }
   };
-
   //Handle Parameter change
   const handleParamChange = (val) => {
     setValue(BIND_PARAM, val?.label?.props?.label, { shouldValidate: true });
