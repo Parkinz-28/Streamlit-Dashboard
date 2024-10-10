@@ -193,9 +193,9 @@ const useStyles = makeStyles((theme) => ({
     noUserAvailable: {
         display: "flex",
         width: "100%",
-        height: "240px",
+        height: "160px",
         justifyContent: "center",
-        alignItems: "center"
+        alignItems: "end"
     },
 
     //css for members project dialog

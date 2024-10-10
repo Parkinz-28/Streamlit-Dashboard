@@ -78,6 +78,10 @@ function ProjectManagementView() {
       paddingTop: "10px",
       overflowY: "auto",
       overflowX: "hidden",
+
+      "& .HvEmptyState-root": {
+        height: "50%"
+      }
     },
     gridItemFilterPadding: {
       overflowY: "auto",
