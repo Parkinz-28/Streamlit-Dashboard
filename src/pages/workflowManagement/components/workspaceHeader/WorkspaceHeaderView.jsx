@@ -414,9 +414,9 @@ const WorkspaceHeaderView = (props) => {
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
-  const canDeleteVersion = getControlPermission(AccessData.deleteVersionLabel.accessId);
+  const canDeleteVersion = getControlPermissionWithoutContextOutdated(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
-  const canSaveTemplate = isSuperAdmin || getControlPermission(AccessData.saveTemplateLabel.accessId)
+  const canSaveTemplate = isSuperAdmin || getControlPermissionWithoutContextOutdated(AccessData.saveTemplateLabel.accessId)
   const disableExportCanvas = workSpaceNodes?.length === 0 ||
     (isWorkSpaceContainsAggIntOnly === 0 &&
       isWorkSpaceContainsTaskOnly === 0) ||
@@ -451,7 +451,7 @@ const WorkspaceHeaderView = (props) => {
       ),
       id: "delete-version-label",
       icon: <Delete semantic="sema4" />,
-      disabled: allVersions?.length === 1 || isPublished,
+      disabled: allVersions?.length === 1 || isPublished || isWorkspaceOutdated || isEyeCanvasPublished,
       name: DELETE_VERSIONS,
     }]:[],
     ...canSaveTemplate ? [{
@@ -471,6 +471,7 @@ const WorkspaceHeaderView = (props) => {
         style={{ width: 32, height: 32 }}
         ></img>
       ),
+      disabled: isWorkspaceOutdated,
       name: SAVE_TEMPLATE,
     }]: [],
     ...!disableExportCanvas ? [{
