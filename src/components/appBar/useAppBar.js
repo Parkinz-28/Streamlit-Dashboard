@@ -221,7 +221,17 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    if(isDirty || isAggregatorPanelDirty){
+      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+        Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
+        dispatch(controlPanelClose());
+        dispatch(setControlPanelDirty(false));
+        dispatch(setAggregatorPanelDirty(false));
+      }});
+    }
+    else {
+      Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    }
   }
 
   const navigateToBannerDashboard = () => {

@@ -1695,10 +1695,10 @@ const useWorkSpaceCanvas = () => {
     }
     
     useEffect(() => {
-        if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isPublishButtonClicked || workSpaceSliceInfo.isDashboardButtonClicked || workSpaceSliceInfo.isStudyClicked)) {
+        if ((studyOrStageLabel === t("newVersion") || clicked.isTextLabelClicked || workSpaceSliceInfo.isDashboardButtonClicked)) {
             handleConfirmationModal()
         }
-    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isPublishButtonClicked, workSpaceSliceInfo.isDashboardButtonClicked, workSpaceSliceInfo.isStudyClicked ]);
+    }, [studyOrStageLabel, clicked.isTextLabelClicked, workSpaceSliceInfo.isDashboardButtonClicked]);
     /**
      * function to set confirmation modal to true
      */
