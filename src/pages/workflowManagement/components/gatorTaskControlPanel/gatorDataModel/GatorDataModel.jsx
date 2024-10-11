@@ -217,7 +217,8 @@ function GatorDataModel(props) {
     tableRow: {
       border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
       padding: 0,
-      width: '243px'
+      width: '243px',
+      transform: "scale(0.97)"
     },
     tableRowError: {
       border: `1px solid ${theme.hv.palette.semantic.sema4}`,

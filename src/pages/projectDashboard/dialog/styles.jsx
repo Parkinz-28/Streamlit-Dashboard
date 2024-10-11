@@ -299,7 +299,8 @@ const useStyles = makeStyles((theme) => ({
         width: "47%",
         height: "32px",
         paddingRight: "7px",
-        alignItems: "center"
+        alignItems: "center",
+        paddingLeft: "8px"
     },
     field_userProfile_ForDesktop_Uapp: {
         display: "flex",
