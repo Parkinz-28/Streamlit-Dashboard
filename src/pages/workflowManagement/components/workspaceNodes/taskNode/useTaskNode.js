@@ -99,7 +99,8 @@ const useTaskNode = (props) => {
       isDuplicate.length <= 0 &&
       !isIntegratorDuplicateNode
     ) {
-      autoSaveRenameTaskNode(props?.data?.id, trimmedText);
+      const textToPass = trimmedText?.trim()?.toLowerCase()?.includes(DOT) ? initialText : trimmedText;
+      autoSaveRenameTaskNode(props?.data?.id, textToPass);
     }
     const textarea = textareaRef.current;
     if (textarea) {
