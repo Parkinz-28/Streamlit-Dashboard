@@ -5,7 +5,9 @@ import {
   HvButton,
   HvBadge,
   HvHeaderActions,
-  HvBannerContent
+  HvBannerContent,
+  HvTooltip,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import useAppBar from "./useAppBar";
@@ -14,6 +16,7 @@ import HitachiLogo from "./component/HitachiLogo";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT, ERROR_CODE_NOT_FOUND } from "@core/constants"
+import { useTranslation } from "react-i18next";
 
 const AppBarView = () => {
   const {
@@ -125,6 +128,7 @@ const AppBarView = () => {
     },
   }));
   const classes = useStyles();
+  const { t } = useTranslation();
 
   const homePage = window.location.pathname === URL_PROJECT;
   return (
@@ -158,21 +162,29 @@ const AppBarView = () => {
             window.location.pathname === ERROR_CODE_NO_ACCESS ||
             window.location.pathname === ERROR_CODE_NOT_FOUND ? null :
             (
+              <HvTooltip
+                title={<HvTypography>{t("TemplateMangement")}</HvTypography>}
+              >
+                <HvButton
+                  onClick={() => navigateToTemplate()}
+                  className={classes.templateButton}
+                  variant="ghost"
+                  startIcon={<Template />}
+                  id="template-management-btn"
+                />
+              </HvTooltip>
+            )}
+          {hasAccessPermissionBannerSettingsBtn &&
+            <HvTooltip
+              title={<HvTypography>{t("Settings")}</HvTypography>}
+            >
               <HvButton
-                onClick={() => navigateToTemplate()}
+                onClick={() => navigateToBannerDashboard()}
                 className={classes.templateButton}
                 variant="ghost"
-                startIcon={<Template />}
-                id="template-management-btn"
+                startIcon={<Settings />}
               />
-            )}
-          {hasAccessPermissionBannerSettingsBtn && 
-          <HvButton
-            onClick={() => navigateToBannerDashboard()}
-            className={classes.templateButton}
-            variant="ghost"
-            startIcon={<Settings />}
-          />
+            </HvTooltip>
           }
           <HvButton icon overrideIconColors={false} onClick={onProfile} id="appHeaderUserBtn">
             <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
