@@ -707,5 +707,6 @@
   "NodeNameAlreadyExists":"Duplicate node names exists.",
   "RestrictedUser": "Restricted User",
   "DemotedRestrictedUser": "Demoted to Restricted User",
-  "NodeIsCalculating": "Unable to publish due to calculation in progress"
+  "NodeIsCalculating": "Unable to publish due to calculation in progress",
+  "Settings": "Settings"
 }

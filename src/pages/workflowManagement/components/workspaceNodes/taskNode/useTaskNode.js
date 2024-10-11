@@ -8,6 +8,7 @@ import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscri
 import { NODE_TEXT, ID, DOT } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useAutoSave from "@pages/workflowManagement/useAutoSave";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useTaskNode = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -22,6 +23,7 @@ const useTaskNode = (props) => {
   const { t } = useTranslation();
   const textareaRef = useRef(null);
   const [searchParams] = useSearchParams();
+  const { getControlPermission } = useControlPermissionService();
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -99,7 +101,8 @@ const useTaskNode = (props) => {
       isDuplicate.length <= 0 &&
       !isIntegratorDuplicateNode
     ) {
-      autoSaveRenameTaskNode(props?.data?.id, trimmedText);
+      const textToPass = trimmedText?.trim()?.toLowerCase()?.includes(DOT) ? initialText : trimmedText;
+      autoSaveRenameTaskNode(props?.data?.id, textToPass);
     }
     const textarea = textareaRef.current;
     if (textarea) {
@@ -177,7 +180,8 @@ const useTaskNode = (props) => {
     checkRightClick,
     textareaRef,
     selectedStudyId,
-    taskInstanceId
+    taskInstanceId,
+    getControlPermission
   };
 };
 
