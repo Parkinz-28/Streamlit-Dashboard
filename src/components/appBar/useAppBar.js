@@ -203,7 +203,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if (isDirty) {
+    if (isDirty || isAggregatorPanelDirty) {
       setAnchorEl(null);
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }
