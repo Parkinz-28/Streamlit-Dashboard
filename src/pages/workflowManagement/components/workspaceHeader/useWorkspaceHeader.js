@@ -14,12 +14,13 @@ import { UPDATE_TIME_SUBSCRIPTION } from "@core/services/dataService/workSpace/s
 import { getPublishedButtonStatus, updateIsPublished, setSelectedNodeDetails, controlPanelClose, setControlPanelDirty } from "../store/workspaceSlice";
 import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
-import { GET_LAST_CANVAS_SEEN } from "@core/services/dataService/workSpace/queries";
+import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
 import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
+import { taskExecutionStatus } from "@core/enums";
 
 const useWorkspaceHeader = (props) => {
   const [selectedStudyData, setSelectedStudyData] = useState([]);
@@ -43,6 +44,7 @@ const useWorkspaceHeader = (props) => {
   const [canvasHistory] = useMutation(CANVAS_HISTORY)
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
+  const [ getNodeDetails ] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' });
  
   const invalidTaskDuplicateNodes = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
@@ -270,7 +272,23 @@ const useWorkspaceHeader = (props) => {
     setOpenExportCanvasPopup(false);
   }
 
-  const handlePublishDialog = () => {
+  const handlePublishDialog = async() => {
+    let filteredNodes = [];
+    await getNodeDetails({
+      variables: { workspaceId: workSpaceId, projectId: urlProjectId },
+    }).then((res) => {
+      const nodeDetails = res?.data?.fn_get_saved_nodes_details || [];
+      filteredNodes = nodeDetails.filter(
+        (node) =>
+          node.execution_status === taskExecutionStatus.Calculating ||
+          node.execution_status === taskExecutionStatus.Queued ||
+          node.execution_status === taskExecutionStatus.Initiated
+      );
+    });
+    if (filteredNodes.length) {
+      displayErrorSnackBar(t("NodeIsCalculating"));
+      return;
+    }
     if(invalidTaskDuplicateNodes?.length > 0){
       displayErrorSnackBar(t("DuplicateNodeErrorPublishMsg"));
       return;
