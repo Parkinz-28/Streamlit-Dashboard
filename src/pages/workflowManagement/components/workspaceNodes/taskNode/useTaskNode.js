@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
-import { NODE_TEXT, ID } from "@core/constants";
+import { NODE_TEXT, ID, DOT } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useAutoSave from "@pages/workflowManagement/useAutoSave";
 
@@ -76,6 +76,11 @@ const useTaskNode = (props) => {
         displayErrorSnackBar(t("NameAlreadyTaken"))
         setText(initialText);
       }
+    } else if (
+      text?.trim()?.toLowerCase()?.includes(DOT)
+    ) {
+      displayErrorSnackBar(t("DISALLOWEDNAME"))
+      setText(initialText);
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {

@@ -210,9 +210,9 @@ const FirstTableSelector = (props) => {
   const dispatch = useDispatch();
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
-  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId);
-
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.arresterTableAccess.accessId);
+  
   const {  setSourceNodeId,
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
@@ -320,7 +320,7 @@ const FirstTableSelector = (props) => {
                         "value",
                         index
                       );
-                      dispatch(setIsDirtyArresterTable(true));
+                      hasAccessPermission && dispatch(setIsDirtyArresterTable(true));
                     }}
                     hasTooltips={true}
                   />
@@ -399,7 +399,7 @@ const FirstTableSelector = (props) => {
                               "value",
                               index
                             );
-                            dispatch(setIsDirtyArresterTable(true));
+                            hasAccessPermission && dispatch(setIsDirtyArresterTable(true));                         
                           }}
                         ></HvInputWrapper>
                       </div>

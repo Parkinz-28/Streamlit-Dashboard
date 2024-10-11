@@ -41,7 +41,7 @@ const useComputingTaskControlPanel = (props) => {
 
   const getNodes = useSelector((workspaceManagementSlice)=> workspaceManagementSlice.workSpaceSaveInfo.reactFlowInstance.getNodes);
 
-  const disableMMntAddParameterBtn = !getNodes().filter(
+  const disableMMntAddParameterBtn = !getNodes()?.filter(
     (v) => v.type === NODE_TASK && v.data.taskName !== MINMAXTOLERANCES
   ).length;
 

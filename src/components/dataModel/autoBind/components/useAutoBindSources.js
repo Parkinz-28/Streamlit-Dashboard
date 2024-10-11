@@ -107,7 +107,6 @@ const useAutoBindSources = (props) => {
             return;
         };
         dispatch(updateSource({ selectedNode, precedence }));
-        loadParameters();
     };
     const onDeleteSourceNode = (node) => {
         dispatch(deleteSource(node));

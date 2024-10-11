@@ -217,14 +217,21 @@ const ProjectDashboard = (props) => {
     archiveBtn: {
       cursor: "default",
     },
-    stagingBtn: {
+    noAccessPermission: {
+      fontSize: '12px',
+      fontWeight: 700,
+      marginRight: '10px',
+      borderRadius: "2px",
+      cursor: "default !important"
+    },
+    haveAccessPermission: {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
       borderRadius: "2px",
       "&:hover": {
         filter: "brightness(95%)"
-      },
+      }
     },
     stageBtnArchived: {
       fontSize: '12px',
@@ -412,7 +419,8 @@ const ProjectDashboard = (props) => {
                 )}
                  {
                  <HvButton
-                  className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
+                  className={projectInfo?.projectStatus !== ARCHIVED ? (
+                    hasAccessPermission ? classes.haveAccessPermission : classes.noAccessPermission) : classes.stageBtnArchived}
                   onClick={() => {
                     if (projectInfo?.projectStatus !== ARCHIVED) {
                       openStagePopUp();

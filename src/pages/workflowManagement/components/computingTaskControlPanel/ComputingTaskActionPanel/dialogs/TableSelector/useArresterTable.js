@@ -201,7 +201,7 @@ const useArresterTable = (props) => {
    */
   const onInsertValuesClick = () => {
     if (Object.keys(selectedArresterTableRecord).length > 0) {
-      dispatch(setInitialGeneralData({ general_inputs: arrestInputJSON, sipl_and_lipl_inputs: siplandliplinputs, currentSharingParam, selectedArresterTableRecord, inputMetaData: tempInputMetaData}));
+      dispatch(setInitialGeneralData({ general_inputs: arrestInputJSON, sipl_and_lipl_inputs: siplandliplinputs, currentSharingParam, selectedArresterTableRecord, inputMetaData: tempInputMetaData, initInputData: initArresterInputData}));
       dispatch(addArresterTableRecord());
       dispatch(updateArresterTableData({initArresterInputData : initArresterInputData,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, sipl_lipl_margins: siplandliplMargins, air_clearance: siplandliplAirClearance, inputMetaData: tempInputMetaData, isDirty:isDirtyArresterTable}));
       dispatch(setToggleTableArresterWindow(false));

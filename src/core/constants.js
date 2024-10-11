@@ -315,7 +315,7 @@ export const GETARRESTERTABLE_URL_ENDPOINT = "/v1.4/r1.0.0/ArresterTable";
 export const GETEXPORTTOCSV_URL_ENDPOINT =
   "/ExportParamInfoToCSV/ExportParamInfoToCSV";
 export const FORMULA_VALUE_TOOLTIP = 8;
-export const MIN_CHAR_INPUT_LIMIT_DMT = 14;
+export const MIN_CHAR_INPUT_LIMIT_DMT = 10;
 export const MIN_CHAR_OUTPUT_LIMIT_DMT = 20;
 export const CURRENTSHARE_URL = "/v1.4/r1.0.0/CurrentShare";
 export const ENERGYFACTOR = "energyFactor";
@@ -591,7 +591,7 @@ export const PARAMETER_KEY_Q = "Q";
 export const PARAMETER_KEY_P = "P";
 export const VALIDATION_ERROR = "Validation error";
 export const SKIPPED_PARAMS_REASON = {
-  invalidSourceParam : "Data binding failed.",
+  invalidSourceParam : "Source or target parameter is missing",
   invalidTargetParam : "Source or target parameter is missing",
   incompatible : "Source and target parameter types are incompatible",
   invalidUIType : "Checkbox and dropdown bindings are not supported",

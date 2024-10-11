@@ -110,4 +110,5 @@ export const AccessData = {
     addParamSec: { accessId: "AddParamSec", accessType: AccessType.enablement },
     removeVecParam: { accessId: "remove-vec-parameter", accessType: AccessType.enablement },
     templateManagementBtn: { accessId: "template-management-btn", accessType: AccessType.visibility }, 
+    bannerSettingsBtn: { accessId: "banner-settings-btn", accessType: AccessType.visibility }, 
 }

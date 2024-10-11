@@ -24,6 +24,7 @@ const useOutdatedContextUpdate = (props) => {
   const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
+  const isEyeCanvasPublished = useSelector((store) => store.workspaceStore.isEyeCanvasPublished);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -80,6 +81,7 @@ const useOutdatedContextUpdate = (props) => {
     isProjectArchived,
     handleCreateVersion,
     isViewerRole,
+    isEyeCanvasPublished
   };
 };
 

@@ -152,7 +152,7 @@ const useAutoBind = () => {
                         if(map?.source_type === INTEGRATOR[0]){
                             const [columnKey] = map?.source_param_path?.split('.'); 
                             const selectedSource = selectedSourceNodes?.find((node)=>{ return node?.sourceInstance?.selectedColumnKey  === columnKey}) || [];
-                            aliasPath = `${selectedSource?.sourceInstance?.selectedColumn}.${map?.target_param_key_displayname}`
+                            aliasPath = `${selectedSource?.sourceInstance?.selectedColumn}.${map?.source_param_key_displayname}`
                         }
                         bindingsToBeProcessed.push({
                             groupKey: targetGroupKey,

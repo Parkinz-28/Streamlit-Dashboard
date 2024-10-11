@@ -63,6 +63,7 @@ const useAppBar = () => {
   const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
+  const hasAccessPermissionBannerSettingsBtn = getControlPermissionWithoutContextOutdated(AccessData.bannerSettingsBtn.accessId); 
 
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
@@ -153,6 +154,7 @@ const useAppBar = () => {
     variables: { projectid: projectId || null },
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
+      console.log('SubscriptionData:',data);
       dispatch(loadPermissions({...data, projectId: projectId}))
     }
   }); 
@@ -201,7 +203,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if (isDirty) {
+    if (isDirty || isAggregatorPanelDirty) {
       setAnchorEl(null);
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }
@@ -220,9 +222,22 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    if(isDirty || isAggregatorPanelDirty){
+      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+        Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
+        dispatch(controlPanelClose());
+        dispatch(setControlPanelDirty(false));
+        dispatch(setAggregatorPanelDirty(false));
+      }});
+    }
+    else {
+      Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    }
   }
 
+  const navigateToBannerDashboard = () => {
+    Navigate(`/${ROUTECONSTANT.BannerSettings}`)
+  }
   /**
    * Redirect to Role Management page
    */
@@ -231,7 +246,7 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
   return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate,
-    hasAccessPermissionTemplateBtn
+    hasAccessPermissionTemplateBtn, navigateToBannerDashboard, hasAccessPermissionBannerSettingsBtn
    }
 };
 
