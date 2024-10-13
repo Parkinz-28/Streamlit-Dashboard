@@ -54,7 +54,6 @@ import {
     setWorkSpaceChangesDoneBy,
     setReleaseNotesAndOutputStatus,
     setUpdatePullClicked,
-    setPublishDialog,
     onHomeClicked,
     setIsStudyClicked,
     setIsPublishButtonClicked,
@@ -195,7 +194,6 @@ const useWorkSpaceCanvas = () => {
         isIntregtorClick: false,
         isAggregatorPanel: false,
     };
-    const publishButtonClicked = workSpaceSliceInfo.openPublishDialog;
     const [clicked, setClicked] = useState(initialClickedData);
     const [selectedInegratorBtnData, setSelectedInegratorBtnData] = useState({});
     const navigationNode = useSelector((state) => state.workspaceStore.setNavigationNode);
@@ -1616,8 +1614,6 @@ const useWorkSpaceCanvas = () => {
                 });
                 dispatch(setSelectedNodeDetails(navigationNode));
                 dispatch(updateNavigationNodeDetails({}));
-            } else if (workSpaceSliceInfo.isPublishButtonClicked && publishButtonClicked === false) {
-                dispatch(setPublishDialog(true));
             } else if(workSpaceSliceInfo.isDashboardButtonClicked) {
                 Navigate(`/${ROUTECONSTANT.ProjectLanding}/${urlProjectId}`);
                 resetDefaults();
