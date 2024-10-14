@@ -39,7 +39,7 @@ const CreatedHistoryView = (props) => {
                     <HvTypography>
                         {t("CreatedProject")}
                     </HvTypography>
-                    < HvTypography className={styling.resourceNameStyle}>
+                    < HvTypography className={styling.resourceNameStyle} id="historyProject-name">
                         {props?.auditTracingData?.updated_values?.project_name?.new}
                     </HvTypography>
                 </HvDialogContent >) : (
@@ -48,7 +48,7 @@ const CreatedHistoryView = (props) => {
                         <HvTypography>
                             {t("CreatedProject")}
                         </HvTypography>
-                        < HvTypography className={styling.resourceNameStyle}>
+                        < HvTypography className={styling.resourceNameStyle} id="historyProject-name">
                             {props?.auditTracingData?.updated_values?.project_name?.new}
                         </HvTypography>
                     </HvDialogContent>
@@ -76,4 +76,4 @@ CreatedHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default CreatedHistoryView;
+export default React.memo(CreatedHistoryView);

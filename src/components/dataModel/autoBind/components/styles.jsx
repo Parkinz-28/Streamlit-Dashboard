@@ -51,7 +51,7 @@ const useStyles = makeStyles((theme) => ({
     flexGrow: 3
   },
   rightMargin: {
-    marginRight: "10px",
+    marginRight: "9px",
     position: 'relative',
     top: '9px'
   },
@@ -91,15 +91,14 @@ const useStyles = makeStyles((theme) => ({
   },
    bindedStationDispaly: {
     height: 16,
-    width: 17,
+    width: 16,
     marginLeft: "4px",
-    marginTop: "9px",
+    marginTop: "8px",
     backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
     borderRadius: 2,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    marginRight: "-6px",
     fontSize: '8px'
   },
   flexDisplay: {
@@ -117,7 +116,8 @@ const useStyles = makeStyles((theme) => ({
       padding: 5,
     },
     "& .HvListItem-root": {
-      padding: 0,
+      paddingLeft: 4,
+      marginBottom: 4
     },
     "& .inputBorderContainer": {
       backgroundColor: "none",
@@ -171,9 +171,13 @@ const useStyles = makeStyles((theme) => ({
   },
   paraInputIcon: {
     width: "30px",
-    paddingTop: "2px",
+    height: "30px"
   },
   inputDefaultStyle: {
+    width: '50%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
+  },
+  inputDefaultInputStyle: {
     width: '50%',
     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
   },
@@ -261,7 +265,7 @@ const useStyles = makeStyles((theme) => ({
   },
   paramName: {
     position: 'relative',
-    top: '9px',
+    top: '8px',
     left: '10px',
     fontSize: '12px',
     fontWeight: 400,
@@ -322,8 +326,7 @@ const useStyles = makeStyles((theme) => ({
   wrapper: {
     display: 'flex',
     width: '80%',
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    marginBottom: '5px'
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`
   },
   targetValuesInput: {
     width: '40%',
@@ -366,9 +369,10 @@ const useStyles = makeStyles((theme) => ({
   },
   excutedNode: {
     borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
-    paddingLeft: 5,
+    marginLeft: 3,
     display: "flex",
-    height: "31px",
+    height: "20px",
+    marginTop:'6px'
   },
   outdatedStyle: {
     borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
@@ -391,7 +395,6 @@ const useStyles = makeStyles((theme) => ({
   mappingText: {
     position: 'relative',
     bottom: '10px',
-    left: '10px',
     fontSize: '12px',
     fontWeight: 400,
     color: theme.hv.palette.accent.acce1
@@ -418,7 +421,12 @@ const useStyles = makeStyles((theme) => ({
     }
   },
   closeBtn: {
-    marginRight:'10px'
+    width: "30px",
+    paddingRight:'3px',
+    "& .HvIconBase-s":{
+      width: 13,
+      height: 13
+    }
   },
   parameterText: {
     fontSize: '16px',
@@ -427,9 +435,10 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.accent.acce1
   },
   lshapeContainer:{
-    border: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    height: "15px",
-    margin: "9px 0px 0px 0px"
+    borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    display: "flex",
+    height: "20px",
+    margin: "6px 4px"
   },
   incompatibleDefaultStyle: {
     background: theme.hv.palette.accent.acce7,
@@ -483,6 +492,31 @@ const useStyles = makeStyles((theme) => ({
     position:'relative',
     top:'9px',
     marginRight:'3px'
+  },
+  dropdownColumn: {
+    "& .HvBaseDropdown-header": {
+      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`
+    }
+  },
+  columndrodownBox: {
+    width: "79%",
+    margin: "0px 0 0 16px",
+    "&.HvDropdown-selection":{
+      maxWidth: "300 px",
+      marginLeft: "20px"
+    }
+  },
+  sourceDropdown: {
+    margin:'0 0 5px 0'
+  },
+  sourceWrapper: {
+    padding: '7px 0 0 5px',
+    height:'30px'
+  },
+  sourcesDropdown: {
+    width: '79%',
+    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    margin: '0 0 0 16px'
   }
 }));
 

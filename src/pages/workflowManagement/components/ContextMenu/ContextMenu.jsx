@@ -17,6 +17,7 @@ import Popper from "@mui/material/Popper";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
+import useAutoSave from "@pages/workflowManagement/useAutoSave";
 
 import {
   SMALL,
@@ -30,10 +31,12 @@ import {
   NO_TAG,
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
+  COPY_NODES
 } from "@core/constants";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from "@core/controlAccessIds";
+
 const ContextMenu = (props) => {
-  
   const {
     contextNode,
     popperId,
@@ -41,15 +44,10 @@ const ContextMenu = (props) => {
     anchorEl,
     setAnchorEl,
     setFontSize,
-    setSaveButton,
     position,
     setOpenContext,
     openContext,
     handleDropdownClick,
-    deleteNodeConfirmation,
-    setDeleteNodeConfirmation,
-    deletNodeConfirmation,
-    deleteNodeConfirmationClose,
     useCloseIfOutsideWindow,
     dropDownOpen,
     tagStationToNodes,
@@ -57,7 +55,7 @@ const ContextMenu = (props) => {
     setDropDownOpen,
     allSelectedNodes
   } = props;
-
+  const { autoSaveCanvasTextNode } = useAutoSave();
 
   const useStyles = makeStyles((theme) => ({
     dropdown: {
@@ -66,6 +64,15 @@ const ContextMenu = (props) => {
       },
       "& .HvDropDownMenu-container": {
         visibility: "hidden",
+      }
+    },
+    disableRightClick:{
+      /* Added CSS to hide the right click option on canvas */
+      "& .HvBaseDropdown-inputExtensionOpen":{
+        height:'0px'
+      },
+      "& .HvBaseDropdown-anchor":{
+       width:'0px'
       }
     },
     baseContainer: {
@@ -130,9 +137,8 @@ const ContextMenu = (props) => {
   const wrapperRef = useRef(null);
   const element = document.getElementById("dropMenu");
 
-  const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
-  );
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
   useCloseIfOutsideWindow(wrapperRef);
   const stationData = useSelector((store) => store.workspaceStore.stationData);
@@ -194,6 +200,7 @@ const ContextMenu = (props) => {
   else if(isMultiSelection){
     nodeDataList = [
       { label:t("StationTagging"), id: MULTI_SELECTION, showNavIcon: true},
+      { label: t("Copy"), id: COPY_NODES, icon: <Duplicate /> },
       {
         label: t("Delete"),
         id: DELETE_MULTIPLE_TASK,
@@ -210,8 +217,8 @@ const ContextMenu = (props) => {
             id={`textNodeFontSize${i}`}
             onPointerDown={(e) => {
               setFontSize(data.fontSize);
-              setDropDownOpen(false)
-              setSaveButton(false);
+              setDropDownOpen(false);
+              autoSaveCanvasTextNode(contextNode?.id, contextNode?.position.x, contextNode?.position.y, contextNode?.data?.textValue, data.fontSize);
             }}
             className={data.fontSize === BIG ? classes.fontSizeBig : data.fontSize === MID ? classes.fontSizeMid : data.fontSize === SMALL}
           >
@@ -262,12 +269,12 @@ const ContextMenu = (props) => {
   );
 
 
-  const panClass = !isPan ? classes.borderBottomList : "";
-  const rootClass = isMultiSelection ? "" : panClass;
+  const rootClass = !isPan ? classes.borderBottomList : "";
 
   return (
     <>
       <div
+        className={classes.disableRightClick}
         ref={wrapperRef}
         style={{
           left: `${position?.x - 20}px`,
@@ -277,7 +284,7 @@ const ContextMenu = (props) => {
 
         }}
       >
-      { dropDownOpen && <HvDropDownMenu
+      {hasAccessPermission && dropDownOpen && <HvDropDownMenu
           id="dropMenu"
           className={classes.dropdown}
           expanded={openContext}
@@ -299,27 +306,6 @@ const ContextMenu = (props) => {
           }}
         />}
         {isNodeTask || NODE_TEXT ? commonPopper : ""}
-        <ConfirmationDialogView
-          confirmationMsg={deleteNodeConfirmation}
-          reactFlowInstance={props.reactFlowInstance}
-          setConfirmationMsg={setDeleteNodeConfirmation}
-          displaySuccessSnackBar={props.displaySuccessSnackBar}
-          messageId={workSpaceSliceInfo?.conformationPopUpState?.popupMessage}
-          onConfirmation={() => {
-            deletNodeConfirmation();
-            setOpenContext(false);
-            setAnchorEl(false);
-          }}
-          confirmationDialogClose={deleteNodeConfirmationClose}
-          titleId={workSpaceSliceInfo?.conformationPopUpState?.popupTitle}
-          delete={workSpaceSliceInfo?.conformationPopUpState?.delete}
-          defaultButton={
-            workSpaceSliceInfo?.conformationPopUpState?.defaultButton
-          }
-          showCancelButton={
-            workSpaceSliceInfo?.conformationPopUpState?.showCancelButton
-          }
-        />
       </div>
     </>
   );

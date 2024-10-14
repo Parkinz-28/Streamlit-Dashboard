@@ -1,28 +1,27 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
   HvDialogTitle,
   HvDialogContent,
   HvDialogActions,
-  HvButton,
   HvGrid,
   HvTypography,
   HvWarningText,
 } from "@hitachivantara/uikit-react-core";
 
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { ICONS } from "@assets/icons/icons";
+import { EMPTY_VECTOR_VALUES , ADDPARAMSEC } from "@core/constants";
+import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import useVectorGenerator from "./useVectorGenerator";
 import { getFilteredParameters, checkEnabledOptions } from "./vectorGeneratorUtil";
-import { ICONS } from "@assets/icons/icons";
 import InputParametersContainer from "./InputParametersContainer/InputParametersContainer";
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
-import { EMPTY_VECTOR_VALUES , ADDPARAMSEC } from "@core/constants";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessType, AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -35,7 +34,6 @@ const useStyles = makeStyles((theme) => ({
     marginRight: "10px",
     alignItems: "flex-start",
   },
-
   parameterPreviewValuesContainer: {
     width: "90%",
     flexWrap: "wrap",
@@ -118,13 +116,11 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 
-
 const VectorGeneratorView = (props) => {
-  const [paramError, setParamError] = useState(false)
   const { t } = useTranslation();
   const classes = useStyles();
+  const [, setParamError] = useState(false)
   
-  const appStyles = defaultAppStyles();
   const {
     onOKClick,
     onCloseVectorGenerator,
@@ -150,15 +146,14 @@ const VectorGeneratorView = (props) => {
     setIsFormDirty,
     updateAllInputsValidations,
     proptsInputParameterWithType,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleDirtyCheckConfirmation,
     modelInput,
     isViewerRole,
     executionStatusFlag,
     executionStatusFailed,
-    isPublished
+    isPublished,
+    isArchivedOrPublished
   } = useVectorGenerator(props);
+
   const hasAnyParameters = Object.entries(vectorGeneratorSource).length > 0;
   const lastParameterValues = getFilteredParameters(
     proptsInputParameters,
@@ -170,14 +165,16 @@ const VectorGeneratorView = (props) => {
     !isViewerRole &&
     !executionStatusFailed &&
     !executionStatusFlag &&
-    !props.isProjectArchived
+    !isArchivedOrPublished
   );
+  const isAccessable = isViewerRole || !executionStatusFlag || isArchivedOrPublished;
+
   useEffect(() => {
     const id = ADDPARAMSEC;
     const element = document.getElementById(id);
     element?.scrollIntoView();
   }, [lastParameterValues]);
-  const isAccessable = isViewerRole || !executionStatusFlag || props.isProjectArchived;
+  
   let vectorDetails = (
     <div>
       <i className={classes.titleInfo}>{t("noPrameterSelected")}</i>
@@ -186,6 +183,7 @@ const VectorGeneratorView = (props) => {
       <i className={classes.titleInfo}>{t("clickEdit")}</i>
     </div>
   );
+
   if (vectorValues.length > 0) {
     vectorDetails = vectorValues?.map((item) => {
       return (
@@ -212,7 +210,6 @@ const VectorGeneratorView = (props) => {
   }
 
   return (
-    <>
       <HvDialog
         id="cross-btn"
         open={true}
@@ -243,15 +240,12 @@ const VectorGeneratorView = (props) => {
                 onAddParameterInput={onAddParameterInput}
                 onRemoveParameterInput={onRemoveParameterInput}
                 onRemoveParameter={onRemoveParameter}
-                nodes={props.nodes}
-                workspaceId={props.workspaceId}
                 validateInput={validateInput}
                 setVectorGeneratorSource={setVectorGeneratorSource}
                 setInputMetaData={props.setInputMetaData}
                 deleteDataBinding={deleteDataBinding}
                 modelInput={modelInput}
                 modelData={props.modelData}
-                taskLabel={props?.taskLabel}
                 handleShowHideVectorGenerator={props.handleShowHideVectorGenerator}
                 isFormDirty={isFormDirty}
                 setIsFormDirty={setIsFormDirty}
@@ -259,13 +253,15 @@ const VectorGeneratorView = (props) => {
                 proptsInputParameterWithType={proptsInputParameterWithType}
                 isViewerRole={isViewerRole}
                 executionStatusFlag={executionStatusFlag || executionStatusFailed}
-                isProjectArchived={props.isProjectArchived}
+                isProjectArchived={isArchivedOrPublished}
                 setParamError={setParamError}
                 showNoParameters={!hasAnyParameters}
                 isPublished = {isPublished}
-                inputMetaDataDetails={props.inputMetaDataDetails}
               />
-              { !isPublished && !props.isProjectArchived && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButton
+              { !isPublished && !isArchivedOrPublished && !isViewerRole && hasAnyParameters && isAccessable && !executionStatusFailed && <HvButtonWrapper
+                accessId ={AccessData.addParamSec.accessId} 
+                accessType={AccessType.enablement} 
+                andAccess = {isParam}
                 id={ADDPARAMSEC }
                 category="ghost"
                 startIcon={<Add />}
@@ -273,10 +269,9 @@ const VectorGeneratorView = (props) => {
                 onClick={() => {
                   onAddParameter()
                 }}
-                disabled={isParam}
               >
                 {t("AddParameter")}
-              </HvButton>}
+              </HvButtonWrapper>}
             </>
           </HvDialogContent>
         ) : (
@@ -304,13 +299,16 @@ const VectorGeneratorView = (props) => {
             </HvGrid>
           </HvDialogContent>
         )}
-        {props.isProjectArchived || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
+        {isArchivedOrPublished || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
           <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
-            {!hasAnyParameters && lastParameterValues.length === 75 && (<div className={classes.noParam}><img
+            {!hasAnyParameters && (<div className={classes.noParam}><img
               src={ICONS.NOPARAMETERS}
               alt={`${t("NoParametres")}`}
             /></div>)}
-            {!isPreviewMode  && !isPublished && !hasAnyParameters && (lastParameterValues.length === 75 || lastParameterValues.length === 70) && <HvButton
+            {!isPreviewMode  && !isPublished && !hasAnyParameters && <HvButtonWrapper
+              accessId = { AccessData.addParamSec.accessId}
+              accessType={AccessType.enablement} 
+              andAccess = {isParam}
               id="AddParamFirst"
               category="ghost"
               startIcon={<Add />}
@@ -320,7 +318,7 @@ const VectorGeneratorView = (props) => {
               }}         
             >          
               {t("AddParameter")}
-            </HvButton>}
+            </HvButtonWrapper>}
           </div>
         )}
         
@@ -333,27 +331,14 @@ const VectorGeneratorView = (props) => {
             onOKClick={onOKClick}
             isViewerRole={isViewerRole}
             executionStatusFlag={executionStatusFlag}
-            isProjectArchived={props.isProjectArchived}
+            isProjectArchived={isArchivedOrPublished}
           />
         </HvDialogActions>}
       </HvDialog>
-      {openConfirmationModal && (
-        <ConfirmationDialogView
-          onConfirmation={handleDirtyCheckConfirmation}
-          confirmationMsg={openConfirmationModal}
-          setConfirmationMsg={setOpenConfirmationModal}
-          messageId={t("VectorGeneratoreDirtyWarningMsg")}
-        />
-      )}
-    </>
   );
 };
 VectorGeneratorView.propTypes = {
-  isProjectArchived: PropTypes.bool,
   inputMetaDataDetails: PropTypes.object
 };
 
-VectorGeneratorView.defaultProps = {
-  isProjectArchived: false,
-};
 export default React.memo(VectorGeneratorView);

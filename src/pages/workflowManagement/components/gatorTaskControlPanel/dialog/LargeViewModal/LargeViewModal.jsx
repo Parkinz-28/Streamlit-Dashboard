@@ -3,12 +3,10 @@ import PropTypes from "prop-types";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
-  HvButton,
   HvTypography,
   HvDialog,
   HvDialogTitle,
   HvDialogContent,
-  HvTextArea,
   HvDialogActions,
 } from "@hitachivantara/uikit-react-core";
 import { taskNodeTypes } from "@core/enums";
@@ -17,6 +15,8 @@ import { ARCHIVED, DRAFT_NODE, EMPTY_VAL } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { updatevalues } from "../../store/gatorSlice";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -42,10 +42,8 @@ const useStyles = makeStyles((theme) => ({
       },
     },
   },
-  okBtnStyle: {
-    marginRight: "253px",
-  },
   dialogAction: {
+    justifyContent: "center",
     padding: "6px",
     "& .HvButton-ghostDisabled": {
       color: theme.hv.palette.accent.acce1,
@@ -68,12 +66,12 @@ const LargeViewModal = (props) => {
     (appSlice) => appSlice.appPrivileges.isViewerRole
   );
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus);
+  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
   const isReadOnly =
     props.tabelStatus === DRAFT_NODE ||
-    isProjectArchived === ARCHIVED ||
+    isProjectArchived ||
     isViewerRole || props.nodeType === taskNodeTypes.integrator ;
     
     const hasBinding = (item) => {
@@ -100,6 +98,7 @@ const displayDefaultValue = () => {
   }
   return result;
 };
+
   return (
     <div>
       <HvDialog
@@ -131,25 +130,26 @@ const displayDefaultValue = () => {
               );
             }}
           >
-            <HvTextArea
+            <HvTextAreaWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+              andAccess={isReadOnly || isPublished || isCanvasLocked}
               name="body"
               defaultValue={displayDefaultValue}
-              readOnly={isReadOnly || isPublished || isCanvasLocked}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        {!isPublished ? (
+        { 
+        !isPublished && !isReadOnly && !isCanvasLocked? (
           <HvDialogActions className={styling.dialogAction}>
-            <HvButton
+            <HvButtonWrapper {...AccessData.inputPanelAccess}
+              andAccess={isReadOnly || isPublished || isCanvasLocked}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form-gator-table"
               category="ghost"
-              disabled={isReadOnly || isPublished || isCanvasLocked}
             >
               {t("OK")}
-            </HvButton>
+            </HvButtonWrapper>
           </HvDialogActions>
         ) : (
           <></>

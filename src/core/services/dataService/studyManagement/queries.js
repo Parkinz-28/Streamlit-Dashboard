@@ -71,3 +71,27 @@ query GetComputingTask($id : Int!) {
     computing_timeout_unit
   }
 }`;
+
+export const ALL_TEMPLATE_DATA = gql`
+  query GetPredefinedTemplate {
+    view_predefined_templates_management(where: {is_deleted: { _eq: false}}){
+      template_id
+      template_name
+      template_desc
+      study_id
+      is_public_template
+      status
+      email_id
+      full_name
+      new_visibility_status
+      template_visibility_request_status
+      created_by
+      updated_at
+    }
+    study {
+      study_id
+      short_name
+      name
+    }
+  }
+`;

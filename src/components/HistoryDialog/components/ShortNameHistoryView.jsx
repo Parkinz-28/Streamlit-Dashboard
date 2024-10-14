@@ -59,4 +59,4 @@ ShortNameHistoryView.propTypes = {
   auditTracingData: PropTypes.object
 };
 
-export default ShortNameHistoryView;
+export default React.memo(ShortNameHistoryView);

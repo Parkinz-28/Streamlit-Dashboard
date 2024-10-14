@@ -15,6 +15,7 @@ import { ERROR_CODE_NO_ACCESS, SNACKBAR_AUTO_HIDE_DURATION } from "@core/constan
 import useApp from "./useApp";
 import { appInsights, reactPlugin } from "@core/AppInsights/appInsights.js";
 import NoAccess from "@pages/noAccess/NoAccessView.jsx";
+import DialogsComponent from '@components/appBar/DialogsComponent';
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
@@ -25,14 +26,14 @@ const useStyles = makeStyles((theme) => ({
     width: "100%",
     float: "left",
     "& .HvHeader-root": {
-      position: "unset"
+      position: "unset",
     }
   },
   mainContainer: {
     position: "relative",
     zIndex: "0",
     flex: 1,
-    overflow: "auto",
+    paddingTop: "1px"
   },
   centerLoading: {
     height: "calc(100vh - 50px)",
@@ -59,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
   },
 }));
 function AppView() {
-  const { isNotAuthorised, loadMainPage, userDetails } = useApp();
+  const { isNotAuthorised, loadMainPage, userDetails, isBannerRole } = useApp();
   const theme = useTheme();
   const classes = useStyles();
   return (
@@ -81,22 +82,21 @@ function AppView() {
       `}
       </style>
       <div className={`${"App"} ${classes.AppStyle}`}>
+      <DialogsComponent />
         {(loadMainPage || window.location.pathname === ERROR_CODE_NO_ACCESS) && (
           <AuthenticatedTemplate>
-            {!isNotAuthorised && (
-              <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
-                <header className={`${classes.header}`}>
-                  <AppBarView />
-                </header>
-              </HvSnackbarProvider>
-            )}
+            <HvSnackbarProvider className={classes.messageStyle} autoHideDuration={SNACKBAR_AUTO_HIDE_DURATION}>
+              <header className={`${classes.header}`}>
+                <AppBarView />
+              </header>
+            </HvSnackbarProvider>
           </AuthenticatedTemplate>
         )}
         <main className={classes.mainContainer}>
           {userDetails !== null ? (
             loadMainPage ? (
               <AuthenticatedTemplate>
-                <AppRoutes isNotAuthorised={isNotAuthorised} />
+                <AppRoutes isNotAuthorised={isNotAuthorised} isBannerRole={isBannerRole} loadMainPage={loadMainPage} />
               </AuthenticatedTemplate>
             ) : (
               window.location.pathname !== ERROR_CODE_NO_ACCESS ?

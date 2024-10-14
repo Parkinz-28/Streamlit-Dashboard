@@ -329,6 +329,7 @@ export const getInputCheckError = (item, errorRule, isVectorValidationRequired, 
 }
 
 export const getRangeCheckError = (value, errorRule) => {
+  if(value === EMPTY_VALUE) return [];
   let parsedValue = parseFloat(value);
   const isValueINF = value === INF || value === NEGATIVE_INF;
   const isValidvalue =
@@ -688,4 +689,14 @@ export const objectFilteringAndSorting = (obj) => {
     orderedResult[key] = result[key];
   });
   return orderedResult;
+};
+
+export const getMetaDataKey = (inputMetaDataDetails) => {
+  return Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
+    ? "V1"
+    : `V${
+        parseInt(
+          Object.keys(inputMetaDataDetails?.aliases)?.pop()?.replace("V", "")
+        ) + 1
+      }`;
 };

@@ -17,18 +17,45 @@ import {
   SHORT_NAME_SCHEMA,
   ENTER,
   PROJECT_UNIQUENESS_CHECK,
-  ONSHORE
+  ONSHORE,
+  PENDING_APPROVAL,
+  PUBLIC,
+  PRIVATE,
+  ARCHIVED,
+  APPROVED, 
+  PENDING
 } from "@core/constants";
 import { GET_COUNTRIES, GET_ENVIRONMENTS, GET_CONFIGURATIONS } from "@core/services/dataService/shared/queries";
 import { GET_ALL_PROJECTS, GET_PINNED_PROJECTS } from "@core/services/dataService/projects/queries";
 import { RemoveDOMElement } from "@core/utilities/regex";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { projectConfigClickHandle } from "@pages/workflowManagement/components/store/workspaceSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useCreateNewProject = (props) => {
+  const { t } = useTranslation();
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated } = useControlPermissionService();
+  const { isAdministrator, isSuperAdmin } = userRolePermissions;
+  const isAdminOrSuper = (isAdministrator || isSuperAdmin);
+  const [isRequestApprove,setIsRequestApprove] = useState(PENDING);
+  const toggleStatus = ()=> {
+    
+    if(props?.selectedProjectData?.project_visibility_request_status !== PENDING_APPROVAL){
+      return props?.selectedProjectData?.visibility === PUBLIC;
+    }
+    if (isAdminOrSuper){
+      setIsRequestApprove(PENDING);
+      return props?.selectedProjectData?.visibility === PUBLIC;
+    }
+    else if(!isAdminOrSuper) {
+      return props?.selectedProjectData?.new_visibility_status === PUBLIC;
+    } 
+    else return false;
+}
   const [open, setOpen] = useState(false);
-  
-  const { displayErrorSnackBar } = useSnackBarService();
+  const { displayDefaultConfirmation } = useConfirmationService();
+  const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
   const [countryList, setCountryList] = useState([]);
   const [environmentList, setEnvironmentList] = useState([]);
@@ -39,24 +66,30 @@ const useCreateNewProject = (props) => {
   const [studyData, setStudyData] = useState();
   const [createProjectFlag, setCreateProjectFlag] = useState();
   const [studyCount, setStudyCount] = useState();
-  const { t } = useTranslation();
   const countryData = useQuery(GET_COUNTRIES);
   const environmentData = useQuery(GET_ENVIRONMENTS);
   const configurationData = useQuery(GET_CONFIGURATIONS);
-  const [openConfirmationDialog, setConfirmationDialog] = useState(false);
   const { instance } = useMsal();
-  const [defaultValues, setDefaultValue] = useState({});
   const [isConfigChange, setIsConfigChange] = useState(false);
   const [changedContextData, setChangedContextData] = useState(props?.selectedProjectData ? props?.selectedProjectData : []);
-  const [isPublicProject, setIsPublicProject] = useState(props?.selectedProjectData?.visibility &&  props?.selectedProjectData?.visibility === t("Public") ? true : false);
+  const [isPublicProject, setIsPublicProject] = useState(toggleStatus);
+  const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL);
+  const [defaultValues, setDefaultValue] = useState({});
+  const [approveReject,setApproveReject] = useState(true);
+  const [toggle, setToggle] = useState(false);
+  const isPendingApproval = props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL;
+  const isProjectNotArchived = props?.selectedProjectData?.status !== ARCHIVED;
+  const isApprovalRequest = isAdminOrSuper && isProjectNotArchived && isPendingApproval && approveReject;
+  
   const dispatch = useDispatch();
   const isNewProject =
     Object.keys(props?.selectedProjectData || {}).length === 0;
   const checkProjectConfigClicked = useSelector(
       (state) => state.workspaceStore.isProjectConfigClicked
     );
+  const projectRole = useSelector((store) => store.permissionsStore.projectRole);
   
-  const [createNewProject, { loading, error }] = useMutation(CREATE_PROJECT, {
+  const [createNewProject, { loading }] = useMutation(CREATE_PROJECT, {
     refetchQueries: [
       {
         query: GET_ALL_PROJECTS,
@@ -65,8 +98,6 @@ const useCreateNewProject = (props) => {
             filter_status: null,
             filter_fromdate: null,
             filter_todate: null,
-            filter_tags: null,
-            filter_user_ids: null,
           },
           filter_limit: null,
           filter_offset: null,
@@ -82,8 +113,15 @@ const useCreateNewProject = (props) => {
     ],
   });
 
+  useEffect(() => {
+      const parentDiv = document.querySelector('.HvDropdownList-searchContainer');
+      if (parentDiv) {
+        const inputElement = parentDiv.querySelector('input');
+        if (inputElement) inputElement.setAttribute('autocomplete', 'off');
+      }
+  }, [toggle]);
+
   const { data } = useQuery(GET_ALL_STUDY);
-  
   const [getLazyPrivilege, { called, loading: privLoading, data: privData }] = useLazyQuery(
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
@@ -102,9 +140,9 @@ const useCreateNewProject = (props) => {
 
   useEffect(() => {
     if (!loading && data?.study?.length > 0) {
-      const studyData = data?.study.map((item, itemIndex) => {
-        const isSelected =
-          props?.selectedProjectData?.selected_studies?.includes(item.study_id);
+      const selectedStudies = props?.selectedProjectData?.selected_studies || [];
+      const studyData = data?.study.map((item) => {
+        const isSelected = selectedStudies.includes(item.study_id);
         return {
           name: item.name.toUpperCase() === item.short_name.toUpperCase() ? item.name : item.name + " " + "(" + item.short_name + ")",
           checked: isNewProject ? true : isSelected,
@@ -116,57 +154,31 @@ const useCreateNewProject = (props) => {
   }, [data]);
 
   useEffect(()=>{
-    countryData.data?.country.map((data) => {
-      return setCountryList((prevValue) => [
-        ...prevValue,
-        { label: data.country_name, selected: false },
-      ]);
-    });
+    const countryListData = countryData?.data?.country.map(data => ({
+      label: data.country_name,
+      selected: false,
+    }));
+    
+    setCountryList(countryListData);
   },[countryData])
 
   useEffect(() => { 
-    environmentData.data?.environment.map((data) => {
-      return setEnvironmentList((prevValue) => [
-        ...prevValue,
-        { label: data.environment_name, 
-          selected: data.environment_name == ONSHORE
-        }
-      ]);
-    });
-    if (!loading && data?.study?.length > 0) {
-      const studyData = data?.study.map((item, itemIndex) => {
-        const isSelected =
-          props?.selectedProjectData?.selected_studies?.includes(item.study_id);
-        return {
-          name: item.name.toUpperCase() === item.short_name.toUpperCase() ? item.name : item.name + " " + "(" + item.short_name + ")",
-          checked: isNewProject ? true : isSelected,
-          study_id: item.study_id,
-        };
-      });
-      setStudyData(studyData);
-      const defaultEnvironment = addDefaultEnvironment();
-      setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
+    if(environmentData.data?.environment){
+      const newEnvironmentList = environmentData.data.environment.map(data => ({
+        label: data.environment_name,
+        selected: data.environment_name === ONSHORE
+      }));
+      setEnvironmentList(newEnvironmentList);
     }
   }, [environmentData]);
   
   useEffect(() => {
-    configurationData.data?.configuration_station.map((data) => {
-      return setConfigurationList((prevValue) => [
-        ...prevValue,
-        { label: data.configuration_name, selected: false },
-      ]);
-    });
-    if (!loading && data?.study?.length > 0) {
-      const studyData = data?.study.map((item, itemIndex) => {
-        const isSelected =
-          props?.selectedProjectData?.selected_studies?.includes(item.study_id);
-        return {
-          name: item.name.toUpperCase() === item.short_name.toUpperCase() ? item.name : item.name + " " + "(" + item.short_name + ")",
-          checked: isNewProject ? true : isSelected,
-          study_id: item.study_id,
-        };
-      });
-      setStudyData(studyData);
+    if (configurationData.data?.configuration_station){
+      const newConfigurationList = configurationData.data.configuration_station.map(data => ({
+        label: data.configuration_name,
+        selected: false
+      }));
+      setConfigurationList(newConfigurationList);
     }
   }, [configurationData]);
 
@@ -182,81 +194,51 @@ const useCreateNewProject = (props) => {
       Object.keys(props?.selectedProjectData || {}).length !== 0 &&
       countryList?.length > 0 && environmentList?.length > 0 && configurationList?.length > 0
     ) {
-      setDefaultValue({
-        name: props?.selectedProjectData?.project_name,
-        shortName: props?.selectedProjectData?.short_name,
-        stationName: props?.selectedProjectData?.project_stations?.map(
-          (i) => i.station_name
-        ),
-        stationCountry: props?.selectedProjectData?.project_stations?.map(
-          (i) => i.country_name
-        ),
-        stationEnvironment: props?.selectedProjectData?.project_stations?.map(
-          (i) => i.environment_name
-        ),
-        stationConfiguration: props?.selectedProjectData?.project_stations?.map(
-          (i) => i.configuration_name
-        ),
-      });
-      setValue(NAME_SCHEMA, props?.selectedProjectData?.project_name);
-      setValue(SHORT_NAME_SCHEMA, props?.selectedProjectData?.short_name);
-      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
-        setValue("stationName" + index, i.station_name)
-      );
-      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
-        setValue("stationCountry" + index, i.country_name)
-      );
-      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
-        setValue("stationEnvironment" + index, i.environment_name)
-      );
-      props?.selectedProjectData?.project_stations?.forEach((i, index) =>
-        setValue("stationConfiguration" + index, i.configuration_name)
-      );
-
-      const stationData = props?.selectedProjectData?.project_stations;
-      const newStations = stationData?.map((item, index) => {
-                
-        let tempCountryList = countryData.data?.country.map((data) => {
-          return { label: data.country_name, selected: false };
-        });
-        let ind = tempCountryList?.findIndex((val) => {
-          return val.label === item.country_name;
-        });
-        tempCountryList[ind].selected = true;
-
-        let tempEnvironmentList = environmentData.data?.environment.map((data) => {
-          return { label: data.environment_name, selected: false };
-        });
-        let envInd = tempEnvironmentList.findIndex((val) => {
-          return val.label === item.environment_name;
-        });
-        if(envInd >= 0) 
-          tempEnvironmentList[envInd].selected = true;
-
-        let tempConfigurationList = configurationData.data?.configuration_station.map((data) => {
-          return { label: data.configuration_name, selected: false };
-        });
-        let configInd = tempConfigurationList.findIndex((val) => {
-          return val.label === item.configuration_name;
-        });        
-        if(configInd >= 0) 
-          tempConfigurationList[configInd].selected = true ;
-
+      const {project_name, short_name, project_stations } = props.selectedProjectData;
+      const mappedStations = project_stations?.map((station, index) =>{
+        let tempCountryList = countryData.data?.country.map(data=>({
+          label : data.country_name,
+          selected : data.country_name === station.country_name
+        }));
+        let tempEnvironmentList = environmentData.data?.environment.map(data => ({
+          label : data.environment_name,
+          selected : data.environment_name === station.environment_name
+        }));
+        let tempConfigurationList = configurationData.data?.configuration_station.map(data => ({
+          label : data.configuration_name,
+          selected : data.configuration_name === station.configuration_name
+        }));
         return {
-          stationName: item?.station_name,
-          stationCountry: tempCountryList,
-          stationEnvironment: tempEnvironmentList,
-          stationConfiguration: tempConfigurationList,
-        };
+          stationName : station.station_name,
+          stationCountry : tempCountryList,
+          stationEnvironment : tempEnvironmentList,
+          stationConfiguration : tempConfigurationList
+        }
       });
-      setListOfStation([...newStations]);
+      setDefaultValue({
+        name: project_name,
+        short_name: short_name,
+        stationName: project_stations.map(i => i.station_name),
+        stationCountry:  project_stations.map(i => i.country_name),
+        stationEnvironment: project_stations.map(i => i.environment_name),
+        stationConfiguration: project_stations.map(i => i.configuration_name),
+      });
+      setValue(NAME_SCHEMA , project_name);
+      setValue(SHORT_NAME_SCHEMA, short_name);
+
+      project_stations.forEach((station, index)=>{
+        setValue(`stationName${index}`, station.station_name);
+        setValue(`stationCountry${index}`, station.country_name);
+        setValue(`stationEnvironment${index}`, station.environment_name);
+        setValue(`stationConfiguration${index}`, station.configuration_name);
+      });
+      setListOfStation(mappedStations);
     } else {
       const defaultEnvironment = addDefaultEnvironment();
       setListOfStation([{ stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
-    }
-  }, [countryList,environmentList,configurationList]);
+    }             
+  }, [props?.selectedProjectData, countryList,environmentList,configurationList]);
 
-  
   const compareProjectData = ()=>{
     const prevSetting = JSON.stringify(props?.selectedProjectData || []);
     const currSetting  = JSON.stringify(changedContextData);
@@ -369,6 +351,12 @@ const useCreateNewProject = (props) => {
     }
     const defaultEnvironment = addDefaultEnvironment();
     setListOfStation([...stations, { stationName: "", stationCountry: "", stationEnvironment: defaultEnvironment, stationConfiguration: "" }]);
+    
+    // Scrolling to bottom after clicking on add station button
+    const element = document.getElementById("newProjectDetailsDialog")
+    window.requestAnimationFrame(function() {
+      element.scrollTop = element.scrollHeight;
+   });
   };
 
   const addStationName = (event, index) => {
@@ -384,13 +372,17 @@ const useCreateNewProject = (props) => {
   };
 
   const addStationCountry = (value, index) => {
+    let countryChanged = false;
     const newCountry = countryList.map((item) => {
-      if (item.label === value) {
-        return { ...item, label: value, selected: true };
+      if (item.label === value && !item.selected) {
+        countryChanged = true;
+        return { ...item, selected: true };
       }
       return item;
     });
-
+    if(!countryChanged){
+      return;
+    }
     const newStaion = stations.map((item, itemIndex) => {
       if (parseInt(index) === parseInt(itemIndex)) {
         return { ...item, stationCountry: newCountry };
@@ -613,7 +605,7 @@ const useCreateNewProject = (props) => {
 
   //Function to send Study data from to server.
   const onSubmit = (data) => {
-    if (errors.length) {
+    if (errors.length || loading) {
       return;
     }
 
@@ -639,6 +631,7 @@ const useCreateNewProject = (props) => {
               selected_studies:  studiesId,
               visibility: isPublicProject ? t("Public") : t("Private"),
               stations: stationsValue,
+              isRequestApprove: isRequestApprove,
             }
           },
         });
@@ -648,9 +641,16 @@ const useCreateNewProject = (props) => {
     }
     getNewProjectResponse?.then(
       (res) => {
-        props.handleCreateProjectDialog(false, true);
+        const changedVisibility = res?.data?.fn_manage_project[0]?.visibility;
+        if(!isNewProject && isAdministrator && projectRole === null && changedVisibility === PRIVATE) {
+          displaySuccessSnackBar(t("RequestSuccessMessageOnPrivate"));
+          props.handleCreateProjectDialog(false, true, false);
+        }else{
+          props.handleCreateProjectDialog(false, true);
+        };
         if(!checkProjectConfigClicked){ 
           props.allProjectsRefetch();
+          props.assignedToYouProjectsRefetch();
         }
         getLazyPrivilege();
         dispatch(projectConfigClickHandle(false));
@@ -667,10 +667,10 @@ const useCreateNewProject = (props) => {
   const handleCancelDialog = () => {
     if (
       defaultValues.name != getValues(NAME_SCHEMA) ||
-      defaultValues.shortName != getValues(SHORT_NAME_SCHEMA) ||
+      defaultValues.short_name != getValues(SHORT_NAME_SCHEMA) ||
       isDirty === true
     ) {
-      setConfirmationDialog(true);
+      displayDefaultConfirmation({ onSubmitCallBackFn:() => { props.handleCreateProjectDialog();} })
     } else {
       props.handleCreateProjectDialog(false);
       reset();
@@ -682,7 +682,17 @@ const useCreateNewProject = (props) => {
   const handlePublicSwitch = ()=>{
     setIsPublicProject(!isPublicProject);
     setIsDirty(true);
+    if(!isAdminOrSuper) {
+      setIsStandardApproved(!isStandardApproved);
+    }
   }
+
+  const approveRequest = ()=>{
+      setIsPublicProject(!isPublicProject);
+      setIsDirty(true);
+      setIsRequestApprove(!isPublicProject && isApprovalRequest ? APPROVED : PENDING)
+  }
+ 
 
   return {
     open,
@@ -708,8 +718,6 @@ const useCreateNewProject = (props) => {
     environmentList,
     configurationList,
     setIsDirty,
-    openConfirmationDialog,
-    setConfirmationDialog,
     removeStation,
     addStationName,
     addStationCountry,
@@ -726,7 +734,21 @@ const useCreateNewProject = (props) => {
     handlePublicSwitch,
     isPublicProject,
     checkProjectConfigClicked,
-    isConfigChange
+    isConfigChange,
+    isProjectNotArchived,
+    isNewProject,
+    approveRequest,
+    approveReject,
+    setApproveReject,
+    isStandardApproved,
+    isAdminOrSuper,
+    projectRole,
+    loading,
+    isAdministrator,
+    setToggle,
+    getControlPermissionWithoutContextOutdated,
+    setIsRequestApprove,
+    isApprovalRequest
   };
 };
 

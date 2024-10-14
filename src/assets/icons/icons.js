@@ -14,6 +14,7 @@ import Fit from "./Fit.svg";
 import Function from "./Function.svg";
 import Grid from "./Grid.svg";
 import History from "./History.svg";
+import GridstarSetting from "./GridstarSetting.svg"
 import Information from "./Information.svg";
 import Input from "./Input.svg";
 import InputandOutput from "./InputandOutput.svg";
@@ -133,6 +134,18 @@ import InputIcon from "./InputIcon.svg";
 import OutputIcon from "./OutputIcon.svg";
 import TSEIconHistory from "./TSEIconHistory.svg";
 import SaveTemplateDisable from "./SaveTemplateDisable.svg";
+import Members from "./Members.svg";
+import TaskUpgrads from "./TaskUpgrade.svg";
+import UserMember from "./UserMember.svg";
+import TemplateImage from "./TemplateImg.svg";
+import Users from "./Users.svg";
+import RejectButtonIcon from "./RejectButtonIcon.svg";
+import ApproveButtonIcon from "./ApproveButtonIcon.svg";
+import Ampersand from "./Ampersand.svg";
+import Play from "./Play.svg";
+import TickIconGreen from "./TickIconGreen.svg";
+import CloseIconRed from "./CloseIconRed.svg";
+import People from "./People.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -157,6 +170,7 @@ export const ICONS = {
   FUNCTION: Function,
   GRID: Grid,
   HISTORY: History,
+  GRIDSTARSETTING: GridstarSetting,
   INFORMATION: Information,
   INPUT: Input,
   INPUTANDOUTPUT: InputandOutput,
@@ -270,4 +284,16 @@ export const ICONS = {
   OUTPUTICON: OutputIcon,
   TSEICONHISTORY: TSEIconHistory,
   SAVETEMPLATEDISABLE: SaveTemplateDisable,
+  MEMBERS: Members,
+  USERMEMBER: UserMember,
+  TEMPLATEIMAGE:TemplateImage,
+  TASK_UPGRAD: TaskUpgrads,
+  USERS: Users,
+  AMPERSAND: Ampersand,
+  PLAY: Play,
+  CROSS_ICON: RejectButtonIcon,
+  TICK_ICON: ApproveButtonIcon,
+  TICK_ICON_NOCIRCLE: TickIconGreen,
+  CROSS_ICON_NOCIRCLE: CloseIconRed,
+  PEOPLE_ICON: People
 };

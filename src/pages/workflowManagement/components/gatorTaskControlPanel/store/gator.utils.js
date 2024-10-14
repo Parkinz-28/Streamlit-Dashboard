@@ -132,3 +132,33 @@ export const clearInputForGatorTable = (
   });
   return obj;
 };
+
+const checkKeyIsPresent = (keysToCheck, key) => {
+  return keysToCheck.includes(key)
+}
+
+const matchKeys = (keysToUpdate, gatorValues) => {
+  let newObj = {};
+  keysToUpdate.forEach(key => {
+    if (gatorValues.hasOwnProperty(key)) {
+      newObj[key] = gatorValues[key];
+    }
+  });
+  return newObj;
+}
+
+
+export const getUpdatedAliases = (gatorValues, keysToUpdate, aliasesList) => {
+  const matchedObject = matchKeys(keysToUpdate, gatorValues);
+  if (Object.keys(matchedObject).length) {
+    const data = {...aliasesList};
+    for (const key in matchedObject){
+      if(matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes("[[")){
+        const aliasKey = matchedObject[key]["value"]?.replace("[[", "").replace("]]", "");
+        delete data[aliasKey];
+      }
+    }
+    return data;
+  }
+  else { return aliasesList }
+}

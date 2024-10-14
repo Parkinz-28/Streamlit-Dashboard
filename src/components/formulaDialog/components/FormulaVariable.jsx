@@ -1,9 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import {
-  HvButton,
   HvEmptyState,
-  HvInput,
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
@@ -13,10 +11,10 @@ import { ICONS } from "@assets/icons/icons";
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, AMPERSAND, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
+import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { useTranslation } from "react-i18next";
+import { HvInputWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function FormulaVariable(props) {
   const {
@@ -29,9 +27,7 @@ function FormulaVariable(props) {
     sourceNodeName,
     setSourceNodeName,
     bindingPopupVisibility,
-    selectedTaskNodeDetails,
-    availableNodesForBinding,
-    workSpaceId,
+    label,
     boundDataCallBack,
     removeVariableCLickHandler,
     updateVariableName,
@@ -45,16 +41,14 @@ function FormulaVariable(props) {
     bindedPathValue,
     displayEdit,
     handleBindNavigation,
-    openNavigationConfirmation,
-    setOpenNavigationConfirmation,
     isFormulaBinding,
     setIsFormulaBinding,
-    closingFormulaPopup,
     isPublished,
+    setSourceNodeId,
+    sourceNodeId,
   } = useFormulaVariable(props);
+
   const isNew = props.isNew;
-  
-  const { t } = useTranslation();
   const theme = useTheme();
   const useStyles = makeStyles((theme) => ({
     bindingButton: {
@@ -112,7 +106,6 @@ function FormulaVariable(props) {
       width: 90,
     },
     inputDefaultStyles: {
-      height: 32,
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",
@@ -154,15 +147,14 @@ function FormulaVariable(props) {
   return (
     <>
       <div className={classes.overallSectionStyles}>
-        <HvInput
+        <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
           onInput={(event) => updateVariableName(event)}
           onBlur={props.validateAllVariables}
           value={props.variableDetails?.name ?? ""}
-          readOnly={!isNew}
-        ></HvInput>
+        ></HvInputWrapper>
         {props.variableDetails?.isBinding ? (
           <>
             <HvTooltip
@@ -184,7 +176,7 @@ function FormulaVariable(props) {
                   }
                 }}
               >
-                {AMPERSAND}
+                <img alt="binded-value" src={ICONS.AMPERSAND} />
               </HvTypography>
             </HvTooltip>
             <HvTooltip
@@ -208,7 +200,7 @@ function FormulaVariable(props) {
           </>
         ) : (
           <div className={classes.variableValueSectionStyles}>
-            <HvButton
+            <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
               className={classes.bindingButton}
               category="ghost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
@@ -217,26 +209,25 @@ function FormulaVariable(props) {
                 {bindingPopupVisibility(true)}
               }}
               tabIndex={-1}
-            ></HvButton>
-            <HvInput
+            ></HvButtonWrapper>
+            <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
               disableClear={true}
               inputProps={{ autoComplete: "off" }}
               className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
               value={props.variableDetails?.value ?? ""}
               onInput={(event) => updateVariableValue(event)}
-              readOnly={!isNew}
             />
           </div>
         )}
         {isNew && (
-          <HvButton
+          <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
             icon
             aria-label="removeVariable"
             onClick={removeVariableCLickHandler}
             id="removeVariable"
           >
             <Close />
-          </HvButton>
+          </HvButtonWrapper>
         )}
       </div>
       {isNew && props.variableDetails?.errors && (
@@ -248,6 +239,8 @@ function FormulaVariable(props) {
       )}
       {openDataBindingDialog && (
         <DataBindingView
+          setSourceNodeId={setSourceNodeId}
+          sourceNodeId={sourceNodeId}
           openDataBindingDialog={openDataBindingDialog}
           setOpenDataBindingDialog={setOpenDataBindingDialog}
           unitValue={unitValue}
@@ -256,8 +249,7 @@ function FormulaVariable(props) {
           setBindingItemData={setBindingItemData}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
-          isMMT={false}
-          taskLabel={selectedTaskNodeDetails?.data?.label}
+          taskLabel={label}
           boundDataCallBack={boundDataCallBack}
           title={props.variableDetails?.name ?? ""}
           valueType={FLOAT}
@@ -270,22 +262,9 @@ function FormulaVariable(props) {
         displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setOpenDataBindingDialog}
-        setUnitValue={setUnitValue}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        targetTaskId={selectedTaskNodeDetails?.data?.taskId}
       />
-      {openNavigationConfirmation && (
-        <ConfirmationDialogView
-          confirmationMsg={openNavigationConfirmation}
-          setConfirmationMsg={setOpenNavigationConfirmation}
-          onConfirmation={closingFormulaPopup}
-          messageId={t("FormulaDialogClosingMessage")}
-        />
-      )}
     </>
   );
 }

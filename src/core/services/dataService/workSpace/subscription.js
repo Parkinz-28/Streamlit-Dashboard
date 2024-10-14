@@ -21,6 +21,7 @@ export const GET_NODE_STATUS_ID = gql`
         task_instance_id
 
         workspace_id
+        type
       }
     }
   }
@@ -49,6 +50,9 @@ subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatori
       family_name
       given_name
     }
+    invalid_task_nodes(where: {type: {_eq: "duplicate"}}) {
+      workspace_id
+    }
     workspace_updated_at{
       updated_at
     }
@@ -72,3 +76,19 @@ subscription GetBanner {
     is_active
   }
 }`;
+
+export const GET_CONTROL_PERMISSIONS = gql`subscription GetUIPermissions($projectid: Int) {
+  fn_get_ui_permissions(args: {projectid: $projectid}) {
+    app_role
+    project_role
+    permissions_jsonb
+  }
+}`;
+
+export const GET_EDGES = gql`
+subscription GetWorkspaceEdges($workspace_id: Int!) {
+  workspace: workspace_by_pk(workspace_id: $workspace_id) {
+    edges: workspace_jsonb(path: "edges")
+  }
+}
+`

@@ -1,22 +1,24 @@
 import React from "react";
 import {
-  HvButton,
   HvDialog,
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
-  HvTextArea,
   HvTypography,
-  HvDropdown,
   HvLabel,
   HvTag,
+  HvButton,
+  HvTextArea,
+  HvDropdown,
 } from "@hitachivantara/uikit-react-core";
 import { Next } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import useSelectStageDialog from "./useSelectStageDialog";
 import { Controller } from "react-hook-form";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const SelectStageDialog = (props) => {
   const useStyles = makeStyles((theme) => ({
@@ -184,15 +186,14 @@ const SelectStageDialog = (props) => {
     control,
     parseStatus,
     parseStatusMessage,
-    openIsDirtyConfirmationWindow,
-    setOpenIsDirtyConfirmationWindow,
-    handleOKClick,
     setIsDirty,
     publishedStudyData,
     setNoteValue
   } = useSelectStageDialog(props);
   const classes = useStyles();
   const { t } = useTranslation();
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermissionChangeStage = getControlPermissionWithoutContextOutdated(AccessData.changeStage.accessId);
 
   const DropdownColor = ({ label, backgroundColor, textColor, status }) => {
     return (
@@ -254,7 +255,7 @@ const SelectStageDialog = (props) => {
                   className={classes.labelText}
                   id='present-stage'
                 />
-                <HvButton
+                <HvButtonWrapper {...AccessData.changeStage}
                   category="ghost"
                   className={classes.stageBtn}
                   style={{
@@ -264,7 +265,7 @@ const SelectStageDialog = (props) => {
                   id='present-stage-btn'
                 >
                   {projectInfo?.groupName}
-                </HvButton>
+                </HvButtonWrapper>
               </div>
 
               <div className={classes.iconStyle}>
@@ -301,6 +302,7 @@ const SelectStageDialog = (props) => {
                         rootList: classes.dropDownList,
                       }}
                       placeholder={t("SelectStatePlaceholder")}
+                      disabled={!hasAccessPermissionChangeStage}
                     />
                   )}
                 />
@@ -313,7 +315,7 @@ const SelectStageDialog = (props) => {
                 <HvTextArea
                   label={t("NoteLabel")}
                   placeholder={t("NoteDescription")}
-                  id={"note"}
+                  id={"selected-stage-note"}
                   status={parseStatus(name)}
                   rows={4}
                   statusMessage={parseStatusMessage(name)}
@@ -322,6 +324,7 @@ const SelectStageDialog = (props) => {
                     setIsDirty(true);
                     setNoteValue(value);
                   }}
+                  readOnly={!hasAccessPermissionChangeStage}
                 />
               )}
             />
@@ -353,21 +356,15 @@ const SelectStageDialog = (props) => {
               type="submit"
               id={"submit-btn-stage"}
               onClick={handleSubmit(onSubmit)}
+              disabled={!hasAccessPermissionChangeStage}
             >
               {t("SubmitBtnLabel")}
             </HvButton>
           </HvDialogActions>
         </form>
       </HvDialog>
-      {openIsDirtyConfirmationWindow && (
-        <ConfirmationDialogView
-          onConfirmation={handleOKClick}
-          confirmationMsg={openIsDirtyConfirmationWindow}
-          setConfirmationMsg={setOpenIsDirtyConfirmationWindow}
-        />
-      )}
     </div>
   );
 };
 
-export default SelectStageDialog;
+export default React.memo(SelectStageDialog);

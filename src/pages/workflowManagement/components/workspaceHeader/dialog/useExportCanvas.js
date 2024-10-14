@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { getToken } from "@core/services/authService/authService";
-import { sasApiRequest } from "@core/services/authService/authConfig";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getExportCanvasToCSV } from "@core/services/executionService/exportToCsvRequest";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 import { useLazyQuery } from "@apollo/client";
@@ -11,6 +11,7 @@ import { useParams } from "react-router-dom";
 import { CONTENT_TYPE, DOWNLOAD_TEXT, HIDDEN_TEXT, UNINITIALISED } from "@core/constants";
 import { REPLACEBACKSLASH } from "@core/utilities/regex";
 
+
 const useExportCanvas = (props) => {
     const [isLoading, setIsLoading] = useState(false);
     const [isCheckAll, setIsCheckAll] = useState(false);
@@ -18,7 +19,7 @@ const useExportCanvas = (props) => {
     const workspaceId = useSelector((store) => store.workSpaceSaveInfo.workSpaceId);
     const { instance } = useMsal();
     const workSpaceSliceInfo = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
-    const { urlProjectId, studyShortName, projectStage } = useParams();
+    const { urlProjectId, studyShortName } = useParams();
     const [showAlertMsg, setShowAlertMsg] = useState(false);
     const [isIndeterminate,setIsIndeterminate] = useState(false);
     const [isAggregatorCheckAll, setIsAggregatorCheckAll] = useState(false);
@@ -28,6 +29,8 @@ const useExportCanvas = (props) => {
     const [selectedAggreItems, setSelectedAggreItems] = useState();
     const [isAggregatorCheckboxClick, setIsAggregatorCheckboxClick] = useState(true)
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+    const projectStage = useSelector((state) => state.workspaceStore?.selectedProject?.projectStage);
+
     const projectName = useSelector(
         (state) => state.workspaceStore.selectedProject?.projectName
       );
@@ -73,7 +76,7 @@ const useExportCanvas = (props) => {
         
     }
     const onExportClick = () => {
-        const updatedStageName = projectStage?.split('_')?.map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
+        const updatedStageName = projectStage?.name;
          const aggregatorName = selectedAggreItems?.filter((item) =>  item.selectedItem).map((item) => ({
             "aggregatorTaskInstanceId": item.aggregator_instance_id,
             "aggregatorTableId": item.aggregator_table_id,
@@ -95,7 +98,7 @@ const useExportCanvas = (props) => {
           "gatorTaskInstanceInfo": aggregatorName
         }
         setIsLoading(true);
-        getToken(instance, sasApiRequest).then((data) => {
+        getToken(instance, utilityServiceApiRequest).then((data) => {
             let token = data?.accessToken;
             getExportCanvasToCSV(token, payload)
             .then((response) => {

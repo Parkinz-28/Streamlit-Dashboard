@@ -3,6 +3,7 @@ import { makeStyles } from "@mui/styles";
 const useStyles = makeStyles((theme) => ({
   mainWrapper: {
       height: "calc(100vh - 50px)",
+      overflow:'hidden'
   },
   loaderContainerPostion: {
       position: "fixed",
@@ -41,7 +42,6 @@ const useStyles = makeStyles((theme) => ({
       height: "100%",
   },
   wrapperStyle: {
-      height: "calc(100vh - 100px)",
       width: "100%",
       display: "flex",
       flexDirection: "row",
@@ -59,6 +59,9 @@ const useStyles = makeStyles((theme) => ({
       top: "auto !important",
   },
   visible: {
+      height: "100%",
+      display: "flex",
+      flexDirection: "column",
       "&:focus-visible": {
           outline: "none",
       },
@@ -67,6 +70,14 @@ const useStyles = makeStyles((theme) => ({
       right: 500,
       position: "absolute",
       height: "calc(100% - 55px)",
+  },
+  variantTestStyle: {
+    "& .HvTypography-normalText": {
+      lineHeight: "21px !important"
+    },
+    "& .HvActionContainer-closeAction":{
+      display: "none"
+    }
   },
 }));
 

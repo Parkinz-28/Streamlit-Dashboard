@@ -14,6 +14,8 @@ import InputParameterValue from "../InputParameterValue/InputParameterValue";
 import { resolveAlias } from "../vectorGeneratorUtil";
 import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   parameterMainContainer: {
@@ -95,6 +97,7 @@ const InputParametersContainer = (props) => {
   const sourceParameterNames = Object.entries(vectorGeneratorSource).sort(([key1,value1],[key2,value2])=>value1?.order - value2?.order);
   const proptsInputParameterWithType = props.proptsInputParameterWithType;
   const [isFocus , setIsFocus] = useState(false);
+
   const Parameters = sourceParameterNames.map(([parameterName,value], index) => {
     const isLastParameterIndex = sourceParameterNames.length - 1;
     const hasError = Object.keys(formErrors).length > 0 ;
@@ -127,8 +130,6 @@ const InputParametersContainer = (props) => {
             <>
               <InputParameterValue
                 key={parameterName + index}
-                nodes={props.nodes}
-                workspaceId={props.workspaceId}
                 parameterValue={parameterValue}
                 displayValue={displayValue}
                 parameterValuseErrors={parameterValuseErrors}
@@ -144,7 +145,6 @@ const InputParametersContainer = (props) => {
                 deleteDataBinding={props.deleteDataBinding}
                 modelInput={props.modelInput}
                 modelData={props.modelData}
-                taskLabel={props?.taskLabel}
                 handleShowHideVectorGenerator={
                   props.handleShowHideVectorGenerator
                 }
@@ -159,7 +159,6 @@ const InputParametersContainer = (props) => {
                 isFocus = {isFocus}
                 setIsFocus = {setIsFocus}
                 isPublished = {props.isPublished}
-                
               />
             </>
           );
@@ -200,7 +199,8 @@ const InputParametersContainer = (props) => {
           </div>
           <div className={classes.parameterClose}>
             {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
-            <HvButton
+            <HvButtonWrapper {...AccessData.removeVecParam}
+              id = "remove-vec-parameter"
               category="ghost"
               icon
               onClick={() => {
@@ -208,7 +208,7 @@ const InputParametersContainer = (props) => {
               }}
             >
               <CloseXS iconSize="S"></CloseXS>
-            </HvButton>
+            </HvButtonWrapper>
            }
           </div>
         </div>
@@ -264,7 +264,7 @@ InputParametersContainer.propTypes = {
   showNoParameters: PropTypes.bool,
   setParamError: PropTypes.func,
   isPublished: PropTypes.bool,
-  inputMetaDataDetails: PropTypes.object
+  formErrors: PropTypes.object
 };
 
 InputParametersContainer.defaultProps = {

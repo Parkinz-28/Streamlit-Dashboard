@@ -4,36 +4,26 @@ import { projectStatus } from "@core/enums";
 
 const initialState = {
   projectIconClick: false,
-  isWorkSpaceSavedOrNot: true,
   isControlPanelChangesSaved: false,
   workSpaceId: "",
   reactFlowInstance: {},
-  saveButton: null,
-  removeUnsavedEdges: null,
   setTaskNodeFunc: null,
   saveDraftFunction: null,
   copiedNodeStatus: "Not saved",
   conformationPopUpState: { popupMessage: "", popupTitle: "", delete: false },
   majorVersion: null,
+  isContextOutdated: false, 
   allVersions: [],
   selectedDropDownVersion: "",
   selectedDropdownVersionWorkspace: "",
   showVersionPopup: false,
-  getInitialEdges: [],
-  createEdgesFunction: null,
-  deleteEdgesFunction: null,
-  discardDraftFunction: null,
-  handleEdgesOnEdit: null,
   isPublished: false,
   integratorResourceData: {},
   showFormulaIcon: false,
   overRideFlag: false,
   versionClick: false,
   versionClose: false,
-  handleSaveFunc: null,
   studyStatus: "",
-  saveEdgesInStorage: null,
-  getEdgesFromStorage: null,
   copiedNodeCurrentStatus: "",
   isCurrentVersionPublished: false,
   isAggregatorPanelOpen: false,
@@ -51,12 +41,29 @@ const initialState = {
   updatePullClicked: false,
   openPublishDialog: false,
   integratorStatusNode: [],
+  isHomeButtonClicked:false,
+  isDashboardButtonClicked: false,
+  isPublishButtonClicked: false,
+  isStudyClicked: false,
+  invalidTaskDuplicateNodes: [],
 };
 
 export const workspaceManagementSlice = createSlice({
   name: "workSpaceSaveInfo",
   initialState,
   reducers: {
+    setInvalidTaskDuplicateNodes: (state,action) => {
+      state.invalidTaskDuplicateNodes = action.payload;
+    },
+    setIsStudyClicked: (state,action) => {
+      state.isStudyClicked = action.payload;
+    },
+    setIsPublishButtonClicked: (state,action) => {
+      state.isPublishButtonClicked = action.payload;
+    },
+    setIsDashboardButtonClicked: (state,action) => {
+      state.isDashboardButtonClicked = action.payload;
+    },
     setWorkspaceUsedBy: (state,action) => {
       state.workspaceUsedBy_UUID = action.payload;
     },
@@ -66,9 +73,6 @@ export const workspaceManagementSlice = createSlice({
     setProjectIconClick: (state, action) => {
       state.projectIconClick = action.payload;
     },
-    setWorkSpaceStatus: (state, action) => {
-      state.isWorkSpaceSavedOrNot = action.payload;
-    },
     setControlPanelStatus: (state, action) => {
       state.isControlPanelChangesSaved = action.payload;
     },
@@ -77,12 +81,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setCanvasInstance: (state, action) => {
       state.reactFlowInstance = action.payload;
-    },
-    saveButton: (state, action) => {
-      state.saveButton = action.payload;
-    },
-    removeUnsavedEdges: (state, action) => {
-      state.removeUnsavedEdges = action.payload;
     },
     setTaskNodeFunc: (state, action) => {
       state.setTaskNodeFunc = action.payload;
@@ -100,6 +98,7 @@ export const workspaceManagementSlice = createSlice({
       state.allVersions = action.payload;
       const versionRecord = action.payload.find((version) =>
         (version?.version_num === state.majorVersion));
+      state.isContextOutdated = versionRecord?.workspace?.is_context_outdated
       state.isCurrentVersionPublished = versionRecord?.current_status === CURRENT || versionRecord?.current_status === OUTDATED;
     },
     setMajorVersion: (state, action) => {
@@ -113,21 +112,6 @@ export const workspaceManagementSlice = createSlice({
     },
     setShowVersionPopup: (state, action) => {
       state.showVersionPopup = action.payload;
-    },
-    getInitialEdges: (state, action) => {
-      state.getInitialEdges = action.payload;
-    },
-    createEdgesFunction: (state, action) => {
-      state.createEdgesFunction = action.payload;
-    },
-    deleteEdgesFunction: (state, action) => {
-      state.deleteEdgesFunction = action.payload;
-    },
-    discardDraftFunction: (state, action) => {
-      state.discardDraftFunction = action.payload;
-    },
-    handleEdgesOnEdit: (state, action) => {
-      state.handleEdgesOnEdit = action.payload;
     },
     setIsPublished: (state, action) => {
       state.isPublished = action.payload;
@@ -147,17 +131,8 @@ export const workspaceManagementSlice = createSlice({
     setVersionClose: (state, action) => {
       state.versionClose = action.payload;
     },
-    handleSaveFunc: (state, action) => {
-      state.handleSaveFunc = action.payload;
-    },
     setStudyStatus: (state, action) => {
       state.studyStatus = action.payload;
-    },
-    saveEdgesInStorage: (state, action) => {
-      state.saveEdgesInStorage = action.payload;
-    },
-    getEdgesFromStorage: (state, action) => {
-      state.getEdgesFromStorage = action.payload;
     },
     setCopiedNodeCurrentStatus: (state, action) => {
       state.copiedNodeCurrentStatus = action.payload;
@@ -165,10 +140,6 @@ export const workspaceManagementSlice = createSlice({
     removeDeletedVersion: (state, action) => {
       const filteredList = state.allVersions.filter((versionItem) => versionItem.version_num !== state.majorVersion);
       state.majorVersion = filteredList[0]?.version_num;
-      state.isWorkSpaceSavedOrNot = true;
-    },
-    setIsAggregatorPanelOpen: (state, action) => {
-      state.isAggregatorPanelOpen = action.payload
     },
     setHomeButtonClicked: (state, action) => {
       state.homeButtonClicked = action.payload
@@ -182,11 +153,8 @@ export const workspaceManagementSlice = createSlice({
     setOutdatedPopupStatus: (state,action) => {
       state.outdatedPopupStatus = action.payload;
     },
-    setSavedWorkspace: (state,action) => {
-      state.savedWorkspace = action.payload;
-    },
     disableAllButtonsInWorkSpace: (state,action) => {
-      state.workspaceOutdated = projectStatus.ARCHIVED
+      state.workspaceOutdated = projectStatus.Archived.toUpperCase()
     },
     resetButtons: (state,action) => {
       state.workspaceOutdated = ""
@@ -209,19 +177,27 @@ export const workspaceManagementSlice = createSlice({
     },
     integratorStatus:(state,action) =>{
       state.integratorStatusNode = action.payload;
+    },
+    onHomeClicked:(state,action)=>{
+      state.isHomeButtonClicked = action.payload
     }
   },
 });
 
 export const {
+  invalidTaskDuplicateNodes,
+  setInvalidTaskDuplicateNodes,
+  isStudyClicked,
+  setIsStudyClicked,
+  setIsPublishButtonClicked,
+  isPublishButtonClicked,
+  isDashboardButtonClicked,
+  setIsDashboardButtonClicked,
   setProjectIconClick,
-  setWorkSpaceStatus,
   setControlPanelStatus,
   setWorkspaceId,
   setCanvasInstance,
   setSelectedNode,
-  saveButton,
-  removeUnsavedEdges,
   setTaskNodeFunc,
   saveDraftFunction,
   checkCopiedNodeStatus,
@@ -230,29 +206,19 @@ export const {
   setMajorVersion,
   setSelectedDropdownVersion,
   setShowVersionPopup,
-  getInitialEdges,
-  discardDraftFunction,
-  deleteEdgesFunction,
-  createEdgesFunction,
-  handleEdgesOnEdit,
   setIsPublished,
   setIntegratorResourceData,
   displayFormulaIcon,
   setOverideFlag,
   setVersionClick,
   setVersionClose,
-  handleSaveFunc,
   setStudyStatus,
-  saveEdgesInStorage,
-  getEdgesFromStorage,
   setCopiedNodeCurrentStatus,
   removeDeletedVersion,
-  setIsAggregatorPanelOpen,
   setHomeButtonClicked,
   setOutdatePopup,
   setWorkspaceUpdatedAt,
   setOutdatedPopupStatus,
-  setSavedWorkspace,
   disableAllButtonsInWorkSpace,
   resetButtons,
   setonClickDiscardButton,
@@ -263,7 +229,8 @@ export const {
   setUpdatePullClicked,
   setPublishDialog,
   integratorStatus,
-  setSelectedDropdownVersionWorkspace
+  setSelectedDropdownVersionWorkspace,
+  onHomeClicked
 } = workspaceManagementSlice.actions;
 
 export default workspaceManagementSlice.reducer;

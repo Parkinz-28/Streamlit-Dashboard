@@ -12,28 +12,30 @@ import {
   HvContainer,
   HvTag,
   HvTooltip,
-  HvOverflowTooltip
+  HvOverflowTooltip,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-
 import { ICONS } from "@assets/icons/icons";
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useProjectDashboard from "./useProjectDashboard";
 import {
   Tool,
   Archives,
   Reset,
   ArchiveDropUp,
+  Forwards,
+  Home,
+  LogOut
 } from "@hitachivantara/uikit-react-icons";
 import { projectStatus } from "@core/enums";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-
 import { v4 as uuidv4 } from "uuid";
 import { CreateNewProject } from "@pages/projectManagement/components";
-import { PROJECT_HISTORY, ARCHIVE, UNARCHIVE, ROLE_PRIVILEGES, PRIVATE, HARMONICS_STUDY, ARCHIVED } from "@core/constants";
-import { checkPrivileges } from "@core/utilities/privileges";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
+import { PROJECT_HISTORY, PENDING_VISIBILITY, HARMONICS_STUDY, ARCHIVED ,UNARCHIVE, EXIT_PROJECT, OWNER} from "@core/constants";
 import SelectStageDialog from "./dialog/SelectStageDialog";
+import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
+import { AccessData } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const ProjectDashboard = (props) => {
   const theme = useTheme();
@@ -43,26 +45,21 @@ const ProjectDashboard = (props) => {
     selectedStudies,
     handleStudyCardClick,
     projectInfo,
+    redirectToAllProject,
     openEditProject,
     handleCreateProjectDialog,
     selectedProjectData,
     handleProjectConfig,
     openPanel,
-    openConfirmationModal,
-    setOpenConfirmationModal,
-    handleArchiveUpdate,
-    roles,
-    openHistoryDialog,
-    closeHistoryDialog,
     openStageWindow,
     openStagePopUp,
     setOpenStageWindow,
-    openProjectHistory,
-    auditData,
-    auditLastSeen,
-    auditInitialData,
-    auditResponse,
     viewPublish,
+    handleProjectMember,
+    openProjectMemberWindow,
+    closeMemberDialog,
+    isProjectMember,
+    projectRole
   } = useProjectDashboard(props);
 
   const useStyles = makeStyles((theme) => ({
@@ -135,13 +132,11 @@ const ProjectDashboard = (props) => {
       marginLeft: "4px",
     },
     appBorder: {
-      borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-      height: 55,
       alignItems: "center",
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
       maxWidth: "100%",
-      padding: "10px 10px",
+      padding: "16px",
     },
     displayProjectName: {
       fontSize: "20px",
@@ -154,9 +149,16 @@ const ProjectDashboard = (props) => {
     displayName: {
       fontSize: "20px",
       fontWeight: 400,
-      width: "150px",
+      maxWidth: "250px",
       lineHeight: "30px",
       color: theme.hv.palette.accent.acce1,
+      "@media (max-width: 767px)": {
+        maxWidth: "150px"
+      },
+      "@media (min-width: 980px)": {
+        maxWidth: "100%"
+      },
+      
     },
     fadedStyle: {
       fontSize: "20px",
@@ -175,9 +177,15 @@ const ProjectDashboard = (props) => {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
+      "& .MuiBreadcrumbs-separator":{
+        marginLeft:"0px"
+      }
     },
     tagDisable: {
       cursor: "default",
+    },
+    projectMember: {
+      margin: "0px 10px 0px 10px"
     },
     loadingStyle: {
       position:'fixed',
@@ -209,13 +217,21 @@ const ProjectDashboard = (props) => {
     archiveBtn: {
       cursor: "default",
     },
-    stagingBtn: {
+    noAccessPermission: {
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
+      borderRadius: "2px",
+      cursor: "default !important"
+    },
+    haveAccessPermission: {
+      fontSize: '12px',
+      fontWeight: 700,
+      marginRight: '10px',
+      borderRadius: "2px",
       "&:hover": {
-        background: theme.hv.palette.atmosphere.atmo3,
-      },
+        filter: "brightness(95%)"
+      }
     },
     stageBtnArchived: {
       fontSize: '12px',
@@ -235,6 +251,12 @@ const ProjectDashboard = (props) => {
     optionStyle: {
       width: "150px",
       lineHeight: "33px"
+    },
+    leaveProjectbtnStyle: {
+      width: "150px",
+      lineHeight: "33px",
+      color: theme.hv.palette.semantic.sema4,
+      borderTop:  `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
     },
     publishDetails: {
       display:'flex',
@@ -275,10 +297,22 @@ const ProjectDashboard = (props) => {
     },
     versionDetails: {
       height:'20px'
-    }
+    },
+    homeButton:{
+      padding:"0px",
+      minWidth:"0px",
+      "& .HvButton-startIcon":{
+        marginLeft: "0px"
+      } 
+    },
   }));
+
   const classes = useStyles();
   const uid = uuidv4();
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.stageButton.accessId);
+  const { isSuperAdmin, isViewer } = userRolePermissions;
+
   const breakPointsArray = [
     { minWidth: 1180, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
@@ -291,27 +325,34 @@ const ProjectDashboard = (props) => {
     label: <HvTypography className={classes.optionStyle}>{t("ProjectHistoryLabel")}</HvTypography>,
     icon: <Reset />,
   }
+  const leaveProjectButton = {
+    id: EXIT_PROJECT,
+    label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
+    icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
+  };
 
-  const dropDownMenus = !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
-  ? [
-    projectHistoryButton
-    ]
-    :
-  [
-    projectHistoryButton,
-    
-    projectInfo?.projectStatus === projectStatus?.ARCHIVED
-      ? {
-          id: UNARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("UnarchiveLabel")}</HvTypography>,
-          icon: <ArchiveDropUp />,
-        }
-      : {
-          id: ARCHIVE,
-          label: <HvTypography className={classes.optionStyle}>{t("Archive")}</HvTypography>,
-          icon: <Archives />,
-        },
-  ];
+  const unArchivedButton = {
+    id: UNARCHIVE,
+    label: <HvTypography className={classes.optionStyle} id="unarchive-label">{t("UnarchiveLabel")}</HvTypography>,
+    icon: <ArchiveDropUp />,
+  }
+  const archivedButton= {
+    id: ARCHIVED,
+    label: <HvTypography className={classes.optionStyle} id="archive-label">{t("Archive")}</HvTypography>,
+    icon: <Archives />,
+  }
+
+  const isArchived = projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase();
+  let dropDownMenus = [projectHistoryButton];  
+  if(isSuperAdmin || isProjectMember){
+    if(isSuperAdmin || (!isViewer && projectRole === OWNER)){
+      const archiveUnArchive = isArchived ? unArchivedButton : archivedButton;
+      dropDownMenus = [...dropDownMenus, archiveUnArchive]
+    }
+    if(isProjectMember){
+      dropDownMenus=[...dropDownMenus,leaveProjectButton]
+    }
+  }
 
   return (
     <>
@@ -321,24 +362,29 @@ const ProjectDashboard = (props) => {
         <>
           <HvContainer className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
-              <HvTypography
-                className={classes.displayProjectName}
-                variant="highlight"
-                id="project-name"
-              >
-                <HvOverflowTooltip  className={projectInfo?.projectStatus === projectStatus?.ARCHIVED
-                    ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
-                <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
-                  {projectInfo?.shortName?.toUpperCase()}
+              <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb" id="breadCrumbs-forward">
+                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} id="home-icon" />
+                <div>
+                <HvTypography
+                  className={classes.displayProjectName}
+                  variant="highlight"
+                  id="project-name"
+                >
+                  <HvOverflowTooltip  className={projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase()
+                      ? classes.fadedStyle: classes.displayName} data = {projectInfo?.projectName} placement= "top" ></HvOverflowTooltip>
+                  <HvTypography variant="highlight" id="short-name" className={classes.shortName}>
+                    {projectInfo?.shortName?.toUpperCase()}
+                  </HvTypography>
+                  <HvTag
+                    classes={{ disabled: classes.tagDisable }}
+                    disabled={PENDING_VISIBILITY.includes(projectInfo?.visibility)}
+                    label={projectInfo?.visibility}
+                    id="visibility-tag"
+                    className={classes.statusTag}
+                  />
                 </HvTypography>
-                <HvTag
-                  classes={{ disabled: classes.tagDisable }}
-                  disabled={projectInfo?.visibility === PRIVATE}
-                  label={projectInfo?.visibility}
-                  id="visibility-tag"
-                  className={classes.statusTag}
-                />
-              </HvTypography>
+                </div>
+              </Breadcrumbs>
               <div>
                 <HvButton
                   variant="ghost"
@@ -346,14 +392,22 @@ const ProjectDashboard = (props) => {
                   onClick={() => handleProjectConfig()}
                   id="config-button"
                 >
-                  {t("ProjectConfig")}
+                  {t("Configuration")}
+                </HvButton>
+                <HvButton
+                  variant="ghost"
+                  startIcon={<img alt="users" src={ICONS.MEMBERS} className={classes.projectMember} />}
+                  onClick={() => handleProjectMember()}
+                  id="member-button"
+                >
+                  {t("UsersFilter")}
                 </HvButton>
                 <HvButton
                   category="semantic"
                   className={classes.splitter}
                   id="splitter"
                 ></HvButton>
-                {projectInfo?.projectStatus === projectStatus?.ARCHIVED && (
+                {projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
                     category="semantic"
@@ -363,16 +417,16 @@ const ProjectDashboard = (props) => {
                     {t("ArchivedLabel")}
                   </HvButton>
                 )}
+                 {
                  <HvButton
-                  className={projectInfo?.projectStatus !== ARCHIVED ? classes.stagingBtn : classes.stageBtnArchived}
-                  disabled={
-                    !checkPrivileges(roles, ROLE_PRIVILEGES.EDIT_PROJECT)
-                  }
+                  className={projectInfo?.projectStatus !== ARCHIVED ? (
+                    hasAccessPermission ? classes.haveAccessPermission : classes.noAccessPermission) : classes.stageBtnArchived}
                   onClick={() => {
                     if (projectInfo?.projectStatus !== ARCHIVED) {
                       openStagePopUp();
                     }
                   }}
+                  disabled = {!hasAccessPermission}
                   style={{
                     background: projectInfo?.projectStage?.background_color,
                     color: projectInfo?.projectStage?.fore_color,
@@ -381,6 +435,7 @@ const ProjectDashboard = (props) => {
                 >
                   {projectInfo?.groupName}
                 </HvButton>
+                  }
                 <HvDropDownMenu
                   className={classes.moreActionsButton}
                   placement="left"
@@ -391,7 +446,7 @@ const ProjectDashboard = (props) => {
                   disablePortal={true}
                   keepOpened={false}
                   dataList={dropDownMenus}
-                  id="dropdown-menus"
+                  id="project-dropdown-menus"
                 />
               </div>
             </div>
@@ -484,35 +539,17 @@ const ProjectDashboard = (props) => {
               isProjectConfigClick={true}
             />
           )}
-          {openConfirmationModal && (
-            <ConfirmationDialogView
-              isArchive={true}
-              onConfirmation={() => {
-                handleArchiveUpdate();
-              }}
-              confirmationMsg={openConfirmationModal}
-              setConfirmationMsg={setOpenConfirmationModal}
-              defaultButton={true}
-              titleId={"ArchiveConfirmationTitle"}
-              messageId={"ArchiveConfirmationMsg"}
-            />
-          )}
-          {openHistoryDialog && (
-            <HistoryDialogView
-              openHistoryDialog={openHistoryDialog}
-              closeHistoryDialog={closeHistoryDialog}
-              title={t("ProjectHistoryLabel")}
-              openProjectHistory={openProjectHistory}
-              auditData={auditData}
-              auditLastSeen={auditLastSeen}
-              auditInitialData={auditInitialData}
-              auditResponse={auditResponse}
-            />
-          )}
           {openStageWindow && (
             <SelectStageDialog
               openStageWindow={openStageWindow}
               setOpenStageWindow={setOpenStageWindow}
+            />
+          )}
+          {openProjectMemberWindow && (
+            <ProjectMemberDialog
+              openProjectMemberWindow={openProjectMemberWindow}
+              closeMemberDialog={closeMemberDialog}
+              archived = {projectInfo?.projectStatus}
             />
           )}
         </>

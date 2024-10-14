@@ -27,7 +27,8 @@ function FormulaExpression(props) {
     handleAutoSuggestion,
     handlingSuggestionClick,
     suggestionList,
-    hideSuggestions
+    hideSuggestions,
+    setToggle
     } = useFormulaExpression(props);
 
   const isLastParameter = props.index + 1 === props.expressionList.length;
@@ -128,7 +129,7 @@ function FormulaExpression(props) {
       },
     },
     hasErrorStyle: {
-      height: "20px",
+      minHeight: "20px",
       justifyContent: "flex-start",
       "& .HvEmptyState-messageContainer": {
         color: theme.hv.palette.accent.acce3,
@@ -149,7 +150,7 @@ function FormulaExpression(props) {
     },
     errorInputStyle: {
       border: `1px solid ${theme.hv.palette.accent.acce3}`,
-      width: 380,
+      width: 347,
       marginRight: 4,
     },
     gridContainer: {
@@ -237,6 +238,7 @@ function FormulaExpression(props) {
           id={props.expressionDetails?.expressionName}
           classes={{ rootList: classes.rootDropdown }}
           placeholder="Select parameter..."
+          onToggle={(e, open) => setToggle(open)}
         ></HvDropdown>
         {isNew && (
           <HvButton

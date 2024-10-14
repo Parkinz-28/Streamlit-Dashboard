@@ -64,4 +64,4 @@ TitleHistoryView.propTypes = {
   auditTracingData: PropTypes.object
 };
 
-export default TitleHistoryView;
+export default React.memo(TitleHistoryView);

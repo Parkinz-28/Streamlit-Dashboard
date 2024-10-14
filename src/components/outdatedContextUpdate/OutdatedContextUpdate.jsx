@@ -15,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useOutdatedContextUpdate from "./useOutdatedContextUpdate";
 import { REMOVE_MOD_SUFFIX } from "@core/utilities/regex";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { AccessData } from '@core/controlAccessIds';
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -84,10 +86,13 @@ const OutdatedContextUpdate = (props) => {
     isCanvasLocked,
     isProjectArchived,
     handleCreateVersion,
-    isViewerRole
+    isViewerRole,
+    isEyeCanvasPublished
   } = useOutdatedContextUpdate(props);
   const classes = useStyles();
   const { t } = useTranslation();
+  const {getControlPermissionWithoutContextOutdated}= useControlPermissionService()
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.submitBtnUpdate.accessId);
 
   const getColor = (item) => {
     return item?.startsWith("mod_") ? "sema20" : "";
@@ -98,6 +103,7 @@ const OutdatedContextUpdate = (props) => {
         open={openOutdatedContextPopup}
         className={classes.dialogPopUp}
         onClose={closeContextPopup}
+        id = "canvas-obsolete-popup"
       >
         <HvDialogTitle
           customIcon={<img alt="dialog-info" src={ICONS.INFO} />}
@@ -244,7 +250,7 @@ const OutdatedContextUpdate = (props) => {
           </div>
         </HvDialogContent>
         {
-          isPublished && isCanvasLocked && !isProjectArchived && !isViewerRole &&
+          isPublished && isCanvasLocked && !isProjectArchived && !isViewerRole && !isEyeCanvasPublished &&
           <HvDialogActions className={classes.dialogActionsBorder}>
             <>
               <HvButton
@@ -273,12 +279,12 @@ const OutdatedContextUpdate = (props) => {
               >
                 {t("Cancel")}
               </HvButton>
-              <HvButton type="submit" 
+              {hasAccessPermission && <HvButton type="submit" 
               id={"submit-btn-update"} 
               onClick={contextUpdate}
               >
                 {t("updateBtnTitle")}
-              </HvButton>
+              </HvButton> }
             </>
           </HvDialogActions>
         ) : <></>}

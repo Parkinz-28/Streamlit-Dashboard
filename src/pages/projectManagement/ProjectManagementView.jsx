@@ -1,43 +1,38 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import PropTypes from "prop-types";
 import {
   HvButton,
   HvContainer,
   HvGrid,
   HvInput,
   HvTypography,
-  HvDropdown,
+  HvDropdown
 } from "@hitachivantara/uikit-react-core";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
 import useProjectManagement from "./useProjectManagement";
-import { ROLE_PRIVILEGES } from "@core/constants";
 import TagFilters from "@components/tagFilters/Filters";
 import { CreateNewProject } from "./components";
 import Projects from "./components/projects/Projects";
-import { ICONS } from "@assets/icons/icons";
-import { checkPrivileges } from "@core/utilities/privileges";
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData } from "@core/controlAccessIds";
 
-function ProjectManagementView(props) {
+function ProjectManagementView() {
   const {
     projectDisplayType,
-    open,
+    openCreateProjectDialog,
     handleCreateProjectDialog,
     searchProjects,
     allProjectsData,
-    initialDisplay,
     searchDisplay,
     changeDetector,
     openFilterComponent,
-    display,
+    displayFilters,
     applyFilterData,
     setApplyFilterData,
     searchValue,
-    usersData,
-    stateData,
-    projectsTagData,
     displayClearAll,
     isPinnedClicked,
     setIsPinnedClicked,
@@ -45,16 +40,27 @@ function ProjectManagementView(props) {
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
-    selectOption,
     filterStatusDetails,
-    roles,
-    getAllProjectNum
+    handleProjectTypeChange,
+    selectProjectTypeOption,
+    getSortingOptionFromLocalStorage,
+    assignedToYouProjectsRefetch,
+    allAssignedToYouProjectsData,
+    assignedToYouProjectsCalled,
+    assignedToYouProjectsLoading,
+    displayNewProjectButton,
+    allPinnedProjectsLoading,
+    allPinnedProjectsData
   } = useProjectManagement();
   const { t } = useTranslation();
   const useStyles = makeStyles((theme) => ({
     container: {
-      padding: "15px 20px 0px 20px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo2,
+      boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
+      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      padding: "16px",
+    },
+    dropdownListContainer: {
+        minWidth: "165px",
     },
     rightBase: {
       display: "flex",
@@ -62,6 +68,8 @@ function ProjectManagementView(props) {
     },
     buttonMargin: {
       margin: "0px 10px",
+      width: "210px",
+      height: "32px"
     },
     containerStyling: {
       padding: "0",
@@ -70,9 +78,12 @@ function ProjectManagementView(props) {
       paddingTop: "10px",
       overflowY: "auto",
       overflowX: "hidden",
+
+      "& .HvEmptyState-root": {
+        height: "50%"
+      }
     },
     gridItemFilterPadding: {
-      paddingTop: "10px",
       overflowY: "auto",
       overflowX: "hidden",
     },
@@ -84,24 +95,48 @@ function ProjectManagementView(props) {
       zIndex: "9",
       background: `${theme.hv.palette.atmosphere.atmo2}`,
     },
-    filterStyles: { paddingBottom: "10px" },
     filterIcon: {
-      marginRight: "12px",
+      marginRight: "8px",
+      "& svg .color0": {
+        fill: displayClearAll ? theme.hv.palette.accent.acce8 : theme.hv.palette.accent.acce1,
+      },
       backgroundColor: `${
-        displayClearAll ? theme.hv.palette.viz.sequential.cviz1_200 : ""
+        displayClearAll ? theme.hv.palette.viz.sequential.cviz2 : ""
       }`,
     },
     projectCount:{
       display: "flex"
     },
     dropdownList: {
-      width: "120px",
+      width: "150px",
       marginLeft: "8px",
-      marginRight: "8px"
+     },
+     filterDropDown:{
+      width: "auto",
+      borderRadius:"2px",
+      height:'32px',
+      "& .HvBaseDropdown-header" : {
+        border:"none",
+        "& .HvBaseDropdown-selection" : {
+          paddingLeft:"8px"
+        }
+
+      },
+      "& .HvBaseDropdown-header:hover" : {
+        border: "none",
+        background: "rgba(65, 65, 65, 0.2)" 
+      },
+      "& .HvDropdown-placeholder" : {
+        fontFamily: "Open Sans",
+        fontSize: "20px",
+        fontWeight: "400",
+        lineHeight: "30px",
+        letterSpacing: "0.36px",
+        textAlign: "left"
+      }
      },
     splitter: {
       borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      marginRight: "16px", 
       padding: 0,
       minWidth: 2,
     },
@@ -111,43 +146,47 @@ function ProjectManagementView(props) {
   }));
 
   const styling = useStyles();
-  const dropdownValues = [
+  const appStyles = defaultAppStyles();
+  const projectSortingDropdownOptions = [
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
+  ];
+  const projectDropdownValues = [
+    { id:"projects", label: t("Projects"), value: t("Projects") },
+    { id:"archived-projects",label: t("Archived Projects"), value: t("Archived Projects") }
   ];
 
   return (
     <>
       <HvContainer className={styling.container}>
-        <HvGrid container className={styling.filterStyles}>
-          <HvGrid xs={6} item>
+        <HvGrid container>
+          <HvGrid xs={12} sm={6} item>
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
-              {t("Projects")}
+                <HvDropdown
+                  id="Project-type"
+                   className={styling.filterDropDown}
+                   classes={{
+                     rootList: styling.dropdownListContainer,
+                   }}
+                  hasTooltips={true}
+                  values={projectDropdownValues.map(item =>
+                  ({
+                    id:item.id,
+                    label: item.label,
+                    value: item.value,
+                    selected: item.value === selectProjectTypeOption
+                  })
+                  )}
+                  onChange={handleProjectTypeChange}
+                  singleSelectionToggle={false}
+                />
               </HvTypography>
-              {initialDisplay ? (
-                allProjectsData?.search_projects.length === 0 ||
-                allProjectsData === undefined ? (
-                  ""
-                ) : (
-                  <HvTypography id="projectLength" variant="sTitle">
-                    ({getAllProjectNum()})
-                  </HvTypography>
-                )
-              ) : allProjectsLoading ? (
-                ""
-              ) : allProjectsData?.search_projects.length === 0 ? (
-                ""
-              ) : (
-                <HvTypography  id="projectLength" variant="sTitle">
-                  ({allProjectsData?.search_projects.length})
-                </HvTypography>
-              )}
             </div>
           </HvGrid>
           <HvGrid item xs={6} className={styling.rightBase}>
-             { checkPrivileges(roles, ROLE_PRIVILEGES.CREATE_PRIVATE_PROJECT) ? (
-              <HvButton
+            {displayNewProjectButton && (
+               <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
                 category="primary"
                 onClick={() => {
@@ -157,40 +196,40 @@ function ProjectManagementView(props) {
               >
                 {" "}
                 {t("NewProject")}
-              </HvButton>
-            ) : (
-              ""
+              </HvButtonWrapper>
             )}
-            {open && (
+            {openCreateProjectDialog && (
               <CreateNewProject
-                open={open}
+                open={openCreateProjectDialog}
                 handleCreateProjectDialog={handleCreateProjectDialog}
                 allProjectsRefetch={allProjectsRefetch}
+                assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
               />
             )}
             <HvInput
-              id="search"
+              id="searchALLProject"
               type="search"
               value={searchValue}
               placeholder="Search"
               onEnter={searchProjects}
               onChange={changeDetector}
-              className={styling.buttonMargin}
               inputProps={{ autoComplete: "off" }}
+              className={`${appStyles.inputDefaultStyle} ${styling.buttonMargin}`}
             />
             <HvButton icon className={styling.filterIcon}>
               <Filters id="filterIcon" onClick={openFilterComponent} />
             </HvButton>
             <HvTypography className={styling.splitter}></HvTypography>
-            <img alt = {""} src={ICONS.SORT} />
             <HvDropdown
             className={styling.dropdownList}
             hasTooltips={true}
-            values={dropdownValues.map(item => 
+            variableWidth
+            id= "projectSortDropDown"
+            values={projectSortingDropdownOptions.map(item => 
               ({
               label: item.label,
               value: item.value,
-              selected: item.value === selectOption
+              selected: item.value === getSortingOptionFromLocalStorage()
             })
             )}          
             onChange={handleChange} 
@@ -198,31 +237,31 @@ function ProjectManagementView(props) {
             />
           </HvGrid>
         </HvGrid>
-        {display && (
+      </HvContainer>
+      <HvGrid
+      item
+      lg={12}
+      >
+        {displayFilters && (
           <TagFilters
-            users={usersData?.search_users_for_assigned_roles}
-            states={stateData}
-            projectTags={projectsTagData?.view_project_tags}
             applyFilterData={applyFilterData}
             setApplyFilterData={setApplyFilterData}
             displayClearAll={displayClearAll}
-            studyTags={props.studyTags}
           />
         )}
-      </HvContainer>
+      </HvGrid>
       <HvGrid
         item
         lg={12}
         className={`${
-          display ? styling.gridItemFilterPadding : styling.gridItemtopPadding
+          displayFilters ? styling.gridItemFilterPadding : styling.gridItemtopPadding
         }`}
       >
         {projectDisplayType === "Grid" ? (
           <Projects
-            initialDisplay={initialDisplay}
             searchDisplay={searchDisplay}
             searchValue={searchValue}
-            display={display}
+            displayFilters={displayFilters}
             isPinnedClicked={isPinnedClicked}
             setIsPinnedClicked={setIsPinnedClicked}
             allProjectsData={allProjectsData}
@@ -231,6 +270,12 @@ function ProjectManagementView(props) {
             allProjectsCalled={allProjectsCalled}
             allProjectsRefetch={allProjectsRefetch}
             filterStatusDetails={filterStatusDetails}
+            assignedToYouProjectsRefetch={assignedToYouProjectsRefetch}
+            allAssignedToYouProjectsData={allAssignedToYouProjectsData}
+            assignedToYouProjectsCalled={assignedToYouProjectsCalled}
+            assignedToYouProjectsLoading={assignedToYouProjectsLoading}
+            allPinnedProjectsLoading={allPinnedProjectsLoading}
+            allPinnedProjectsData={allPinnedProjectsData}
           />
         ) : (
           ""
@@ -241,11 +286,9 @@ function ProjectManagementView(props) {
 }
 
 ProjectManagementView.propTypes = {
-  studyTags: PropTypes.array,
 };
 
 ProjectManagementView.defaultProps = {
-  studyTags: [],
 };
 
 export default React.memo(ProjectManagementView);

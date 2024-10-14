@@ -56,9 +56,6 @@ const useStyles = makeStyles((theme) => ({
     borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
     pointerEvents: "none",
   },
-  tableIconDisabledStyle: {
-    backgroundColor: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
   vectoroutputStyle: {
     "& .HvBaseInput-inputRoot": {
       height: "32px",
@@ -144,7 +141,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     width: 221,
     height: 31,
-    justifyContent: "right",
+    justifyContent: "center",
     background: theme.hv.palette.semantic.sema7,
   },
   disabledBindingBackground:{
@@ -155,6 +152,10 @@ const useStyles = makeStyles((theme) => ({
   },
   outputStyle: {
     textAlign: "right",
+    cursor: 'default',
+    "& .HvBaseInput-input" :{
+      cursor: 'default',
+    }
   },
   accordionContainer: {
     width: "100%",
@@ -217,7 +218,6 @@ const useStyles = makeStyles((theme) => ({
   },
   singleDropDown: {
     width: 221,
-    zIndex: 1,
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "31px",
@@ -225,7 +225,7 @@ const useStyles = makeStyles((theme) => ({
     },
   },
   bodyTextStyles: {
-    color: theme.hv.palette.accent.acce3,
+    color: `${theme.hv.palette.accent.acce3} !important`,
     padding: "5px",
   },
   headerStyles: {
@@ -248,6 +248,15 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: 5,
     position: "relative",
     top: 8,
+    nowrap: 'true'
+  },
+  outputAreaToolTip: {
+   width: 'fit-content'
+  },
+  outputAreaLabelWrapper: {
+    flex: "auto", 
+    paddingLeft: 23, 
+    "& .HvTypography-normalText": { width: 170}
   },
   dataAccordionTable: {
     padding: "0",
@@ -263,12 +272,19 @@ const useStyles = makeStyles((theme) => ({
     display: "flex",
     alignContent: "center",
     flexWrap: "wrap",
-    paddingLeft: 23,
+    marginRight: "4px",
     fontSize: "large",
-    flex: "auto",
-    paddingRight: 23,
-    background: theme.hv.palette.semantic.sema7,
-    marginRight: 8
+    color: theme.hv.palette.accent.acce2,
+    minWidth: "1px",
+    "&:hover": {
+      backgroundColor: "unset"
+  }
+  },
+  bindedBtnStyle: {
+    padding: "0px",
+    "& .HvButton-root": {
+      width: "1px"
+    }
   },
   singleOutTextbox: {
     borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -352,7 +368,7 @@ const useStyles = makeStyles((theme) => ({
   },
   inputPropertyMinMax: {
     marginLeft: 0,
-    paddingRight: 2,
+    paddingRight: 1,
     paddingBottom: 3,
     height: 32,
     display: "flex",
@@ -379,6 +395,9 @@ const useStyles = makeStyles((theme) => ({
     width: "80px",
     paddingLeft: "1px",
     borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    "&:last-child": {
+      borderRight: "none"
+    },
     "& .HvBaseInput-readOnly": {
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
@@ -677,13 +696,14 @@ const useStyles = makeStyles((theme) => ({
   },
   bindingStyle: {
     textDecoration: "none",
-    paddingRight: 35,
+    paddingRight: "15px",
     fontSize: "small",
     textAlign: "right",
     width: 150
   },
   fontItalicStyle: {
-    fontStyle: "italic"
+    fontWeight: "bold",
+    color: theme.hv.palette.atmosphere.atmo5
   },
   fontAggItalicStyle: {
     fontStyle: "italic",
@@ -722,9 +742,25 @@ const useStyles = makeStyles((theme) => ({
   parameterPadding: {
     paddingLeft: (parentPaddingLeft) => parentPaddingLeft - 15,
   },
+  inputCursorIconStyle:{
+     cursor: 'default',
+    "& .HvBaseInput-input" :{
+      cursor: 'default',
+    },
+    "& .MuiInput-root" :{
+      cursor: 'default',
+    }
+  },
   wideInputBox:{
     width: 220,
+  },
+  cursorInput: {
+   cursor: "default",
+   "& .PrivateSwitchBase-input" :{
+    cursor: 'default',
   }
+  },
+
 }));
 
 

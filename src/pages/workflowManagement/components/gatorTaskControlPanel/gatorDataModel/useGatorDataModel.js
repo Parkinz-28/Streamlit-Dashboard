@@ -1,19 +1,22 @@
 import { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar, deleteRow } from "../store/gatorSlice";
+import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar, deleteRow, setAggregatorPanelDirty} from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
-import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT } from "@core/constants";
-import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../store/workspaceSlice";
+import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT ,NULL} from "@core/constants";
+import { setSelectedNodeDetails, updateNavigationNodeDetails,setControlPanelDirty} from "../../store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
-import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
+import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
-const useGatorDataModel = () => {
+const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
     const rowColAutoScroll = useRef(null);
+    const {  displayDefaultConfirmation } = useConfirmationService();
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -27,29 +30,27 @@ const useGatorDataModel = () => {
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const [, setSearchParams] = useSearchParams();
     const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
-    const workSpaceSliceInfo = useSelector((state) => state.workspaceStore);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
     const [bindingItemData, setBindingItemData] = useState({});
     const [sourceNodeName, setSourceNodeName] = useState("");
+    const [sourceNodeId, setSourceNodeId] = useState("");
     const [colAndRow, setColAndRow] = useState("");
     const [currentParam, setCurrentParam] = useState();
-    const [tempText, setTempText] = useState(gatorDataValues);
+    const [tempGatorDataValue, setTempGatorDataValue] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
     const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
     const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
     const { displayErrorSnackBar } = useSnackBarService();
     const [openLargeView, setOpenLargeView] = useState(false);
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
-    const [sourceNodeId, setSourceNodeId] = useState("");
-    const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
     const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
-    
+
 
     useEffect(() => {
-        setTempText(gatorDataValues)
+        setTempGatorDataValue(gatorDataValues)
     },[gatorDataValues])
 
     useEffect(()=>{
@@ -64,6 +65,7 @@ const useGatorDataModel = () => {
     },[autoScrollBar])
     // Funtion to handle binding click
     const handleBinidngBtnClick = (column, param) => {
+        setSourceNodeId("");
         setSourceNodeName("");
         setBindingItemData({});
         setCurrentParam(param);
@@ -83,7 +85,7 @@ const useGatorDataModel = () => {
         return item?.isFormulaGenerated;
     };
     //get source node path 
-    const sourceNodePathName = (item) => {
+    const sourceNodeDetails = (item) => {
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
         const result = workSpaceNodes?.find((data) => {
             return data?.id == aliaseData?.sourceNodeId;
@@ -93,10 +95,15 @@ const useGatorDataModel = () => {
 
     //get the completed bounded path
     const boundedPathValue = (item) => {
-        const result = sourceNodePathName(item);
+        const result = sourceNodeDetails(item);
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+
         const value = convertBindingValueToString(aliaseData?.sourceValue);
-        return `${result?.data?.label}.${(aliaseData?.name)?aliaseData?.name:aliaseData?.path}(${value} ${value === EMPTY_VAL ? "" : aliaseData?.sourceUnit})`
+        const hasValue = value === EMPTY_VAL ? "" : aliaseData?.sourceUnit
+        const displayName = aliaseData?.name || 
+        (aliaseData?.columnSourceDisplayName !== NULL && aliaseData?.columnSourceDisplayName ? aliaseData.columnSourceDisplayName : '') + 
+        (aliaseData?.sourceParamDisplayName ? (aliaseData?.columnSourceDisplayName !== NULL ? `.${aliaseData.sourceParamDisplayName}` : aliaseData.sourceParamDisplayName) : '');
+        return `${result?.data?.label}.${displayName}(${value} ${hasValue})`;
     };
 
     //get bounded values
@@ -121,23 +128,32 @@ const useGatorDataModel = () => {
             { id: 0, label: selectedUnitVal, selected: true },
         ]);
         setAnchorEl(event.target.parentElement);
-        let result = sourceNodePathName(item);
+        let result = sourceNodeDetails(item);
         setSourceNodeName(result?.data?.label);
-        setSourceNodeId(sourceNodePathName(item)?.id)
+        setSourceNodeId(result?.data?.id);
         setBindingItemData({ "value": { ...item } });
     };
 
-    //Handle binding navigation
+    const handleBindedNodeNavigation = (selectedNodeData) => {
+        setSearchParams({
+            expand: selectedNodeData?.data?.label?.toLowerCase(),
+            id: selectedNodeData?.data?.id
+        });
+        dispatch(setSelectedNodeDetails(selectedNodeData));
+        dispatch(setAggregatorPanelDirty(false));
+        dispatch(setControlPanelDirty(false));
+    };
+
     const handleBindNavigation = (e, item) => {
+        const selectedNodeData = sourceNodeDetails(item);
+
         if (isAggregatorPanelDirty) {
-            const selectedNodeData = sourceNodePathName(item);
-            workSpaceSliceInfo?.confirmtionModalPopup();
-            dispatch(updateNavigationNodeDetails(selectedNodeData));
-        }
-        else {
-            const selectedNodeData = sourceNodePathName(item);
-            dispatch(setSelectedNodeDetails(selectedNodeData));
-            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id})
+            displayDefaultConfirmation({
+                message: "AggregatorDirtyWarningMsg",
+                onSubmitCallBackFn: () => handleBindedNodeNavigation(selectedNodeData)
+            });
+        } else {
+            handleBindedNodeNavigation(selectedNodeData);
         }
     };
 
@@ -156,9 +172,9 @@ const useGatorDataModel = () => {
             })
         );
         setBindingItemData({});
+        setSourceNodeId("");
         setSourceNodeName("");
         setUnitValue([]);
-        getCanvasDetails?.deleteEdgesFunction(sourceNodeId);
     };
     const aliasesSourceValue = (sourceParamValue)=>{
         if(sourceParamValue === EMPTY_VAL || sourceParamValue === null) {
@@ -175,8 +191,8 @@ const useGatorDataModel = () => {
         sourceParamUnitValue,
         sourceNodeId,
         origin,
-        name,
-        setButtonLoader
+        setButtonLoader,
+        name
     ) => {
         const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
         if (isInvalidValue) {
@@ -187,16 +203,8 @@ const useGatorDataModel = () => {
         let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
         const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
-        let metaDataKey =
-            Object.keys(inputMetaDataDetails?.aliases || {})?.length === 0
-                ? "V1"
-                : `V${parseInt(
-                    Object.keys(inputMetaDataDetails?.aliases)
-                        ?.pop()
-                        ?.replace("V", "")
-                ) + 1
-                }`;
-
+        let metaDataKey = getMetaDataKey(inputMetaDataDetails);   
+         
         if (allBindingKeys && editBindingKey) {
             allBindingKeys.forEach((data) => {
                 if (data === editBindingKey) {
@@ -206,16 +214,15 @@ const useGatorDataModel = () => {
         }
 
         const aliasesData = {
+            name:name,
             sourceNodeId: parseInt(sourceNodeId),
             path: boundpath,
             sourceValue: aliasesSourceValue(sourceParamValue),
             origin: origin,
             sourceUnit: sourceParamUnitValue,
-            valueType: currentParam?.value_type,
-            name: name,
-            sourceDisplayName:colAndRow
+            valueType: currentParam?.value_type
         };
-
+        
         const newValue = {
             value: `[[${metaDataKey}]]`
         };
@@ -243,84 +250,21 @@ const useGatorDataModel = () => {
         setOpenFormulaDialog(true)
     }
 
-    /**
-     * delete Edges after removing the column
-     * @param {*} column 
-     */
-    const deleteColEdges = (column)=>{
-        const bindingColValue = [];
-        const result = [];
-        for(let key in gatorDataValues){
-            if (gatorDataValues.hasOwnProperty(key) && gatorDataValues[key].column_id === column?.key) {
-                if(gatorDataValues[key].hasOwnProperty("isBinding") && gatorDataValues[key].isBinding === true){
-                    bindingColValue.push(gatorDataValues[key]?.value);
-                }
-            }
-        }
-        bindingColValue?.length !== 0 && bindingColValue.forEach((val)=>{
-            const aliaseData = getAliasesData(val, inputMetaDataDetails);
-
-            workSpaceNodes?.find((data) => {
-                if(data?.id == aliaseData?.sourceNodeId){
-                    result.push(data?.id)
-                }
-            });
-
-        })
-        result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
-    }
-
-    const onColumnClick = (column) =>{
+    const onColumnClick = (column, item) =>{
         dispatch(deleteColumn({columnKey: column?.key, sourceName: column?.sourceDisplayName, description : column.description}));
-        deleteColEdges(column);
     }
-
-    const deleteRowEdges = (param) => {
-      const bindingRowValue = [];
-      const result = [];
-      for (let key in gatorDataValues) {
-        if (
-          gatorDataValues.hasOwnProperty(key) &&
-          gatorDataValues[key].param_id === param?.key
-        ) {
-          if (
-            gatorDataValues[key].hasOwnProperty("isBinding") &&
-            gatorDataValues[key].isBinding === true
-          ) {
-            bindingRowValue.push(gatorDataValues[key]?.value);
-          }
-         if (
-           gatorDataValues[key].hasOwnProperty("isFormulaGenerated") &&
-           gatorDataValues[key].isFormulaGenerated === true
-         ) {
-            
-           inputMetaDataDetails?.formulas?.variables?.forEach((data) => {
-             if (data.name === gatorDataValues[key]?.value) {
-               bindingRowValue.push(data?.value);
-             }
-           });
-         }
-        }
-      }
-      bindingRowValue?.length !== 0 &&
-        bindingRowValue.forEach((val) => {
-          const aliaseData = getAliasesData(val, inputMetaDataDetails);
-
-          workSpaceNodes?.find((data) => {
-            if (data?.id == aliaseData?.sourceNodeId) {
-              result.push(data?.id);
-            }
-          });
-        });
-      result?.length !== 0 && getCanvasDetails?.deleteEdgesFunction(result);
-    };
 
     const onDeleteRowData =(param)=>{
         dispatch(deleteRow(param.key));
-        deleteRowEdges(param);
+    }
+
+    const autoBindClickHandler = (column) => {
+        dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.sourceDisplayName, callBackFunc: props.handleAutoBindResponse }));
     }
 
     return {
+        setSourceNodeId,
+        sourceNodeId,
         isViewerRole,
         openDataBindingDialog,
         handleBinidngBtnClick,
@@ -339,7 +283,7 @@ const useGatorDataModel = () => {
         gatorDataValues,
         hasBinding,
         inputMetaDataDetails,
-        tempText, setTempText,
+        tempGatorDataValue, setTempGatorDataValue,
         boundedPathValue,
         handleBindingRightClick,
         handleBindNavigation,
@@ -361,7 +305,8 @@ const useGatorDataModel = () => {
         setSaveGatorTableData,
         onColumnClick,
         rowColAutoScroll,
-        onDeleteRowData
+        onDeleteRowData,
+        autoBindClickHandler
     };
 };
 

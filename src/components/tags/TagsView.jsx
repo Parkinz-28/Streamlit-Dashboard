@@ -290,4 +290,4 @@ const TagsView = (props) => {
   );
 };
 
-export default TagsView;
+export default React.memo(TagsView);

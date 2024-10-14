@@ -10,7 +10,7 @@ query GetProjectStages {
 
 export const GET_PROJECT_SELECTED_STUDIES = gql`
   query ProjectSelectedStudies($project_id: Int!) {
-  project(where: {project_id: {_eq: $project_id}}) {
+  project:view_project(where: {project_id: {_eq: $project_id}}) {
     project_id
     selected_studies
     visibility
@@ -69,7 +69,7 @@ export const GET_WORKSPACE_DETAIL = gql`
       workspace_id,
       workspace_jsonb,
       is_published
-      project {
+      project:view_project {
         project_name
         short_name
         project_stations{
@@ -122,7 +122,10 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
   }
   }`
 
-export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!) {
+export const GET_EDIT_TASK_DETAILS = gql`query GetParameterList($source_taskid: Int!, $source_taskinstanceid: Int!, $workSpaceId: Int!, $value_type: String!, $option_code: String!, $target_node_id: Int!, $target_node_metadata: jsonb,$source_node_ids: _int4 ) {
+    fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workSpaceId}) {
+    workspace_id
+  }
   fn_get_param_list_for_data_binding(args: {source_taskid: $source_taskid, source_taskinstanceid: $source_taskinstanceid, workspaceid: $workSpaceId, option_code: $option_code}, where: {value_type: {_eq: $value_type}}, order_by: {origin: asc}) {
     origin
     param_key
@@ -169,18 +172,18 @@ export const GET_TASK_DETAILS_OUTPUT = gql`query GetTaskInstanceData(
 
 export const GET_ALL_PROJECT_ID = gql`
 query GetProjectIds {
-  project {
+  project:view_project {
     project_id
   }
 }`;
 
 export const GET_PROJECT_NAME = gql`
 query GetProjectNames($project_id: Int!) {
-  project(where: {project_id: {_eq: $project_id}}) {
+  project:view_project(where: {project_id: {_eq: $project_id}}) {
     project_name
     short_name
     status
-    visibility
+    visibility:project_status
     project_stage {
       name
       fore_color
@@ -268,11 +271,8 @@ export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspa
   }
 }`
 
-export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$projectid:Int!) {
-  fn_get_predefined_templates(
-    args: {studyid: $studyid,projectid:$projectid}
-    order_by: {template_name: asc, is_public_template: desc}
-  ) {
+export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!, $projectid: Int!) {
+  fn_get_predefined_templates(args: {studyid: $studyid, projectid: $projectid}, order_by: {template_name: asc, is_public_template: desc}) {
     template_id
     template_name
     template_desc
@@ -280,8 +280,15 @@ export const GETTEMPLATE = gql`query Get_Predefined_Templates($studyid: Int!,$pr
     is_public_template
     is_deleted
     is_compatible
+    template_visibility_request_status
+    new_visibility_status
+    email_id
+    full_name
+    status
+    created_by
   }
-}`
+}
+`
 
 export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $projectId: Int!) {
   fn_get_saved_nodes_details(args: {workspaceid: $workspaceId}) {
@@ -290,10 +297,10 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
     execution_status
     task_id
   }
-  project(where: {project_id: {_eq: $projectId}}) {
+  project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name
   }
-}`
+}` 
 
 export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid: Int!) {
   fn_get_aggregator_node_details(args: {workspaceid: $workspaceid}) {
@@ -328,16 +335,15 @@ export const GET_MAPPING_PARAMETERS = gql`query GetListMappingParameter($workspa
   }
 }`
 
-export const GET_AUTOBIND_SOURCES = gql`mutation GetAutoBindSources($workspaceid: Int!, $taskinstanceid: Int!) {
-  fn_get_auto_bind_sources(args: {taskinstanceid: $taskinstanceid, workspaceid: $workspaceid}) {
-    source_current_status
+export const GET_AUTOBIND_SOURCES = gql`query GetAutoBindSources($p_workspace_id: Int!, $p_target_node_id: Int!) {
+  fn_get_auto_bind_sources(
+    args: {p_target_node_id: $p_target_node_id, p_workspace_id: $p_workspace_id}
+  ) {
+    source_type
     source_node_name
-    source_task_id
-    source_task_instance_id
-    source_task_name
-    target_task_id
-    target_task_instance_id
-    workspace_id
+    source_node_id
+    source_current_status
+    columns
   }
 }`
 
@@ -443,6 +449,7 @@ export const GET_LAST_AGG_AUDIT_SEEN = gql`
     }
   }
 `;
+
 export const GET_LAST_CANVAS_SEEN = gql`
 query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {

@@ -1,10 +1,12 @@
-import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import useStyles from './styles';
 import PropTypes from "prop-types";
 import { EventType } from "@core/constants";
+import { HvDropdownWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 function DropDownControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
@@ -18,14 +20,17 @@ function DropDownControl(props) {
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   return (
-    <HvDropdown
+    <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+      andAccess={readOnly || isPublished}
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      readOnly={readOnly || isPublished}
-      disabled={props?.isEnabled}
+      disabled={props?.isEnabled || !hasAccessPermission}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
+      disablePortal={true}
       values={dropDownOptions?.map((option) => {
         return {
           label: option,
@@ -57,4 +62,4 @@ DropDownControl.propTypes = {
   isEnabled: PropTypes.bool
 };
 
-export default DropDownControl;
+export default React.memo(DropDownControl);

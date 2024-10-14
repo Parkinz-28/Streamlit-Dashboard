@@ -1,4 +1,4 @@
-import { React } from "react";
+import  React  from "react";
 
 const IntNodeSvg = (props) => {
   return (
@@ -13,4 +13,4 @@ const IntNodeSvg = (props) => {
   );
 };
 
-export default IntNodeSvg;
+export default React.memo(IntNodeSvg);

@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 import {
   HvGrid,
   HvButton,
@@ -10,46 +11,34 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { Add, Close } from "@hitachivantara/uikit-react-icons";
 import { makeStyles } from "@mui/styles";
-
 import PopperComponent from "./TagsPoppers";
 import useFilter from "./useFilter";
-import { UsersPopperView } from "./components/userPopper/UsersPopperView";
-import { StatePopperView } from "./components/statePopper/StatePopperView";
 import { DatePopperView } from "./components/datePopper/DatePoppersView";
 import { FilterDisplayView } from "./components/filterDisplay/FilterDisplayView";
-import { TagPopperView } from "./components/tagPopper/TagPopperView";
 import {
-  PROJECT,
   FILTER_SELECTION_LIST,
-  TAGS_CONTAINER,
-  USERS,
-  STATE,
   DATE,
   DROPDOWN_MENU,
+  VISIBILITY
 } from "@core/constants";
-import { SHOW_TAGS } from "@core/config";
+import { VisibilityPoppersView } from "./components/visibilityPopper/VisibilityPoppersView";
 
 function TagFilters(props) {
   const {
     showPoppers,
-    selectedTagIndex,
     anchorEl,
     setAnchorEl,
-    usersClick,
-    stateClick,
     dateClick,
-    tagItemsClick,
     setShowContextMenu,
-    selectedTagName,
     clearAllFilter,
     toggleContextMenu,
     applyHandler,
     setApplyHandler,
     filterGroupOpen,
     setFilterGroupOpen,
-    tagsTextClick,
     selectedFilter,
     setSelectedFilter,
+    visibilityFilterClick
   } = useFilter();
   const { t } = useTranslation();
   const elementDetails = document
@@ -88,7 +77,7 @@ function TagFilters(props) {
       outline: "none",
     },
     container: {
-      marginTop: 2,
+      marginTop: 8,
       backgroundColor: theme.hv.palette.viz.sequential.cviz2,
       padding: "10px 0px 10px 10px",
       display: "flex",
@@ -121,6 +110,7 @@ function TagFilters(props) {
       display: "none",
     },
     filterRow: {
+      height: '32px',
       paddingTop: "0px",
       paddingLeft: "0px"
     },
@@ -134,95 +124,25 @@ function TagFilters(props) {
     return { [entry[0]]: entry[1] };
   });
 
-  const tagsDisplay = () => {
-    if (props.projectTags.length > 0) {
-      return (
-        <HvStack className={styling.tagList} id={TAGS_CONTAINER}>
-          <HvListItem onClick={(event) => tagsTextClick(event)}>
-            {t("Tags")}
-          </HvListItem>
-          {props.projectTags?.map((e, index) => (
-            <HvListItem
-              value={e.name}
-              key={index}
-              onClick={(event) => {
-                tagItemsClick(event, index, e.name);
-              }}
-            >
-              {e.name}
-            </HvListItem>
-          ))}
-        </HvStack>
-      );
-    } else if (props.studyTags.length > 0) {
-      return (
-        <HvStack className={styling.tagList} id={TAGS_CONTAINER}>
-          <HvListItem onClick={(event) => tagsTextClick(event)}>
-            {t("Tags")}
-          </HvListItem>
-          {props.studyTags?.map((e, index) => (
-            <HvListItem
-              value={e.name}
-              key={index}
-              onClick={(event) => {
-                tagItemsClick(event, index, e.name);
-              }}
-            >
-              {e.name}
-            </HvListItem>
-          ))}
-        </HvStack>
-      );
-    } else return <></>;
-  };
-
   const popperDisplay = () => {
-    if (showPoppers.users) {
+    if (showPoppers.visibility) {
       return (
-        <UsersPopperView
+        <VisibilityPoppersView
           setShowContextMenu={setShowContextMenu}
           setAnchorEl={setAnchorEl}
-          data={props.users}
           applyFilterData={props.applyFilterData}
           setApplyFilterData={props.setApplyFilterData}
           setApplyHandler={setApplyHandler}
           setFilterGroupOpen={setFilterGroupOpen}
         />
       );
-    } else if (showPoppers.state) {
-      return (
-        <StatePopperView
-          setShowContextMenu={setShowContextMenu}
-          setAnchorEl={setAnchorEl}
-          data={props.states}
-          applyFilterData={props.applyFilterData}
-          setApplyFilterData={props.setApplyFilterData}
-          setApplyHandler={setApplyHandler}
-          setFilterGroupOpen={setFilterGroupOpen}
-        />
-      );
-    } else if (showPoppers.date) {
+    } if (showPoppers.date) {
       return (
         <DatePopperView
           setShowContextMenu={setShowContextMenu}
           setAnchorEl={setAnchorEl}
           applyFilterData={props.applyFilterData}
           setApplyFilterData={props.setApplyFilterData}
-          setApplyHandler={setApplyHandler}
-          setFilterGroupOpen={setFilterGroupOpen}
-        />
-      );
-    } else if (showPoppers.tag) {
-      return (
-        <TagPopperView
-          setShowContextMenu={setShowContextMenu}
-          pageName={PROJECT}
-          setAnchorEl={setAnchorEl}
-          data={props.projectTags}
-          applyFilterData={props.applyFilterData}
-          setApplyFilterData={props.setApplyFilterData}
-          tagIndex={selectedTagIndex}
-          tagName={selectedTagName}
           setApplyHandler={setApplyHandler}
           setFilterGroupOpen={setFilterGroupOpen}
         />
@@ -259,23 +179,14 @@ function TagFilters(props) {
               <HvSelectionList
                 className={styling.selectionList}
                 id={FILTER_SELECTION_LIST}
-              >
+              > 
                 <HvListItem
-                  value={USERS}
-                  className={styling.hidingMembers}
+                  value={VISIBILITY}
                   onClick={(event) => {
-                    usersClick(event);
+                    visibilityFilterClick(event);
                   }}
                 >
-                  {t("UsersFilter")}
-                </HvListItem>
-                <HvListItem
-                  value={STATE}
-                  onClick={(event) => {
-                    stateClick(event);
-                  }}
-                >
-                  {t("StateFilter")}
+                  {t("Visibility")}
                 </HvListItem>
                 <HvListItem
                   value={DATE}
@@ -285,7 +196,6 @@ function TagFilters(props) {
                 >
                   {t("DateFilter")}
                 </HvListItem>
-                {SHOW_TAGS ? tagsDisplay() : <></>}
               </HvSelectionList>
               <PopperComponent anchorEl={anchorEl}>
                 {popperDisplay()}
@@ -311,5 +221,12 @@ function TagFilters(props) {
     </HvGrid>
   );
 }
+
+TagFilters.propTypes = {
+  setApplyFilterData: PropTypes.func,
+  applyFilterData:  PropTypes.object
+};
+
+TagFilters.defaultProps = {};
 
 export default React.memo(TagFilters);

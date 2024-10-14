@@ -55,7 +55,7 @@ const useStyles = makeStyles((theme) => ({
 const NewDataDialogView = (props) => {
   const classes = useStyles();
   const { t } = useTranslation();
-  const { handleClose, handleOverrideVersion, handleCreateVersion } =
+  const { handleOverrideVersion, handleCreateVersion } =
     useNewDataDialog(props);
 
   return (
@@ -80,7 +80,7 @@ const NewDataDialogView = (props) => {
         {t("DeviationNextMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={handleClose}>
+        <HvButton category="ghost" onClick={() => props.setOpenNewDataView(false)}>
           {t("Cancel")}
         </HvButton>
         <HvButton

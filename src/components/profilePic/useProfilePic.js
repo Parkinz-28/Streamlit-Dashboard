@@ -13,7 +13,7 @@ const useProfilePic = (props) => {
     useEffect(() => {
         getToken(instance, loginRequest).then((data) => {
             const token = data?.accessToken;
-            getProfilePhoto(props?.value?.user_id, token).then((res => {
+            getProfilePhoto(props?.value?.user_id,props?.size, token).then((res => {
                 updateFileReader(res);
             })).catch(error => {
                 setImage(null);

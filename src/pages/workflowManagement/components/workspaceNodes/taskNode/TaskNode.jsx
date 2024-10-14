@@ -17,12 +17,14 @@ import {
   TASK_STATUS_FAILED,
   MMT_TASKID,
   NO_TAG,
-  ARCHIVED
+  ARCHIVED,
+  TASK_STATUS_DUPLICATE,
+  TASK_STATUS_METADETA
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
 import { useSelector } from "react-redux";
-
+import { AccessData } from "@core/controlAccessIds";
 
 const SpinnerAnimation = keyframes`
   to {
@@ -74,7 +76,9 @@ const TaskNode = (props) => {
     showBorder,
     textareaRef,
     selectedStudyId,
-    taskInstanceId
+    taskInstanceId,
+    findDuplicateORStationTaggingError,
+    getControlPermission
   } = useTaskNode(props);
   
   const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
@@ -208,7 +212,7 @@ const TaskNode = (props) => {
     popperStyle: {
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
       borderRadius: 4,
-      width: 250,
+      maxWidth: 250,
       backgroundColor: theme.hv.palette.atmosphere.atmo1,
     },
     taskErrorTitle: {
@@ -217,6 +221,21 @@ const TaskNode = (props) => {
     },
     taskErrorMsg: {
       padding: 15,
+    },
+    taskNodeDuplicateErrorMsg: {
+      maxWidth: "170px",
+      height: "22px",
+      padding: "4px",
+      gap: "4px",
+      backgroundColor: theme.hv.palette.semantic.sema9,
+      top: '343px',
+      left : '1021px',
+      color: "#000000",
+      fontFamily: "Open Sans",
+      fontWeight: 400,
+      size: 10,
+      lineHeight: '14px',
+      letterSpacing: "0.36px",
     },
     nodeWrapper: {
       position: "relative",
@@ -259,12 +278,13 @@ const TaskNode = (props) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const workSpaceSliceInfo = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
+    (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
 
   const classes = useStyles();
-  let reactFlowInstance = workSpaceSliceInfo.reactFlowInstance
+  let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
+  
   switch (true) {
     case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status ===
@@ -312,6 +332,11 @@ const TaskNode = (props) => {
         props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
       }`;
   }
+  
+  const invalidMetadata = statusData?.task_instance_execution[0]?.invalid?.length > 0 && 
+  findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_METADETA);
+
+  const invalidDuplicateData =  (statusData?.task_instance_execution[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_DUPLICATE));
 
   return (
     
@@ -319,16 +344,15 @@ const TaskNode = (props) => {
         className={className}
         onContextMenu={(e) => e.preventDefault()}
       >
-      <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${statusData &&
-          statusData?.task_instance_execution?.length > 0 &&
-          statusData?.task_instance_execution[0]?.invalid !== null ? classes.invalidNode : "" }`}>
+      <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
         {!statusLoading &&
           statusData &&
           statusData?.task_instance_execution?.length > 0 &&
-          statusData?.task_instance_execution[0]?.execution_status ===
-            TASK_STATUS_FAILED && (
+          (statusData?.task_instance_execution[0]?.execution_status ===
+            TASK_STATUS_FAILED || invalidDuplicateData
+          ) && (
             <CurrentStep
               className={classes.statusIcon}
               onMouseLeave={handleClickInfoLeave}
@@ -352,15 +376,27 @@ const TaskNode = (props) => {
             },
           ]}
         >
-          <HvTypography
-            variant="selectedNavText"
-            className={classes.taskErrorTitle}
-          >
-            {t("TaskErrorTitle")}
-          </HvTypography>
-          <HvTypography variant="normalText" className={classes.taskErrorMsg}>
-            {t("TaskErrorMessage")}
-          </HvTypography>
+        {
+          statusData?.task_instance_execution[0]?.execution_status ===
+          TASK_STATUS_FAILED &&
+          <>
+            <HvTypography
+              variant="selectedNavText"
+              className={classes.taskErrorTitle}
+            >
+              {t("TaskErrorTitle")}
+            </HvTypography>
+            <HvTypography variant="normalText" className={classes.taskErrorMsg}>
+              {t("TaskErrorMessage")}
+            </HvTypography>
+          </>
+        }
+        {
+            invalidDuplicateData &&
+            <HvTypography variant="normalText" className={classes.taskNodeDuplicateErrorMsg}>
+              {t("DuplicateNodeErrorMsg")}
+            </HvTypography>
+        }
         </Popper>
         {statusData?.task_instance_execution[0]?.execution_status ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
@@ -386,10 +422,8 @@ const TaskNode = (props) => {
           position="right"
           onClick={(e) => e.stopPropagation()}
         />
-        <textarea
-          className={`${classes.labelWrapper} ${
-            border ? classes.inputBorder : classes.borderNone
-          }`}
+        <textarea 
+          className={`${classes.labelWrapper} ${border ? classes.inputBorder : classes.borderNone}`}
           value={text}
           onContextMenu={(event) => {
             if (event.button === 2) {
@@ -402,10 +436,10 @@ const TaskNode = (props) => {
           onClick={(e) => onClickEvnt(e)}
           onChange={(e) => {
             setText(e.target.value.replace(/['"]/g, ""));
-            adjustCanvasViewport(textareaRef,reactFlowInstance)
+            adjustCanvasViewport(textareaRef, reactFlowInstance)
           }}
           readOnly={disabled}
-          onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClick()}
+          onDoubleClick={() => isProjectArchived || isPublished || !getControlPermission(AccessData.editInputPopup.accessId) || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClick()}
           onKeyDown={(e) => handleKeyDown(e)}
           maxLength="49"
           onBlur={(e) => {
@@ -417,10 +451,10 @@ const TaskNode = (props) => {
             props?.data?.label?.length <= 16
               ? ROWS.ONE_ROW
               : props?.data?.label?.length <= 26
-              ? ROWS.TWO_ROW
-              : props?.data?.label?.length <= 32
-              ? ROWS.THREE_ROW
-              : ROWS.FOUR_ROW
+                ? ROWS.TWO_ROW
+                : props?.data?.label?.length <= 32
+                  ? ROWS.THREE_ROW
+                  : ROWS.FOUR_ROW
           }
           spellCheck="false"
           ref={textareaRef}

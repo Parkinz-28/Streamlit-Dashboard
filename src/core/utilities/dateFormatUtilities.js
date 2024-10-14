@@ -1,4 +1,4 @@
-import { MILLI_SECONDS, SESSION_EXPIRY_DURATION } from "@core/constants";
+import { MILLI_SECONDS, MINUTES_PER_HOUR } from "@core/constants";
 
 export const dateFormating = (data) => {
     const year = new Date(data).getFullYear();
@@ -21,6 +21,11 @@ export const getTimeandDate = () => {
 export const minutesDiff = (dateTimeValue2, dateTimeValue1) => {
   let differenceValue =
     (dateTimeValue2.getTime() - dateTimeValue1.getTime()) / MILLI_SECONDS;
-  differenceValue /= SESSION_EXPIRY_DURATION;
+  differenceValue /= MINUTES_PER_HOUR;
   return Math.abs(Math.round(differenceValue));
 };
+
+export const visibilityLableArray = (selectedVisibilityData) => {
+  const data = selectedVisibilityData?.filter(element => element?.selected === true);
+  return data?.map(item => item?.label) || [];
+}

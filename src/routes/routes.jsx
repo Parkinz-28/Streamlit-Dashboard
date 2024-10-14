@@ -1,6 +1,6 @@
+import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 
 import {
   ProjectManagement,
@@ -8,27 +8,55 @@ import {
   NotFound,
   NoAccess,
   ProjectDashboard,
+  Templates,
   BannerDashboardPage
 } from "../pages";
 import PropTypes from "prop-types";
 
 const AppRoutes = (props) => (
   <Routes>
-    <Route exact path={`/`} element={props.isNotAuthorised ? <NoAccess /> : <Navigate to={`/${ROUTECONTANT.PROJECT}`} />} />
-    <Route path={`/${ROUTECONTANT.PROJECT}`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />} />
-    <Route path={`/${ROUTECONTANT.STUDY}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
-    <Route path={`/${ROUTECONTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`} element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />} />
-    <Route path={`/${ROUTECONTANT.ROLE}`} element={props.isNotAuthorised ? <NoAccess /> : <NotFound />} />
-    <Route path={`/${ROUTECONTANT.ProjectLanding}/:urlProjectId`} element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />} />
-    <Route exact path={`/${ROUTECONTANT.BannerSettings}`} element={<BannerDashboardPage />} />
+    <Route
+      exact
+      path={`/`}
+      element={
+        props.isNotAuthorised ? (
+          <NoAccess />
+        ) : (
+          <Navigate to={`/${ROUTECONSTANT.PROJECT}`} />
+        )
+      }
+    />
+    <Route
+      path={`/${ROUTECONSTANT.PROJECT}`}
+      element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
+    />
+    <Route
+      path={`/${ROUTECONSTANT.ARCHIVEDPROJECTS}`}
+      element={props.isNotAuthorised ? <NoAccess /> : <ProjectManagement />}
+    />
+    <Route
+      path={`/${ROUTECONSTANT.WORKSPACE}/:urlProjectId/:studyShortName/:versionNumber?`}
+      element={props.isNotAuthorised ? <NoAccess /> : <WorkSpaceCanvas />}
+    />
+    <Route
+      path={`/${ROUTECONSTANT.ProjectLanding}/:urlProjectId`}
+      element={props.isNotAuthorised ? <NoAccess /> : <ProjectDashboard />}
+    />
+    <Route
+      path={`/${ROUTECONSTANT.BannerSettings}`}
+      element={props.isBannerRole && props.loadMainPage ? <BannerDashboardPage /> :  <NoAccess /> }
+    />
     <Route exact path="*" element={<NotFound />} />
-    <Route exact path={`/${ROUTECONTANT.NOTFOUND}`} element={<NotFound />} />
-    <Route exact path={`/${ROUTECONTANT.NOACCESS}`} element={<NoAccess />} />
+    <Route exact path={`/${ROUTECONSTANT.NOTFOUND}`} element={<NotFound />} />
+    <Route exact path={`/${ROUTECONSTANT.NOACCESS}`} element={<NoAccess />} />
+    <Route path={`/${ROUTECONSTANT.TEMPLATEPAGE}`} element={props.isNotAuthorised ? <NoAccess /> : <Templates/>} />
   </Routes>
 );
 
 AppRoutes.propTypes = {
-  isNotAuthorised: PropTypes.bool
+  isNotAuthorised: PropTypes.bool,
+  isBannerRole: PropTypes.bool,
+  loadMainPage: PropTypes.bool
 };
 
-export default AppRoutes;
+export default React.memo(AppRoutes);

@@ -314,6 +314,7 @@ const ExportTseToExcel = (props) => {
             <div
               className={styling.inputParamLabel
               }
+              id="ParametersBtn"
             >
               {t("Parameters")}
             </div>

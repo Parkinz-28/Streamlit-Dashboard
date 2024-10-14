@@ -1,5 +1,6 @@
 import React from "react";
-import PropTypes from "prop-types";
+import { useDispatch } from "react-redux";
+import { Table, Previous } from "@hitachivantara/uikit-react-icons";
 import {
   HvButton,
   HvDialog,
@@ -9,16 +10,14 @@ import {
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import { Table, Previous } from "@hitachivantara/uikit-react-icons";
-import { useSelector, useDispatch } from "react-redux";
-import { t } from "i18next";
-
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
 import useArresterTable from "./useArresterTable";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import CurrentSharingView from "./CurrentSharing/CurrentSharingView";
 import { setToggleTableArresterWindow } from "./store/arresterTableSlice";
+import { t } from "i18next";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 const useStyles = makeStyles((theme) => ({
   editButton: {
@@ -102,17 +101,16 @@ const useStyles = makeStyles((theme) => ({
     padding: '7px 16px'
   }
 }));
+
 const ArresterTable = (props) => {
   const styling = useStyles();
+  const dispatch = useDispatch();
   const {
     handleCloseCurrentSharing,
     showCurrentSharing,
     handleCurrentSharing,
     onGenerateClick,
     onCloseClick,
-    setConfirmationDialog,
-    openConfirmationDialog,
-    onConfirmationClick,
     setEnergyFactor,
     energyFactor,
     onInsertValuesClick,
@@ -121,18 +119,16 @@ const ArresterTable = (props) => {
     taskId,
     selectedArresterTableRecord,
     isViewerRole,
-    selectedNode
+    selectedNode,
+    workSpaceId,
+    label,
+    studyResourceGroupId,
+    currentSharingParam,
+    insertValueToggle,
+    toggleTableArresterWindow,
+    isPublished
   } = useArresterTable(props);
-  const currentSharingParam = useSelector(
-    (store) => store.arresterTableStore.currentSharingParam
-  );
-  const insertValueToggle = useSelector(
-    (store) => store.arresterTableStore.insertValueToggle
-  );
-  const toggleTableArresterWindow = useSelector((store) => store.arresterTableStore.toggleTableArresterWindow);
-  const getCanvasDetails = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo);
 
-  const dispatch = useDispatch();
   return (
     <div>
       <HvDialog
@@ -150,15 +146,21 @@ const ArresterTable = (props) => {
         </HvDialogTitle>
         <HvDialogContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
-            <FirstTableSelector taskLabel={props?.taskLabel}
-             handleArresterTableDialogPopup={props.handleArresterTableDialogPopup} setSearchParams={props.setSearchParams} setModelData={props.setModelData} modelData={props.modelData} setInputMetaData={props.setInputMetaData} inputMetaData={props.inputMetaData} workspaceId={props.workspaceId} nodes={props.nodes} taskID={taskId} isProjectArchived = {props.isProjectArchived}/>
+            <FirstTableSelector 
+             taskLabel={label}
+             handleArresterTableDialogPopup={props.handleArresterTableDialogPopup} 
+             setModelData={props.setModelData} 
+             modelData={props.modelData} 
+             setInputMetaData={props.setInputMetaData} 
+             inputMetaData={props.inputMetaData} 
+             workspaceId={workSpaceId} 
+             taskID={taskId} />
           ) : (
             <SecondTableSelector
               handleCurrentSharing={handleCurrentSharing}
               energyFact={energyFactor}
-              isProjectArchived = {props.isProjectArchived}
               isLoading={props?.isLoading}
-              groupId={props?.groupId}
+              groupId={studyResourceGroupId}
               isViewerRole={isViewerRole}
             />
           )}
@@ -174,60 +176,46 @@ const ArresterTable = (props) => {
         </HvDialogContent>
         <HvDialogActions className={styling.dialogAction}>
           {toggleTableArresterWindow && (
-            <HvButton
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished} 
               id="edit-arrester-table-btn"
               category="secondary"
               className={styling.editButton}
               startIcon={<Previous />}
               onClick={() => {
                 dispatch(setToggleTableArresterWindow(false));
-                getCanvasDetails.saveEdgesInStorage();
               }}
-              disabled={props.isProjectArchived || isViewerRole}
             >
               {t("Edit")}
-            </HvButton>
+            </HvButtonWrapper>
           )}
           <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
           </HvButton>
           {!toggleTableArresterWindow ? (
-            <HvButton
+            <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess ={isPublished}
               onClick={() => {
                 checkAllErrors(selectedNode);
                 onGenerateClick();
               }}
               id="table-btn-arrester"
-              disabled={props.isProjectArchived || isViewerRole}
               startIcon={ isLoading && <HvLoading small color="white" style={{padding:'0 2px 0 2px'}}></HvLoading>}
             >
               {t("GenerateTable")}
-            </HvButton>
+            </HvButtonWrapper>
           ) : (
-            <HvButton className={styling.buttonStyle} id="insert-value-btn" disabled={insertValueToggle || props.isProjectArchived ||  isViewerRole || selectedArresterTableRecord === null}
+            <HvButtonWrapper {...AccessData.arresterTableAccess} 
+              accessType={AccessType.enablement} 
+              andAccess ={insertValueToggle || isPublished || selectedArresterTableRecord === null}
+              className={styling.buttonStyle} 
+              id="insert-value-btn" 
               onClick={() => onInsertValuesClick()}>
               {t("InsertValues")}
-            </HvButton>
+            </HvButtonWrapper>
           )}
         </HvDialogActions>
       </HvDialog>
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={onConfirmationClick}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setConfirmationDialog}
-          messageId={t("OnCancelConfimationMessage")}
-        />
-      )}
     </div>
   );
 };
 
-ArresterTable.propTypes = {
-  isProjectArchived: PropTypes.bool
-};
-
-ArresterTable.defaultProps = {
-  isProjectArchived: false
-};
 export default React.memo(ArresterTable);

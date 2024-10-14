@@ -34,8 +34,8 @@ useEffect((e) => {
     name: yup.string().test("row-existance-validation", t("NameExists"), function (value) {
         const row = gatorRows?.find((ro) => ro.sourceDisplayName.toLowerCase() === value?.toLocaleLowerCase());
         return row === undefined;
-      }).required(t("NameRequired")),
-    description: yup.string().required(t("DescriptionRequired")).max(300, t('DescriptionError')),
+      }).required(t("NameRequired")).trim(),
+    description: yup.string().required(t("DescriptionRequired")).max(300, t('DescriptionError')).trim(),
     dataType: yup.string().required(t("DataTypeRequired")),
     unit: yup.string(),
   };

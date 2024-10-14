@@ -17,7 +17,7 @@ i18n
     fallbackLng: "en", // use en if detected lng is not available
     debug: false,
     react: {
-      wait: true,
+      useSuspense: true
     },
     interpolation: {
       escapeValue: false // react already safes from xss

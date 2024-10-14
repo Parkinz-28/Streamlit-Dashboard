@@ -4,13 +4,11 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { getToken } from "@core/services/authService/authService";
 import { useMsal } from "@azure/msal-react";
-import { sasApiRequest } from "@core/services/authService/authConfig";
-import { useParams } from "react-router-dom";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { getTimeandDate } from "@core/utilities/dateFormatUtilities";
 
 const useExportTseToExcel = (props) => {
   const { instance } = useMsal();
-  const { projectStage } = useParams();
   const InputGroups = useSelector(
     (state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb
   );
@@ -37,6 +35,8 @@ const useExportTseToExcel = (props) => {
     const filteredData = getFilteredData(getProcessedData);
     return filteredData;
   };
+  const projectStage = useSelector((state) => state.workspaceStore?.selectedProject?.projectStage);
+
 
   useEffect(() => {
     let inputDataJson = displayInputOutputData(
@@ -190,7 +190,7 @@ const useExportTseToExcel = (props) => {
   //Export button click handler
   const onExportClick = () => {
     let paramValues = getAllCheckedParams(modelData);
-    const updatedStageName = projectStage?.split('_')?.map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
+    const updatedStageName = projectStage?.name;
     if (paramValues.length === 0) {
       setIsError(true);
       setIsLoading(false);
@@ -207,7 +207,7 @@ const useExportTseToExcel = (props) => {
         inputParamInfo: paramValues,
       };
       setIsLoading(true);
-      getToken(instance, sasApiRequest).then((data) => {
+      getToken(instance, utilityServiceApiRequest).then((data) => {
         let token = data?.accessToken;
         getExportTseTableToExcel(token, payload)
           .then((response) => {

@@ -57,4 +57,4 @@ VisibilityHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default VisibilityHistoryView;
+export default React.memo(VisibilityHistoryView);

@@ -50,6 +50,7 @@ spec:
       labels:
         app: gridstarapp
     spec:
+      automountServiceAccountToken: false
       nodeSelector: 
         work : app
       containers:
@@ -71,8 +72,7 @@ spec:
           allowPrivilegeEscalation: true
           runAsNonRoot: true
           runAsUser: 1000
-          runAsGroup: 1000
-            
+          runAsGroup: 1000    
         volumeMounts:
           - name: tls-certs
             mountPath: /etc/tls
@@ -115,14 +115,14 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - $(rgName).hvdcgridstar.hitachienergy.com
+    - $(hostName)
     secretName: tls-secret
   rules:
-  - host: $(rgName).hvdcgridstar.hitachienergy.com
+  - host: $(hostName)
     http:
       paths:
       - path: /(.*)
-        pathType: Prefix
+        pathType: ImplementationSpecific
         backend:
           service:
             name: react-svc

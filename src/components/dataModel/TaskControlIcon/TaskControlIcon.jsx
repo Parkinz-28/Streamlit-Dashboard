@@ -2,34 +2,35 @@ import React from 'react';
 import { ICONS } from "@assets/icons/icons";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
+import PropTypes from "prop-types";
 import { HvTooltip, HvTypography } from "@hitachivantara/uikit-react-core";
 import { integratorStatus, taskNodeTypes } from "@core/enums";
-import { MAX_TASK_NAME , NO_TAG , MARK_SUCCESS } from "@core/constants";
+import { MAX_TASK_NAME_LENGTH , NO_TAG } from "@core/constants";
 
 const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
     const useStyles = makeStyles((theme) => ({
         outdatedStyle: {
             borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
-            paddingLeft: 5,
             display: "flex",
             height: "20px",
+            margin: "6px 4px"
         },
         latestStatus: {
             borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
-            paddingLeft: 5,
             display: "flex",
             height: "20px",
+            margin: "6px 4px"
         },
         stationDisplay: {
             backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-            height: "15px",
-            width: "17px",
+            height: "16px",
+            width: "16px",
             lineHeight: "12px",
             fontSize: "8px",
             textAlign:"center",
             border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
             borderRadius: 1,
-            marginTop: "10px",
+            marginTop: "9px",
             marginLeft: "2px",
             display: "flex",
             alignItems: "center",
@@ -37,41 +38,50 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
         },
         NotAvailableStyle: {
             borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
-            paddingLeft: 5,
             display: "flex",
             height: "20px",
+            margin: "6px 4px"
         },
         notExecutedNode: {
-            paddingLeft: 5,
+            paddingLeft: 3,
             display: "flex",
-            height: "31px",
+            height: "20px",
+            borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+            margin: "6px 0 0 3px"
         },
         excutedNode: {
-            paddingLeft: 5,
+            paddingLeft: 3,
             display: "flex",
-            height: "31px",
+            height: "20px",
+            borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+            margin: "6px 0 0 3px"
         },
         disablingText: {
             opacity: 0.4,
         },
         allInputIcon: {
-            width: "24px",
-            height:'24px',
-            paddingBottom: "2px",
-            marginTop:"2px"
+            width: "30px",
+            height:'30px',
         },
         tooltipValue: {
             maxHeight: "250px",
             overflow: "auto",
         },
         taskInputLabel: {
-            padding: "10px 0px 5px 4px",
-            overflow: "hidden",
+            padding: "10px 0px 5px 5px",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap"
+        },
+        taskInputLabelEllipsis: {
+            padding: "10px 0px 5px 5px",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
+            width:'280px',
+            overflow:'hidden'
         },
         inputIcon: {
-            paddingTop: '4px'
+            marginTop: '1px',
+            height: "20px"
         },
         lContainer:{
             borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo4}`,
@@ -88,11 +98,14 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 paddingLeft: "5px",
                 display: "flex",
                 marginBottom: "5px"
+        },
+        parentBox:{
+           display: 'flex'
         }
     }));
     const classes = useStyles();
     const { t } = useTranslation();
-    const status = Status !== undefined ? Status[id - 1] : '';
+    const status = Status !== undefined ? Status : '';
     const nodeExcutionStyle = `${(status === integratorStatus.Outdated ||
         status === integratorStatus.Available)
         ? classes.outdatedStyle
@@ -103,16 +116,13 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 : classes.notExecutedNode}`;
 
     return (
-        <div>
-            <div
+        <div className={classes.parentBox}>
+            <span
                 className={`${Status === t("Success")
                         ? classes.excutedNode
                         : nodeExcutionStyle
                     } ${disabledTask ? classes.disablingText : ""}`}
-            >
-            <span className={`${Status === MARK_SUCCESS
-                        ? classes.lContainer1 
-                        : classes.lContainer}`}></span>
+            > </span>
                 <span className={classes.inputIcon}>
                     {
                         <img
@@ -131,20 +141,23 @@ const TaskControlIcon = ({ Status, label, type, disabledTask, id ,station}) => {
                 </span>
                 <HvTooltip
                     title={
-                        label.length >= MAX_TASK_NAME && (
+                        label?.length >= MAX_TASK_NAME_LENGTH && (
                             <div className={classes.tooltipValue}>
                                 <HvTypography>{label}</HvTypography>
                             </div>
                         )
                     }
                 >
-                    <HvTypography className={classes.taskInputLabel}>
+                    <HvTypography className={label?.length >= MAX_TASK_NAME_LENGTH ? classes.taskInputLabelEllipsis : classes.taskInputLabel}>
                         {label}
                     </HvTypography>
                 </HvTooltip>
-            </div>
         </div>
     );
+};
+
+TaskControlIcon.propTypes = {
+    label: PropTypes.string
 };
 
 export default React.memo(TaskControlIcon);

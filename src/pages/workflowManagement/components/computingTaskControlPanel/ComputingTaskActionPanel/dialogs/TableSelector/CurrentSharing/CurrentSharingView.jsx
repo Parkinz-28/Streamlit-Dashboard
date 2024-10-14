@@ -205,6 +205,7 @@ const CurrentSharingView = (props) => {
       aria-describedby="alert-dialog-description"
       disableBackdropClick
       className={`${appStyles.dialogHeight} ${classes.dialogStyle}`}
+      id = "current-sharing-popup"
     >
       <HvDialogTitle
         id="data-binding-title"
@@ -316,7 +317,7 @@ const CurrentSharingView = (props) => {
       {(displayEnergyFactorErrorMessage === undefined ||
         displayEnergyFactorErrorMessage === "") &&
         displayEnergyFactor && (
-          <HvDialogActions className={classes.actionStyleDisplay}>
+          <HvDialogActions id= "current-sharing-action" className={classes.actionStyleDisplay}>
             {props.defualtEnergyFactor != energyFactor && (
               <>
                 <HvButton

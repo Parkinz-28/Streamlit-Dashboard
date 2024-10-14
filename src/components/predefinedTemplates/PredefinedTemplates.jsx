@@ -9,7 +9,6 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvDialogTitle,
-  HvDropDownMenu,
   HvLoading,
   HvRadio,
   HvSimpleGrid,
@@ -19,12 +18,16 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import { ICONS } from "@assets/icons/icons";
 import { Delete, Edit , Info } from "@hitachivantara/uikit-react-icons";
 import usePredefinedTemplate from "./usePredefinedTemplate";
 import SaveTemplatePopup from "@components/saveTemplates/SaveTemplatePopup";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
+import HvDropDownMenuWrapper from "@core/controls/HvDropDownMenuWrapper";
+import { AccessData, AccessType } from "@core/controlAccessIds";
+import { PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE } from "@core/constants";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
+
 const PredefinedTemplatesPopup = (props) => {
   const theme = useTheme();
   const {
@@ -55,9 +58,9 @@ const PredefinedTemplatesPopup = (props) => {
     setInputChanged,
     setDesChanged,
     setIsPublicChanged,
-    disabled,
     previousValueID,
-    setPreviousValueID
+    setPreviousValueID,
+    setIsRequestApprove
   } = usePredefinedTemplate();
 
 
@@ -91,7 +94,6 @@ const PredefinedTemplatesPopup = (props) => {
     cardStyle: {
       "& .HvCardContent-content:last-child":{
         padding: "24px 8px 8px 16px",
-
       },
       "& .HvCardHeader-root":{
         padding: 8,
@@ -208,16 +210,18 @@ const PredefinedTemplatesPopup = (props) => {
     },
     privateFlag: {
       position: "absolute",
-      paddingLeft: "5px",
-      width: "50px",
+      padding: "0px 10px",
       right: "8px",
+      top: "8px",
+      lineHeight: "18px",
       backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`
     },
     publicFlag: {
       position: "absolute",
-      paddingLeft: "8px",
-      width: "50px",
+      padding: "0px 10px",
       right: "8px",
+      top: "8px",
+      lineHeight: "18px",
       backgroundColor: `${theme.hv.palette.semantic.sema7}`
     },
     closeButton:{
@@ -236,7 +240,7 @@ const PredefinedTemplatesPopup = (props) => {
         top: 12
       },
       "& .HvDialog-background": {
-        top: 100
+        top: 108
       },
     },
     root: {
@@ -289,7 +293,11 @@ const PredefinedTemplatesPopup = (props) => {
       label: t("Delete"), id: 1, icon: <Delete color={["acce3", "acce1"]}/>,
     },
   ];
-  
+  const { userRolePermissions } =  useControlPermissionService();
+  const { isStandard } = userRolePermissions;
+  const isCreator = (status) =>{
+    return status === PENDING_PUBLIC || status === PRIVATE
+  }
 
   return (
     <HvDialog
@@ -297,18 +305,20 @@ const PredefinedTemplatesPopup = (props) => {
       open={showTemplatePopup && !isProjectArchived}
       onClose={onCancelClick}
       disableBackdropClick
+      id= "predefine-template-popup"
     >
       <HvDialogTitle
         className={classes.dialogTitle}
         customIcon={<img alt="" src={ICONS.TEMPLATE}></img>}
       >
-        <HvTypography variant="xxsTitle">{t("Templates")}</HvTypography>
+        <HvTypography variant="xxsTitle" id="templates">{t("Templates")}</HvTypography>
       </HvDialogTitle>
       <HvDialogContent className={classes.dialogContent}>
         {loadingTemplates ? (
           <HvLoading className={classes.loadingStyle}></HvLoading>
         ) : (
           <HvSimpleGrid
+            id="study-templatesList"
             className={classes.container}
             breakpoints={breakPointsArray}
             key={uid}
@@ -329,6 +339,7 @@ const PredefinedTemplatesPopup = (props) => {
                   title={
                     <>
                       <HvRadio
+                        id= "templateSelectionRadioBtn"
                         className={classes.radioButtonStyle}
                         checked={defaultClicked === t("BlankCanvas")}
                         onChange={() => {
@@ -390,21 +401,20 @@ const PredefinedTemplatesPopup = (props) => {
                           <>
                             <div
                               className={`${
-                                value.is_public_template === false
+                                PENDING_VISIBILITY.includes(value.status)
                                   ? classes.privateFlag
                                   : classes.publicFlag
                               }`}
                             >
                               <HvTypography>
-                                {value.is_public_template === false
-                                  ? t("Private")
-                                  : t("Public")}
+                                {value.status}
                               </HvTypography>
                             </div>
                             <HvRadio
+                              id= "template-select"
                               className={classes.radioButtonStyle}
                               checked={selectedTemplate === value.template_id}
-                              onChange={(event, selectedTemplate) => {
+                              onChange={(event) => {
                                 event.preventDefault();
                                 event.stopPropagation();
                                 setSelectedTemplate(value.template_id);
@@ -476,8 +486,9 @@ const PredefinedTemplatesPopup = (props) => {
                             )}
                           </div>
                           {
-                            <HvDropDownMenu
-                              id={"item-dropDown" + [index]}
+                            <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
+                              orAccess={(isStandard && isCreator(value?.status))}
+                              id={"item-dropDown" + [value?.template_name]}
                               placement="left"
                               classes={{ root: classes.root }}
                               disablePortal={true}
@@ -486,7 +497,6 @@ const PredefinedTemplatesPopup = (props) => {
                                 previousValueID === index
                               }
                               dataList={nodeDataList}
-                              disabled={!disabled && value.is_public_template}
                               onClick={(e, item) => {
                                 handleClick(e, item, value);
                               }}
@@ -513,6 +523,7 @@ const PredefinedTemplatesPopup = (props) => {
           setDesChanged={setDesChanged}
           setIsPublicChanged={setIsPublicChanged}
           setPreviousValueID={setPreviousValueID}
+          setIsRequestApprove={setIsRequestApprove}
         />
       )}
       <DeleteConfirmatioView

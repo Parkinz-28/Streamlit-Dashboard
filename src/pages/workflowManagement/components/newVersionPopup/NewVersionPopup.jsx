@@ -6,14 +6,16 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
-  HvTextArea,
   HvDropdown,
-  HvTypography
+  HvTypography,
+  HvTextArea
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
 import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
+import { AccessData } from '@core/controlAccessIds';
+import useControlPermissionService from '@core/controls/useControlPermissionService';
 
 const useStyles = makeStyles((theme) => ({
   dropdownListContainer: {
@@ -112,6 +114,10 @@ const useStyles = makeStyles((theme) => ({
     border: `1px solid ${theme.hv.palette.accent.acce1}`,
     marginRight: '8px',
   },
+  disableRadioBtn:{
+    pointerEvents : 'none'
+  },
+
   selected: {
     borderRadius: '50%',
     border: `4px solid ${theme.hv.palette.accent.acce1}`,
@@ -155,7 +161,6 @@ const NewVersionPopup = (props) => {
   const { t } = useTranslation();
   const { 
     handleClose, 
-    workSpaceSliceInfo, 
     showTemplatePopup, 
     handleVersionChange, 
     versionValue ,
@@ -163,9 +168,11 @@ const NewVersionPopup = (props) => {
     handleCreateVersionAction,
     versionNotes, setVersionNotes,
     selectedOption,
-    isWorkspaceOutdated,
-    charCount, setCharCount
+    charCount, setCharCount, workspaceAllVersionDetails, showVersionPopup
   } = useNewVersionPopup(props);
+
+  const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.newVersionNote.accessId);
 
   const showTemplateClass = showTemplatePopup ? classes.disableVersion : classes.versionDropDownLabel
   const obsoleteVersionClass = (data) => {
@@ -176,13 +183,14 @@ const NewVersionPopup = (props) => {
     if(data?.current_status === OUTDATED){
     return classes.versionOutdated
     }
-    if(data?.current_status === CURRENT && contextOutdated && selectedOption === COPY){
+    if(data?.current_status === CURRENT && contextOutdated){
     return classes.obsoleteVersion
     }
     else{
       return ''
     }
   }
+  const outdatedCanvasVersionNumber = workspaceAllVersionDetails?.find(item => item?.version_num === versionValue)
 
   // Sonar Fix
   const getIconSrc = (status)=>{
@@ -198,7 +206,7 @@ const NewVersionPopup = (props) => {
   return (
     <HvDialog
       className={classes.dialogStyle}
-      open={workSpaceSliceInfo?.showVersionPopup}
+      open={showVersionPopup}
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
@@ -212,7 +220,7 @@ const NewVersionPopup = (props) => {
         {t("newVersion")}
       </HvDialogTitle>
       <HvDialogContent className={classes.contentStyle}>
-        <HvTextArea
+        {hasAccessPermission && <HvTextArea
           label={t("VERSIONNOTES")}
           multiline
           rows={4}
@@ -224,17 +232,18 @@ const NewVersionPopup = (props) => {
           }}
           maxCharQuantity={1500}
           hideCounter={true}
-        />
-        <div className={classes.canva}>{t("CANVAS")}</div>
-        <div className={classes.buttonContainer}>
+          id= "new-version-note"
+        /> }
+        <div className={classes.canva} >{t("CANVAS")}</div>
+        <div className={classes.buttonContainer} id = "new-version-canvas">
           <div className={classes.flexx}>
             <div
               id={COPYPREVIOUSVERSIONID}
-              className={classes.selectionButton}
+              className={` ${classes.selectionButton} ${!hasAccessPermission && classes.disableRadioBtn}`}
               onClick={() => handleOptionSelection(COPY)}
             >
               <div
-                className={`${classes.circle} ${
+                className={ `${classes.circle} ${
                   selectedOption === COPY ? classes.selected : ""
                 }`}
               />
@@ -242,12 +251,12 @@ const NewVersionPopup = (props) => {
             </div>
             <HvDropdown
               id="version"
-              disabled={showTemplatePopup || selectedOption !== COPY}
+              disabled={showTemplatePopup || selectedOption !== COPY || !hasAccessPermission}
               className={classes.dropdownWidth}
               classes={{ rootList: classes.dropdownListContainer }}
               singleSelectionToggle={false}
               onChange={handleVersionChange}
-              values={workSpaceSliceInfo?.allVersions?.map((data) => ({
+              values={workspaceAllVersionDetails?.map((data) => ({
                 label: (
                   <div className={classes.versionDropDownRoot}>
                     <HvTypography
@@ -264,8 +273,7 @@ const NewVersionPopup = (props) => {
                       {`${data.display_name}`.toUpperCase()}
                     </HvTypography>
                     {data?.current_status === CURRENT &&
-                    data?.workspace?.is_context_outdated === true &&
-                    selectedOption === COPY ? (
+                    data?.workspace?.is_context_outdated === true ? (
                       <img
                         alt=""
                         src={ICONS.OBSOLETEROCKET}
@@ -286,7 +294,7 @@ const NewVersionPopup = (props) => {
               hasTooltips={true}
             />
           </div>
-          <div id={CREATEFROMTEMPLATEID} className={classes.optionButtonGroup} onClick={() => handleOptionSelection(TEMPLATE)} > 
+          <div id={CREATEFROMTEMPLATEID} className={`${classes.optionButtonGroup} ${!hasAccessPermission && classes.disableRadioBtn}`} onClick={() => handleOptionSelection(TEMPLATE)} > 
             <div
               className={`${classes.circle} ${
                 selectedOption === TEMPLATE ? classes.selected : ""
@@ -296,7 +304,7 @@ const NewVersionPopup = (props) => {
           </div>
           <div
             id={CREATEFROMBLANKID}
-            className={classes.optionButtonGroup}
+            className={`${classes.optionButtonGroup} ${!hasAccessPermission && classes.disableRadioBtn}`}
             onClick={() => handleOptionSelection(BLANK)}
           >
             <div
@@ -307,7 +315,7 @@ const NewVersionPopup = (props) => {
             {t("CREATEFROMBLANK")}
           </div>
         </div>
-        {isWorkspaceOutdated && selectedOption === COPY && (
+        {selectedOption === COPY && outdatedCanvasVersionNumber?.workspace?.is_context_outdated && (
           <div className={classes.outdatedBanner}>
             <img alt="warning-icon" src={ICONS.WARNING} />
             <HvTypography>{t("NewVersionWarning")}</HvTypography>
@@ -323,9 +331,9 @@ const NewVersionPopup = (props) => {
           {t("Cancel")}
         </HvButton>
         {charCount > 1500 ? (
-          <HvButton id="based-version-btn">{t("CreateVersion")}</HvButton>
+          hasAccessPermission && <HvButton {...AccessData.newVersionNote} id="based-version-btn">{t("CreateVersion")}</HvButton>
         ) : (
-          <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
+          hasAccessPermission && <HvButton onClick={handleCreateVersionAction} id="based-version-btn">
             {t("CreateVersion")}
           </HvButton>
         )}

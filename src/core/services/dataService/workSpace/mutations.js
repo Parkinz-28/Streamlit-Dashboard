@@ -248,14 +248,14 @@ export const DELETE_TEMP = gql`mutation DeleteTemplate($template_id: Int!) {
   }
 }
 `
-export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,$templateId: Int!,$templateName: String!, $templateDesc: String!, $isPublic: Boolean!) {
+export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,$templateId: Int!,$templateName: String!, $templateDesc: String!, $isPublic: Boolean!, $isRequestApprove: String!) {
   fn_check_template_name_exists(args: {ispublic: $isPublic, 
     studyid: $studyId, templateid: $templateId, templatename: $templateName}
   ){
     template_id
   }
-  update_predefined_template(where: {template_id: {_eq: $templateId}}, _set: {template_name: $templateName, template_desc: $templateDesc, is_public_template: $isPublic}) {
-    affected_rows
+  fn_update_template(args: {ispublic: $isPublic, studyid: $studyId, templatedesc: $templateDesc, templateid: $templateId, templatename: $templateName,isrequestapprove: $isRequestApprove}) {
+    created_by
   }
 }`
 
@@ -344,3 +344,72 @@ export const CANVAS_HISTORY = gql `mutation GetCanvasHistory($workspaceid: Int!)
     }
   }
 }`
+
+export const GET_MAPPING_PARAMETERS_LIST = gql `
+query GetListMappingParameter($workspaceid: Int!, $target: jsonb!, $sources: jsonb!, $source_node_ids:  _int4,$p_target_node_id:Int!,$target_node_metadata: jsonb) {
+  fn_check_circular_reference(args: {new_source_node_id: $source_node_ids, target_node_id: $p_target_node_id, target_node_metadata: $target_node_metadata, workspaceid: $workspaceid}) {
+    workspace_id
+  }
+  fn_get_node_parameter_list_mapping(
+    args: {workspaceid: $workspaceid, sources_json: $sources, target: $target}
+  ) {
+    mappings
+    non_applied_mappings
+    target_task_instance_id
+    workspace_id
+  }
+}`;
+
+export const AUTO_SAVE_TEXT_NODE_TO_CANVAS = gql`
+mutation ManageNodeTextToCanvas($workspaceid:Int,$node_id : Int,$height:Int,$node_text:String,$position_x:String,$position_y:String,$width:Int,$fontsize:String)
+{
+  fn_manage_text_node(args: {height: $height, node_id: $node_id, node_text: $node_text, position_x: $position_x, position_y: $position_y, 
+                        width: $width, workspaceid: $workspaceid,fontsize:$fontsize})
+  {
+    workspace_id,
+    updated_at,
+    updated_by
+  }
+}
+`;  
+
+export const AUTO_SAVE_STATION_TAGGING = gql`
+mutation MyMutation($newstation:String!,$taskinstanceids:_int4!,$workspaceid: Int! ) {
+  fn_change_station_tag_for_nodes(args: {workspaceid: $workspaceid,taskinstanceids: $taskinstanceids, newstation: $newstation} ) {
+    is_context_outdated
+  }
+}
+`;
+export const SAVE_DROPPED_NODE = gql`
+mutation Auto_Save_node($workspaceid: Int!, $taskinstanceid: Int!, $nodejsonb: jsonb!) {
+  fn_add_task_node(args: {workspaceid: $workspaceid, taskinstanceid: $taskinstanceid, nodejsonb: $nodejsonb}) {
+    workspace_id
+  }
+}
+`;
+
+export const RENAME_TASK_NODE = gql`
+mutation RenameTaskName($workspaceid:Int, $node_id : Int, $new_label:jsonb)
+{
+  fn_rename_node(args: {node_id: $node_id, new_label: $new_label, workspaceid: $workspaceid})
+  {
+    workspace_id
+  }
+}`
+
+export const REPOSITION_NODE = gql`
+  mutation RepositionNode($p_workspace_id: Int, $p_node: jsonb) 
+  {
+  fn_reposition_existing_node(args: {p_workspace_id: $p_workspace_id, p_node: $p_node}) {
+    workspace_id
+  }
+}`
+
+export const COPY_SINGLE_MULTIPLE_NODES = gql`
+mutation copyNodes($copied_nodes: jsonb, $workspaceid: Int) {
+  fn_auto_save_copied_nodes(args: {copied_nodes: $copied_nodes, workspaceid: $workspaceid}) {
+    workspace_id
+  }
+}
+
+`

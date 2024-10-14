@@ -1,8 +1,9 @@
 
 import { createSlice } from "@reduxjs/toolkit";
+import { NODE_TASK, INTEGRATOR } from "@core/constants";
 const initialState = {
     isDataLoading: false,
-    open: false,
+    openAutobind: false,
     canAddSource: true,
     includeAutoSaveDraft: false,
     shouldRefreshParameterMappings: false,
@@ -13,17 +14,62 @@ const initialState = {
         deletedMappings: []
     },
     hasError: false,
-    submitCallBackFunc: null
+    submitCallBackFunc: null,
+    autoBindIconClicked: false,
+    captureColumnOnIconClick: null,
+    targetColumnSuggestions: [],
+    selectedTargetColumn: null,
+    isCircularConnection: false,
 };
 const hasAnySources = (state) => {
-    const suggestions = [...state.sourceSuggestions]
-        .filter((node) => !state.selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label)) || []
-    return suggestions.length > 0
+    // checking the if the node type is task and has suggestions
+    const hasTaskSuggestions = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === NODE_TASK)
+        .filter((task) => !state.selectedSourceNodes?.some((item) => item?.sourceInstance?.label === task?.label)) || []
+
+    let allIntegratorsColumnCount = 0;
+    let allSelectedIntegratorsColumnCount = 0;
+
+    // checking node type is integrator
+    const allIntegrators = [...state.sourceSuggestions]?.filter((suggestion) => suggestion?.type === INTEGRATOR[0])
+    if (allIntegrators?.length > 0) {
+        allIntegratorsColumnCount = allIntegrators?.reduce((acc, item) => acc + item?.columns?.length, 0) // getting the total number of columns count
+    }
+
+    //checking the selected column count of type integrator
+    const allSelectedIntegrators = [...state.selectedSourceNodes]?.filter((suggestion) => suggestion?.sourceInstance?.type === INTEGRATOR[0])
+    if (allSelectedIntegrators?.length) {
+        allSelectedIntegratorsColumnCount = allSelectedIntegrators?.filter((item) => item?.selectedColumn !== '')?.length // getting the count of the selected column from dropdown
+    }
+    const isSourceColumNotSelected = allSelectedIntegrators?.some(item => item.sourceInstance.selectedColumn === '')
+     
+    // if allIntegratorsColumnCount > allSelectedIntegratorsColumnCount means Add Source button is enabled
+    // meaning there are still some columns to be selected if user wants to
+    const hasAnyPendingColumns = allIntegratorsColumnCount > allSelectedIntegratorsColumnCount;
+
+    if (isSourceColumNotSelected) {
+      return false;
+    } else {
+      return hasTaskSuggestions?.length > 0 || hasAnyPendingColumns;
+    }
 };
 const hasAnyEmptySource = (state) => {
     const emptySource = state.selectedSourceNodes.find((node)=> node.sourceInstance === null);
     return emptySource === undefined || emptySource === null;
 };
+
+const updateTargetColumnSelection = (state, selectedColumn) => {
+    const selectedTargetColumn = state.targetColumnSuggestions.find(item => item.label === selectedColumn)
+    if(selectedTargetColumn) {
+        selectedTargetColumn.selected = true
+    }
+}
+
+const resetTargetColumn = (state) => {
+    state.targetColumnSuggestions.map(item => {
+        item.selected = false
+    })
+} 
+
 export const autoBindSlice = createSlice({
     name: "autoBindStore",
     initialState,
@@ -32,13 +78,16 @@ export const autoBindSlice = createSlice({
             state.isDataLoading = action.payload;
         },
         displayAutoBind: (state, action) => { 
-            const { includeAutoSaveDraft, callBackFunc } = action.payload;
+            const { includeAutoSaveDraft, callBackFunc, selectedTargetColumn } = action.payload;
             state.includeAutoSaveDraft = includeAutoSaveDraft; 
             state.submitCallBackFunc = callBackFunc;
-            state.open = true; 
+            state.openAutobind = true; 
+            if(selectedTargetColumn) {
+                updateTargetColumnSelection(state, selectedTargetColumn)
+            }
         },
         closeAutoBind: (state) => {
-            state.open = false;
+            state.openAutobind = false;
             state.includeAutoSaveDraft = false;
             state.selectedSourceNodes = [];
             state.sourceSuggestions = [];
@@ -49,21 +98,25 @@ export const autoBindSlice = createSlice({
                 deletedMappings: []
             },
                 state.hasError = false;
+                state.autoBindIconClicked = false;
+                resetTargetColumn(state)
         },
         loadSourceSuggestions: (state, action) => {
             state.sourceSuggestions = action.payload;
         },
         loadSourceDetails: (state, action) => {
-            const suggestions = action.payload || [];
+            const {suggestions, selectedNode} = action.payload || [];
             state.sourceSuggestions = [];
             suggestions?.forEach((node) => {
-                state.sourceSuggestions.push({
-                    type: "task",
-                    id: node?.source_task_instance_id,
-                    label: node?.source_node_name,
-                    taskId: node?.target_task_id,
-                    status: node?.source_current_status,
-                });
+                if(node?.source_node_id !== parseInt(selectedNode?.nodeDetails?.data?.id)) {
+                    state.sourceSuggestions.push({
+                        type: node?.source_type,
+                        id: node?.source_node_id,
+                        label: node?.source_node_name,
+                        status: node?.source_current_status,
+                        columns: node?.columns
+                    });
+                }
             });
             if (suggestions.length > 0) {
                 state.selectedSourceNodes = [{
@@ -91,11 +144,20 @@ export const autoBindSlice = createSlice({
                         type: selectedNode.type,
                         status: selectedNode.status,
                         label: selectedNode?.searchValue || "",
+                        selected: false,
+                        selectedColumn: ''
                     }
                 }
             })
+           const isTargetSuggestionSelected = state.targetColumnSuggestions?.find((column)=> column?.selected === true); 
+            if (
+              (selectedNode?.type === NODE_TASK &&
+                !state.targetColumnSuggestions?.length) ||
+              (selectedNode?.type === NODE_TASK && isTargetSuggestionSelected)
+            ) {
+              state.shouldRefreshParameterMappings = true;
+            }
             state.canAddSource = hasAnySources(state);
-            state.shouldRefreshParameterMappings = true;
             state.hasError = false;
         },
         deleteSource: (state, action) => {
@@ -114,6 +176,7 @@ export const autoBindSlice = createSlice({
                 }];
                 state.canAddSource = false;
             }
+            state.hasError={}
         },
         increasePrecedence: (state, action) => {
             const currentPrecedence = action.payload.precedence;
@@ -140,7 +203,7 @@ export const autoBindSlice = createSlice({
         loadParameterMappings: (state, action) => {
             const { appliedMappings, deletedMappings } = action.payload;
             state.mappings.appliedMappings = appliedMappings || [];
-            state.mappings.deletedMappings = deletedMappings || [];
+            state.mappings.deletedMappings = deletedMappings?.sort((a, b) => a?.precedence - b?.precedence) || [];
         },
         deleteParameter: (state, action) => {
             const deleteMapping = action.payload;
@@ -168,15 +231,59 @@ export const autoBindSlice = createSlice({
             }
         },
         setErrorState: (state, action) => {
-            state.hasError = action.payload;
+            const {sourceSuggestionError, targetSuggestionError, columnSuggestionError } = action.payload
+            state.hasError = {
+                sourceError: sourceSuggestionError,
+                targetError: targetSuggestionError,
+                columnSourceError: columnSuggestionError
+            };
         },
         resetAutoBind: (state) => {
             state = { ...initialState };
+        },
+        loadTargetDetails: (state, action) => {
+            const suggestions = action.payload || [];
+            state.targetColumnSuggestions = suggestions?.map((node) => {
+                return {
+                    type: "aggregator",
+                    key: node?.key,
+                    label: node?.sourceDisplayName,
+                    selected: false
+                };
+            }) || [];
+        },
+        updateSourceColumnName: (state, action) => {
+            const { sourceNodeName, selectedSourceColumn,selectedSourceColumnKey, precedence } = action.payload; 
+            const selectedSource = state.selectedSourceNodes.find((column) => column?.sourceInstance?.nodeId === sourceNodeName?.nodeId && column?.precedence === precedence);
+            if(selectedSource?.sourceInstance) {
+            selectedSource.sourceInstance.selectedColumn = selectedSourceColumn
+            selectedSource.sourceInstance.selectedColumnKey = selectedSourceColumnKey
+            state.shouldRefreshParameterMappings = true;
+            }
+            state.hasError = {};
+            state.canAddSource = hasAnySources(state)
+        },
+        updateTargetColumn:(state,action)=>{
+            const targetColumn = action.payload;
+           const prevSelection = state.targetColumnSuggestions?.find((column)=> column?.selected === true); 
+           if(prevSelection){
+               prevSelection.selected = false;
+           }
+           if(targetColumn) {
+            const selectedColumn = state.targetColumnSuggestions?.find((column)=> column?.label === targetColumn?.label);
+            selectedColumn.selected = true;
+           state.shouldRefreshParameterMappings = true;
+           }
+           state.hasError = {};
+        },
+        setCircularConnection: (state, action) => {
+            state.isCircularConnection = action.payload;
         }
     }
 });
 
 export const {
+    updateTargetColumn,
     updateLoadingDataStatus,
     displayAutoBind,
     closeAutoBind,
@@ -191,7 +298,10 @@ export const {
     deleteParameter,
     validateSources,
     setErrorState,
-    resetRefreshParameterMappings
+    resetRefreshParameterMappings,
+    loadTargetDetails,
+    updateSourceColumnName,
+    setCircularConnection,
 } = autoBindSlice.actions;
 
 export default autoBindSlice.reducer;

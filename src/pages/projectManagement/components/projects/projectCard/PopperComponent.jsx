@@ -105,7 +105,7 @@ function PopperComponent(props) {
         ) : (
           <>
             <HvTypography id="projectMemberLabel" variant="xsTitle">
-              {t("ProjectMemnerLabel")}
+              {t("ProjectMemberLabel")}
             </HvTypography>
           </>
         )}

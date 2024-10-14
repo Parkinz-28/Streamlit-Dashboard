@@ -503,4 +503,5 @@ const SLDAsymWithLabels = () => {
         </svg>
     );
 }
-export default SLDAsymWithLabels;
+
+export default React.memo(SLDAsymWithLabels);

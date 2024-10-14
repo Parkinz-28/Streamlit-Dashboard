@@ -139,4 +139,4 @@ LoginView.propTypes = {};
 
 LoginView.defaultProps = {};
 
-export default LoginView;
+export default React.memo(LoginView);

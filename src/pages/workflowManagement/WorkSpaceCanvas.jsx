@@ -12,7 +12,6 @@ import ComputingTaskControlPanelView from "./components/computingTaskControlPane
 import GatorTaskControlPanelView from "./components/gatorTaskControlPanel/GatorTaskControlPanelView";
 import TSEControlPanelView from "./components/TSEControlPanel/TSEControlPanelView";
 import WorkspaceHeaderView from "./components/workspaceHeader/WorkspaceHeaderView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import ContextMenu from "./components/ContextMenu/ContextMenu";
 
 import {
@@ -27,6 +26,8 @@ import { HvLoading } from "@hitachivantara/uikit-react-core";
 import useStyles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
+import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { AccessData } from '@core/controlAccessIds';
 
 const WorkSpaceCanvas = (props) => {
     const ableLock = false;
@@ -55,14 +56,10 @@ const WorkSpaceCanvas = (props) => {
         openDrawer,
         setOpenDrawer,
         handleOpenDrawer,
-        setOpenIntregtorDrawer,
         onDragOver,
         onDrop,
-        unSelectAllNodes,
-        handleSaveClick,
         onNodeDrag,
-        panel,
-        setPanel,
+        isPanelOpen,
         openControlPanelClick,
         contextHandler,
         position,
@@ -74,16 +71,10 @@ const WorkSpaceCanvas = (props) => {
         anchorEl,
         setAnchorEl,
         setFontSize,
-        keydownHandler,
         onPanMovement,
         openTextNode,
         headerChangeHandler,
-        openConfirmationDialog,
-        setConfirmationDialog,
-        handleSaveConfirmation,
-        confirmationDialogClose,
         setStudy,
-        selection,
         setSelection,
         setIndex,
         useCloseIfOutsideWindow,
@@ -96,7 +87,6 @@ const WorkSpaceCanvas = (props) => {
         handleConfirmationModal,
         isDirty,
         displayConfirmationPopup,
-        dataBindingNodes,
         setShowPaneContext,
         setClicked,
         setContextEvent,
@@ -110,27 +100,15 @@ const WorkSpaceCanvas = (props) => {
         setStudyId,
         studyId,
         selectedStudies,
-        setStage,
-        stage,
-        propssaveButton,
-        selectedStudyIndex,
         initialClickedData,
-        setSearchParams,
-        currentWorkspace,
         searchParams,
         selectedNode,
-        setWorkSpaceState,
         workspaceloading,
-        setNewNodesFromResponse,
         onDiscardChangesAndRefreshClick,
         displaySuccessSnackBar,
-        updatedAt,
-        setUpdatedAt,
         isAggregatorPanelDirty,
         taskNodeTypes,
         isViewerRole,
-        isAliasNameUnique,
-        saveApiStatus,
         dropDownOpen,
         setDropDownOpen,
         setDropDownOpenHeader,
@@ -143,8 +121,12 @@ const WorkSpaceCanvas = (props) => {
         singleNodeSelectionRubberband,
         isContextOutdated,
         isWorkspaceOutdated,
-        buttonLoader,
-        selectedNodeDetails
+        onNodeDragStop,
+        selectedNodeDetails,
+        redirectToHome,
+        onNodeDragStart,
+        onSelectionDragStart,
+        onSelectionDragStop
     } = useWorkSpaceCanvas(props);
 
     const classes = useStyles();
@@ -154,71 +136,27 @@ const WorkSpaceCanvas = (props) => {
     const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
     const outdatedPopupStatus = useSelector((store) => store.workSpaceSaveInfo.outdatedPopupStatus);
     const drawerButton = useSelector((store) => store.workSpaceSaveInfo.drawerButton);
-    const checkIsAggregatorPanelDirty = isAggregatorPanelDirty ? "AggregatorDirtyWarningMsg" : "UnSavedCanvas";
-    const checkToDisplayConfMessage = isDirty ? "WorkspaceDirtyWarningMsg" : checkIsAggregatorPanelDirty
+    const isCanvasLocked = useSelector(store => store.workspaceStore.isCanvasLocked);
+    const { getControlPermission } = useControlPermissionService();
+    const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
+
     const displayControlPanel = () => {
-        const urlID = searchParams.get(ID);
+        const expandDescription = searchParams.get(ID);
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
             return (<TSEControlPanelView
-                    handleSaveClick={handleSaveClick}
-                    updatedAt = {updatedAt}
-                    setUpdatedAt={setUpdatedAt}
-                    saveButton={propssaveButton}
-                    isDirty={isDirty && !outdatedPopup}
-                    setIsDirty={() => { }}
-                    reactFlowInstance={reactFlowInstance}
                     handleConfirmationModal={handleConfirmationModal}
-                    node={selectedNode}
-                    setPanel={setPanel}
-                    unSelectNode={() => unSelectAllNodes()}
-                    workspaceId={currentWorkspace?.workspaceId}
-                    taskInstanceId={selectedNode?.data?.id}
-                    taskId={selectedNode?.data?.taskId}
-                    searchParams={searchParams}
-                    setSearchParams={setSearchParams}
-                    isProjectArchived={propsisProjectArchived || isPublished}
                 />)
-            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && urlID !== null:
+            case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
-                        isDirty={isDirty && !outdatedPopup}
                         handleConfirmationModal={handleConfirmationModal}
-                        node={selectedNode}
-                        setPanel={setPanel}
-                        unSelectNode={() => unSelectAllNodes()}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        taskInstanceId={selectedNode?.data?.aggregator_instance_id}
-                        handleSaveClick={handleSaveClick}
-                        saveButton={propssaveButton}
-                        nodes={reactFlowInstance?.getNodes()}
-                        isProjectArchived={propsisProjectArchived}
-                        openControlPanelClick={openControlPanelClick} 
-                        tableId ={selectedNode?.data?.tableId} />
+                    />
                 );
-            case urlID !== null:
+            case expandDescription !== null:
                 return (
                     <ComputingTaskControlPanelView
-                        isDirty={isDirty && !outdatedPopup}
-                        setIsDirty={() => { }}
                         handleConfirmationModal={handleConfirmationModal}
-                        node={selectedNode}
-                        setPanel={setPanel}
-                        unSelectNode={() => unSelectAllNodes()}
-                        workspaceId={currentWorkspace?.workspaceId}
-                        taskInstanceId={selectedNode?.data?.id}
-                        taskId={selectedNode?.data?.taskId}
-                        handleSaveClick={handleSaveClick}
-                        saveButton={propssaveButton}
-                        nodes={reactFlowInstance?.getNodes()}
-                        reactFlowInstance={reactFlowInstance}
-                        dataBindingNodes={dataBindingNodes}
-                        isProjectArchived={propsisProjectArchived || isPublished}
-                        openControlPanelClick={openControlPanelClick}
-                        updatedAt = {updatedAt}
-                        setUpdatedAt={setUpdatedAt}
-                        isAliasNameUnique = {isAliasNameUnique}
-                        isAggregatorPanelDirty={isAggregatorPanelDirty}
                     />
                 );
             default:
@@ -235,48 +173,33 @@ const WorkSpaceCanvas = (props) => {
                         className={classes.visible}
                         tabIndex={0}
                         ref={reactFlowWrapper}
-                        onKeyDown={(e) => {
-                            keydownHandler(e);
-                        }}
                     >
-                        <WorkspaceHeaderView
-                            setClicked={setClicked}
-                            setShowPaneContext={setShowPaneContext}
-                            isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
-                            setIsDirty={() => { }}
-                            handleConfirmationModal={handleConfirmationModal}
-                            studyFlag={studyFlag}
-                            setStudyFlag={setStudyFlag}
-                            setStudy={setStudy}
-                            headerChangeHandler={headerChangeHandler}
-                            setStudyId={setStudyId}
-                            studyId={studyId}
-                            handleSaveClick={ handleSaveClick}
-                            selectedStudies={selectedStudies}
-                            setStage={setStage}
-                            stage={stage}
-                            setOpenDrawer={setOpenDrawer}
-                            setPanel={setPanel}
-                            saveButton={propssaveButton}
-                            selection={selection}
-                            setSelection={setSelection}
-                            setIndex={setIndex}
-                            selectedStudyIndex={selectedStudyIndex}
-                            isProjectArchived={propsisProjectArchived}
-                            initialClickedData={initialClickedData}
-                            closAggregatorPanel={closAggregatorPanel}
-                            unSelectNode={unSelectAllNodes}
-                            setSearchParams={setSearchParams}
-                            isAggregatorPanelOpen={isAggregatorPanelOpen}
-                            setNewNodesFromResponse={setNewNodesFromResponse}
-                            setOpenIntregtorDrawer={setOpenIntregtorDrawer}
-                            updatedAt={updatedAt}
-                            dropDownOpen={dropDownOpenHeader}
-                            setDropDownOpen={setDropDownOpenHeader}
-                            buttonLoader={buttonLoader}
-                        />
+                            <WorkspaceHeaderView
+                                setClicked={setClicked}
+                                setShowPaneContext={setShowPaneContext}
+                                isDirty={isDirty || (isAggregatorPanelDirty && !outdatedPopup)}
+                                setIsDirty={() => { }}
+                                studyFlag={studyFlag}
+                                setStudyFlag={setStudyFlag}
+                                setStudy={setStudy}
+                                headerChangeHandler={headerChangeHandler}
+                                setStudyId={setStudyId}
+                                studyId={studyId}
+                                selectedStudies={selectedStudies}
+                                setOpenDrawer={setOpenDrawer}
+                                setSelection={setSelection}
+                                setIndex={setIndex}
+                                isProjectArchived={propsisProjectArchived}
+                                initialClickedData={initialClickedData}
+                                closAggregatorPanel={closAggregatorPanel}
+                                isAggregatorPanelOpen={isAggregatorPanelOpen}
+                                dropDownOpen={dropDownOpenHeader}
+                                setDropDownOpen={setDropDownOpenHeader}
+                                onHomeClick={redirectToHome}
+                            />
                         <ReactFlowProvider>
-                            <div className={classes.wrapperStyle}>
+                            
+                        <div className={classes.wrapperStyle}>
 
                                 <div
                                     className={`${classes.flowStyle} ${isAggregatorPanelOpen ? classes.aggregatorOpened : ""
@@ -284,7 +207,7 @@ const WorkSpaceCanvas = (props) => {
                                 >
                                     <ReactFlow
                                         onNodeClick={(event, node) => {
-                                            if(!saveApiStatus && (node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
+                                            if((node?.data?.id !== selectedNodeDetails?.nodeDetails?.data?.id)){
                                                 openControlPanelClick(event, node);
                                             }
                                         }}
@@ -299,6 +222,8 @@ const WorkSpaceCanvas = (props) => {
                                         onInit={setReactFlowInstance}
                                         attributionPosition="top-right"
                                         onDragOver={onDragOver}
+                                        onNodeDragStop={onNodeDragStop}
+                                        onNodeDragStart={onNodeDragStart}
                                         onDrop={onDrop}
                                         onNodeContextMenu={(event, node) => {
                                             if (isDirty || isAggregatorPanelDirty && !outdatedPopup) {
@@ -318,7 +243,7 @@ const WorkSpaceCanvas = (props) => {
                                         onNodeDoubleClick={(event, node) => openTextNode(event, node)}
                                         onPaneContextMenu={paneContextHandler}
                                         deleteKeyCode={null}
-                                        nodesDraggable={!propsisProjectArchived && !isPublished && !isViewerRole}
+                                        nodesDraggable={hasAccessPermission && !isPublished && !isCanvasLocked && !outdatedPopup}
                                         snapToGrid={true}
                                         snapGrid={[20, 20]}
                                         panOnScroll={true}
@@ -326,8 +251,9 @@ const WorkSpaceCanvas = (props) => {
                                         selectionOnDrag={true}
                                         panOnDrag={addText ? true : panOnDrag}
                                         zoomOnDoubleClick={false}
-                                        onSelectionContextMenu={(e,nodes)=>onSelectionContextMenu(e,nodes)}
-                                        onSelectionDrag={(data)=> setWorkSpaceState(false)}
+                                        onSelectionContextMenu={(e,nodes) => onSelectionContextMenu(e, nodes)}
+                                        onSelectionDragStart={onSelectionDragStart}
+                                        onSelectionDragStop={onSelectionDragStop}
                                         minZoom={0}
                                     >
                                         <Background />
@@ -335,15 +261,16 @@ const WorkSpaceCanvas = (props) => {
                                             <>   
                                                 <Controls
                                                     showInteractive={ableLock}
-                                                    className={panel ? classes.controlPosition : ""}
-                                                    position={panel ? "top-right" : "bottom-right"}
+                                                    className={isPanelOpen ? classes.controlPosition : ""}
+                                                    position={isPanelOpen ? "top-right" : "bottom-right"}
                                                 />
-                                                {!propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
+                                                {hasAccessPermission && !propsisProjectArchived && !isPublished && !isViewerRole && !isWorkspaceOutdated && (
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
                                                         className={classes.fabStyle}
                                                         disabled = {drawerButton}
+                                                        id = "open-node-drawer"
                                                     >
                                                         <img alt='textIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} />
                                                     </Fab>
@@ -354,6 +281,7 @@ const WorkSpaceCanvas = (props) => {
                                                         setAddText(!addText);
                                                         displayConfirmationPopup();
                                                     }}
+                                                    id= "open-text-drawer"
                                                     className={classes.flowTxtBtnStyle}
                                                 >
                                                     <img src={ICONS.TEXT} alt="textIcon" />
@@ -365,8 +293,7 @@ const WorkSpaceCanvas = (props) => {
                                         
                                     </ReactFlow>
                                 </div>
-                                {panel && displayControlPanel()}
-                                {openDrawer && (
+                                {hasAccessPermission && openDrawer && (
                                     <WorkspaceDrawer
                                         reactFlowWrapper={reactFlowWrapper}
                                         setClicked={setClicked}
@@ -379,15 +306,7 @@ const WorkSpaceCanvas = (props) => {
                                 )}
                             </div>
                         </ReactFlowProvider>
-                        {openConfirmationDialog && (
-                            <ConfirmationDialogView
-                                onConfirmation={() => handleSaveConfirmation(true)}
-                                confirmationMsg={openConfirmationDialog}
-                                setConfirmationMsg={setConfirmationDialog}
-                                messageId={checkToDisplayConfMessage}
-                                confirmationDialogClose={confirmationDialogClose}
-                            />
-                        )}
+                        {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
                             <ContextMenu
@@ -400,7 +319,6 @@ const WorkSpaceCanvas = (props) => {
                                 anchorEl={anchorEl}
                                 setAnchorEl={setAnchorEl}
                                 setFontSize={setFontSize}
-                                setSaveButton={setWorkSpaceState}
                                 contextNode={contextNode}
                                 setDeleteNodeConfirmation={setDeleteNodeConfirmation}
                                 deleteNodeConfirmation={deleteNodeConfirmation}

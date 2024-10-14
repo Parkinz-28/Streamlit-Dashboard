@@ -9,15 +9,15 @@ import {
   HvTypography,
   HvContainer,
   HvSwitch,
+  HvBannerContent
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { makeStyles } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
-import { Info, Forwards } from "@hitachivantara/uikit-react-icons";
-import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
-import ConfimationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import { Info, Forwards, Home } from "@hitachivantara/uikit-react-icons";
+import { ICONS } from "@assets/icons/icons";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
 
@@ -30,16 +30,14 @@ const BannerDashboardPage = (props) => {
     handleSwitch,
     controlerName,
     bannerTextOnChange,
-    openConfirmationDialog,
-    onConfirmation,
-    closeConfirmation,
     datePickerChange,
     updatedBanner,
     loading,
     updatedTypes,
     handleTimeChange,
     inputBlur,
-    errors
+    errors,
+    redirectToHome
   } = useBannerDashboard(props);
 
   const { t } = useTranslation();
@@ -77,7 +75,8 @@ const BannerDashboardPage = (props) => {
       justifyContent: "space-between",
       alignItems: "center",
       "& .MuiBreadcrumbs-separator": {
-        marginLeft: "0px"
+        marginLeft: "0px",
+        marginRight: "0px"
       }
     },
     loadingStyle: {
@@ -117,7 +116,7 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvBaseInput-invalid": {
         "& .HvBaseInput-inputRoot": {
-         border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+         border: bannerActivate ? `1px solid ${theme.hv.palette.semantic.sema4}` : "unset",
           "&:hover": {
             border: `1px solid ${theme.hv.palette.semantic.sema4}`,
           },
@@ -150,6 +149,13 @@ const BannerDashboardPage = (props) => {
     timeStyle: {
       paddingTop: "16px",
       maxWidth: "800px",
+    },
+    homeButton:{
+      padding:"0px",
+      minWidth:"0px",
+      "& .HvButton-startIcon":{
+        marginLeft: "0px"
+      } 
     },
     startDateContaner: {
       display: "flex",
@@ -279,16 +285,20 @@ const BannerDashboardPage = (props) => {
           >
             <HvContainer className={classes.appBorder} disableGutters={true}>
               <div id={"header-bar"} className={classes.headerBarContent}>
-                <Breadcrumbs separator={<Forwards />} fontSize="small" aria-label="breadcrumb">
-                  <div>
+                <Breadcrumbs separator={<Forwards />} fontSize="medium" aria-label="breadcrumb" id="breadcrumbs-forward" >
+                  <HvButton className={classes.homeButton} onClick={() => redirectToHome()} variant="ghost" startIcon={<Home />} id="home-icon"/>
                     <HvTypography
                       className={classes.displayBanner}
                       variant="highlight"
                       id={"banner-settings"}
                     >
+                      <img
+                      id="gridstar-setting-logo"
+                      src={ICONS.GRIDSTARSETTING}
+                      alt=""
+                    />
                       {t("BannerSettings")}
                     </HvTypography>
-                  </div>
                 </Breadcrumbs>
                 <div>
                   <HvButton
@@ -356,7 +366,6 @@ const BannerDashboardPage = (props) => {
                         disabled={!bannerActivate}
                         value={updatedBanner.startDate}
                         status={parseStatus(errors, name)}
-                        disablePortal
                         statusMessage={parseStatusMessage(errors, name)}
                         onChange={(date) => datePickerChange(date, name)}
                       />)}
@@ -370,7 +379,6 @@ const BannerDashboardPage = (props) => {
                         disabled={!bannerActivate}
                         label={t("End")}
                         variant="highlightText"
-                        disablePortal
                         endValue={updatedBanner.endDate}
                         className={classes.datePickerStyle}
                         status={parseStatus(errors, name)}
@@ -417,7 +425,7 @@ const BannerDashboardPage = (props) => {
                 <HvTypography id={"preview"} variant="highlightText" className={classes.previewStyle}>{t("Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
                   {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
-                    <BannerContent
+                    <HvBannerContent
                       id={"bannerContent"}
                       classes={{ root: classes.variantTestStyle }}
                       customIcon={updatedBanner.type === DEFAULT ? <Info /> : ""}
@@ -431,13 +439,6 @@ const BannerDashboardPage = (props) => {
           </form>
         </div>
       )}
-      {openConfirmationDialog && <ConfimationDialogView
-        titleId={t("Confirmation")}
-        messageId={t("OnCancelConfimationMessage")}
-        confirmationMsg={openConfirmationDialog}
-        onConfirmation={onConfirmation}
-        setConfirmationMsg={closeConfirmation}
-      />}
     </>
   );
 };

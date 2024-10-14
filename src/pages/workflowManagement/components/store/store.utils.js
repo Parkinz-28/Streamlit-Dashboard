@@ -41,7 +41,7 @@ export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, se
                   //validatableObj.isBinding = false;
                 }
                 if (validatableObj?.isFormulaGenerated) {
-                  validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseInt(selectedNode?.InputMetadata?.formulas[pkey]?.value);
+                  validatableObj.value = selectedNode?.InputMetadata?.formulas[pkey]?.value === "null" ? null : parseFloat(selectedNode?.InputMetadata?.formulas[pkey]?.value);
                 }
                 let errors = getValidationRuleErrors(
                   selectedNode,
@@ -285,7 +285,7 @@ const validateVectorSizeValidaion = (props, selectedNode) => {
     }
     const stringValue = convertVectorArrayToString(prop?.value);
     if (isEligibleVectorProperty(prop, selectedNode)) {
-        const isVectorSizeNOTValid = isVectorSizeValid(stringValue);
+        const isVectorSizeNOTValid = isVectorSizeValid(stringValue,selectedNode?.additional_configuration?.ExcludeScalarUserValues);
         if (isVectorSizeNOTValid) {
             isVectorSizeErrorFound = true;
         }
@@ -446,7 +446,7 @@ export const handleErrors = (paramObject, valueKey, selectedNode, parameterKey, 
         validatableObj.value = resolveAliases(initParamObject.value, selectedNode.InputMetadata, SOURCEVALUE)
     }
     if (validatableObj?.isFormulaGenerated){
-        validatableObj.value = parseInt(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
+        validatableObj.value = parseFloat(selectedNode?.InputMetadata?.formulas[parameterKey]?.value)
     }
 
     if(MMT_TASKID.includes(selectedNode?.nodeDetails?.data?.taskId)){
@@ -594,12 +594,12 @@ export const conditionalRenderingFunction = (item, updateObj, result, inputMetaD
   });
  }
 
-export const generateQuery = (selectedNode,allNodes,) => {
+export const generateQuery = (taskId, taskInstanceId, allNodes) => {
   let query = ""
   let arresterNodes = [];
-  if(AC_DC_ARRESTOR_TASKIDS.includes(selectedNode?.data?.taskId)){
+  if(AC_DC_ARRESTOR_TASKIDS.includes(taskId)){
       arresterNodes = allNodes?.filter((node)=>{
-          if(node.type === "task" && node.data?.taskId === selectedNode?.data?.taskId && node.id !== selectedNode?.data?.id)
+          if(node.type === "task" && node.data?.taskId === taskId && node.id !== taskInstanceId)
           return node;
       });
   }

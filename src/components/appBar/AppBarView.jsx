@@ -1,42 +1,36 @@
-import { People, Alert, Settings, Info } from "@hitachivantara/uikit-react-icons";
+import React from "react";
+import { Info, Settings, Template } from "@hitachivantara/uikit-react-icons";
 import {
   HvHeader,
   HvButton,
   HvBadge,
-  HvStack,
-  HvHeaderActions
+  HvHeaderActions,
+  HvBannerContent,
+  HvTooltip,
+  HvTypography
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
-import { useTranslation } from "react-i18next";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
-import StudyLogo from "./component/StudyLogo";
 import HitachiLogo from "./component/HitachiLogo";
-import ProjectNavigation from "./component/ProjectNavigation";
 import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
-import { defaultAppStyles } from "@core/themes/defaultAppStyles";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
-import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT } from "@core/constants"
-import BannerContent from "@hitachivantara/uikit-react-core/dist/Banner/BannerContent";
+import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT, ERROR_CODE_NOT_FOUND } from "@core/constants"
+import { useTranslation } from "react-i18next";
 
 const AppBarView = () => {
   const {
     anchorEl,
-    isWorkspacePage,
-    projectNavColor,
     onHome,
-    onStudy,
     onProfile,
-    onLogout,
     setAnchorEl,
-    onRoleNavigate,
     userInfo,
-    openCloseConfirmationDialog,
-    setOpenCloseConfirmationDialog,
     redirectToLogout,
-    projectInfo,
-    updatedBannerDetails
+    updatedBannerDetails,
+    navigateToTemplate,
+    hasAccessPermissionTemplateBtn,
+    navigateToBannerDashboard,
+    hasAccessPermissionBannerSettingsBtn
   } = useAppBar();
   const useStyles = makeStyles((theme) => ({
     appBorder: {
@@ -50,6 +44,9 @@ const AppBarView = () => {
     },
     gridStarIcon: {
       padding: "0px",
+      "&:hover": {
+        background: "none",
+      },
     },
     disabledStudy: {
       opacity: "0.4",
@@ -120,17 +117,24 @@ const AppBarView = () => {
       },
       "& .HvBannerContent-outContainer": {
         float: "left"
-      }
+      },
+    },
+    templateButton: {
+      padding: "0px",
+      minWidth: "0px",
+      "& .HvButton-startIcon": {
+        marginLeft: "0px"
+      },
     },
   }));
   const classes = useStyles();
-  const appStyles = defaultAppStyles();
   const { t } = useTranslation();
+
   const homePage = window.location.pathname === URL_PROJECT;
   return (
     <>
       {homePage && updatedBannerDetails?.is_active && <div className={classes.BannerContentStyle}>
-        <BannerContent
+        <HvBannerContent
           classes={{ root: classes.variantTestStyle }}
           customIcon={updatedBannerDetails?.banner_type === INFO_TYPE ? <Info /> : ""}
           showIcon
@@ -153,79 +157,51 @@ const AppBarView = () => {
         >
           <HvBadge icon={<HitachiLogo />} onClick={window.location.pathname !== ERROR_CODE_NO_ACCESS ? onHome : null} />
         </HvButton>
-        {window.location.pathname !== ERROR_CODE_NO_ACCESS ? (
-          <HvButton
-            id="gridStarHomeBtn"
-            className={`${classes.homeWrapper} ${isWorkspacePage ? classes.homeIconsHover : classes.homeWrapperBackground}`}
-            icon
-            onClick={onHome}
-          >
-            <HvBadge
-              icon={
-                <ProjectNavigation
-                  projectNavColor={projectNavColor}
-                  isWorkspacePage={isWorkspacePage}
-                />
-              }
-            />
-          </HvButton>
-        ) : null}
-
-        {isWorkspacePage && projectInfo ? (
-          <HvStack className={classes.projectDetails}>
-            <div className={classes.projectNameText}>
-              {projectInfo?.projectName}
-            </div>
-          </HvStack>
-        ) : null}
-
         <HvHeaderActions>
-          <HvButton
-            icon
-            onClick={onRoleNavigate}
-            disabled
-            className={appStyles.hidingDom}
-          >
-            <HvBadge icon={<People />} />
-          </HvButton>
-          <HvButton
-            icon
-            onClick={onStudy}
-            disabled
-            className={`${classes.disabledStudy} ${appStyles.hidingDom}`}
-          >
-            <HvBadge icon={<StudyLogo />} />
-          </HvButton>
-          <HvButton icon disabled className={appStyles.hidingDom}>
-            <HvBadge icon={<Settings />} />
-          </HvButton>
-          <HvButton icon disabled className={appStyles.hidingDom}>
-            <HvBadge count={1} icon={<Alert />} />
-          </HvButton>
-          <HvButton icon overrideIconColors={false} onClick={onProfile}>
-            <ProfilePic value={userInfo?.value}></ProfilePic>
+          {!hasAccessPermissionTemplateBtn ||
+            window.location.pathname === ERROR_CODE_NO_ACCESS ||
+            window.location.pathname === ERROR_CODE_NOT_FOUND ? null :
+            (
+              <HvTooltip
+                title={<HvTypography>{t("TemplateMangement")}</HvTypography>}
+              >
+                <HvButton
+                  onClick={() => navigateToTemplate()}
+                  className={classes.templateButton}
+                  variant="ghost"
+                  startIcon={<Template />}
+                  id="template-management-btn"
+                />
+              </HvTooltip>
+            )}
+          {hasAccessPermissionBannerSettingsBtn &&
+            <HvTooltip
+              title={<HvTypography>{t("Settings")}</HvTypography>}
+            >
+              <HvButton
+                onClick={() => navigateToBannerDashboard()}
+                className={classes.templateButton}
+                variant="ghost"
+                startIcon={<Settings />}
+              />
+            </HvTooltip>
+          }
+          <HvButton icon overrideIconColors={false} onClick={onProfile} id="appHeaderUserBtn">
+            <ProfilePic value={userInfo?.value} size={"64x64"}></ProfilePic>
           </HvButton>
         </HvHeaderActions>
         <SnackBarView />
       </HvHeader>
       <ProfilePopup
+        id="appHeaderProfilePopup"
         onLogout={redirectToLogout}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
         userInfo={userInfo}
       />
-      {openCloseConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openCloseConfirmationDialog}
-          setConfirmationMsg={setOpenCloseConfirmationDialog}
-          onConfirmation={() => {
-            onLogout();
-          }}
-          messageId={t("OnCancelConfimationMessage")}
-        />
-      )}
     </>
   );
 };
 
-export default AppBarView;
+
+export default React.memo(AppBarView);

@@ -2,20 +2,22 @@ import React from 'react';
 import { CloseXS } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
-import { HvButton, HvDropdown, HvDropDownMenu, HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
+import { HvDropdown, HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import TaskControlIcon from '../../TaskControlIcon/TaskControlIcon';
 import useStyles from "./styles";
 import useAutoBindSources from './useAutoBindSources';
 import { taskExecutionStatus } from '@core/enums';
 import { Add } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
-import { UP, RIGHTARROW, DISABLED, BINDINGDOTTED } from '@core/constants';
+import { UP, RIGHTARROW, DISABLED, BINDINGDOTTED, INTEGRATOR } from '@core/constants';
+import { HvButtonWrapper, HvDropDownMenuWrapper, HvDropdownWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindSources = (props) => {
     const { t } = useTranslation();
     const classes = useStyles();
     const {
-        openPanel,
+        openPrecedenceMenu,
         getBindingsCount,
         onDeleteSourceNode,
         onSourceChange,
@@ -23,13 +25,28 @@ const AutoBindSources = (props) => {
         sourceSuggestions,
         selectedSourceNodes,
         getCanvasDetails,
-        targetStation
+        targetStation,
+        columnSuggestionData,
+        handleSourceColumnChange,
+        setToggle,
+        sourceSuggestionsData,
     } = useAutoBindSources(props);
+    const isLastParameterIndex = selectedSourceNodes.length - 1;
 
     const hasUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || 0;
     const suggestionData = () => {
         const result = [...sourceSuggestions]
-            .filter((node) => !selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label))
+            .filter((node) => {
+                if(node?.type !== INTEGRATOR[0]) {
+                    return !selectedSourceNodes.some((item) => item.sourceInstance?.label === node?.label)
+                } else {                 
+                    const selectedData = selectedSourceNodes?.filter(item => item?.sourceInstance && item?.sourceInstance?.label === node?.label)
+                    .map(item => item?.sourceInstance?.selectedColumn)
+
+                    const existingColumn = node?.columns?.filter(col => !selectedData?.includes(col?.sourceDisplayName))
+                    return existingColumn?.length > 0
+                }
+            })
             .sort((a, b) =>
                 a.label.localeCompare(b.label, "en", {
                     numeric: true,
@@ -53,13 +70,11 @@ const AutoBindSources = (props) => {
                             label={arr?.label}
                             id={arr.id}
                             disabledTask={isDisabled}
-                            station={getCanvasDetails?.reactFlowInstance?.getNode(arr.id.toString())?.data?.station}
+                            station={getCanvasDetails?.reactFlowInstance?.getNode(arr?.id?.toString())?.data?.station}
                         />
                     ),
-                    taskId: arr?.taskId,
                     taskName: arr?.label,
                     status: arr?.status,
-                    groupID: arr?.groupID,
                     searchValue: arr?.label.trim(),
                     type: arr?.type?.toString()?.trim(),
                     disabled: isDisabled,
@@ -115,12 +130,12 @@ const AutoBindSources = (props) => {
         }
 
         return (<div className={classes.bindingContainer}>
-                <img alt="" src={bindingCount === 0 ? ICONS.LINE_DISABLED : ICONS.LINE}></img>
-                <div id="count" className={bindingCount ? classes.bindingCount : classes.bindingWithOutCount}>
-                    <span>{bindingCount}</span><img alt='' src={ICONS.ATICONBLUE}/>
-                </div>
-                {rightArrow}
-            </div>)
+            <img alt="" src={bindingCount === 0 ? ICONS.LINE_DISABLED : ICONS.LINE}></img>
+            <div id="count" className={bindingCount ? classes.bindingCount : classes.bindingWithOutCount}>
+                <span>{bindingCount}</span><img alt='' src={ICONS.ATICONBLUE} />
+            </div>
+            {rightArrow}
+        </div>)
     }
 
     const isSingleDropdown = !props.canAddSource && selectedSourceNodes?.length === 1
@@ -157,32 +172,34 @@ const AutoBindSources = (props) => {
         {props?.isSourcesLoading && <HvLoading></HvLoading>}
         {!props?.isSourcesLoading && <>
             {sourceSuggestions?.length === 0 && <div className={classes.flexDisplay}>
-                <HvDropdown className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} disabled />
+                <HvDropdown {...AccessData.autoBindAccess} className={classes.dropdownMenu} placeholder={t("NoCompatibleTasksErrorMessage")} disabled />
                 {prepareRightArrow({ sourceInstance: null }, 0)}
             </div>}
-            {selectedSourceNodes?.length > 0 &&
+            {selectedSourceNodes?.length > 0 && sourceSuggestions?.length > 0 &&
                 [...selectedSourceNodes]?.sort((a, b) => a?.precedence - b?.precedence)
                     .map((sourceNode, index) => {
                         const noOfSourceNodesIsOne = sourceNode?.precedence?.toString().length;
                         if (sourceNode.sourceInstance === null) {
                             return <div key={sourceNode.precedence}>
                                 <div className={classes.flexDisplay}>
-                                    <HvDropdown
+                                    <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
                                         maxHeight={180}
                                         placeholder={t("Select_Task")}
                                         className={isSingleDropdown ? classes.singleDropdown : classes.drodownBox}
-                                        id={"nodeTask"}
+                                        id={"autoBindNodeTask"}
                                         classes={{ rootList: classes.rootDropdown }}
                                         values={suggestionData()}
                                         onChange={(node) => onSourceChange(node, sourceNode.precedence)}
                                         showSearch
+                                        onToggle={(e, open) => setToggle(open)}
                                     />
                                     {prepareRightArrow(sourceNode, index)}
                                 </div>
                             </div>
                         }
                         else {
-                            return <div key={sourceNode.precedence} className={classes.flexDisplay}>
+                            return <div className={classes.sourceDropdown} key={sourceNode.precedence} >
+                                <div className={classes.flexDisplay}>
                                 <span className={noOfSourceNodesIsOne === 1 ? classes.rightMargin : classes.serialNo}>{sourceNode.precedence}</span>
                                 <div className={classes.wrapper}>
                                     <div className={classes.taskIcon}>
@@ -197,37 +214,77 @@ const AutoBindSources = (props) => {
                                     </div>
                                     <div className={classes.actionBtn}>
                                         {
-                                            selectedSourceNodes?.length >=2 &&
-                                            <HvDropDownMenu
-                                            className={classes.moreActionsButton}
-                                            classes={{root: classes.root, baseContainer: classes.baseContainer}}
-                                            placement="left"
-                                            onClick={(e, item) => {
-                                                openPanel(item);
-                                            }}
-                                            disablePortal={true}
-                                            keepOpened={false}
-                                            dataList={dropDownList(index, sourceNode)}
-                                            id="dropdown-menus"
-                                        />
-                                        
-                                        }
-                                        
+                                            selectedSourceNodes?.length >= 2 &&
+                                            <HvDropDownMenuWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility}
+                                                className={classes.moreActionsButton}
+                                                classes={{ root: classes.root, baseContainer: classes.baseContainer }}
+                                                placement="left"
+                                                onClick={(e, item) => {
+                                                    openPrecedenceMenu(item);
+                                                }}
+                                                disablePortal={true}
+                                                keepOpened={false}
+                                                dataList={dropDownList(index, sourceNode)}
+                                                id="dropdown-menus"
+                                            />
 
-                                        <HvButton category="ghost" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
-                                        </HvButton>
+                                        }
+
+
+                                        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} category="ghost"  id="removeSource" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
+                                        </HvButtonWrapper>
                                     </div>
                                 </div>
                                 {prepareRightArrow(sourceNode, index)}
+                                </div>
+                                {(sourceNode?.sourceInstance?.selectedColumn?.length) > 0 && (isLastParameterIndex === index ? 
+                                 
+                                    <div >
+                                        <HvDropdown
+                                            className={classes.columndrodownBox}
+                                            singleSelectionToggle={false}
+                                            values={sourceSuggestionsData(sourceNode)}
+                                            onChange={(node) => handleSourceColumnChange(node, sourceNode)}
+                                        />
+                                    </div> 
+                                    :
+                                    <div className={classes.sourcesDropdown}>
+                                     <HvTypography className={classes.sourceWrapper}>
+                                         {sourceNode?.sourceInstance?.selectedColumn}
+                                         </HvTypography>
+                                 </div> )
+                                }
+                                <div >
+                                {sourceNode?.sourceInstance?.type === INTEGRATOR[0] && 
+                                 sourceNode?.sourceInstance?.selectedColumn.length === 0 &&
+                                 <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
+                                maxHeight={180}
+                                placeholder={'select column'}
+                                className={classes.columndrodownBox}
+                                id={"column-selection"}
+                                classes={{ rootList: classes.rootDropdown }}
+                                values={columnSuggestionData(sourceNode)}
+                                onChange={(node) => handleSourceColumnChange(node, sourceNode)}
+                                />
+                                }
+                                
+                                </div>
                             </div>
                         }
                     })
             }
-            {hasError &&
+            {   sourceSuggestions?.length > 0 && hasError?.sourceError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("SelectSourceTask")}</HvWarningText></div>
+            }
+            {   sourceSuggestions?.length === 0 && hasError?.sourceError &&
                 <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesParameterMessage")}</HvWarningText></div>
             }
+            {
+                hasError?.columnSourceError &&
+                <div><HvWarningText className={classes.warningAlert} isVisible={true}>{t("NoSourcesColumnParameterMessage")}</HvWarningText></div>
+            }
             <div className={classes.addSourceButton}>
-                <HvButton
+                <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility}
                     id={"AddSource"}
                     category="ghost"
                     startIcon={<Add />}
@@ -237,7 +294,7 @@ const AutoBindSources = (props) => {
                     disabled={!props.canAddSource}
                 >
                     {t("AddSource")}
-                </HvButton>
+                </HvButtonWrapper>
             </div>
         </>
         }
@@ -249,4 +306,4 @@ AutoBindSources.propTypes = {
     canAddSource: PropTypes.bool
 };
 
-export default AutoBindSources;
+export default React.memo(AutoBindSources);

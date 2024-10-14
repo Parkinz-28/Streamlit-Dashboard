@@ -5,6 +5,10 @@ export const CREATE_PROJECT = gql`
     fn_manage_project(args: {project_details: $projectDetails, projectid: $projectid}) {
       project_id
       project_name
+      visibility
+      project_member{
+        project_role
+      }
     }
   }
 `;
@@ -118,3 +122,35 @@ mutation setBannerSettings($activeBanner: Boolean!, $bannerText: String!, $endDa
     banner_type
   }
 }`
+
+export const LEAVE_PROJECT = gql`
+mutation LeaveProject($projectId: Int!) {
+fn_leave_member(args: {p_project_id: $projectId}) {
+    project_id
+    __typename
+  }
+}
+`
+
+
+export const ADD_PROJECT_MEMBER_ROLE = gql`
+mutation addProjectMembers($p_project: jsonb!) {
+  fn_handle_project_members(args: {p_project: $p_project}){
+    user_id
+    project_role
+    role_desc
+    app_user{
+    given_name
+    family_name
+    email_id
+  }
+}
+}`
+
+export const REQUEST_TO_JOIN_PROJECT = gql`
+mutation requestTojoinProject($membership_request_details: jsonb!, $projectid: Int!) {
+  fn_save_project_membership_request_details(args: {membership_request_details: $membership_request_details, projectid: $projectid}) {
+    project_id
+    project_role
+  }
+}`;

@@ -163,8 +163,10 @@ const ExportToCSV = (props) => {
     isCheckAll,
     isError,
     checkboxChecked,
-    outputObjectLength
+    outputObjectLength,
+    taskId
   } = useExportToCSV(props);
+
   const styling = useStyles();
   const { t } = useTranslation();
 
@@ -360,9 +362,11 @@ const ExportToCSV = (props) => {
             >
               {t("InputParameterLabel")}
             </div>
-            <div className={styling.showCheckbox}>
-              {displaySelectAllCheckbox()}
-            </div>
+            {isSwitchClicked && (
+              <div className={styling.showCheckbox}>
+                {displaySelectAllCheckbox()}
+              </div>
+            )}
           </HvTypography>
           {isError ? (
             <HvWarningText isVisible={true}>
@@ -370,7 +374,7 @@ const ExportToCSV = (props) => {
             </HvWarningText>
           ) : null}
           {getInputAccordion()}
-          {!(CTL_HARMONICS_TASKID.includes(props.taskId)) ? (
+          {!(CTL_HARMONICS_TASKID.includes(taskId)) ? (
           <HvTypography variant="xxsTitle" className={styling.outputParamLabel}>
             {t("OutputParameterLabel")}
           </HvTypography>) : null}

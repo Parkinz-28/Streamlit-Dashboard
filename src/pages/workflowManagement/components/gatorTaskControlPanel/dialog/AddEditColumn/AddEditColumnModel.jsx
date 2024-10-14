@@ -6,14 +6,14 @@ import {
   HvDialog,
   HvDialogTitle,
   HvDialogActions,
-  HvButton,
-  HvInput,
   HvDialogContent,
-  HvEmptyState,
-  HvTextArea
+  HvButton,
 } from "@hitachivantara/uikit-react-core";
 import useAddEditColumnModel from "./useAddEditColumnModel";
 import { Fail } from "@hitachivantara/uikit-react-icons";
+import { HvInputWrapper, HvButtonWrapper, HvTextAreaWrapper, HvEmptyStateWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
+
 const useStyles = makeStyles((theme) => ({
   dialog_style: {
     "& .HvDialog-paper": {
@@ -82,7 +82,8 @@ const AddEditColumnModel = (props) => {
     open, isEdit,
     formErrors,
     handleSubmit,
-    control
+    control,
+    setValue
   } = useAddEditColumnModel(props);
 
   return (
@@ -105,20 +106,23 @@ const AddEditColumnModel = (props) => {
           <Controller
             name="name"
             control={control}
-            render={({ field }) => (
-              <HvInput
-                {...field}
+            render={({ field: { name }}) => (
+              <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
+                name={name}
                 className={classes.name_Style}
                 type="text"
                 label={t("Name")}
                 placeholder={t("EnterColumnName")}
                 inputProps={{ autoComplete: "off" }}
+                onBlur={(evt, value) =>
+                  setValue(name, value, { shouldValidate: true })
+                }
               />
             )}
           />{" "}
           <div>
             {formErrors?.name?.message ? (
-              <HvEmptyState
+              <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                 className={classes.hasErrorStyle}
                 message={formErrors?.name?.message}
                 icon={<Fail color={theme.hv.palette.accent.acce3} />}
@@ -131,7 +135,7 @@ const AddEditColumnModel = (props) => {
             name="description"
             control={control}
             render={({ field }) => (
-          <HvTextArea
+          <HvTextAreaWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
             {...field}
             id={"column-description"}
             className= {classes.textArea}
@@ -151,14 +155,14 @@ const AddEditColumnModel = (props) => {
         >
           {t("Cancel")}
         </HvButton>
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess}
           id="Create-new-version-btn"
           onClick={() => {
             onCreateClickHandler();
           }}
         >
           {t("Create")}
-        </HvButton>
+        </HvButtonWrapper>
       </HvDialogActions>
     </HvDialog>
   );

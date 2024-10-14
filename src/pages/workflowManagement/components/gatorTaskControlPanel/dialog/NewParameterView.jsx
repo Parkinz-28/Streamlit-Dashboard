@@ -6,17 +6,15 @@ import {
   HvDialog,
   HvDialogTitle,
   HvDialogActions,
-  HvButton,
-  HvInput,
-  HvDropdown,
-  HvCheckBox,
-  HvTextArea,
   HvDialogContent,
-  HvEmptyState
+  HvButton
 } from "@hitachivantara/uikit-react-core";
 import useNewParameter from "./useNewParameter";
 import PropTypes from "prop-types";
 import { Fail } from "@hitachivantara/uikit-react-icons";
+import { HvTextAreaWrapper, HvCheckBoxWrapper, HvButtonWrapper, HvInputWrapper, HvEmptyStateWrapper, HvDropdownWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
+
 const useStyles = makeStyles((theme) => ({
   dialog_style: {
     "& .HvDialog-paper": {
@@ -191,7 +189,7 @@ const NewParameterView = (props) => {
             name="name"
             control={control}
             render={({ field: { name } }) => (
-                <HvInput
+                <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
                   name={name}
                   className={classes.name_Style}
                   value={props.name }
@@ -208,7 +206,7 @@ const NewParameterView = (props) => {
                 />
             )}
           />  <div >{ formErrors?.name?.message ?
-             <HvEmptyState
+             <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
               className={classes.hasErrorStyle}
              message={formErrors?.name?.message}
               icon={<Fail  color={theme.hv.palette.accent.acce3}  />}
@@ -218,7 +216,7 @@ const NewParameterView = (props) => {
             name="description"
             control={control}
             render={({ field: { name } }) => (
-                <HvTextArea
+                <HvTextAreaWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
                   name={name}
                   className={classes.desc_Style}
                   value={props.description}
@@ -237,7 +235,7 @@ const NewParameterView = (props) => {
                 />
             )}
           />  <div >{ formErrors?.description?.message ?
-             <HvEmptyState
+             <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
               className={classes.hasErrorDescStyle}
              message={formErrors?.description?.message}
               icon={<Fail color={theme.hv.palette.accent.acce3}  />}
@@ -248,7 +246,7 @@ const NewParameterView = (props) => {
             name="dataType"
             control={control}
             render={({ field: { name } }) => (
-              <HvDropdown
+              <HvDropdownWrapper {...AccessData.inputPanelAccess} 
                 maxHeight={200}
                 name={name}
                 values={dropdownValues?.map((item) => {
@@ -273,7 +271,7 @@ const NewParameterView = (props) => {
             name="unit"
             control={control}
             render={({ field: { name } }) => (
-            <HvDropdown
+            <HvDropdownWrapper {...AccessData.inputPanelAccess}
               values={dropdownValuesForUnit?.map((item) => {
                 return {
                   label: item,
@@ -294,7 +292,7 @@ const NewParameterView = (props) => {
             />)}
           />
         
-        <HvCheckBox
+        <HvCheckBoxWrapper {...AccessData.inputPanelAccess}
           label = {t("VectorsAllowed")}
           height={148}
           className={classes.vector_Style}
@@ -304,7 +302,7 @@ const NewParameterView = (props) => {
       </div>
     
   {formErrors?.dataType?.message && (
-    <HvEmptyState
+    <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
       className={classes.hasErrorStyle}
       message={formErrors?.dataType?.message}
       icon={<Fail color={theme.hv.palette.accent.acce3} />}
@@ -315,12 +313,12 @@ const NewParameterView = (props) => {
         <HvButton category="ghost" onClick={()=>{props.setOpenNewParaView(false)}}>
           {t("Cancel")}
         </HvButton>
-        <HvButton
+        <HvButtonWrapper {...AccessData.inputPanelAccess}
           type="submit"
           category="primary"
         >
           {t("Create")}
-        </HvButton>
+        </HvButtonWrapper>
       </HvDialogActions>
       </form>
     </HvDialog>

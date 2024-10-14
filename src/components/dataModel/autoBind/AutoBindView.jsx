@@ -5,16 +5,19 @@ import {
   HvDialog,
   HvDialogTitle,
   HvDialogActions,
-  HvButton,
   HvDialogContent,
   HvTypography,
-  HvLoading 
+  HvLoading, 
+  HvButton
 } from "@hitachivantara/uikit-react-core";
 import AutoBindSources from "./components/AutoBindSources";
 import useAutoBind from './useAutoBind';
 import useStyles from "./styles";
 import AutoBindParameterMappings from './components/AutoBindParameterMappings';
 import AutoBindTarget from './components/AutoBindTarget';
+import { INTEGRATOR } from '@core/constants';
+import { HvButtonWrapper } from '@core/controls/Wrappers';
+import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindView = (props) => {
   const classes = useStyles();
@@ -26,19 +29,22 @@ const AutoBindView = (props) => {
     isDataLoading,
     workSpaceId,
     TargetInstance,
-    open,
+    openAutobind,
     canAddSource,
     isSourcesLoading,
     appliedMappings,
     selectedSourceNodes,
     buttonLoader,
-    setButtonLoader
+    setButtonLoader,
+    targetColumnSuggestions,
+    inputMetaDataDetails,
+    isCircularConnection
   } = useAutoBind(props);
-  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null)
+  const selectedSources = selectedSourceNodes.filter((node)=> node.sourceInstance !== null && node?.sourceInstance.type !== INTEGRATOR[0])
   return (
     <HvDialog
       className={classes.dialog_style}
-      open={open}
+      open={openAutobind}
       onClose={() => { onCloseClickHandler() }}
       disableBackdropClick
       aria-labelledby="alert-dialog-title"
@@ -58,6 +64,7 @@ const AutoBindView = (props) => {
             <AutoBindSources workSpaceId={workSpaceId}
               TargetInstance={TargetInstance}
               canAddSource={canAddSource}
+              inputMetaDataDetails={inputMetaDataDetails}
               onAddSource={onAddSource}
               isSourcesLoading={isSourcesLoading}>
             </AutoBindSources>
@@ -71,7 +78,7 @@ const AutoBindView = (props) => {
           TargetInstance={TargetInstance}>
         </AutoBindParameterMappings>
       </HvDialogContent>
-        {!isDataLoading && selectedSources.length > 0 && appliedMappings?.length === 0 &&
+        {!isDataLoading && selectedSources?.length > 0 && appliedMappings?.length === 0 && !targetColumnSuggestions?.length &&
           <div className={classes.NoBindingsErrorContainer}>
             <img alt="" src={ICONS.INFORMATION}></img>
             <HvTypography id={"no-value-text"}>
@@ -80,11 +87,12 @@ const AutoBindView = (props) => {
           </div>
         }
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={() => { onCloseClickHandler() }}>
+        <HvButton
+          category="ghost" onClick={() => { onCloseClickHandler() }}>
           {t("Cancel")}
         </HvButton>
-        <HvButton
-          id="Create-new-version-btn"
+        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
+          id="create-bindings-btn"
           startIcon={
             buttonLoader && (
               <HvLoading
@@ -100,12 +108,13 @@ const AutoBindView = (props) => {
               onSubmitClickHandler();
             }
           }}
+          andAccess={isCircularConnection}
         >
           {t("CreateBindings")}
-        </HvButton>
+        </HvButtonWrapper>
       </HvDialogActions>
     </HvDialog>
   );
 };
 
-export default AutoBindView;
+export default React.memo(AutoBindView);

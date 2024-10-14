@@ -1,17 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useMsal } from "@azure/msal-react";
 import { useNavigate } from "react-router-dom";
-import { useLazyQuery, useMutation } from "@apollo/client";
-
-import { handleLogout } from "@core/services/authService/authService";
+import { useLazyQuery } from "@apollo/client";
+import { handleLogout, getToken } from "@core/services/authService/authService";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
-import { ASSIGN_MEMBER } from "@core/services/dataService/role/mutations";
 import { setPrivileges, setViewerRole } from "./appSlice";
-import ROUTECONTANT from "@core/routeConstants.js";
-import { JWT_TOKEN_MESSAGE, ERROR_CODE_NO_ACCESS, NO_ROLE_MESSAGE, IS_LOGGED_IN, WAIT_FOR_INITLIZATION } from "@core/constants";
+import { ERROR_CODE_NO_ACCESS, IS_LOGGED_IN, EDIT_BANNER_SETTINGS, SYNC_ROLE_INTERVAL } from "@core/constants";
 import { useTranslation } from "react-i18next";
 import { getViewerRole } from "@core/utilities/misc";
+import { updateApplicationRoleRequest } from "@core/services/userService/updateApplicationRoleRequest";
+import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
+import dateFormat from "../config/dateFormat";
 
 const useApp = () => {
   const { instance } = useMsal();
@@ -20,73 +20,60 @@ const useApp = () => {
     GET_USER_ROLE_PRIVILEGES,
     { fetchPolicy: "network-only" }
   );
-
   const dispatch = useDispatch();
   const [loadMainPage, setLoadMainPage] = useState(false);
-  const [updateRole] = useMutation(ASSIGN_MEMBER);
   const userDetails = instance.getActiveAccount();
   const nameSplit = userDetails?.name.split(" ");
   const roleData = sessionStorage.getItem(t("Role"))?.split(",");
   const isViewerRole = getViewerRole(roleData);
+  const clearInvalidInterval = useRef(null);
   dispatch(setViewerRole(isViewerRole));
-
-  let rolesArray = roleData?.map((str) => ({ role: str }));
+  const isBannerRole = data?.get_my_privileges[0]?.privileges.includes(EDIT_BANNER_SETTINGS);
   const userInfo = {
     email_id: userDetails?.username,
     user_id: userDetails?.idTokenClaims?.oid,
     given_name: nameSplit?.length > 0 ? nameSplit[0] : "",
-    family_name: nameSplit?.length > 0 ? nameSplit[1] : "",
-    my_roles: {
-      data: rolesArray,
-      on_conflict: {
-        constraint: "user_role_ukey",
-        update_columns: [],
-      },
-    },
+    family_name: nameSplit?.length > 0 ? nameSplit.slice(1).join(' ') : "",
   };
   const Navigate = useNavigate();
-  const [apiCalled, setApiCalled] = useState(false);
 
-  useEffect(() => {
-    if (!apiCalled && checkRequiredValues(userInfo)) {
-      if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
-        setApiCalled(true); // Set the flag to prevent multiple calls
-        updateRole({
-          variables: {
-            UserId: userDetails?.idTokenClaims?.oid,
-            Objects: userInfo,
-          },
+  const updateApplicationRoleOnInterval = () => {
+      getToken(instance, utilityServiceApiRequest).then((res) => {
+        const token = res?.accessToken;
+        updateApplicationRoleRequest(token).then((res) => {
+          if(res?.success) {
+            localStorage.setItem(IS_LOGGED_IN, true);
+            getLazyPrivilege().then(() => setLoadMainPage(true));
+          }
         })
-          .then((res) => {
-            if (res) {
-              getLazyPrivilege();
-              setLoadMainPage(true);
-              localStorage.setItem(IS_LOGGED_IN, true);
-              setApiCalled(true);
-            }
-          })
-          .catch((error) => {
-            if (
-              (error?.message === JWT_TOKEN_MESSAGE ||
-                (error?.message?.includes(NO_ROLE_MESSAGE) !== -1 || error?.message?.includes(WAIT_FOR_INITLIZATION) === -1)) &&
-              userInfo?.my_roles?.data !== undefined
-            ) {
-              Navigate(`/${ROUTECONTANT.NOACCESS}`);
-            } else {
-              setApiCalled(false); // Reset the flag in case of an error
-            }
-          });
+      });
+  };
+
+  dateFormat();
+  useEffect(() => {
+     if ( checkRequiredValues(userInfo)) {
+      if (!called && window.location.pathname !== ERROR_CODE_NO_ACCESS) {
+        updateApplicationRoleOnInterval();
       }
     }
   }, [
-    apiCalled,
     instance,
     Navigate,
-    updateRole,
     getLazyPrivilege,
     userInfo,
     roleData,
   ]);
+
+  useEffect(()=>{
+    clearInvalidInterval.current =  setInterval(() => {
+      updateApplicationRoleOnInterval();
+    }, SYNC_ROLE_INTERVAL);
+    return (()=>{
+      if(clearInvalidInterval.current){
+        clearInterval(clearInvalidInterval.current);
+      }
+    })
+  },[])
 
   useEffect(() => {
     if (
@@ -114,6 +101,8 @@ const useApp = () => {
     }
   }, [])
 
+
+
   const checkRequiredValues = (userInfo) => {
     // Check if all required values are present
     return (
@@ -124,11 +113,11 @@ const useApp = () => {
       (roleData !== undefined || roleData !== null)
     );
   };
-
   return {
     isNotAuthorised: data?.get_my_privileges?.length === 0,
     loadMainPage,
     userDetails,
+    isBannerRole
   };
 };
 

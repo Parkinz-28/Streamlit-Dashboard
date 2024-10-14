@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
-import { HvGrid, HvTypography, HvButton } from "@hitachivantara/uikit-react-core";
+import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import useStyles from "./groupstyles";
 
@@ -15,6 +15,8 @@ import {
 import { getValueByPath } from "@pages/workflowManagement/components/store/store.utils";
 import { MODEL_KEYS, EMPTY_VALUE, OBJECT, DEFAULT_VALUE, TSEMODEL_KEYS, ARCHIVED, MARK_SUCCESS } from "@core/constants";
 import DeleteConfirmatioView from "@components/appBar/component/DeleteConfirmationModal/DeleteConfirmatioView";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function TSEDataModel() {
   const styling = useStyles();
@@ -182,24 +184,25 @@ function TSEDataModel() {
                       <HvTypography>{group.displayName}</HvTypography>
                       <div id="actions" className={styling.accordionActionsStyle}>
                         {canAddGroup && !makeHide &&
-                          <HvButton
+                          <HvButtonWrapper {...AccessData.inputPanelAccess}
+                            andAccess={!group.actions.add.isEnabled || makeInActive}
+                            accessType={AccessType.visibility}
                             id="add-group-btn"
                             startIcon={<Add />}
                             variant="secondaryGhost"
                             onClick={(evt) => addSubGroup(evt, group, keyPath)}
-                            disabled={!group.actions.add.isEnabled || makeInActive}
                           >
                             {group.actions.add.label}
-                          </HvButton>
+                          </HvButtonWrapper>
                         }
                         {canDeleteGroup && groups.length > 1 && !makeHide &&
-                          <HvButton
+                          <HvButtonWrapper {...AccessData.inputPanelAccess}
+                            andAccess={makeInActive}
                             id="delete-group-btn"
                             endIcon={<Delete semantic="sema4" />}
                             variant="secondaryGhost"
                             onClick={(evt) =>deleteSubGroup(evt,group.order,keyPath, group?.actions?.delete.reorder_groups)}
-                            disabled={makeInActive}
-                          ></HvButton>
+                          ></HvButtonWrapper>
                         }
                         
                       </div>

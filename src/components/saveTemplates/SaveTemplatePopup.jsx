@@ -1,15 +1,21 @@
 import { useMutation } from '@apollo/client';
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvWarningText } from '@hitachivantara/uikit-react-core'
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvLoading } from '@hitachivantara/uikit-react-core'
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
-import { DESCRIPTION, INVALID, NAME_SCHEMA, TEMPLATE_UNIQUENESS_CHECK, TEMPLATE_PUBLIC_UNIQUENESS_CHECK, VALID } from '@core/constants';
+import PropTypes from "prop-types";
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
+import useConfirmationService from "@core/utilities/useConfirmationService";
+import RequestBanner from '@components/requestBanner/RequestBanner';
+import ApproveReject from '@components/approveReject/ApproveReject';
+import { HvButtonWrapper} from '@core/controls/Wrappers';
+import { AccessData } from '@core/controlAccessIds';
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useStyles = makeStyles((theme) => ({
   dialogPopUp: {
@@ -107,11 +113,29 @@ const useStyles = makeStyles((theme) => ({
   }
 }));
 const SaveTemplatePopup = (props) => {
-  const [saveCanvasApi] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
+  const { userRolePermissions, getControlPermissionWithoutContextOutdated } =  useControlPermissionService();
+  const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
+  const { isAdministrator, isSuperAdmin } = userRolePermissions;
+  const isAdminOrSuper = (isAdministrator || isSuperAdmin);
+  const [approveReject,setApproveReject] = useState(true)
+  const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
+  const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
+  const toggle = ()=> {
+    const statusVisibility = (isAdminOrSuper && props?.name?.is_public_template === true) ||
+    (!isAdminOrSuper && (props?.name?.status === PENDING_PUBLIC || 
+      props?.name?.status === PUBLIC));
+      if (props?.enable){
+      props?.setIsPublicChanged(statusVisibility);
+      props?.setIsRequestApprove(PENDING)
+      }
+      return statusVisibility;
+  };
+  const { displayDefaultConfirmation } = useConfirmationService();
+  const [saveCanvasApi, {loading}] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
   const styling = useStyles();
   const [isFormDirty,setIsFormDirty] = useState(false);
-  const [openConfirmationDialog,setOpenConfirmationDialog] = useState(false);
-  const [isPublicTemplate, setIsPublicTemplate] = useState(false);
+  const [isPublicTemplate, setIsPublicTemplate] = useState(toggle);
+ 
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
@@ -121,6 +145,8 @@ const SaveTemplatePopup = (props) => {
   });
   const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
   const onSubmit = (data) => {
+    if(loading)
+    return
     saveCanvasApi({
       variables:{
         "workspaceid": workSpaceId,
@@ -141,7 +167,7 @@ const SaveTemplatePopup = (props) => {
 
   const handleCancelButton = () => {
     if(isFormDirty){
-      setOpenConfirmationDialog(true);
+      displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { props?.onNewTemplatePopupClose ? props?.onNewTemplatePopupClose() :  props?.onClose() } })
     } else if (props?.enable) {
       props.onClose();
       props?.setEnable(false);
@@ -151,25 +177,54 @@ const SaveTemplatePopup = (props) => {
     }
   }
 
-  const handlePublicSwitch = ()=>{
-    setIsPublicTemplate(!isPublicTemplate);
-    if (props?.enable){
-    props.setIsPublicChanged(!props?.name?.is_public_template)
+  const showCreateTemplateButton = () =>{
+    if(loading){
+      return (<HvButton type='submit' onClick={props.onSubmit}>{<HvLoading color="white" small/>}</HvButton>);
+    }
+    else if(props?.enable){
+      return (<HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>);
+    }
+    else{
+      return (<HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>)
     }
   }
+
+  const handlePublicSwitch = ()=>{
+    setIsPublicTemplate(!isPublicTemplate);
+    setIsFormDirty(true);
+    if(!isAdminOrSuper) {
+      setIsStandardApproved(!isStandardApproved);
+    }
+
+    if (props?.enable){
+    props.setIsPublicChanged(!isPublicTemplate)
+    props?.setIsRequestApprove(!isPublicTemplate && isApprovalRequest ? APPROVED : PENDING)
+    } 
+  }
+  
   const handleDesc = (e)=> {
     if (props?.enable){
     props?.setDesChanged(e.target.value);
     }
   }
   const handleName = (e)=> {
+    setValue(NAME_SCHEMA, e.target.value?.trim(), {
+      shouldValidate: true,
+      shouldDirty: true
+    });
+    setIsFormDirty(true);
     if (props?.enable){
     props.setInputChanged(e.target.value);
     }
   }
+  
+  const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
+  const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
+  const requestMessage = `${t("RequestTemplateMsg")}.`
+ 
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.open} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin)} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
@@ -197,14 +252,7 @@ const SaveTemplatePopup = (props) => {
                 defaultValue={props.enable ? props?.name?.template_name : ""}
                 placeholder={t("EnterName")}
                 inputProps={{ autoComplete: "off" }}
-                onBlur={(e) =>{
-                  setValue(NAME_SCHEMA, e.target.value, {
-                    shouldValidate: true,
-                    shouldDirty: true
-                  });
-                  setIsFormDirty(true);
-                }}
-                onChange={(e)=> handleName(e)}
+                onBlur={(e) => handleName(e)}
                 disableClear={true}
               />
               <HvTextArea
@@ -226,7 +274,7 @@ const SaveTemplatePopup = (props) => {
                 defaultValue={props.enable ? props?.name?.template_desc : ""}
                 statusMessage={errors?.description ? errors?.description?.message : ""}
                 onBlur={(e) => {
-                setValue(DESCRIPTION, e.target.value, {
+                setValue(DESCRIPTION, e.target.value?.trim(), {
                   shouldValidate: true,
                   shouldDirty: true
                 });
@@ -238,30 +286,55 @@ const SaveTemplatePopup = (props) => {
                 rows={5}
               />
               <div>
-              <HvSwitch id={"public-template-switch"} defaultChecked={props?.name?.is_public_template} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} disabled = {!sessionStorage.getItem(t("Role"))?.includes(t("ProjectAdministrator"))}></HvSwitch>
+              <HvSwitch 
+              disabled={isApprovalRequest}
+              id={"public-template-switch"} label={t("PublicTemplate")} classes={{ root: styling.toggleStyle, label: styling.toggleLable }} onChange={handlePublicSwitch} checked={isPublicTemplate} />
               <HvTypography variant='vizTextDisabled' id = {"public-template-msg"} className={styling.textFontStyle}>{t("PublicTemplateMessage")}</HvTypography>
               </div>
             </HvGrid>
           </HvGrid>
         </HvDialogContent>
+       {isApprovalRequest &&
+       <ApproveReject 
+          newStatus={requestMessage} 
+          reuesterName={props?.name?.full_name} 
+          reuesterEmail={props?.name?.email_id}
+          approveRequest={handlePublicSwitch}
+          setIsDirty={setIsFormDirty}
+          setApproveReject={setApproveReject}
+          setIsRequestApprove={props?.setIsRequestApprove}
+       />}
+        {isStandardApproved &&
+         <RequestBanner
+         status ={templateBannerMsg}
+         variant={DEFAULT}
+          />}
         <HvDialogActions className={styling.dialogActionsBorder}>
-          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton}>{t("Cancel")}</HvButton>
-         {props?.enable ? <HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>
-         : <HvButton type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButton>}
+          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Cancel")}</HvButton>
+         {showCreateTemplateButton()}
         </HvDialogActions>
     </HvDialog>
-    {openConfirmationDialog && (
-        <ConfirmationDialogView
-          onConfirmation={props.onNewTemplatePopupClose}
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          editTemplate={props.enable}
-          closeEditTemplate = {props.setEnable}
-          setPreviousValueID={props.setPreviousValueID}
-        />
-      )}
     </div>
   )
 }
 
-export default SaveTemplatePopup
+SaveTemplatePopup.propTypes = {
+  onClose: PropTypes.func,
+  onNewTemplatePopupClose: PropTypes.func,
+  name:  PropTypes.object,
+  created_by: PropTypes.uuid,
+  template_visibility_request_status: PropTypes.string,
+  new_visibility_status: PropTypes.string,
+  full_name: PropTypes.string,
+  email_id: PropTypes.string,
+  is_public_template: PropTypes.bool,
+  status: PropTypes.string,
+  enable: PropTypes.bool,
+  onSubmit: PropTypes.func,
+  setIsPublicChanged: PropTypes.func,
+  open: PropTypes.bool,
+  setIsRequestApprove: PropTypes.string
+};
+
+export default React.memo(SaveTemplatePopup);
+

@@ -1,4 +1,4 @@
-import { FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
+import { BOOLEAN, FLOAT, TEXTBOX, INVALID_NUMBER, VECTOR_VALUE_UNIQUE, INVALID_INPUT, PARAMETER, GROUP, DEFAULTVECTORTABNAME, ALIAS_START, ALIAS_END, EMPTY_VAL, STRING, OBJECT } from "@core/constants";
 
 export const isSourceNodeAvailable = (sourceNodeId, NodeObj) => {
   const result = NodeObj?.find((data) => {
@@ -29,7 +29,9 @@ export const getFilteredParameters = (taskParameters, existingParameters) => {
 export const getNewParameters = (taskParam, existingParameters, lastParameter = null) => {
   const Names = Object.keys(existingParameters);
   let taskParameters = sortParameterValues(taskParam);
-  return taskParameters.filter(parameter => (!Names.includes(parameter.name) || lastParameter === parameter.name))
+  return taskParameters 
+  .filter(parameter => parameter.type !== BOOLEAN && parameter.type !== STRING)
+  .filter(parameter => (!Names.includes(parameter.name) || lastParameter === parameter.name))
     .map((parameter) => {
       return { id: parameter.name, label: parameter.name, selected: lastParameter === parameter.name, disabled: !parameter.isEnabled }
     })
@@ -115,7 +117,7 @@ export const getParameterVectors = (source) => {
   let prameterVectors = getParameterVectorValues(vectorGenerator);
   let vectorValues = [];
   Object.keys(source).forEach((key, index) => {
-    if (prameterVectors[index]) {
+    if (prameterVectors[index] || prameterVectors[index] === "") {
       vectorValues.push({
         parameterName: key,
         parameterVectorValue: prameterVectors[index],
@@ -228,7 +230,7 @@ export const resolveTooltipAliases = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesData = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
   const path = inputMetaData?.aliases?.[bindingKey]?.path;
   const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
@@ -236,11 +238,16 @@ export const getAliasesData = (parameterName, inputMetaData) => {
   const origin = inputMetaData?.aliases?.[bindingKey]?.origin;
   const valueType = inputMetaData?.aliases?.[bindingKey]?.valueType;
   const name = inputMetaData?.aliases?.[bindingKey]?.name;
-  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name};
+  const sourcePath = inputMetaData?.aliases?.[bindingKey]?.sourcePath;
+  const columnSourceDisplayName = inputMetaData?.aliases?.[bindingKey]?.columnSourceDisplayName;
+  const sourceParamDisplayName = inputMetaData?.aliases?.[bindingKey]?.sourceParamDisplayName;
+  return { path: path, sourceValue: value, sourceNodeId: sourceNodeId, sourceUnit: sourceUnit, origin: origin, valueType: valueType, name: name, sourcePath:sourcePath,
+    columnSourceDisplayName: columnSourceDisplayName, sourceParamDisplayName: sourceParamDisplayName
+  };
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
   const path = aliases?.[bindingKey]?.path;
   const value = aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
@@ -453,4 +460,36 @@ export const validateVectorGenerator = (initValues, inputMetaData) => {
   })
 
   return vectorGeneratorButtonFlag || hasAnyInvalidVectorParameter;
+}
+
+const getMatchingConfigObjects = (array, obj) => {
+  const parameterNames = array.map(param => param.parameterName);
+  const matchingObjects = {};
+  parameterNames.forEach(name => {
+      if (obj[name]) {
+          matchingObjects[name] = obj[name];
+      }
+  });
+  return matchingObjects;
+}
+
+
+export const getModifiedMetaData = (newinitValues, metaData, vectorGeneratorSource) => {
+  const matchedObject = getMatchingConfigObjects(vectorGeneratorSource, newinitValues);
+  if (Object.keys(matchedObject).length) {
+    const data = { ...metaData.aliases };
+    for (const key in matchedObject) {
+      if (matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes("[[")) {
+        const aliasKey = matchedObject[key]["value"]?.replace("[[", "").replace("]]", "");
+        delete data[aliasKey];
+      }
+    }
+    return {
+      ...metaData,
+      aliases: data
+    };
+  }
+  else {
+    return metaData
+  }
 }

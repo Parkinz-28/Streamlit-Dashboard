@@ -8,12 +8,11 @@ import {
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
 
-import { AMPERSAND, FLOAT } from "@core/constants";
+import { FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
 
 const useStyles = makeStyles((theme) => ({
@@ -29,10 +28,6 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.hv.palette.semantic.sema7,
     textDecoration: "none",
     height: "32px",
-  },
-  bindingIconButtonStyles: {
-    paddingLeft: 15,
-    minWidth: 30,
   },
   publishedStyle:{
     minWidth: 30,
@@ -68,19 +63,17 @@ const Binding = (props) => {
     boundDataCallBack,
     handleBindNavigation,
     handleBindingRightClick,
-    selectedIndex,
-    boundedPath,
     onEditBindingHandler,
     onDeleteBindingHandler,
-    openConfirmationDialog,
-    setOpenConfirmationDialog,
-    closingBindingPopup,
     boundedVectorValue,
     displayErrorToast,
     availableNodesForBinding,
-    selectedTaskNodeDetails,
     displayEdit,
-    isViewerRole 
+    isViewerRole,
+    label,
+    taskId,
+    sourceNodeId,
+    setSourceNodeId
   } = useBinding(props);
   const isEditable = !props.executionStatusFlag && !props.isProjectArchived &&  !props.isPublished && !isViewerRole;
   return (
@@ -110,7 +103,7 @@ const Binding = (props) => {
               }
             }}
           >
-            {AMPERSAND}
+            <img alt="binded-value" src={ICONS.AMPERSAND} />
           </HvTypography>
         </HvTooltip>
       ) : (
@@ -131,12 +124,12 @@ const Binding = (props) => {
       )}
       {dataBindingPopup && (
         <DataBindingView
+          sourceNodeId={sourceNodeId}
+          setSourceNodeId={setSourceNodeId}
           isVectorBinding={true}
           setOpenDataBindingDialog={setDataBindingPopup}
           openDataBindingDialog={dataBindingPopup}
           title={selectedParameterName}
-          nodes={availableNodesForBinding}
-          workspaceId={props.workspaceId}
           unitValue={unitValue}
           sourceNodeName={sourceNodeName}
           setSourceNodeName={setSourceNodeName}
@@ -146,10 +139,8 @@ const Binding = (props) => {
           setBindingItemData={setBindingItemData}
           boundDataCallBack={boundDataCallBack}
           aliasesData={inputMetaData}
-          index={selectedIndex}
-          parameterName={parameterName}
-          taskLabel={props?.taskLabel}
-          targetTaskId={selectedTaskNodeDetails?.data.taskId}
+          taskLabel={label}
+          targetTaskId={taskId}
           isVector={true}
           valueType={FLOAT}
         />
@@ -158,29 +149,9 @@ const Binding = (props) => {
         displayEdit={displayEdit}
         anchorEl={anchorEl}
         setAnchorEl={setAnchorEl}
-        id="popper"
-        bindingItemData={bindingItemData}
-        setOpenDataBindingDialog={setDataBindingPopup}
-        path={boundedPath}
-        modelData={props.modelData}
-        handleIsDirty={() => {}}
-        inputMetaData={props.inputMetaData}
         onEdit={onEditBindingHandler}
         onDelete={onDeleteBindingHandler}
-        taskLabel={props?.taskLabel}
-        targetTaskId={selectedTaskNodeDetails?.data.taskId}
       />
-      {openConfirmationDialog && (
-        <ConfirmationDialogView
-          confirmationMsg={openConfirmationDialog}
-          setConfirmationMsg={setOpenConfirmationDialog}
-          onConfirmation={() => {
-            closingBindingPopup(parameterValue);
-          }}
-          messageId={t("WorkspaceDirtyWarningMsg")}
-          isVector={true}
-        />
-      )}
     </>
   );
 };

@@ -23,14 +23,14 @@ import {
 import Popper from "@mui/material/Popper";
 import useStyles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
-import ConfirmationDialogView from "@components/confirmationDialog/ConfimationDialogView";
 
-import { EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, MCA, ID } from "@core/constants";
+import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 
 import TSEDataModel from "./datamodel/TSEDataModel";
 import ExportTseToExcel from "./dialog/ExportTseToExcel";
-import HistoryDialogView from "@components/HistoryDialog/HistoryDialogView";
+import { HvButtonWrapper } from "@core/controls/Wrappers";
+import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function TSETaskControlPanelView(props) {
   const {
@@ -46,9 +46,6 @@ function TSETaskControlPanelView(props) {
     isLoading,
     handleApiResponse,
     executionStatus,
-    setOpenConfirmationDialog,
-    openConfirmationDialog,
-    handleDiscardDraft,
     handleMarkAsCompleted,
     isEdit,
     handleEditClick,
@@ -59,13 +56,17 @@ function TSETaskControlPanelView(props) {
     closeTseExportDialog,
     isInputsHasAnyValidationErrors,
     versionNum,
-    openTaskHistoryDialog,
-    taskInitialData,
-    taskLastSeen,
-    taskData,
-    closeHistoryDialog,
-    taskResponse,
-    searchParams
+    searchParams,
+    outdatedPopup,
+    isCanvasLocked,
+    taskInstanceId,
+    taskId,
+    label,
+    taskName,
+    description,
+    nodeDetails,
+    isArchivedOrPublished,
+    checkIsValid
   } = useTSEControlPanel(props);
 
   const classes = useStyles();
@@ -74,6 +75,7 @@ function TSETaskControlPanelView(props) {
   [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -83,17 +85,19 @@ function TSETaskControlPanelView(props) {
       label: t("ExportExcel"),
       name: EXPORT_TABLE_TO_EXCEL,
       icon: <DocExcel />,
+      id: "ExportExcelBtn"
     },
   ] : [
     {
       label: t("TaskHistoryLabel"),
+      id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
       )
     }
   ]
-
+  const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
     <>
       {searchParams.get(ID) && displayPanel && (
@@ -102,7 +106,7 @@ function TSETaskControlPanelView(props) {
           classes={{
             root: classes.panelRoot,
           }}
-          className={panelToggle ? classes.expanded : ""}
+          className={panelToggle ? bannerDisplayed : ""}
         >
           <div
             className={
@@ -125,7 +129,7 @@ function TSETaskControlPanelView(props) {
                   xxsTitle: classes.nodeTileStyle,
                 }}
               >
-                {props?.node?.data?.label}
+                {label}
               </HvTypography>
               <HvButton
                 category="semantic"
@@ -157,11 +161,11 @@ function TSETaskControlPanelView(props) {
                   variant="highlightText"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {props?.node?.data?.taskName} {t("v")}
+                  {t("DerivedFrom")}: {taskName} {t("v")}
                   {versionNum?.task?.ts_version}
                 </HvTypography>
                 <HvTypography variant="normalText">
-                  {props?.node?.data?.description}
+                  {description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
@@ -178,52 +182,39 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
-              {openConfirmationDialog && (
-                <ConfirmationDialogView
-                  onConfirmation={handleDiscardDraft}
-                  confirmationMsg={openConfirmationDialog}
-                  setConfirmationMsg={setOpenConfirmationDialog}
-                  messageId={t("DiscardDraftWarningMsg")}
-                />
-              )}
               {isInputsHasAnyValidationErrors ? (
-                <HvButton
+                <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                   category="semantic"
                   className={classes.validationErrorImg}
                 >
                   <Fail />
                   <HvTypography>{t("ValidationError")}</HvTypography>
-                </HvButton>
+                </HvButtonWrapper>
               ) : (
                 ""
               )}
               {!isViewerRole &&
-                !props?.isProjectArchived &&
+                !isArchivedOrPublished &&
                 !loadingInOut &&
                 isEdit !== true && (
                   <SaveDraftView
-                    handleSaveClick={props?.handleSaveClick}
-                    saveButtonStatus={props?.saveButton}
-                    isDirty={props?.isDirty}
-                    setIsDirty={props?.setIsDirty}
                     handleSaveDraftResponse={handleApiResponse}
-                    updatedAt={props?.updatedAt}
-                    setUpdatedAt={props?.setUpdatedAt}
                     setIsDiscard={() => {}}
-                  ></SaveDraftView>
+                    checkIsValid={checkIsValid}
+                  />
                 )}
-              {!loadingInOut && !props?.isProjectArchived && !isViewerRole && (
+              {!loadingInOut && !isArchivedOrPublished && !isViewerRole && (
                 <>
                   {isEdit !== true ? (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Button"}
                       startIcon={<CompletedStep color={"atmo1"} />}
                       onClick={handleMarkAsCompleted}
                     >
                       {t("MarkAsCompleted")}
-                    </HvButton>
+                    </HvButtonWrapper>
                   ) : (
-                    <HvButton
+                    <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Edit-Button"}
                       icon
                       category="ghost"
@@ -232,7 +223,7 @@ function TSETaskControlPanelView(props) {
                       className={classes.editBtnStyle}
                     >
                       {t("Edit")}
-                    </HvButton>
+                    </HvButtonWrapper>
                   )}
                 </>
               )}
@@ -301,44 +292,19 @@ function TSETaskControlPanelView(props) {
               openTseExportDialog={openTseExportDialog}
               setOpenTseExportDialog={setOpenTseExportDialog}
               closeTseExportDialog={closeTseExportDialog}
-              taskId={props.taskId}
-              taskInstanceId={props.taskInstanceId}
-              nodeName={props.node}
+              taskId={taskId}
+              taskInstanceId={taskInstanceId}
+              nodeName={nodeDetails}
             />
           )}
         </HvPanel>
-      )}
-      {(openTaskHistoryDialog) && (
-        <HistoryDialogView
-          openHistoryDialogView={openTaskHistoryDialog}
-          openTaskHistoryView={true}
-          closeHistoryDialog={closeHistoryDialog}
-          title={t("TaskHistoryLabel")}
-          taskData= {taskData}
-          taskInitialData={taskInitialData}
-          taskLastSeen={taskLastSeen}
-          taskComponentName = {MCA}
-          taskResponse = {taskResponse}
-        />
       )}
     </>
   );
 }
 
 TSETaskControlPanelView.propTypes = {
-  isProjectArchived: PropTypes.bool,
-  handleSaveClick: PropTypes.func,
-  saveButton: PropTypes.bool,
-  isDirty: PropTypes.bool,
-  setIsDirty: PropTypes.func,
-  updatedAt: PropTypes.string,
-  setUpdatedAt: PropTypes.func,
-  handleMarkAsCompleted: PropTypes.func,
+  handleMarkAsCompleted: PropTypes.func
 };
-TSETaskControlPanelView.defaultProps = {
-  isProjectArchived: false,
-  saveButton: false,
-  isDirty: false,
-  updatedAt: "",
-};
+
 export default React.memo(TSETaskControlPanelView);

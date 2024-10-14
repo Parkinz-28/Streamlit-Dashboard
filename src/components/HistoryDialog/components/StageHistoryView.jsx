@@ -153,4 +153,4 @@ StageHistoryView.propTypes = {
     auditTracingData: PropTypes.object
 };
 
-export default StageHistoryView;
+export default React.memo(StageHistoryView);

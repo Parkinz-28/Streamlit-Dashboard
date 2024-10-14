@@ -1,4 +1,5 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,7 +14,8 @@ import {
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import SLDAsymWithLabels from "./SLDAsymWithLabels";
 import SLDSymWithLabels from "./SLDSymWithLabels";
-import { MCPCREEPAGE_ASYMMETRICAL_TASKID, MCPCREEPAGE_SYMMETRICAL_TASKIDS} from "@core/constants";
+import { MCPCREEPAGE_ASYMMETRICAL_TASKIDS, MCPCREEPAGE_SYMMETRICAL_TASKIDS} from "@core/constants";
+
 
 const useStyles = makeStyles((theme) => ({
   dialogStyle: {
@@ -56,6 +58,9 @@ const CreepageVoltageView = (props) => {
   const { t } = useTranslation();
   const classes = useStyles();
   const appStyles = defaultAppStyles();
+
+  const taskId = useSelector((state) => state.workspaceStore.canvas.selectedNode?.nodeDetails?.data?.taskId);
+  
   return (
     <>
       <HvDialog
@@ -73,8 +78,8 @@ const CreepageVoltageView = (props) => {
         </HvDialogTitle>
         <HvDialogContent className={classes.contentStyle}>
           <div className={classes.imgBoxStyle}>
-            {props.taskId === MCPCREEPAGE_ASYMMETRICAL_TASKID ? 
-              (<SLDAsymWithLabels />) :  MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(props.taskId) ? (<SLDSymWithLabels />)
+            {MCPCREEPAGE_ASYMMETRICAL_TASKIDS.includes(taskId) ? 
+              (<SLDAsymWithLabels />) :  MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (<SLDSymWithLabels />)
              : (
               <HvLoading className={classes.content} />
             )}

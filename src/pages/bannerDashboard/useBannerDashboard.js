@@ -9,10 +9,11 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { ENTER, BANNER_VARIENT_MAP } from "@core/constants";
 import { UPDATE_BANNER_SETTINGS } from "@core/services/dataService/projects/mutations";
 import { GET_BANNER_TYPE, GET_BANNER } from "@core/services/dataService/shared/queries";
-import { setHomeButtonClicked, setWorkSpaceStatus, setProjectIconClick } from "@pages/workflowManagement/workspaceManagementSlice";
+import { setHomeButtonClicked, setProjectIconClick, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useNavigate } from "react-router-dom";
-import ROUTECONTANT from "@core/routeConstants";
+import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
+import { setBannerPageDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 
 const useBannerDashboard = () => {
   const { t } = useTranslation();
@@ -30,18 +31,10 @@ const useBannerDashboard = () => {
   const [getBannerDetails, { loading: loadingDetails }] = useLazyQuery(GET_BANNER, { fetchPolicy: 'no-cache' });
   const [getBannerType, { loading: loadingType }] = useLazyQuery(GET_BANNER_TYPE, { fetchPolicy: 'no-cache' });
   const [updatedBanner, setUpdatedBanner] = useState({})
+  const [updatedTypes, setUpdatedTypes] = useState([]);
 
   const [bannerSetting] = useMutation(UPDATE_BANNER_SETTINGS);
-  const hvdcButtonClicked = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.homeButtonClicked
-  );
-  const projectIconClick = useSelector(
-    (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.projectIconClick
-  );
-  const [updatedTypes, setUpdatedTypes] = useState([]);
-  const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
-  const [isDirty, setIsDirty] = useState(false)
-
+  const isBannerDirty = useSelector((state) => state.workspaceStore.IsBannerSettingDirty);
   const loading = loadingDetails && loadingType;
 
   useEffect(() => {
@@ -57,13 +50,17 @@ const useBannerDashboard = () => {
   }, []);
 
   useEffect(() => {
-    if (isDirty) {
+    if (isBannerDirty) {
       window.addEventListener("beforeunload", handleLeavePage);
     }
     return () => {
       window.removeEventListener("beforeunload", handleLeavePage);
     };
-  }, [isDirty]);
+  }, [isBannerDirty]);
+
+  const redirectToHome = () => {
+    dispatch(onHomeClicked(true));
+  };
 
   // function to check for dirty and display popup when user tries to refresh page
   const handleLeavePage = (e) => {
@@ -71,12 +68,6 @@ const useBannerDashboard = () => {
     e.returnValue = confirmationMessage;
     return confirmationMessage;
   };
-
-  useEffect(() => {
-    if (hvdcButtonClicked && projectIconClick) {
-      setOpenConfirmationDialog(true);
-    };
-  }, [hvdcButtonClicked, projectIconClick]);
 
   const getBannerDetailsOutput = () => {
     let object;
@@ -137,13 +128,17 @@ const useBannerDashboard = () => {
         clearErrors(controlerName.endTime);
       };
       return updatedStartDate <= updatedEndDate;
+    }).test(t("CompareDate"), t("currentStartDate"),()=>{
+      const updatedStartTime = `${convertYYYMMDDFormat(updatedBanner?.startDate)}`;
+      const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
+      return updatedStartTime >= getCurrentDateTime;
     }),
     endDate: yup.date().test(t("ComparesDate"), t("EndDateErrorMsg"), (value) => {
       value = value ?? updatedBanner.endDate
-      const updatedStartDate = `${convertYYYMMDDFormat(updatedBanner.startDate)}`;
+      const updatedStartDate = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}`;
       const updatedEndDate = `${convertYYYMMDDFormat(value)}`;
-      const startTime = `${convertTime(watch(controlerName.startTime))}`;
-      const endTime = `${convertTime(watch(controlerName.endTime))}`
+      const startTime = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? updatedBanner.startDate)}${convertTime(watch(controlerName.startTime))}`;
+      const endTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner.endDate)}${convertTime(watch(controlerName.endTime))}`
       if (updatedStartDate <= updatedEndDate) {
         clearErrors(controlerName.startDate);
       };
@@ -152,6 +147,10 @@ const useBannerDashboard = () => {
         clearErrors(controlerName.endTime);
       };
       return updatedStartDate <= updatedEndDate;
+    }).test(t("CompDate"), t("currentEndDate"),()=>{
+      const updatedEndTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? updatedBanner?.endDate)}`;
+       const getCurrentDateTime = `${convertYYYMMDDFormat(new Date())}`
+      return updatedEndTime >= getCurrentDateTime;
     }),
     startTime: yup.object().shape({
       hours: yup.number().required(),
@@ -172,8 +171,8 @@ const useBannerDashboard = () => {
 
   const isValidTime = (startTime, endTime) => {
     const { startDate, endDate } = updatedBanner;
-    const updatedStartTime = `${convertYYYMMDDFormat(startDate)}T${convertTime(startTime)}`;
-    const updatedEndTime = `${convertYYYMMDDFormat(endDate)}T${convertTime(endTime)}`;
+    const updatedStartTime = `${convertYYYMMDDFormat(watch(controlerName?.startDate) ?? startDate)}T${convertTime(startTime)}`;
+    const updatedEndTime = `${convertYYYMMDDFormat(watch(controlerName?.endDate) ?? endDate)}T${convertTime(endTime)}`;
     if (updatedStartTime < updatedEndTime) {
       clearErrors(controlerName.startTime);
       clearErrors(controlerName.endTime);
@@ -200,7 +199,6 @@ const useBannerDashboard = () => {
       e?.preventDefault();
     }
     let getBannerResponse;
-    dispatch(setWorkSpaceStatus(true));
     dispatch(setProjectIconClick(false));
     dispatch(setHomeButtonClicked(false));
     const getType = Object.keys(BANNER_VARIENT_MAP).find(key => ((BANNER_VARIENT_MAP[key] === updatedBanner.type)));
@@ -219,7 +217,7 @@ const useBannerDashboard = () => {
     );
     getBannerResponse?.then(
       (res) => {
-        Navigate(`/${ROUTECONTANT.PROJECT}`);
+        Navigate(`/${ROUTECONSTANT.PROJECT}`);
         displaySuccessSnackBar(t("SettingsSaved"));
       }).catch((error) => {
         displayErrorSnackBar(t("ErrorMsgBanner"));
@@ -230,18 +228,16 @@ const useBannerDashboard = () => {
    *  function for type change 
    */
   const handleTypeChange = (value) => {
-    setIsDirty(true);
+    dispatch(setBannerPageDirty(true));
     setUpdatedBanner(prevState => ({ ...prevState, ["type"]: BANNER_VARIENT_MAP[value] || value?.toLowerCase() }));
-    dispatch(setWorkSpaceStatus(false));
   };
 
   /**
    * toggle function for activate banner
    */
   const handleSwitch = () => {
-    setIsDirty(true);
+    dispatch(setBannerPageDirty(true));
     setUpdatedBanner(prevState => ({ ...prevState, ["bannerActivate"]: !updatedBanner.bannerActivate }));
-    dispatch(setWorkSpaceStatus(false));
     if (updatedBanner.bannerActivate === true) {
       clearErrors(controlerName.endDate);
       clearErrors(controlerName.startDate);
@@ -252,20 +248,17 @@ const useBannerDashboard = () => {
   };
 
   const bannerTextOnChange = (event) => {
-    setIsDirty(true);
+    dispatch(setBannerPageDirty(true));
     const targetValue = event.target.value;
-    dispatch(setWorkSpaceStatus(false));
     setUpdatedBanner(prevState => ({ ...prevState, ["bannerText"]: targetValue }));
   };
 
   const onConfirmation = () => {
-    dispatch(setWorkSpaceStatus(true));
     dispatch(setHomeButtonClicked(false));
-    Navigate(`/${ROUTECONTANT.PROJECT}`);
+    Navigate(`/${ROUTECONSTANT.PROJECT}`);
   };
 
   const closeConfirmation = () => {
-    setOpenConfirmationDialog(false);
     dispatch(setProjectIconClick(false));
   };
 
@@ -273,17 +266,15 @@ const useBannerDashboard = () => {
    *function for date change 
   */
   const datePickerChange = (date, name) => {
-    setIsDirty(true);
+    dispatch(setBannerPageDirty(true));
     setUpdatedBanner(prevState => ({ ...prevState, [name]: new Date(date) }));
     setValue(name, date, {
       shouldValidate: true,
     });
-    dispatch(setWorkSpaceStatus(false));
   };
 
   const handleTimeChange = (time, name) => {
-    setIsDirty(true);
-    dispatch(setWorkSpaceStatus(false));
+    dispatch(setBannerPageDirty(true));
     setValue(name, time, {
       shouldValidate: true,
     });
@@ -298,9 +289,9 @@ const useBannerDashboard = () => {
     });
   };
   return {
-    updatedBanner, loading, updatedTypes, openConfirmationDialog, controlerName, handleTypeChange,
+    updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
     handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, closeConfirmation, control, onConfirmation
+    datePickerChange, closeConfirmation, control, onConfirmation, redirectToHome
   }
 }
 export default useBannerDashboard;
