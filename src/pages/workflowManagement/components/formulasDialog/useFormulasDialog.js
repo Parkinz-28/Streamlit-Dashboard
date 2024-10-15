@@ -36,7 +36,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
 import { getToken } from "@core/services/authService/authService";
 
-import { setControlPanelDirty } from "../store/workspaceSlice";
+import { setControlPanelDirty, setSelectedNodeDetails } from "../store/workspaceSlice";
 import {
   addVariable,
   removeVariable,
@@ -767,26 +767,27 @@ const useFormulasDialog = (props) => {
     let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, workSpaceNodes);
     setEditOrDeleteIndex(index);
     if (formulaDirtyPopup || isDirty) {
-      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  closingBindingPopup();} })
+      displayDefaultConfirmation({ message: "NavigationWarningMsg", onSubmitCallBackFn:() => {  navigatingToSourceNode(index);} })
     } else {
       if (isSourceNodeUndefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
       } else {
-        closingBindingPopup(index);
+        navigatingToSourceNode(index);
       }
     }
   };
 
-  const closingBindingPopup = (index) => {
+  const navigatingToSourceNode = (index) => {
     const parameterValue =
       formulaVariables[editOrDeleteIndex]?.value ||
-      formulaVariables[index]?.value;
-    const aliaseData = getAliasesDataWithAlias(parameterValue, aliasesData);
-    const result = workSpaceNodes.find((data) => {
+      formulaVariables[index]?.value;                                                             //Fetching value of the index
+    const aliaseData = getAliasesDataWithAlias(parameterValue, aliasesData);                      //Fetching binded value object
+    const result = workSpaceNodes.find((data) => {                                                //Fetching Source node details  
       return data?.id == aliaseData?.sourceNodeId;
     });
-    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
-    props.setShowFormulaDialog(false);
+    setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });         //Setting the searchParmas with sourceNode id and label
+    dispatch(setSelectedNodeDetails(result));                                                     //Dispatching the sourceNode details to the workspace store
+    props.setShowFormulaDialog(false);                                                            //Closing the Formula dialog popup
     setEditOrDeleteIndex(-1);
     dispatch(resetFormulas())
   };
