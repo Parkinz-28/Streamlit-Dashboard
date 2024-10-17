@@ -1,20 +1,22 @@
 import { useEffect, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar, deleteRow } from "../store/gatorSlice";
+import { updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel, deleteColumn, setAutoScrollBar, deleteRow, setAggregatorPanelDirty} from "../store/gatorSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT ,NULL} from "@core/constants";
-import { setSelectedNodeDetails, updateNavigationNodeDetails } from "../../store/workspaceSlice";
+import { setSelectedNodeDetails, updateNavigationNodeDetails,setControlPanelDirty} from "../../store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
 import useSelectorRef from "@core/utilities/useSelectorRef";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useGatorDataModel = (props) => {
     const dispatch = useDispatch();
     const rowColAutoScroll = useRef(null);
+    const {  displayDefaultConfirmation } = useConfirmationService();
     const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
     const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
     const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
@@ -27,7 +29,6 @@ const useGatorDataModel = (props) => {
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const [, setSearchParams] = useSearchParams();
     const isAggregatorPanelDirtyRef = useSelectorRef((state) => state.gatorStore.IsAggreInputDirty);
-    const openConfirmationDialogPopup = useSelector((state) => state.workspaceStore?.confirmtionModalPopup);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
@@ -44,7 +45,7 @@ const useGatorDataModel = (props) => {
     const [saveGatorTableData, setSaveGatorTableData] = useState({});
     const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
-    
+
 
     useEffect(()=>{
         if(rowColAutoScroll.current && autoScrollBar === t("horizontal")){
@@ -120,17 +121,26 @@ const useGatorDataModel = (props) => {
         setBindingItemData({ "value": { ...item } });
     };
 
-    //Handle binding navigation
+    const handleBindedNodeNavigation = (selectedNodeData) => {
+        setSearchParams({
+            expand: selectedNodeData?.data?.label?.toLowerCase(),
+            id: selectedNodeData?.data?.id
+        });
+        dispatch(setSelectedNodeDetails(selectedNodeData));
+        dispatch(setAggregatorPanelDirty(false));
+        dispatch(setControlPanelDirty(false));
+    };
+
     const handleBindNavigation = (e, item) => {
+        const selectedNodeData = sourceNodeDetails(item);
+
         if (isAggregatorPanelDirtyRef.current) {
-            const selectedNodeData = sourceNodeDetails(item);
-            openConfirmationDialogPopup();
-            dispatch(updateNavigationNodeDetails(selectedNodeData));
-        }
-        else {
-            const selectedNodeData = sourceNodeDetails(item);
-            dispatch(setSelectedNodeDetails(selectedNodeData));
-            setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id})
+            displayDefaultConfirmation({
+                message: "AggregatorDirtyWarningMsg",
+                onSubmitCallBackFn: () => handleBindedNodeNavigation(selectedNodeData)
+            });
+        } else {
+            handleBindedNodeNavigation(selectedNodeData);
         }
     };
 

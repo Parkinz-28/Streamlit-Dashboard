@@ -14,6 +14,7 @@ const useLogin = () => {
     const { instance } = useMsal();
 
     const onLogin = () => {
+        localStorage.clear();
         handleLogin(instance);
     }
 

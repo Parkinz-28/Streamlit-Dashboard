@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import useStyles from "./styles";
-import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateControlPanelValues, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
   CONFIG_TYPE,
@@ -114,7 +114,8 @@ const ParameterToleranceInput = ({
   readOnly,
   onBlur,
   styling,
-  isPublished
+  isPublished,
+  onChange
 }) => (
   <HvTooltip
     title={
@@ -125,15 +126,15 @@ const ParameterToleranceInput = ({
       )
     }
   >
-    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished}
+    <HvInputWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly} andAccess = {isPublished || readOnly}
       id={id}
       inputProps={{ autoComplete: "off" }}
       className={styling?.inputMinBoxContainer}
       defaultValue={defaultValue}
       disableClear={true}
       placeholder={placeholder}
-      readOnly={readOnly}
       onBlur={onBlur}
+      onChange={onChange}
       endAdornment={
         <InputAdornment className={styling?.percentageIcon}>
           %
@@ -437,6 +438,7 @@ const Parameter = (props) => {
               placeholder={parameterDetails?.tolPctMin?.placeholder_text}
               readOnly={readOnly}
               isPublished = {isPublished }
+              onChange={() => dispatch(setControlPanelDirty(true))}
               onBlur={(e) => {
                 if (!readOnly) {
                   const parsedValue = getParsedValues(e?.target?.value);
@@ -460,6 +462,7 @@ const Parameter = (props) => {
               defaultValue={initInputValues[parameterKey]?.tolPctMax}
               placeholder={parameterDetails?.tolPctMax?.placeholder_text}
               readOnly={readOnly}
+              onChange={() => dispatch(setControlPanelDirty(true))}
               onBlur={(e) => {
                 if (!readOnly) {
                   const parsedValue = getParsedValues(e?.target?.value);

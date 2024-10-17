@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import { EventType } from "@core/constants";
 import { HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 function DropDownControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const {
@@ -19,12 +20,14 @@ function DropDownControl(props) {
   } = props;
   const dispatch = useDispatch();
   const styling = useStyles();
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   return (
     <HvDropdownWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
       andAccess={readOnly || isPublished}
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
-      disabled={props?.isEnabled}
+      disabled={props?.isEnabled || !hasAccessPermission}
       classes={{ rootList: styling.dropdownListContainerInner}}
       value={selectedDropDownValue}
       disablePortal={true}

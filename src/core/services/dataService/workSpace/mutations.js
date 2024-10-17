@@ -248,13 +248,13 @@ export const DELETE_TEMP = gql`mutation DeleteTemplate($template_id: Int!) {
   }
 }
 `
-export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,$templateId: Int!,$templateName: String!, $templateDesc: String!, $isPublic: Boolean!) {
+export const EDIT_TEMPLATE = gql`mutation EditPredefinedTemplate($studyId: Int!,$templateId: Int!,$templateName: String!, $templateDesc: String!, $isPublic: Boolean!, $isRequestApprove: String!) {
   fn_check_template_name_exists(args: {ispublic: $isPublic, 
     studyid: $studyId, templateid: $templateId, templatename: $templateName}
   ){
     template_id
   }
-  fn_update_template(args: {ispublic: $isPublic, studyid: $studyId, templatedesc: $templateDesc, templateid: $templateId, templatename: $templateName}) {
+  fn_update_template(args: {ispublic: $isPublic, studyid: $studyId, templatedesc: $templateDesc, templateid: $templateId, templatename: $templateName,isrequestapprove: $isRequestApprove}) {
     created_by
   }
 }`

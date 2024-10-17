@@ -137,7 +137,7 @@ const ProjectMemberDialog = (props) => {
                 <ProfilePic value={getProfilePic(user?.id, user?.givenName, user?.surname)} size={"48x48"}>
                 </ProfilePic>
             </span>
-            <HvTypography className={classes.userNameDetailsSearch}>{user?.displayName}</HvTypography>
+            <HvTypography className={classes.userNameDetailsSearch}>{user?.givenName + " " + user?.surname}</HvTypography>
         </div>
     }))
 
@@ -300,10 +300,10 @@ const ProjectMemberDialog = (props) => {
                 </span>
                 {role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED) ?
                     <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
-                        {role?.app_user?.user_name}
+                        {role?.app_user?.given_name + " " + role?.app_user?.family_name}
                         <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
                     </HvTypography> :
-                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
+                    <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.given_name + " " + role?.app_user?.family_name}</HvTypography>
                 }
             </div>
             {renderRoleDesInput(role)}
@@ -440,10 +440,10 @@ const ProjectMemberDialog = (props) => {
                             </span>
                             {role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED) ?
                               <HvTypography id={"username"} className={memberDialogCss.userProfileName}>
-                                {role?.app_user?.user_name}
+                                {role?.app_user?.given_name + " " + role?.app_user?.family_name}
                                 <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
                               </HvTypography> :
-                              <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.user_name}</HvTypography>
+                              <HvTypography id={"username"} className={memberDialogCss.userProfileName}>{role?.app_user?.given_name + " " + role?.app_user?.family_name}</HvTypography>
                             }
                         </div>
                         {renderRoleDesInputPendingApproval(role, index)}

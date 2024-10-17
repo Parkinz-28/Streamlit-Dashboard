@@ -87,11 +87,13 @@ const OutdatedContextUpdate = (props) => {
     isProjectArchived,
     handleCreateVersion,
     isViewerRole,
+    isEyeCanvasPublished
   } = useOutdatedContextUpdate(props);
   const classes = useStyles();
   const { t } = useTranslation();
   const {getControlPermissionWithoutContextOutdated}= useControlPermissionService()
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.submitBtnUpdate.accessId);
+
   const getColor = (item) => {
     return item?.startsWith("mod_") ? "sema20" : "";
   };
@@ -248,7 +250,7 @@ const OutdatedContextUpdate = (props) => {
           </div>
         </HvDialogContent>
         {
-          isPublished && isCanvasLocked && !isProjectArchived && !isViewerRole &&
+          isPublished && isCanvasLocked && !isProjectArchived && !isViewerRole && !isEyeCanvasPublished &&
           <HvDialogActions className={classes.dialogActionsBorder}>
             <>
               <HvButton

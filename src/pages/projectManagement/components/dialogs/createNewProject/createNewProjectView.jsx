@@ -382,7 +382,9 @@ function CreateNewProject(props) {
     isAdministrator,
     loading,
     setToggle,
-    getControlPermissionWithoutContextOutdated
+    getControlPermissionWithoutContextOutdated,
+    setIsRequestApprove,
+    isApprovalRequest
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
@@ -757,11 +759,8 @@ function CreateNewProject(props) {
       }}
     />)
   };
-
-  const renderEditStudiesData = () => {
-    return editStudyData || <div className={styling.emptyDiv}></div>;
-  };
-
+  
+  const hasData = studyData && countryList && environmentList && configurationList;
   const requestMessage = `${t("RequestProjectMsg")} ${props?.selectedProjectData?.new_visibility_status === PRIVATE ? PRIVATE?.toLowerCase() : PUBLIC?.toLowerCase()}.`
 
   return (
@@ -773,14 +772,14 @@ function CreateNewProject(props) {
       firstFocusable="projectName"
       className={styling.dialogPopUp}
     >
-      <form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
+     {hasData && (<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
         {
           checkProjectConfigClicked ?
             <HvDialogTitle id="config-title" customIcon={<Tool />}>{t('ProjectConfiguration')}</HvDialogTitle> :
             renderDialogTitle()
         }
         <div className={styling.dialogHeaderBorder}></div>
-        <HvDialogContent className={styling.contentScrollStyle}>
+        <HvDialogContent id="newProjectDetailsDialog" className={styling.contentScrollStyle}>
           <div className={styling.nameInputs}>
             <HvGrid container spacing={2}>
               <HvGrid
@@ -878,7 +877,7 @@ function CreateNewProject(props) {
               {t("PublicProjectMessage")}
             </HvTypography>
           </div>
-              {isAdminOrSuper && isProjectNotArchived && isPendingApproval && approveReject && 
+              {isApprovalRequest && 
               <ApproveReject 
                 newStatus={requestMessage} 
                 reuesterName={props?.selectedProjectData?.requester_name} 
@@ -886,6 +885,7 @@ function CreateNewProject(props) {
                 approveRequest={approveRequest}
                 setIsDirty={setIsDirty}
                 setApproveReject={setApproveReject}
+                setIsRequestApprove={setIsRequestApprove}
                 />}
           {SHOW_TAGS ? (
             <>
@@ -907,7 +907,7 @@ function CreateNewProject(props) {
             {t("StudiesLabel")}
           </HvDialogTitle>
           <div className={styling.studiesStyle}>
-            {renderEditStudiesData()}
+            {editStudyData}
             {studyCount < 1 ? (
               <HvPanel className={styling.errorStyle}>
                 <Fail></Fail>
@@ -978,7 +978,7 @@ function CreateNewProject(props) {
             </HvButton>
           </HvDialogActions>
           }
-      </form>
+      </form>)} 
     </HvDialog>
   );
 }

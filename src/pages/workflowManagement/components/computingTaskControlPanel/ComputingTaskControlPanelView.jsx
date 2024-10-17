@@ -21,7 +21,7 @@ import {
 
 import { ICONS } from "@assets/icons/icons";
 import {
-  MCPCREEPAGE_ASYMMETRICAL_TASKID,
+  MCPCREEPAGE_ASYMMETRICAL_TASKIDS,
   MCPCREEPAGE_SYMMETRICAL_TASKIDS,
   MMT_TASKID,
   DEFAULTVECTORTABNAME,
@@ -701,8 +701,7 @@ function ComputingTaskControlPanelView(props) {
                       </HvTypography>
                     </HvButtonWrapper>
                   )}
-                {taskId ===
-                  MCPCREEPAGE_ASYMMETRICAL_TASKID ||
+                {MCPCREEPAGE_ASYMMETRICAL_TASKIDS.includes(taskId) ||
                   MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}

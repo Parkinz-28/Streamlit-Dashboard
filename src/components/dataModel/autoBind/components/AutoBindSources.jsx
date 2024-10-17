@@ -28,8 +28,10 @@ const AutoBindSources = (props) => {
         targetStation,
         columnSuggestionData,
         handleSourceColumnChange,
-        setToggle
+        setToggle,
+        sourceSuggestionsData,
     } = useAutoBindSources(props);
+    const isLastParameterIndex = selectedSourceNodes.length - 1;
 
     const hasUnSelectedSource = selectedSourceNodes.find((node) => node.sourceInstance === null) || 0;
     const suggestionData = () => {
@@ -234,14 +236,25 @@ const AutoBindSources = (props) => {
                                     </div>
                                 </div>
                                 {prepareRightArrow(sourceNode, index)}
-                                </div>       
-                                { sourceNode?.sourceInstance?.selectedColumn.length > 0 &&
+                                </div>
+                                {(sourceNode?.sourceInstance?.selectedColumn?.length) > 0 && (isLastParameterIndex === index ? 
+                                 
+                                    <div >
+                                        <HvDropdown
+                                            className={classes.columndrodownBox}
+                                            singleSelectionToggle={false}
+                                            values={sourceSuggestionsData(sourceNode)}
+                                            onChange={(node) => handleSourceColumnChange(node, sourceNode)}
+                                        />
+                                    </div> 
+                                    :
                                     <div className={classes.sourcesDropdown}>
-                                        <HvTypography className={classes.sourceWrapper}>
-                                            {sourceNode?.sourceInstance?.selectedColumn}
-                                            </HvTypography>
-                                            </div>
-                                }<div >
+                                     <HvTypography className={classes.sourceWrapper}>
+                                         {sourceNode?.sourceInstance?.selectedColumn}
+                                         </HvTypography>
+                                 </div> )
+                                }
+                                <div >
                                 {sourceNode?.sourceInstance?.type === INTEGRATOR[0] && 
                                  sourceNode?.sourceInstance?.selectedColumn.length === 0 &&
                                  <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}

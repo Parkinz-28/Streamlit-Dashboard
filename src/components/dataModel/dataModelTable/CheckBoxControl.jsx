@@ -33,7 +33,7 @@ function CheckBoxControl(props) {
       id={groupKey + parameterKey + checkBoxDisplay + "-checkbox"}
       checked={defaultValue}
       className = {!checkBoxPermission ? styling.cursorInput : "" }
-      disabled={checkBoxEnable}
+      disabled={checkBoxEnable || !checkBoxPermission}
       onChange={(e) => {
         checkBoxChange(e?.target?.checked, e?.type);
       }}

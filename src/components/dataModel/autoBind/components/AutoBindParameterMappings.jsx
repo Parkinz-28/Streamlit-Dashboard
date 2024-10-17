@@ -8,7 +8,7 @@ import useStyles from "./styles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { INPUT, VALIDATION_ERROR } from '@core/constants';
+import { INPUT, VALIDATION_ERROR, INTEGRATOR } from '@core/constants';
 import Popper from "@mui/material/Popper";
 import useAutoBindSources from './useAutoBindSources';
 import { v4 as uuidv4 } from 'uuid';
@@ -96,7 +96,11 @@ const AutoBindParameterMappings = (props) => {
                 return <div className={classes.flexDisplay}>
                   <div className={sourceborderStyle}>
                     <img className={classes.paraInputIcon} alt="" src={mapping?.source_type === INPUT ? ICONS.INPUTICON : ICONS.OUTPUTICON} />
-                    <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.source_param_key_displayname}</span>
+                    {mapping?.source_type === INTEGRATOR[0] ?
+                      <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.column_source_display_name + "." + mapping?.source_param_key_displayname}</span>
+                      :
+                      <span className={classes.mappingText}>{mapping?.source_node_name + "." + mapping?.source_param_key_displayname}</span>
+                    }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                   </div>
                   <span className={classes.indicatorIcon}><img className={classes.arrowIcon} alt='' src={ICONS.RIGHTARROW} /></span>
                   <div className={borderStyle}>

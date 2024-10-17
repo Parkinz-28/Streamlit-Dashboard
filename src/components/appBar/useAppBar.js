@@ -58,10 +58,12 @@ const useAppBar = () => {
     isProjectRoleChanged: store.isProjectRoleChanged, 
     projectRole: store.projectRole 
 }));
+  const dirtyMessageToDisplay = isBannerDirty ? "OnCancelConfimationMessage" : "WorkspaceDirtyWarningMsg"
   const { isAppRoleChanged, isProjectRoleChanged, projectRole } = useSelector(permissionsStoreDetails);
   const { displaySuccessSnackBar } = useSnackBarService();
   const { getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermissionTemplateBtn = getControlPermissionWithoutContextOutdated(AccessData.templateManagementBtn.accessId);
+  const hasAccessPermissionBannerSettingsBtn = getControlPermissionWithoutContextOutdated(AccessData.bannerSettingsBtn.accessId); 
 
   useSubscription(GET_UPDATED_BANNER_SETTINGS, {
     onData: (result) => {
@@ -71,24 +73,30 @@ const useAppBar = () => {
   });
 
   
+  useEffect(() => {
+    let currentTime = new Date();
+    let logOutTimer = currentTime;
+    const resetTimer = () => {
+      currentTime = new Date();
+      logOutTimer = new Date();
+    };
 
-  let currentTime = new Date();
-  let logOutTimer = currentTime;
-  const resetTimer = () => {
-    currentTime = new Date();
-    logOutTimer = new Date();
-  }
-
-  EVENTS.forEach(function (name) {
-    document.addEventListener(name, resetTimer, true);
-  });
-
-  setInterval(() => {
-    currentTime = new Date();
-    if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
-      onLogout();
+    EVENTS.forEach(function (name) {
+      document.addEventListener(name, resetTimer, true);
+    });
+   const intervalId = setInterval(() => {
+      currentTime = new Date();
+      if (minutesDiff(currentTime, logOutTimer) >= SESSION_EXPIRY_DURATION) {
+        onLogout();
+      }
+    }, 1000);
+    return ()=>{
+      clearInterval(intervalId);
+      EVENTS.forEach((name)=>{
+        document.removeEventListener(name, resetTimer, true);
+      })
     }
-  }, 1000);
+  }, []);
   /**
    * Redirect to home page
    */
@@ -101,7 +109,7 @@ const useAppBar = () => {
       dispatch(displayTemplates(false));
     }
     if ((isDirty || isAggregatorPanelDirty || isBannerDirty) && !outdatedPopup) {
-      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => { handleConfirmationWindow()}});
+      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => { handleConfirmationWindow()}});
     } else {
       Navigate(`/${ROUTECONSTANT.PROJECT}`)
       dispatch(setAllVersions([]));
@@ -146,6 +154,7 @@ const useAppBar = () => {
     variables: { projectid: projectId || null },
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
+      console.log('SubscriptionData:',data);
       dispatch(loadPermissions({...data, projectId: projectId}))
     }
   }); 
@@ -194,7 +203,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if (isDirty) {
+    if (isDirty || isAggregatorPanelDirty) {
       setAnchorEl(null);
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }
@@ -213,9 +222,22 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    if(isDirty || isAggregatorPanelDirty){
+      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+        Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
+        dispatch(controlPanelClose());
+        dispatch(setControlPanelDirty(false));
+        dispatch(setAggregatorPanelDirty(false));
+      }});
+    }
+    else {
+      Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`)
+    }
   }
 
+  const navigateToBannerDashboard = () => {
+    Navigate(`/${ROUTECONSTANT.BannerSettings}`)
+  }
   /**
    * Redirect to Role Management page
    */
@@ -224,7 +246,7 @@ const useAppBar = () => {
     Navigate(`/${ROUTECONSTANT.ROLE}`)
   };
   return { redirectToLogout, anchorEl, isWorkspacePage, projectNavColor, onHome, onProfile, onLogout, setAnchorEl, setProjectNavColor, onRoleNavigate, userInfo, projectDetail, projectInfo, updatedBannerDetails, navigateToTemplate,
-    hasAccessPermissionTemplateBtn
+    hasAccessPermissionTemplateBtn, navigateToBannerDashboard, hasAccessPermissionBannerSettingsBtn
    }
 };
 

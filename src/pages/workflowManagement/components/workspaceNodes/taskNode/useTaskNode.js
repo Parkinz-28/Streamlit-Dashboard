@@ -5,9 +5,10 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from 'react-router-dom';
 
 import { GET_NODE_STATUS_ID } from "@core/services/dataService/workSpace/subscription.js";
-import { NODE_TEXT, ID } from "@core/constants";
+import { NODE_TEXT, ID, DOT } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useAutoSave from "@pages/workflowManagement/useAutoSave";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useTaskNode = (props) => {
   const { displayErrorSnackBar } = useSnackBarService();
@@ -22,6 +23,7 @@ const useTaskNode = (props) => {
   const { t } = useTranslation();
   const textareaRef = useRef(null);
   const [searchParams] = useSearchParams();
+  const { getControlPermission } = useControlPermissionService();
 
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo
@@ -76,6 +78,11 @@ const useTaskNode = (props) => {
         displayErrorSnackBar(t("NameAlreadyTaken"))
         setText(initialText);
       }
+    } else if (
+      text?.trim()?.toLowerCase()?.includes(DOT)
+    ) {
+      displayErrorSnackBar(t("DISALLOWEDNAME"))
+      setText(initialText);
     }
     //if text is empty revert it to previous value
     if (text.trim() === "") {
@@ -94,7 +101,8 @@ const useTaskNode = (props) => {
       isDuplicate.length <= 0 &&
       !isIntegratorDuplicateNode
     ) {
-      autoSaveRenameTaskNode(props?.data?.id, trimmedText);
+      const textToPass = trimmedText?.trim()?.toLowerCase()?.includes(DOT) ? initialText : trimmedText;
+      autoSaveRenameTaskNode(props?.data?.id, textToPass);
     }
     const textarea = textareaRef.current;
     if (textarea) {
@@ -172,7 +180,8 @@ const useTaskNode = (props) => {
     checkRightClick,
     textareaRef,
     selectedStudyId,
-    taskInstanceId
+    taskInstanceId,
+    getControlPermission
   };
 };
 

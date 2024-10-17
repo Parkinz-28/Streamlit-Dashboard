@@ -19,6 +19,7 @@ const useStyles = makeStyles(() => ({
           marginRight: "unset"
         },
         "& .HvBannerContent-message": {
+          padding: "0",
           paddingLeft: "8px"
         },
         "& .HvMessageContainer-message":{

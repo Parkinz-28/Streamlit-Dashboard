@@ -34,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
     addToProjectButtonWrapper: {
         position: "absolute",
         top: "16px",
-        right: "65px",
+        right: "64px",
         "& .HvButton-ghostDisabled": {
             border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
             pointerEvents: "none"
@@ -193,9 +193,9 @@ const useStyles = makeStyles((theme) => ({
     noUserAvailable: {
         display: "flex",
         width: "100%",
-        height: "245px",
+        height: "160px",
         justifyContent: "center",
-        alignItems: "center"
+        alignItems: "end"
     },
 
     //css for members project dialog
@@ -216,7 +216,8 @@ const useStyles = makeStyles((theme) => ({
             right: "16px",
         },
         "& .HvDialogContent-root": {
-            padding: "3px 16px 20px"
+            padding: "0 16px 20px",
+            marginTop: "3px"
         },
         "& .HvDialogActions-root": {
             marginBottom: "0",
@@ -298,7 +299,8 @@ const useStyles = makeStyles((theme) => ({
         width: "47%",
         height: "32px",
         paddingRight: "7px",
-        alignItems: "center"
+        alignItems: "center",
+        paddingLeft: "8px"
     },
     field_userProfile_ForDesktop_Uapp: {
         display: "flex",

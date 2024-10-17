@@ -31,12 +31,15 @@ import {
   setAggregatorPanelDirty,
   updateNavigationNodeDetails,
   setSelectedNodeDetails,
-  showVectorGenerator
+  showVectorGenerator,
+  setControlPanelDirty
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
+  const {  displayDefaultConfirmation } = useConfirmationService();
 
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
@@ -293,23 +296,33 @@ const useParameterInputDisplay = (props) => {
     setUnitValue([]);
   };
 
+  // Common function for navigation logic
+  const handleBindedNodeNavigation = (selectedNodeData) => {
+    setSearchParams({
+        expand: selectedNodeData?.data?.label?.toLowerCase(),
+        id: selectedNodeData?.data?.id
+    });
+    dispatch(setSelectedNodeDetails(selectedNodeData));
+    dispatch(setAggregatorPanelDirty(false));
+    dispatch(setControlPanelDirty(false));
+  };
+
+  // Handle binding navigation
   const handleBindNavigation = (e, item) => {
-    if(isDirty){
-      const selectedNodeData = sourceNodeDetails(item);
-      if(selectedNodeData === undefined){
+    const selectedNodeData = sourceNodeDetails(item);
+
+    if (selectedNodeData === undefined) {
         displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-      } else{
-        confirmtionModalPopup();
-        dispatch(updateNavigationNodeDetails(selectedNodeData));
-      }
-    }else{
-      const selectedNodeData = sourceNodeDetails(item);
-      if(selectedNodeData === undefined){
-        displayErrorSnackBar(t("SourceIsMissingErrorMsg"));
-      } else{
-        dispatch(setSelectedNodeDetails(selectedNodeData));
-        setSearchParams({expand: selectedNodeData?.data?.label?.toLowerCase(), id: selectedNodeData?.data?.id});
-      }
+        return;
+    }
+
+    if (isDirty) {
+        displayDefaultConfirmation({
+            message: "AggregatorDirtyWarningMsg",
+            onSubmitCallBackFn: () => handleBindedNodeNavigation(selectedNodeData)
+        });
+    } else {
+        handleBindedNodeNavigation(selectedNodeData);
     }
   };
 

@@ -31,6 +31,7 @@ import useArresterTable from "../useArresterTable";
 import PropTypes from "prop-types";
 import { HvButtonWrapper, HvInputWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const useStyles = makeStyles((theme) => ({
   autoBindContainer: {
@@ -209,7 +210,9 @@ const FirstTableSelector = (props) => {
   const dispatch = useDispatch();
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-
+  const { getControlPermission } = useControlPermissionService();
+  const hasAccessPermission = getControlPermission(AccessData.arresterTableAccess.accessId);
+  
   const {  setSourceNodeId,
     sourceNodeId, displayEdit, parameters, updateValuetoJSON, openDataBindingPopup, bindingIconClickHandler, unitValue,
     setUnitValue, sourceNodeName, setSourceNodeName, bindingItemData,
@@ -287,7 +290,7 @@ const FirstTableSelector = (props) => {
                     andAccess={(isPublished)|| item.groupKey === CONFIG_TYPE}
                     type="text"
                     className={styling.inputStyle}
-                    value={initArresterInputData[item.groupKey].value}
+                    value={initArresterInputData?.[item?.groupKey]?.value}
                     disableClear={true}
                     inputProps={{ autoComplete: "off" }}
                   ></HvInputWrapper>
@@ -299,12 +302,12 @@ const FirstTableSelector = (props) => {
                     id="arresterTypeId"
                     className={styling.singleDropDownStyle}
                     singleSelectionToggle={false}
-                    value={initArresterInputData[item.groupKey].value}
+                    value={initArresterInputData?.[item?.groupKey]?.value}
                     values={
                       item?.value?.options?.map((option) => {
                         return {
                           label: option,
-                          selected: option === initArresterInputData[item.groupKey].value,
+                          selected: option === initArresterInputData?.[item?.groupKey]?.value,
                           value: option,
                         };
                       })
@@ -317,28 +320,28 @@ const FirstTableSelector = (props) => {
                         "value",
                         index
                       );
-                      dispatch(setIsDirtyArresterTable(true));
+                      hasAccessPermission && dispatch(setIsDirtyArresterTable(true));
                     }}
                     hasTooltips={true}
                   />
                 )}
                 {
-                  isElligibleForBinding(item?.groupKey) && initArresterInputData[item.groupKey].isBinding ?
+                  isElligibleForBinding(item?.groupKey) && initArresterInputData?.[item?.groupKey]?.isBinding ?
 
                     (
                       <HvTooltip
                         className={`${styling.bindingBtnStyle}`}
                         title={
-                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(initArresterInputData[item.groupKey].value))) }} />
+                          <HvTypography dangerouslySetInnerHTML={{ __html: (replaceNulltoItalic(resolveBoundedPath(initArresterInputData?.[item?.groupKey]?.value))) }} />
                         }
                       >
                         <HvTypography
                           variant="link"
                           onContextMenu={(evt) => {
-                            handleBindingRightClick(evt, initArresterInputData, item);
+                            hasAccessPermission && handleBindingRightClick(evt, initArresterInputData, item);
                           }}
                           onClick={() => {
-                            handleBindingNavigation(initArresterInputData[item.groupKey]?.value);
+                            handleBindingNavigation(initArresterInputData?.[item?.groupKey]?.value);
                           }}
                         >
                           <img alt="binded-value" src={ICONS.AMPERSAND} />
@@ -348,17 +351,17 @@ const FirstTableSelector = (props) => {
                     : renderDisabledBinding (item)
                 }
                 {
-                  isElligibleForBinding(item?.groupKey) && initArresterInputData[item.groupKey].isBinding ?
+                  isElligibleForBinding(item?.groupKey) && initArresterInputData?.[item?.groupKey]?.isBinding ?
                     (
                       <div
                         className={styling.input}
                       >
                         <HvTypography
                           variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
+                          className={`${styling.bindingTextStyles} ${resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(initArresterInputData?.[item.groupKey]?.value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
                         >
                           <HvOverflowTooltip
-                            data={resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === 'null' || resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(initArresterInputData[item.groupKey].value, tempInputMetaData?.aliases)}
+                            data={resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === 'null' || resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases)}
                           />
                         </HvTypography>
                       </div>
@@ -374,10 +377,10 @@ const FirstTableSelector = (props) => {
                         }
                       >
                         <HvInputWrapper {...AccessData.arresterTableAccess} accessType={AccessType.readOnly}
-                          andAccess={isPublished || item.groupKey === NAME}
+                          andAccess={isPublished || item?.groupKey === NAME}
                           type="text"
                           className={styling.inputStyle}
-                          value = {initArresterInputData[item.groupKey].value}
+                          value = {initArresterInputData?.[item?.groupKey]?.value}
                           onChange={(event) => {
                             updateValuetoJSON(
                               item?.groupKey,
@@ -396,7 +399,7 @@ const FirstTableSelector = (props) => {
                               "value",
                               index
                             );
-                            dispatch(setIsDirtyArresterTable(true));
+                            hasAccessPermission && dispatch(setIsDirtyArresterTable(true));                         
                           }}
                         ></HvInputWrapper>
                       </div>
