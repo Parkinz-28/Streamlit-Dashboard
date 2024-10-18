@@ -100,36 +100,37 @@ stages:
             - template: templates/include_push_image.yaml@Template
               parameters:
                 imageName: '$(Build.Repository.Name):$(rgName)-$(Build.SourceVersion)'   
-     
-      - deployment: DeployWeb
-        displayName: "DeployStandard"
-        dependsOn: Build
-        environment: ${{parameters.Deploymentype}}
-        strategy:
-           runOnce:
-             deploy:
-               steps:
-                 - checkout: self
-                 - task: Bash@3
-                   inputs:
-                     targetType: 'inline'
-                     script: |
-                       TagName='$(rgName)-$(Build.SourceVersion)'
-                       echo "##vso[task.setvariable variable=TagName]$TagName"
-                 - template: templates/include_replacetoken.yaml@Template
-                   parameters:
-                     root: '$(Pipeline.Workspace)/s/KubernetesManifest'
-                     sources: '**/*.yaml'
-                 - ${{ if or(eq(parameters.EnvName,'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
-                   - template: templates/include_yaml_deploy.yaml@Template
+
+      - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
+        - deployment: DeployWeb
+          displayName: "DeployStandard"
+          dependsOn: Build
+          environment: ${{parameters.Deploymentype}}
+          strategy:
+             runOnce:
+               deploy:
+                 steps:
+                   - checkout: self
+                   - task: Bash@3
+                     inputs:
+                       targetType: 'inline'
+                       script: |
+                         TagName='$(rgName)-$(Build.SourceVersion)'
+                         echo "##vso[task.setvariable variable=TagName]$TagName"
+                   - template: templates/include_replacetoken.yaml@Template
                      parameters:
-                       display: 'Deploy WebApp'
-                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
-                 - ${{ else }}:
-                   - template: templates/include_yaml_deploy.yaml@Template
-                     parameters:
-                       display: 'Deploy WebApp'
-                       configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
+                       root: '$(Pipeline.Workspace)/s/KubernetesManifest'
+                       sources: '**/*.yaml'
+                   - ${{ if or(eq(parameters.EnvName,'api'),eq(variables['build.sourceBranch'],'refs/heads/main')) }}:
+                     - template: templates/include_yaml_deploy.yaml@Template
+                       parameters:
+                         display: 'Deploy WebApp'
+                         configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/prod-webapp.yaml'
+                   - ${{ else }}:
+                     - template: templates/include_yaml_deploy.yaml@Template
+                       parameters:
+                         display: 'Deploy WebApp'
+                         configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
   - stage: Build_DeployNonStandard
     displayName: Build&DeployNonStandard
@@ -185,7 +186,7 @@ stages:
                    parameters:
                      display: 'Deploy WebApp'
                      configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
-                     
+                                          
   - stage: ProdBuild
     pool:
       name: "Gridstar Agent Pool"
