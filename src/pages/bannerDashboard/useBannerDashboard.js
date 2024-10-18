@@ -9,7 +9,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { ENTER, BANNER_VARIENT_MAP } from "@core/constants";
 import { UPDATE_BANNER_SETTINGS } from "@core/services/dataService/projects/mutations";
 import { GET_BANNER_TYPE, GET_BANNER } from "@core/services/dataService/shared/queries";
-import { setHomeButtonClicked, setProjectIconClick, onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { onHomeClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { useNavigate } from "react-router-dom";
 import ROUTECONSTANT from "@core/routeConstants";
 import { convertYYYMMDDFormat, convertTime, formatEndTime } from "@pages/Utilities/banner.utils";
@@ -199,8 +199,7 @@ const useBannerDashboard = () => {
       e?.preventDefault();
     }
     let getBannerResponse;
-    dispatch(setProjectIconClick(false));
-    dispatch(setHomeButtonClicked(false));
+    dispatch(setBannerPageDirty(false));
     const getType = Object.keys(BANNER_VARIENT_MAP).find(key => ((BANNER_VARIENT_MAP[key] === updatedBanner.type)));
 
     getBannerResponse = bannerSetting({
@@ -253,15 +252,6 @@ const useBannerDashboard = () => {
     setUpdatedBanner(prevState => ({ ...prevState, ["bannerText"]: targetValue }));
   };
 
-  const onConfirmation = () => {
-    dispatch(setHomeButtonClicked(false));
-    Navigate(`/${ROUTECONSTANT.PROJECT}`);
-  };
-
-  const closeConfirmation = () => {
-    dispatch(setProjectIconClick(false));
-  };
-
   /**
    *function for date change 
   */
@@ -291,7 +281,7 @@ const useBannerDashboard = () => {
   return {
     updatedBanner, loading, updatedTypes, controlerName, handleTypeChange,
     handleSwitch, handleTimeChange, inputBlur, onSubmit, handleSubmit, errors, bannerTextOnChange,
-    datePickerChange, closeConfirmation, control, onConfirmation, redirectToHome
+    datePickerChange, control, redirectToHome
   }
 }
 export default useBannerDashboard;
