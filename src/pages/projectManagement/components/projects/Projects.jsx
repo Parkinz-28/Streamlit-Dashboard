@@ -272,7 +272,7 @@ function Projects({
                 {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
               </HvTypography>
               <HvEmptyState
-                title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
+                title={`${t("NoResultsMsgForFiltersOrSearch")} `}
                 icon={<Info />}
               />
             </>
