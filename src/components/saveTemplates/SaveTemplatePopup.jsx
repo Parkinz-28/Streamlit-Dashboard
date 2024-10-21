@@ -3,7 +3,7 @@ import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, Hv
 import { makeStyles } from '@mui/styles';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
-import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING } from '@core/constants';
+import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING, ARCHIVED } from '@core/constants';
 import { SAVE_CANVAS_AS_TEMPLATE } from '@core/services/dataService/workSpace/mutations';
 import useSnackBarService from '@core/utilities/useSnackBarService';
 import { t } from 'i18next';
@@ -117,6 +117,7 @@ const SaveTemplatePopup = (props) => {
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
   const isAdminOrSuper = (isAdministrator || isSuperAdmin);
+  const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const [approveReject,setApproveReject] = useState(true)
   const isApprovalRequest = isAdminOrSuper && approveReject && props?.name?.template_visibility_request_status === PENDING_APPROVAL;
   const [isStandardApproved,setIsStandardApproved] = useState(!isAdminOrSuper && props?.name?.template_visibility_request_status === PENDING_APPROVAL);
@@ -185,7 +186,7 @@ const SaveTemplatePopup = (props) => {
       return (<HvButton type='submit' id = {"create-save-template-btn"} onClick={props.onSubmit}>{t("Done")}</HvButton>);
     }
     else{
-      return (<HvButtonWrapper {...AccessData.saveTemplateName} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>)
+      return (<HvButtonWrapper {...AccessData.saveTemplateName} orAccess={isProjectArchived} type='submit' id = {"create-save-template-btn"} onClick={handleSubmit(onSubmit)}>{t("Create")}</HvButtonWrapper>)
     }
   }
 
@@ -224,7 +225,7 @@ const SaveTemplatePopup = (props) => {
  
   return (
     <div>
-      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin)} onClose={handleCancelButton}>
+      <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin || isProjectArchived)} onClose={handleCancelButton}>
         <HvDialogTitle id={"new-template-title"} className={styling.dialogTitle} customIcon={<img alt='' src={ props?.enable ? ICONS.TEMPLATE: ICONS.SAVETEMPLATE}  id={"new-template-title-icon"} className={styling.dialogTitleImg}></img>}>
           {props?.enable ? t("EditTemplate") : t("NewTemplate")}
         </HvDialogTitle>
