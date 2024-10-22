@@ -19,7 +19,7 @@ import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
@@ -348,10 +348,10 @@ const WorkspaceHeaderView = (props) => {
     (item) =>
       item?.type === AGGREGATOR[0]
   ).length;
-
+  const projectRole = useSelector((store) => store.permissionsStore?.projectRole);
   const { getControlPermission, getControlPermissionWithoutContextOutdated, userRolePermissions }=useControlPermissionService();
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.canvasAccess.accessId);
-  const { isSuperAdmin } = userRolePermissions;
+  const { isAdministrator, isSuperAdmin, isStandard } = userRolePermissions;
   const projectName = useSelector(
     (state) => state?.workspaceStore?.selectedProject?.projectName
   );
@@ -410,21 +410,33 @@ const WorkspaceHeaderView = (props) => {
       </div>
     );
   };
-
+  const isOwnerOrEditor = [OWNER, EDITOR]
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const outdatedPopup = useSelector((store) => store.workSpaceSaveInfo.outdatedPopup);
   const canDeleteVersion = getControlPermissionWithoutContextOutdated(AccessData.deleteVersionLabel.accessId);
   const newVersionAccess = getControlPermissionWithoutContextOutdated(AccessData.newVersionBtn.accessId);
-  const canSaveTemplate = isSuperAdmin || getControlPermissionWithoutContextOutdated(AccessData.saveTemplateLabel.accessId)
-  const disableExportCanvas = workSpaceNodes?.length === 0 ||
-    (isWorkSpaceContainsAggIntOnly === 0 &&
-      isWorkSpaceContainsTaskOnly === 0) ||
-    (!isSuperAdmin &&
-      !getControlPermissionWithoutContextOutdated(
-        AccessData.exportCanvas.accessId
-      ));
-  
+  const canSaveTemplate =
+    isSuperAdmin ||
+    (isOwnerOrEditor.includes(projectRole) &&
+      ((isAdministrator || isStandard) &&
+      isProjectArchived)) ||
+    getControlPermissionWithoutContextOutdated(
+      AccessData.saveTemplateLabel.accessId
+    );
+
+  const disableExportCanvas =
+    (workSpaceNodes?.length === 0 ||
+      (isWorkSpaceContainsAggIntOnly === 0 &&
+        isWorkSpaceContainsTaskOnly === 0) ||
+      (!isSuperAdmin &&
+        !getControlPermissionWithoutContextOutdated(
+          AccessData.exportCanvas.accessId
+        ))) &&
+      !(isOwnerOrEditor.includes(projectRole) &&
+      ((isAdministrator || isStandard) &&
+      isProjectArchived))
+
   const dropdownList = [
     ...newVersionAccess ? [{
       label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
@@ -593,7 +605,7 @@ const WorkspaceHeaderView = (props) => {
                 hasTooltips={true}
               ></HvDropdown>
               <HvDropDownMenu
-                disabled={ !isProjectArchived && showTemplatePopup}
+                disabled={ !isProjectArchived && showTemplatePopup || !isWorkSpaceInitialized }
                 dataList={isViewerRole ? dropdownListForViewerRole : dropdownList}
                 id={"app-bar-drop-down-menu"}
                 classes={{
