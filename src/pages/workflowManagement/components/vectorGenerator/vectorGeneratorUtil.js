@@ -463,7 +463,7 @@ export const validateVectorGenerator = (initValues, inputMetaData) => {
 }
 
 const getMatchingConfigObjects = (array, obj) => {
-  const parameterNames = array.map(param => param.parameterName);
+  const parameterNames = array.map(param => param.parameterKey);
   const matchingObjects = {};
   parameterNames.forEach(name => {
       if (obj[name]) {
