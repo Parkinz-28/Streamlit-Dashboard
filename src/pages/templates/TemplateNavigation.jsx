@@ -5,6 +5,7 @@ import {
     HvVerticalNavigationTree
 } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
+import { STUDY } from '@core/constants';
 
 const TamplateNavigation = (props) => {
 
@@ -31,6 +32,7 @@ const TamplateNavigation = (props) => {
     return (
         <HvVerticalNavigation className={classes.navigationWidth}>
             <HvVerticalNavigationTree
+                id={STUDY}
                 defaultExpanded
                 selected={props?.navValue}
                 onChange={(event, data) => props?.onChangeStudies(data.id)}

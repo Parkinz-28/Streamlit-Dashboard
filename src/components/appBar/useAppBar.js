@@ -203,7 +203,7 @@ const useAppBar = () => {
 
   // function to handle dirty check on click of Logout button
   const redirectToLogout = () => {
-    if (isDirty || isAggregatorPanelDirty) {
+    if (isDirty || isAggregatorPanelDirty || isBannerDirty) {
       setAnchorEl(null);
       displayDefaultConfirmation({ message: "OnCancelConfimationMessage", onSubmitCallBackFn:() => { onLogout();} })
     }
@@ -222,12 +222,13 @@ const useAppBar = () => {
   };
 
   const navigateToTemplate = () => {
-    if(isDirty || isAggregatorPanelDirty){
-      return displayDefaultConfirmation({ message: "WorkspaceDirtyWarningMsg", onSubmitCallBackFn: () => {
+    if(isDirty || isAggregatorPanelDirty || isBannerDirty){
+      return displayDefaultConfirmation({ message: dirtyMessageToDisplay, onSubmitCallBackFn: () => {
         Navigate(`/${ROUTECONSTANT.TEMPLATEPAGE}`);
         dispatch(controlPanelClose());
         dispatch(setControlPanelDirty(false));
         dispatch(setAggregatorPanelDirty(false));
+        dispatch(setBannerPageDirty(false));
       }});
     }
     else {
@@ -238,6 +239,7 @@ const useAppBar = () => {
   const navigateToBannerDashboard = () => {
     Navigate(`/${ROUTECONSTANT.BannerSettings}`)
   }
+
   /**
    * Redirect to Role Management page
    */
