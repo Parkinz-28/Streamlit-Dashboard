@@ -241,6 +241,7 @@ function FormulasWindow(props) {
                 className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
               >
                 <HvButtonWrapper {...AccessData.inputPanelAccess}
+                  id="add-formula-btn"
                   variant="secondary"
                   startIcon={<Add />}
                   onClick={() => {
@@ -258,10 +259,12 @@ function FormulasWindow(props) {
       {isNew && (
         <HvDialogActions className={classes.actionStyle}>
           <HvButton
+          id="formula-dialog-cancel"
             onClick={cancelClickHandler} variant="secondary">
             {t("CancelBtnLabel")}
           </HvButton>
           <HvButtonWrapper {...AccessData.inputPanelAccess}
+            id="formula-dialog-evaluate"
             onClick={evaluateClickHandler}
             className={classes.evaluateButtonStyles}
             variant="outlined"
@@ -269,6 +272,7 @@ function FormulasWindow(props) {
             {t("EvaluateBtnLabel")}
           </HvButtonWrapper>
           <HvButtonWrapper {...AccessData.inputPanelAccess}
+            id="formula-dialog-insert"
             onClick={insetValuesClickHandler}
           >
             {t("InsertValuesBtnLabel")}

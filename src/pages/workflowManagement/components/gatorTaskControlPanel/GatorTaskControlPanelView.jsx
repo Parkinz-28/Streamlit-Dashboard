@@ -533,7 +533,7 @@ function GatorTaskControlPanelView(props) {
               {!isLoading && isAggregator && tabelStatus !== aggregatorPanelStatus.Draft && !isProjectArchived && !isPublished &&  !isViewerRole && (
                 <>
                 <HvButtonWrapper {...AccessData.inputPanelAccess}
-                    id="formula-btn"
+                    id="add-param-btn"
                     onClick={()=>{addRowClickHandler()}}
                     variant="secondary"
                     className={classes.controlPanelButtonStyle}
