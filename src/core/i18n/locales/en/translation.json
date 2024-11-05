@@ -144,8 +144,6 @@
   "NewMember": "New Member",
   "Email": "Email",
   "NewItemMembersLabel": "New Member",
-  "YourSearch": "Your search",
-  "NotMatch": "did not match any records.",
   "Properties": "Properties",
   "NewProperty": "New Property",
   "noPropertiesYet": "NO PROPERTIES, YET...",
@@ -708,5 +706,6 @@
   "RestrictedUser": "Restricted User",
   "DemotedRestrictedUser": "Demoted to Restricted User",
   "NodeIsCalculating": "Unable to publish due to calculation in progress",
-  "Settings": "Settings"
+  "Settings": "Settings",
+  "NoResultMessage": "No results, try adjusting your filters."
 }
