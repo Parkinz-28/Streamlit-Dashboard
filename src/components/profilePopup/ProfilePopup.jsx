@@ -1,4 +1,5 @@
 import React from "react";
+import { ICONS } from "@assets/icons/icons";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
@@ -21,6 +22,7 @@ const ProfilePopup = (props) => {
     openReportIssueWindow,
     openAccessWindow,
     openDocumentationWindow,
+    openWhatsNewWindow,
     appRoles
   } = useProfilePopup(props);
 
@@ -123,10 +125,7 @@ const ProfilePopup = (props) => {
       justifySelf: "start",
       padding: "30px 0 0 20px",
     },
-    reportIssues: {
-      justifySelf: "flex-start",
-    },
-    documentation: {
+    actions: {
       justifySelf: "flex-start",
     },
     notRole: {
@@ -184,9 +183,10 @@ const ProfilePopup = (props) => {
           </div>
 
           <div className={classes.userActions}>
-          <HvButton id="report-issue" className={classes.reportIssues} category="ghost" onClick={openReportIssueWindow} startIcon={<Debug />}>{t("ReportIssueText")}</HvButton>
-          <HvButton id="change-access" category="ghost" onClick={openAccessWindow} startIcon={<Instructor />}>{t("ChangeAccessLevelText")}</HvButton>
-          <HvButton id="documentation" className={classes.documentation} category="ghost" onClick={openDocumentationWindow} startIcon={<OpenBook />}>{t("DocumentationText")}</HvButton>
+          <HvButton id="report-issue" className={classes.actions} category="ghost" onClick={openReportIssueWindow} startIcon={<Debug />}>{t("ReportIssueText")}</HvButton>
+          <HvButton id="change-access" className={classes.actions} category="ghost" onClick={openAccessWindow} startIcon={<Instructor />}>{t("ChangeAccessLevelText")}</HvButton>
+          <HvButton id="documentation" className={classes.actions} category="ghost" onClick={openDocumentationWindow} startIcon={<OpenBook />}>{t("DocumentationText")}</HvButton>
+          <HvButton id="whats-new" className={classes.actions} category="ghost" onClick={openWhatsNewWindow} startIcon={<img alt="feedback-icon" src={ICONS.ANNOUNCE} />}>{t("WhatsNew")}</HvButton>
           </div>
       </Paper>
        <Divider />
