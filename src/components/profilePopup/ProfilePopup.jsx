@@ -3,7 +3,7 @@ import { ICONS } from "@assets/icons/icons";
 import { HvButton, HvTypography, HvDialog, HvDialogTitle } from "@hitachivantara/uikit-react-core";
 import { makeStyles } from "@mui/styles";
 import Divider from "@mui/material/Divider";
-import { LogOut, Debug, Instructor, OpenBook } from "@hitachivantara/uikit-react-icons";
+import { LogOut, Instructor, OpenBook } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/styles";
 import Paper from "@mui/material/Paper";
@@ -182,12 +182,12 @@ const ProfilePopup = (props) => {
             </div>
           </div>
 
-          <div className={classes.userActions}>
-          <HvButton id="report-issue" className={classes.actions} category="ghost" onClick={openReportIssueWindow} startIcon={<Debug />}>{t("ReportIssueText")}</HvButton>
+        <div className={classes.userActions}>
+          <HvButton id="report-issue" className={classes.actions} category="ghost" onClick={openReportIssueWindow} startIcon={<img alt="feedback-icon" src={ICONS.FEEDBACK} />}>{t("ReportIssueText")}</HvButton>
           <HvButton id="change-access" className={classes.actions} category="ghost" onClick={openAccessWindow} startIcon={<Instructor />}>{t("ChangeAccessLevelText")}</HvButton>
           <HvButton id="documentation" className={classes.actions} category="ghost" onClick={openDocumentationWindow} startIcon={<OpenBook />}>{t("DocumentationText")}</HvButton>
-          <HvButton id="whats-new" className={classes.actions} category="ghost" onClick={openWhatsNewWindow} startIcon={<img alt="feedback-icon" src={ICONS.ANNOUNCE} />}>{t("WhatsNew")}</HvButton>
-          </div>
+          <HvButton id="whats-new" className={classes.actions} category="ghost" onClick={openWhatsNewWindow} startIcon={<img alt="announce-icon" src={ICONS.ANNOUNCE} />}>{t("WhatsNew")}</HvButton>
+        </div>
       </Paper>
        <Divider />
             <div className={classes.row3}>

@@ -146,6 +146,7 @@ import Play from "./Play.svg";
 import TickIconGreen from "./TickIconGreen.svg";
 import CloseIconRed from "./CloseIconRed.svg";
 import People from "./People.svg";
+import Feedback from "./Feedback.svg";
 import Announce from "./Announce.svg";
 
 export const ICONS = {
@@ -297,5 +298,6 @@ export const ICONS = {
   TICK_ICON_NOCIRCLE: TickIconGreen,
   CROSS_ICON_NOCIRCLE: CloseIconRed,
   PEOPLE_ICON: People,
+  FEEDBACK: Feedback,
   ANNOUNCE: Announce
 };
