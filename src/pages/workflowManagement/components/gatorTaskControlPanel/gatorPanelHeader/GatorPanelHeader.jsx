@@ -256,7 +256,7 @@ function GatorPanelHeader({
         {!isLoading && !readOnly && (
           <>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="formula-btn"
+              id="add-param-btn"
               onClick={()=>{addRowClickHandler()}}
               variant="secondary"
               className={classes.controlPanelButtonStyle}

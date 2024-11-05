@@ -146,6 +146,7 @@ function FormulaVariable(props) {
     <>
       <div className={classes.overallSectionStyles}>
         <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
+          id={"variable-input-name-"+ props.variableDetails.order}
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
@@ -199,6 +200,7 @@ function FormulaVariable(props) {
         ) : (
           <div className={classes.variableValueSectionStyles}>
             <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
+              id={"variable-bind-"+ props.variableDetails.order}
               className={classes.bindingButton}
               category="ghost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
@@ -209,6 +211,7 @@ function FormulaVariable(props) {
               tabIndex={-1}
             ></HvButtonWrapper>
             <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
+              id={"variable-input-value-"+ props.variableDetails.order}
               disableClear={true}
               inputProps={{ autoComplete: "off" }}
               className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
@@ -222,7 +225,7 @@ function FormulaVariable(props) {
             icon
             aria-label="removeVariable"
             onClick={removeVariableCLickHandler}
-            id="removeVariable"
+            id={"variable-remove-"+props.variableDetails.order}
           >
             <Close />
           </HvButtonWrapper>

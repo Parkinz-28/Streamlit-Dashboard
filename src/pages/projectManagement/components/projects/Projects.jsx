@@ -272,13 +272,13 @@ function Projects({
                 {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
               </HvTypography>
               <HvEmptyState
-                title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
+                title={t("NoResultMessage")}
                 icon={<Info />}
               />
             </>
         ) : (
           <>
-            <HvTypography className={pageStyles.searchTextStyles}>
+            <HvTypography id={"results"} className={pageStyles.searchTextStyles}>
               {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
             </HvTypography>
             {getAllSearchAndFilterResult()}

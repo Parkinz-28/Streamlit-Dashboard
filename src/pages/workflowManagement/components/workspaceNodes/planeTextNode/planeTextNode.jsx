@@ -4,6 +4,8 @@ import PropTypes from "prop-types";
 import { MID, SMALL, MAX_TEXT_LIMIT,ARCHIVED } from "@core/constants";
 import usePlaneTextNode from "./usePlaneTextNode";
 import { useSelector } from "react-redux";
+import { AccessData } from '@core/controlAccessIds';
+import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 const PlaneTextNode = (props) => {
 
@@ -20,10 +22,12 @@ const PlaneTextNode = (props) => {
 
   let textFontSize = props.data.fontSize
   let valueOfText = props.data.textValue
+  const { getControlPermission } = useControlPermissionService();
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
+  const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
 
   const minWidthMap = {
     small: "70px",
@@ -78,7 +82,7 @@ const PlaneTextNode = (props) => {
         defaultValue={valueOfText ? props.data.textValue : ""}
         onBlur={() => onBlurTextNode()}
         onContextMenu={(e) => e.preventDefault()}
-        onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED ? null : onDoubleClickText()}
+        onDoubleClick={() => isProjectArchived || isPublished || isViewerRole || workspaceOutdated === ARCHIVED || !hasAccessPermission ? null : onDoubleClickText()}
         onKeyDown={(event) => onKeyDownInput(event)}
         onClick={(e) => e.preventDefault()}
       />

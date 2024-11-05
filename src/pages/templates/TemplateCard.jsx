@@ -130,7 +130,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
     // Extracting the ternary operation into a variable for better readability and to avoid sonar error
     const emptyStateComponent = search !== "" ? (
         <HvEmptyState
-            title={`${t("YourSearch")} - "${search}" - ${t("NotMatch")} `}
+            title={t("NoResultMessage")}
             icon={<Info />}
         />
     ) : null;
