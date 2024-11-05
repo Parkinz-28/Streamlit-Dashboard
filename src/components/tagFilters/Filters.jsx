@@ -170,6 +170,7 @@ function TagFilters(props) {
           </HvGrid>
           <HvGrid className={styling.AddButton}>
             <HvBaseDropdown
+              id={"add-filter"}
               adornment={<Add />}
               onToggle={toggleContextMenu}
               className={styling.hidingSelection}

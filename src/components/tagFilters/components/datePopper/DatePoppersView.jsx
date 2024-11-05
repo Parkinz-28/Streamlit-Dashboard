@@ -107,11 +107,12 @@ const DatePopperView = ({
         }}
       />
       <HvStack className={pageStyles.buttonsGroup}>
-        <HvButton category="secondary" onClick={dateClearFilter}>
+        <HvButton id="filter-date-clear" category="secondary" onClick={dateClearFilter}>
           {t("Clear")}
         </HvButton>
         {startDate && endDate ? (
           <HvButton
+            id="filter-date-apply"
             category="primary"
             onClick={() =>
               applyDateHandler(

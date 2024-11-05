@@ -148,7 +148,7 @@ function FormulaVariable(props) {
     <>
       <div className={classes.overallSectionStyles}>
         <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
-          id={"variable-input-"+ props.variableDetails.order}
+          id={"variable-input-name-"+ props.variableDetails.order}
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
@@ -213,7 +213,7 @@ function FormulaVariable(props) {
               tabIndex={-1}
             ></HvButtonWrapper>
             <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
-              id={"variable-input-"+ props.variableDetails.order}
+              id={"variable-input-value-"+ props.variableDetails.order}
               disableClear={true}
               inputProps={{ autoComplete: "off" }}
               className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}

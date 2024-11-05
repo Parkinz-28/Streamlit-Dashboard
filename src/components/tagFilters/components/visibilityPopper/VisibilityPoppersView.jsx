@@ -81,6 +81,7 @@ const VisibilityPoppersView = ({
       <div>{selectedVisibilityData?.map((item) => (
         <div key={item?.label}>
           <HvCheckBox
+            id={item?.label.toString().toLowerCase().replaceAll(" ", "-")}
             key={item?.label}
             label={item?.label}
             checked={item?.selected}
@@ -90,10 +91,11 @@ const VisibilityPoppersView = ({
           /></div>))
       }</div>
       <HvStack className={pageStyles.buttonsGroup}>
-        <HvButton category="secondary" onClick={visibilityClearFilter}>
+        <HvButton id="filter-visibility-clear" category="secondary" onClick={visibilityClearFilter}>
           {t("Clear")}
         </HvButton>
         <HvButton
+          id="filter-visibility-apply"
           category="primary"
           onClick={() =>
             applyVisibilityHandler(

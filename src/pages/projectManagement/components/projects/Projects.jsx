@@ -278,7 +278,7 @@ function Projects({
             </>
         ) : (
           <>
-            <HvTypography className={pageStyles.searchTextStyles}>
+            <HvTypography id={"results"} className={pageStyles.searchTextStyles}>
               {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
             </HvTypography>
             {getAllSearchAndFilterResult()}

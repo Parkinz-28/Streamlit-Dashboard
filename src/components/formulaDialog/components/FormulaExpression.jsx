@@ -235,7 +235,7 @@ function FormulaExpression(props) {
           readOnly={!isLastParameter || !isNew}
           className={classes.dropDownStyles}
           name={props.expressionDetails?.expressionName}
-          id={props.expressionDetails?.expressionName}
+          id={"expression-dropdown-" + props.expressionDetails?.id}
           classes={{ rootList: classes.rootDropdown }}
           placeholder="Select parameter..."
           onToggle={(e, open) => setToggle(open)}

@@ -154,6 +154,7 @@ function FilterDisplayView(props) {
                 {visibilityData?.map((item) => (
                   <div key={item?.label}>
                     <HvCheckBox
+                      id={item?.label.toString().toLowerCase().replaceAll(" ", "-")}
                       key={item?.label}
                       label={item?.label}
                       checked={item?.selected}
@@ -163,10 +164,10 @@ function FilterDisplayView(props) {
                     /></div>))
                 }
                 <HvStack className={containerStyles.visibilityButtonsGroup}>
-                  <HvButton category="secondary" onClick={onVisibilityClearHandler}>
+                  <HvButton id="edit-filter-visibility-clear" category="secondary" onClick={onVisibilityClearHandler}>
                     {t("Clear")}
                   </HvButton>
-                  <HvButton onClick={onVisibilityApplyHandler}>
+                  <HvButton id="edit-filter-visibility-apply" onClick={onVisibilityApplyHandler}>
                     {t("ApplyFilter")}
                   </HvButton>
                 </HvStack>
@@ -212,15 +213,16 @@ function FilterDisplayView(props) {
                 }}
               />
               <HvGrid className={containerStyles.buttonsGroup}>
-                <HvButton category="secondary" onClick={onDateClearHandler}>
+                <HvButton id="edit-filter-date-clear" category="secondary" onClick={onDateClearHandler}>
                   {t("Clear")}
                 </HvButton>
                 {startDatePlaceHolder && endDatePlaceHolder ? (
-                  <HvButton category="primary" onClick={onDateApplyHandler}>
+                  <HvButton id="edit-filter-date-apply" category="primary" onClick={onDateApplyHandler}>
                     {t("ApplyFilter")}
                   </HvButton>
                 ) : (
                   <HvButton
+                    id="edit-filter-date-apply"
                     category="primary"
                     disabled
                     onClick={onDateApplyHandler}
