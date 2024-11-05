@@ -707,6 +707,6 @@
   "DemotedRestrictedUser": "Demoted to Restricted User",
   "NodeIsCalculating": "Unable to publish due to calculation in progress",
   "Settings": "Settings",
-  "NoResultMessage": "No results, try adjusting your filters.",
+  "NoResultMessage": "No results, try adjusting your search or filters.",
   "WhatsNew": "What's new"
 }
