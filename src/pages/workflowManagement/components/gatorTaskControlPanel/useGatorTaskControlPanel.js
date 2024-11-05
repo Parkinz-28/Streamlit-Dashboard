@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from "react-i18next";
@@ -6,15 +6,14 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 
-import { DRAFT, EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, DEFAULT_ALIAS, ALIAS_PREFIX,
-  ALIAS_END, ALIAS_START, EMPTY_VAL } from "@core/constants";
-import { aggregatorPanelStatus, projectStatus, integratorStatus } from "@core/enums";
+import { EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, ALIAS_PREFIX, EMPTY_VAL } from "@core/constants";
+import { aggregatorPanelStatus, projectStatus, integratorStatus, taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import {
-  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_MODIFIED_STATUS, GET_LAST_AGG_AUDIT_SEEN
+  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
 import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { getToken } from "@core/services/authService/authService";
@@ -28,7 +27,7 @@ import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagem
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
-import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "./store/gatorSlice";
+import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
 
 const useGatorTaskControlPanel = (props) => {
@@ -38,14 +37,8 @@ const useGatorTaskControlPanel = (props) => {
   const { getDisplayMessage } = useDisplayMessage();
   const [searchParams, setSearchParams] = useSearchParams();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
-  
-  const [anchorEl, setAnchorEl] = useState(null);
-  const [showNodeInfo, setShowNodeInfo] = useState(false);
-  const [updatedDataModel, setUpdatedDataModel] = useState(null);
+
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
-  const [displayPanel, setDisplayPanel] = useState(false);
-  const [tabelStatus, setTableStatus] = useState();
-  const [isReadyOnly, setReadyOnly] = useState(false);
   const [panelToggle, setPanelToggle] = useState(false);
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
@@ -53,14 +46,12 @@ const useGatorTaskControlPanel = (props) => {
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [openNewDataView, setOpenNewDataView] = useState(false);
   const [openNewParaView, setOpenNewParaView] = useState(false);
-  const [saveDraftFlag, setSaveDraftFlag] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
   const [dataType, setDataType] = useState([]);
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
   const [showVersion, setShowVersion] = useState(false);
   const [studyName, setStudyName] = useState('');
-  const [autoSave, setAutoSave] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
@@ -74,28 +65,43 @@ const useGatorTaskControlPanel = (props) => {
     })
   );
   const {outdatedPopup, workSpaceId, workspaceOutdated} = useSelector(getWorkSpaceSaveInfo)
-  const getGatorStore = createSelector(
-    (state)=> state.gatorStore,(store) => ({
-        gatorRenderData: store.gatorRenderData,
-        gatorDataValues: store.gatorDataValues,
-        InputMetadata: store.InputMetadata,
-        isInputsHasAnyValidationErrors: store.isInputsHasAnyValidationErrors,
-        pulledVersion: store.gatorPulledWorkspaceVersion,
-        releaseStatus: store.releaseStatus,
-        releaseNotes: store.releaseNotes
-    })
-  );
-  const {gatorRenderData, gatorDataValues, InputMetadata, isInputsHasAnyValidationErrors, pulledVersion, releaseNotes, releaseStatus} = useSelector(getGatorStore);
+
+  const gatorRenderData = useSelector((state) => state.gatorStore.gatorRenderData);
+  const InputMetadata = useSelector((state) => state.gatorStore.InputMetadata);
+  const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
+  const releaseStatus = useSelector((state) => state.gatorStore.releaseStatus);
+  const releaseNotes = useSelector((state) => state.gatorStore.releaseNotes);
+
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
-  const saveDraftStatus = useSelector((state) => state.workspaceStore.saveDraftStatus);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-  const isProjectArchive = useSelector(
-    (state) =>
-      state.workspaceStore.selectedProject?.projectStatus === ARCHIVED
-  );
-  
-  const [saveAggregatorData] = useMutation(SAVE_AGGREGATOR_DATA);
+  const isProjectArchive = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
+
+  // conditions in which the gator cannot be editable (user does not see option to enter "edit mode")
+  const unEditable = isPublished || isViewerRole || isProjectArchive 
+    || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase() 
+    || selectedTaskNodeDetails.type !== taskNodeTypes.aggregator || isCanvasLocked;
+  // the flag that checks if the gator is currently in edit or readonly mode
+  const [readOnly, setReadOnly] = useState(unEditable);
+  // if for any reason, unEditable becomes true from false, then we must update the value of readOnly
+  if (unEditable && !readOnly) {
+    setReadOnly(true);
+  }
+
+  const [markAsDoneAfterSave, setMarkAsDoneAfterSave] = useState(false);
+
+  const [saveAggregatorData, { loading: saveInProgress }] = useMutation(SAVE_AGGREGATOR_DATA, {
+    onCompleted: () => {
+      if (markAsDoneAfterSave) {
+        setMarkAsDoneAfterSave(false);
+        setReadOnly(true);
+      }
+      displaySuccessSnackBar(t("Aggregatordatasaved"));
+    },
+    onError: () => {
+      displayErrorSnackBar(t("FailedToSaveData"));
+    }
+  });
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
 
@@ -107,10 +113,6 @@ const useGatorTaskControlPanel = (props) => {
   const [getParameterDataType] = useLazyQuery(
     GET_PARAMETER_DATA_TYPE,
      { fetchPolicy: "no-cache" }
-   );  
-   const [getModifiedStatus, { loading, data }] = useLazyQuery(
-    GET_MODIFIED_STATUS,
-    { fetchPolicy: 'no-cache' }
   );
 
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
@@ -122,51 +124,28 @@ const useGatorTaskControlPanel = (props) => {
   const taskInstanseID =searchParams?.get(ID);
 
   useEffect(() => {
-    if (!loading && data) {
-      const { aggregator_instance } = data;
-      if (aggregator_instance && aggregator_instance.length > 0) {
-        const { updated_data_model } = aggregator_instance[0];
-        setUpdatedDataModel(updated_data_model);
-      }
+    if (gatorRenderData?.columns){
+      dispatch(loadTargetDetails(gatorRenderData?.columns));
     }
-  }, [loading, data ]);
+  }, [gatorRenderData?.columns])
 
+  // whenever the structure of the data model itself changes, it must be auto-saved
   useEffect(() => {
-    if(gatorRenderData?.columns){
-        dispatch(loadTargetDetails(gatorRenderData?.columns));
+    if (isAddOrDeleteCol) {
+      dispatch(saveGatorData(saveRequestWrapper));
     }
-}, [gatorRenderData?.columns])
+  }, [isAddOrDeleteCol]);
 
+  // on first load we fetch the parameter data of the gator
+  // also define a clean up function for when the component unmounts, we reset any gator validation errors
+  // TO-DO: Do we need to add anything more in the cleanup function here?
   useEffect(() => {
-      getModifiedStatus({
-        variables: { aggregatorInstanceId: aggInstanceId }
-      });
-  }, [aggInstanceId, tabelStatus]);
-
-  useEffect(() => {
-    if (selectedTaskNodeDetails) {
-      setDisplayPanel(true);     
-    } else {
-      setDisplayPanel(false);
-    }
-  }, [selectedTaskNodeDetails]);
-
-  useEffect(() => {
-    if (
-      (isAggregatorPanelDirty && !saveDraftFlag) || autoSave || isAddOrDeleteCol
-    ) {
-      saveData();
-    }
-  }, [saveDraftStatus, autoSave, isAddOrDeleteCol]);
-
-  useEffect(() => {
-    setIsLoading(true);
     getParameterData();
-    if (isPublished) {
-      setTableStatus(aggregatorPanelStatus.Draft);
+
+    return () => {
+      dispatch(resetAggregatorErrors());
     }
-    dispatch(resetAggregatorErrors());
-  }, [selectedTaskNodeDetails]);
+  }, []);
 
   const lastSeenData = async () => {
     try {
@@ -222,7 +201,6 @@ const useGatorTaskControlPanel = (props) => {
     const aggregatorInstanceMetadata = resultObject?.aggregator_instance_metadata;
     const additionalConfData = resultObject?.additional_configuration;
     dispatch(setAdditionalConfData(additionalConfData));
-    setTableStatus(aggregatorInstanceStatus);
     setStudyId(resultObject?.study_id);
     setPulledStatus(resultObject.pulled_status);
     dispatch(setGatorRenderData(aggregatorDataModel));
@@ -234,11 +212,12 @@ const useGatorTaskControlPanel = (props) => {
         parameters: [],
       }
     }));
-    if (aggregatorInstanceStatus === DRAFT) {
-      setReadyOnly(true);
-    } else {
-      setReadyOnly(false);
-    }
+
+    // before data is loaded, readOnly is set to initial state based on whether the gator can be edited at all (i.e. unEditable)
+    // so in that case, it continues to remain readOnly mode
+    // else, if aggregator instance status comes back as "Draft", we set the initial readonly state to true
+    setReadOnly(readOnly || aggregatorInstanceStatus === aggregatorPanelStatus.Draft);
+    
     dispatch(setReleaseNotesAndVersion({ version: resultObject?.pulled_workspace_version, releaseNotes: resultObject?.publish_release_notes, releaseStatus: resultObject?.publish_type }))
     setIsPublishedOutdated(resultObject?.is_published_outdated);
     setShowVersion(resultObject?.published_workspace);
@@ -261,7 +240,6 @@ const useGatorTaskControlPanel = (props) => {
   }
   const getParameterData = () => {
     const stationData = selectedTaskNodeDetails?.data?.station
-    setTableStatus(aggregatorPanelStatus.New);
     getAggregatorData(
       {
         variables: {
@@ -316,92 +294,54 @@ const useGatorTaskControlPanel = (props) => {
   }
 
   const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
-  /**
-  * 
-  * @param {*} event 
-  * Event to display the node information on mouse over
-  */
-  const handleClickInfoEnter = (event) => {
-    setAnchorEl(event.currentTarget);
-    setShowNodeInfo(true);
-  };
-
-  /**
-   * 
-   * @param {*} event 
-   * Event to hide the node information on mouse exit
-   */
-  const handleClickInfoLeave = (event) => {
-    setAnchorEl(event.currentTarget);
-    setShowNodeInfo(false);
-  };
 
   const handlePanelClose = () => {
     if (isAggregatorPanelDirty === true && !outdatedPopup) {
       props.handleConfirmationModal();
-      setDisplayPanel(true);
       dispatch(setIsAddOrDeleteCol(false));
     }
     else {
-      setDisplayPanel(false);
       setPanelToggle(false);
       dispatch(controlPanelClose());
       dispatch(setSelectedNodeDetails({}));
       setSearchParams({})
-    }   
+    }
   }
 
-  const saveCanvasData = () => {
-    if (!isInputsHasAnyValidationErrors) {
-      saveData();
-      setSaveDraftFlag(true);
-    }
-    else{
-      setSaveDraftFlag(false);
-      saveData();
-      dispatch(setIsAddOrDeleteCol(false));
-    }
-  } 
-  
-  const saveData = () => {
-    if(gatorDataValues !== undefined && gatorRenderData?.parameters !== undefined) {
-      let clearInput = clearInputForGatorTable(JSON.parse(JSON.stringify(gatorDataValues)), JSON.parse(JSON.stringify(gatorRenderData?.parameters)), true);
-      if (!isInputsHasAnyValidationErrors) {
-        saveAggregatorData({
-          variables: {
-            workspaceid: workSpaceId,
-            aggregatorinstancemetadata: InputMetadata,
-            aggregatorinstanceid: aggInstanceId,
-            aggregatorinstancedata: clearInput,
-            aggregatorupdatedatamodel: isAddOrDeleteCol ? JSON.parse(JSON.stringify(gatorRenderData)) : null
-          }
-        }).then((res) => {
-          if (res?.data) {
-            if(isAddOrDeleteCol) {
-              setTableStatus(aggregatorPanelStatus?.New);
-              setReadyOnly(false);
-            } else {
-            const aggregatorInstanceStatus = res?.data?.fn_update_aggregator_instance_data[0]?.aggregator_instance_status;
-            setTableStatus(aggregatorInstanceStatus);
-            setReadyOnly(true);
-            }
-            dispatch(setAggregatorPanelDirty(false));
-            dispatch(setIsAddOrDeleteCol(false));
-            displaySuccessSnackBar(t("Aggregatordatasaved"));
-            setAutoSave(false);
-          }
-        }).catch((error) => {
-          displayErrorSnackBar(t("FailedToSaveData"));
-          setAutoSave(false);
-        });
+  // wrapper function that calls the apollo client mutation
+  // this will actually be called by the async thunk defined in gator slice saveGatorData
+  const saveRequestWrapper = useCallback(({ gatorDataValues, gatorRenderData, InputMetadata }) => {
+    const clearInput = clearInputForGatorTable(
+      JSON.parse(JSON.stringify(gatorDataValues)), 
+      JSON.parse(JSON.stringify(gatorRenderData?.parameters)), 
+      true
+    );
+
+    return saveAggregatorData({
+      variables: {
+        workspaceid: workSpaceId,
+        aggregatorinstancemetadata: InputMetadata,
+        aggregatorinstanceid: aggInstanceId,
+        aggregatorinstancedata: clearInput,
+        aggregatorupdatedatamodel: isAddOrDeleteCol ? JSON.parse(JSON.stringify(gatorRenderData)) : null
       }
-    }
-  }
+    });
+  }, [isAddOrDeleteCol]);
 
-  const editData = () => {
-    setTableStatus(aggregatorPanelStatus.New);
-    setReadyOnly(false);
-  }
+  const toggleEdit = useCallback((value) => {
+    // if we want to toggle edit mode on, set read only to false and we're done
+    if (value) { return setReadOnly(false); }
+
+    // if we want to toggle edit mode off, and input is not dirty, we can simply change the state
+    if (!isAggregatorPanelDirty) { return setReadOnly(true); }
+
+    // otherwise we have to save the changes first
+    // if save already in progress, don't do anything
+    if (!saveInProgress) {
+      setMarkAsDoneAfterSave(true);
+      dispatch(saveGatorData(saveRequestWrapper));
+    }
+  }, [isAggregatorPanelDirty, saveInProgress, saveRequestWrapper])
 
   /**
     * 
@@ -454,102 +394,79 @@ const useGatorTaskControlPanel = (props) => {
     .catch((err) => {});
   }
 
-  const handleAutoBindResponse = (appliedMappings, targetColumnKey) => {
-    let [applied, skipped] = [0, 0];
-    const gatorTableAvailableParameters = gatorRenderData?.parameters?.map(item => item?.sourceDisplayName)
-    if (appliedMappings?.length > 0) {
-      let defaultAliasKey = DEFAULT_ALIAS;
-      let existingAliases = parseInt(
-        Object.keys(InputMetadata?.aliases)
-          ?.pop()
-          ?.replace(ALIAS_PREFIX, "")
-      ) || 0;
+  const handleAutoBindResponse = useCallback((appliedMappings, targetColumnKey) => {
+    const gatorTableAvailableParameters = gatorRenderData?.parameters?.map(item => item?.sourceDisplayName);
+    let existingAliases = parseInt(Object.keys(InputMetadata?.aliases)?.pop()?.replace(ALIAS_PREFIX, '')) || 0;
+    const newBindings = [];
 
-      let sourceNodes = [];
-      appliedMappings.forEach((map) => {
-        if (map?.validdatabinding && gatorTableAvailableParameters?.includes(map?.target_param_key_displayname)) {
-            const paramValue = gatorDataValues[`${targetColumnKey}.${map.target_param_key}`]?.value;
-            const isBinding = paramValue?.toString()?.includes(ALIAS_START);
-            if (isBinding) {
-              const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
-              dispatch(
-                removeBindingValueInControlPanel({
-                  groupKey: `${targetColumnKey}.${map.target_param_key}`,
-                  valueToBeDeleted: bindingKey,
-                })
-              );
-            }
+    appliedMappings?.forEach((map) => {
+      // if the mapping is not valid, don't actually apply it
+      if (!map?.validdatabinding || !gatorTableAvailableParameters?.includes(map?.target_param_key_displayname)) { return; }
 
-          const aliasesData = {
-            sourceNodeId: parseInt(map?.sourcenodeid),
-            path: map?.source_param_path,
-            sourceValue: convertBindingValueToString(map?.source_value),
-            origin: map?.source_type,
-            sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
-            valueType: map?.value_type || null,
-            columnSourceDisplayName: map?.column_source_display_name,
-            sourceParamDisplayName: map?.source_param_key_displayname
-          };
+      const groupKey = `${targetColumnKey}.${map.target_param_key}`;
 
-          const newAliasNumber = existingAliases + 1;
-          let metaDataKey =
-          existingAliases?.length === 0
-              ? defaultAliasKey
-              : `V${newAliasNumber}`;
+      const aliasesData = {
+        sourceNodeId: parseInt(map?.sourcenodeid),
+        path: map?.source_param_path,
+        sourceValue: convertBindingValueToString(map?.source_value),
+        origin: map?.source_type,
+        sourceUnit: (map?.source_guiunit === EMPTY_VAL || map?.source_guiunit === null) ? "" : map?.source_guiunit,
+        valueType: map?.value_type || null,
+        columnSourceDisplayName: map?.column_source_display_name,
+        sourceParamDisplayName: map?.source_param_key_displayname
+      };
 
-          const newValue = {
-            "value": `[[${metaDataKey}]]`,
-            "isBinding": true,
-            "path": map.target_group
-          }
-          existingAliases = existingAliases + 1;
-          sourceNodes = [...sourceNodes, map.sourcenodeid];
-          applied = applied + 1;
-          dispatch(
-            updatedBindingValuesinAggIntTable({
-              groupKey: `${targetColumnKey}.${map.target_param_key}`,
-              param: gatorRenderData?.parameters,
-              value: newValue,
-              metaDataKey: metaDataKey,
-              aliasesData: aliasesData,
-              isVectorValidationRequired: isVectorValidationRequired
-            })
-          );
-          dispatch(setAggregatorPanelDirty(true));
-        }
-        else {
-            skipped = skipped + 1;
-        }
+      // update the existing aliases count and set the metadatakey for the new binding
+      existingAliases += 1;
+      const metaDataKey = `V${existingAliases}`;
+
+      // the new value of the gator table cell
+      const newValue = {
+        value: `[[${metaDataKey}]]`,
+        isBinding: true,
+        path: map.target_group
+      };
+
+      // add the binding object to the list
+      // this will be dispatch together to redux once all binding objects are constructed
+      newBindings.push({
+        groupKey,
+        param: gatorRenderData?.parameters,
+        value: newValue,
+        metaDataKey,
+        aliasesData,
+        isVectorValidationRequired
       });
-    }
-    dispatch(closeAutoBind());
-    if(applied > 0) {
-      setAutoSave(true)
-    }
-    const message = getDisplayMessage(applied, skipped);
-    displaySuccessSnackBar(message);
-  }
+    });
 
-  const autoBindClickHandler = () =>{
+    // actually apply the bindings to the data
+    dispatch(updatedBindingValuesinAggIntTable(newBindings));
+
+    dispatch(closeAutoBind());
+    // message to show how many bindings were actually applied, vs how many were skipped
+    const message = getDisplayMessage(newBindings.length, appliedMappings.length - newBindings.length);
+    displaySuccessSnackBar(message);
+
+    // if anything was changed, we mark the form as dirty and initiate the save
+    if (newBindings.length > 0) {
+      dispatch(setAggregatorPanelDirty(true));
+      dispatch(saveGatorData(saveRequestWrapper));
+    }
+  }, [gatorRenderData, InputMetadata, isVectorValidationRequired, saveRequestWrapper]);
+
+  const autoBindClickHandler = useCallback(() => {
     dispatch(displayAutoBind({ includeAutoSaveDraft: false , callBackFunc: handleAutoBindResponse }));
-  }
+  }, [handleAutoBindResponse]);
   
   return {
     isViewerRole,
     handlePanelClose,
-    displayPanel,
     isLoading,
-    isReadyOnly,
+    unEditable,
+    readOnly,
     panelToggle, setPanelToggle,
     handleExpandPanel,
-    editData,
-    isInputsHasAnyValidationErrors,
-    tabelStatus,
-    handleClickInfoEnter,
-    handleClickInfoLeave,
-    showNodeInfo,
-    anchorEl,
-    aggregatorPanelStatus,
+    toggleEdit,
     isPublished,
     onDownloadClick,
     openExportDialog,
@@ -572,9 +489,7 @@ const useGatorTaskControlPanel = (props) => {
     setOpenNewParaView,
     openNewParaView,
     studyId,
-    setDisplayPanel,
     getUpdatedDataForIntegrator,
-    saveCanvasData,
     setNewParameterDail,
     showNewParameterDail,
     addColumnClickHandler,
@@ -582,7 +497,6 @@ const useGatorTaskControlPanel = (props) => {
     getDataTypes,
     dataType,
     setDataType,
-    updatedDataModel,
     isPublishedOutdated,
     showVersion,
     studyName,

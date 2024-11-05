@@ -16,7 +16,6 @@ import useFormulasWindow from "./useFormulasWindow";
 import FormulaVariable from "./components/FormulaVariable";
 import FormulaExpression from "./components/FormulaExpression";
 import { Add } from "@hitachivantara/uikit-react-icons";
-import { aggregatorPanelStatus } from "@core/enums";
 import EmptyComponent from "./components/EmptyComponent";
 import { EXPRESSION, VARIABLE } from "@core/constants";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
@@ -43,16 +42,13 @@ function FormulasWindow(props) {
     setAliasesList,
     validateAllVariables,
     isFormulaWindowDirty,
-    isProjectArchived,
-    isPublished,
     selectedIndex,
     setSelectedIndex,
-    outdatedPopup,
     addClicked,
     setAddClicked
   } = useFormulasWindow(props);
 
-  const isNew = !(props.tabelStatus === aggregatorPanelStatus.Draft || isProjectArchived || props.isViewerRole || isPublished || outdatedPopup);
+  const isNew = !props.readOnly;
   const useStyles = makeStyles((theme) => ({
     dialogStyle: {
       "& .MuiPaper-root": {
@@ -179,13 +175,12 @@ function FormulasWindow(props) {
                     updateFormulaWindowDisplay={
                       props.updateFormulaWindowDisplay
                     }
-                    tabelStatus={props.tabelStatus}
                   />
                 ))
               ) : (
                 <EmptyComponent variant={VARIABLE} />
               )}
-              {outdatedPopup || isNew && (
+              {isNew && (
                 <div
                   className={`${classes.flexDisplay} ${classes.variableButtonPosition}`}
                 >
@@ -236,7 +231,7 @@ function FormulasWindow(props) {
             ) : (
               <EmptyComponent variant={EXPRESSION} />
             )}
-            {outdatedPopup || isNew && expressionList.length < dropDownOptions.length && (
+            {isNew && expressionList.length < dropDownOptions.length && (
               <div
                 className={`${classes.flexDisplay} ${classes.parameterButtonPosition}`}
               >
@@ -284,15 +279,12 @@ function FormulasWindow(props) {
 }
 
 FormulasWindow.propTypes = {
-  isViewerRole: PropTypes.bool,
-  tabelStatus: PropTypes.string,
+  readOnly: PropTypes.bool,
   formulaWindowDisplay: PropTypes.bool,
   updateFormulaWindowDisplay: PropTypes.func,
 };
 
 FormulasWindow.defaultProps = {
-  isViewerRole: false,
-  tabelStatus: "",
   formulaWindowDisplay: true,
   updateFormulaWindowDisplay: {},
 };

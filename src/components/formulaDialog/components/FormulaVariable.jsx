@@ -11,7 +11,7 @@ import { ICONS } from "@assets/icons/icons";
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
+import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { HvInputWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -43,7 +43,6 @@ function FormulaVariable(props) {
     handleBindNavigation,
     isFormulaBinding,
     setIsFormulaBinding,
-    isPublished,
     setSourceNodeId,
     sourceNodeId,
   } = useFormulaVariable(props);
@@ -142,7 +141,6 @@ function FormulaVariable(props) {
     },
   }));
   const classes = useStyles();
-  const isReadOnly = props.tabelStatus === DRAFT_PUBLISH || isPublished;
 
   return (
     <>
@@ -207,7 +205,7 @@ function FormulaVariable(props) {
               category="ghost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
-                if(!isReadOnly && isNew)
+                if(isNew)
                 {bindingPopupVisibility(true)}
               }}
               tabIndex={-1}

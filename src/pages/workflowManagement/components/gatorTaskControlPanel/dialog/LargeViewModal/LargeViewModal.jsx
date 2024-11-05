@@ -9,9 +9,8 @@ import {
   HvDialogContent,
   HvDialogActions,
 } from "@hitachivantara/uikit-react-core";
-import { taskNodeTypes } from "@core/enums";
 
-import { ARCHIVED, DRAFT_NODE, EMPTY_VAL } from "@core/constants";
+import { EMPTY_VAL } from "@core/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { updatevalues } from "../../store/gatorSlice";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
@@ -62,26 +61,13 @@ const LargeViewModal = (props) => {
   const styling = useStyles();
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const isViewerRole = useSelector(
-    (appSlice) => appSlice.appPrivileges.isViewerRole
-  );
-  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
-  const isProjectArchived = useSelector((store) => store.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
-  const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
 
-  const isReadOnly =
-    props.tabelStatus === DRAFT_NODE ||
-    isProjectArchived ||
-    isViewerRole || props.nodeType === taskNodeTypes.integrator ;
-    
-    const hasBinding = (item) => {
-      return item?.isBinding;
-  };
+  const readOnly = props.readOnly;
+  const hasBinding = (item) => item?.isBinding;
+  const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
   let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
   const cellData = `${props?.saveGatorTableData?.column?.key}.${props?.saveGatorTableData?.param?.key}`;
-  let resolvedValue =  gatorDataValues !== null ? resolveAlias(gatorDataValues[cellData]?.value,
-  props.inputMetaDataDetails?.aliases,
-  true) : null;
+  let resolvedValue =  gatorDataValues !== null ? resolveAlias(gatorDataValues[cellData]?.value, inputMetaDataDetails?.aliases, true) : null;
   let result;
 
 const displayDefaultValue = () => {
@@ -131,18 +117,17 @@ const displayDefaultValue = () => {
             }}
           >
             <HvTextAreaWrapper {...AccessData.inputPanelAccess} accessType={AccessType.readOnly}
-              andAccess={isReadOnly || isPublished || isCanvasLocked}
+              andAccess={readOnly}
               name="body"
               defaultValue={displayDefaultValue}
               rows={6}
             />
           </form>
         </HvDialogContent>
-        { 
-        !isPublished && !isReadOnly && !isCanvasLocked? (
+        {!readOnly ? (
           <HvDialogActions className={styling.dialogAction}>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
-              andAccess={isReadOnly || isPublished || isCanvasLocked}
+              andAccess={readOnly}
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form-gator-table"
@@ -160,11 +145,12 @@ const displayDefaultValue = () => {
 };
 LargeViewModal.propTypes = {
   openLargeView: PropTypes.bool,
-  saveGatorTableData: PropTypes.object,
-  tabelStatus: PropTypes.string,
-  nodeType: PropTypes.string,
+  readOnly: PropTypes.bool,
   setOpenLargeView: PropTypes.func,
-  value: PropTypes.object
+  saveGatorTableData: PropTypes.shape({
+    param: PropTypes.object,
+    column: PropTypes.object
+  })
 };
 
 export default React.memo(LargeViewModal);
