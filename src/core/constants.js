@@ -691,3 +691,5 @@ export const MCA_TASK_INSTANCE_ID = [3,4];
 export const TASK_STATUS_METADETA ="metadata";
 export const PENDING = "Pending";
 export const REJECTED = "Rejected";
+export const WHITE_ICON_PREFIX = "WHITE";
+export const FILE_PROCESSING = "FileProcessing"

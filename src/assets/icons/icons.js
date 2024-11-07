@@ -148,6 +148,13 @@ import CloseIconRed from "./CloseIconRed.svg";
 import People from "./People.svg";
 import Feedback from "./Feedback.svg";
 import Announce from "./Announce.svg";
+import CollectorCustom from "./CollectorCustom.svg";
+import CollectorCustomWhite from "./CollectorCustomWhite.svg";
+import CollectorCustomBlue from "./CollectorCustomBlue.svg";
+import MegerCustom from "./MergerCustom.svg";
+import MergerCustomWhite from "./MergerCustomWhite.svg";
+import MergerCustomBlue from "./MergerCustomBlue.svg";
+import NoParameterBlue from "./NoParameterBlue.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -253,7 +260,7 @@ export const ICONS = {
   VECTORMENU: VectorMenu,
   TSEICONBLUE:StudyIconBlue,
   TSEICONWHITE:TSEIconWhite,
-  TSEDRAWERNODES: TseDrawerNodes,
+  TSEICON: TseDrawerNodes,
   ROWADDGATOR: RowAddGator,
   ADDCOLUMN : AddColumn , 
   AUTOBIND: AutoBind,
@@ -299,5 +306,13 @@ export const ICONS = {
   CROSS_ICON_NOCIRCLE: CloseIconRed,
   PEOPLE_ICON: People,
   FEEDBACK: Feedback,
-  ANNOUNCE: Announce
+  ANNOUNCE: Announce,
+  COLLECTORCUSTOM: CollectorCustom,
+  COLLECTORCUSTOMWHITE: CollectorCustomWhite,
+  COLLECTORCUSTOMBLUE: CollectorCustomBlue,
+  MERGERCUSTOM: MegerCustom,
+  MERGERCUSTOMWHITE: MergerCustomWhite,
+  MERGERCUSTOMBLUE: MergerCustomBlue,
+  NO_PARAMETER_BLUE: NoParameterBlue
+ 
 };

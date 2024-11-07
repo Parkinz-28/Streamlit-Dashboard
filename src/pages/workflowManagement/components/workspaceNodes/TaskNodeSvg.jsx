@@ -5,33 +5,33 @@ import { ICONS } from "@assets/icons/icons";
 import { useQuery } from "@apollo/client";
 import { GET_NODEICON_BY_STUDYID } from "@core/services/dataService/workSpace/queries.js";
 import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "@core/enums";
-import { WHITE} from "@core/constants";
+import { WHITE, BLUE_ICON_PREFIX, WHITE_ICON_PREFIX } from "@core/constants";
 
 const TaskNodeSvg = (props) => {
   const theme = useTheme();
-    const { data } = useQuery(GET_NODEICON_BY_STUDYID, {
-      variables: { study_id: props?.selectedStudyId },
-    });
+  const { data } = useQuery(GET_NODEICON_BY_STUDYID, {
+    variables: { study_id: props?.selectedStudyId },
+  });
   const color =
     props.nodeType === taskNodeTypes.intAggNode ? theme.hv.palette.atmosphere.atmo1 :
       props.taskState === taskNodeStates.Executed
         ? theme.hv.palette.atmosphere.atmo1 : props.taskState === taskExecutionStatus.Success || props.taskState === taskExecutionStatus.Failed
           ? theme.hv.palette.atmosphere.atom6 : theme.hv.palette.accent.acce1;
 
-  switch (true) {
-    case data?.view_study_groups[0]?.tasks[0]?.node_icons == "TSEICON":
-      return (
-        color === WHITE ? <img alt="TSEIcon" 
-        src={ICONS.TSEICONWHITE} 
-        className={props.className}      
-      ></img> : 
-        <img alt="TSEIcon" src={ICONS.TSEICONBLUE} 
-          className={props.className}
-          ></img>
-      );
-    default:
-      return (
-        <svg
+  const nodeColorName = color === WHITE ? WHITE_ICON_PREFIX : BLUE_ICON_PREFIX
+  const tasksDetails = data?.view_study_groups[0]?.tasks.find((item) => item?.task_id === props?.taskId);
+  const taskIconName = tasksDetails?.node_icons || props?.nodeIcon;
+
+  if (taskIconName) {
+    return (
+      <img alt="icon"
+        src={ICONS[taskIconName + nodeColorName]}
+        className={props.className}
+      />
+    );
+  } else {
+    return (
+      <svg
         width={props.size}
         height={props.size}
         viewBox="0 0 30 30"
@@ -52,14 +52,16 @@ const TaskNodeSvg = (props) => {
           fill={color}
         />
       </svg>);
-      }
-    }
+  }
+}
+
 TaskNodeSvg.propTypes = {
   size: PropTypes.string,
   nodeType: PropTypes.string,
   taskState: PropTypes.string,
   selectedStudyId: PropTypes.number,
   className: PropTypes.string,
+  taskId: PropTypes.number
 };
 
 export default React.memo(TaskNodeSvg);

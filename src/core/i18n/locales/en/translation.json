@@ -708,5 +708,6 @@
   "NodeIsCalculating": "Unable to publish due to calculation in progress",
   "Settings": "Settings",
   "NoResultMessage": "No results, try adjusting your search or filters.",
-  "WhatsNew": "What's new"
+  "WhatsNew": "What's new",
+  "AddSources": "Add Sources"
 }

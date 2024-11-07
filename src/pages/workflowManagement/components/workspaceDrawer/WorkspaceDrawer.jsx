@@ -153,7 +153,7 @@ const useStyles = makeStyles((theme) => ({
   },
   tseIconStyle: {
     marginRight: "8px",
-    paddingTop: "10px",
+    paddingTop: "8px",
     marginLeft: 4
   },
   iconStyleHeader: {
@@ -277,11 +277,11 @@ const WorkspaceDrawer = (props) => {
 
   const getTaskIcon = (nodeIcons) => {
     if (nodeIcons) {
-      imageSrc = ICONS.TSEDRAWERNODES
-      return ICONS.TSEDRAWERNODES;
+      imageSrc = ICONS[nodeIcons]
+      return imageSrc;
     } else {
       imageSrc = ICONS.COMPUTINGTASK
-      return ICONS.COMPUTINGTASK;
+      return imageSrc;
     }
   };
 
