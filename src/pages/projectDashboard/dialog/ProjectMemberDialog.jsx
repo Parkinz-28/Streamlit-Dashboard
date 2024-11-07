@@ -238,7 +238,7 @@ const ProjectMemberDialog = (props) => {
                 control={control}
                 render={({ field: { name } }) => (
                   !hasAccessPermissionMemberRole ?
-                    getDropdownValues(role).map(item => (item.selected && <HvTypography key={role?.user_id} className={memberDialogCss.userRole}>
+                    getDropdownValues(role).map(item => (item.selected && <HvTypography id={"role-" + item?.label} key={role?.user_id} className={memberDialogCss.userRole}>
                       {item.label}
                     </HvTypography>)) :
                     (
