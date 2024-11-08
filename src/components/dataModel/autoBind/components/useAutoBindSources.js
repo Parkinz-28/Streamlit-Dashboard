@@ -103,10 +103,15 @@ const useAutoBindSources = (props) => {
         const reactFlowInstance = getCanvasDetails?.reactFlowInstance;
         const allNodes = reactFlowInstance?.getNodes();
         const targetNode = allNodes?.find((node) => node?.selected);
+
         if (!targetNode || !sourceNodeId) {
             return;
         };
-        dispatch(updateSource({ selectedNode, precedence }));
+        // the node object directly seems to be un-serializable due to the label elemnt (which is a react element)
+        // observed this issue in local, but somehow not on deployed dev? 
+        // explicitly setting the label object to be null, so that it can be passed via dispatch without problems
+        const serializableSelectedNode = { ...selectedNode, label: null };
+        dispatch(updateSource({ selectedNode: serializableSelectedNode, precedence }));
     };
     const onDeleteSourceNode = (node) => {
         dispatch(deleteSource(node));

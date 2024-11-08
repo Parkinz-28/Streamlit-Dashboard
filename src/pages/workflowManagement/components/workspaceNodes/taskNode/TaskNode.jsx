@@ -15,8 +15,8 @@ import { ROWS } from "@core/constants";
 import useTaskNode from "./useTaskNode";
 import {
   TASK_STATUS_FAILED,
-  MMT_TASKID,
   NO_TAG,
+  MMT_TASKID,
   ARCHIVED,
   TASK_STATUS_DUPLICATE,
   TASK_STATUS_METADETA
@@ -280,7 +280,7 @@ const TaskNode = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
-
+  const taskNodeStatus = statusData?.task_instance_execution[0]?.execution_status ?? props?.data?.current_status ?? props?.data?.default_status
   const classes = useStyles();
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
@@ -288,32 +288,19 @@ const TaskNode = (props) => {
   switch (true) {
     case MMT_TASKID?.includes(props?.data?.taskId) &&
       statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.New:
-      className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-      }`;
+      taskExecutionStatus.New:
+      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        }`;
       break;
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      (statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.Uninitialized ||
-        props?.data?.current_status === taskExecutionStatus.Uninitialized):
-      className = `${classes.uninitializedStyle}  ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
-      } ${classes.nodeWrapper}`;
-      break;
-    case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution[0]?.execution_status === undefined &&
-      props?.data?.current_status === undefined:
-      className = `${classes.uninitializedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
-      } ${classes.nodeWrapper}`;
+    case taskNodeStatus === taskExecutionStatus.Uninitialized:
+      className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
+        } ${classes.nodeWrapper}`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Draft &&
       arresterTaskIdExists(props?.data?.study_resource_group_id):
-      className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-      }`;
+      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        }`;
       break;
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Calculating:
@@ -322,15 +309,13 @@ const TaskNode = (props) => {
     case statusData?.task_instance_execution[0]?.execution_status ===
       taskExecutionStatus.Success ||
       statusData?.task_instance_execution[0]?.execution_status ===
-        taskExecutionStatus.Failed:
-      className = `${classes.executedStyle} ${classes.successfulNode} ${
-        props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
-      } `;
+      taskExecutionStatus.Failed:
+      className = `${classes.executedStyle} ${classes.successfulNode} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
+        } `;
       break;
     default:
-      className = `${classes.notExecutedStyle} ${
-        props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
-      }`;
+      className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
+        }`;
   }
   
   const invalidMetadata = statusData?.task_instance_execution[0]?.invalid?.length > 0 && 
@@ -409,6 +394,7 @@ const TaskNode = (props) => {
               ? 20
               : 30
           }
+          nodeIcon={props?.data?.node_icons}
           taskId ={props?.data?.taskId}
           selectedStudyId ={selectedStudyId}
         />

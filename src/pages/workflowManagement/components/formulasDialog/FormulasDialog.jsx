@@ -671,6 +671,7 @@ const FormulasDialog = (props) => {
         id="cross-btn-formula"
       >
         <HvDialogTitle
+          id="formula-dialog-title"
           customIcon={<img alt="" src={ICONS.FORMULAICON} />}
           className={classes.titleStyle}
         >

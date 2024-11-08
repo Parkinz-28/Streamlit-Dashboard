@@ -131,6 +131,7 @@ function Projects({
   const getAssignedToYouAccordion = (assignedToYouSortedProjects) => {
     return (
       <HvAccordion
+        id={"assignedProjects"}
         label={<HvTypography id="assigneToYou-Projects">
           {t("AssignedToYou")}{assignedToYouSortedProjects?.length > 0 && `${" "}(${assignedToYouSortedProjects?.length})`}
         </HvTypography>}
@@ -149,6 +150,7 @@ function Projects({
   const getPinnedAccordion = (sortedPinedProjects) => {
     return (
       <HvAccordion
+        id={"pinnedProjects"}
         label={<HvTypography id="pinned-icon">
           {t("Pinned")}{sortedPinedProjects?.length > 0 && `${" "}(${sortedPinedProjects?.length})`}
         </HvTypography>}
@@ -170,6 +172,7 @@ function Projects({
     return (
       <div ref={allSectionRef}>
         <HvAccordion
+          id={"allProjects"}
           label={<HvTypography id="allProject-count">
             {t("All")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
           </HvTypography>}
@@ -272,13 +275,13 @@ function Projects({
                 {t("Results")}{`${" "}(${allProjectsData?.search_projects.length})`}
               </HvTypography>
               <HvEmptyState
-                title={`${t("YourSearch")} - "${searchValue}" - ${t("NotMatch")} `}
+                title={t("NoResultMessage")}
                 icon={<Info />}
               />
             </>
         ) : (
           <>
-            <HvTypography className={pageStyles.searchTextStyles}>
+            <HvTypography id={"results"} className={pageStyles.searchTextStyles}>
               {t("Results")}{allProjectsData?.search_projects.length > 0 && `${" "}(${allProjectsData?.search_projects.length})`}
             </HvTypography>
             {getAllSearchAndFilterResult()}

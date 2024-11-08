@@ -103,8 +103,8 @@ const EditDataBindingPopup = (props) => {
 
 EditDataBindingPopup.propTypes = {
   anchorEl: PropTypes.bool,
-  setAnchorEl: PropTypes.bool,
-  onEdit: PropTypes.bool,
+  setAnchorEl: PropTypes.func,
+  onEdit: PropTypes.func,
   onDelete: PropTypes.func,
   displayEdit: PropTypes.bool
 }

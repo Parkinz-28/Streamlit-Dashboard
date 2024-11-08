@@ -1076,6 +1076,8 @@ const useWorkSpaceCanvas = () => {
                 workspaceId: currentWorkspace.workspaceId,
                 station:DEFAULT_STATION,
                 station_name:defaultStationSiteName,
+                node_icons: data?.node_icons,
+                default_status: data?.default_status
             },
         };
 
@@ -1278,8 +1280,7 @@ const useWorkSpaceCanvas = () => {
                 copiedFrom:copiedNode.id,
                 default_status,
                 version,
-                current_status: (MMT_TASKID?.includes(taskId) || arresterTaskIdExists(study_resource_group_id)) &&
-                    (current_status === taskExecutionStatus.Uninitialized || !current_status)
+                current_status: (current_status === taskExecutionStatus.Uninitialized || !current_status)
                     ? current_status
                     : taskExecutionStatus.New,
                 station,

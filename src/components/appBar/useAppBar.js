@@ -154,7 +154,6 @@ const useAppBar = () => {
     variables: { projectid: projectId || null },
     onData: (result) => {
       const data = result?.data?.data?.fn_get_ui_permissions[0];
-      console.log('SubscriptionData:',data);
       dispatch(loadPermissions({...data, projectId: projectId}))
     }
   }); 

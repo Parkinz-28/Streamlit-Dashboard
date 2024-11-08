@@ -503,7 +503,7 @@ const WorkspaceHeaderView = (props) => {
     ...!disableExportCanvas ? [{
       label:<p> {t("ExportCanvas")}</p>,
       id: "export-canvas",
-      icon: <DocExcel semantic="acce1" />,
+      icon: <DocExcel />,
       name: EXPORT_CANVAS
     }] : [],
     ...isNodeUpgradeAvailable ? [{
@@ -707,10 +707,11 @@ const WorkspaceHeaderView = (props) => {
             root: classes.banner,
             anchorOriginTopCenter: classes.bannerTop
           }}
+          id="workspace-banner"
           offset={0}
           variant={isEyeCanvasPublished === true ? "default" : "error"}
           showIcon
-          customIcon={isEyeCanvasPublished !== true ? <Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" /> : <Info iconSize="s" aria-label="Info" />}
+          customIcon={isEyeCanvasPublished !== true ? <Fail id="fail" color={["acce3", "acce1"]} iconSize="s" aria-label="Error" /> : <Info iconSize="s" aria-label="Info" />}
           label={CANVAS_OBSOLETE_WARNING}
           actions={[{ id: "Update", label: isEyeCanvasPublished === true ? "Info" : "Update" }]}
           actionsPosition="bottom-right"

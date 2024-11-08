@@ -29,6 +29,13 @@ const useProfilepopup = (props) => {
             "_blank"
         )
     }
+    const openWhatsNewWindow = () => {
+        const url = import.meta.env.REACT_APP_WHATS_NEW_URL;
+        window.open(
+            url,
+            "_blank"
+        );
+    };
 
     return {
         handleClose,
@@ -36,6 +43,7 @@ const useProfilepopup = (props) => {
         openReportIssueWindow,
         openAccessWindow,
         openDocumentationWindow,
+        openWhatsNewWindow,
         appRoles
     }
 }

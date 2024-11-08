@@ -6,11 +6,11 @@ import { convertBindingValueToString } from "@core/utilities/misc";
 import { ALIAS_START, ALIAS_END, EMPTY_VAL, FLOAT ,NULL} from "@core/constants";
 import { setSelectedNodeDetails, updateNavigationNodeDetails,setControlPanelDirty} from "../../store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
-import { aggregatorPanelStatus } from "@core/enums";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { useTranslation } from "react-i18next";
 import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import useSelectorRef from "@core/utilities/useSelectorRef";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const useGatorDataModel = (props) => {
@@ -25,11 +25,10 @@ const useGatorDataModel = (props) => {
     );
     const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
     const gatorData = useSelector((state) => state.gatorStore.gatorRenderData);
-    let gatorDataValues = useSelector((state) => state.gatorStore.gatorDataValues);
     const inputMetaDataDetails = useSelector((state) => state.gatorStore?.InputMetadata);
     const isPublished = useSelector((store) => store.workspaceStore.isPublished);
     const [, setSearchParams] = useSearchParams();
-    const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+    const isAggregatorPanelDirtyRef = useSelectorRef((state) => state.gatorStore.IsAggreInputDirty);
     const [openDataBindingDialog, setOpenDataBindingDialog] = useState(false);
     const [unitValue, setUnitValue] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
@@ -38,7 +37,6 @@ const useGatorDataModel = (props) => {
     const [sourceNodeId, setSourceNodeId] = useState("");
     const [colAndRow, setColAndRow] = useState("");
     const [currentParam, setCurrentParam] = useState();
-    const [tempGatorDataValue, setTempGatorDataValue] = useState(gatorDataValues);
     const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
     const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
     const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
@@ -48,10 +46,6 @@ const useGatorDataModel = (props) => {
     const { t } = useTranslation();
     const autoScrollBar = useSelector((state)=>state.gatorStore.autoScrollBar);
 
-
-    useEffect(() => {
-        setTempGatorDataValue(gatorDataValues)
-    },[gatorDataValues])
 
     useEffect(()=>{
         if(rowColAutoScroll.current && autoScrollBar === t("horizontal")){
@@ -77,13 +71,6 @@ const useGatorDataModel = (props) => {
         ]);
     }
 
-    const hasBinding = (item) => {
-        return item?.isBinding;
-    };
-
-    const hasFormulaValue = (item) => {
-        return item?.isFormulaGenerated;
-    };
     //get source node path 
     const sourceNodeDetails = (item) => {
         const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
@@ -147,7 +134,7 @@ const useGatorDataModel = (props) => {
     const handleBindNavigation = (e, item) => {
         const selectedNodeData = sourceNodeDetails(item);
 
-        if (isAggregatorPanelDirty) {
+        if (isAggregatorPanelDirtyRef.current) {
             displayDefaultConfirmation({
                 message: "AggregatorDirtyWarningMsg",
                 onSubmitCallBackFn: () => handleBindedNodeNavigation(selectedNodeData)
@@ -228,23 +215,19 @@ const useGatorDataModel = (props) => {
         };
         setButtonLoader(false);
         dispatch(
-            updatedBindingValuesinAggIntTable({
+            updatedBindingValuesinAggIntTable([{
                 groupKey: colAndRow,
                 param: currentParam,
                 value: newValue,
                 metaDataKey: metaDataKey,
                 aliasesData: aliasesData,
                 isVectorValidationRequired: isVectorValidationRequired,
-            })
+            }])
         );
         setOpenDataBindingDialog(false);
         setUnitValue([]);
         }
     };
-
-    const bindedFormulaValue = (pathKey) => {
-        return inputMetaDataDetails?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === pathKey)
-    }
 
     const openFormulaWindow = () => {
         setOpenFormulaDialog(true)
@@ -280,10 +263,7 @@ const useGatorDataModel = (props) => {
         selectedTaskNodeDetails,
         boundDataCallBack,
         gatorData,
-        gatorDataValues,
-        hasBinding,
         inputMetaDataDetails,
-        tempGatorDataValue, setTempGatorDataValue,
         boundedPathValue,
         handleBindingRightClick,
         handleBindNavigation,
@@ -292,10 +272,7 @@ const useGatorDataModel = (props) => {
         onEditBindingHandler,
         onDeleteBindingHandler,
         currentParam,
-        aggregatorPanelStatus,
         isPublished,
-        hasFormulaValue,
-        bindedFormulaValue,
         openFormulaDialog,
         setOpenFormulaDialog,
         openFormulaWindow,

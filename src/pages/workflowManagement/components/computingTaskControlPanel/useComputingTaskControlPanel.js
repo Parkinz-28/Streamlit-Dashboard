@@ -50,7 +50,7 @@ const useComputingTaskControlPanel = (props) => {
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const isCanvasLocked = useSelector((store) => store.workspaceStore.isCanvasLocked);
-
+  const additionalConfiguration = useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration);
   const nodeStatus = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeStatus);
   const outputToggleValue = useSelector((state) => state.workspaceStore.canvas.selectedNode?.OutputToggle);
   const inputMetaDataDetails = useSelector((store) => store.workspaceStore.canvas.selectedNode?.InputMetadata);
@@ -711,6 +711,7 @@ const useComputingTaskControlPanel = (props) => {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
+    additionalConfiguration
   };
 };
 

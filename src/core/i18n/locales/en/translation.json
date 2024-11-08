@@ -144,8 +144,6 @@
   "NewMember": "New Member",
   "Email": "Email",
   "NewItemMembersLabel": "New Member",
-  "YourSearch": "Your search",
-  "NotMatch": "did not match any records.",
   "Properties": "Properties",
   "NewProperty": "New Property",
   "noPropertiesYet": "NO PROPERTIES, YET...",
@@ -460,7 +458,7 @@
   "DeleteHallLabel": "Deleting Hall/Room",
   "DeleteHallMsg": "Are you sure you want to delete this hall/room?",
   "AddFormula": "Add Formula",
-  "ReportIssueText": "Report Issue",
+  "ReportIssueText": "Report issue or suggestion",
   "ChangeAccessLevelText": "Change Access Level",
   "DocumentationText": "Documentation",
   "ExportToExcel": "Export Table to Excel",
@@ -709,5 +707,8 @@
   "RestrictedUser": "Restricted User",
   "DemotedRestrictedUser": "Demoted to Restricted User",
   "NodeIsCalculating": "Unable to publish due to calculation in progress",
-  "Settings": "Settings"
+  "Settings": "Settings",
+  "NoResultMessage": "No results, try adjusting your search or filters.",
+  "WhatsNew": "What's new",
+  "AddSources": "Add Sources"
 }

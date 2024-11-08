@@ -235,7 +235,7 @@ function FormulaExpression(props) {
           readOnly={!isLastParameter || !isNew}
           className={classes.dropDownStyles}
           name={props.expressionDetails?.expressionName}
-          id={props.expressionDetails?.expressionName}
+          id={"expression-dropdown-" + props.expressionDetails?.id}
           classes={{ rootList: classes.rootDropdown }}
           placeholder="Select parameter..."
           onToggle={(e, open) => setToggle(open)}
@@ -243,6 +243,7 @@ function FormulaExpression(props) {
         {isNew && (
           <HvButton
             icon
+            id={"expression-close-" + props.expressionDetails?.id}
             aria-label="removeExpression"
             onClick={removeExpressionClickHandler}
             className={classes.closeButtonStyle}
@@ -254,7 +255,7 @@ function FormulaExpression(props) {
       <HvGrid className={classes.inputContainer}>
         <div>
         <HvInput
-          id="ExpressionFormula"
+          id={"expression-formula-" + props.expressionDetails?.id}
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={props.expressionDetails?.error === null ? `${classes.inputDefaultStyles} ${classes.parameterFormulaStyles} ${classes.suggestionListStyles}` : classes.errorInputStyle}
@@ -287,12 +288,12 @@ function FormulaExpression(props) {
           ) : (
             <div className={classes.emptyIconStyles}></div>
           )}
-          <HvTypography variant="link" className={classes.bindedTextStyle}>
+          <HvTypography variant="link" className={classes.bindedTextStyle} id={"expression-value-"+ props.expressionDetails?.id}>
             <HvOverflowTooltip
               data={props.expressionDetails?.expressionValue ?? DOUBLEDASH}
             />
           </HvTypography>
-          <HvTypography variant="link" className={classes.bindedUnitStyle}>
+          <HvTypography variant="link" className={classes.bindedUnitStyle} id={"expression-unit-"+ props.expressionDetails?.id}>
             <HvOverflowTooltip
               data={
                 props.expressionDetails?.expressionValue

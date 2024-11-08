@@ -170,6 +170,7 @@ function TagFilters(props) {
           </HvGrid>
           <HvGrid className={styling.AddButton}>
             <HvBaseDropdown
+              id={"add-filter"}
               adornment={<Add />}
               onToggle={toggleContextMenu}
               className={styling.hidingSelection}
@@ -181,6 +182,7 @@ function TagFilters(props) {
                 id={FILTER_SELECTION_LIST}
               > 
                 <HvListItem
+                  id={"visibility"}
                   value={VISIBILITY}
                   onClick={(event) => {
                     visibilityFilterClick(event);
@@ -189,6 +191,7 @@ function TagFilters(props) {
                   {t("Visibility")}
                 </HvListItem>
                 <HvListItem
+                  id={"datefilter"}
                   value={DATE}
                   onClick={(event) => {
                     dateClick(event);

@@ -10,7 +10,6 @@ const useNewDataDialog = (props) => {
   const handleClose = () => {
     props.setOpenNewDataView(false);
     dispatch(controlPanelClose());
-    props.setDisplayPanel(false);
     props.setPanelToggle(false);
   }
 

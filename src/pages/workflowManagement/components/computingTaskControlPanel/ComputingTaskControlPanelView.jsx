@@ -29,7 +29,8 @@ import {
   CTL_HARMONICS_TASKID,
   CTL_PRE_PROCESSING_TASKID,
   MAT_FILES,
-  DRAFT_NODE
+  DRAFT_NODE,
+  FILE_PROCESSING
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -53,6 +54,7 @@ import HarmonicsOutputDataModel from "../../../workflowManagement/components/com
 import MmntArresterInitialButton from "./MmntArresterInitialButton";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import AddSourcesComponent from "../fileControlPanel/components/AddSourcesComponent";
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -132,6 +134,7 @@ function ComputingTaskControlPanelView(props) {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
+    additionalConfiguration
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -386,7 +389,7 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
-
+  
   const renderHarmonicsOutputDataModel = () => {
     return CTL_HARMONICS_TASKID.includes(taskId) ?
       <HarmonicsOutputDataModel
@@ -582,6 +585,26 @@ function ComputingTaskControlPanelView(props) {
       </div>
     );
   };
+
+  const renderControlPanelContent = () => {
+    if (arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) && !isLoading && checkNodeStatus) {
+      return (
+        <MmntArresterInitialButton
+          panelToggle={panelToggle}
+          modelData={modelData}
+          disableMMntAddParameterBtn={disableMMntAddParameterBtn}
+          onAddParameterClick={onAddParameterClick}
+          onGenerateTableClick={onGenerateTableClick}
+        />
+      )
+    } else if (additionalConfiguration?.ControlPanelType === FILE_PROCESSING) {
+      return (
+        <AddSourcesComponent />
+      )
+    } else {
+      return renderInputOutputContainer()
+    }
+  }
   return (
     <>
       {taskInstanceId && displayPanel && (
@@ -770,16 +793,7 @@ function ComputingTaskControlPanelView(props) {
               </>
             </div>
           </HvContainer>
-          {(arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId)) &&
-            !isLoading && checkNodeStatus ? (
-            <MmntArresterInitialButton
-              panelToggle={panelToggle}
-              modelData={modelData}
-              disableMMntAddParameterBtn={disableMMntAddParameterBtn}
-              onAddParameterClick={onAddParameterClick}
-              onGenerateTableClick={onGenerateTableClick}
-            />
-          ) : renderInputOutputContainer()}
+          {renderControlPanelContent()}
         </HvPanel>
       )}
       {openMinMaxDialog && (

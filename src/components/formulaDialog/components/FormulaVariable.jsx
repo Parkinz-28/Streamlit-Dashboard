@@ -11,7 +11,7 @@ import { ICONS } from "@assets/icons/icons";
 import { makeStyles, useTheme } from "@mui/styles";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
-import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL, DRAFT_PUBLISH } from "@core/constants";
+import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL } from "@core/constants";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import { HvInputWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
@@ -43,7 +43,6 @@ function FormulaVariable(props) {
     handleBindNavigation,
     isFormulaBinding,
     setIsFormulaBinding,
-    isPublished,
     setSourceNodeId,
     sourceNodeId,
   } = useFormulaVariable(props);
@@ -142,12 +141,12 @@ function FormulaVariable(props) {
     },
   }));
   const classes = useStyles();
-  const isReadOnly = props.tabelStatus === DRAFT_PUBLISH || isPublished;
 
   return (
     <>
       <div className={classes.overallSectionStyles}>
         <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
+          id={"variable-input-name-"+ props.variableDetails.order}
           disableClear={true}
           inputProps={{ autoComplete: "off" }}
           className={`${classes.inputDefaultStyles} ${classes.variableNameStyles} ${isNew ? classes.borderStyles : ""}`}
@@ -201,16 +200,18 @@ function FormulaVariable(props) {
         ) : (
           <div className={classes.variableValueSectionStyles}>
             <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
+              id={"variable-bind-"+ props.variableDetails.order}
               className={classes.bindingButton}
               category="ghost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
-                if(!isReadOnly && isNew)
+                if(isNew)
                 {bindingPopupVisibility(true)}
               }}
               tabIndex={-1}
             ></HvButtonWrapper>
             <HvInputWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.readOnly} andAccess={!isNew}
+              id={"variable-input-value-"+ props.variableDetails.order}
               disableClear={true}
               inputProps={{ autoComplete: "off" }}
               className={`${classes.inputDefaultStyles} ${classes.variableValueStyles}`}
@@ -224,7 +225,7 @@ function FormulaVariable(props) {
             icon
             aria-label="removeVariable"
             onClick={removeVariableCLickHandler}
-            id="removeVariable"
+            id={"variable-remove-"+props.variableDetails.order}
           >
             <Close />
           </HvButtonWrapper>
