@@ -19,50 +19,26 @@ import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 function GatorTaskControlPanelView(props) {
   const {
     panelToggle,
-    handlePanelClose,
     isLoading,
     unEditable,
     readOnly,
     handleExpandPanel,
     toggleEdit,
     isPublished,
-    openFormulaDialog,
-    handleFormulasButtonClick,
-    setOpenFormulaDialog,
-    InputMetadata,
-    onDownloadClick,
-    openExportDialog,
-    closeDownload,
     pulledStatus,
     releaseStatus,
     pulledVersion,
-    setPublishDialog,
-    openPublishDialog,
-    handlePublishDialog,
-    isFormulaGenerated,
     isViewerRole,
     handleUpdatePulledData,    
-    openNewDataView,
-    setOpenNewDataView,
-    setOpenNewParaView,
     studyId,
-    setPanelToggle,
-    getUpdatedDataForIntegrator,
-    openNewParaView,
-    addColumnClickHandler,
-    addRowClickHandler,
-    dataType,
-    setDataType,
     isPublishedOutdated,
     showVersion,
     studyName,
     autoBindClickHandler,
     outdatedPopup,
     isCanvasLocked,
-    tableId,
     selectedTaskNodeDetails,
     isProjectArchived,
-    aggInstanceId,
     handleAutoBindResponse
   } = useGatorTaskControlPanel(props);
 
@@ -130,15 +106,6 @@ function GatorTaskControlPanelView(props) {
     }
   }
 
-  const pulledStatusEqualityCheck = (firstValue, secondValue) => {
-    return firstValue === secondValue 
-  }
-
-  let highlightVersionText = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) && isPublishedOutdated ? classes.obsoleteVersionText : "";
-  let icon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Available) || pulledStatusEqualityCheck(pulledStatus, integratorStatus.Outdated) ? ICONS.PREVIEW : "";
-  let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
-  let isAggregator = pulledStatusEqualityCheck(selectedTaskNodeDetails?.type, taskNodeTypes.aggregator);
-
   
   const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
@@ -152,33 +119,19 @@ function GatorTaskControlPanelView(props) {
         >
           <div className={statusBorderStyle(selectedTaskNodeDetails?.type)}></div>
           <GatorPanelHeader
-            selectedTaskNodeDetails={selectedTaskNodeDetails}
             isLoading={isLoading}
-            isAggregator={isAggregator}
             isViewerRole={isViewerRole}
             isProjectArchived={isProjectArchived}
             unEditable={unEditable}
             readOnly={readOnly}
             isPublished={isPublished}
-            addRowClickHandler={addRowClickHandler}
-            addColumnClickHandler={addColumnClickHandler}
-            handleFormulasButtonClick={handleFormulasButtonClick}
-            isFormulaGenerated={isFormulaGenerated}
             toggleEdit={toggleEdit}
             studyName={studyName}
             pulledStatus={pulledStatus}
             showVersion={showVersion}
             isPublishedOutdated={isPublishedOutdated}
-            handleUpdatePulledData={handleUpdatePulledData}
-            highlightVersionText={highlightVersionText}
-            pulledVersion={pulledVersion}
             releaseStatus={releaseStatus}
-            renderIcon={renderIcon}
-            handlePublishDialog={handlePublishDialog}
-            panelToggle={panelToggle}
-            handleExpandPanel={handleExpandPanel}
-            handlePanelClose={handlePanelClose}
-            onDownloadClick={onDownloadClick}
+            studyId={studyId} 
             autoBindClickHandler={autoBindClickHandler}
           />
           {isLoading ? (
@@ -192,49 +145,6 @@ function GatorTaskControlPanelView(props) {
             />
           )}
         </HvPanel>
-
-      {openExportDialog && (
-        <ExportGatorTableToExcel
-          openExportDialog={openExportDialog}
-          closeExportDialog={closeDownload}
-          aggregatorTaskInstanceId={aggInstanceId}
-          aggregatorTaskInstanceName={selectedTaskNodeDetails?.data?.label}
-          aggregatorTableId={tableId}
-        />
-      )}
-      {openFormulaDialog && (
-        <FormulasWindow
-          formulaWindowDisplay={openFormulaDialog}
-          updateFormulaWindowDisplay={setOpenFormulaDialog}
-          metaData={InputMetadata}
-          readOnly={readOnly}
-        />
-      )}
-      {openPublishDialog && (
-        <ReleaseNotesView
-          openPublishDialog={openPublishDialog}
-          setPublishDialog={setPublishDialog}
-          closeDialog={handlePublishDialog}
-        />
-      )}
-      {openNewDataView && pulledStatus === integratorStatus.Outdated && 
-        <NewDataDialogView 
-          openNewDataView={openNewDataView} 
-          setOpenNewDataView={setOpenNewDataView} 
-          studyId={studyId} 
-          getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
-          setPanelToggle={setPanelToggle}
-        />
-      }
-      {openNewParaView && 
-        <NewParameterView
-          openNewParaView={openNewParaView} 
-          setOpenNewDataView={setOpenNewDataView} 
-          setOpenNewParaView={setOpenNewParaView}
-          dataType = {dataType} 
-          setDataType = {setDataType}
-        />
-      }
       <AddEditColumnModel />
     </>
   );

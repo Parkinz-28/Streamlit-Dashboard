@@ -38,16 +38,10 @@ const useGatorTaskControlPanel = (props) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
 
-  const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
   const [panelToggle, setPanelToggle] = useState(false);
-  const [openExportDialog, setOpenExportDialog] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId, setStudyId] = useState(0);
-  const [openPublishDialog, setPublishDialog] = useState(false);
-  const [openNewDataView, setOpenNewDataView] = useState(false);
-  const [openNewParaView, setOpenNewParaView] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
-  const [dataType, setDataType] = useState([]);
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
   const [showVersion, setShowVersion] = useState(false);
   const [studyName, setStudyName] = useState('');
@@ -109,10 +103,6 @@ const useGatorTaskControlPanel = (props) => {
   const [getAggregatorData] = useLazyQuery(
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
-  );
-  const [getParameterDataType] = useLazyQuery(
-    GET_PARAMETER_DATA_TYPE,
-     { fetchPolicy: "no-cache" }
   );
 
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
@@ -272,41 +262,6 @@ const useGatorTaskControlPanel = (props) => {
     });
   };
 
-  const handleUpdatePulledData = () => {
-    if (pulledStatus === integratorStatus.Outdated) {
-      setOpenNewDataView(true);
-    } else if (pulledStatus === integratorStatus.Outdated) {
-      setOpenNewDataView(true);
-    } else {
-      getUpdatedDataForIntegrator();
-    }
-  };
-
-  const getUpdatedDataForIntegrator = () => {
-    getPulledData({
-      variables: {
-        workspace_id: workSpaceId,
-        study_id: studyId
-      }
-    }).then((res) => {
-      dispatch(setUpdatePullClicked(true));
-    })
-  }
-
-  const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
-
-  const handlePanelClose = () => {
-    if (isAggregatorPanelDirty === true && !outdatedPopup) {
-      props.handleConfirmationModal();
-      dispatch(setIsAddOrDeleteCol(false));
-    }
-    else {
-      setPanelToggle(false);
-      dispatch(controlPanelClose());
-      dispatch(setSelectedNodeDetails({}));
-      setSearchParams({})
-    }
-  }
 
   // wrapper function that calls the apollo client mutation
   // this will actually be called by the async thunk defined in gator slice saveGatorData
@@ -350,48 +305,6 @@ const useGatorTaskControlPanel = (props) => {
   */
   const handleExpandPanel = (event) => {
     setPanelToggle(event);
-  }
-
-  const onDownloadClick = (item) => {
-    if(item?.name === EXPORT_TABLE_TO_EXCEL){
-      setOpenExportDialog(true);
-    }else{
-      dispatch(setOpenTaskHistoryView(true));
-      setSearchParams({ expand: expandParamLabel, id: taskInstanseID, history: "1" })
-    }
-  }
-
-  const closeDownload = () => {
-    setOpenExportDialog(false);
-  }
-
-  const handleFormulasButtonClick = () => {
-    setOpenFormulaDialog(true)
-  }
-
-  const handlePublishDialog = () => {
-    setPublishDialog(prevState => !prevState);
-  }
-
-  const addColumnClickHandler = () => {
-    dispatch(openAddEditColumn(""))
-  }
-
-  const addRowClickHandler =() =>{
-    getDataTypes();
-    setOpenNewParaView(true)
-  }
-
-  const getDataTypes = ()=>{
-    getParameterDataType(
-      {
-        fetchPolicy: "network-only",
-      }
-    )
-    .then((res) => {
-      setDataType(res);
-    })
-    .catch((err) => {});
   }
 
   const handleAutoBindResponse = useCallback((appliedMappings, targetColumnKey) => {
@@ -460,7 +373,6 @@ const useGatorTaskControlPanel = (props) => {
   
   return {
     isViewerRole,
-    handlePanelClose,
     isLoading,
     unEditable,
     readOnly,
@@ -468,35 +380,13 @@ const useGatorTaskControlPanel = (props) => {
     handleExpandPanel,
     toggleEdit,
     isPublished,
-    onDownloadClick,
-    openExportDialog,
-    closeDownload,
-    handleFormulasButtonClick,
-    openFormulaDialog,
-    setOpenFormulaDialog,
-    InputMetadata,
     pulledStatus,
     pulledVersion,
     releaseNotes,
     releaseStatus,
-    openPublishDialog,
-    setPublishDialog,
-    handlePublishDialog,
-    isFormulaGenerated,
-    handleUpdatePulledData,
-    openNewDataView,
-    setOpenNewDataView,
-    setOpenNewParaView,
-    openNewParaView,
     studyId,
-    getUpdatedDataForIntegrator,
     setNewParameterDail,
     showNewParameterDail,
-    addColumnClickHandler,
-    addRowClickHandler,
-    getDataTypes,
-    dataType,
-    setDataType,
     isPublishedOutdated,
     showVersion,
     studyName,
