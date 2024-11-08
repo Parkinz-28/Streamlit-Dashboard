@@ -8,7 +8,7 @@ import { useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR, ID } from "@core/constants";
+import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR, ID, COMPLEX, STRING } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
 import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
@@ -21,13 +21,11 @@ const useMinMaxDialog = (props) => {
   const [searchParams] = useSearchParams();
   const { displayDefaultConfirmation } = useConfirmationService();
   const [task, setTask] = useState([]);
-  const [selectSubTask, setSelectSubTask] = useState([]);
-  const [openSubTask, setOpenSubTask] = useState(false);
+  const [taskIntancesList, setTaskIntancesList] = useState([]);
   const [taskSelected, setTaskSelected] = useState(false);
-  const [parameter, setParameter] = useState([]);
-  const [selectSubTaskChecked, setSelectSubTaskChecked] = useState([]);
+  const [parameterGroups, setParameterGroups] = useState([]);
+  const [selectedTaskInstances, setSelectedTaskInstances] = useState([]);
   const [isDirty, setIsDirty] = useState(false);
-  const [tagsFocus, setTagsFocus] = useState(false);
   
   const [getTaskDetailsOut, { loading }] = useLazyQuery(
     GET_TASK_DETAILS_OUTPUT,
@@ -141,53 +139,30 @@ const useMinMaxDialog = (props) => {
             selected: false,
           }))
           .sort((a, b) => a.label.localeCompare(b.label));
-      setSelectSubTask(subTask);
-      setSelectSubTaskChecked([]);
+      setTaskIntancesList(subTask);
+      setSelectedTaskInstances([]);
       getTaskDetailsOutput(filteredData);
       setIsDirty(true);
     } else {
-      setSelectSubTask([]);
+      setTaskIntancesList([]);
       setTaskSelected(false);
-      setSelectSubTaskChecked([]);
+      setSelectedTaskInstances([]);
     }
   };
 
   /**
-   * To open Task drop donw list on focus
+   * To handle Task instance drop down change
+   * @selectedSubTaskList - it is array of selected task instance nodes
    */
-  const handleOpenDropDown = () => {
-    setOpenSubTask(true);
-  };
-
-  /**
-   * To Close Task drop donw list on blur
-   */
-  const handleCloseDropDown = () => {
-    setOpenSubTask(false);
-  };
-
-  /**
-   * To handle Task drop down change
-   */
-  const handleSubTaskChange = (val, id) => {
-    const selected = selectSubTask.map((v) => {
-      if (v.label === val && id === v?.id) {
-        return { ...v, selected: !v.selected };
-      } else {
-        return { ...v };
-      }
-    });
-    setSelectSubTask(selected);
-    const getFiltered = selected.filter((v) => v.selected);
-    setSelectSubTaskChecked(getFiltered);
+  const onTaskInstanceChange = (selectedSubTaskList) => {
+    setSelectedTaskInstances(selectedSubTaskList);
     setIsDirty(true);
-    setValue("subTask", getFiltered, { shouldValidate: true });
-    if(getFiltered?.length === 0 && !tagsFocus)
-      setOpenSubTask(false);
+    setValue("subTask", selectedSubTaskList, { shouldValidate: true });
   };
 
   /**
-   * API call to get node output data
+   * API call to get paramter data
+   * @data - it is selected executable task details
    */
   const getTaskDetailsOutput = (data) => {
     getTaskDetailsOut(
@@ -211,14 +186,15 @@ const useMinMaxDialog = (props) => {
   };
 
   /**
-   * To Process API data
+   * Get parameter list
+   * @res - API response data
    */
   const getParameterData = (res) => {
     if (res?.data?.get_task_instance_data?.length > 0) {
       const data = res?.data?.get_task_instance_data[0]?.out_data_model;
       const getProcessedData = processObjectToArray(data);
-      const filteredData = getFilteredData(getProcessedData);
-      setParameter(filteredData);
+      const filteredData = getParametersFilteredData(getProcessedData);
+      setParameterGroups(filteredData);
     }
   };
 
@@ -242,16 +218,22 @@ const useMinMaxDialog = (props) => {
   /**
    * To Filter data Based on Group
    */
-  const getFilteredData = (data) => {
+  const getParametersFilteredData = (data) => {
     let output = data.filter((item) => {
       return item.type === GROUP;
     });
     const modifiedObject = output.map((group) => {
-      const modifiedGroup = { ...group }; // create a copy of the group object
-      Object.keys(modifiedGroup).forEach((key) => {
-        if (modifiedGroup[key].type === PARAMETER) {
-          modifiedGroup[key].checked = false;
-          modifiedGroup[key].finalPath = modifiedGroup.pathName + "." + key;
+      const modifiedGroup = {};
+      Object.keys(group).forEach((key) => {       
+        if (group[key]?.type === PARAMETER) {
+          // Removing the objects which has value type 'complex' and 'string'
+          if (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING) {
+              modifiedGroup[key] = group[key];
+              modifiedGroup[key].checked = false;
+              modifiedGroup[key].finalPath = group.pathName + "." + key;
+          }
+        } else {
+          modifiedGroup[key] = group[key];
         }
       });
       return modifiedGroup;
@@ -264,21 +246,22 @@ const useMinMaxDialog = (props) => {
 
   /**
    * To handle parameter checkBox change
+   * @event - clicked parameter checkbox data
    */
-  const parametercheckedChange = (e) => {
-    const modifiedObject = parameter.map((group) => {
+  const parameterCheckboxChange = (event) => {
+    const modifiedObject = parameterGroups.map((group) => {
       const modifiedGroup = { ...group };
       Object.keys(modifiedGroup).forEach((key) => {
         if (
           modifiedGroup[key].type === PARAMETER &&
-          modifiedGroup[key].displayName === e.target.value
+          modifiedGroup[key].displayName === event.target.value
         ) {
           modifiedGroup[key].checked = !modifiedGroup[key].checked;
         }
       });
       return modifiedGroup;
     });
-    setParameter(modifiedObject);
+    setParameterGroups(modifiedObject);
     const selectedParameter = getSelectedParameter(modifiedObject);
     setValue("parameter", selectedParameter, { shouldValidate: true });
     setIsDirty(true);
@@ -288,12 +271,12 @@ const useMinMaxDialog = (props) => {
    * To Submit form data
    */
   const onSubmit = (e) => {
-    const selectedParameter = getSelectedParameter(parameter);
+    const selectedParameter = getSelectedParameter(parameterGroups);
     const error = Object.keys(errors).length;
     if (error) {
       return;
-    } else if (taskSelected && selectSubTaskChecked.length > 0 && selectedParameter.length > 0){
-        handlePanel();
+    } else if (taskSelected && selectedTaskInstances.length > 0 && selectedParameter.length > 0){
+        updateMMntParamterData();
         props.closeDialog();
         setIsDirty(false);
       }
@@ -338,11 +321,11 @@ const useMinMaxDialog = (props) => {
   };
 
   /**
-   * * To get the selected parameter on control panel
+   * * To get the selected parameters from parameter list
+   * @parameter - list of parameters against the selected executable task
    */
-
-  let ValueArr = [];
   const getSelectedData = (parameter) => {
+    const selectedParameterData = [];
     parameter.map((group) => {
       const modifiedGroup = { ...group };
       Object.keys(modifiedGroup).forEach((key) => {
@@ -356,27 +339,24 @@ const useMinMaxDialog = (props) => {
             bindingPath: modifiedGroup[key].finalPath,
             description: modifiedGroup[key].description,
           };
-          ValueArr.push(getAllValue);
+          selectedParameterData.push(getAllValue);
         }
       });
     });
-    return ValueArr;
+    return selectedParameterData;
   };
 
-  const selectedParameters = getSelectedData(parameter);
-
-  const payload = {
-    taskId: taskId,
-    workspaceId: currentWorkSpaceId,
-    taskInstanceId: taskInstanceId,
-    taskInfo: {
-      taskInstances: selectSubTask
-        .filter((item) => item.selected)
-        .map((d) => ({ name: d.label, sourceNodeId: d.id })),
-      parameters: selectedParameters,
-    },
-  };
-  const handlePanel = async () => {
+ /* Call API and update the selected parameter data */
+  const updateMMntParamterData = async () => {
+    const payload = {
+      taskId: taskId,
+      workspaceId: currentWorkSpaceId,
+      taskInstanceId: taskInstanceId,
+      taskInfo: {
+        taskInstances: selectedTaskInstances.map((d) => ({ name: d.label, sourceNodeId: d.id })),
+        parameters: getSelectedData(parameterGroups),
+      },
+    };
     getToken(instance, utilityServiceApiRequest).then((data) => {
       const token = data?.accessToken;
       props.setIsLoading(true);
@@ -390,13 +370,10 @@ const useMinMaxDialog = (props) => {
     onMinMaxCloseClick,
     task,
     handleTaskChange,
-    handleSubTaskChange,
-    selectSubTask,
-    parameter,
-    openSubTask,
-    handleCloseDropDown,
-    handleOpenDropDown,
-    selectSubTaskChecked,
+    onTaskInstanceChange,
+    taskIntancesList,
+    parameterGroups,
+    selectedTaskInstances,
     handleSubmit,
     onSubmit,
     control,
@@ -404,12 +381,10 @@ const useMinMaxDialog = (props) => {
     parseStatusMessage,
     setValue,
     taskSelected,
-    parametercheckedChange,
+    parameterCheckboxChange,
     loading,
     setIsDirty,
     outdatedPopup,
-    tagsFocus,
-    setTagsFocus
   };
 };
 

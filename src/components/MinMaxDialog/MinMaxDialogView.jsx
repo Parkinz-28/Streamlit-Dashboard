@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Down } from "@hitachivantara/uikit-react-icons";
+import { Down, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
   HvDialogActions,
@@ -9,21 +9,21 @@ import {
   HvTypography,
   HvDialogContent,
   HvGrid,
-  HvPanel,
-  HvSelectionList,
   HvWarningText,
-  HvOverflowTooltip,
   HvButton,
+  HvInput,
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 
 import { ICONS } from "@assets/icons/icons";
 import useMinMaxDialog from "./useMinMaxDialog";
-import { PARAMETER, COMPLEX, STRING } from "@core/constants";
+import { PARAMETER } from "@core/constants";
 import PropTypes from "prop-types";
-import { HvButtonWrapper, HvDropdownWrapper, HvCheckBoxWrapper, HvTagsInputWrapper } from '@core/controls/Wrappers';
+import { HvButtonWrapper, HvDropdownWrapper, HvCheckBoxWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { applySearchOnGroups } from '@core/utilities/searchDataModelUtilities';
 
 const useStyles = makeStyles((theme) => ({
   accordionContainer: {
@@ -78,6 +78,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dropDownContainer: {
     marginBottom: "8px",
+    paddingRight: "4px"
   },
   dataAccordionTable: {
     padding: "0",
@@ -96,7 +97,6 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.36px",
-    margin: "10px 0 15px 0",
     paddingLeft: "16px"
   },
   parameterEmpty: {
@@ -117,39 +117,9 @@ const useStyles = makeStyles((theme) => ({
   checkBox: {
     borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
   },
-  tagsInput: {
-    display: "block",
-    height: "30px",
-    "& .HvTagsInput-singleLine": {
-      overflowX: "auto",
-      overflowY: "hidden",
-    },
-    "& .HvTagsInput-singleLine::-webkit-scrollbar": {
-      display: "none",
-    },
-  },
   inputTagContainer: {
     marginTop: "28px",
-  },
-  panelRoot: {
-    padding: "0",
-    maxHeight: "116px",
-    minHeight: "50px",
-    overflow: "auto",
-    position: "relative",
-    marginTop: "23px",
-    zIndex: "9",
-    width: "100%",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  selectionListRoot: {
-    width: "100%",
-    "& .HvSelectionList-listbox": {
-      paddingBottom: "0",
-    },
-  },
-  tagCheckBox: {
-    padding: "3px 0",
+    paddingLeft: "4px !important"
   },
   buttonsWrapper: {
     display: "flex",
@@ -161,10 +131,38 @@ const useStyles = makeStyles((theme) => ({
     flexFlow: "column",
   },
   dropDown: {
-    height: "110px",
     paddingLeft: "16px",
     paddingRight: "16px"
   },
+  searchBox:{
+    paddingRight: "16px",
+    width: '200px',
+    float: 'right'
+  },
+  emptySearchResult:{
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptySearchResultMessage:{
+    fontSize: '12px',
+    fontWeight: 400,
+    lineHeight: "18px",
+    letterSpacing: "0.36px",
+  },
+  infoIcon_mr_right16:{
+    marginRight: "10px",
+  },
+  marginTopZero:{
+    marginTop: '0px'
+  },
+  paddingTopZero:{
+    paddingTop: '0px !important'
+  },
+  titleSearchSection:{
+    minHeight: '32px',
+    alignItems: 'center',
+    marginBottom:'8px'
+  }
 }));
 
 const MinMaxDialogView = (props) => {
@@ -172,13 +170,10 @@ const MinMaxDialogView = (props) => {
     onMinMaxCloseClick,
     task,
     handleTaskChange,
-    handleSubTaskChange,
-    openSubTask,
-    selectSubTask,
-    parameter,
-    handleOpenDropDown,
-    handleCloseDropDown,
-    selectSubTaskChecked,
+    onTaskInstanceChange,
+    taskIntancesList,
+    parameterGroups,
+    selectedTaskInstances,
     onSubmit,
     handleSubmit,
     control,
@@ -186,14 +181,19 @@ const MinMaxDialogView = (props) => {
     parseStatusMessage,
     setValue,
     taskSelected,
-    parametercheckedChange,
+    parameterCheckboxChange,
     loading,
-    tagsFocus,
-    setTagsFocus
   } = useMinMaxDialog(props);
 
+  const appStyles = defaultAppStyles();
   const styling = useStyles();
   const { t } = useTranslation();
+
+  const [searchText, setSearchText] = useState(''); 
+  const filteredGroups = useMemo(() => {
+    return applySearchOnGroups(parameterGroups, searchText)
+  }, [parameterGroups, searchText]);
+
   const getCheckBoxAndParameter = (parameter) => {
     return (
       <HvGrid
@@ -214,7 +214,7 @@ const MinMaxDialogView = (props) => {
               checked={parameter.checked}
               value={parameter.displayName}
               onChange={(e) => {
-                parametercheckedChange(e);
+                parameterCheckboxChange(e);
               }}
             />
           )}
@@ -224,13 +224,12 @@ const MinMaxDialogView = (props) => {
   };
 
   const getAccordion = () => {
-    return parameter.map((group) => {
+    return filteredGroups.map((group) => {
       return (
         <Accordion
           className={styling.accordionHeader}
           classes={{ root: styling.accordionRoot }}
           defaultExpanded
-          onClick={handleCloseDropDown}
         >
           <AccordionSummary
             expandIcon={<Down />}
@@ -251,12 +250,7 @@ const MinMaxDialogView = (props) => {
               .filter((e) => e.type === PARAMETER)
               .sort((a, b) => a.order - b.order)
               .map((parameter) => {
-                if (
-                  parameter?.value?.value_type !== COMPLEX &&
-                  parameter?.value?.value_type !== STRING
-                ) {
                   return getCheckBoxAndParameter(parameter);
-                }
               })}
           </AccordionDetails>
         </Accordion>
@@ -276,7 +270,6 @@ const MinMaxDialogView = (props) => {
         id="min-max-title"
         className={styling.dialogTitle}
         customIcon={<img alt='' src={ICONS.BINDTITLE} />}
-        onClick={handleCloseDropDown}
       >
         {t("SelectParameters")}
       </HvDialogTitle>
@@ -287,7 +280,7 @@ const MinMaxDialogView = (props) => {
       >
         <HvDialogContent className={styling.contentBox}>
           <HvGrid container spacing={1} className={styling.dropDown}>
-            <HvGrid item xs={4} className={styling.dropDownContainer} onClick={handleCloseDropDown}>
+            <HvGrid item xs={6} className={styling.dropDownContainer}>
               <HvTypography
                 variant={"xxsTitle"}
                 className={styling.dialogSubTitle}
@@ -311,100 +304,95 @@ const MinMaxDialogView = (props) => {
                     onChange={(e, item) => {
                       setValue(name, e ? e.id : "", { shouldValidate: true });
                       handleTaskChange(e, item, name);
+                      setSearchText('');
                     }}
                   />
                 )}
               />
             </HvGrid>
             {taskSelected && (
-              <HvGrid item xs={8} className={styling.inputTagContainer}>
+              <HvGrid item xs={6} className={styling.inputTagContainer}>
                 <Controller
                   name="subTask"
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvTagsInputWrapper {...AccessData.selectParameters}
-                      name={name}
-                      className={styling.tagsInput}
-                      autoComplete="off"
-                      id="SubTask-Selection"
-                      label={t("Tasks")}
-                      onFocus={() => {
-                        handleOpenDropDown();
-                        setTagsFocus(true);
-                      }}
-                      onBlur={() => setTagsFocus(false)}
-                      onDelete={(e, value) => {
-                        handleSubTaskChange(value?.label,value?.id);
-                      }}
-                      classes={{
-                        suggestionsContainer: styling.suggestionsContainer,
-                      }}
-                      placeholder={t("SelectTaskLabel")}
-                      status={(!tagsFocus) ? parseStatus(name) : ""}
-                      statusMessage={(!tagsFocus) ? parseStatusMessage(name) : ""}
-                      value={selectSubTaskChecked}
-                    />
-                  )}
-                />
-                {openSubTask && selectSubTask && selectSubTask.length > 0 && (
-                  <HvPanel classes={{ root: styling.panelRoot }}>
-                    <HvSelectionList
-                      classes={{ root: styling.selectionListRoot }}
-                      id="selectionList"
-                    >
-                      {selectSubTask &&
-                        selectSubTask?.sort((a, b) =>
-                          a.label.localeCompare(b.label, "en", {
-                            numeric: true,
-                          })
-                        ).map((item, i) => (
-                          <HvCheckBoxWrapper {...AccessData.selectParameters}
-                            accessType={AccessType.readOnly}
-                            key={i}
-                            label={
-                              <HvOverflowTooltip
-                                data={item.label}
-                                placement="top"
-                              />
-                            }
-                            value={item.label}
-                            checked={item.selected}
-                            className={styling.tagCheckBox}
-                            onChange={(_evt, checked) =>
-                              handleSubTaskChange(_evt.target.value, item?.id)
-                            }
-                          />
-                        ))}
-                    </HvSelectionList>
-                  </HvPanel>
+                    <HvDropdownWrapper {...AccessData.selectParameters} 
+                    name={name}
+                    id="SubTask-Selection"
+                    aria-label="Single selection"
+                    hasTooltips={true}
+                    label={t("Tasks")}
+                    values={taskIntancesList}
+                    placeholder={t("SelectTaskLabel")}
+                    status={parseStatus(name) }
+                    statusMessage={parseStatusMessage(name)}                
+                    multiSelect
+                    showSearch
+                    onChange={(_evt) =>{
+                      onTaskInstanceChange(_evt);
+                      setSearchText('');
+                    }}
+                  />
                 )}
+                />
               </HvGrid>
             )}
           </HvGrid>
-          <HvTypography
-            variant={"xxsTitle"}
-            className={styling.dialogTitlePara}
-            onClick={handleCloseDropDown}
-            id="ParametersBtn"
-          >
-            {t("Parameters")}
-          </HvTypography>
+          
+         <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
+            <HvGrid className={styling.paddingTopZero} item xs={6} sm={6} md={6} lg={6}>
+              <HvTypography
+                variant={"xxsTitle"}
+                className={styling.dialogTitlePara}
+                id="ParametersBtn"
+              >
+                {t("Parameters")}
+              </HvTypography>
+              </HvGrid>
+              <HvGrid item className={styling.paddingTopZero} xs={6} sm={6} md={6} lg={6}>
+                <HvInput
+                    id="searchMMntModalParameter"
+                    type="search"
+                    value={searchText}
+                    placeholder={t("Search")}                   
+                    onChange={(e)=>{setSearchText(e.target.value || '')}}
+                    inputProps={{ autoComplete: "off" }}
+                    className={`${appStyles.inputDefaultStyle} ${styling.searchBox}` }
+                    disabled={!selectedTaskInstances?.length || !parameterGroups?.length}
+                  />
+            </HvGrid>            
+          </HvGrid>
+
+          {/* Search result not found message */ }
+          {(!filteredGroups.length && searchText && selectedTaskInstances?.length > 0 &&
+            (<HvGrid container className={`${styling.emptySearchResult} ${styling.marginTopZero}`}>
+              <Info className={styling.infoIcon_mr_right16} />
+              <HvTypography
+                  variant={"xxsTitle"}
+                  className={styling.emptySearchResultMessage}
+                >
+                  {t("MMnTSearchEmptyMessage",{searchText})}                 
+                </HvTypography>
+                
+            </HvGrid>)
+          )}
+
           <HvWarningText
             isVisible={
               parseStatusMessage("parameter") &&
-                selectSubTaskChecked.length > 0
+                selectedTaskInstances.length > 0 && filteredGroups.length
                 ? true
                 : false
             }
           >
             {parseStatusMessage("parameter")}
           </HvWarningText>
-          {selectSubTaskChecked &&
+          {selectedTaskInstances &&
             !loading &&
-            selectSubTaskChecked.length > 0 ? (
+            selectedTaskInstances.length > 0 ? (
             getAccordion()
           ) : (
-            <div className={styling.buttonsWrapper} onClick={handleCloseDropDown} role="button" tabIndex={0} onKeyDown={handleCloseDropDown}>
+            <div className={styling.buttonsWrapper} role="button" tabIndex={0}>
               <img alt='' src={ICONS.LIST} />
               <HvTypography
                 variant={"sectionTitle"}
@@ -416,7 +404,7 @@ const MinMaxDialogView = (props) => {
             </div>
           )}
         </HvDialogContent>
-        <HvDialogActions onClick={handleCloseDropDown}>
+        <HvDialogActions>
           <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
             {t("Cancel")}
           </HvButton>
