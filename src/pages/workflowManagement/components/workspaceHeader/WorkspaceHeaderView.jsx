@@ -9,7 +9,8 @@ import {
   HvDropDownMenu,
   HvBanner,
   HvGrid,
-  HvBannerContent
+  HvBannerContent,
+  HvBadge
 } from "@hitachivantara/uikit-react-core";
 import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
@@ -19,7 +20,7 @@ import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
 import NewVersionPopup from "../newVersionPopup/NewVersionPopup";
 import { ICONS } from "@assets/icons/icons.js";
-import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR } from "@core/constants.js";
+import { CURRENT, OUTDATED, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, ARCHIVED, AGGREGATOR, ROLE_PRIVILEGES, NODE_TASK, VERSION_HISTORY, CANVAS_OBSOLETE_WARNING, NEW_VERSION, OWNER, EDITOR, NODE_UPGRADE } from "@core/constants.js";
 import PredefinedTemplatesPopup from "@components/predefinedTemplates/PredefinedTemplates";
 import ExportCanvas from './dialog/ExportCanvas';
 import SaveTemplatePopup from '@components/saveTemplates/SaveTemplatePopup';
@@ -45,6 +46,19 @@ const useStyles = makeStyles((theme) => ({
     position: "relative",
     padding: "16px",
     zIndex: "10"
+  },
+  notificationIcon: {
+    "& .HvBadge-badge": {
+      backgroundColor: theme.hv.palette.accent.acce2,
+      zIndex: "1",
+      position: 'relative',
+      right: '8px',
+  }
+  },
+  dotIcon: {
+    minWidth: "8px",
+    minHeight: "8px",
+    marginLeft: "10px"
   },
   noBoxShadow: {
     boxShadow: "none",
@@ -151,7 +165,6 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hv.palette.atmosphere.atmo5
   },
   deleteIcon: {
-    width: "11rem",
     "& .HvListItem-disabled": {
       color: theme.hv.palette.atmosphere.atmo5,
       "& .HvTypography-selectedNavText ": {
@@ -336,7 +349,8 @@ const WorkspaceHeaderView = (props) => {
     showVersionPopup,
     autoUpdateTime,
     invalidTaskDuplicateNodes,
-    isWorkSpaceInitialized
+    isWorkSpaceInitialized,
+    isNodeUpgradeAvailable
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -491,7 +505,16 @@ const WorkspaceHeaderView = (props) => {
       id: "export-canvas",
       icon: <DocExcel />,
       name: EXPORT_CANVAS
-    }] :[],
+    }] : [],
+    ...isNodeUpgradeAvailable ? [{
+      label: <HvTypography id="node-upgrade-label" className={classes.saveTemplateStyle}>{t("NodeUpgradeLabel")}
+        <img alt="" src={ICONS.DOT} className={classes.dotIcon}/>
+      </HvTypography>,
+      icon: (
+        <img alt="" src={ICONS.UPGRADE}/>
+      ),
+      name: NODE_UPGRADE
+    }] : [],
   ];
 
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
@@ -619,6 +642,7 @@ const WorkspaceHeaderView = (props) => {
                 keepOpened={false}
                 onContainerCreation={() => { }}
               />
+              {isNodeUpgradeAvailable && <HvBadge id="badge1" count={1} className={classes.notificationIcon}/>}
 
               {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv && !outdatedPopup) ? (
                 <>

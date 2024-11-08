@@ -494,6 +494,7 @@
   "GetAccessLink": "Get Access",
   "VersionHistoryLabel": "Version History",
   "TaskHistoryLabel": "Task History",
+  "NodeUpgradeLabel": "Node upgrades available",
   "ChangeStageLabel": "Change Stage",
   "NoteLabel": "Note",
   "NoteDescription": "Enter note",

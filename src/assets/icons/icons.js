@@ -146,6 +146,8 @@ import Play from "./Play.svg";
 import TickIconGreen from "./TickIconGreen.svg";
 import CloseIconRed from "./CloseIconRed.svg";
 import People from "./People.svg";
+import Upgrade from "./Upgrade.svg";
+import Dot from "./Dot.svg";
 import Feedback from "./Feedback.svg";
 import Announce from "./Announce.svg";
 import CollectorCustom from "./CollectorCustom.svg";
@@ -243,6 +245,8 @@ export const ICONS = {
   TEMPLATEICON: NodeType,
   TEMPLATE: Template,
   SAVETEMPLATE: SaveTemplate,
+  UPGRADE: Upgrade,
+  DOT: Dot,
   INFO: Info,
   BLANKTEMPLATE: BlankTemplate,
   OPENSELECTIONAREA: OpenSelectionarea,
