@@ -18,8 +18,8 @@ const useAddSourceStyles = makeStyles((theme) => ({
     marginBottom: "5px"  
   },
   addSourcesButton: {
-    color: "#2064B4",
-    border: "2px solid #2064B4",
+    color: theme.hv.palette.accent.acce2,
+    border: `1px solid ${theme.hv.palette.accent.acce2}`,
     padding: "7px 16px",
     zIndex: 100
   },
