@@ -19,7 +19,7 @@ const useWorkSpaceDrawer = (props) => {
       study_id: props.studyId,
     },
   });
-   
+
   useEffect(()=>{
     const dataExpand = JSON.parse(localStorage.getItem(`${ISEXPAND}${workSpaceSliceInfo.workSpaceId}`));
     let data = symmetricalAsymmtricalData()
