@@ -167,7 +167,6 @@ const NewParameterView = (props) => {
     setValue,
     isVectorCheck,
     onCheckClick,
-    setDataType
   } = useNewParameter(props);
   
   const flag = dataType === t("String") ? true :false;

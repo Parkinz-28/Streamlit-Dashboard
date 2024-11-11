@@ -1,18 +1,12 @@
 import React from "react";
 import { makeStyles } from "@mui/styles";
-import { ICONS } from "@assets/icons/icons";
 import {
   HvPanel,
   HvLoading,
 } from "@hitachivantara/uikit-react-core";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
-import FormulasWindow from "@components/formulaDialog/FormulasWindow";
-import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
-import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
-import NewDataDialogView from "./dialog/NewDataDialogView";
-import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 
@@ -27,9 +21,7 @@ function GatorTaskControlPanelView(props) {
     isPublished,
     pulledStatus,
     releaseStatus,
-    pulledVersion,
-    isViewerRole,
-    handleUpdatePulledData,    
+    isViewerRole,  
     studyId,
     isPublishedOutdated,
     showVersion,
@@ -133,6 +125,8 @@ function GatorTaskControlPanelView(props) {
             releaseStatus={releaseStatus}
             studyId={studyId} 
             autoBindClickHandler={autoBindClickHandler}
+            handleExpandPanel={handleExpandPanel}
+            panelToggle={panelToggle} 
           />
           {isLoading ? (
             <HvLoading className={classes.loader} />

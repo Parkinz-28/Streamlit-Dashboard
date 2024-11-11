@@ -7,13 +7,14 @@ import { AccessData } from "@core/controlAccessIds";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { useSelector } from 'react-redux';
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
+import PropTypes from "prop-types";
 
 const useStyles = makeStyles((theme) => ({
   autoBindButton: {
     margin: "0px 10px 0px 10px",
     border: `1px solid ${theme.hv.palette.accent.acce1}`
   },
-  formulaButtonStyle: ({isFormulaGenerated}) => ({
+  formulaButtonStyle: ({ isFormulaGenerated }) => ({
     color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
     border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.accent.acce1}`,
     backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : "",
@@ -45,10 +46,10 @@ function AutoBindAndFormulas({
     <>
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="autoBind-gators"
-        onClick={()=>autoBindClickHandler()}
+        onClick={() => autoBindClickHandler()}
         variant="secondary"
         className={classes.autoBindButton}
-        startIcon={<img alt="" src={ICONS.AUTOBIND}/>}
+        startIcon={<img alt="" src={ICONS.AUTOBIND} />}
       >
         {t("AutoBind")}
       </HvButtonWrapper>
@@ -72,15 +73,20 @@ function AutoBindAndFormulas({
         {t("Formulas")}
       </HvButtonWrapper>
       {openFormulaDialog && (
-          <FormulasWindow
-            formulaWindowDisplay={openFormulaDialog}
-            updateFormulaWindowDisplay={setOpenFormulaDialog}
-            metaData={InputMetadata}
-            readOnly={readOnly}
-          />
+        <FormulasWindow
+          formulaWindowDisplay={openFormulaDialog}
+          updateFormulaWindowDisplay={setOpenFormulaDialog}
+          metaData={InputMetadata}
+          readOnly={readOnly}
+        />
       )}
     </>
   )
 }
 
 export default React.memo(AutoBindAndFormulas);
+
+AutoBindAndFormulas.propTypes = {
+  readOnly: PropTypes.bool,
+  autoBindClickHandler: PropTypes.func
+}

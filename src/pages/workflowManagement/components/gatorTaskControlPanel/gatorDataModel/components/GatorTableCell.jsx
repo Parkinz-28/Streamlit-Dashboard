@@ -29,6 +29,14 @@ import {
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import LargeViewModal from "../../dialog/LargeViewModal/LargeViewModal";
 import PropTypes from "prop-types";
+import FormulasWindow from "@components/formulaDialog/FormulasWindow";
+import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { convertBindingValueToString } from "@core/utilities/misc";
+import useSelectorRef from "@core/utilities/useSelectorRef";
+import useConfirmationService from "@core/utilities/useConfirmationService";
+import { useSearchParams } from 'react-router-dom';
+import { setSelectedNodeDetails,setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 
 const useStyles = makeStyles((theme) => ({
   tableRow: {
@@ -363,33 +371,93 @@ function GatorTableCell({
   paramIndex, 
   columnIndex, 
   nodeType, 
-  isPublished, 
   pulledStatus,
-  setOpenFormulaDialog,
-  boundedPathValue,
-  handleBindNavigation,
   handleBindingRightClick,
-  boundedValue,
   readOnly,
   handleBinidngBtnClick,
-  availableNodesForBinding
 }) {
 
   const { t } = useTranslation();
 
   const classes = useStyles();
   const dispatch = useDispatch();
+  const { displayDefaultConfirmation } = useConfirmationService();
   const [openLargeView, setOpenLargeView] = useState(false);
+  const [openFormulaDialog, setOpenFormulaDialog] = useState(false);
+  const [, setSearchParams] = useSearchParams();
+
 
   const boundFormulaValue = useSelector((state) => 
     state.gatorStore?.InputMetadata?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === cellKey)?.expressionValue
   );
   const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
   const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
+  const isPublished = useSelector((store) => store.workspaceStore.isPublished);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
+  const availableNodesForBinding = workSpaceNodes?.filter((e) => e?.id !== selectedTaskNodeDetails?.id);
+
+  const isAggregatorPanelDirtyRef = useSelectorRef((state) => state.gatorStore.IsAggreInputDirty);
 
   const sourceNodeId = resolveAliases(data?.value, inputMetaDataDetails, SOURCENODEID);
   const isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, availableNodesForBinding);
   const resolvedValue = resolveAlias(data?.value, inputMetaDataDetails?.aliases, true);
+
+    //get source node path 
+  const sourceNodeDetails = (item) => {
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+    const result = workSpaceNodes?.find((data) => {
+        return data?.id == aliaseData?.sourceNodeId;
+    });
+    return result;
+  };
+
+  //get the completed bounded path
+  const boundedPath = (item) => {
+    const result = sourceNodeDetails(item);
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+
+    const value = convertBindingValueToString(aliaseData?.sourceValue);
+    const hasValue = value === EMPTY_VAL ? "" : aliaseData?.sourceUnit
+    const displayName = aliaseData?.name || 
+    (aliaseData?.columnSourceDisplayName !== NULL && aliaseData?.columnSourceDisplayName ? aliaseData.columnSourceDisplayName : '') + 
+    (aliaseData?.sourceParamDisplayName ? (aliaseData?.columnSourceDisplayName !== NULL ? `.${aliaseData.sourceParamDisplayName}` : aliaseData.sourceParamDisplayName) : '');
+    return `${result?.data?.label}.${displayName}(${value} ${hasValue})`;
+  };
+
+  //get bounded values
+  const boundedValue = (item) => {
+    if (item?.isVectorGenerated) {
+        return item?.value;
+    }
+    let outPut;
+    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
+    outPut = convertBindingValueToString(aliaseData?.sourceValue);
+    return outPut;
+  };
+
+  const handleBindButtonNavigation = (selectedNodeData) => {
+    setSearchParams({
+        expand: selectedNodeData?.data?.label?.toLowerCase(),
+        id: selectedNodeData?.data?.id
+    });
+    dispatch(setSelectedNodeDetails(selectedNodeData));
+    dispatch(setAggregatorPanelDirty(false));
+    dispatch(setControlPanelDirty(false));
+  };
+
+  const handleBindValueNavigation = (e, item) => {
+      const selectedNodeData = sourceNodeDetails(item);
+
+      if (isAggregatorPanelDirtyRef.current) {
+          displayDefaultConfirmation({
+              message: "AggregatorDirtyWarningMsg",
+              onSubmitCallBackFn: () => handleBindButtonNavigation(selectedNodeData)
+          });
+      } else {
+        handleBindButtonNavigation(selectedNodeData);
+      }
+  };
 
   /*
   * handle keydown event, change focus to input field of prev / next row
@@ -588,6 +656,14 @@ function GatorTableCell({
           />
         </HvTypography>
       </HvTooltip>
+      {openFormulaDialog && (
+        <FormulasWindow
+          formulaWindowDisplay={openFormulaDialog}
+          updateFormulaWindowDisplay={setOpenFormulaDialog}
+          metaData={inputMetaDataDetails}
+          readOnly={readOnly}
+        ></FormulasWindow>
+      )}
     </>
   );
 
@@ -598,12 +674,12 @@ function GatorTableCell({
           className={getBindingButtonStyle()}
           title={
             <HvTypography className={classes.tooltipStyle}>
-              {boundedPathValue(data)}
+              {boundedPath(data)}
             </HvTypography>
           }
         >
           <HvTypography
-            onClick={(e) => handleBindNavigation(e, data)}
+            onClick={(e) => handleBindValueNavigation(e, data)}
             onContextMenu={(event) => {
               if (!readOnly) {
                 handleBindingRightClick(event, data, cellKey, param);
@@ -747,8 +823,8 @@ GatorTableCell.propTypes = {
   isPublished: PropTypes.bool,
   pulledStatus: PropTypes.string,
   setOpenFormulaDialog: PropTypes.func,
-  boundedPathValue: PropTypes.func,
-  handleBindNavigation: PropTypes.func,
+  boundedPath: PropTypes.func,
+  handleBindValueNavigation: PropTypes.func,
   handleBindingRightClick: PropTypes.func,
   boundedValue: PropTypes.func,
   readOnly: PropTypes.bool,

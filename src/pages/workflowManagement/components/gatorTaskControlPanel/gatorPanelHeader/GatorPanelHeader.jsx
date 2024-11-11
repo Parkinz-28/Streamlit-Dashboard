@@ -23,13 +23,10 @@ import {
 import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
-import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
-import NodeInfoTooltip from './components/NodeInfoTooltip';
 import PropTypes from "prop-types";
-import useGatorTaskControlPanel from "../useGatorTaskControlPanel";
-import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import ExportGatorTableToExcel from "../dialog/ExportGatorTableToExcel";
 import PanelHeaderDetails from "./components/PanelHeaderDetails";
 import AddRowsColumns from "./components/AddRowsColumns";
@@ -133,7 +130,8 @@ showVersion,
 isPublishedOutdated,
 releaseStatus,
 handleExpandPanel,
-autoBindClickHandler
+autoBindClickHandler,
+panelToggle, setPanelToggle
 }) {
   const { t } = useTranslation();
   const classes = useStyles({});
@@ -145,7 +143,6 @@ autoBindClickHandler
   const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
 
   const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
-  const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
 
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
@@ -156,7 +153,6 @@ autoBindClickHandler
   const {outdatedPopup, workSpaceId } = useSelector(getWorkSpaceSaveInfo);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [panelToggle, setPanelToggle] = useState(false);
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [openNewDataView, setOpenNewDataView] = useState(false);
@@ -193,9 +189,8 @@ autoBindClickHandler
   const handleUpdatePulledData = () => {
     if (pulledStatus === integratorStatus.Outdated) {
       setOpenNewDataView(true);
-    } else if (pulledStatus === integratorStatus.Outdated) {
-      setOpenNewDataView(true);
-    } else {
+    }
+    else {
       getUpdatedDataForIntegrator();
     }
   };
@@ -217,7 +212,6 @@ autoBindClickHandler
       dispatch(setIsAddOrDeleteCol(false));
     }
     else {
-      setPanelToggle(false);
       dispatch(controlPanelClose());
       dispatch(setSelectedNodeDetails({}));
       setSearchParams({})
@@ -512,5 +506,6 @@ GatorPanelHeader.propTypes = {
   handleExpandPanel: PropTypes.func,
   handlePanelClose: PropTypes.func,
   onDownloadClick: PropTypes.func,
-  autoBindClickHandler: PropTypes.func
+  autoBindClickHandler: PropTypes.func,
+  handleConfirmationModal: PropTypes.func
 };
