@@ -1,90 +1,18 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography
+    HvLoading, HvDialogContent, HvTypography, HvTimeAgo
 } from "@hitachivantara/uikit-react-core";
-import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
-const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
-        overflow: "hidden",
-        "& .HvDialog-paper": {
-            width: "500px",
-            height: "80%"
-        }
-    },
-    dialogTitle: {
-        paddingTop: "20px",
-        marginBottom: "20px",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    timeStyle: {
-        margin: "-36px 0px 4px 345px",
-        display: "flex"
-    },
-    timeStyleNoUser: {
-        margin: "-22px 0px 4px 345px",
-        display: "flex"
-    },
-    toolStyle: {
-        display: "flex"
-    },
-    sectionStyle: {
-        margin: "10px 0px 20px 0px"
-    },
-    lastSeenStyle: {
-        margin: "0px 0px 10px 0px"
-    },
-    borderStyle: {
-        display: "flex",
-        flexDirection: "row",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    loader: {
-        width: 500,
-        height: 395,
-    },
-    toolIconStyle: {
-        margin: "-32px 0px 20px 44px",
-    },
-    timeStamp: {
-        fontSize: "10px",
-        color: theme.hv.palette.atmosphere.atmo5
-    },
-    deleteIcon: {
-        margin: "10px 0px 7px 10px"
-    },
-    taskCreated: {
-        margin: "0px 5px 0px 24px"
-    },
-    taskName: {
-        display: "flex",
-        flexWrap: "wrap",
-        margin: "0 0 -15px 0px"
-    },
-    taskNameNoUser: {
-        display: "flex",
-        flexWrap: "wrap",
-        margin: "-20px 0px -15px 0px"
-    },
-    taskAttempt: {
-        padding: "1px 4px 1px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    emptyHistory:{
-        padding: "4px 20px 0px 20px",
-        lineHeight: "21px"
-    }
-}));
 
 
 const TaskHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
     const {
         taskData,
@@ -106,7 +34,7 @@ const TaskHistoryView = (props) => {
         const taskDate = task?.updated_at + "+00:00";
         return (
             <HvTypography className={styling.timeStyle} variant="vizTextDisabled">
-                <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} id="time-date"/>
+                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(taskDate).getTime()} id="time-date"/>
             </HvTypography>
         );
     };
@@ -126,17 +54,17 @@ const TaskHistoryView = (props) => {
         const isTaskInclude = isWorkSpaceOrDuplicate ? t("TaskInclude") : isTaskCopied;
         const renderAggregatorMessage = isWorkSpaceOrDuplicate ? t("AggregatorInclude") : t("GatorTaskCreated");
         return (   
-            <div className={styling.sectionStyle}>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+            <div className={styling. TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <img alt="" src={nodeAddedIcon} />
                 </HvTypography>
                 {
                     !isUserDisplay && renderUserName(task)
                 }
                 <HvTypography className={isUserDisplay ? styling.timeStyleNoUser : styling.timeStyle} variant="vizTextDisabled">
-                    <HvTimeAgo className={styling.timeStamp} timestamp={taskDate} />
+                    <HvTimeAgo className={`${styling.timeStamp} ${isUserDisplay && styling.timeNoUser}`} timestamp={new Date(taskDate).getTime()} />
                 </HvTypography>
-                <HvDialogContent className={isUserDisplay ? styling.taskNameNoUser : styling.taskName}>
+                <HvDialogContent className={isUserDisplay ? styling. TaskHistoryTaskNameNoUser : styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {taskComponentName !== AGGREGATOR[1] ? isTaskInclude : renderAggregatorMessage}
                     </HvTypography>
@@ -152,13 +80,13 @@ const TaskHistoryView = (props) => {
 
     const renderSaveDraft = (task) => {
         return (
-            <div className={styling.sectionStyle}>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+            <div className={styling. TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     {taskComponentName !== AGGREGATOR[1] ? <Save /> : <Edit />}
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }
-                <HvDialogContent className={styling.taskName}>
+                <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {taskComponentName !== AGGREGATOR[1] ? t("SavedNewDraft") : t("AGGSaveDraft")}
                     </HvTypography>
@@ -176,13 +104,13 @@ const TaskHistoryView = (props) => {
 
     const renderDiscardDraft = (task) => {
         return (
-            <div className={styling.sectionStyle}>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+            <div className={styling. TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <img alt="" className={styling.deleteIcon} src={ICONS.DELETEFILE} />
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }
-                <HvDialogContent className={styling.taskName}>
+                <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {t("DiscardedDraft")}
                     </HvTypography>
@@ -196,13 +124,13 @@ const TaskHistoryView = (props) => {
 
     const renderCalculated = (task) => {
         return (
-            <div className={styling.sectionStyle}>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+            <div className={styling. TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <Play />
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }
-                <HvDialogContent className={styling.taskName}>
+                <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {t("Calculated")}
                     </HvTypography>
@@ -216,13 +144,13 @@ const TaskHistoryView = (props) => {
 
     const renderNewCalculation = (task) => {
         return (
-            <div className={styling.sectionStyle}>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+            <div className={styling. TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <Add />
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }
-                <HvDialogContent className={styling.taskName}>
+                <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {t("CreatedNewCalculation")}
                     </HvTypography>
@@ -236,13 +164,13 @@ const TaskHistoryView = (props) => {
 
     const renderMarkCompleted = (task) => {
         return (
-            <div className={styling.sectionStyle}>
-                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+            <div className={styling. TaskHistorySectionStyle}>
+                <HvTypography className={styling.TaskHistoryToolStyle} variant="vizTextDisabled">
                     <img alt="" src={ICONS.MARKICON} />
                 </HvTypography>
                 { renderUserName(task) }
                 { renderTaskDate(task) }
-                <HvDialogContent className={styling.taskName}>
+                <HvDialogContent className={styling. TaskHistoryTaskName}>
                     <HvTypography className={styling.taskCreated}>
                         {t("MarkedCompleted")}
                     </HvTypography>
@@ -272,7 +200,7 @@ const TaskHistoryView = (props) => {
                 <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!taskResponse && taskInitialData > 0 &&
-                <HvDialogContent>
+                <HvDialogContent indentContent className={styling.contentStyle}>
                     {taskData?.filter(task => taskLastSeen < task?.audit_id)?.map((task) => renderRespectiveTasks(task))}
                     {taskData?.filter(task => taskLastSeen < task?.audit_id).length > 0 && (
                         <img alt="" className={styling.lastSeenStyle} src={ICONS.LASTSEEN}></img>
@@ -280,7 +208,7 @@ const TaskHistoryView = (props) => {
                     {taskData?.filter(task => taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(task))}
                 </HvDialogContent>}
             {!taskResponse && taskInitialData === 0 &&
-                <HvDialogContent>
+                <HvDialogContent indentContent className={styling.dialogContent}>
                     {taskData?.map((task) => renderRespectiveTasks(task))}
                 </HvDialogContent>
             }

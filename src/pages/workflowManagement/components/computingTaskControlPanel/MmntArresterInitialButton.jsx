@@ -1,6 +1,5 @@
 import React from 'react';
-import { HvTypography } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
@@ -14,40 +13,46 @@ import { projectStatus } from "@core/enums";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
 import { AccessData } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  buttonsWrapper: {
+const styles ={
+  buttonsWrapper: css({
     display: "flex",
     width: "98%",
     justifyContent: "center",
     marginRight: "10px",
     alignItems: "center",
     flexFlow: "column",
-  },
-  buttonsHeight: {
+  }),
+  buttonsHeight: css({
     height: "89%",
-  },
-  buttonsCenter: {
+  }),
+  buttonsCenter: css({
     height: "50%",
-  },
-  tableIcon: {
+  }),
+  tableIcon: css({
     marginLeft: 8,
     marginRight: 8,
-  },
-  buttonsGroup: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  buttonsGroup: css({
+    backgroundColor: theme.colors.atmo2,
     marginBottom: "10px",
-  },
-  generateTable: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
+  }),
+  generateTable: css({
+    border: `1px solid ${theme.colors.primary}`,
     borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce2}`,
+    color: theme.colors.primary,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      border: `1px solid ${theme.colors.primary}`,
       borderRadius: 2,
     },
-  },
-}));
+    "& .HvButton-startIcon":{
+      marginLeft: "0px",
+      marginRight: "-5px",
+      width: 32
+    }
+  }),
+};
 
 const MmntArresterInitialButton = ({
     panelToggle,
@@ -73,7 +78,7 @@ const MmntArresterInitialButton = ({
     const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   
-    const classes = useStyles();
+    const classes = styles;
     const isAddParameterButtonVisible = MMT_TASKID.includes(taskId) || modelData.input === null;
     const isGenerateTableButtonVisible = arresterTaskIdExists(studyResourceGroupId);
     const isProjectArchived = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase() || isPublished;
@@ -84,7 +89,7 @@ const MmntArresterInitialButton = ({
     const buttonProps = isAddParameterButtonVisible
       ? {
           id: "MMnT-add-parameter",
-          category: "ghost",
+          category: "secondaryGhost",
           onClick: onAddParameterClick,
           startIcon: <Add />,
           iconSrc: ICONS.ATTHERATE,
@@ -96,7 +101,7 @@ const MmntArresterInitialButton = ({
       : isGenerateTableButtonVisible
       ? {
           id: "generate-table-btn",
-          category: "secondary",
+          category: "secondaryGhost",
           disabled: !hasAccess,
           onClick: onGenerateTableClick,
           iconSrc: ICONS.TABLE,

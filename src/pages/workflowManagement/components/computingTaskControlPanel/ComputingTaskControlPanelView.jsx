@@ -2,7 +2,6 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import { makeStyles } from "@mui/styles";
 import Popper from "@mui/material/Popper";
 import {
   HvTypography,
@@ -12,6 +11,7 @@ import {
   HvTooltip,
   HvLoading,
   HvSwitch,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
@@ -54,6 +54,7 @@ import HarmonicsOutputDataModel from "../../../workflowManagement/components/com
 import MmntArresterInitialButton from "./MmntArresterInitialButton";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 import AddSourcesComponent from "../fileControlPanel/components/AddSourcesComponent";
 function ComputingTaskControlPanelView(props) {
   const {
@@ -169,22 +170,24 @@ function ComputingTaskControlPanelView(props) {
         !MMT_TASKID?.includes(taskId) &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
-
-  const useStyles = makeStyles((theme) => ({
-    vectorgeneratedStyle: {
+        
+  const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
+  const isNotvalidateVectorGeneratorFlag = `1px solid ${theme.colors.secondary}`
+  const styles = {
+    vectorgeneratedStyle: css({
       "&:hover": {
         backgroundColor: `${isVectorGenerated
-            ? theme.hv.palette.semantic.sema7
-            : theme.hv.palette.atmosphere.atmo2
+            ? theme.colors.neutral_20
+            : theme.colors.atmo2
           }`,
       },
-      color: `${isVectorGenerated ? theme.hv.palette.accent.acce2 : ""}`,
+      color: `${isVectorGenerated ? theme.colors.primary : ""}`,
       margin: "5px",
-      backgroundColor: `${isVectorGenerated ? theme.hv.palette.semantic.sema7 : ""}`,
-      border: `${validateVectorGeneratorFlag ? `1px solid ${theme.hv.palette.accent.acce3}` :  `1px solid ${theme.hv.palette.accent.acce1}` }`,
+      backgroundColor: `${isVectorGenerated ? theme.colors.neutral_20 : ""}`,
+      border: `${validateVectorGeneratorFlag ? isValidateVectorGeneratorFlag :  isNotvalidateVectorGeneratorFlag }`,
       cursor: `${currentExecutingStatus(nodeStatus) || !isVectorValidationRequired ? 'not-allowed' : 'pointer'}`
-    },
-    panelRoot: {
+    }),
+    panelRoot: css({
       position: "fixed",
       bottom: 0,
       height: "calc(100% / 2.5)",
@@ -193,172 +196,172 @@ function ComputingTaskControlPanelView(props) {
       borderTopLeftRadius: 4,
       borderTopRightRadius: 4,
       width: "100%",
-    },
-    panelHeader: {
+    }),
+    panelHeader: css({
       display: "flex",
-      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-      padding: 5,
+      borderBottom: `2px solid ${theme.colors.atmo3}`,
+      padding: "5px !important",
       maxWidth: "100%",
-    },
-    nodeImage: {
+    }),
+    nodeImage: css({
       paddingRight: 5,
-    },
-    title: {
+    }),
+    title: css({
       display: "flex",
       alignItems: "center",
-    },
-    expanded: {
+    }),
+    expanded: css({
       height: "calc(100vh - 109px)",
       "@media (max-width: 900px)":{
         height: "calc(100vh - 159px)",
       },
-    },
-    nodeTileStyle: {
+    }),
+    nodeTileStyle: css({
       fontSize: 14,
       fontWeight: "bold",
-    },
-    alignRight: {
+    }),
+    alignRight: css({
       marginLeft: "auto",
-    },
-    popperStyle: {
+    }),
+    popperStyle: css({
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
       padding: 15,
       borderRadius: 4,
       width: 255,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    },
-    taskGroupTitle: {
+      backgroundColor: theme.colors.atmo1,
+    }),
+    taskGroupTitle: css({
       paddingBottom: "10px",
       marginRight: "5px"
-    },
-    versionGroup: {
+    }),
+    versionGroup: css({
       paddingTop: "10px",
-    },
-    inputOutputContainer: {
+    }),
+    inputOutputContainer: css({
       width: "100%",
       margin: 0,
       overflow: "hidden",
       height: "calc(100% - 50px)",
       display: "flex",
       paddingBottom: "5px",
-    },
-    inputOutputItem: {
+    }),
+    inputOutputItem: css({
       width: "100%",
       "&:first-child": {
-        borderRight: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+        borderRight: `2px solid  ${theme.colors.atmo3}`,
       },
-    },
-    inputOutputHeader: {
+    }),
+    inputOutputHeader: css({
       display: "flex",
       alignItems: "center",
-      borderBottom: `2px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+      borderBottom: `2px solid  ${theme.colors.atmo3}`,
       height: "46px",
       padding: "0 5px",
-    },
-    inputOutputContent: {
+    }),
+    inputOutputContent: css({
       overflow: "auto",
       height: "calc(100% - 34px)",
-    },
-    loader: {
+    }),
+    loader: css({
       height: "100%",
-    },
-    calculateAlign: {
+    }),
+    calculateAlign: css({
       marginLeft: "auto",
       display: "flex",
-    },
-    executionStatusBorder: {
-      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+    }),
+    executionStatusBorder: css({
+      backgroundColor: theme.colors.primary,
       height: 3,
-    },
-    switchStyle: {
+    }),
+    switchStyle: css({
       margin: "0px 10px",
       paddingTop: "8px",
-    },
-    outputToggle: {
+    }),
+    outputToggle: css({
       marginLeft: "auto",
       display: "flex",
-    },
-    formulaButtonStyle: {
+    }),
+    formulaButtonStyle: css({
       margin: "0px 10px 0px 10px",
-    },
-    formulaButtonTextStyles: {
+    }),
+    formulaButtonTextStyles: css({
       margin: "5px 10px 0px -5px",
-    },
+    }),
     
-    formulaGeneratedStyles: {
+    formulaGeneratedStyles: css({
       "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.sema7,
+        backgroundColor: theme.colors.neutral_20,
       },
-      color: theme.hv.palette.accent.acce2,
+      color: theme.colors.primary,
       margin: "5px 10px 0px -5px"
-    },
-    formulaBtnErrorGeneratedStyles:{
-      border: `1px solid ${theme.hv.palette.accent.acce3}`
-    },
-    expandedWithBanner:{
+    }),
+    formulaBtnErrorGeneratedStyles:css({
+      border: `1px solid ${theme.colors.brand}`
+    }),
+    expandedWithBanner:css({
       height: "calc(100vh - 163px)",
       "@media (max-width: 900px)":{
         height: "calc(100vh - 211px)",
       },
-    },
-    generateTable: {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+    }),
+    generateTable: css({
+      border: `1px solid ${theme.colors.primary}`,
       borderRadius: 2,
-      color: `${theme.hv.palette.accent.acce2}`,
+      color: theme.colors.primary,
       "&:hover": {
-        border: `1px solid ${theme.hv.palette.accent.acce2}`,
+        border: `1px solid ${theme.colors.primary}`,
         borderRadius: 2,
       },
-    },
-    tableIcon: {
+    }),
+    tableIcon: css({
       marginLeft: 8,
       marginRight: 8,
-    },
-    discardBtn: {
+    }),
+    discardBtn: css({
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo2}`,
+        backgroundColor: theme.colors.atmo2,
       },
-    },
-    arresterTableButton: {
+    }),
+    arresterTableButton: css({
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.semantic.sema7}`,
+        backgroundColor: theme.colors.neutral_20,
       },
-      color: `${theme.hv.palette.accent.acce2}`,
+      color: theme.colors.primary,
       margin: "5px",
-      backgroundColor: `${theme.hv.palette.semantic.sema7}`,
-    },
-    validationErrorStyle:{
-        backgroundColor: theme.hv.palette.semantic.sema9,
+      backgroundColor: theme.colors.neutral_20,
+    }),
+    validationErrorStyle:css({
+        backgroundColor: theme.colors.negative_20,
         "&:hover":{
-          backgroundColor: theme.hv.palette.semantic.sema9,
+          backgroundColor: theme.colors.negative_20,
         },
         marginRight: "7px"
-    },
-    autoBindButton: {
+    }),
+    autoBindButton: css({
       margin: "5px 10px 0px 10px",
-      border: `1px solid ${theme.hv.palette.accent.acce1}`
-    },
-    showCTLDownload: {
+      border: `1px solid ${theme.colors.secondary}`
+    }),
+    showCTLDownload: css({
       display: 'flex',
-      color: theme.hv.palette.accent.acce2,
+      color: theme.colors.primary,
       marginRight: '10px',
       cursor: 'pointer'
-    },
-    downloadImg: {
+    }),
+    downloadImg: css({
       marginRight: '10px'
-    },
-    fileNumber: {
-      color: theme.hv.palette.accent.acce1,
+    }),
+    fileNumber: css({
+      color: theme.colors.secondary,
       paddingRight: '10px'
-    },
-    autoBindText: {
+    }),
+    autoBindText: css({
       fontSize:'12px',
       fontWeight:600,
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       paddingLeft:'5px'
-    }
-  }));
-  const classes = useStyles();
+    })
+  };
+  const classes = styles;
   const { t } = useTranslation();
   const { urlProjectId } = useParams();
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
@@ -406,7 +409,7 @@ function ComputingTaskControlPanelView(props) {
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={currentExecutingStatus(nodeStatus)}
           id="autobind-btn"
-          variant="secondary"
+          variant="secondarySubtle"
           className={classes.autoBindButton}
           onClick={() => {
             autoBindClickHandler();
@@ -438,7 +441,7 @@ function ComputingTaskControlPanelView(props) {
             }
           }}
           id="vector-generator-btn"
-          category="semantic"
+          variant="semantic"
           className={classes.vectorgeneratedStyle}
           startIcon={
             isVectorGenerated ? (
@@ -465,7 +468,7 @@ function ComputingTaskControlPanelView(props) {
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
           id="formula-btn"
           onClick={() => displayFormulaDialogWindow()}
-          variant="secondary"
+          variant="secondaryGhost"
           startIcon={
             <img
               alt=""
@@ -490,7 +493,7 @@ function ComputingTaskControlPanelView(props) {
     return !isArchivedOrPublished && arresterTaskIdExists(studyResourceGroupId) &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Success || currentExecutingStatus(nodeStatus)}
-          variant="secondary"
+          variant="secondarySubtle"
           startIcon={
             <img
               alt=""
@@ -639,7 +642,7 @@ function ComputingTaskControlPanelView(props) {
                 {label}
               </HvTypography>
               <HvButton
-                category="semantic"
+                variant="semantic"
                 icon
                 aria-label="Info"
                 onMouseLeave={handleClickInfoLeave}
@@ -665,12 +668,12 @@ function ComputingTaskControlPanelView(props) {
                 ]}
               >
                 <HvTypography
-                  variant="highlightText"
+                  variant="label"
                   className={classes.taskGroupTitle}
                 >
                   {t("DerivedFrom")}: {taskName} {t("v")}{versionNum?.task?.ts_version}
                 </HvTypography>
-                <HvTypography variant="normalText">
+                <HvTypography variant="body">
                   {description}
                 </HvTypography>
                 <HvTypography
@@ -690,7 +693,7 @@ function ComputingTaskControlPanelView(props) {
                   (isInputsHasAnyValidationErrors ||
                     validateVectorGeneratorFlag ||
                     hasFormulaErrors(inputMetaDataDetails)) ? (
-                  <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} id="warning" category="semantic" className={classes.validationErrorStyle}>
+                  <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} id="warning" variant="semantic" className={classes.validationErrorStyle}>
                     <Fail />
                     <HvTypography>
                       {t("ValidationError")}
@@ -706,7 +709,7 @@ function ComputingTaskControlPanelView(props) {
                     <HvButtonWrapper {...AccessData.controlPanelDiscardDraftBtn}
                       id={"discard-draft-btn"}
                       className={classes.discardBtn}
-                      category="semantic"
+                      variant="semantic"
                       onClick={() => {
                         onDiscardDraftClick();
                         if (outputToggle) {
@@ -714,10 +717,10 @@ function ComputingTaskControlPanelView(props) {
                         }
                       }}
                     >
-                      <Close iconSize="XS" />
+                      <Close size="XS" />
                       <HvTypography
                         id={"discard-draft-btn-text"}
-                        variant={"highlightText"}
+                        variant="label"
                         className=""
                       >
                         {t("DiscardDraft")}
@@ -728,7 +731,7 @@ function ComputingTaskControlPanelView(props) {
                   MCPCREEPAGE_SYMMETRICAL_TASKIDS.includes(taskId) ? (
                   <HvButton
                     onClick={() => handleCreepageVoltageSLD()}
-                    variant="secondary"
+                    variant="secondaryGhost"
                     id="creepageVoltageSLDBtn"
                   >
                     {t("creepageVoltageSLD")}

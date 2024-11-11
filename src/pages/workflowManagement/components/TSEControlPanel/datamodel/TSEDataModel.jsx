@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
-import useStyles from "./groupstyles";
+import styles from "./groupstyles";
 
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Add, Delete } from "@hitachivantara/uikit-react-icons";
@@ -19,7 +19,7 @@ import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 
 function TSEDataModel() {
-  const styling = useStyles();
+  const styling = styles;
   const dispatch = useDispatch();
   const InputGroups = useSelector((state) => state.workspaceStore.canvas.selectedNode?.Input?.Input_jsonb);
 
@@ -197,10 +197,11 @@ function TSEDataModel() {
                         }
                         {canDeleteGroup && groups.length > 1 && !makeHide &&
                           <HvButtonWrapper {...AccessData.inputPanelAccess}
+                            icon
                             andAccess={makeInActive}
                             id="delete-group-btn"
-                            endIcon={<Delete semantic="sema4" />}
-                            variant="secondaryGhost"
+                            endIcon={<Delete color="negative" />}
+                            variant="negativeGhost"
                             onClick={(evt) =>deleteSubGroup(evt,group.order,keyPath, group?.actions?.delete.reorder_groups)}
                           ></HvButtonWrapper>
                         }

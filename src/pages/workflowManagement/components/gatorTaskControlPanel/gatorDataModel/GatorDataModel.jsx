@@ -1,11 +1,11 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useGatorDataModel from "./useGatorDataModel";
 import { ICONS } from "@assets/icons/icons";
 import {
   HvTypography,
   HvTooltip,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
@@ -19,6 +19,7 @@ import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import DeleteIcon from "./DeleteIcon";
 import { HvDropDownMenuWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
 function GatorDataModel(props) {
   const {
@@ -59,40 +60,40 @@ function GatorDataModel(props) {
   } = useGatorDataModel(props);
 
   let { readOnly, pulledStatus, nodeType } = props;
-  const useStyles = makeStyles((theme) => ({
-    tableRow: {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+  const styles = {
+    tableRow: css({
+      border: `1px solid ${theme.colors.atmo4}`,
       padding: 0,
       width: '243px',
       transform: "scale(0.97)"
-    },
-    firstColumn: {
+    }),
+    firstColumn: css({
       textAlign: "left",
       minWidth: "120px",
       fontSize: "14px",
       position: "sticky",
       top: 0,
       left: 0,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      backgroundColor: theme.colors.atmo1,
       zIndex: 2,
       paddingLeft: 7,
-    },
-    inputOutputContainer: {
+    }),
+    inputOutputContainer: css({
       marginTop: "5px",
       overflowX: "auto",
       height: "calc(100% - 52px)",
-    },
-    gatorTable: {
+    }),
+    gatorTable: css({
       borderSpacing: "7px",
       marginTop: -7,
       marginLeft: "auto",
       marginRight: "auto",
-    },
-    parameterDisplayName: {
+    }),
+    parameterDisplayName: css({
       flex: "auto",
       display: "flex",
       alignItems: "center",
-      "& .HvTypography-normalText": {
+      "& .HvTypography-body": {
         width: "225px",
         fontSize: "14px",
         fontWeight: 400,
@@ -100,35 +101,35 @@ function GatorDataModel(props) {
         textOverflow: "ellipsis",
         paddingLeft: "7px",
       },
-    },
-    columnDisplayName: {
+    }),
+    columnDisplayName: css({
       fontSize: "14px",
       fontWeight: 600,
       lineHeight: "21px",
       letterSpacing: "0.36px",
-    },
-    headerStyle: {
+    }),
+    headerStyle: css({
       position: "sticky",
       left: 0,
       zIndex: 1,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    },
-    columnTr: {
+      backgroundColor: theme.colors.atmo1,
+    }),
+    columnTr: css({
       position: "sticky",
       top: 0,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      backgroundColor: theme.colors.atmo1,
       zIndex: 1,
       overflow: "auto",
-    },
-    ColumnStyle: {
+    }),
+    ColumnStyle: css({
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
-    },
-    FontColStyle: {
-      color: theme.hv.palette.accent.acce3,
-    },
-    deleteColStyle: {
+    }),
+    FontColStyle: css({
+      color: theme.colors.brand,
+    }),
+    deleteColStyle: css({
       "& .HvListItem-gutters": {
         display: "flex",
         alignItems: "center",
@@ -136,13 +137,13 @@ function GatorDataModel(props) {
       "& .HvListItem-startAdornment": {
         padding: "0px",
       },
-    },
-    deleteIcon: {
+    }),
+    deleteIcon: css({
       width: "11rem",
       "& .HvListItem-disabled": {
-        color: theme.hv.palette.atmosphere.atmo5,
+        color: theme.colors.secondary_60,
         "& .HvTypography-selectedNavText ": {
-          color: theme.hv.palette.atmosphere.atmo5,
+          color: theme.colors.secondary_60,
         },
       },
       "& .HvListItem-gutters": {
@@ -152,26 +153,26 @@ function GatorDataModel(props) {
       "& .HvListItem-startAdornment": {
         padding: "0px",
       },
-    },
-    typoText:{
+    }),
+    typoText:css({
       flex:1
-    },
-    rightContents: {
+    }),
+    rightContents: css({
       display:'flex',
       alignItems:'center'
-    },
-    autoBindIcon: {
+    }),
+    autoBindIcon: css({
       cursor:'pointer'
-    },
-    bindingBtn: {
+    }),
+    bindingBtn: css({
       minWidth:'32px',
       padding:'0px',
       "&:hover": {
-        background: theme.hv.palette.accent.acce7
+        background: theme.colors.atmo3
       },
-    }
-  }));
-  const classes = useStyles();
+    })
+  };
+  const classes = styles;
   const { t } = useTranslation();
 
   const parameters = gatorData.parameters;
@@ -197,7 +198,7 @@ function GatorDataModel(props) {
                     <div className={classes.rightContents}>
                       {!readOnly && (
                         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
-                          variant="ghost"
+                          variant="secondaryGhost"
                           onClick={() => autoBindClickHandler(column)}
                           className={classes.bindingBtn}
                         >

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useDispatch, useSelector } from "react-redux";
 import { t } from "i18next";
 import {
@@ -19,6 +18,7 @@ import {
   HvTooltip,
   HvLoading,
   HvWarningText,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "@assets/icons/icons";
@@ -34,20 +34,21 @@ import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { getActualValue } from "@core/services/executionService/ArresterUtils";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  firstLayout: {
+const styles = {
+  firstLayout: css({
     display: "flex",
     flexDirection: "row",
     height: "auto",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    border: `1px solid ${theme.colors.atmo3}`,
     borderRadius: 4,
     boxSizing: "border-box",
     justifyContent: "flex-start",
     flexWrap: "wrap",
     padding: 8,
-  },
-  titleStyle: {
+  }),
+  titleStyle: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -56,12 +57,12 @@ const useStyles = makeStyles((theme) => ({
     height: 32,
     justifyContent: "flex-end",
     marginTop: 10,
-  },
-  title: {
+  }),
+  title: css({
     width: 100.89,
     height: 18,
-  },
-  root: {
+  }),
+  root: css({
     display: "flex",
     flexWrap: "wrap",
     "&>span": {
@@ -70,10 +71,10 @@ const useStyles = makeStyles((theme) => ({
       margin: "12px",
       textAlign: "center",
       borderRadius: "4px",
-      background: theme.hv.palette.atmosphere.atmo1,
+      background: theme.colors.atmo1,
     },
-  },
-  inputStyle: {
+  }),
+  inputStyle: css({
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -82,7 +83,7 @@ const useStyles = makeStyles((theme) => ({
     height: 53,
     marginRight: 8,
     borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce1}`,
+    color: theme.colors.secondary,
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
@@ -91,8 +92,8 @@ const useStyles = makeStyles((theme) => ({
       width: 'auto',
       marginRight: 8,
     }
-  },
-  input: {
+  }),
+  input: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -100,12 +101,12 @@ const useStyles = makeStyles((theme) => ({
     width: 'auto',
     height: 32,
     borderRadius: 2,
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     textAlign: "right",
       marginLeft: 0,
       marginRight: 0
-  },
-  dropDown: {
+  }),
+  dropDown: css({
     display: "flex",
     marginRight: 8,
     flexDirection: "column",
@@ -114,7 +115,7 @@ const useStyles = makeStyles((theme) => ({
     width: 225,
     height: 53,
     "& .HvBaseInput-inputRoot":{
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
     },
     "& .HvBaseInput-inputBorderContainer": {
       width: 'unset',
@@ -125,8 +126,8 @@ const useStyles = makeStyles((theme) => ({
     "&.HvBaseDropdown-anchor":{
       width: "unset"
     }
-  },
-  label: {
+  }),
+  label: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "flex-start",
@@ -134,30 +135,30 @@ const useStyles = makeStyles((theme) => ({
     gap: 10,
     width: 190.5,
     height: 19,
-  },
-  loader: {
+  }),
+  loader: css({
     height: "100%",
-  },
-  rootHeaderTableRow: {
+  }),
+  rootHeaderTableRow: css({
     height: "32px !important"
-  },
-  rootTableHeaderAlign: {
+  }),
+  rootTableHeaderAlign: css({
     verticalAlign: "bottom",
     border: "0 !important",
     paddingLeft: 5,
     paddingBottom: 5,
     minWidth: 23,
     height: "20px !important",
-    background: theme.hv.palette.atmosphere.atmo3,
+    background: theme.colors.atmo3,
     "&:first-child": {
       width: 10,
     },
     "& .HvTableHeader-headerContent":{
       justifyContent: 'right',
     }
-  },
-  bodyTableCell: {
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  }),
+  bodyTableCell: css({
+    borderRight: `1px solid ${theme.colors.atmo3}`,
     lineHeight: 0,
     padding: 0,
     textAlign: "right",
@@ -165,43 +166,43 @@ const useStyles = makeStyles((theme) => ({
       display: "flex",
       justifyContent: "center",
     },
-  },
-  currentSharingButtonStyles: {
+  }),
+  currentSharingButtonStyles: css({
     position: "relative",
     height: 34,
     display: 'flex',
     marginTop: 19,
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+      border: `1px solid ${theme.colors.secondary}`,
     },
-  },
-  regenerateTable: {
+  }),
+  regenerateTable: css({
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
     padding: 0,
     height: 260,
-  },
-  generateTable: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
+  }),
+  generateTable: css({
+    border: `1px solid ${theme.colors.primary}`,
     borderRadius: 2,
-    color: `${theme.hv.palette.accent.acce2}`,
+    color: theme.colors.primary,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
+      border: `1px solid ${theme.colors.primary}`,
       borderRadius: 2,
-      backgroundColor: `${theme.hv.palette.accent.acce5}`,
+      backgroundColor: theme.colors.primarySubtle,
     },
-  },
-  iconStyle: {
+  }),
+  iconStyle: css({
     width: "40px",
     height: "50px",
     marginTop: "50px",
     marginBottom: "30px",
-  },
-  warningStyle: {
-    "& .HvTypography-normalText": {
+  }),
+  warningStyle: css({
+    "& .HvTypography-body": {
       fontSize: "11.25px",
     },
     "& .HvWarningText-topBorder": {
@@ -209,23 +210,23 @@ const useStyles = makeStyles((theme) => ({
       margin: 0,
       height: 25
     },
-  },
-  radioButton: {
+  }),
+  radioButton: css({
     display: "flex",
     justifyContent: "center",
-  },
-  urefMinStyles: {
+  }),
+  urefMinStyles: css({
     display: "flex",
     flexDirection: "row",
     paddingTop: 8,
     paddingBottom: 8,
-  },
-  urefMinLabel: {
+  }),
+  urefMinLabel: css({
     fontWeight: 600,
     fontSize: 12,
     paddingRight: "0.5rem",
-  },
-  cellData: {
+  }),
+  cellData: css({
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
@@ -235,8 +236,8 @@ const useStyles = makeStyles((theme) => ({
     display: "grid",
     alignItems: "center",
     padding: "0px 5px",
-  },
-  validationError: {
+  }),
+  validationError: css({
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
@@ -245,22 +246,22 @@ const useStyles = makeStyles((theme) => ({
       position: "relative",
       top: 7,
     },
-  },
-  loaderStyle: {
+  }),
+  loaderStyle: css({
     height: '200px',
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'center',
-  },
-  tableRadioButton: {
+  }),
+  tableRadioButton: css({
     height: "30px !important",
     padding: "0px 5px",
-  },
-  tablePaginationRoot: {
+  }),
+  tablePaginationRoot: css({
     marginTop: 0,
     marginBottom: 16,
   "&.HvPagination-root .HvPagination-pageSizeInputRoot":{
-    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     height: 35
   },
   "& .HvPagination-pageNavigator":{
@@ -269,19 +270,19 @@ const useStyles = makeStyles((theme) => ({
   "& .HvPagination-pageInfo":{
     height: 35
   }
-  },
-  inputroot: {
+  }),
+  inputroot: css({
     "&.HvBaseInput-inputRoot":{
       width: 'auto'
     }
-  },
-  pagiRoot: {
+  }),
+  pagiRoot: css({
     "& .HvBaseInput-root":{
     "& .HvBaseInput-inputBorderContainer":{
       display: "none"
     }}
-  }, 
-  readonlyInput: {
+  }), 
+  readonlyInput: css({
     border: 'none',
     display: "flex",
     flexDirection: "row",
@@ -293,8 +294,8 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: 0,
       width: "50%"
     },
-  },
-  readonlyInputStyle: {
+  }),
+  readonlyInputStyle: css({
     width: '11%',
     display: "flex",
     flexDirection: "column",
@@ -303,28 +304,28 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-inputRoot": {
       boxShadow: 'none'
     }
-  },
-  readonly: {
+  }),
+  readonly: css({
     width: '100%'
-  },
-  displayName: {
+  }),
+  displayName: css({
     fontWeight: 600,
-  },
-  tableContainer: {
+  }),
+  tableContainer: css({
     maxHeight: 360,
     paddingBottom: 8,
-  },
-  tableBorder:{
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-  },
-  arresterTypeInput: {
+  }),
+  tableBorder:css({
+    borderLeft: `1px solid ${theme.colors.atmo3}`,
+  }),
+  arresterTypeInput: css({
     "& .HvBaseInput-inputRoot": {
       boxShadow: 'none'
     }
-  },
-}));
+  }),
+};
 const SecondTableSelector = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const dispatch = useDispatch();
   const {
     updateValueForCurrentSharingParam,
@@ -620,7 +621,7 @@ const SecondTableSelector = (props) => {
         <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess= {isPublished}
           id="current-sharing-btn"
           className={classes.currentSharingButtonStyles}
-          category="secondary"
+          variant="secondarySubtle"
           onClick={() => {
             props.handleCurrentSharing();
           }}
@@ -701,7 +702,7 @@ const SecondTableSelector = (props) => {
           <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
           <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
             id="regenerateTableBtn"
-            category="secondary"
+            variant="secondarySubtle"
             classes={{ secondary: classes.generateTable }}
             onClick={() => {
               setCheckedIndex(null);

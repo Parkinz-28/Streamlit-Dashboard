@@ -1,65 +1,64 @@
 import React from "react";
 import useHarmonicsOutputDataModel from "./useHarmonicsOutputDataModel";
 import { useTranslation } from "react-i18next";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvTypography, theme, HvLoading } from "@hitachivantara/uikit-react-core";
 import { taskExecutionStatus } from "@core/enums";
-import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Doc } from "@hitachivantara/uikit-react-icons";
-import { HvLoading } from "@hitachivantara/uikit-react-core";
 import { MAT_FILES } from "@core/constants";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-    contentStyle: {
+const styles = {
+    contentStyle: css({
       marginTop: "3%",
       marginLeft: "35%",
       fontWeight: "200" 
-     },
-     buttonStyle: {
+     }),
+     buttonStyle: css({
         marginTop: 90,
         marginLeft: 320,
-        border: `1px solid ${theme.hv.palette.accent.acce6}`,
+        border: `1px solid ${theme.colors.primary}`,
         borderRadius: "2px"
-    },
-    iconStyle: {
+    }),
+    iconStyle: css({
         marginTop: "10%",
         marginLeft: "45%"   
-    },
-    buttonTextStyles: {
-        color: theme.hv.palette.accent.acce8,
-    },
-    panelstyle: {
+    }),
+    buttonTextStyles: css({
+        color: theme.colors.secondary_60,
+    }),
+    panelstyle: css({
         marginTop: "30%",
         marginLeft: "45%"
-    },
-    panelButtonstyle: {
+    }),
+    panelButtonstyle: css({
         marginTop: 30,
         marginLeft: 310,
-        border: `1px solid ${theme.hv.palette.accent.acce6}`,
+        border: `1px solid ${theme.colors.primary}`,
         borderRadius: "2px"
-    },
-    fileNameDisplay: {
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    }),
+    fileNameDisplay: css({
+      borderBottom: `1px solid ${theme.colors.atmo2}`,
       height: '32px',
       padding: '5px 0 5px 6px',
       display: 'flex',
       alignItems: 'center'
-    },
-    loader: {
+    }),
+    loader: css({
       width: 500,
       height: 130,
-    },
-    fileName: {
+    }),
+    fileName: css({
       paddingRight: '10px',
-      borderRight: `1px solid ${theme.hv.palette.accent.acce1}`
-    },
-    fileSize: {
+      borderRight: `1px solid ${theme.colors.secondary}`
+    }),
+    fileSize: css({
       paddingLeft:'10px'
-    }
-  }));
+    })
+  };
 
 function HarmonicsOutputDataModel(props) {
-  const classes = useStyles();
+  const classes = styles;
   const {
     numberOfFiles,
     assetList,

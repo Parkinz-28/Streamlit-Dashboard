@@ -5,39 +5,40 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 
 import useDuplicateProjectDialog from "./useDuplicateProjectDialog";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  papperStyle: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo6,
+const styles = {
+  papperStyle: css({
     "& .HvDialog-paper": {
       maxWidth: 429,
       maxHeight: 207,
+      borderRadius: 4
     },
-  },
-  dialogStyles: {
+  }),
+  dialogStyles: css({
     display: "flex",
-  },
-  clearDataStyles: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo7,
-    color: theme.hv.palette.accent.acce1,
-  },
-  dialogContentStyles: {
+  }),
+  clearDataStyles: css({
+    backgroundColor: theme.colors.atmo2,
+    color: theme.colors.secondary,
+  }),
+  dialogContentStyles: css({
     paddingLeft: 55,
     paddingRight: 55,
-  },
-}));
+  }),
+};
 
 const DuplicateProjectDialogView = (props) => {
   const { t } = useTranslation();
   const { handleClose, handleDuplicateProjectClick, isDisabled } =
     useDuplicateProjectDialog(props);
-  const classes = useStyles();
+  const classes = styles;
   return (
     <HvDialog
       open={props.confirmationMsg}
@@ -57,7 +58,7 @@ const DuplicateProjectDialogView = (props) => {
         {t("DuplicateConfirmationMsg")}
       </HvDialogContent>
       <HvDialogActions>
-        <HvButton id="cancel-dialog" onClick={handleClose} category="ghost">
+        <HvButton id="cancel-dialog" onClick={handleClose} variant="secondaryGhost">
           {t("Cancel")}
         </HvButton>
         <HvButton
@@ -65,7 +66,7 @@ const DuplicateProjectDialogView = (props) => {
           onClick={() => {
             handleDuplicateProjectClick(false);
           }}
-          category="ghost"
+          variant="secondaryGhost"
           className={classes.clearDataStyles}
           id="clearData-button"
         >

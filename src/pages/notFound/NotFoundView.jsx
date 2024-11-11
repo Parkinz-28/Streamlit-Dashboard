@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import { useIsAuthenticated } from "@azure/msal-react";
@@ -9,39 +8,40 @@ import {
   HvGrid,
   HvTypography,
 } from "@hitachivantara/uikit-react-core";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  wrapper: {
+const styles = {
+  wrapper: css({
     height: "calc(50vh - 22px)",
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-end",
-  },
-  gridStarLogo: {
+  }),
+  gridStarLogo: css({
     marginLeft: "210px",
-  },
-  notFoundWrapper: {
+  }),
+  notFoundWrapper: css({
     height: "calc(50vh - 22px)",
     display: "flex",
     justifyContent: "center",
     alignItems: "flex-start",
     paddingTop: "20px",
-  },
-  notFoundContent: {
+  }),
+  notFoundContent: css({
     width: "375px",
     marginLeft: "20px",
-  },
-  notFoundContentInner: {
+  }),
+  notFoundContentInner: css({
     width: "325px",
-  },
-  mainText: {
+  }),
+  mainText: css({
     margin: "10px 0 15px 20px",
     fontSize: "60px",
-  },
-}));
+  }),
+};
 
 function NotFoundView() {
-  const style = useStyles();
+  const style = styles;
   const { t } = useTranslation();
   const isAuthenticated = useIsAuthenticated();
   useEffect(() => {
@@ -70,7 +70,7 @@ function NotFoundView() {
             <img src={ICONS.NORESULT} alt="" />
           </HvGrid>
           <HvGrid item className={style.notFoundContent}>
-            <HvTypography id="error404" variant="xlTitle">
+            <HvTypography id="error404" variant="title1">
               {t("ERROR404")}
             </HvTypography>
             <HvTypography

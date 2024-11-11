@@ -10,11 +10,11 @@ import {
   HvBanner,
   HvGrid,
   HvBannerContent,
+  HvTimeAgo,
+  theme,
   HvBadge
 } from "@hitachivantara/uikit-react-core";
-import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
 import { Add, Delete, DocExcel, Deploy, Forwards, Home, Info, Fail} from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {Breadcrumbs} from '@mui/material';
 import useWorkspaceHeader from "./useWorkspaceHeader";
@@ -34,81 +34,82 @@ import TaskUpgrade from './dialog/TaskUpgrade';
 import { HvButtonWrapper, HvTypographyWrapper } from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  appBorder: {
+const styles = {
+  appBorder: css({
     boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
     minHeight: "55px",
     display: "flex",
     alignItems: "center",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    backgroundColor: theme.colors.atmo1,
     maxWidth: "100%",
     position: "relative",
     padding: "16px",
     zIndex: "10"
-  },
-  notificationIcon: {
+  }),
+  notificationIcon: css({
     "& .HvBadge-badge": {
-      backgroundColor: theme.hv.palette.accent.acce2,
+      backgroundColor: theme.colors.primary,
       zIndex: "1",
       position: 'relative',
       right: '8px',
   }
-  },
-  dotIcon: {
+  }),
+  dotIcon: css({
     minWidth: "8px",
     minHeight: "8px",
     marginLeft: "10px"
-  },
-  noBoxShadow: {
+  }),
+  noBoxShadow: css({
     boxShadow: "none",
-  },
-  studyTabStyle: {
+  }),
+  studyTabStyle: css({
     "& button.HvMultiButton-button": {
       minWidth: "auto",
     },
     "& button.HvMultiButton-button.HvMultiButton-selected": {
-      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+      border: `1px solid ${theme.colors.secondary}`,
     },
-  },
-  loaderContainer: {
+  }),
+  loaderContainer: css({
     display: "flex",
     justifyContent: "center",
     left: "50%",
     textAlign: "center",
     position: "absolute",
-  },
-  dropHeader: {
+  }),
+  dropHeader: css({
     border: "0 !important",
     minWidth: 160,
     "& :hover": {
       border: 0,
     },
     "& .HvBaseDropdown-selection": {
-      "& .HvTypography-normalText": {
+      "& .HvTypography-body": {
         fontSize: 18,
         lineHeight: 2,
       },
     },
-  },
-  dropdownListContainer: {
+  }),
+  dropdownListContainer: css({
     "& .HvDropdownList-listContainer": {
       padding: 11
     },
     maxHeight: 300,
     overflow: "auto",
-  },
-  dropRootList: {
+  }),
+  dropRootList: css({
     minWidth: 140,
-  },
-  labelSelected: {
+  }),
+  labelSelected: css({
     fontSize: 18,
-  },
-  breadcrumbs:{
+  }),
+  breadcrumbs:css({
     width:"100%",
     flex: 1
-  },
-  workspaceDetailsLeft: {
+  }),
+  workspaceDetailsLeft: css({
     width:"100%",
     height:"32px",
     "& .MuiBreadcrumbs-li:not(:first-of-type, :last-of-type)" : {
@@ -120,55 +121,53 @@ const useStyles = makeStyles((theme) => ({
     "& .MuiButton-root:hover": {
       backgroundColor: "rgba(65, 65, 65, 0.2)",
     },
-  },
-  workspaceDetailsRight: {
+  }),
+  workspaceDetailsRight: css({
     height:"32px",
     display: "flex",
     justifyContent: "flex-end",
-  },
-  multiButtonRoot: {
+  }),
+  multiButtonRoot: css({
     marginLeft: 15,
-  },
-  multiButtonClass: {
+  }),
+  multiButtonClass: css({
     padding: "0 15px !important",
-  },
-  workspaceSave: {
+  }),
+  workspaceSave: css({
     marginRight: 5
-  },
-  versionDropRootList: {
+  }),
+  versionDropRootList: css({
     marginRight:"8px",
     maxWidth: 260,
     minWidth: 250,
-    "& .HvBaseDropdown-selection": {
-      display: "block"
-    },
     "& .HvBaseDropdown-rootDisabled": {
       marginBottom: 5
     },
-  },
-  versionDropDownRoot: {
+  }),
+  versionDropDownRoot: css({
     height: "32px",
     maxWidth: 245
-  },
-  versionDropDownLabel: {
+  }),
+  versionDropDownLabel: css({
     float: "left",
     margin: "8px 5px 5px 0"
-  },
-  versionIcons: {
+  }),
+  versionIcons: css({
     float: "right",
     marginRight: 1,
-  },
-  versionApproved: {
-    color: theme.hv.palette.semantic.sema1
-  },
-  versionOutdated: {
-    color: theme.hv.palette.atmosphere.atmo5
-  },
-  deleteIcon: {
+  }),
+  versionApproved: css({
+    color: theme.colors.positive
+  }),
+  versionOutdated: css({
+    color: theme.colors.secondary_60
+  }),
+  deleteIcon: css({
+    minWidth:"max-content",
     "& .HvListItem-disabled": {
-      color: theme.hv.palette.atmosphere.atmo5,
+      color: theme.colors.secondary_60,
       "& .HvTypography-selectedNavText ": {
-        color: theme.hv.palette.atmosphere.atmo5
+        color: theme.colors.secondary_60
       },
     },
     "& .HvListItem-gutters": {
@@ -178,50 +177,51 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-startAdornment": {
       padding: "0px"
     }
-  },
-  deleteVersionTextStyle: {
+  }),
+  deleteVersionTextStyle: css({
     "& .HvFocus-focusDisabled": {
-      color: theme.hv.palette.atmosphere.atmo5
+      color: theme.colors.secondary_60
     },
-  },
-  saveTemplateStyle: {
+  }),
+  saveTemplateStyle: css({
+    display:"flex",
     "& .HvFocus-focusDisabled": {
-      color: theme.hv.palette.atmosphere.atmo5
+      color: theme.colors.secondary_60
     },
-  },
-  disableVersion: {
+  }),
+  disableVersion: css({
     float: "left",
     margin: "8px 5px 5px 0",
-    color: `${theme.hv.palette.atmosphere.atmo8}`
-  },
-  publishButton: {
+    color: theme.colors.secondary_60
+  }),
+  publishButton: css({
     width: 100,
-    backgroundColor: theme.hv.palette.semantic.sema1,
+    backgroundColor: theme.colors.positive,
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+      backgroundColor: theme.colors.positive,
     },
     "&:active": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+      backgroundColor: theme.colors.positive,
     },
     "&:focus": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+      backgroundColor: theme.colors.positive,
     },
-  },
-  publishedButton: {
+  }),
+  publishedButton: css({
     width: 100,
-    color: theme.hv.palette.semantic.sema1
-  },
-  buttonStyle: {
+    color: theme.colors.positive
+  }),
+  buttonStyle: css({
     fontSize: "20px",
     fontWeight: 400,
     lineHeight: "30px",
-    color: theme.hv.palette.accent.acce1,
+    color: theme.colors.secondary,
     
-  },
-  titleMaxWidth:{
+  }),
+  titleMaxWidth:css({
     maxWidth: "-webkit-fill-available"
-  },
-  obsoleteDropdown: {
+  }),
+  obsoleteDropdown: css({
     maxWidth: 260,
     minWidth: 250,
     marginRight:"8px",
@@ -232,23 +232,23 @@ const useStyles = makeStyles((theme) => ({
       marginBottom: 5
     },
     "& .HvBaseDropdown-header": {
-      border: `1px solid ${theme.hv.palette.semantic.sema4}`
+      border: `1px solid ${theme.colors.negative}`
     }
-  },
-  obsoleteIcon: {
+  }),
+  obsoleteIcon: css({
     float: 'right',
     marginRight: '-6px',
     position: 'relative',
     top: '7px',
     left: '8px'
-  },
-  obsoleteVersionText: {
-    color: theme.hv.palette.semantic.sema4
-  },
-  loaderDisplay: {
+  }),
+  obsoleteVersionText: css({
+    color: theme.colors.negative
+  }),
+  loaderDisplay: css({
     padding: "0 2px 0 2px"
-  },
-  filterDropDown: {
+  }),
+  filterDropDown: css({
     width: "auto",
     borderRadius: "2px",
     height: '32px',
@@ -268,58 +268,58 @@ const useStyles = makeStyles((theme) => ({
       letterSpacing: "0.36px",
       textAlign: "left"
     }
-  },
-  banner:{
+  }),
+  banner:css({
     minWidth: "100%",
-    "& .HvActionContainer-closeAction": {
+    "& .HvBannerActionContainer-closeAction": {
       display: "none",
     },
-    "& .HvActionContainer-actionsInnerContainer":  {
+    "& .HvBannerActionContainer-actionsInnerContainer":  {
       marginTop: "0px"
     },
-  },
-  bannerTop:{
+  }),
+  bannerTop:css({
     position:'relative',
     zIndex: 0
-  },
-  homeButton:{
+  }),
+  homeButton:css({
     padding:"0px",
     minWidth:"0px",
     "& .HvButton-startIcon":{
       marginLeft: "0px"
     } 
-  },
-  divider:{
+  }),
+  divider:css({
     "& li:nth-child(3)": {
-      borderBottom: `1px solid ${theme.hv.palette.accent.acce7}`,
-      paddingBottom: "8px"
+      borderBottom: `1px solid ${theme.colors.atmo3}`,
+      paddingBottom: "2px"
     },
-  },
-  autoSavedText: {
+  }),
+  autoSavedText: css({
     fontSize: "10px",
-    color: theme.hv.palette.atmosphere.atmo5,
+    color: theme.colors.secondary_60,
     display: "flex",
     alignItems: "center",
     marginRight: "5px",
     lineHeight: "14px",
     letterSpacing: "0.36px",
-  },
-  lastSavedText: {
+  }),
+  lastSavedText: css({
     marginRight: "4px"
-  },
-  splitter: {
-    borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  }),
+  splitter: css({
+    borderLeft: `2px solid ${theme.colors.atmo3}`,
     margin: "0 10px",
     padding: 0,
     minWidth: 2,
-  },
-  formatTimeSentenceCase:{
+  }),
+  formatTimeSentenceCase:css({
     textTransform: "lowercase"
-  }
-}));
+  })
+};
 
 const WorkspaceHeaderView = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const {
     handleStudyTabsChange,
     selectedStudyData,
@@ -410,7 +410,7 @@ const WorkspaceHeaderView = (props) => {
           {Label}
         </HvTypography>
         <HvTypography
-          variant="highlightText"
+          variant="label"
           className={`${showTemplatePopupStyle()} ${versionApprovedOutdatedStyle(Status, ContextOutdated)}`}
         >
           {OutputStatus.toString().toUpperCase()}
@@ -453,13 +453,13 @@ const WorkspaceHeaderView = (props) => {
 
   const dropdownList = [
     ...newVersionAccess ? [{
-      label: <HvTypography id="new-version-btn">{t("newVersion")}</HvTypography>,
+      label: <HvTypography id="new-version-btn" >{t("newVersion")}</HvTypography>,
       id: "new-version-btn",
       icon: <Add />,
       name: NEW_VERSION
     }]:[],
     {
-      label: <HvTypography id="version-history-label">{t("VersionHistoryLabel")}</HvTypography>,
+      label: <HvTypography id="version-history-label" >{t("VersionHistoryLabel") }</HvTypography>,
       id: "version-history-label",
       icon: (
         <img alt="" src={ICONS.HISTORY}></img>
@@ -476,14 +476,14 @@ const WorkspaceHeaderView = (props) => {
         </HvTypography>
       ),
       id: "delete-version-label",
-      icon: <Delete semantic="sema4" />,
+      icon: <Delete color="negative" />,
       disabled: allVersions?.length === 1 || isPublished || isWorkspaceOutdated || isEyeCanvasPublished,
       name: DELETE_VERSIONS,
     }]:[],
     ...canSaveTemplate ? [{
       label: (
         <HvTypography
-        variant="xxxsTitle"
+        
         className={classes.saveTemplateStyle}
         >
           {t("SaveTemplate")}
@@ -501,9 +501,9 @@ const WorkspaceHeaderView = (props) => {
       name: SAVE_TEMPLATE,
     }]: [],
     ...!disableExportCanvas ? [{
-      label:<p> {t("ExportCanvas")}</p>,
+      label:<HvTypography > {t("ExportCanvas")}</HvTypography>,
       id: "export-canvas",
-      icon: <DocExcel />,
+      icon: <DocExcel color="secondary" />,
       name: EXPORT_CANVAS
     }] : [],
     ...isNodeUpgradeAvailable ? [{
@@ -546,7 +546,7 @@ const WorkspaceHeaderView = (props) => {
     if(item.short_name.length !== item.name.length) return item.short_name + " " + `(${item.name})`
     return item.name
   }
-  
+
   return (
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
@@ -554,8 +554,8 @@ const WorkspaceHeaderView = (props) => {
           <HvGrid item xs={12} md={4} lg={4} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
               <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs} >
-                <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="ghost" startIcon={<Home />} id="home-icon"/>
-                <HvButton className={classes.titleMaxWidth} onClick={() => navigateToLandingPage()} variant="ghost" id="projectCanvas-name" >
+                <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
+                <HvButton className={classes.titleMaxWidth} onClick={() => navigateToLandingPage()} variant="secondaryGhost" id="projectCanvas-name" >
                   <HvOverflowTooltip variant='sTitle' className={classes.buttonStyle} data = {projectName} placement= "top" id="projectCanvas-name"></HvOverflowTooltip>
                 </HvButton>
                 <HvDropdown
@@ -591,7 +591,7 @@ const WorkspaceHeaderView = (props) => {
                       <HvTimeAgo
                         justText={true}
                         locale="en"
-                        timestamp={autoUpdateTime}
+                        timestamp={new Date(autoUpdateTime)?.getTime() ?? null}
                       />
                       </span>
                  </HvTypographyWrapper> }
@@ -642,21 +642,19 @@ const WorkspaceHeaderView = (props) => {
                 keepOpened={false}
                 onContainerCreation={() => { }}
               />
-              {isNodeUpgradeAvailable && <HvBadge id="badge1" count={1} className={classes.notificationIcon}/>}
+              {isNodeUpgradeAvailable && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
               {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv && !outdatedPopup) ? (
                 <>
-                   <HvButtonWrapper {...AccessData.publishStudyBtn}
-                    category="semantic"
+                   <div {...AccessData.publishStudyBtn}
                     className={classes.splitter}
-                  ></HvButtonWrapper>
+                  />
                   {!isPublished || isEyeCanvasPublished === true ? (
                     <HvButtonWrapper {...AccessData.publishStudyBtn} 
                       andAccess={showTemplatePopup || isCanvasLocked}
-                      startIcon={<Deploy color={"atmo1"} />}
+                      startIcon={<Deploy color="atmo1" />}
                       id={"publish-study-btn"}
-                      className={classes.publishButton}
-                      category="primary"
+                      variant="positive"
                       aria-label="Play"
                       onClick={handlePublishDialog}
                     >
@@ -666,8 +664,7 @@ const WorkspaceHeaderView = (props) => {
                     <HvButton
                       startIcon={<img src={ICONS.PUBLISHED} />}
                       id={"publish-study-btn"}
-                      className={classes.publishedButton}
-                      category="ghost"
+                      variant="positiveGhost"
                       aria-label="Published"
                       onClick={handlePublishDialog}
                     >
@@ -690,11 +687,11 @@ const WorkspaceHeaderView = (props) => {
           offset={0}
           variant={"error"}
           showIcon
-          customIcon={<Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" />}
+          customIcon={<Fail color={["brand", "secondary"]} size="s" aria-label="Error" />}
           label={t("Outdated_Canvas")}
           actions={[{ id: "Update", label: "Update" }]}
           actionsPosition="bottom-right"
-          actionsCallback={() => {
+          onAction={() => {
             dispatch(setOutdatePopup(true));
             dispatch(setOutdatedPopupStatus(true));
           }}
@@ -711,11 +708,11 @@ const WorkspaceHeaderView = (props) => {
           offset={0}
           variant={isEyeCanvasPublished === true ? "default" : "error"}
           showIcon
-          customIcon={isEyeCanvasPublished !== true ? <Fail id="fail" color={["acce3", "acce1"]} iconSize="s" aria-label="Error" /> : <Info iconSize="s" aria-label="Info" />}
+          customIcon={isEyeCanvasPublished !== true ? <Fail id="fail" color={["brand", "secondary"]} size="s" aria-label="Error" /> : <Info size="s" aria-label="Info" />}
           label={CANVAS_OBSOLETE_WARNING}
           actions={[{ id: "Update", label: isEyeCanvasPublished === true ? "Info" : "Update" }]}
           actionsPosition="bottom-right"
-          actionsCallback={() => {
+          onAction={() => {
             dispatch(setOpenOutdatedContextPopup(true));
           }}
         />
@@ -726,7 +723,7 @@ const WorkspaceHeaderView = (props) => {
             root: classes.banner,
             anchorOriginTopCenter: classes.bannerTop
           }}
-          customIcon={<Fail color={["acce3", "acce1"]} iconSize="s" aria-label="Error" />}
+          customIcon={<Fail color={["brand", "secondary"]} size="s" aria-label="Error" />}
           showIcon
           content={t("NodeNameAlreadyExists")}
           variant={'error'}

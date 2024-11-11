@@ -8,8 +8,8 @@ import {
   HvDialogContent,
   HvDialogTitle,
   HvLoading,
+  theme,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import FirstTableSelector from "./Fragments/FirstTableSelector";
 import SecondTableSelector from "./Fragments/SecondTableSelector";
 import useArresterTable from "./useArresterTable";
@@ -18,18 +18,19 @@ import { setToggleTableArresterWindow } from "./store/arresterTableSlice";
 import { t } from "i18next";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  editButton: {
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+const styles = {
+  editButton: css({
+    border: `1px solid ${theme.colors.secondary}`,
     position: "absolute",
     top: 16,
     left: 15,
     "&:hover": {
-      border: `1px solid ${theme.hv.palette.accent.acce1}`,
+      border: `1px solid ${theme.colors.secondary}`,
     },
-  },
-  firstDialogPopUp: {
+  }),
+  firstDialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "100%",
@@ -41,8 +42,8 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4
     },
-  },
-  secondDialogPopUp: {
+  }),
+  secondDialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "100%",
@@ -55,25 +56,25 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4
     },
-  },
-  dialogTitle: {
+  }),
+  dialogTitle: css({
     padding: "16px 16px",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    borderBottom: `1px solid ${theme.colors.atmo2}`,
     "& .HvDialogTitle-textWithIcon":{
       marginLeft: 4,
     }
-  },
-  dialogAction: {
+  }),
+  dialogAction: css({
     position: "relative",
     padding: 16,  
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  dialogContent: {
+    borderTop: `1px solid ${theme.colors.atmo2}`,
+  }),
+  dialogContent: css({
     width: "auto",
     padding: "0px 16px 0px 16px",
     marginTop: 16
-  },
-  inputStyle: {
+  }),
+  inputStyle: css({
     marginTop: 10,
     width: 150,
     marginLeft: 0,
@@ -95,15 +96,15 @@ const useStyles = makeStyles((theme) => ({
         height: 30,
       },
     },
-  },
-  buttonStyle:{
+  }),
+  buttonStyle:css({
     marginLeft: '8px !important',
     padding: '7px 16px'
-  }
-}));
+  })
+};
 
 const ArresterTable = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const dispatch = useDispatch();
   const {
     handleCloseCurrentSharing,
@@ -178,7 +179,7 @@ const ArresterTable = (props) => {
           {toggleTableArresterWindow && (
             <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished} 
               id="edit-arrester-table-btn"
-              category="secondary"
+              variant="secondarySubtle"
               className={styling.editButton}
               startIcon={<Previous />}
               onClick={() => {
@@ -188,7 +189,7 @@ const ArresterTable = (props) => {
               {t("Edit")}
             </HvButtonWrapper>
           )}
-          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" category="ghost" onClick={() => onCloseClick()} disabled={isLoading}>
+          <HvButton className={styling.buttonStyle} id="cancel-btn-arrester" variant="secondaryGhost" onClick={() => onCloseClick()} disabled={isLoading}>
             Cancel
           </HvButton>
           {!toggleTableArresterWindow ? (

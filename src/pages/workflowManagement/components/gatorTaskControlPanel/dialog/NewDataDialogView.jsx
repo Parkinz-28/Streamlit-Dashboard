@@ -1,5 +1,4 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvDialog,
@@ -7,14 +6,16 @@ import {
   HvDialogContent,
   HvDialogActions,
   HvButton,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import useNewDataDialog from "./useNewDataDialog";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  dialog_style: {
+const styles = {
+  dialog_style: css({
     "& .HvDialog-paper": {
       maxWidth: 500,
       borderRadius: 4,
@@ -24,7 +25,7 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4,
     },
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       fontSize: 14,
       lineHeight: "21px",
     },
@@ -33,27 +34,27 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: 8,
       },
     },
-  },
-  title_Style: {
+  }),
+  title_Style: css({
     padding: 16,
     "& .HvDialogTitle-textWithIcon": {
       marginLeft: 4,
     },
-  },
-  content_Style: {
+  }),
+  content_Style: css({
     padding: "0px 62px 16px 52px",
-  },
-  action_Style: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  action_Style: css({
+    borderTop: `1px solid ${theme.colors.atmo2}`,
     padding: 16,
-  },
-  override_Btn: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
-    color: theme.hv.palette.accent.acce2,
-  },
-}));
+  }),
+  override_Btn: css({
+    border: `1px solid ${theme.colors.primary}`,
+    color: theme.colors.primary,
+  }),
+};
 const NewDataDialogView = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const { handleOverrideVersion, handleCreateVersion } =
     useNewDataDialog(props);
@@ -80,7 +81,7 @@ const NewDataDialogView = (props) => {
         {t("DeviationNextMsg")}
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={() => props.setOpenNewDataView(false)}>
+        <HvButton variant="secondaryGhost" onClick={() => props.setOpenNewDataView(false)}>
           {t("Cancel")}
         </HvButton>
         <HvButton

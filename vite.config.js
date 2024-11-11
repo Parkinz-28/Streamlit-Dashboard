@@ -21,6 +21,21 @@ export default defineConfig(() => {
         { find: '@redux', replacement: '/src/redux' }
       ],
     },
-    plugins: [react()]
+    plugins: [
+      react({
+        babel: {
+          plugins: [
+            [
+              '@emotion/babel-plugin',
+              {
+                sourceMap: true,
+                autoLabel: 'dev-only',
+                labelFormat: '[local]',
+              },
+            ],
+          ],
+        },
+      }),
+    ],
   };
 });

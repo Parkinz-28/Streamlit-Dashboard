@@ -10,12 +10,12 @@ import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 
 import EditTextModelPopUp from "./EditTextModelPopUp";
-import useStyles from "./styles";
+import styles from "./styles";
 import { DropRightXS } from "@hitachivantara/uikit-react-icons";
 import { handleOutputValues } from "@core/utilities/misc";
 
 const ParameterOutputDisplay = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const { groupKey, parameterKey, initOutputValue, outputToggle, isIntregrator, setIsDirty, isProjectArchived, executionStatus } = props;
 
   const [showTextModel, setShowTextModel] = useState(false);

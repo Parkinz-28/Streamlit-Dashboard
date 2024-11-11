@@ -23,7 +23,7 @@ import {
 } from "@core/constants";
 import { useAppInsightsContext } from '@microsoft/applicationinsights-react-js';
 import { HvLoading } from "@hitachivantara/uikit-react-core";
-import useStyles from "./style/styles";
+import styles from "./style/styles";
 import OutdatedCanvasPopup from '@components/outdatedCanvasPopup/OutdatedCanvasPopup';
 import OutdatedContextUpdate from '@components/outdatedContextUpdate/OutdatedContextUpdate';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
@@ -129,7 +129,7 @@ const WorkSpaceCanvas = (props) => {
         onSelectionDragStop
     } = useWorkSpaceCanvas(props);
 
-    const classes = useStyles();
+    const classes = styles;
     const wrapperRef = useRef(null);
     useCloseIfOutsideWindow(wrapperRef);
     const panOnDrag = [1, 2];
@@ -268,11 +268,11 @@ const WorkSpaceCanvas = (props) => {
                                                     <>
                                                     <Fab
                                                         onClick={handleOpenDrawer}
-                                                        className={classes.fabStyle}
+                                                        className={`${classes.fabStyle} ${openDrawer && classes.drawerOnClicked}`}
                                                         disabled = {drawerButton}
                                                         id = "open-node-drawer"
                                                     >
-                                                        <img alt='textIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} draggable={false}/>
+                                                        <div><img alt='drawerIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} /></div>
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}

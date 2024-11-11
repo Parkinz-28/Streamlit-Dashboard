@@ -3,10 +3,10 @@ import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
 } from "@azure/msal-react";
-import { makeStyles, useTheme } from "@mui/styles";
-import { HvLoading, HvSnackbarProvider } from "@hitachivantara/uikit-react-core";
+import { HvLoading, HvSnackbarProvider, theme } from "@hitachivantara/uikit-react-core";
 import { AppInsightsContext } from "@microsoft/applicationinsights-react-js";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { css } from "@emotion/css";
 
 import AppRoutes from "@routes/routes";
 import AppBarView from "@components/appBar/AppBarView";
@@ -19,37 +19,37 @@ import DialogsComponent from '@components/appBar/DialogsComponent';
 
 appInsights.loadAppInsights();
 appInsights.trackPageView();
-const useStyles = makeStyles((theme) => ({
-  header: {
+const styles = {
+  header: css({
     position: "relative",
     zIndex: "1",
     width: "100%",
     float: "left",
     "& .HvHeader-root": {
-      position: "unset",
+      position: "unset !important",
     }
-  },
-  mainContainer: {
+  }),
+  mainContainer: css({
     position: "relative",
     zIndex: "0",
     flex: 1,
     paddingTop: "1px"
-  },
-  centerLoading: {
+  }),
+  centerLoading: css({
     height: "calc(100vh - 50px)",
-  },
-  messageStyle: {
+  }),
+  messageStyle: css({
     "& .SnackbarItem-message": {
       padding: "3px 0px",
     },
-    "& .HvSnackbarContentWrapper-root": {
+    "& .HvSnackbar-Content-root": {
       width: "350px !important"
     },
-    "& .HvSnackbarContentWrapper-messageText": {
+    "& .HvSnackbar-Content-messageText ": {
       width: "270px"
     },
-  },
-  AppStyle: {
+  }),
+  AppStyle: css({
     display: "flex",
     flexDirection: "column",
     height: "100vh",
@@ -57,12 +57,11 @@ const useStyles = makeStyles((theme) => ({
     float: "left",
     width: "100%",
     overflow: "hidden"
-  },
-}));
+  }),
+};
 function AppView() {
   const { isNotAuthorised, loadMainPage, userDetails, isBannerRole } = useApp();
-  const theme = useTheme();
-  const classes = useStyles();
+  const classes = styles;
   return (
     <AppInsightsContext.Provider value={reactPlugin}>
 
@@ -74,10 +73,10 @@ function AppView() {
         }        
         ::-webkit-scrollbar-thumb {
           border-radius: 5px;
-          background-color: ${theme.hv.palette.atmosphere.atmo5};
+          background-color: ${theme.colors.secondary_60};
         }
         ::-webkit-scrollbar-thumb:hover {
-          background-color: ${theme.hv.palette.atmosphere.atmo5};
+          background-color: ${theme.colors.secondary_60};
         }
       `}
       </style>

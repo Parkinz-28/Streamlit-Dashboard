@@ -1,7 +1,5 @@
 import React, { Fragment } from "react";
-import { makeStyles } from "@mui/styles";
 
-const useStyles = makeStyles((theme) => ({}));
 
 function UnAuthorizedView({ projectName, projectType }) {
   return <Fragment>401 Unauthorized Page!!</Fragment>;

@@ -1,7 +1,7 @@
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
  
-const useAddSourceStyles = makeStyles((theme) => ({
-  addSourceButtonContainer: {
+const styles = {
+  addSourceButtonContainer: css({
     position: "relative",
     float: "left",
     width: "100%",
@@ -9,27 +9,25 @@ const useAddSourceStyles = makeStyles((theme) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "center"
-  },
-  addSourceButtonContent: {
+  }),
+  addSourceButtonContent: css({
     width: "115px"
-  },
-  noParmeterImage: {
+  }),
+  noParmeterImage: css({
     padding: "20px 39px",
     marginBottom: "5px"  
-  },
-  addSourcesButton: {
-    color: theme.hv.palette.accent.acce2,
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
+  }),
+  addSourcesButton: css({
     padding: "7px 16px",
     zIndex: 100
-  },
-  addSourcesButtonText: {
+  }),
+  addSourcesButtonText: css({
     position: "absolute"
-  },
-  disable: {
+  }),
+  disable: css({
     opacity: "0.6",
     border: "none"
-  }
-}));
+  })
+};
  
-export default useAddSourceStyles;
+export default styles;

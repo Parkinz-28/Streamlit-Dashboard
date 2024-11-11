@@ -18,7 +18,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setIsMemberDialogDirty } from "@pages/projectManagement/projectManagementSlice";
 import { openRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
-import useStyles from "./styles";
+import styles from "./styles";
 
 const useProjectMemberDialog = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -27,7 +27,7 @@ const useProjectMemberDialog = (props) => {
   const { instance } = useMsal();
   const dispatch = useDispatch();
   const { urlProjectId } = useParams();
-  const classes = useStyles();
+  const classes = styles;
 
   //css for desktop mode view.
   const viewFrameDesktop = {

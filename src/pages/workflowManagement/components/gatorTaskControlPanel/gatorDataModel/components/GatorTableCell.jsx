@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import { useTranslation} from 'react-i18next';
-import { makeStyles } from '@mui/styles';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { useSelector, useDispatch } from 'react-redux';
 import { ICONS } from "@assets/icons/icons";
@@ -25,41 +24,43 @@ import {
   HvTooltip,
   HvLabel,
   HvOverflowTooltip,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import LargeViewModal from "../../dialog/LargeViewModal/LargeViewModal";
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  tableRow: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+const styles = {
+  tableRow: css({
+    border: `1px solid ${theme.colors.atmo4}`,
     padding: 0,
     width: '243px'
-  },
-  tableRowError: {
-    border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+  }),
+  tableRowError: css({
+    border: `1px solid ${theme.colors.negative}`,
     padding: 0,
-  },
-  tableCell: {
+  }),
+  tableCell: css({
     display: "flex",
     width: 241,
     justifyContent: "end"
-  },
-  tableCellPublished: {
+  }),
+  tableCellPublished: css({
     display: "flex",
-    color: theme.hv.palette.accent.acce1,
-    background: theme.hv.palette.semantic.sema8,
+    color: theme.colors.acce1,
+    background: theme.colors.positive_20,
     "& .HvButton-ghostDisabled": {
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.acce1,
       pointerEvents: "none",
     },
-  },
-  tableCellOutdated: {
+  }),
+  tableCellOutdated:css( {
     display: "flex",
-    color: theme.hv.palette.accent.acce1,
-    background: theme.hv.palette.semantic.sema20,
-  },
-  warningErrorStyle: {
+    color: theme.colors.acce1,
+    background: theme.colors.warning_20,
+  }),
+  warningErrorStyle: css({
     width: 101,
     marginLeft: 0,
     paddingBottom: 3,
@@ -88,13 +89,13 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     "& .HvBaseInput-inputRoot:hover": {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
       height: "31px !important",
       marginTop: "0px !important",
       width: 100,
     },
-  },
-  modelInputStyle: {
+  }),
+  modelInputStyle: css({
     width: 134,
     marginLeft: 0,
     paddingBottom: 3,
@@ -123,7 +124,7 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     "& .HvBaseInput-inputRootFocused": {
-        boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 2px rgba(29,155,209,.3)`,
+        boxShadow: `0 0 0 1px ${theme.colors.cat16}, 0 0 0 2px rgba(29,155,209,.3)`,
       },
     "& .HvBaseInput-inputRoot:hover": {
       border: "none",
@@ -133,12 +134,12 @@ const useStyles = makeStyles((theme) => ({
       cursor: "default",
     },
     "&.editable .HvBaseInput-inputRoot:hover": {
-      border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
       width: "133px",
       cursor: "auto"
     }
-  },
-  modelInputStylePublished: {
+  }),
+  modelInputStylePublished: css({
     width: 150,
     marginLeft: 0,
     paddingBottom: 3,
@@ -153,14 +154,14 @@ const useStyles = makeStyles((theme) => ({
       textAlign: "right",
       marginLeft: 5,
       marginRight: 5,
-      "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
-      background: theme.hv.palette.semantic.sema8,
+      "-webkit-text-fill-color": theme.colors.acce1,
+      background: theme.colors.positive_20,
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
         height: 29,
         marginTop: 1,
-        backgroundColor: theme.hv.palette.semantic.sema8,
+        backgroundColor: theme.colors.positive_20,
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -169,8 +170,8 @@ const useStyles = makeStyles((theme) => ({
         outline: "none",
       },
     },
-  },
-  modelInputStyleOutdatedDataInt: {
+  }),
+  modelInputStyleOutdatedDataInt: css({
     width: 150,
     marginLeft: 0,
     paddingBottom: 3,
@@ -185,14 +186,14 @@ const useStyles = makeStyles((theme) => ({
       textAlign: "right",
       marginLeft: 5,
       marginRight: 5,
-      "-webkit-text-fill-color": theme.hv.palette.accent.acce1,
-      background: theme.hv.palette.semantic.sema20,
+      "-webkit-text-fill-color": theme.colors.acce1,
+      background: theme.colors.warning_20,
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
         height: 29,
         marginTop: 1,
-        backgroundColor: theme.hv.palette.semantic.sema20,
+        backgroundColor: theme.colors.warning_20,
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -201,8 +202,8 @@ const useStyles = makeStyles((theme) => ({
         outline: "none",
       },
     },
-  },
-  bindingBtnStyle: {
+  }),
+  bindingBtnStyle: css({
     textDecoration: "none",
     height: 33,
     display: "flex",
@@ -212,8 +213,8 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "large",
     flex: "auto",
     paddingRight: 23,
-  },
-  bindingBtnWhenPublish: {
+  }),
+  bindingBtnWhenPublish: css({
     textDecoration: "none",
     height: 32,
     display: "flex",
@@ -223,29 +224,29 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "small",
     flex: "auto",
     paddingRight: 23,
-  },
-  bindingStyle: {
+  }),
+  bindingStyle: css({
     textDecoration: "none",
     fontSize: "small",
     maxWidth: "195px",
-    textAlign: "right",
+    textAlign: "-webkit-right",
     display: "flex",
     paddingTop: "1px",
     justifyContent: "right",
-  },
-  bindingStyleWhenPublish: {
+  }),
+  bindingStyleWhenPublish: css({
     textDecoration: "none",
     fontSize: "small",
-    textAlign: "right",
+    textAlign: "-webkit-right",
     width: "175px",
     display: "flex",
     paddingTop: "1px",
     justifyContent: "right",
-  },
-  neutralTextColor: {
-    color: theme.hv.palette.accent.acce1
-  },
-  overflowTool: {
+  }),
+  neutralTextColor: css({
+    color: theme.colors.acce1
+  }),
+  overflowTool: css({
     marginTop: "7px",
     width: 100,
     marginRight: 5,
@@ -253,8 +254,8 @@ const useStyles = makeStyles((theme) => ({
     fontSize: "12px",
     lineHeight: "16px",
     fontWeight: "bolder",
-  },
-  bindingParam: {
+  }),
+  bindingParam: css({
     alignItems: "center",
     fontWeight: 400,
     display: "flex",
@@ -274,41 +275,41 @@ const useStyles = makeStyles((theme) => ({
     whiteSpace: "nowrap",
     flex: "auto",
     alignSelf: "stretch",
-  },
-  tooltipStyle: {
+  }),
+  tooltipStyle: css({
     maxHeight: 220,
     overflow: "auto !important",
     maxWidth: 450,
-  },
-  headerStyles: {
+  }),
+  headerStyles: css({
     display: "flex",
     alignItems: "center",
     paddingBottom: "10px",
-  },
-  bodyStyles: {
-    border: `1px solid ${theme.hv.palette.accent.acce3}`,
+  }),
+  bodyStyles: css({
+    border: `1px solid ${theme.colors.acce3}`,
     display: "flex",
     marginBottom: "5px",
-  },
-  bodyTextStyles: {
-    color: theme.hv.palette.accent.acce3,
+  }),
+  bodyTextStyles: css({
+    color: theme.colors.acce3,
     padding: "5px",
-  },
-  bindingButton: {
+  }),
+  bindingButton: css({
     minWidth: "45px",
     " &.HvButton-ghost": {
-      color: theme.hv.palette.atmosphere.atom4,
-      backgroundColor: theme.hv.palette.semantic.sema20,
+      color: theme.colors.atmo4,
+      backgroundColor: theme.colors.warning_20,
     },
-  },
-  bindingButtonStyle: {
+  }),
+  bindingButtonStyle: css({
     minWidth: "45px",
-  },
-  bindingBtnPublish: {
+  }),
+  bindingBtnPublish: css({
     minWidth: "45px",
     pointerEvents: "none",
-  },
-  labelParameter: {
+  }),
+  labelParameter: css({
     fontSize: "12px",
     fontWeight: 400,
     width: "max-content",
@@ -325,36 +326,36 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     display: "flex",
     flex: "auto",
-  },
-  guiunitTooltip: {
+  }),
+  guiunitTooltip: css({
     textAlign: "center"
-  },
-  inputEditIconStyle: {
+  }),
+  inputEditIconStyle: css({
     opacity: 0,
     transition: "opacity 0.2s ease",
     cursor: "pointer",
     "&:hover": {
       opacity: 1,
     },
-  },
-  fontItalicStyle: {
+  }),
+  fontItalicStyle: css({
     fontWeight: "bold",
-    color: theme.hv.palette.atmosphere.atmo5,
-  },
-  notAvailableStyle: {
-    background: theme.hv.palette.semantic.sema7,
-  },
-  bindingStyleIntegrator: {
+    color: theme.colors.secondary_60,
+  }),
+  notAvailableStyle: css({
+    background: theme.colors.neutral_20,
+  }),
+  bindingStyleIntegrator: css({
     width: "100%",
     background: "none",
     paddingTop: 0,
     height: 32,
     maxWidth: "none",
-  },
-  OutdatedStyle: {
-    background: theme.hv.palette.semantic.sema20,
-  },
-}));
+  }),
+  OutdatedStyle: css({
+    background: theme.colors.warning_20,
+  }),
+};
 
 function GatorTableCell({ 
   param,
@@ -377,7 +378,7 @@ function GatorTableCell({
 
   const { t } = useTranslation();
 
-  const classes = useStyles();
+  const classes = styles;
   const dispatch = useDispatch();
   const [openLargeView, setOpenLargeView] = useState(false);
 
@@ -523,7 +524,7 @@ function GatorTableCell({
       <div>
         <div className={classes.headerStyles}>
           <Caution />
-          <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div key={e} className={classes.bodyStyles}>
@@ -652,7 +653,7 @@ function GatorTableCell({
     <>
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         className={getBindingButtonForInputStyle()}
-        category="ghost"
+        variant="secondaryGhost"
         startIcon={readOnly ? "" : <img alt="" src={ICONS.BIND} />}
         onClick={() => handleBinidngBtnClick(column, param)}
         disabled={readOnly}

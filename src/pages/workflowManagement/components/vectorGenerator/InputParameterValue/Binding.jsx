@@ -1,11 +1,11 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvButton,
   HvTooltip,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { FLOAT } from "@core/constants";
@@ -14,33 +14,35 @@ import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import useBinding from "./useBinding";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import {replaceNulltoItalic} from "@core/utilities/dataModelUtilities";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  bindingStyle: {
+const styles = {
+  bindingStyle: css({
     textDecoration: "none",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  bindingIconStyles: {
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  bindingIconStyles:css({
     minWidth: 30,
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    backgroundColor: theme.hv.palette.semantic.sema7,
+    backgroundColor: theme.colors.neutral_20,
     textDecoration: "none",
     height: "32px",
-  },
-  publishedStyle:{
+  }),
+  publishedStyle:css({
     minWidth: 30,
     height: 32,
     "& .HvButton-startIcon": {
       marginLeft: 0,
-    },
-  }
-}));
+      minWidth: 30,
+    }
+  }),
+};
 
 const Binding = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const hasBinding = props.hasBinding;
   const parameterValue = props.parameterValue;
   const inputMetaData = props.inputMetaData;
@@ -109,8 +111,8 @@ const Binding = (props) => {
       ) : (
        <HvButton
           id="ampersand-btn"
-          category="ghost"
-          startIcon={!isEditable ?"":<img alt="" src={ICONS.BIND} />}
+          variant="secondaryGhost"
+          startIcon={!isEditable ?"":<img alt="ampersand-btn" src={ICONS.BIND} />}
           onClick={(evt) => {
             if (paramterType == FLOAT) {
               onDataBindingIconClick(evt, parameterName, index);

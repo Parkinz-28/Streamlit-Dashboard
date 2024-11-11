@@ -1,6 +1,5 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { makeStyles } from '@mui/styles';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
 import {
@@ -9,7 +8,8 @@ import {
   HvContainer,
   HvTooltip,
   HvTag,
-  HvDropDownMenu
+  HvDropDownMenu,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
@@ -25,106 +25,112 @@ import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import NodeInfoTooltip from './components/NodeInfoTooltip';
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  panelHeader: {
+const styles = {
+  panelHeader: css({
     display: "flex",
-    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    padding: 5,
+    borderBottom: `2px solid ${theme.colors.atmo3}`,
+    padding: "5px !important",
     maxWidth: "100%",
-  },
-  title: {
+  }),
+  title: css({
     display: "flex",
     alignItems: "center",
-  },
-  nodeImage: {
+  }),
+  nodeImage: css({
     paddingRight: 8,
-  },
-  tagHeight: {
+  }),
+  tagHeight:css ({
     height: "20px"
-  },
-  nodeTileStyle: {
+  }),
+  nodeTileStyle: css({
     fontSize: 14,
     fontWeight: "bold",
     marginRight: "10px"
-  },
-  calculateAlign: {
+  }),
+  calculateAlign: css({
     marginLeft: "auto",
     display: "flex",
-  },
-  validationErrorStyle: {
+  }),
+  validationErrorStyle: css({
     marginRight: "5px",
-    backgroundColor: theme.hv.palette.semantic.sema9,
+    backgroundColor: theme.colors.negative_20,
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema9,
+      backgroundColor: theme.colors.negative_20,
     }
-  },
-  controlPanelButtonStyle:{
+  }),
+  controlPanelButtonStyle:css({
     marginLeft: "5px",
     marginRight: "5px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     "&:first-child": {
       marginRight: "5px"
     },
-  },
-  splitter: {
-    borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  }),
+  splitter: css({
+    borderLeft: `2px solid ${theme.colors.atmo3}`,
     margin: "0 10px",
     padding: 0,
     minWidth: 2,
-  },
-  autoBindButton: {
-    margin: "0px 10px 0px 10px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`
-  },
-  formulaButtonStyle: ({isFormulaGenerated}) => ({
-    color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
-    border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.accent.acce1}`,
-    backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : "",
   }),
-  formulaIconStyle: {
+  autoBindButton: css({
+    margin: "0px 10px 0px 10px",
+    border: `1px solid ${theme.colors.secondary}`
+  }),
+  formulaButtonStyleGenerated: css({
+    color: theme.colors.primary ,
+    border: `1px solid ${theme.colors.primary}`,
+    backgroundColor: theme.colors.neutral_20 ,
+  }),
+  formulaButtonStyleNotGenerated: css({
+    color:  "",
+    border: `1px solid ${theme.colors.secondary}`,
+    backgroundColor:  "",
+  }),
+  formulaIconStyle: css({
     margin: "0px 10px",
-  },
-  updatePull:{
+  }),
+  updatePull:css({
     display: 'flex', 
     width: 'auto', 
     height: 32, 
     alignItems: "center", 
     justifyContent: "space-around", 
-    background: `${theme.hv.palette.semantic.sema20}`,
+    background: `${theme.colors.warning_20}`,
     padding: '0 5px'
-  },
-  updateButton:{
+  }),
+  updateButton:css({
     "&:hover":{
       background:"none"
     }
-  },
-  versionDisplay:{
+  }),
+  versionDisplay:css({
     display: 'flex', 
     width: 'auto', 
     height: 32, 
     alignItems: "center"
-  },
-  greenNodeWarningMsg: {
+  }),
+  greenNodeWarningMsg: css({
     display: 'flex', 
     width: 'auto', 
     height: 32, 
     alignItems: "center", 
     justifyContent: "space-around", 
-    background: `${theme.hv.palette.semantic.sema20}`,
+    background: `${theme.colors.warning_20}`,
     padding: '0 5px'
-  },
-  versionText:{
+  }),
+  versionText:css({
     marginLeft: 5,
     fontSize: 10
-  },
-  versionLatest:{
-    color: theme.hv.palette.semantic.sema1
-  },
-  obsoleteRocketIcon: {
+  }),
+  versionLatest:css({
+    color: theme.colors.positive
+  }),
+  obsoleteRocketIcon: css({
     margin: '15px 0 0 5px'
-  },
-}));
+  }),
+};
 
 function GatorPanelHeader({
   selectedTaskNodeDetails,
@@ -157,7 +163,7 @@ function GatorPanelHeader({
   autoBindClickHandler
 }) {
   const { t } = useTranslation();
-  const classes = useStyles({ isFormulaGenerated });
+  const classes = styles;
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
 
   const dropDownMenus =
@@ -167,7 +173,7 @@ function GatorPanelHeader({
             label: t("TaskHistoryLabel"),
             id: "TaskHistoryLabelBtn",
             name: TASK_HISTORY,
-            icon: <img alt="" src={ICONS.HISTORY}></img>,
+            icon: <div><img alt="" src={ICONS.HISTORY}></img></div>,
           },
           {
             label: t("ExportToExcel"),
@@ -245,7 +251,7 @@ function GatorPanelHeader({
           <HvButtonWrapper 
             {...AccessData.inputPanelAccess} 
             accessType={AccessType.visibility} 
-            category="semantic" 
+            variant="semantic" 
             className={classes.validationErrorStyle}>
             <Fail/>
             <HvTypography>
@@ -258,7 +264,7 @@ function GatorPanelHeader({
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="add-param-btn"
               onClick={()=>{addRowClickHandler()}}
-              variant="secondary"
+              variant="secondarySubtle"
               className={classes.controlPanelButtonStyle}
               startIcon={<img alt="" src={ICONS.ROWADDGATOR}/>}
             >
@@ -268,18 +274,18 @@ function GatorPanelHeader({
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="addColumn-btn"
               onClick={()=>{addColumnClickHandler()}}
-              variant="secondary"
+              variant="secondarySubtle"
               className={classes.controlPanelButtonStyle}
               startIcon={<img alt="" src={ICONS.ADDCOLUMN}/>}
             >
               {t("AddColumn")}
             </HvButtonWrapper>
-            <HvButton category="semantic" className={classes.splitter} />
+            <HvButton variant="semantic" className={classes.splitter} />
             
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="autoBind-gators"
               onClick={()=>autoBindClickHandler()}
-              variant="secondary"
+              variant="secondarySubtle"
               className={classes.autoBindButton}
               startIcon={<img alt="" src={ICONS.AUTOBIND}/>}
             >
@@ -288,8 +294,8 @@ function GatorPanelHeader({
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="formula-btn"
               onClick={handleFormulasButtonClick}
-              variant="secondary"
-              className={classes.formulaButtonStyle}
+              variant="secondarySubtle"
+              className={isFormulaGenerated? classes.formulaButtonStyleGenerated : classes.formulaButtonStyleNotGenerated}
               startIcon={
                 <img
                   alt=""
@@ -305,7 +311,7 @@ function GatorPanelHeader({
               {t("Formulas")}
             </HvButtonWrapper>
             <HvButton
-              category="semantic"
+              variant="semantic"
               className={classes.splitter}
             />
           </>
@@ -315,7 +321,7 @@ function GatorPanelHeader({
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id={t("Edit")}
               startIcon={<Edit color={"atmo1"} />}
-              category={"secondary"}
+              variant={"secondarySubtle"}
               onClick={() => toggleEdit(true)}
               key="edit"
             >
@@ -346,7 +352,7 @@ function GatorPanelHeader({
                         {`${studyName} ${t('version')} ${showVersion?.version_num} ${t('OutdatedWarningMsg', {studyName})}`}
                         </HvTypography>
                       <HvButtonWrapper {...AccessData.inputPanelAccess}
-                        category="ghost"
+                        variant="secondaryGhost"
                         classes={{ ghost: classes.updateButton }}
                         onClick={handleUpdatePulledData}
                       >
@@ -356,7 +362,7 @@ function GatorPanelHeader({
                     : <>
                       <HvTypography>{t("NewDataAvailable")}</HvTypography>
                       <HvButtonWrapper {...AccessData.inputPanelAccess}
-                        category="ghost"
+                        variant="secondaryGhost"
                         classes={{ ghost: classes.updateButton }}
                         onClick={handleUpdatePulledData}
                       >
@@ -390,7 +396,7 @@ function GatorPanelHeader({
                 {t("version") + " " + pulledVersion}
               </HvTypography>
               <HvTypography
-                variant="highlightText"
+                variant="label"
                 className={`
                   ${classes.versionText} 
                   ${pulledStatus === integratorStatus.Latest && !isPublishedOutdated
@@ -412,7 +418,7 @@ function GatorPanelHeader({
           !isProjectArchived &&
           selectedTaskNodeDetails?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && releaseStatus !== null &&
           <HvButton
-            category="semantic"
+            variant="semantic"
             icon
             aria-label="Info"
             onClick={handlePublishDialog}
@@ -420,8 +426,7 @@ function GatorPanelHeader({
             <Info />
           </HvButton>
         }
-        <HvButton
-          category="semantic"
+        <div
           className={classes.splitter}
         />
         { !isLoading && toShowHistoryDropdown() }

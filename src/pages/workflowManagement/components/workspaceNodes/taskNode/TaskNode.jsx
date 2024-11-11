@@ -1,13 +1,11 @@
 import React from "react";
 import { Handle } from "reactflow";
-import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { CurrentStep } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import styled, { keyframes } from "styled-components";
-import { useTheme } from "@mui/styles";
 
 import TaskNodeSvg from "../TaskNodeSvg";
 import { taskExecutionStatus } from "@core/enums";
@@ -25,6 +23,7 @@ import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import adjustCanvasViewport from "@core/utilities/canvasViewPortAdjust";
 import { useSelector } from "react-redux";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
 const SpinnerAnimation = keyframes`
   to {
@@ -39,7 +38,7 @@ const SpinnerAnimation = keyframes`
     border-radius: 50%;
     left: 8px;
     top: 5px;
-    border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo3};
+    border: 2px solid ${props => props.theme.colors.atmo3};
     animation: ${SpinnerAnimation} 0.8s linear infinite;
     &::after {
       content: "";
@@ -47,7 +46,7 @@ const SpinnerAnimation = keyframes`
       position: absolute;
       left: 0;
       top: 0;
-      background: ${props => props.theme.hv.palette.accent.acce1};
+      background: ${props => props.theme.colors.secondary};
       width: 10px;
       height: 10px;
       transform: translate(-50%, 50%);
@@ -89,66 +88,67 @@ const TaskNode = (props) => {
   const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
 
 
-  const useStyles = makeStyles((theme) => ({
-    executedStyle: {
+  const styles = {
+    executedStyle: css({
       position:"relative",
       width: "60px",
       height:"60px",
       textAlign: "center",
-      backgroundColor: `${theme.hv.palette.accent.acce2}`,
+      backgroundColor: theme.colors.primary,
       borderRadius: "10%",
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.shadow.shad2}`,
+        backgroundColor: theme.colors.shad2,  // Need to map to correct color
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    notExecutedStyle: {
+    }),
+    notExecutedStyle: css({
       position:"relative",
       width: "60px",
       height:"60px",
       textAlign: "center",
-      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+      backgroundColor: theme.colors.atmo1,
       borderRadius: "10%",
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: theme.colors.atmo4,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    uninitializedStyle: {
+    }),
+    uninitializedStyle: css({
       position:"relative",
       width: "60px",
       height:"60px",
       fontSize: "6px",
       textAlign: "center",
       borderRadius: "10%",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: theme.colors.atmo4,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    iconWrapper: {
+    }),
+    iconWrapper: css({
       width: "29px",
       position:"relative",
-      top:"16px"
-    },
-    rightHandleWrapper: {
+      top:"16px",
+      left: "16px" // added during upgrade
+    }),
+    rightHandleWrapper: css({
       width: "10px",
       height: "10px",
       right: "-7px",
-    },
-    leftHandleWrapper: {
+    }),
+    leftHandleWrapper: css({
       width: "7px",
       height: "14px",
       borderRadius: "inherit",
-    },
-    labelWrapper: {
+    }),
+    labelWrapper: css({
       position: "absolute",
       width: "200%",
       top: "62px",
@@ -163,71 +163,71 @@ const TaskNode = (props) => {
       lineHeight: "16px",
       fontFamily: "unset",
       overflow: "hidden",
-    },
-    selectedNotExecutedNode: {
+    }),
+    selectedNotExecutedNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    selectedExecutedNode: {
+    }),
+    selectedExecutedNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    selectedExecutedMinMaxNode: {
+    }),
+    selectedExecutedMinMaxNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    calculatingNode: {
-      backgroundColor: `${theme.hv.palette.atmosphere.atom6}`,
+    }),
+    calculatingNode: css({
+      backgroundColor: theme.colors.atmo1,
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(32, 100, 180,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+        backgroundColor: theme.colors.atmo4,
       },
-    },
-    successfulNode: {
-      backgroundColor: `${theme.hv.palette.accent.acce2}`,
-    },
-    inputBorder: {
-      border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    borderNone: {
+    }),
+    successfulNode: css({
+      backgroundColor: theme.colors.primary,
+    }),
+    inputBorder: css({
+      border: `1px solid${theme.colors.secondary_60}`,
+    }),
+    borderNone: css({
       border: "none",
-    },
-    statusIcon: {
+    }),
+    statusIcon: css({
       position: "absolute",
       right: "-15px",
       top: "-15px",
       "& .color0": {
-        fill: theme.hv.palette.accent.acce3,
+        fill: theme.colors.brand,
       },
-    },
-    popperStyle: {
+    }),
+    popperStyle: css({
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
       borderRadius: 4,
       maxWidth: 250,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-    },
-    taskErrorTitle: {
+      backgroundColor: theme.colors.atmo1,
+    }),
+    taskErrorTitle: css({
       padding: 15,
-      borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    taskErrorMsg: {
+      borderBottom: `2px solid ${theme.colors.atmo4}`,
+    }),
+    taskErrorMsg: css({
       padding: 15,
-    },
-    taskNodeDuplicateErrorMsg: {
+    }),
+    taskNodeDuplicateErrorMsg: css({
       maxWidth: "170px",
       height: "22px",
       padding: "4px",
       gap: "4px",
-      backgroundColor: theme.hv.palette.semantic.sema9,
+      backgroundColor: theme.colors.negative_20,
       top: '343px',
       left : '1021px',
       color: "#000000",
@@ -236,12 +236,12 @@ const TaskNode = (props) => {
       size: 10,
       lineHeight: '14px',
       letterSpacing: "0.36px",
-    },
-    nodeWrapper: {
+    }),
+    nodeWrapper: css({
       position: "relative",
-    },
+    }),
 
-    commonTagStyle:{
+    commonTagStyle:css({
       top:"42px",
       position:"absolute",
       borderRadius:"2px",
@@ -252,8 +252,8 @@ const TaskNode = (props) => {
       left:"2px",
       color: `${
         Success || Fail
-          ? theme.hv.palette.atmosphere.atom1
-          : theme.hv.palette.accent.acce1
+          ? theme.colors.atmo1
+          : theme.colors.secondary
       }`,
       backgroundColor: `${
         Success || Fail
@@ -261,27 +261,26 @@ const TaskNode = (props) => {
           : "rgba(62,62,62,0.1)"
       }`,
       alignContent:'center'
-    },
+    }),
   
-    normalTag:{
+    normalTag:css({
       top:"40px",
-    },
-    hiddenTag: {
+    }),
+    hiddenTag: css({
       visibility:"hidden"
-    },
-    invalidNode:{
-      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
+    }),
+    invalidNode:css({
+      border: `2px solid ${theme.colors.negative}`,
       lineHeight: "12px"
-    }
-  }));
+    })
+  };
  
   const { t } = useTranslation();
-  const theme = useTheme();
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
   const taskNodeStatus = statusData?.task_instance_execution[0]?.execution_status ?? props?.data?.current_status ?? props?.data?.default_status
-  const classes = useStyles();
+  const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
   
@@ -371,14 +370,14 @@ const TaskNode = (props) => {
             >
               {t("TaskErrorTitle")}
             </HvTypography>
-            <HvTypography variant="normalText" className={classes.taskErrorMsg}>
+            <HvTypography variant="body" className={classes.taskErrorMsg}>
               {t("TaskErrorMessage")}
             </HvTypography>
           </>
         }
         {
             invalidDuplicateData &&
-            <HvTypography variant="normalText" className={classes.taskNodeDuplicateErrorMsg}>
+            <HvTypography variant="body" className={classes.taskNodeDuplicateErrorMsg}>
               {t("DuplicateNodeErrorMsg")}
             </HvTypography>
         }

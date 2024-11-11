@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
 import { HvButton, HvGrid, HvLoading, HvTypography } from "@hitachivantara/uikit-react-core";
 import { deleteParameter } from '../store/autoBindSlice';
-import useStyles from "./styles";
+import styles from "./styles";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
@@ -17,7 +17,7 @@ import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindParameterMappings = (props) => {
   const dispatch = useDispatch();
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const { uid } = uuidv4();
   const [expanded, setExpanded] = useState(false);
@@ -107,7 +107,7 @@ const AutoBindParameterMappings = (props) => {
                     <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + mapping?.target_param_key_displayname}</span>
                   </div>
-                  <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} category="ghost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS iconSize="S"></CloseXS></HvButtonWrapper>
+                  <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost" icon className={classes.closeButton} onClick={() => { onDeleteParameterMapping(mapping); }} ><CloseXS size="S"></CloseXS></HvButtonWrapper>
                 </div>
               })
           }
@@ -148,7 +148,7 @@ const AutoBindParameterMappings = (props) => {
                     <img className={classes.paraInputIcon} alt="" src={ICONS.INPUTICON} />
                     <span className={classes.mappingText}>{targetNode?.nodeDetails?.data?.label + "." + getDisplayName(mapping?.target_param_key_displayname,mapping?.target_param_key)}</span>
                   </div>
-                  <HvButton id={index} category="ghost" icon className={classes.closeButton}
+                  <HvButton id={index} variant="secondaryGhost" icon className={classes.closeButton}
                     onMouseOver={(e) => onMouseHover(e, mapping)} onMouseLeave={onMouseHoverExit} ><img id={index} className={classes.infoIcon} alt='' src={ICONS.DANGER} /></HvButton>
                 </div>
               })
@@ -168,7 +168,7 @@ const AutoBindParameterMappings = (props) => {
           >
             <HvTypography
               className={classes.missingType}
-              variant="highlightText"
+              variant="label"
             >
               {VALIDATION_ERROR}
             </HvTypography>
@@ -179,7 +179,7 @@ const AutoBindParameterMappings = (props) => {
                   <HvTypography
                     key={"message"+index}
                     className={classes.missingDescription}
-                    variant="normalText"
+                    variant="body"
                   >
                     {item}
                   </HvTypography>

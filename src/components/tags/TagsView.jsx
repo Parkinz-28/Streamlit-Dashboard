@@ -9,16 +9,17 @@ import {
   HvTypography,
   HvTooltip,
   HvContainer,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
 
 import useTags from "./useTags";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  chip: {
+const styles = {
+  chip: css({
     height: "20px",
     margin: "6px",
     "& .MuiChip-deleteIcon": {
@@ -30,53 +31,53 @@ const useStyles = makeStyles((theme) => ({
         margin: "0 12px 0 0",
       },
     },
-  },
-  errorDisplay: {
+  }),
+  errorDisplay: css({
     "& .HvWarningText-defaultIcon": {
       minWidth: "0px",
     },
     "& .HvBaseInput-inputRoot": {
-      backgroundColor: theme.hv.palette.atmosphere.atmo6,
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo7}`,
+      backgroundColor: theme.colors.atmo1,
+      border: `1px solid ${theme.colors.atmo2}`,
     },
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
-  },
-  mouseHover: {
+  }),
+  mouseHover: css({
     cursor: "pointer",
-  },
-  addIcon: {
+  }),
+  addIcon: css({
     height: "auto",
-  },
-  inputFieldSpacing: {
+  }),
+  inputFieldSpacing: css({
     margin: "0 0 10px",
-  },
-  addButton: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo7,
-    color: theme.hv.palette.accent.acce1,
+  }),
+  addButton: css({
+    backgroundColor: theme.colors.atmo2,
+    color: theme.colors.secondary,
     marginLeft: "10px",
     "&:hover": {
-      backgroundColor: theme.hv.palette.atmosphere.atmo7,
+      backgroundColor: theme.colors.atmo2,
     },
     "& .HvButton-focusVisible": {
-      backgroundColor: theme.hv.palette.atmosphere.atmo7,
+      backgroundColor: theme.colors.atmo2,
     },
-  },
-  tagAlignment: {
+  }),
+  tagAlignment: css({
     display: "flex",
     paddingLeft: 0,
-  },
-  suggestInput: {
+  }),
+  suggestInput: css({
     "& .HvSuggestions-popper": {
       inset: "initial !important",
     },
-  },
-}));
+  }),
+};
 
 const TagsView = (props) => {
-  const classes = useStyles();
-  const appStyles = defaultAppStyles();
+  const classes = styles;
+  const appStyles = defaultAppStyles;
   const {
     name,
     value,
@@ -149,7 +150,7 @@ const TagsView = (props) => {
                 />
                 <HvSuggestions
                   className={classes.suggestInput}
-                  expanded={openTagName}
+                  open={openTagName}
                   anchorEl={inputRef?.current?.parentElement}
                   onClose={() => setTagNameOpen(false)}
                   onSuggestionSelected={handleSelection}
@@ -174,7 +175,7 @@ const TagsView = (props) => {
                 />
                 <HvSuggestions
                   className={classes.suggestInput}
-                  expanded={openTagValue}
+                  open={openTagValue}
                   anchorEl={inputRefValue?.current?.parentElement}
                   onClose={() => setTagValueOpen(false)}
                   onSuggestionSelected={handleSelectionValue}
@@ -187,7 +188,7 @@ const TagsView = (props) => {
                 <div className={appStyles.secondaryLayoutBtn}>
                   <HvButton
                     id="addTagId"
-                    category="secondary"
+                    variant="secondarySubtle"
                     className={classes.addButton}
                     size="XS"
                     onClick={() => {
@@ -249,7 +250,7 @@ const TagsView = (props) => {
               <Add
                 id="plusBtn"
                 className={classes.mouseHover}
-                iconSize="S"
+                size="S"
                 onClick={setShowForm}
               />
             </HvGrid>
@@ -279,7 +280,7 @@ const TagsView = (props) => {
             id="tagButton"
             className={classes.mouseHover}
             onClick={setShowForm}
-            category="ghost"
+            variant="secondaryGhost"
             startIcon={<Add />}
           >
             {t("AddButton")}

@@ -22,7 +22,7 @@ import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { OWNER_DESCRIPTION, EDITOR_DESCRIPTION, VIEWER_RESTRICTION, PROJECTROLEDROPDOWN, ROLEDESCRIPTIONVALUE, RESTRICTED, OWNER, VIEWER } from "@core/constants";
 import ProfilePic from "@components/profilePic/ProfilePic";
-import useStyles from "./styles";
+import styles from "./styles";
 import useProjectMemberDialog from "./useProjectMemberDialog";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
@@ -73,8 +73,8 @@ const ProjectMemberDialog = (props) => {
         unapprovedRoleDescriptionChangeHandler
     } = useProjectMemberDialog(props);
 
-    const classes = useStyles();
-    const appStyles = defaultAppStyles();
+    const classes = styles;
+    const appStyles = defaultAppStyles;
     const { t } = useTranslation();
     const { userRolePermissions, getControlPermissionWithoutContextOutdated } = useControlPermissionService();
     const hasAccessPermissionAddMember = getControlPermissionWithoutContextOutdated(AccessData.addMember.accessId);
@@ -148,7 +148,7 @@ const ProjectMemberDialog = (props) => {
                 type="search"
                 placeholder={t("InviteGridStarUser")}
                 value={searchAllMember}
-                inputRef={inputRef}
+                ref={inputRef}
                 onChange={(e, value) => searchValueChange(e, value)}
                 onClick={(event) => { getMembersSuggestions(event) }}
                 suggestionListCallback={(val) => handleAutoSuggestion(val)}
@@ -157,11 +157,12 @@ const ProjectMemberDialog = (props) => {
             <HvSuggestions
                 className={classes.suggestInput}
                 anchorEl={inputRef?.current?.parentElement}
-                expanded={expanded && newFilteredResult?.length > 0}
+                open={expanded && newFilteredResult?.length > 0}
                 onSuggestionSelected={(e, val) => handleSelectedValue(val)}
                 onClose={() => setExpanded(false)}
                 suggestionValues={newFilteredResult}
             />
+            <div className={classes.infoContainer}>
             <HvTooltip title={
                 <div className={classes.accessMessage}>
                     <HvTypography >{t("AccessMessage")}</HvTypography>
@@ -170,7 +171,8 @@ const ProjectMemberDialog = (props) => {
                         <HvTypography className={classes.linkLabel} onClick={getAccess}>{t("RequestAccessToGridStar")}</HvTypography></div></div>}>
                 <img alt="user-info" src={ICONS.INFO}></img>
             </HvTooltip>
-            <HvTypography className={classes.infoText}>{t("FindUser")}</HvTypography>
+            <HvTypography >{t("FindUser")}</HvTypography>
+            </div>
         </div>
     }
 
@@ -268,13 +270,13 @@ const ProjectMemberDialog = (props) => {
         <div>
           {hasAccessPermissionRevokeMember && (
             <HvButton
-              category="ghost"
+              variant="secondaryGhost"
               icon
               onClick={() => onRemoveMemberClick(role)}
               className={classes.revokeButton}
               id="revoke-member"
             >
-              <CloseXS iconSize="S"></CloseXS>
+              <CloseXS size="S"></CloseXS>
             </HvButton>
           )}
         </div>
@@ -334,17 +336,16 @@ const ProjectMemberDialog = (props) => {
                         type="search"
                         value={searchBoxText}
                         placeholder={t("Search")}
-                        inputRef={inputRef}
+                        ref={inputRef}
                         onChange={(e, value) => searchValueMemberChange(value)}
                         className={`${appStyles.inputDefaultStyle} ${classes.searchButton}`}
                     />
                 </div>
                   { hasAccessPermissionAddMember && <HvButton
-                        category="ghost"
+                        variant="secondarySubtle"
                         id="add-member"
                         onClick={() => onAddMemberClick()}
                         startIcon={<Add />}
-                        className={classes.addButton}
                         disabled={openAddMember}
                     >
                         {t("AddMember")}
@@ -357,7 +358,7 @@ const ProjectMemberDialog = (props) => {
         return (
             !isLoading && isAddToJoinButtonShow && (<div className={classes.addToProjectButtonWrapper}>
                 <HvButton
-                    category="ghost"
+                    variant="secondaryGhost"
                     className={classes.addToProjectButton}
                     disabled={!isAddToJoinReqPending}
                     onClick={openJoinProjectDialogHandler}
@@ -452,11 +453,11 @@ const ProjectMemberDialog = (props) => {
                     <div className={memberDialogCss.buttonContainerUapp}>
                         <HvTypography className={memberDialogCss.userNoteUapp}>{role?.note}</HvTypography>
                         <div className={memberDialogCss.userButtonSection}>
-                            <HvButton id={`approve_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Approved)} className={memberDialogCss.approveButton} >
+                            <HvButton id={`approve_button_${role?.user_id}`} variant="secondaryGhost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Approved)} className={memberDialogCss.approveButton} >
                                 <img alt="user-info" src={ICONS.TICK_ICON}></img>
                                 {t("Approve")}
                             </HvButton>
-                            <HvButton id={`reject_button_${role?.user_id}`} category="ghost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Rejected)} className={memberDialogCss.rejectButton} >
+                            <HvButton id={`reject_button_${role?.user_id}`} variant="secondaryGhost" onClick={() => approvedRejectRequestHandler(role?.user_id, projectStatus?.Rejected)} className={memberDialogCss.rejectButton} >
                                 <img alt="user-info" src={ICONS.CROSS_ICON}></img>
                                 {t("Reject")}
                             </HvButton>
@@ -562,12 +563,12 @@ const ProjectMemberDialog = (props) => {
                   <>
                       <HvButton
                         id="cancel"
-                        category="ghost"
+                        variant="secondaryGhost"
                         onClick={closeProjectMemberDialog}
                       >
                         {t("Cancel")}
                       </HvButton>
-                      <HvButton id="submit-btn" type="submit" category="primary">
+                      <HvButton id="submit-btn" type="submit" variant="primary">
                         {t("Done")}
                       </HvButton>
                   </>

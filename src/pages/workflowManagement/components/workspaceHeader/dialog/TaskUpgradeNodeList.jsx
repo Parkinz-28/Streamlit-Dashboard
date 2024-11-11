@@ -1,30 +1,30 @@
-import { HvListContainer, HvListItem, HvTypography, HvCheckBox } from "@hitachivantara/uikit-react-core";
+import { HvListContainer, HvListItem, HvTypography, HvCheckBox, theme } from "@hitachivantara/uikit-react-core";
 import useTaskUpgradeNodeList from "./useTaskUpgradeNodeList";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-    alignListElement: {
-        backgroundColor: theme.hv.palette.atmosphere.atmo2,
+const styles = {
+    alignListElement: css({
+        backgroundColor: theme.colors.atmo2,
         borderRadius: 4,
         padding: 4,
         marginBottom: 10,
         "& .HvListItem-root": {
           marginBottom: 0,
         },
-      },
-      alignListSubElement: {
+      }),
+      alignListSubElement: css({
         display: "flex",
         alignItems: "center",
         marginBottom: 0,
         gap: 5,
-      },  
-}))
+      }),  
+}
 const TaskUpgradeNodeList = (props) => {
   const {handleCheckBoxClick} = useTaskUpgradeNodeList(props);
   const { t } = useTranslation();
-  const styling = useStyles();
+  const styling = styles;
 
   return (
     <HvListContainer>
@@ -41,7 +41,7 @@ const TaskUpgradeNodeList = (props) => {
               <img alt="" src={ICONS.COMPUTINGTASK} />
               <HvTypography>{task?.name}</HvTypography>
               <HvTypography
-                variant="highlightText"
+                variant="label"
                 className={styling.releaseNotes}
               >
                 {t("ReleaseNote")}

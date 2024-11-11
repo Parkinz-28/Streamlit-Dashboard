@@ -1,5 +1,4 @@
 import React from 'react';
-import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {Controller } from "react-hook-form";
 import {
@@ -7,16 +6,18 @@ import {
   HvDialogTitle,
   HvDialogActions,
   HvDialogContent,
-  HvButton
+  HvButton,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import useNewParameter from "./useNewParameter";
 import PropTypes from "prop-types";
 import { Fail } from "@hitachivantara/uikit-react-icons";
 import { HvTextAreaWrapper, HvCheckBoxWrapper, HvButtonWrapper, HvInputWrapper, HvEmptyStateWrapper, HvDropdownWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialog_style: {
+const styles ={
+  dialog_style: css({
     "& .HvDialog-paper": {
       minWidth: 800,
       minHeight: 400,
@@ -28,28 +29,28 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4,
     },
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       fontSize: 14,
       lineHeight: "21px",
     },
-  },
-  title_Style: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  content_Style: {
+  }),
+  title_Style: css({
+    border: `1px solid ${theme.colors.atmo2}`,
+  }),
+  content_Style: css({
     padding: "0px 62px 16px 52px" ,
-  },
-  name_Style: {
+  }),
+  name_Style: css({
     marginTop: "20px",
     marginBottom:"20px",
     "& .HvBaseInput-root":{
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      border: `1px solid ${theme.colors.atmo2}`,
     },
     "& .HvBaseInput-inputBorderContainer":{
       display:"none"
     },
-  },
-  desc_Style: {
+  }),
+  desc_Style: css({
   "& .HvBaseInput-root .HvBaseInput-inputRootMultiline":{
     overflow: "none",
   },
@@ -58,30 +59,30 @@ const useStyles = makeStyles((theme) => ({
     },"& .HvBaseInput-inputRootMultiline .HvBaseInput-input":{
       minHeight: "90px",
     },
-  },
-  drop_Style: {
+  }),
+  drop_Style: css({
     width: "288px",
     marginTop: "30px",
     "& .HvBaseDropdown-selection": {
-      "& .HvTypography-normalText": {
+      "& .HvTypography-body": {
         fontSize: "12px",
         lineHeight: 2,
       },
     },
-  },
-  unit_Style: {
+  }),
+  unit_Style:css( {
     marginLeft:"10px",
     width: "288px",
     marginTop: "30px",
     "& .HvBaseDropdown-selection": {
-      "& .HvTypography-normalText": {
+      "& .HvTypography-body": {
         fontSize: "12px",
         lineHeight: 2,
       },
     },
-  },
+  }),
 
-  dropRootList: {
+  dropRootList: css({
     "& .HvDropdownList-listContainer": {
       padding: 5,
       minHeight: "50px",
@@ -90,64 +91,64 @@ const useStyles = makeStyles((theme) => ({
       position: "relative",
       overflowY: "scroll",
     },
-  },
+  }),
 
-  border_Style: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  border_Style: css({
+    border: `1px solid ${theme.colors.atmo2}`,
     padding: 16,
-  },
+  }),
 
-  action_Style: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  action_Style: css({
+    borderTop: `1px solid ${theme.colors.atmo2}`,
     padding: 16,
-  },
-  dropdownContainer: {
+  }),
+  dropdownContainer: css({
     display: "flex",
     justifyContent: "30px",
     marginBottom: "30px"
-  },
-  checkBox: {
+  }),
+  checkBox: css({
     display: "flex",
     justifyContent: "8px",
     marginTop: "50px"
-  },
-  vector_Style: {
+  }),
+  vector_Style: css({
     marginTop: "52px",
     marginLeft: "10px"
     
-  },
-  themeContainer: {
+  }),
+  themeContainer: css({
    marginLeft:"25px",
    marginRight:"25px"
     
-  },
-  failIconStyle:{
-    color: theme.hv.palette.accent.acce3
-  },
-  hasErrorStyle: {
+  }),
+  failIconStyle: css({
+    color: theme.colors.brand
+  }),
+  hasErrorStyle: css({
     justifyContent: "flex-start",
-    marginTop:"-20px",
+    marginTop: "-20px",
     "& .HvEmptyState-messageContainer": {
-      color: theme.hv.palette.accent.acce3, 
+      color: theme.colors.brand,
       fontSize: "12px"
-    } , "& .HvEmptyState-root ":{
-        justifyContent: "flex-start",
-        marginTop: "-20px"
-    }},
-    hasErrorDescStyle: {
+    }, "& .HvEmptyState-root ": {
       justifyContent: "flex-start",
-      "& .HvEmptyState-messageContainer": {
-        color: theme.hv.palette.accent.acce3,
-        fontSize: "12px"
-      } , "& .HvEmptyState-root ":{
-          justifyContent: "flex-start",
-          marginTop: "-20px"
-      }}
-  
-}));
+      marginTop: "-20px"
+    }
+  }),
+  hasErrorDescStyle: css({
+    justifyContent: "flex-start",
+    "& .HvEmptyState-messageContainer": {
+      color: theme.colors.brand,
+      fontSize: "12px"
+    }, "& .HvEmptyState-root ": {
+      justifyContent: "flex-start",
+      marginTop: "-20px"
+    }
+  })
+};
 const NewParameterView = (props) => {
-  const classes = useStyles();
-  const theme = useTheme();
+  const classes = styles;
   const { t } = useTranslation();
   const dropdownValues = props.dataType?.data?.DataType;
   const dropdownValuesForUnit = props.dataType?.data?.UnitParameterList[0]?.unit;
@@ -209,7 +210,7 @@ const NewParameterView = (props) => {
              <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
               className={classes.hasErrorStyle}
              message={formErrors?.name?.message}
-              icon={<Fail  color={theme.hv.palette.accent.acce3}  />}
+              icon={<Fail  color={theme.colors.brand}  />}
             /> : ""} </div>
      
      <Controller
@@ -238,7 +239,7 @@ const NewParameterView = (props) => {
              <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
               className={classes.hasErrorDescStyle}
              message={formErrors?.description?.message}
-              icon={<Fail color={theme.hv.palette.accent.acce3}  />}
+              icon={<Fail color={theme.colors.brand}  />}
             /> : ""} </div>
        <div 
        className={classes.dropdownContainer}>
@@ -305,17 +306,17 @@ const NewParameterView = (props) => {
     <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
       className={classes.hasErrorStyle}
       message={formErrors?.dataType?.message}
-      icon={<Fail color={theme.hv.palette.accent.acce3} />}
+      icon={<Fail color={theme.colors.brand} />}
     />
   )}
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
-        <HvButton category="ghost" onClick={()=>{props.setOpenNewParaView(false)}}>
+        <HvButton variant="secondaryGhost" onClick={()=>{props.setOpenNewParaView(false)}}>
           {t("Cancel")}
         </HvButton>
         <HvButtonWrapper {...AccessData.inputPanelAccess}
           type="submit"
-          category="primary"
+          variant="primary"
         >
           {t("Create")}
         </HvButtonWrapper>

@@ -1,7 +1,6 @@
 import React from "react";
-import { HvListItem } from "@hitachivantara/uikit-react-core";
+import { HvListItem, theme } from "@hitachivantara/uikit-react-core";
 import MenuItem from "@mui/material/MenuItem";
-import { makeStyles, useTheme } from "@mui/styles";
 import Popper from "@mui/material/Popper";
 import Paper from "@mui/material/Paper";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
@@ -10,34 +9,34 @@ import { Edit, Delete } from "@hitachivantara/uikit-react-icons";
 
 import { DELETE, EDIT, ESCAPE } from "@core/constants";
 import PropTypes from "prop-types";
+import { css } from "@emotion/css";
 
 const EditDataBindingPopup = (props) => {
-  const theme = useTheme();
   const open = Boolean(props.anchorEl);
 
-  const useStyles = makeStyles((theme) => ({
-    row1: {
+  const styles = {
+    row1: css({
       padding: 0,
-    },
-    row2: {
+    }),
+    row2: css({
       padding: 0,
       "& .HvListItem-withStartAdornment": {
-        color: theme.hv.palette.accent.acce3,
+        color: theme.colors.brand,
       },
-    },
-    fontStyle: {
+    }),
+    fontStyle: css({
       fontSize: "small",
-    },
-    editPaper: {
+    }),
+    editPaper: css({
       width: "100px",
       boxShadow: "0 2px 12px rgb(65 65 65 / 30%)",
-    },
-    popperProfile: {
+    }),
+    popperProfile: css({
       zIndex: 1300,
-    },
-  }));
+    }),
+  };
 
-  const classes = useStyles();
+  const classes = styles;
 
   // Close the edit/delete popup
   const handleClose = () => {
@@ -85,8 +84,8 @@ const EditDataBindingPopup = (props) => {
                 startAdornment={
                   <Delete
                     color={[
-                      theme.hv.palette.accent.acce3,
-                      theme.hv.palette.accent.acce1,
+                      theme.colors.brand,
+                      theme.colors.secondary,
                     ]}
                   />
                 }

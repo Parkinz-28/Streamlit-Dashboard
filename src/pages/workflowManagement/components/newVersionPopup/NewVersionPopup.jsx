@@ -1,5 +1,4 @@
 import React from 'react';
-import { makeStyles } from "@mui/styles";
 import {
   HvDialog,
   HvDialogTitle,
@@ -8,7 +7,8 @@ import {
   HvButton,
   HvDropdown,
   HvTypography,
-  HvTextArea
+  HvTextArea,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import useNewVersionPopup from "./useNewVersionPopup";
@@ -16,40 +16,41 @@ import { ICONS } from "@assets/icons/icons";
 import { CURRENT, OUTDATED ,COPY , TEMPLATE , BLANK, COPYPREVIOUSVERSIONID, CREATEFROMTEMPLATEID, CREATEFROMBLANKID } from "@core/constants.js";
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dropdownListContainer: {
+const styles = {
+  dropdownListContainer: css({
     "& .HvDropdownList-listContainer":{
       padding:11
     },
     maxHeight: 300,
     overflow: "auto",
-  },
-  versionDropDownRoot: {
+  }),
+  versionDropDownRoot: css({
     height: "32px",
     maxWidth: 245
-  },
-  versionDropDownLabel: {
+  }),
+  versionDropDownLabel: css({
     float: "left",
     margin: "8px 5px 5px 0",
 
-  },
-  versionIcons: {
+  }),
+  versionIcons: css({
     float: "right",
     marginLeft: "40px",
-  },
-  versionApproved: {
-    color: theme.hv.palette.semantic.sema1
-  },
-  versionOutdated:{
-    color: theme.hv.palette.accent.acce1
-  },
-  disableVersion: {
+  }),
+  versionApproved: css({
+    color: theme.colors.positive
+  }),
+  versionOutdated:css({
+    color: theme.colors.secondary
+  }),
+  disableVersion: css({
     float: "left",
     margin: "8px 5px 5px 0",
-    color: `${theme.hv.palette.atmosphere.atmo8}`
-  },
-  dialogStyle: {
+    color: theme.colors.secondary_60
+  }),
+  dialogStyle: css({
     "& .HvDialog-paper": {
       minWidth: "600px",
       minHeight: "64px",
@@ -60,7 +61,7 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4,
     },
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       fontSize: 12,
     },
     "& .HvDialogActions-spacing": {
@@ -68,96 +69,96 @@ const useStyles = makeStyles((theme) => ({
         marginLeft: 8,
       },
     },
-  },
-  titleStyle: {
+  }),
+  titleStyle: css({
     minWidth: "600px",
     minHeight: "64px",
     padding: 16,
     "& .HvDialogTitle-textWithIcon": {
       marginLeft: 4,
     },
-  },
-  actionStyle: {
+  }),
+  actionStyle: css({
     minWidth: "600px",
     minHeight: "64px",
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    borderTop: `1px solid ${theme.colors.atmo2}`,
     padding: 16,
-  },
-  emptyVersionBtnStyle: {
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
-    color: theme.hv.palette.accent.acce2,
-  },
-  buttonContainer: {
+  }),
+  emptyVersionBtnStyle: css({
+    border: `1px solid ${theme.colors.primary}`,
+    color: theme.colors.primary,
+  }),
+  buttonContainer: css({
     flexDirection: 'column',
     alignItems: 'flex-start',
     marginTop: '16px',
     fontSize: '12px'
-  },
-  selectionButton: {
+  }),
+  selectionButton: css({
     padding: '8px',
     display: 'flex',
     alignItems: 'center',
     cursor: 'pointer',
     minWidth: '260px'
-  },
-  optionButtonGroup: {
+  }),
+  optionButtonGroup: css({
     padding: '8px',
     display: 'flex',
     alignItems: 'center',
     cursor: 'pointer',
     width: 'fit-content'
-  },
-  circle: {
+  }),
+  circle: css({
     width: '16px',
     height: '16px',
     borderRadius: '50%',
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     marginRight: '8px',
-  },
-  disableRadioBtn:{
+  }),
+  disableRadioBtn:css({
     pointerEvents : 'none'
-  },
+  }),
 
-  selected: {
+  selected: css({
     borderRadius: '50%',
-    border: `4px solid ${theme.hv.palette.accent.acce1}`,
-  },
-  dropdownWidth: {
+    border: `4px solid ${theme.colors.secondary}`,
+  }),
+  dropdownWidth: css({
     marginLeft: 20,
     minWidth: '275px',
     maxWidth: '285px', 
-  },
-  flexx:{
+  }),
+  flexx:css({
     display: 'flex',
     justifyContent: '40px',
     cursor: 'pointer',
 
-  },
-  canva:{
+  }),
+  canva:css({
     fontSize: '12px',
     marginTop: '7px',
     fontWeight: 'bold'
-  },
-  bannerUI: {
+  }),
+  bannerUI: css({
     position:'relative',
     top: '15px !important'
-  },
-  outdatedBanner: {
+  }),
+  outdatedBanner: css({
     gap: 10,
     display: "flex",
     marginTop: 10,
     padding: "10px 16px",
-    backgroundColor: theme.hv.palette.semantic.sema20
-  },
-  obsoleteVersion: {
-    color: theme.hv.palette.accent.acce3
-  },
-  obsoleteRocketIcon: {
-    margin: '7px 0 0 57px'
-  }
-}));
+    backgroundColor: theme.colors.warning_20
+  }),
+  obsoleteVersion: css({
+    color: theme.colors.brand
+  }),
+  obsoleteRocketIcon: css({
+    padding: '7px 0 0 45px'
+  })
+};
 const NewVersionPopup = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const { 
     handleClose, 
@@ -266,7 +267,7 @@ const NewVersionPopup = (props) => {
                       {`Version ${data.version_num}`}
                     </HvTypography>
                     <HvTypography
-                      variant="highlightText"
+                      variant="label"
                       className={`${showTemplateClass} 
                       ${obsoleteVersionClass(data)}`}
                     >
@@ -325,7 +326,7 @@ const NewVersionPopup = (props) => {
       <HvDialogActions className={classes.actionStyle}>
         <HvButton
           id="cancel-version-btn"
-          category="ghost"
+          variant="secondaryGhost"
           onClick={handleClose}
         >
           {t("Cancel")}

@@ -2,7 +2,7 @@ import React from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { HvButton, HvDropDownMenu } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvDropDownMenu, theme } from "@hitachivantara/uikit-react-core";
 import { Download, DocCSV, Add } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons.js";
 import { taskExecutionStatus } from "@core/enums";
@@ -15,13 +15,13 @@ import {
   MMT_TASKID
 } from "@core/constants";
 import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
-import { makeStyles, useTheme } from "@mui/styles";
 import styled, { keyframes } from "styled-components";
 import useCalculateButton from "./useCalculateButton";
 import ExportToCSV from "../dialogs/ExportToCSV/ExportToCSV";
 import DownloadAssetDialog from "../dialogs/DownloadAsset/DownloadAssetDialog";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
   const SpinnerAnimation = keyframes`
   to {
@@ -34,7 +34,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 2px solid ${props => props.theme.hv.palette.atmosphere.atmo4};
+  border: 2px solid ${props => props.theme.colors.atmo4};
   animation: ${SpinnerAnimation} 0.8s linear infinite;
   &::after {
   content: "";
@@ -42,7 +42,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
   position: absolute;
   left: 0;
   top: 0;
-  background: ${props => props.theme.hv.palette.accent.acce1};
+  background: ${props => props.theme.colors.secondary};
   width: 10px;
   height: 10px;
   transform: translate(-50%, 50%);
@@ -51,7 +51,7 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
   &::before {
   content: "";
   position: absolute;
-  background: ${props => props.theme.hv.palette.accent.acce1};
+  background: ${props => props.theme.colors.secondary};
   width: 8px;
   height: 8px;
   left: 50%;
@@ -82,21 +82,20 @@ function CalculateButton(props) {
     studyResourceGroupId,
   } = useCalculateButton(props);
 
-  const theme = useTheme();
-  const useStyles = makeStyles((theme) => ({
-    splitter: {
-      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  const styles = {
+    splitter: css({
+      borderLeft: `2px solid ${theme.colors.atmo3}`,
       margin: "0 5px",
       padding: 0,
       minWidth: 2,
-    },
-    playButton: {
+    }),
+    playButton: css({
       marginRight: "10px"
-    }
-  }));
+    })
+  };
 
   const copiedNodeCurrentStatus = useSelector((store) => store.workSpaceSaveInfo.copiedNodeCurrentStatus)
-  const classes = useStyles();
+  const classes = styles;
   const getExecutionMessage = (executionStatus) => {
     let message = "";
     switch (executionStatus) {
@@ -129,7 +128,7 @@ function CalculateButton(props) {
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
-        <img alt="" src={ICONS.HISTORY}></img>
+        <div><img alt="" src={ICONS.HISTORY}></img></div>
       )
     },
     {
@@ -150,7 +149,7 @@ function CalculateButton(props) {
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
-        <img alt="" src={ICONS.HISTORY}></img>
+        <div><img alt="" src={ICONS.HISTORY}></img></div>
       )
     }
   ];
@@ -167,7 +166,7 @@ function CalculateButton(props) {
           {!isViewerRole && props.newCalculateButtonVisible && !isArchivedOrPublished? (
             <HvButtonWrapper {...AccessData.newCalculation}
               id="new_calculation"
-              category="ghost"
+              variant="secondaryGhost"
               startIcon={<Add />}
               aria-label={t("Add")}
               onClick={enableInputControlPanel}
@@ -177,7 +176,7 @@ function CalculateButton(props) {
           ) : ( !isArchivedOrPublished && !isViewerRole &&
             <HvButtonWrapper accessId ={AccessData.calculate.accessId} accessType={numberOfFiles === 0 ? AccessType.enablement : AccessType.visibility} andAccess={checkAllStatus}
               id="calculate"
-              category="primary"
+              variant="primary"
               aria-label={t("Play")}
               onClick={handleCalculate}
             >
@@ -185,7 +184,7 @@ function CalculateButton(props) {
               {t("Calculate")}
             </HvButtonWrapper>
           )}
-          <HvButton category="semantic" className={classes.splitter}></HvButton>
+          <HvButton variant="semantic" className={classes.splitter}></HvButton>
           <HvDropDownMenu
             id="download_dropdown"
             keepOpened={false}
@@ -203,7 +202,7 @@ function CalculateButton(props) {
           {executionStatus === taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
           <HvButton
             id={getExecutionMessage(executionStatus)}
-            category="semantic"
+            variant="semantic"
           >
             {getExecutionMessage(executionStatus)}
           </HvButton>
@@ -213,7 +212,7 @@ function CalculateButton(props) {
               onClick={() => {
                 handleCancelRunningExecution();
               }}
-              category="semantic"
+              variant="semantic"
             >
               {t("Cancel")}
             </HvButtonWrapper>

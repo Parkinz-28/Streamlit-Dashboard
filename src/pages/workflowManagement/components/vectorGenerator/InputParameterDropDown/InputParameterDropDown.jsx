@@ -1,11 +1,11 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { HvDropdown } from "@hitachivantara/uikit-react-core";
 import { sortParameterValues } from "../vectorGeneratorUtil";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  parameterDropDown: {
+const styles = {
+  parameterDropDown: css({
     width: 190,
     "& .HvBaseDropdown-selection": {
       height: "32px",
@@ -16,15 +16,15 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-rootDisabled": {
       margin: "0px 0px 2px 0px",
     },
-  },
-  centeredcontainer : {
+  }),
+  centeredcontainer : css({
     paddingTop:"8px",
     display: "flex",
     height: "100%",
     paddingLeft: "7px",
     border: "none",
-  },
-  dropRootList: {
+  }),
+  dropRootList: css({
     "& .HvDropdownList-listContainer": {
       padding: 5,
       minHeight: "50px",
@@ -33,10 +33,10 @@ const useStyles = makeStyles((theme) => ({
       position: "relative",
       overflowY: "scroll",
     },
-  },
-}));
+  }),
+};
 const InputParameterDropDown = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const parameterValues = sortParameterValues(props.values);
   const {
     isLastParameter,

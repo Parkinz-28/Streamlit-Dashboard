@@ -1,5 +1,4 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvGrid,
@@ -16,7 +15,8 @@ import {
   HvInput,
   HvSwitch,
   HvDropdown,
-  HvCheckBox
+  HvCheckBox,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { Edit, Fail, Add, CloseXS, Tool } from "@hitachivantara/uikit-react-icons";
@@ -32,20 +32,21 @@ import { AccessData } from "@core/controlAccessIds";
 
 import ApproveReject from "@components/approveReject/ApproveReject";
 import RequestBanner from "@components/requestBanner/RequestBanner";
+import { css } from "@emotion/css";
  
-const useStyles = makeStyles((theme) => ({
-  rightBase: { display: "flex", justifyContent: "flex-end" },
-  topPadding: { padding: "1% 1%" },
-  buttonMargin: { marginRight: "2.5%" },
-  inputField: {
+const styles = {
+  rightBase: css({ display: "flex", justifyContent: "flex-end" }),
+  topPadding: css({ padding: "1% 1%" }),
+  buttonMargin: css({ marginRight: "2.5%" }),
+  inputField: css({
     "& .HvBaseInput-inputRoot": {
-      border: `2px solid ${theme.hv.palette.atmosphere.atmo7}`,
+      border: `2px solid ${theme.colors.atmo2}`,
     },
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
-  },
-  dialogPopUp: {
+  }),
+  dialogPopUp: css({
     "& .HvDialog-paper": {
       maxWidth: "800px",
       maxHeight: "800px",
@@ -54,71 +55,71 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-closeButton": {
       minWidth: "auto ",
     },
-  },
-  nameInputs: {
+  }),
+  nameInputs: css({
     margin: "0 15px 0px 15px",
     maxHeight: "100px",
-  },
-  stationSettings: {
+  }),
+  stationSettings: css({
     padding: "8px 16px 0px 16px",
-  },
-  tagText: {
+  }),
+  tagText: css({
     margin: "0 0 0 15px",
-  },
-  addStationBtn: {
+  }),
+  addStationBtn: css({
     alignSelf: "flex-start",
     margin: "0 0 15px 15px",
-  },
-  addButton: {
+  }),
+  addButton: css({
     padding: "5px 0 0 14px",
-  },
-  dialogHeaderBorder: {
-    borderTop: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  dialogHeaderBorder: css({
+    borderTop: `3px solid ${theme.colors.atmo2}`,
     paddingBottom: 12,
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
-  },
-  dialogBorder: {
+  }),
+  dialogBorder: css({
     padding: 15,
     marginTop: -8,
-  },
-  dialogStudiesBorder: {
+  }),
+  dialogStudiesBorder: css({
     padding: 15,
-  },
-  studiesStyle: {
+  }),
+  studiesStyle: css({
     paddingLeft: 16,
-  },
-  hyphenStyling: {
-    "&.HvTypography-normalText": {
+  }),
+  hyphenStyling: css({
+    "&.HvTypography-body": {
       fontSize: "20px",
       paddingBottom: "4px",
-      color: theme.hv.palette.atmosphere.atmo1,
+      color: theme.colors.atmo1,
     },
-  },
-  dialogTextStyle: {
+  }),
+  dialogTextStyle: css({
     fontWeight: "1000 !important",
-  },
-  dialogInfoStyle: {
+  }),
+  dialogInfoStyle: css({
     fontStyle: "italic  !important",
     fontSize: "9px",
     fontWeight: "700 !important",
-  },
-  infoGridStyle: {
+  }),
+  infoGridStyle: css({
     display: "flex",
-  },
-  infoIconStyle: {
+  }),
+  infoIconStyle: css({
     marginLeft: "-7px !important",
-  },
-  panelStyle: {
+  }),
+  panelStyle: css({
     minWidth: "200px",
     padding: "0px !important",
     overflowY: "hidden",
-  },
-  textWrapper: {
+  }),
+  textWrapper: css({
     marginTop: "6px",
-  },
-  contentScrollStyle: {
+  }),
+  contentScrollStyle: css({
     "@media (min-height: 600px)": {
       maxHeight: "calc(370px - ((533px - 100vh) / 2))",
     },
@@ -143,76 +144,76 @@ const useStyles = makeStyles((theme) => ({
     overflowY: "auto",
     overflowX: "hidden",
     padding: 0,
-  },
-  errorStyle: {
+  }),
+  errorStyle: css({
     marginLeft: "10px",
     display: "flex",
     alignItems: "center",
     padding: "0px",
     marginBottom: "10px",
-    "& .HvTypography-normalText": {
-      color: theme.hv.palette.accent.acce3,
+    "& .HvTypography-body": {
+      color: theme.colors.brand,
     },
     "& .color0": {
-      fill: theme.hv.palette.accent.acce3,
+      fill: theme.colors.brand,
     },
-  },
-  parentGridStyle: {
+  }),
+  parentGridStyle: css({
     maxHeight: "95%",
     display: "flex",
-    gap: '8px',
+    gap: "8px",
     paddingTop: "8px !important",
-  },
-  parentGridStyle1: {
+  }),
+  parentGridStyle1: css({
     maxHeight: "95%",
     display: "flex",
-    gap: '8px',
+    gap: "8px",
     paddingTop: "20px !important",
-  },
-  stationGridStyle: {
+  }),
+  stationGridStyle: css({
     width: "169px",
-    "& .HvWarningText-root": {    
+    "& .HvWarningText-root": {
       margin: "0px 0px 15px 0px",
     },
-  },
-  configurationStyle:{
+  }),
+  configurationStyle: css({
     width: "169px",
     marginLeft: "1px",
     marginRight: "1px",
-    "& .HvListItem-root.HvListItem-condensed":{
-      padding: "0px !important"
-    }
-  },
-  dropDownEnvEditStyle: {
+    "& .HvListItem-root.HvListItem-condensed": {
+      padding: "0px !important",
+    },
+  }),
+  dropDownEnvEditStyle: css({
     minWidth: "169px",
-    "& .HvBaseDropdown-anchor":{
-    cursor: 'not-allowed',
-  },
-},
-  configurationEditStyle:{
+    "& .HvBaseDropdown-anchor": {
+      cursor: "not-allowed",
+    },
+  }),
+  configurationEditStyle: css({
     width: "169px",
     marginLeft: "1px",
     marginRight: "1px",
-    "& .HvBaseDropdown-anchor":{
-      cursor: 'not-allowed',
+    "& .HvBaseDropdown-anchor": {
+      cursor: "not-allowed",
     },
     "& .HvWarningText-root": {
       margin: "0px 1px 15px 1px",
     },
-  },
-  removeStationButtonStyle: {
-   marginTop: '2px'
-  },
-  inputDefaultStyle: {
+  }),
+  removeStationButtonStyle: css({
+    marginTop: "2px",
+  }),
+  inputDefaultStyle: css({
     width: "169px",
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
     "& .HvBaseInput-inputRoot": {
       height: "32px",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
       "&:hover": {
-        border: `1px solid ${theme.hv.palette.base.base2}`,
+        border: `1px solid ${theme.colors.base2}`,
       },
     },
     "& .HvBaseInput-input": {
@@ -223,59 +224,59 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-invalid": {
       "& .HvBaseInput-inputRoot": {
-        border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+        border: `1px solid ${theme.colors.negative}`,
         "&:hover": {
-          border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+          border: `1px solid ${theme.colors.negative}`,
         },
       },
     },
-    "& .HvWarningText-root": {    
+    "& .HvWarningText-root": {
       margin: "auto",
     },
-  },
-  checkBox: {
+  }),
+  checkBox: css({
     border: "1px solid rgba(65,65,65,0.12)",
     borderRadius: 4,
     margin: "0px 8px 8px 0px",
     "& .HvCheckBox-label": {
       fontWeight: 600,
-    }
-  },
-  avatarIcon: {
+    },
+  }),
+  avatarIcon: css({
     opacity: 1,
     pointerEvents: 1,
-  },
-  avatarTextStyles: {
-    color: theme.hv.palette.atmosphere.atmo1,
-  },
-  avatarPosition: {
+  }),
+  avatarTextStyles: css({
+    color: theme.colors.atmo1,
+  }),
+  avatarPosition: css({
     paddingTop: "14px",
-  },
-  shortNameDisplay: {
+  }),
+  shortNameDisplay: css({
     display: "flex",
     justifyContent: "center",
-  },
-  shortNameStation1: {
+  }),
+  shortNameStation1: css({
     padding: "9px 3px 0 0",
-    maxWidth: "16px"
-  },
-  shortNameStation: {
+    maxWidth: "16px",
+  }),
+  shortNameStation: css({
     "&:first-child": {
       padding: "30px 3px 0 0",
-      maxWidth: "16px"
+      maxWidth: "16px",
     },
-  },
-  shortNameStation1IncreasePadding: {
+  }),
+  shortNameStation1IncreasePadding: css({
     padding: "11px 3px 0 0",
-    maxWidth: "16px"
-  },
-  shortNameStationDecreasePadding: {
+    maxWidth: "16px",
+  }),
+  shortNameStationDecreasePadding: css({
     "&:first-child": {
       padding: "28px 3px 0 0",
-      maxWidth: "16px"
+      maxWidth: "16px",
     },
-  },
-  toggleStyle: {
+  }),
+  toggleStyle: css({
     marginTop: -2,
     marginLeft: 15,
     display: "flex",
@@ -283,61 +284,61 @@ const useStyles = makeStyles((theme) => ({
     alignItems: "center",
     flexDirection: "row-reverse",
     justifyContent: "left",
-  },
-  toggleLable: {
+  }),
+  toggleLable: css({
     marginBottom: 0,
     fontSize: 12,
     fontWeight: 400,
-  },
-  textFontStyle: {
+  }),
+  textFontStyle: css({
     marginLeft: 15,
     fontSize: 10,
     fontWeight: 400,
-  },
-  viewOnly: {
-   display: "flex",
-   flexDirection : "column",
-   gap: 11
-  },
-  stationModifyMsg:{
-    margin: '-7px 0px 7px 15px'
-  }, 
-  disabledDropDown: {
+  }),
+  viewOnly: css({
+    display: "flex",
+    flexDirection: "column",
+    gap: 11,
+  }),
+  stationModifyMsg: css({
+    margin: "-7px 0px 7px 15px",
+  }),
+  disabledDropDown: css({
     "& .HvDropdown-arrow": {
       display: "none",
     },
-  },
-  dropDownList: {
+  }),
+  dropDownList: css({
     "& .HvDropdownList-listContainer": {
       padding: 10,
     },
-    "& .HvListItem-gutters":{
-      padding: 0
-    }
-  },
-  emptyDiv:{
+    "& .HvListItem-gutters": {
+      padding: 0,
+    },
+  }),
+  emptyDiv: css({
     height: 84,
-  },
-  disabledCheckBox: {
+  }),
+  disabledCheckBox: css({
     border: "1px solid rgba(65,65,65,0.12)",
     borderRadius: 4,
     margin: "0px 8px 8px 0px",
     cursor: "not-allowed",
     "& .HvCheckBox-label": {
       fontWeight: 600,
-      color: theme.hv.palette.accent.acce1,
-    }
-  },
-  settingWarningStyle:{
+      color: theme.colors.secondary,
+    },
+  }),
+  settingWarningStyle: css({
     gap: 10,
     display: "flex",
     padding: "10px 16px",
-    backgroundColor: theme.hv.palette.semantic.sema20
-  },
-  shortNameInput: {
-    paddingLeft: "8px !important"
-  }
-}));
+    backgroundColor: theme.colors.warning_20,
+  }),
+  shortNameInput: css({
+    paddingLeft: "8px !important",
+  }),
+};
  
 function CreateNewProject(props) {
   const {
@@ -388,8 +389,8 @@ function CreateNewProject(props) {
   } = useCreateNewProject(props);
 
   const { t } = useTranslation();
-  const styling = useStyles();
-  const appStyles = defaultAppStyles();
+  const styling = styles;
+  const appStyles = defaultAppStyles;
   const isPendingApproval = props?.selectedProjectData?.project_visibility_request_status === PENDING_APPROVAL;
  
   let projectNameData = AccessData.newProjectName.accessId;
@@ -457,7 +458,7 @@ function CreateNewProject(props) {
   const renderInputReadOnly = (title, value) => {
     return (
       <div className={styling.viewOnly}>
-        <HvTypography variant="highlightText">{title}</HvTypography>
+        <HvTypography variant="label">{title}</HvTypography>
         <HvTypography> {value} </HvTypography>
       </div>
     );
@@ -554,7 +555,7 @@ function CreateNewProject(props) {
                     {
                       hasAccessPermissionStationCountryData ?  (
                           <HvDropdown 
-                            maxHeight={200}
+                            height={200}
                             className={styling.stationGridStyle}
                             name={name}
                             label={stationCountryLabel}
@@ -683,7 +684,7 @@ function CreateNewProject(props) {
                 (
                   <HvButton
                     style={{ marginTop: index === 0 ? "22px" : "0px" }}
-                    category="ghost"
+                    variant="secondaryGhost"
                     id={removeStationData}
                     icon
                     onClick={() => {
@@ -692,7 +693,7 @@ function CreateNewProject(props) {
                     }}
                     disabled={!isNewProject && index !== stations.length - 1}
                   >
-                    <CloseXS iconSize="S"></CloseXS>
+                    <CloseXS size="S"></CloseXS>
                   </HvButton>
                 )
               }
@@ -769,7 +770,7 @@ function CreateNewProject(props) {
       id="projectDialog"
       open={props.open || props.openEditProject || props.openProjectInfo}
       onClose={handleCancelDialog}
-      firstFocusable="projectName"
+      autoFocus="projectName"
       className={styling.dialogPopUp}
     >
      {hasData && (<form onSubmit={handleSubmit(onSubmit)} mode="onBlur" autoComplete="off">
@@ -927,7 +928,7 @@ function CreateNewProject(props) {
             (
               <HvButton
                 id={addStationData}
-                category="ghost"
+                variant="secondaryGhost"
                 startIcon={<Add />}
                 className={styling.addStationBtn}
                 onClick={() => {
@@ -960,7 +961,7 @@ function CreateNewProject(props) {
           <HvDialogActions>
             <HvButton
               id="cancel"
-              category="ghost"
+              variant="secondaryGhost"
               onClick={handleCancelDialog} 
               disabled = {loading}
               >
@@ -971,7 +972,7 @@ function CreateNewProject(props) {
               onClick={(e) => {
                 handleStationCheck();
               }}
-              category="primary"
+              variant="primary"
               type="submit"
               > 
               {loading ? <HvLoading color="white" small/> : createProjectLabel() }

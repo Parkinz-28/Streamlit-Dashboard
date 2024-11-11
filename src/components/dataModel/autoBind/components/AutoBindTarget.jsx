@@ -3,7 +3,7 @@ import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from 'react-redux';
 import { HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
-import useStyles from "./styles";
+import styles from "./styles";
 import { integratorStatus } from "@core/enums";
 import { NO_TAG, AGGREGATOR } from "@core/constants";
 import { updateTargetColumn } from '../store/autoBindSlice';
@@ -11,7 +11,7 @@ import { HvDropdownWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindTarget = (props) => {
-    const classes = useStyles();
+    const classes = styles;
     const { t } = useTranslation();
     const dispatch = useDispatch();
     const getCanvasDetails = useSelector(

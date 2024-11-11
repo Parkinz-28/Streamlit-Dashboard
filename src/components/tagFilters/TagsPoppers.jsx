@@ -1,6 +1,5 @@
 import React from 'react';
-import { makeStyles } from "@mui/styles";
-import { HvContainer } from "@hitachivantara/uikit-react-core";
+import { HvContainer, theme } from "@hitachivantara/uikit-react-core";
 import Popper from "@mui/material/Popper";
 
 import {
@@ -9,25 +8,26 @@ import {
   RIGHT_START,
   VIEWPORT,
 } from "@core/constants";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  panel: {
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+const styles = {
+  panel: css({
+    backgroundColor: theme.colors.atmo1,
     width: "220px",
     height: "auto",
-    padding: "20px",
+    padding: "20px !important",
     "& .HvCheckBoxGroup-root": {
       width: "100%",
     },
-  },
-  popperStyle: {
-    boxShadow: `0 2px 12px ${theme.hv.palette.shadow.shad1}`,
-  },
-}));
+  }),
+  popperStyle: css({
+    boxShadow: `0 2px 12px ${theme.colors.shad1}`,
+  }),
+};
 
 function PopperComponent(props) {
   const anchorE1 = Boolean(props.anchorEl);
-  const pageStyles = useStyles();
+  const pageStyles = styles;
   return (
     <Popper
       id={props.anchorEl ? { SIMPLE_POPPER } : undefined}

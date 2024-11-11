@@ -3,7 +3,7 @@ import { HvGrid, HvTypography } from "@hitachivantara/uikit-react-core";
 import { Down } from "@hitachivantara/uikit-react-icons";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import ParameterOutputDisplay from "./ParameterOutputDisplay";
-import useStyles from "./styles";
+import styles from "./styles";
 import { MODEL_KEYS } from "@core/constants";
 import PropTypes from "prop-types";
 
@@ -26,7 +26,7 @@ function OutputGroup(props) {
     }
   }, [groupDetails]); 
 
-  const styling = useStyles();
+  const styling = styles;
 
   const displayParametersByGroup = () => {
     return filteredParameter?.map(([parameterKey, parameter]) => {

@@ -1,49 +1,50 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { Handle } from "reactflow";
-import { makeStyles } from "@mui/styles";
 import AggNodeSvg from "./AggNodeSvg";
 import IntNodeSvg from "./IntNodeSvg";
 import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
 import { AGGREGATOR, INTEGRATOR } from "@core/constants";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
 
 
 const AggIntNodes = (props) => {
   const { statusData, gatorId } = useAggIntNodes(props);
 
 
-  const useStyles = makeStyles((theme) => ({
-    notExecutedStyle: {
+  const styles = {
+    notExecutedStyle: css({
       position:"relative",
       width: "60px",
       lineHeight: 0,
       fontSize: "6px",
       textAlign: "center",
-      backgroundColor: `${theme.hv.palette.accent.acce1}`,
+      backgroundColor: theme.colors.secondary,
       borderRadius: "10%",
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.accent.acce1}`,
+        backgroundColor: theme.colors.secondary,
       },
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    iconWrapper: {
+    }),
+    iconWrapper: css({
       width: "35px",
       verticalAlign: "middle",
-    },
-    rightHandleWrapper: {
-      width: "10px",
-      height: "10px",
-      right: "-7px",
-    },
-    leftHandleWrapper: {
-      width: "7px",
-      height: "14px",
-      borderRadius: "inherit",
-    },
-    labelWrapper: {
+    }),
+    rightHandleWrapper: css({
+      width: "10px !important",
+      height: "10px !important",
+      right: "-7px !important",
+    }),
+    leftHandleWrapper: css({
+      width: "7px !important",
+      height: "14px !important",
+      borderRadius: "inherit !important",
+    }),
+    labelWrapper: css({
       position: "absolute",
       width: "190%",
       top: "62px",
@@ -59,55 +60,55 @@ const AggIntNodes = (props) => {
       fontFamily: "unset",
       overflow: "hidden",
       height: "110%"
-    },
-    selectedNotExecutedNode: {
+    }),
+    selectedNotExecutedNode: css({
       boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65,0.5) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    selectedExecutedNode:{
+    }),
+    selectedExecutedNode:css({
       boxShadow: `rgba(60, 132, 13, 1) 0px 1px 4px, rgba(60, 132, 13, 0.45) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    outdatedSelectedNode:{
+    }),
+    outdatedSelectedNode:css({
       boxShadow: `rgb(253 186 6) 0px 2px 4px, rgb(241 185 37 / 48%) 0px 0px 0px 5px`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
-    },
-    inputBorder: {
-      border: `1px solid${theme.hv.palette.atmosphere.atmo5}`,
-    },
-    borderNone: {
+    }),
+    inputBorder: css({
+      border: `1px solid${theme.colors.secondary_60}`,
+    }),
+    borderNone: css({
       border: "none",
-    },
+    }),
   
-    nodeWrapper: {
+    nodeWrapper: css({
       position: "relative",
-    },
-    activeStatus: {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+    }),
+    activeStatus: css({
+      backgroundColor: theme.colors.positive,
       "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.hover.sema1,
+        backgroundColor: theme.colors.positive,
       },
-    },
-    outdatedStyle: {
-      backgroundColor: theme.hv.palette.semantic.sema3,
+    }),
+    outdatedStyle: css({
+      backgroundColor: theme.colors.warning,
       "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.hover.sema3,
+        backgroundColor: theme.colors.warning,
       },
-    },
-    notActiveStatus: {
-      backgroundColor: theme.hv.palette.semantic.sema3,
+    }),
+    notActiveStatus: css({
+      backgroundColor: theme.colors.warning,
       "&:hover": {
-        backgroundColor: theme.hv.palette.semantic.hover.sema3,
+        backgroundColor: theme.colors.warning,
       },
-    },
+    }),
 
-    tagStyle:{
+    tagStyle:css({
       top: "42px",  
       position: "absolute",
       borderRadius: "2px",
@@ -116,28 +117,28 @@ const AggIntNodes = (props) => {
       textAlign: "center",
       fontSize: "10px",
       left: "2px"
-    },
+    }),
 
-    commonTagStyleAggrigator:{
-      color: `${theme.hv.palette.atmosphere.atom1}`,
+    commonTagStyleAggrigator:css({
+      color: theme.colors.atmo1,
       backgroundColor: "rgba(252,252,252,0.2)"
-    },
+    }),
 
-    commonTagStyleIntegrator:{
-      color: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? theme.hv.palette.accent.acce1 :theme.hv.palette.atmosphere.atom1}`,
+    commonTagStyleIntegrator:css({
+      color: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? theme.colors.secondary :theme.colors.atmo1}`,
       backgroundColor: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? "rgba(62,62,62,0.1)" : "rgba(252,252,252,0.2)"}`
-    },
+    }),
     
-    stationTagTextstyle:{
+    stationTagTextstyle:css({
       position:"relative",  
       lineHeight:`${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? "13px" : "16px"}`
-    },
-    invalidNode:{
-      border: `2px solid ${theme.hv.palette.semantic.sema4}`,
-    }
-  }));
+    }),
+    invalidNode:css({
+      border: `2px solid ${theme.colors.negative}`,
+    })
+  };
 
-  const classes = useStyles();
+  const classes = styles;
   const isSelected = props?.data?.id === gatorId;
   const checkClassesIfPublished = props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode;
 

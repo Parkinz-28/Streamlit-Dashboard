@@ -9,14 +9,14 @@ import {
   HvGrid,
   HvCheckBox,
   HvWarningText,
-  HvLoading
+  HvLoading,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import Divider from "@mui/material/Divider";
 import { DocExcel, Down } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import FormControlLabel from "@material-ui/core/FormControlLabel";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import useExportTseToExcel from "./useExportTseToExcel";
 import {
   PARAMETER,
@@ -25,56 +25,59 @@ import {
   MAIN_CIRCUIT_CONDITION,
   ROOM_CONDITION
 } from "@core/constants";
+import { css } from "@emotion/css";
 
 const ExportTseToExcel = (props) => {
-  const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
+  const styles = {
+    dialogPopUp: css({
       overflow: "hidden",
       "& .HvDialog-paper": {
         width: "600px",
         height: "600px",
         borderRadius: '6px'
       },
-    },
-    dialogAction: {
+    }),
+    dialogAction: css({
       margin: "0px",
       padding: "20px 0",
       borderTop: "1px solid rgba(0, 0, 0, 0.12)"
-    },
-    dialogBorder: {
+    }),
+    dialogBorder: css({
       padding: "10px 15px 0px 24px !important",
-      borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-      borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-    },
-    dialogTitle: {
+      borderTop: `10px solid ${theme.colors.atmo1}`,
+      borderBottom: `10px solid ${theme.colors.atmo1}`,
+      margin:0
+    }),
+    dialogTitle: css({
+      maxHeight: "fit-content",
       padding: "16px 0 16px 16px",
-    },
-    dialogSubTitle: {
+    }),
+    dialogSubTitle: css({
       padding: "0px 0 10px 0",
       margin: "0px 20px 0px 20px",
-      borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    checkBox: {
+      borderBottom: `3px solid ${theme.colors.atmo2}`,
+    }),
+    checkBox: css({
       marginLeft: "10px",
       marginRight: "10px",
       width: "20px",
       height: "20px",
       display: "inlineBlock",
       verticalAlign: "middle",
-    },
-    csvLinkButton: {
+    }),
+    csvLinkButton: css({
       textDecoration: "none",
       color: "white",
-    },
-    switchBtn: {
+    }),
+    switchBtn: css({
       padding: "20px 0 0 10px",
-    },
-    switchText: {
+    }),
+    switchText: css({
       position: "relative",
       left: "10px",
       bottom: "3px",
-    },
-    inputParamLabel: {
+    }),
+    inputParamLabel: css({
       fontSize: "14px",
       fontWeight: 400,
       lineHeight: "20px",
@@ -82,22 +85,22 @@ const ExportTseToExcel = (props) => {
       display: "flex",
       justifyContent: "space-between",
       paddingBottom: '16px'
-    },
-    outputParamLabel: {
+    }),
+    outputParamLabel: css({
       fontSize: "14px",
       fontWeight: 400,
       lineHeight: "20px",
       letterSpacing: "0.02em",
       margin: "10px 0 15px 0px",
-    },
-    accordionContainer: {
+    }),
+    accordionContainer: css({
       width: "100%",
       maxHeight: "32px",
       minHeight: "32px !important",
       margin: "0",
-      backgroundColor: theme.hv.palette.atmosphere.atmo2,
+      backgroundColor: theme.colors.atmo2,
       flexDirection: "row-reverse",
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      border: `1px solid ${theme.colors.atmo4}`,
       "&:hover": {
         "& $rightBase": {
           visibility: "visible",
@@ -110,72 +113,71 @@ const ExportTseToExcel = (props) => {
         marginLeft: theme.spacing(1),
         display: "flow-root",
       },
-    },
-    accordionHeader: {
+    }),
+    accordionHeader: css({
       margin: "0 !important",
-    },
-    accordionInputHeader: {
+    }),
+    accordionInputHeader: css({
       display: "block",
       margin: "0 !important",
-    },
-    accordionRoot: {
+    }),
+    accordionRoot: css({
       borderLeft: 0,
-    },
-    dataAccordionTable: {
+    }),
+    dataAccordionTable: css({
       padding: "0",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    },
-    hideInputAccordion: {
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
+      borderRight: `1px solid ${theme.colors.atmo4}`,
+    }),
+    hideInputAccordion: css({
       display: "none",
-    },
-    hideInputLabel: {
+    }),
+    hideInputLabel: css({
       display: "none",
-    },
-    checkBoxContainer: {
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    }),
+    checkBoxContainer: css({
+      borderBottom: `1px solid ${theme.colors.atmo4}`,
       padding: "5px 16px 2px 75px",
-    },
-    checkBoxStyle: {
-      color: `${theme.hv.palette.accent.acce1} !important`,
-    },
-    typographyContainer: {
+    }),
+    checkBoxStyle: css({
+      color: `${theme.colors.secondary} !important`,
+    }),
+    typographyContainer: css({
       display: "flex",
       justifyContent: "flex-end",
       alignItems: "center",
-    },
-    showCheckbox: {
+    }),
+    showCheckbox: css({
       flex: 1,
       textAlign: "right",
       position: 'relative',
       bottom: '8px',
       left: '6px'
-    },
-    controlLabel: {
+    }),
+    controlLabel: css({
       marginRight: 0,
-    },
-    exportBtn: {
+    }),
+    exportBtn: css({
       marginRight: '20px'
-    },
-    paramCheckboxContainer: {
-      borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    }),
+    paramCheckboxContainer: css({
+      borderBottom: `1px solid ${theme.colors.atmo4}`,
       padding: "5px 16px 0px 95px",
-    }
-  }));
+    })
+  };
 
   const {
     onDownloadCloseClick,
     dataExport,
     onExportClick,
     isLoading,
-    groupLevelInputCheckbox,
     handleSelectAll,
     isCheckAll,
     isError,
     modelData,
     getAllCheckboxValues
   } = useExportTseToExcel(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
 
   const getValesFromObject = (group) => {
@@ -201,7 +203,6 @@ const ExportTseToExcel = (props) => {
             : groupKey;
           const groupPaddingLeft = parentPaddingLeft + 20;
           let isChecked = getAllCheckboxValues(group);
-
           return (
             <Accordion
               id={groupKey}
@@ -266,7 +267,7 @@ const ExportTseToExcel = (props) => {
       >
         <HvCheckBox
           label={parameter?.displayName}
-            checked={parameter?.checked}
+            checked={Boolean(parameter?.checked)}
             value={parameter?.displayName}
             onChange={(e) => dataExport(e, parameter)}
         />
@@ -306,7 +307,7 @@ const ExportTseToExcel = (props) => {
         </HvDialogTitle>
         <Divider />
 
-        <HvDialogContent className={styling.dialogBorder}>
+        <HvDialogContent className={styling.dialogBorder} indentContent>
           <HvTypography
             variant="xxsTitle"
             className={styling.typographyContainer}
@@ -331,12 +332,12 @@ const ExportTseToExcel = (props) => {
         </HvDialogContent>
 
         <HvDialogActions className={styling.dialogAction}>
-          <HvButton id="cancel" category="ghost" onClick={onDownloadCloseClick}>
+          <HvButton id="cancel" variant="secondaryGhost" onClick={onDownloadCloseClick}>
             {t("Cancel")}
           </HvButton>
           <HvButton
             id="Export"
-            category="primary"
+            variant="primary"
             className={styling.exportBtn}
             onClick={onExportClick}
             startIcon={

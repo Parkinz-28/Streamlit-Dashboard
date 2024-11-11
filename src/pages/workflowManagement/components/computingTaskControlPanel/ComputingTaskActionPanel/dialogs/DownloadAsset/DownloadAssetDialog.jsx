@@ -6,49 +6,49 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
+  theme,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 
 import useDownloadAssetDialog from "./useDownloadAssetDialog";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "600px",
       height: "600px",
     },
-  },
-  dialogActions: {
+  }),
+  dialogActions: css({
     flex: "none !important",
     margin: "0 20px",
     padding: "20px 0",
-  },
-  dialogBorder: {
+  }),
+  dialogBorder: css({
     padding: "10px !important",
-    borderTop: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-    borderBottom: `10px solid ${theme.hv.palette.atmosphere.atmo1}`,
-    minHeight: "202px",
-  },
-  dialogTitle: {
+    borderTop: `10px solid ${theme.colors.atmo1}`,
+    borderBottom: `10px solid ${theme.colors.atmo1}`,
+    minHeight: "calc(100% - 180px)",
+  }),
+  dialogTitle: css({
     flex: "none !important",
     paddingTop: "20px",
-  },
-  dialogSubTitle: {
+  }),
+  dialogSubTitle: css({
     padding: "0px 0 10px 0",
     margin: "0px 20px 0px 20px",
-    borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  checkBox: {
-    marginLeft: "10px",
-    marginRight: "10px",
+    borderBottom: `3px solid ${theme.colors.atmo2}`,
+  }),
+  checkBox: css({
+    margin: "3px 10px",
     width: "20px",
     height: "20px",
     display: "inlineBlock",
     verticalAlign: "middle",
-  },
-}));
+  }),
+};
 
 const DownloadAssetDialog = (props) => {
   const {
@@ -60,7 +60,7 @@ const DownloadAssetDialog = (props) => {
     isLoading,
     setIsLoading,
   } = useDownloadAssetDialog(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
 
   return (
@@ -79,7 +79,7 @@ const DownloadAssetDialog = (props) => {
           {t("DownloadAssetsSubTitle")}
         </HvTypography>
 
-        <HvDialogContent className={styling.dialogBorder}>
+        <HvDialogContent className={styling.dialogBorder} indentContent>
           {assetList.map((asset, index) => (
             <div key={index}>
               <input
@@ -97,7 +97,7 @@ const DownloadAssetDialog = (props) => {
         <HvDialogActions className={styling.dialogActions}>
           <HvButton
             id="cancel"
-            category="ghost"
+            variant="secondaryGhost"
             disabled={isLoading}
             onClick={onDownloadCloseClick}
           >
@@ -105,7 +105,7 @@ const DownloadAssetDialog = (props) => {
           </HvButton>
           <HvButton
             id="download"
-            category="primary"
+            variant="primary"
             disabled={isLoading || selectedAssets.length == 0}
             onClick={() => {
               if (!isLoading && selectedAssets.length > 0) {

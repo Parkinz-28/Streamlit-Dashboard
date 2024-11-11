@@ -5,54 +5,62 @@ import {
   HvDatePicker,
   HvPanel,
   HvCheckBox,
-  HvStack
+  HvStack,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import PropTypes from "prop-types";
 import { Close } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   PROJECT_DATE,
   VISIBILITY
 } from "@core/constants";
 import useFilterDisplay from "./useFilterDisplay";
+import { css } from "@emotion/css";
 
 function FilterDisplayView(props) {
   const { t } = useTranslation();
-  const useStyles = makeStyles((theme) => ({
-    dropDownStyles: {
+  const styles = {
+    dropDownStyles: css({
       "& .HvBaseDropdown-header": {
         display: "flex",
-        border: `1px solid ${theme.hv.palette.accent.acce1}`,
+        border: `1px solid ${theme.colors.secondary}`,
+      },
+      "& .HvBaseDropdown-selection": {
+        padding: "0px 0px 0px 10px",
+      },
+      "& .HvTypography-body": {
+        color: theme.colors.secondary,
+      },
+      "& .HvBaseDropdown-arrowContainer":{
+        pointerEvents: "all",
+        position:"inherit",
+        top: 0,
+        right: 0,
+      },
+      paddingRight: "8px",
+    }),
+    dropDownTagStyles: css({
+      "& .HvBaseDropdown-header": {
+        display: "flex",
+        border: `1px solid ${theme.colors.secondary}`,
       },
       "& .HvBaseDropdown-selection": {
         padding: "0px 0px 0px 10px",
       },
       "& .HvTypography-placeholderText": {
-        color: theme.hv.palette.accent.acce1,
+        color: theme.colors.secondary,
       },
       paddingRight: "5px",
-    },
-    dropDownTagStyles: {
-      "& .HvBaseDropdown-header": {
-        display: "flex",
-        border: `1px solid ${theme.hv.palette.accent.acce1}`,
-      },
-      "& .HvBaseDropdown-selection": {
-        padding: "0px 0px 0px 10px",
-      },
-      "& .HvTypography-placeholderText": {
-        color: theme.hv.palette.accent.acce1,
-      },
-      paddingRight: "5px",
-    },
-    buttonsGroup: {
+    }),
+    buttonsGroup: css({
       display: "flex",
       gap: "10px",
       marginTop: "10px",
       justifyContent: "space-between",
-    },
-    datePicker: {
+      flexDirection: "row"
+    }),
+    datePicker: css({
       "& .HvBaseDropdown-selection": {
         padding: "0px 0px 0px 10px",
       },
@@ -88,28 +96,28 @@ function FilterDisplayView(props) {
       "& .HvComposedNavigation-navigationContainer": {
         padding: "0px 10px",
       },
-    },
-    tagList: {
+    }),
+    tagList: css({
       maxHeight: "250px",
       padding: "10px",
       width: "max-content",
       position: "absolute",
-    },
-    contentGroup: {
+    }),
+    contentGroup: css({
       maxHeight: "170px",
       overflowY: "auto",
-    },
-    dateStyles: {
+    }),
+    dateStyles: css({
       backgroundColor: "white",
       padding: "10px",
-    },
-    visibilityButtonsGroup: {
+    }),
+    visibilityButtonsGroup: css({
       display: "flex",
       gap: "10px",
       marginTop: "20px",
-    },
-  }));
-  const containerStyles = useStyles();
+    }),
+  };
+  const containerStyles = styles;
   const {
     startDatePlaceHolder,
     endDatePlaceHolder,
@@ -147,7 +155,7 @@ function FilterDisplayView(props) {
               }}
               className={containerStyles.dropDownStyles}
               adornment={
-                <Close iconSize="XS" onClick={() => onVisibilityCancelHandler()} />
+                <Close size="xs" onClick={() => onVisibilityCancelHandler()} />
               }
             >
               <HvPanel className={containerStyles.tagList}>
@@ -164,7 +172,7 @@ function FilterDisplayView(props) {
                     /></div>))
                 }
                 <HvStack className={containerStyles.visibilityButtonsGroup}>
-                  <HvButton id="edit-filter-visibility-clear" category="secondary" onClick={onVisibilityClearHandler}>
+                  <HvButton id="edit-filter-visibility-clear" variant="secondarySubtle" onClick={onVisibilityClearHandler}>
                     {t("Clear")}
                   </HvButton>
                   <HvButton id="edit-filter-visibility-apply" onClick={onVisibilityApplyHandler}>
@@ -194,7 +202,7 @@ function FilterDisplayView(props) {
             }}
             className={containerStyles.dropDownStyles}
             adornment={
-              <Close iconSize="XS" onClick={() => onDateCancelHandler()} />
+              <Close size="xs" onClick={() => onDateCancelHandler()} />
             }
           >
             <HvGrid className={containerStyles.dateStyles}>
@@ -213,17 +221,17 @@ function FilterDisplayView(props) {
                 }}
               />
               <HvGrid className={containerStyles.buttonsGroup}>
-                <HvButton id="edit-filter-date-clear" category="secondary" onClick={onDateClearHandler}>
+                <HvButton id="edit-filter-date-clear" variant="secondarySubtle" onClick={onDateClearHandler}>
                   {t("Clear")}
                 </HvButton>
                 {startDatePlaceHolder && endDatePlaceHolder ? (
-                  <HvButton id="edit-filter-date-apply" category="primary" onClick={onDateApplyHandler}>
+                  <HvButton id="edit-filter-date-apply" variant="primary" onClick={onDateApplyHandler}>
                     {t("ApplyFilter")}
                   </HvButton>
                 ) : (
                   <HvButton
                     id="edit-filter-date-apply"
-                    category="primary"
+                    variant="primary"
                     disabled
                     onClick={onDateApplyHandler}
                   >

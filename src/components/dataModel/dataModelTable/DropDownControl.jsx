@@ -1,7 +1,7 @@
 import { updateControlPanelValues } from "@pages/workflowManagement/components/store/workspaceSlice";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import useStyles from './styles';
+import styles from './styles';
 import PropTypes from "prop-types";
 import { EventType } from "@core/constants";
 import { HvDropdownWrapper } from "@core/controls/Wrappers";
@@ -19,7 +19,7 @@ function DropDownControl(props) {
     keyPath
   } = props;
   const dispatch = useDispatch();
-  const styling = useStyles();
+  const styling = styles;
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   return (
@@ -28,7 +28,7 @@ function DropDownControl(props) {
       id={parameterKey + "-dropdown1"}
       singleSelectionToggle={false}
       disabled={props?.isEnabled || !hasAccessPermission}
-      classes={{ rootList: styling.dropdownListContainerInner}}
+      classes={{ rootList: styling.dropdownListContainerInner, container:styling.dropdownListContainerOuter, }}
       value={selectedDropDownValue}
       disablePortal={true}
       values={dropDownOptions?.map((option) => {

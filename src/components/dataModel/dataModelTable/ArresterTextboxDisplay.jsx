@@ -1,6 +1,6 @@
 import { AC_DC_ARRESTOR_GROUP_IDS, Arrester_Table_First_Step, GENERAL_INPUTS } from '@core/constants'
 import React, { useState } from 'react';
-import useStyles from './styles';
+import styles from './styles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { HvButton, HvOverflowTooltip, HvTypography } from '@hitachivantara/uikit-react-core';
@@ -14,8 +14,8 @@ import PropTypes from "prop-types";
 const ArresterTextboxDisplay = (props) => {
   const {groupKey, parameterKey, readOnly} = props;
   const {t} = useTranslation();
-  const appStyles = defaultAppStyles();
-  const styling = useStyles();
+  const appStyles = defaultAppStyles;
+  const styling = styles;
   const dispatch = useDispatch();
   const [openArrester,setOpenArrester] = useState();
   
@@ -50,7 +50,7 @@ const ArresterTextboxDisplay = (props) => {
       {AC_DC_ARRESTOR_GROUP_IDS.includes(studyResourceGroupId) &&
         <HvButton
           id={parameterKey + "-blueHighlightButton1"}
-          category="ghost" 
+          variant="secondaryGhost" 
           focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           className={`${ !readOnly
             ? styling.tableIconStyle : styling.readOnlyMode 

@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Add, CloseXS, Fail } from "@hitachivantara/uikit-react-icons";
 import {
   HvButton,
   HvEmptyState,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import InputParameterDropDown from "../InputParameterDropDown/InputParameterDropDown";
@@ -16,74 +16,74 @@ import {  FLOAT } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  parameterMainContainer: {
+const styles = {
+  parameterMainContainer: css({
     display: "flex",
     marginTop: "10px",
-  },
-  parameterHolder: {
+  }),
+  parameterHolder: css({
     width: "100",
     minWidth: "190px",
     marginRight: "10px",
     alignItems: "flex-start",
-  },
-  parameterValuesContainer: {
+  }),
+  parameterValuesContainer: css({
     width: "90%",
     display: "flex",
     flexWrap: "wrap",
-  },
-  addParameterBtn: {
+  }),
+  addParameterBtn: css({
     alignSelf: "auto",
     minWidth: "auto",
-  },
-  parameterClose: {
+  }),
+  parameterClose: css({
     display: "flex",
     alignItems: "end",
     marginBottom: "5px",
-  },
-  hasErrorContainer: {
+  }),
+  hasErrorContainer: css({
     display: "flex",
     width: "fit-content",
     height: "13px",
-  },
-  hasErrorStyle: {
+  }),
+  hasErrorStyle: css({
     marginTop: "3px",
     "& .HvEmptyState-messageContainer": {
-      color: theme.hv.palette.accent.acce3,
+      color: theme.colors.brand,
       marginLeft: "5px",
     },
-  },
-  parameterTitle: {
+  }),
+  parameterTitle: css({
     minWidth: "200px",
-  },
-  parameterSettings: {
+  }),
+  parameterSettings: css({
     marginBottom: "10px",
-  },
-  addBtnCss: {
+  }),
+  addBtnCss: css({
     marginLeft: "8px",
-  },
-  content: {
+  }),
+  content: css({
     minHeight: "55vh",
     overflow: "hidden",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    backgroundColor: theme.colors.atmo1,
     marginLeft: "45%",
     paddingBottom: "8px",
     paddingTop: "120px",
-  },
-  textPadding: {
+  }),
+  textPadding: css({
     padding: "10px",
     marginTop:"20px"
-  },
-  imagePadding: {
+  }),
+  imagePadding: css({
     padding: "35px",
-  },
-}));
+  }),
+};
 
 const InputParametersContainer = (props) => {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
 
   const vectorGeneratorSource = props.vectorGeneratorSource;
   const formErrors = props.formErrors;
@@ -191,7 +191,7 @@ const InputParametersContainer = (props) => {
             {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButton
               id={"addbtn" + parameterName}
-              category="ghost"
+              variant="secondaryGhost"
               startIcon={<Add className={classes.addBtnCss} />}
               className={classes.addParameterBtn}
               onClick={(evt) => props.onAddParameterInput(parameterName)}
@@ -201,13 +201,13 @@ const InputParametersContainer = (props) => {
             {!props.isProjectArchived && !props.isViewerRole && !props.executionStatusFlag &&
             <HvButtonWrapper {...AccessData.removeVecParam}
               id = "remove-vec-parameter"
-              category="ghost"
+              variant="secondaryGhost"
               icon
               onClick={() => {
                 props.onRemoveParameter(parameterName);
               }}
             >
-              <CloseXS iconSize="S"></CloseXS>
+              <CloseXS size="S"></CloseXS>
             </HvButtonWrapper>
            }
           </div>
@@ -217,7 +217,7 @@ const InputParametersContainer = (props) => {
             <HvEmptyState
               className={classes.hasErrorStyle}
               message={formErrors[parameterName]}
-              icon={<Fail color={theme.hv.palette.accent.acce3} />}
+              icon={<Fail color={theme.colors.brand} />}
             />
           </div>
         )}
@@ -234,7 +234,7 @@ const InputParametersContainer = (props) => {
     <>
       <div>
         <HvTypography
-          variant="highlightText"
+          variant="label"
           className={classes.parameterTitle}
         >
           {(props.executionStatusFlag || props.isProjectArchived || props.isViewerRole  ) && sourceParameterNames.length === 0 ?

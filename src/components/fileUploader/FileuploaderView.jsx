@@ -4,31 +4,32 @@ import {
   HvFileUploader,
   HvPanel,
   HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Fail } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { ZIP_FORMAT } from "@core/constants";
 import PropTypes from "prop-types";
 import useFileUploader from "./useFileUploader";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  fileUploaderStyle: {
+const styles = {
+  fileUploaderStyle: css({
     marginBottom: "10px",
     marginTop: "10px",
     "& .HvInfoMessage-root": {
       display: "none",
     },
-  },
-  fileUploadErrStyle: {
+  }),
+  fileUploadErrStyle: css({
     marginTop: "10px",
     "& .HvInfoMessage-root": {
       display: "none",
     },
     "& .HvFileUploaderDropZone-dropZoneContainer": {
-      border: `1px solid ${theme.hv.palette.accent.acce3}`,
+      border: `1px solid ${theme.colors.brand}`,
     },
-  },
-  hideFileUploaderArea: {
+  }),
+  hideFileUploaderArea: css({
     padding: "0px",
     "& .HvFileUploaderDropZone-dropZoneLabelsGroup": {
       display: "none",
@@ -38,29 +39,29 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvFileUploaderFileList-list": {
       marginTop: "10px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo6,
+      backgroundColor: theme.colors.atmo1,
     },
     "& .HvFileUploaderFile-icon": {
       display: "none",
     }
-  },
-  errorStyle: {
+  }),
+  errorStyle: css({
     display: "flex",
     alignItems: "center",
     padding: "0px",
     marginBottom: "10px",
-    "& .HvTypography-normalText": {
-      color: theme.hv.palette.accent.acce3,
+    "& .HvTypography-body": {
+      color: theme.colors.brand,
     },
     "& .color0": {
-      fill: theme.hv.palette.accent.acce3,
+      fill: theme.colors.brand,
     },
-  },
-}));
+  }),
+};
 
 const FileUploaderView = (props) => {
   const [list, setList] = useState([]);
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const { addFile, removeFile, fileValidationErr } = useFileUploader(props);
 

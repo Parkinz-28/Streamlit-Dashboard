@@ -3,39 +3,12 @@ import { useTranslation } from "react-i18next";
 import {
     HvTypography, HvDialogContent, HvTooltip, HvOverflowTooltip
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import PropTypes from "prop-types";
 
-const useStyles = makeStyles((theme) => ({
-    projectNameStyle: {
-        margin: "0px 0px -18px 25px",
-        display: "flex",
-    },
-    stationNameStyle: {
-        margin: "0px 0px 0px 0px",
-        lineHeight: "21px"
-    },
-    stationContentStyle: {
-        margin: "0px 0px 0px 16px",
-        lineHeight: "21px",
-        wordWrap: "break-word",
-    },
-    stateStyle: {
-        margin: "1px 0px 0px 5px",
-        padding: "2px 4px 2px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`
-    },
-    oldTitleStyle: {
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-        padding: "2px 4px 2px 4px",
-        marginLeft: "5px",
-        textOverflow: "ellipsis",
-        maxWidth: "200px"
-    }
-}));
 
 const AddedDeletedMemberHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
 
     const renderAddedDeletedHistory = (member) => {

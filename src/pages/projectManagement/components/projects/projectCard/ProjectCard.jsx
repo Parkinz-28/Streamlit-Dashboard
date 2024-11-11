@@ -8,7 +8,9 @@ import {
   HvActionBar,
   HvCardContent,
   HvGrid,
-  HvTooltip
+  HvTooltip,
+  HvTimeAgo,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import {
   Pin,
@@ -16,9 +18,7 @@ import {
   Archives,
   ArchiveDropUp
 } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
-import { HvTimeAgo } from "@hitachivantara/uikit-react-lab";
 
 import { projectStatus } from "@core/enums";
 import useProjectCard from "./useProjectCard";
@@ -38,6 +38,7 @@ import DuplicateProjectDialogView from "../../dialogs/duplicateProject/Duplicate
 import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { css } from "@emotion/css";
 
 function ProjectCard({
   data,
@@ -68,37 +69,37 @@ function ProjectCard({
     dataPinnedProject,
   } = useProjectCard({ allProjectsRefetch, studiesData });
   
-  const useStyles = makeStyles((theme) => ({
-    tagLabel: {
+  const styles = {
+    tagLabel: css({
       margin: "0px 2px 0px 2px",
       width: "90px",
-    },
-    tagLabelEllipsis: {
+    }),
+    tagLabelEllipsis: css({
       margin: "0px 2px 0px 2px",
       width: "35px",
-    },
-    seperatorLineStyles: {
+    }),
+    seperatorLineStyles: css({
       marginTop: "25px",
-    },
-    buttonStyles: {
+    }),
+    buttonStyles: css({
       marginBottom: "16px",
-      border: `1px solid  ${theme.hv.palette.atmosphere.atmo3}`,
+      border: `1px solid  ${theme.colors.atmo3}`,
       height: "184px",
       radius: "2px",
       display: "flex",
       justifyContent: "center",
       alignItems: "center",
       cursor: 'pointer'
-    },
-    buttonTextStyles: {
+    }),
+    buttonTextStyles: css({
       font:'Open Sans',
       fontStyle: "normal",
       fontWeight: 700,
       fontSize: 10,
       lineHeight: 13.42,
       textTransform: "uppercase",
-    },
-    textStyles: {
+    }),
+    textStyles: css({
       opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
       pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "auto" : 1}`,
       cursor: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "default" :"pointer" }`,
@@ -107,27 +108,27 @@ function ProjectCard({
       fontWeight: 600,
       lineHeight: '21px',/* 150% */
       letterSpacing: '0.36px',
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       marginTop: '2px'
-    },
-    container: {
+    }),
+    container: css({
       display: "flex",
       alignContent: "center",
       justifyContent: "space-between",
       width: '100%',
-    },
-    activeTextStyles: {
-      color: theme.hv.palette.accent.acce2,
-    },
-    completedTextStyles: {
-      color: theme.hv.palette.semantic.sema1,
-    },
-    topContainer: {
+    }),
+    activeTextStyles: css({
+      color: theme.colors.primary,
+    }),
+    completedTextStyles: css({
+      color: theme.colors.positive,
+    }),
+    topContainer: css({
       cursor: "pointer",
       display: "flex",
       alignContent: "center",
-    },
-    containerZeroPadding: {
+    }),
+    containerZeroPadding: css({
       padding: "0% 0%",
       display: "flex",
       overflow: "hidden",
@@ -135,51 +136,52 @@ function ProjectCard({
       whiteSpace: "nowrap",
       height: '60px',
       marginTop: '5px'
-    },
-    containerLeftPadding: {
+    }),
+    containerLeftPadding: css({
       paddingLeft: "2%",
       paddingRight: "0px",
-    },
-    cardStyle: {
+    }),
+    cardStyle: css({
+      outline:"none",
       cursor: 'pointer',
       overflow: "hidden",
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      backgroundColor: theme.colors.atmo1,
       padding:"11px 16px 16px 16px",
       "& .HvCard-sema0": {
         display: "none",
       },
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border: `1px solid ${theme.colors.atmo3}`,
       borderRadius: "6px",
-    },
-    topContainerElements: {
+    }),
+    topContainerElements: css({
       padding: "0% 0%",
       display: "flex",
       justifyContent: "flex-start",
-    },
-    middleContainer: {
+    }),
+    middleContainer: css({
       padding: "0% 0%",
       display: "flex",
       flexDirection: "column",
       marginTop: "5px",
-    },
-    bottomContainer: {
+    }),
+    bottomContainer: css({
       padding: "0% 0%",
       display: "flex",
       justifyContent: "space-between",
-    },
-    bottomContainerLeft: {
+    }),
+    bottomContainerLeft: css({
       display: "flex",
       justifyContent: "flex-start",
       alignItems: "center",
-    },
-    moreActionsButton: {
+    }),
+    moreActionsButton: css({
       width: "32px",
       height: "32px",
       radius: "2px",
       paddingRight: "4px"
-    },
-    avatarTextStyles: {
-      color: theme.hv.palette.accent.acce1,
+    }),
+    avatarTextStyles: css({
+      color: theme.colors.secondary,
       fontStyle: "normal",
       fontWeight: 400,
       lineHeight: '21px',
@@ -189,15 +191,15 @@ function ProjectCard({
       opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
       pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "auto" : 1}`,
       cursor: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "default" :"pointer" }`,
-    },
-    actionCardStyles: {
+    }),
+    actionCardStyles: css({
       borderTop: 'none',
       padding: "0% 0%",
       alignItems: "center",
       height: "16px",
       justifyContent: "space-between",
-    },
-    avatarIcon: {
+    }),
+    avatarIcon: css({
       opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
       pointerEvents: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "none" : 1}`,
       minWidth: "21px !important",
@@ -210,8 +212,8 @@ function ProjectCard({
       flexDirection: "column",
       alignItems: "center",
       marginTop: 14,
-    },
-    rightContainer: {
+    }),
+    rightContainer: css({
       padding: 0,
       justifyContent: "flex-end",
       marginTop: '5px',
@@ -220,11 +222,11 @@ function ProjectCard({
       "& .HvBaseDropdown-container": {
         width: "150px !important"
       }
-    },
-    fadedTags: {
+    }),
+    fadedTags: css({
       opacity: `${data?.status.toUpperCase() === projectStatus?.Archived.toUpperCase() ? "0.4" : 1}`,
-    },
-    descriptionListStyle: {
+    }),
+    descriptionListStyle: css({
       maxWidth: "355px",
       maxHeight: '65px' ,
       overflow: "hidden",
@@ -233,21 +235,22 @@ function ProjectCard({
       display: "-webkit-box",
       WebkitLineClamp: 2,
       WebkitBoxOrient: "vertical"
-    },
-    tagDisable: {
+    }),
+    tagDisable: css({
+      color: theme.colors.secondary,
       cursor: "default",
-    },
-    projectTileTooltipText: {
+    }),
+    projectTileTooltipText: css({
       maxWidth: 400,
       display: "flex",
       alignItems: 'flex-start',
       textAlign: "left",
       justifyContent: "space-between",
       margin: "0 auto",
-    }
-  }));
+    })
+  };
 
-  const pageStyles = useStyles();
+  const pageStyles = styles;
   const { userRolePermissions }=useControlPermissionService();
   const { isSuperAdmin } = userRolePermissions;
 
@@ -268,7 +271,7 @@ function ProjectCard({
   const duplicateProjectMenuBtn = {
     id: DUPLICATE_PROJECT,
     label: t("DuplicateProjectLabel"),
-    icon: <img alt="" src={ICONS.DUPLICATE} />,
+    icon: <div><img alt="" src={ICONS.DUPLICATE} /></div>,
   }
  
   let dropDownMenus = [];
@@ -312,7 +315,7 @@ function ProjectCard({
         tabIndex={0}
       >
         <HvTypography
-          variant="highlightText"
+          variant="label"
           className={pageStyles.buttonTextStyles}
           style={{color: data?.project_stage?.fore_color}}
         >{data?.project_stage?.name}</HvTypography>
@@ -323,6 +326,7 @@ function ProjectCard({
   return (
     <HvCard className={pageStyles.cardStyle}
       id= "allProjectCard"
+      statusColor="none"
       onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
       onKeyDown={() =>{}} 
      >
@@ -348,7 +352,7 @@ function ProjectCard({
                   onClick={(event) => event.currentTarget === event.target && handleGroups(event, data?.project_stage?.name, data)}
                   onKeyDown={() => { }}
                   id={"avatarShortName_" + [data?.short_name?.toUpperCase()]}
-                  variant="highlightText"
+                  variant="label"
                   className={pageStyles.avatarTextStyles}
                 >{`${data?.short_name?.toUpperCase()}`}</HvTypography>
               </div>
@@ -455,12 +459,14 @@ function ProjectCard({
             }
           />
         </HvGrid>
-          <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)} 
-            onKeyDown={() =>{}}><HvTag
+        <div onClick={(event) => handleGroups(event, data?.project_stage?.name, data)}
+          onKeyDown={() => { }}>
+          <HvTag
             classes={{ disabled: pageStyles.tagDisable }}
             disabled={PENDING_VISIBILITY.includes(data?.visibility)}
             label={data?.visibility}
-          /></div>
+          />
+        </div>
       </HvActionBar>
       {openDuplicateConfirmationDialog && (
         <DuplicateProjectDialogView

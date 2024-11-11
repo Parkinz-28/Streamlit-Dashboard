@@ -1,55 +1,56 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles, useTheme } from "@mui/styles";
 import {
   HvInput,
   HvTooltip,
   HvTypography,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { Close } from "@hitachivantara/uikit-react-icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { MAX_CHAR_CTRL_PANAL_INPUT, BLUR, EMPTY_VAL, EMPTY_VALUE } from "@core/constants";
 import Binding from "./Binding";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  inputRemoveIconStyle: {
+const styles = {
+  inputRemoveIconStyle: css({
     cursor: "pointer",
-    visibility: "hidden",
+    opacity: 0,
     "&:hover": {
-      visibility: "visible",
-      backgroundColor: theme.hv.palette.atmosphere.atmo3,
+      opacity: 1,
+      backgroundColor: theme.colors.atmo3,
     },
-  },
-  parameterInputStyle: {
+  }),
+  parameterInputStyle: css({
     width: 120,
     marginRight: "5px",
     marginBottom: "5px",
     display: "flex",
     height: "34px",
-    border: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: "2px",
-  },
-  errorStyle: {
-    borderColor:  theme.hv.palette.accent.acce3    
-  },
-  bindingStyle: {
+  }),
+  errorStyle: css({
+    borderColor:  theme.colors.brand    
+  }),
+  bindingStyle: css({
     textDecoration: "none",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  bindingIconStyles: {
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  bindingIconStyles: css({
     minWidth: 30,
     alignItems: "center",
     display: "flex",
     justifyContent: "center",
-    backgroundColor: theme.hv.palette.semantic.sema7,
+    backgroundColor: theme.colors.neutral_20,
     textDecoration: "none",
     height: "34px",
-  },
-  bindingIconButtonStyles: {
+  }),
+  bindingIconButtonStyles: css({
     paddingLeft: 15,
     minWidth: 30,
-  },
-  modelInputStyle: {
+  }),
+  modelInputStyle: css({
     marginLeft: 0,
     paddingBottom: 3,
     height: 34,
@@ -67,7 +68,7 @@ const useStyles = makeStyles((theme) => ({
       "& .HvBaseInput-inputRoot": {
         height: 32,
         marginTop: 0,
-        borderRight: `1px solid ${theme.hv.palette.atmosphere.atom4}`,
+        borderRight: `1px solid ${theme.colors.atmo4}`,
         borderLeft: 'none',
         borderRadius:"0px 2px 2px 0px",
         width: "50%",
@@ -76,33 +77,32 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     "&:hover ": {
-      "& $inputRemoveIconStyle": {
-        visibility: "visible",
+      "& .HvInput-icon": {
+        opacity: 1,
       },
     },
-  },
-  modelInputFontStyle: {
+  }),
+  modelInputFontStyle: css({
     fontStyle: "italic"
-  },
-  invalidBindingCss:{
-    borderColor: theme.hv.palette.accent.acce3
-  },
-  vecReadOnly:{
+  }),
+  invalidBindingCss:css({
+    borderColor: theme.colors.brand
+  }),
+  vecReadOnly:css({
     border: "none",
     "& .HvBaseInput-root .HvBaseInput-inputRoot":{
       borderRight: "none",
-      backgroundColor:theme.hv.palette.accent.acce10,
+      backgroundColor:theme.colors.atmo2,
       paddingRight: "32px",
     },
-    backgroundColor:theme.hv.palette.accent.acce10,
+    backgroundColor:theme.colors.atmo2,
     height:32,   
-  }
-}));
+  })
+};
 
 const InputParameterValue = (props) => {
-  const theme = useTheme();
-  const classes = useStyles();
-  const appStyles = defaultAppStyles();
+  const classes = styles;
+  const appStyles = defaultAppStyles;
 
   const parameterValue = props.parameterValue;
   const displayValue = props.displayValue;
@@ -172,7 +172,7 @@ const InputParameterValue = (props) => {
                 height: 32,
                 marginTop: 0,
                 width: 90,
-                background: `${isBinding ? theme.hv.palette.semantic.sema7 : "" 
+                background: `${isBinding ? theme.colors.neutral_20 : "" 
                   }`,
               }}
               
@@ -193,15 +193,15 @@ const InputParameterValue = (props) => {
                 borderColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
                 )&& parameterName !==EMPTY_VAL  && !props.isFocus
-                  ? theme.hv.palette.accent.acce3
+                  ? theme.colors.brand
                   : "",
                 width: 90,
-                background: `${isBinding ? theme.hv.palette.semantic.sema7 : ""
+                background: `${isBinding ? theme.colors.neutral_20 : ""
                   }`,
                 borderLeftColor: parameterValuseErrors?.[parameterName]?.includes(
                   index
                 ) && parameterName !==EMPTY_VAL  && !props.isFocus
-                ? theme.hv.palette.accent.acce3
+                ? theme.colors.brand
                 : "",
               }}
               value={displayValue}

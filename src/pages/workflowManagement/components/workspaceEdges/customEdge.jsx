@@ -1,6 +1,6 @@
+import { theme } from '@hitachivantara/uikit-react-core';
 import React from 'react';
 import { getBezierPath } from 'reactflow';
-import { useTheme } from "@mui/styles";
 import 'reactflow/dist/style.css';
 
 
@@ -23,8 +23,7 @@ export default function CustomEdge({
     targetPosition
   });
 
-  const theme = useTheme();
-  const style = { stroke: theme.hv.palette.accent.acce2 ,strokeWidth:"1px",opacity:"30%"}
+  const style = { stroke: theme.colors.primary ,strokeWidth:"1px",opacity:"30%"}
 
   return (
     <>

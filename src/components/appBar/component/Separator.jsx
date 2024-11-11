@@ -1,12 +1,12 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 const Separator = (props) => {
-  let useStyles = makeStyles((theme) => ({
-    strokeColor: {
-      stroke: theme.hv.palette.accent.acce1,
-    },
-  }));
-  const classes = useStyles();
+  let styles ={
+    strokeColor: css({
+      stroke: theme.colors.secondary,
+    }),
+  };
+  const classes = styles;
   return (
     <svg
       width="2"

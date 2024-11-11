@@ -1,25 +1,26 @@
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  accordionSummaryStyle: {
+const styles = {
+  accordionSummaryStyle: css({
     display: "flex",
     height: "32px",
     alignItems: "center",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
     "&[data-error='true']": {
-      background: theme.hv.palette.semantic.sema9,
+      background: theme.colors.negative_20,
       "& .HvBaseDropdown-header": {
-        backgroundColor: theme.hv.palette.semantic.sema9,
+        backgroundColor: theme.colors.negative_20,
       },
     },
     "&[data-error='false']": {
       "&:hover": {
         cursor: "pointer",
-        background: theme.hv.palette.atmosphere.atmo3,
+        background: theme.colors.atmo3,
       },
     },
-  },
-  disableOutput: {
+  }),
+  disableOutput: css({
     width: 200,
     marginLeft: 0,
     paddingRight: 8.5,
@@ -28,143 +29,143 @@ const useStyles = makeStyles((theme) => ({
     alignContent: "center",
     flexWrap: "wrap",
     height: 32,
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  inputEditIconStyle: {
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+  }),
+  inputEditIconStyle: css({
     cursor: "pointer",
-    visibility: "hidden",
+    opacity: 0,
     "&:hover": {
-      visibility: "visible",
+      opacity: 1,
     },
-  },
-  calculatedoutputStyle: {
+  }),
+  calculatedoutputStyle: css({
     textAlign: "right",
-    color: `${theme.hv.palette.atmosphere.atmo5}`,
-  },
-  tableIconStyle: {
+    color: theme.colors.secondary_60,
+  }),
+  tableIconStyle: css({
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema7,
+      backgroundColor: theme.colors.neutral_20,
     },
-    backgroundColor: theme.hv.palette.semantic.sema7,
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  readOnlyMode: {
+    backgroundColor: theme.colors.neutral_20,
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
+  }),
+  readOnlyMode: css({
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema7,
+      backgroundColor: theme.colors.neutral_20,
     },
-    backgroundColor: theme.hv.palette.semantic.sema7,
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    backgroundColor: theme.colors.neutral_20,
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
     pointerEvents: "none",
-  },
-  vectoroutputStyle: {
+  }),
+  vectoroutputStyle: css({
     "& .HvBaseInput-inputRoot": {
       height: "32px",
       marginLeft: "1px",
-      backgroundColor: theme.hv.palette.semantic.sema7,
+      backgroundColor: theme.colors.neutral_20,
     },
-  },
-  vectoroutputArchiveStyle: {
+  }),
+  vectoroutputArchiveStyle: css({
     "& .HvBaseInput-inputRoot": {
       height: "32px",
       marginLeft: "1px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo3,
+      backgroundColor: theme.colors.atmo3,
     },
-  },
-  vectoriconArchiveStyle: {
+  }),
+  vectoriconArchiveStyle: css({
     height: "31px",
     width: "70px",
     paddingLeft: "15px",
-    backgroundColor: theme.hv.palette.atmosphere.atmo3,
-  },
-  vectoriconStyle: {
+    backgroundColor: theme.colors.atmo3,
+  }),
+  vectoriconStyle: css({
     height: "30px",
     width: "70px",
     paddingLeft: "15px",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  formulabtn: {
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  formulabtn: css({
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema7,
+      backgroundColor: theme.colors.neutral_20,
     },
     padding: "0px 4px 0px 0px",
     height: "31px",
     width: "71px",
     minHeight: "30px",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  formulaiconStyle: {
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  formulaiconStyle: css({
     height: "30px",
     width: "70px",
     padding: "8px 0px 0px 22px",
-    backgroundColor: theme.hv.palette.semantic.sema7,
-  },
-  formulaiconArchiveStyle: {
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  formulaiconArchiveStyle: css({
     height: "30px",
     width: "70px",
     padding: "8px 0px 0px 22px",
-    backgroundColor: theme.hv.palette.atmosphere.atmo3,
-  },
-  vectoriconStyleBgc: {
-    background: theme.hv.palette.semantic.sema7,
-  },
-  textboxUnit: {
+    backgroundColor: theme.colors.atmo3,
+  }),
+  vectoriconStyleBgc: css({
+    background: theme.colors.neutral_20,
+  }),
+  textboxUnit: css({
     height: 32,
     width: 100,
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  textboxDropdownArrester: {
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+  }),
+  textboxDropdownArrester: css({
     height: 32,
     width: 221,
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    background: theme.hv.palette.semantic.sema7,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    background: theme.colors.neutral_20,
     display: "flex",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
         background: 'none',
       },
     },
-  },
-  configTypeDropdownMCPCreep: {
+  }),
+  configTypeDropdownMCPCreep: css({
     height: 32,
     width: 221,
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
     display: "flex",
-  },
-  textboxUnitAgg: {
+  }),
+  textboxUnitAgg: css({
     width: 60,
     border: 0,
-  },
-  bindingBackground: {
+  }),
+  bindingBackground: css({
     display: "flex",
     alignItems: "center",
     width: 221,
     height: 31,
     justifyContent: "center",
-    background: theme.hv.palette.semantic.sema7,
-  },
-  disabledBindingBackground:{
-    background: theme.hv.palette.atmosphere.atmo3,
+    background: theme.colors.neutral_20,
+  }),
+  disabledBindingBackground:css({
+    background: theme.colors.atmo3,
     "& $bindingBtnStyle":{
       background:"none"
     }
-  },
-  outputStyle: {
+  }),
+  outputStyle: css({
     textAlign: "right",
     cursor: 'default',
     "& .HvBaseInput-input" :{
       cursor: 'default',
     }
-  },
-  accordionContainer: {
+  }),
+  accordionContainer: css({
     width: "100%",
     maxHeight: "32px",
     minHeight: "32px !important",
     margin: "0",
-    backgroundColor: theme.hv.palette.atmosphere.atmo2,
+    backgroundColor: theme.colors.atmo2,
     flexDirection: "row-reverse",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     "&:hover": {
       "& $rightBase": {
         visibility: "visible",
@@ -177,71 +178,71 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: theme.spacing(1),
       display: "flow-root",
     },
-  },
-  dropdownArresterStyle: {
+  }),
+  dropdownArresterStyle: css({
     maxWidth: 150,
     position: "relative",
     top: "0.5rem",
     marginLeft: "auto",
     paddingRight: "34px",
     textAlign: "right",
-  },
-  accordionContainerAggInt: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo6}`,
-  },
-  bindingBtn: {
+  }),
+  accordionContainerAggInt: css({
+    backgroundColor: theme.colors.atmo1,
+  }),
+  bindingBtn: css({
     display: "flex",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
     "& .HvButton-ghostDisabled": {
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       pointerEvents: "none"
     }
-  },
-  bindingBtnBorder: {
+  }),
+  bindingBtnBorder: css({
     display: "flex",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     height: "32px",
     marginLeft: 10
-  },
-  checkBox: {
+  }),
+  checkBox: css({
     marginRight: 220,
     position: "relative",
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  checkBoxAggInt: {
+    borderRight: `1px solid ${theme.colors.atmo4}`,
+  }),
+  checkBoxAggInt: css({
     borderRight: 0,
     marginRight: 205,
-  },
-  checkBoxProperty: {
+  }),
+  checkBoxProperty: css({
     marginLeft: "5px",
     position: "relative",
-  },
-  singleDropDown: {
+  }),
+  singleDropDown: css({
     width: 221,
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "31px",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
     },
-  },
-  bodyTextStyles: {
-    color: `${theme.hv.palette.accent.acce3} !important`,
+  }),
+  bodyTextStyles: css({
+    color: `${theme.colors.brand} !important`,
     padding: "5px",
-  },
-  headerStyles: {
+  }),
+  headerStyles: css({
     display: "flex",
     alignItems: "center",
     paddingBottom: "10px",
-  },
-  bodyStyles: {
-    border: `1px solid ${theme.hv.palette.accent.acce3}`,
+  }),
+  bodyStyles: css({
+    border: `1px solid ${theme.colors.brand}`,
     display: "flex",
     marginBottom: "5px",
-  },
-  opacityClass: {
+  }),
+  opacityClass: css({
     opacity: "0.5",
-  },
-  outputArea: {
+  }),
+  outputArea: css({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
@@ -249,24 +250,24 @@ const useStyles = makeStyles((theme) => ({
     position: "relative",
     top: 8,
     nowrap: 'true'
-  },
-  outputAreaToolTip: {
+  }),
+  outputAreaToolTip: css({
    width: 'fit-content'
-  },
-  outputAreaLabelWrapper: {
+  }),
+  outputAreaLabelWrapper: css({
     flex: "auto", 
     paddingLeft: 23, 
-    "& .HvTypography-normalText": { width: 170}
-  },
-  dataAccordionTable: {
+    "& .HvTypography-body": { width: 170}
+  }),
+  dataAccordionTable: css({
     padding: "0",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  dataAccordionTableAggInt: {
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    borderRight: `1px solid ${theme.colors.atmo4}`,
+  }),
+  dataAccordionTableAggInt: css({
     border: 0,
-  },
-  bindingBtnStyle: {
+  }),
+  bindingBtnStyle: css({
     textDecoration: "none",
     height: 30,
     display: "flex",
@@ -274,20 +275,20 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     marginRight: "4px",
     fontSize: "large",
-    color: theme.hv.palette.accent.acce2,
+    color: theme.colors.primary,
     minWidth: "1px",
     "&:hover": {
       backgroundColor: "unset"
   }
-  },
-  bindedBtnStyle: {
+  }),
+  bindedBtnStyle: css({
     padding: "0px",
     "& .HvButton-root": {
       width: "1px"
     }
-  },
-  singleOutTextbox: {
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  singleOutTextbox: css({
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
     width: 200,
     marginLeft: 0,
     height: "32px",
@@ -308,16 +309,16 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     "&:hover ": {
-      "& $inputEditIconStyle": {
-        visibility: "visible",
+      "& .HvInput-icon": {
+        opacity: 1,
       },
     },
-  },
-  outText: {
+  }),
+  outText: css({
     marginRight: 99,
-  },
-  outputProperty: {
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  outputProperty: css({
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
     width: "200px",
     marginLeft: 0,
     height: "32px",
@@ -338,12 +339,12 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     "&:hover ": {
-      "& $inputEditIconStyle": {
-        visibility: "visible",
+      "& .HvInput-icon": {
+        opacity: 1,
       },
     },
-  },
-  inputProperty: {
+  }),
+  inputProperty: css({
     width: 150,
     marginLeft: 0,
     height: "32px",
@@ -362,17 +363,17 @@ const useStyles = makeStyles((theme) => ({
       background: "none",
       "& .HvBaseInput-inputRoot": {
         height: 32,
-        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+        borderBottom: `1px solid ${theme.colors.atmo4}`,
       },
     },
-  },
-  inputPropertyMinMax: {
+  }),
+  inputPropertyMinMax: css({
     marginLeft: 0,
     paddingRight: 1,
     paddingBottom: 3,
     height: 32,
     display: "flex",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
       backgroundColor: "none",
@@ -389,12 +390,12 @@ const useStyles = makeStyles((theme) => ({
         height: 28,
       },
     },
-  },
-  inputMinBoxContainer: {
+  }),
+  inputMinBoxContainer: css({
     height: "32px",
     width: "80px",
     paddingLeft: "1px",
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderRight: `1px solid ${theme.colors.atmo4}`,
     "&:last-child": {
       borderRight: "none"
     },
@@ -404,60 +405,60 @@ const useStyles = makeStyles((theme) => ({
         outline: "none",
       },
     },
-  },
-  inputMaxBoxContainer: {
+  }),
+  inputMaxBoxContainer: css({
     paddingLeft: "1px",
     width: "79px",
-    borderRight: `${theme.hv.palette.atmosphere.atmo4}`,
+    borderRight: `${theme.colors.atmo4}`,
     "& .HvBaseInput-readOnly": {
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
         outline: "none",
       },
     },
-  },
-  percentageIcon: {
+  }),
+  percentageIcon: css({
     padding: "3.5px",
     marginRight: "-12px",
     alignSelf: "center",
-  },
-  checkBoxContainer: {
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  checkBoxContainer: css({
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
     padding: "5px 16px 5px 16px",
     display: "flex",
-  },
-  accordionRoot: {
+  }),
+  accordionRoot: css({
     borderLeft: 0,
-  },
-  dialogTitlePara: {
+  }),
+  dialogTitlePara: css({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.36px",
     margin: "10px 0 15px 0",
-  },
-  parameterEmpty: {
+  }),
+  parameterEmpty: css({
     fontSize: "10px",
     fontWeight: 700,
     lineHeight: "14px",
     color: "#CCCED0",
     letterSpacing: "0.36px",
     margin: "51px 0 20px 0",
-  },
-  levelDropDown: {
+  }),
+  levelDropDown: css({
     paddingTop: "5px",
-  },
-  accordionHeader: {
+  }),
+  accordionHeader: css({
     margin: "0 !important",
-  },
-  tagsInput: {
+  }),
+  tagsInput: css({
     display: "block",
     height: "30px",
-  },
-  inputTagContainer: {
+  }),
+  inputTagContainer: css({
     marginTop: "28px",
-  },
-  panelRoot: {
+  }),
+  panelRoot: css({
     padding: "0",
     maxHeight: "116px",
     minHeight: "50px",
@@ -466,18 +467,18 @@ const useStyles = makeStyles((theme) => ({
     marginTop: "23px",
     zIndex: "9",
     width: "100%",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  selectionListRoot: {
+    border: `1px solid ${theme.colors.atmo4}`,
+  }),
+  selectionListRoot: css({
     width: "100%",
     "& .HvSelectionList-listbox": {
       paddingBottom: "0",
     },
-  },
-  tagCheckBox: {
+  }),
+  tagCheckBox: css({
     padding: "3px 0",
-  },
-  buttonsWrapper: {
+  }),
+  buttonsWrapper: css({
     display: "flex",
     width: "98%",
     height: "inherit",
@@ -485,48 +486,48 @@ const useStyles = makeStyles((theme) => ({
     marginRight: "10px",
     alignItems: "center",
     flexFlow: "column",
-  },
-  dropDown: {
+  }),
+  dropDown: css({
     height: "110px",
-  },
-  emptyDropdown: {
+  }),
+  emptyDropdown: css({
     width: 90,
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
     height: 32,
-  },
-  emptyDropdownAggre: {
+  }),
+  emptyDropdownAggre: css({
     width: 100,
     borderLeft: "none",
     height: 32,
-  },
-  emptyDropdownInt: {
+  }),
+  emptyDropdownInt: css({
     width: 100,
     borderLeft: 0,
     height: 32,
-  },
-  dropdownProperty: {
+  }),
+  dropdownProperty: css({
     marginLeft: "0px",
     width: 90,
     "& .HvBaseDropdown-header": {
       border: "none",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
     },
-  },
-  dropdownArresterProperty: {
+  }),
+  dropdownArresterProperty: css({
     marginLeft: "0px",
     width: 90,
     "& .HvBaseDropdown-header": {
       border: "none",
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-      background: theme.hv.palette.semantic.sema7,
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
+      background: theme.colors.neutral_20,
     },
-  },
-  dropdownPropertyAggre: {
+  }),
+  dropdownPropertyAggre: css({
     marginLeft: "10px",
     width: 66,
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  dropdownPropertyIntegrator: {
+    border: `1px solid ${theme.colors.atmo4}`,
+  }),
+  dropdownPropertyIntegrator: css({
     marginLeft: "0px",
     width: 100,
     "& .HvBaseDropdown-header": {
@@ -535,8 +536,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseDropdown-arrow": {
       display: "none"
     },
-  },
-  modelInputStyle: {
+  }),
+  modelInputStyle: css({
     width: 150,
     marginLeft: 0,
     paddingBottom: 3,
@@ -558,9 +559,9 @@ const useStyles = makeStyles((theme) => ({
         marginTop: 1,
       },
     },
-    "&:hover ": {
-      "& $inputEditIconStyle": {
-        visibility: "visible",
+    "&:hover": {
+      "& .HvInput-icon": {
+        opacity: 1,
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -569,42 +570,48 @@ const useStyles = makeStyles((theme) => ({
         outline: "none",
       },
     },
-  },
-    disabledBack:{
+  }),
+    disabledBack:css({
     "& .HvBaseInput-inputRootDisabled":{
       background: "none !important"
     }
-  },
-  modelInputStyleInt: {
+  }),
+  modelInputStyleInt: css({
     width: 228,
-  },
-  dropdownListContainerInner: {
+  }),
+  dropdownListContainerInner: css({
     minWidth: 100,
     "& .HvDropdownList-listContainer": {
       padding: 5,
     },
-  },
-  rightBase: {
+    "& .HvDropdownList-dropdownListContainer": {
+      maxHeight: "fit-content"
+    }
+  }),
+  dropdownListContainerOuter:css({
+    minWidth: 100,
+  }),
+  rightBase: css({
     display: "flex",
     justifyContent: "flex-end",
     paddingRight: "1px",
     height: "32px",
     alignItems: "center",
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
     "&[data-error='true']": {
-      background: theme.hv.palette.semantic.sema9,
+      background: theme.colors.negative_20,
       "& .HvBaseDropdown-header": {
-        backgroundColor: theme.hv.palette.semantic.sema9,
+        backgroundColor: theme.colors.negative_20,
       },
     },
     "&[data-error='false']": {
       "&:hover": {
         cursor: "pointer",
-        background: theme.hv.palette.atmosphere.atmo3,
+        background: theme.colors.atmo3,
       },
     },
-  },
-  rightBaseAggInt: {
+  }),
+  rightBaseAggInt: css({
     border: 0,
     margin: "5px 0",
     paddingLeft: "10px",
@@ -619,9 +626,9 @@ const useStyles = makeStyles((theme) => ({
         background: "none",
       },
     },
-  },
-  rightBaseBindingAggInt: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  rightBaseBindingAggInt: css({
+    border: `1px solid ${theme.colors.atmo4}`,
     paddingLeft: 0,
     marginLeft: 10,
     width: 224,
@@ -637,16 +644,16 @@ const useStyles = makeStyles((theme) => ({
         background: "none",
       },
     },
-  },
-  inputLinkStyle: {
+  }),
+  inputLinkStyle: css({
     textDecoration: "none",
     paddingRight: 35,
     fontSize: "small",
     textAlign: "right",
     width: 150,
-    color: theme.hv.palette.accent.acce1
-  },
-  inputInlineEdit: {
+    color: theme.colors.secondary
+  }),
+  inputInlineEdit: css({
     display: "flex",
     "& .HvBaseInput-readOnly": {
       "& .HvBaseInput-inputRootFocused": {
@@ -655,26 +662,26 @@ const useStyles = makeStyles((theme) => ({
       },
     },
     "& .HvButton-ghostDisabled": {
-      borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+      borderLeft: `1px solid ${theme.colors.atmo4}`,
     },
-  },
-  warningIcon: {
+  }),
+  warningIcon: css({
     minWidth: 30,
     display: "revert",
     height: 32,
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  warningIconAggr: {
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+  }),
+  warningIconAggr: css({
     minWidth: 30,
     display: "revert",
     height: 32,
     borderLeft: "none",
-  },
-  parameterDisplayName: {
+  }),
+  parameterDisplayName: css({
     flex: "auto",
     paddingLeft: 23,
-  },
-  parameterDisplayNameAggre: {
+  }),
+  parameterDisplayNameAggre: css({
     flex: "auto",
     paddingLeft: "20px",
     width: 140,
@@ -682,67 +689,67 @@ const useStyles = makeStyles((theme) => ({
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       width: "150px",
     },
-  },
-  parameterDisplaNameInt: {
+  }),
+  parameterDisplaNameInt: css({
     flex: "auto",
     width: 150,
     overflow: "hidden",
     whiteSpace: "nowrap",
     paddingLeft: 20,
     textOverflow: "ellipsis",
-  },
-  bindingStyle: {
+  }),
+  bindingStyle: css({
     textDecoration: "none",
     paddingRight: "15px",
     fontSize: "small",
-    textAlign: "right",
+    textAlign: "-webkit-right",
     width: 150
-  },
-  fontItalicStyle: {
+  }),
+  fontItalicStyle: css({
     fontWeight: "bold",
-    color: theme.hv.palette.atmosphere.atmo5
-  },
-  fontAggItalicStyle: {
+    color: theme.colors.secondary_60
+  }),
+  fontAggItalicStyle: css({
     fontStyle: "italic",
     textAlign: "center",
     paddingRight: 0,
     paddingLeft: 56
-  }
+  })
   ,
-  tooltipStyle: {
+  tooltipStyle: css({
     maxHeight: 220,
     overflow: "auto !important",
     maxWidth: 450
-  },
-  bindingStyleInt: {
+  }),
+  bindingStyleInt: css({
     width: 230,
     padding: "8px 5px",
     height: 34,
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     borderRadius: 2,
-  },
-  tooltipStyling: {
+  }),
+  tooltipStyling: css({
     maxHeight: 250,
     overflow: "auto",
     "& .HvTypography-root": {
       wordBreak: 'break-all'
     }
-  },
-  displayArrow: {
+  }),
+  displayArrow: css({
     "& .HvBaseDropdown-selection": {
       padding: "0px 20px 0px 10px"
     },
     "& .HvBaseDropdown-arrow": {
       visibility: "hidden"
     }
-  },
-  parameterPadding: {
+  }),
+  parameterPadding: css({
     paddingLeft: (parentPaddingLeft) => parentPaddingLeft - 15,
-  },
-  inputCursorIconStyle:{
+  }),
+  inputCursorIconStyle:css({
      cursor: 'default',
     "& .HvBaseInput-input" :{
       cursor: 'default',
@@ -750,18 +757,18 @@ const useStyles = makeStyles((theme) => ({
     "& .MuiInput-root" :{
       cursor: 'default',
     }
-  },
-  wideInputBox:{
+  }),
+  wideInputBox:css({
     width: 220,
-  },
-  cursorInput: {
+  }),
+  cursorInput: css({
    cursor: "default",
    "& .PrivateSwitchBase-input" :{
     cursor: 'default',
   }
-  },
+  }),
 
-}));
+};
 
 
-export default useStyles
+export default styles

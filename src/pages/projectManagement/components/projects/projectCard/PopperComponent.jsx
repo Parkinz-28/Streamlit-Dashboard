@@ -1,56 +1,57 @@
 import React from 'react';
-import { makeStyles } from "@mui/styles";
 import {
   HvContainer,
   HvTypography,
   HvTag,
   HvGrid,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { OtherStep } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
 import Popper from "@mui/material/Popper";
 
 import { INFO } from "@core/constants";
+import { css } from '@emotion/css';
 
 function PopperComponent(props) {
   const anchorE1 = Boolean(props.anchorEl);
   const { t } = useTranslation();
 
-  const useStyles = makeStyles((theme) => ({
-    panel: {
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+  const styles = {
+    panel:css( {
+      backgroundColor: theme.colors.atmo1,
       width: "310px",
       height: "auto",
       padding: "20px",
-    },
-    popperStyle: {
+    }),
+    popperStyle: css({
       boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
-    },
-    containerZeroPadding: {
+    }),
+    containerZeroPadding: css({
       padding: "0% 0%",
-    },
-    tagLabel: {
+    }),
+    tagLabel: css({
       margin: "0px 4px 0px 0px",
-    },
-    projectName: {
+    }),
+    projectName: css({
       width: "78%",
       paddingRight: "5px",
-    },
-    titleStyle: {
+    }),
+    titleStyle: css({
       lineBreak: "anywhere",
-    },
-    highLighter: {
+    }),
+    highLighter: css({
       display: "flex",
       alignItems: "center",
-    },
-    iconStyle: {
+    }),
+    iconStyle: css({
       width: "16px",
-    },
-    projectHeader: {
+    }),
+    projectHeader: css({
       fontSize: "10px",
-    },
-  }));
-  const pageStyles = useStyles();
+    }),
+  };
+  const pageStyles = styles;
 
   return (
     <Popper
@@ -77,7 +78,7 @@ function PopperComponent(props) {
               <HvGrid item className={pageStyles.projectName}>
                 <HvTypography
                   id="projectName"
-                  variant="xsTitle"
+                  variant="title3"
                   className={pageStyles.titleStyle}
                 >
                   {props.data.project_name}
@@ -87,7 +88,7 @@ function PopperComponent(props) {
                 <OtherStep className={pageStyles.iconStyle} />
                 <HvTypography
                   id="projectLabel"
-                  variant="normalText"
+                  variant="body"
                   className={pageStyles.projectHeader}
                 >
                   {t("projectLabel")}
@@ -104,7 +105,7 @@ function PopperComponent(props) {
           </>
         ) : (
           <>
-            <HvTypography id="projectMemberLabel" variant="xsTitle">
+            <HvTypography id="projectMemberLabel" variant="title3">
               {t("ProjectMemberLabel")}
             </HvTypography>
           </>

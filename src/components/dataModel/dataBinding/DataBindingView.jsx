@@ -12,9 +12,9 @@ import {
   HvLoading,
   HvTooltip,
   HvOverflowTooltip,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 import { Controller } from "react-hook-form";
 import useDataBinding from "./useDataBinding";
 import { ICONS } from "@assets/icons/icons";
@@ -44,86 +44,86 @@ import { replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
 import PropTypes from "prop-types";
 import {HvDropdownWrapper, HvButtonWrapper} from "@core/controls/Wrappers";
 import { AccessType, AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  dialogStyle: {
+const styles = {
+  dialogStyle: css({
     "& .HvDialog-paper:not(.fullscreen)": {
       minWidth: 760,
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
     },
-  },
-  titleStyle: {
+  }),
+  titleStyle: css({
     height: 75,
     borderBottom: "3px solid #F0F0F0",
     marginBottom: 20,
-  },
-  contentStyle: {
+  }),
+  contentStyle: css({
     padding: "none",
     height: "320px",
-  },
-  actionStyle: {
+  }),
+  actionStyle: css({
     height: 75,
     "& .HvDialogActions-root": {
       borderTop: "none",
     },
-  },
-  unitConversionStyle: {
+  }),
+  unitConversionStyle: css({
     display: "flex",
     marginBottom: 10,
-  },
-  targetValueStyle: {
-    color: theme.hv.palette.semantic.sema3,
+  }),
+  targetValueStyle: css({
+    color: theme.colors.warning,
     display: "flex",
     gap: 5,
-    "& .HvTypography-normalText": {
-      color: theme.hv.palette.accent.acce3,
+    "& .HvTypography-body": {
+      color: theme.colors.brand,
     },
-  },
-  newTargetValueBeforeBind: {
+  }),
+  newTargetValueBeforeBind: css({
     userSelect: "none",
     paddingRight: 5,
     paddingTop: 5,
     width: 277,
-    background: `${theme.hv.palette.accent.acce7}`,
-    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    background: theme.colors.atmo3,
+    color: theme.colors.secondary_60,
     textAlign: "right",
     fontWeight: 600,
-  },
-  newTargetValueAfterBind: {
+  }),
+  newTargetValueAfterBind: css({
     userSelect: "none",
     padding: "5px 2px 0px 7px",
     width: 277,
-    backgroundColor: `${theme.hv.palette.semantic.sema7}`,
-    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    backgroundColor: theme.colors.neutral_20,
+    color: theme.colors.secondary_60,
     textAlign: "right",
     fontWeight: "600",
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
-  },
-  warningMsgPosition: {
+  }),
+  warningMsgPosition: css({
     display: "flex",
     flexDirection: "column",
     marginTop: 30,
     gap: 5,
-  },
-  excutedNode: {
-    borderLeft: `3px solid ${theme.hv.palette.accent.acce2}`,
+  }),
+  excutedNode: css({
+    borderLeft: `3px solid ${theme.colors.primary}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
-  },
-  notExecutedNode: {
-    borderLeft: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  notExecutedNode: css({
+    borderLeft: `3px solid ${theme.colors.atmo2}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
-  },
-  rootTaskDropdown: {
+  }),
+  rootTaskDropdown: css({
     padding: 5,
-    position: "absolute",
     "& .HvDropdownList-listContainer": {
       padding: 5,
     },
@@ -134,10 +134,9 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: "none",
       width: "0px",
     },
-  },
-  rootParameterDropdown: {
+  }),
+  rootParameterDropdown: css({
     padding: 5,
-    position: "absolute",
     "& .HvDropdownList-listContainer": {
       padding: 5,
     },
@@ -145,61 +144,61 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: "none",
       width: "0px",
     },
-  },
-  actionBarStyles: {
+  }),
+  actionBarStyles: css({
     display: "flex",
     justifyContent: "flex-end",
-  },
-  label: {
+  }),
+  label: css({
     padding: "2px 0px 6px 2px",
-  },
-  labelTask: {
+  }),
+  labelTask: css({
     padding: "5px 0px 2px 2px",
     userSelect: "none",
-  },
-  drodownBox: {
+  }),
+  drodownBox: css({
     width: "277px",
     "& .HvBaseDropdown-headerReadOnly":{
-     border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+     border: `1px solid ${theme.colors.atmo4}`,
     }
-  },
-  valueBox: {
+  }),
+  valueBox: css({
     textAlign: "right",
-    color: `${theme.hv.palette.atmosphere.atmo5}`,
+    color: theme.colors.secondary_60,
     padding: "5px 2px 0px 8px",
     width: "260px",
     fontWeight: "600",
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
-  },
-  labelParameter: {
+  }),
+  labelParameter: css({
     padding: "12px 0px 6px 2px",
-  },
-  newLabelParameter: {
+  }),
+  newLabelParameter: css({
     padding: "12px 0px 6px 2px",
     userSelect: "none",
-  },
-  labelValue: {
+  }),
+  labelValue: css({
     padding: "10px 0px 6px 3px",
-  },
-  newLabelValue: {
+  }),
+  newLabelValue: css({
     padding: "18px 0px 6px 10px",
     userSelect: "none",
-  },
-  targetContenerGrid: {
+  }),
+  targetContenerGrid: css({
     borderRadius: "10px",
     padding: "10px",
-    border: `1px solid ${theme.hv.palette.accent.acce2}`,
-    backgroundColor: `${theme.hv.palette.semantic.sema7}`,
-  },
-  backgroundColorGrid: {
+    border: `1px solid ${theme.colors.primary}`,
+    backgroundColor: theme.colors.neutral_20,
+  }),
+  backgroundColorGrid: css({
     borderRadius: "10px",
     padding: "10px",
-    border: `1px solid ${theme.hv.palette.accent.acce7}`,
-    background: `${theme.hv.palette.accent.acce7}`,
-  },
-  inputBox: {
+    border: `1px solid ${theme.colors.atmo3}`,
+    background: theme.colors.atmo3,
+  }),
+  inputBox: css({
     "& .HvBaseInput-input": {
       marginLeft: "7px",
       fontSize: "13px",
@@ -208,13 +207,13 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-inputRoot": {
       width: "277px",
       userSelect: "none",
-      background: `${theme.hv.palette.accent.acce7}`,
+      background: theme.colors.atmo3,
     },
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
-  },
-  inputBoxAfterBind: {
+  }),
+  inputBoxAfterBind: css({
     "& .HvBaseInput-input": {
       marginLeft: "7px",
       fontSize: "13px",
@@ -222,133 +221,133 @@ const useStyles = makeStyles((theme) => ({
     },
     "& .HvBaseInput-inputRoot": {
       width: "277px",
-      backgroundColor: `${theme.hv.palette.semantic.sema7}`,
+      backgroundColor: theme.colors.neutral_20,
     },
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
-  },
-  root: {
+  }),
+  root: css({
     display: "flex",
     alignItem: "center",
-  },
-  allInputIcon: {
+  }),
+  allInputIcon: css({
     width: "22px",
     paddingBottom: "2px",
-  },
-  paraInputIcon: {
+  }),
+  paraInputIcon: css({
     width: "30px",
     paddingTop: "2px",
-  },
-  taskInputLabel: {
+  }),
+  taskInputLabel: css({
     padding: "4px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-  },
-  parameaterInputLabel: {
+  }),
+  parameaterInputLabel: css({
     maxWidth: "300px",
     padding: "10px 0px 5px 4px",
     overflow: "hidden",
     textOverflow: "ellipsis",
-  },
-  disablingText: {
+  }),
+  disablingText: css({
     opacity: 0.4,
-  },
-  targetContener: {
-    border: ` 2px solid ${theme.hv.palette.accent.acce9}`,
+  }),
+  targetContener: css({
+    border: ` 2px solid ${theme.colors.atmo2}`,
     padding: "10px",
     borderRadius: "10px",
-  },
-  outdatedStyle: {
-    borderLeft: `3px solid ${theme.hv.palette.semantic.sema3}`,
+  }),
+  outdatedStyle: css({
+    borderLeft: `3px solid ${theme.colors.warning}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
-  },
-  NotAvailableStyle: {
-    borderLeft: `3px solid ${theme.hv.palette.accent.acce1}`,
+  }),
+  NotAvailableStyle: css({
+    borderLeft: `3px solid ${theme.colors.secondary}`,
     paddingLeft: 5,
     display: "flex",
     height: "20px",
-  },
-  latestStatus: {
-    borderLeft: `3px solid ${theme.hv.palette.semantic.sema1}`,
+  }),
+  latestStatus: css({
+    borderLeft: `3px solid ${theme.colors.positive}`,
     paddingLeft: 5,
     display: "flex",
     height: "21px",
-  },
-  loader: {
+  }),
+  loader: css({
     width: 760,
     height: 395,
-  },
-  createBinding: {
+  }),
+  createBinding: css({
     minWidth: "110px",
-  },
-  disable: {
+  }),
+  disable: css({
     opacity: "0.6",
-  },
-  valueTooltip: {
+  }),
+  valueTooltip: css({
     "& .HvTooltip-tooltip": {
-      color: `${theme.hv.palette.base.base2}`,
+      color: theme.colors.base_dark,
       overflow: "hidden",
       display: "block",
     },
-  },
-  tooltipValue: {
+  }),
+  tooltipValue: css({
     maxHeight: "250px",
     overflow: "auto",
-  },
-  valueInput: {
+  }),
+  valueInput: css({
     display: "flex",
     width: 277,
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     marginLeft: 8,
     height: 30,
     marginBottom: 5,
-  },
-  valueUnit: {
+  }),
+  valueUnit: css({
     width: 65,
     fontWeight: 600,
     padding: "5px 3px 0px 3px",
-    color: `${theme.hv.palette.atmosphere.atmo5}`,
-  },
-  valueInputAfterBind: {
+    color: theme.colors.secondary_60,
+  }),
+  valueInputAfterBind: css({
     display: "flex",
     width: 277,
     marginLeft: 8,
     height: 30,
     marginBottom: 5,
-  },
-  sourceValue: {
+  }),
+  sourceValue: css({
     display: "flex",
     width: 277,
-  },
-  errorDisplay: {
+  }),
+  errorDisplay: css({
     width: 277,
     marginTop: 8
-  },
-  stationDisplay: {
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
+  }),
+  stationDisplay: css({
+    backgroundColor: theme.colors.atmo3,
     height: "14px",
     width: "14px",
     lineHeight: "12px",
     fontSize: "8px",
     textAlign:"center",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    border: `1px solid ${theme.colors.atmo3}`,
     borderRadius: 1,
     marginTop: "5px",
     marginLeft: "2px"
-  },
-  highlightDisplay:{
+  }),
+  highlightDisplay:css({
     border: "10px",
     lineHeight: "12px",
     width: "3px",
     height: "16px",
     marginTop: "-1px",
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo5}`
-  },
-  bindedStationDisplay: {
+    backgroundColor: theme.colors.secondary_60
+  }),
+  bindedStationDisplay: css({
     height: 14,
     width: 14,
     marginLeft: "2px",
@@ -356,23 +355,23 @@ const useStyles = makeStyles((theme) => ({
     marginTop: "-1px",
     fontSize: "10px",
     lineHeight: "14px",
-    backgroundColor: `${theme.hv.palette.atmosphere.atmo4}`,
+    backgroundColor: theme.colors.atmo4,
     borderRadius: 1,
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       fontSize: "10px",
       fontWeight: 400,
       lineHeight: "14px"
     }
-  },
-  loaderDisplay: {
+  }),
+  loaderDisplay: css({
     padding: "0 2px 0 2px"
-  }
-}));
+  })
+};
 
 const DataBindingView = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
-  const appStyles = defaultAppStyles();
+  const classes = styles;
+  const appStyles = defaultAppStyles;
   const {
     handleTaskChange,
     suggestionList,
@@ -447,7 +446,7 @@ const DataBindingView = (props) => {
             }
           </span>
           <span >
-            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="normalText">
+            {stationShortName  !== undefined && stationShortName !== NO_TAG  && <HvTypography className={classes.stationDisplay} variant="body">
               {stationShortName}
             </HvTypography>}
           </span>
@@ -901,7 +900,7 @@ const DataBindingView = (props) => {
             <HvGrid container>
               <HvGrid item xs={11}>
                 <HvButtonWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.enablement}
-                  variant="secondary"
+                  variant="secondaryGhost"
                   startIcon={<Close />}
                   onClick={clearAllClickHandler}
                   id="clearAllBindingBtn"
@@ -917,7 +916,7 @@ const DataBindingView = (props) => {
               >
                 <HvButton
                   id="cancelDataBind"
-                  category="ghost"
+                  variant="secondaryGhost"
                   onClick={handleClose}
                 >
                   {t("Cancel")}
@@ -926,7 +925,7 @@ const DataBindingView = (props) => {
                   type="submit"
                   id={"data_Binding_submit"}
                   className={classes.createBinding}
-                  category="primary"
+                  variant="primary"
                   startIcon={
                     buttonLoader && (
                       <HvLoading

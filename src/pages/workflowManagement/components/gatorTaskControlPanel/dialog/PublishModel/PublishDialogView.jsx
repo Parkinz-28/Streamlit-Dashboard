@@ -6,35 +6,36 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import Divider from "@mui/material/Divider";
 import { Deploy } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import usePublishDialog from "./usePublishDialog";
 import { HvTextAreaWrapper, HvSwitchWrapper, HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "700px",
     },
-  },
-  dialogActions: {
+  }),
+  dialogActions: css({
     flex: "none !important",
     margin: "0 20px",
     padding: "20px 0",
     borderTop: "none",
-  },
-  dialogStyles: {
+  }),
+  dialogStyles: css({
     display: "flex",
     alignItems: "center",
     marginLeft: "-7px"
-  },
-  toggleStyle: {
+  }),
+  toggleStyle: css({
     display: "flex",
     alignItems: "center",
     marginTop: "10px",
@@ -42,8 +43,8 @@ const useStyles = makeStyles((theme) => ({
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
-  },
-  outputStatus:{
+  }),
+  outputStatus:css({
     display: "flex",
     alignItems: "center",
     marginTop: 10,
@@ -51,30 +52,30 @@ const useStyles = makeStyles((theme) => ({
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
-  },
-  outputStatusTextColor:{
-    color: theme.hv.palette.semantic.sema1,
+  }),
+  outputStatusTextColor:css({
+    color: theme.colors.positive,
     fontWeight: 600,
     fontSize: 10,
     textTransform: "uppercase"
-  },
-  outputToggle: {
+  }),
+  outputToggle: css({
     marginRight: "10px",
     display: "flex",
-  },
-  publishPreliminary: {
-    backgroundColor: theme.hv.palette.semantic.sema1,
+  }),
+  publishPreliminary: css({
+    backgroundColor: theme.colors.positive,
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+      backgroundColor: theme.colors.positive,
     },
     "&:active": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+      backgroundColor: theme.colors.positive,
     },
     "&:focus": {
-      backgroundColor: theme.hv.palette.semantic.sema1,
+      backgroundColor: theme.colors.positive,
     },
-  },
-  textArea:{
+  }),
+  textArea:css({
     "& .HvBaseInput-inputRootFocused":{
       border:"none",
       outline:"none",
@@ -83,8 +84,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvBaseInput-readOnly .HvBaseInput-inputRootMultiline .HvBaseInput-input": {
       padding: 0
     }
-  }
-}));
+  })
+};
 
 const PublishDialogView = (props) => {
   const {
@@ -102,7 +103,7 @@ const PublishDialogView = (props) => {
     outputStatus,
     isEyeCanvasPublished
   } = usePublishDialog(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
 
   return (
@@ -169,7 +170,7 @@ const PublishDialogView = (props) => {
           <HvDialogActions className={styling.dialogActions}>
             <HvButton
               id="cancel"
-              category="ghost"
+              variant="secondaryGhost"
               onClick={onPublishCloseClick}
             >
               {t("Cancel")}
@@ -178,7 +179,7 @@ const PublishDialogView = (props) => {
               id="Submit"
               type="submit"
               className={styling.publishPreliminary}
-              category="primary"
+              variant="primary"
             >
               <Deploy color={"atmo1"} />
               {!publishApproveToggle

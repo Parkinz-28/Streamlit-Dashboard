@@ -1,5 +1,4 @@
 import React from 'react';
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Close, Info } from "@hitachivantara/uikit-react-icons";
@@ -16,6 +15,7 @@ import {
   HvTooltip,
   HvOverflowTooltip,
   HvCheckBox,
+  theme
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "@assets/icons/icons";
@@ -24,21 +24,22 @@ import {
   AGGREGATOR,
   INTEGRATOR,
 } from "@core/constants";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  headerStyle: {
+const styles = {
+  headerStyle: css({
     display: "flex",
     justifyContent: "space-between",
     marginBottom: "8px",
     alignItems: 'center',
     height: 32
-  },
-  headerContent: {
+  }),
+  headerContent: css({
     display: "flex",
     alignItems: "center",
     height: 32
-  },
-  listPostion: {
+  }),
+  listPostion: css({
     padding: "0px 3px",
     "& .HvListItem-gutters": {
       padding: 0,
@@ -47,9 +48,10 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-interactive:not(.HvListItem-disabled):not(.HvListItem-selected):hover": {
       borderRadius: 2
     }
-  },
-  accodionStyle: {
+  }),
+  accodionStyle: css({
     marginBottom: 8,
+    overflow:"hidden",
     "& .HvAccordion-label.focus-visible": {
       boxShadow: "unset",
     },
@@ -61,45 +63,45 @@ const useStyles = makeStyles((theme) => ({
     "& .HvAccordion-label:hover": {
       borderRadius: 2
     }
-  },
-  listStyle: {
+  }),
+  listStyle: css({
     height: "60px",
     "&:focus": {
-      background: `${theme.hv.palette.atmosphere.atmo1}`,
-      boxShadow: `0 0 0 1px ${theme.hv.viz.palette.categorical.cviz16}, 0 0 0 3px rgba(29,155,209,.3)`,
-      outlineColor: `${theme.hv.viz.palette.categorical.cviz16}`,
+      background: theme.colors.atmo1,
+      boxShadow: `0 0 0 1px ${theme.colors.cat16}, 0 0 0 3px rgba(29,155,209,.3)`,
+      outlineColor: theme.colors.cat16,
       outlineStyle: "solid",
       outlineWidth: "2px",
       outlineOffset: "-1px",
     },
-  },
-  taskName: {
+  }),
+  taskName: css({
     fontWeight: "bold",
     paddingTop: "9px",
     margin: "0",
     textOverflow: "ellipsis",
     overflow: "hidden",
     whiteSpace: "nowrap",
-  },
-  versionName: {
+  }),
+  versionName: css({
     marginLeft: 5,
     paddingTop: 9,
     paddingRight: 4,
     fontSize: 10
-  },
-  loaderContainer: {
+  }),
+  loaderContainer: css({
     display: "flex",
     justifyContent: "center",
     top: "50%",
     left: "45%",
     textAlign: "center",
     position: "absolute",
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
-  },
-  closeBtnStyle: {
+    backgroundColor: theme.colors.atmo1,
+  }),
+  closeBtnStyle: css({
     "& .HvIconBase-s": {
       "&:hover": {
-        backgroundColor: theme.hv.palette.atmosphere.atmo3,
+        backgroundColor: theme.colors.atmo3,
       },
       "& .HvButton-ghost:hover": {
         backgroundColor: "unset"
@@ -112,140 +114,139 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: "20px",
       marginRight: "20px",
     },
-  },
-  rootStyle: {
+  }),
+  rootStyle: css({
     "&:hover": {
       backgroundColor: "unset"
     }
-  },
-  panelStyle: {
+  }),
+  panelStyle: css({
     height: "calc(100vh - 130px)",
     width: "calc(103vh / 2)",
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    borderTop: `1px solid ${theme.colors.atmo3}`,
     "& .HvPanel-root": {
       padding: "0px 16px 16px 16px",
-      boxShadow: `8px 12px 6px 9px ${theme.hv.palette.atmosphere.atmo1}`
+      boxShadow: `8px 12px 6px 9px ${theme.colors.atmo1}`
     },
     userSelect: "none",
     WebkitUserSelect: "none",
     zIndex: 1
-  },
-  drawerContent: {
+  }),
+  drawerContent: css({
     padding: 0,
     overflow: "auto",
     marginTop: "99px",
-  },
-  drawerContent1: {
+  }),
+  drawerContent1: css({
     padding: 0,
     overflow: "auto",
     marginTop: "71px",
-  },
-  descriptionListStyle: {
+  }),
+  descriptionListStyle: css({
     lineHeight: 16,
     height: 16,
     width: "100%",
-    whiteSpace: "initial"
-  },
-  iconStyle: {
+    whiteSpace: "initial",
+    transform: "translate(44px, -15px)"
+  }),
+  iconStyle: css({
     marginRight: "8px",
     paddingTop: "8px",
     marginLeft: 4
-  },
-  tseIconStyle: {
+  }),
+  tseIconStyle: css({
     marginRight: "8px",
     paddingTop: "8px",
     marginLeft: 4
-  },
-  iconStyleHeader: {
+  }),
+  iconStyleHeader: css({
     height: 32
-  },
-  descriptionStyle: {
-    overflow: "hidden",
-    display: "-webkit-box",
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    paddingRight: 5,
-    whiteSpace: "pre-wrap"
-  },
-  disableNode: {
+  }),
+  descriptionStyle: css({
+    width:"86%"
+  }),
+  disableNode: css({
     cursor: "none",
     pointerEvents: "none",
     opacity: 0.5,
-  },
-  defaultFilterColor: {
+  }),
+  defaultFilterColor: css({
     "& .HvCheckBox-container:hover": {
       borderRadius: "15px",
       paddingLeft: "0px",
     },
-    "& .HvIconBase-s": {
-      width: "0px",
+    "& .MuiButtonBase-root": {
+      display:"none !important", 
     },
     "& .HvCheckBox-label": {
       padding: "0px 6px 0px 6px",
       lineHeight: "27px",
       fontSize: "15px",
-      border: ` 2px solid ${theme.hv.palette.accent.acce9}`,
+      border: ` 2px solid ${theme.colors.atmo2}`,
       borderRadius: "15px",
     },
     "& .HvCheckBox-container": {
       transition: "none"
     }
-  },
-  FilterColor: {
-    backgroundColor: `${theme.hv.palette.accent.acce1}`,
+  }),
+  FilterColor: css({
+    backgroundColor: theme.colors.secondary,
     borderRadius: "15px",
     "& .HvCheckBox-container:hover": {
-      backgroundColor: `${theme.hv.palette.accent.acce1}`,
+      backgroundColor: theme.colors.secondary,
       borderRadius: "15px",
       paddingLeft: "0px",
     },
     "& .HvIconBase-s": {
       width: "0px",
     },
+    "& .MuiCheckbox-root":{
+        display:"none !important"
+      },
     "& .HvCheckBox-label": {
       padding: "0px 6px 0px 6px",
       lineHeight: "28px",
       fontSize: "15px",
       color: "white",
-      border: `2px solid ${theme.hv.palette.accent.acce1}`,
+      border: `2px solid ${theme.colors.secondary}`,
       borderRadius: "15px",
     },
     "& .HvCheckBox-container": {
       transition: "none",
     },
-  },
-  filterContainer: {
+  }),
+  filterContainer: css({
     display: "flex"
-  },
-  filterButton: {
+  }),
+  filterButton: css({
     paddingRight: "4px"
-  },
-  rapNameVersion: {
+  }),
+  rapNameVersion: css({
     display: "flex"
-  },
-  headingStyle: {
+  }),
+  headingStyle: css({
     marginLeft: 8,
     lineHeight: "24px",
     fontSize: "16px",
-  },
-  fixedHeaderStyle: {
+  }),
+  fixedHeaderStyle: css({
     position: "fixed",
     zIndex: 1000,
-    background: `${theme.hv.palette.atmosphere.atmo1}`,
+    background: theme.colors.atmo1,
     width: "calc(100vh / 2)",
     paddingTop: "16px"
-  },
-  isoDrawerHeaderStyle1: {
+  }),
+  isoDrawerHeaderStyle1: css({
     position: "fixed",
     zIndex: 1000,
-    background: `${theme.hv.palette.atmosphere.atmo1}`,
+    background: theme.colors.atmo1,
     width: "calc(98vh / 2)",
     paddingTop: "16px"
-  },
-}));
+  }),
+};
 
 const WorkspaceDrawer = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const {
     handleCloseDrawer,
@@ -316,8 +317,9 @@ const WorkspaceDrawer = (props) => {
                   }
                 >
                   <HvButton
-                    startIcon={<Close id="closeBtn" iconSize="S" />}
-                    category="ghost"
+                    startIcon={<Close color="secondary_60" id="closeBtn" size="S" />}
+                    icon
+                    variant="secondaryGhost"
                     className={classes.closeBtnStyle}
                     classes={{ root: classes.rootStyle }}
                     onClick={handleCloseDrawer}
@@ -339,20 +341,20 @@ const WorkspaceDrawer = (props) => {
                 {Object.keys(resourceData).length !== 0 &&
                   Object.values(resourceData.fn_get_list_of_filters).map((data) =>
                   (
-                    <div className={classes.filterButton}>
-                      <HvCheckBox
-                        label={data?.filter_type}
+                      <div className={classes.filterButton}>
+                        <HvCheckBox
+                          label={data?.filter_type}
                         className={`${Array.isArray(symmetricalAsymmtrical) && symmetricalAsymmtrical?.find(sym => data?.filter_type.includes(sym)) === data?.filter_type ? classes.FilterColor : classes.defaultFilterColor}`}
-                        onClick={(e) => {
-                          symmetricalAsymmtricalButton(e, data?.filter_type)
-                        }}
-                      />
-                    </div>
-                  )
+                          onClick={(e) => {
+                            symmetricalAsymmtricalButton(e, data?.filter_type);
+                          }}
+                        />
+                      </div>
+                    )
                   )}
               </div>
             </div>
-            <HvContainer className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.drawerContent1 : classes.drawerContent}  >
+            <HvContainer disableGutters className={symmetricalAsymmtrical && symmetricalAsymmtrical.length === 0 ? classes.drawerContent1 : classes.drawerContent}  >
               {Object.keys(resourceData).length !== 0 &&
                 Object.values(resourceData.view_study_groups).map(
                   (data, index) => (
@@ -400,14 +402,15 @@ const WorkspaceDrawer = (props) => {
                                 <HvListItem
                                   draggable
                                   key={index}
+                                  disableGutters
                                   startAdornment={
-                                    <img
+                                    <div><img
                                       alt=''
                                       src={
                                         getTaskIcon(insideData?.node_icons)
                                       }
                                       className={insideData?.node_icons ? classes.tseIconStyle : classes.iconStyle}
-                                    ></img>
+                                    ></img></div>
                                   }
                                   onDragStart={(event) => {
                                     props.setDropDownOpen(false);
@@ -419,32 +422,32 @@ const WorkspaceDrawer = (props) => {
                                     handleDragEnd();
                                   }}
                                   className={`${classes.listStyle} ${(insideData?.task_type === INTEGRATOR[1] &&
-                                    integratorNode?.length === 1) ||
+                                      integratorNode?.length === 1) ||
                                     (insideData?.task_type === AGGREGATOR[1] &&
                                       aggregatorNode?.length === 1)
-                                    ? classes.disableNode
-                                    : ""
-                                    }`}
+                                      ? classes.disableNode
+                                      : ""
+                                  }`}
                                 >
                                   <div className={classes.rapNameVersion}>
                                     <HvTypography component="span"
                                       className={`${classes.taskName}`}
                                     >
                                       <HvOverflowTooltip data={insideData.task_name
-                                        ? insideData.task_name
+                                            ? insideData.task_name
                                         : t("NoTaskFound")}
                                       />
                                     </HvTypography>
                                     <HvTypography
-                                      variant="normalText"
+                                      variant="body"
                                       className={classes.versionName}
                                     >
                                       {insideData?.task_type === AGGREGATOR[1] ||
-                                        insideData?.task_type === INTEGRATOR[1]
+                                      insideData?.task_type === INTEGRATOR[1]
                                         ? ""
                                         : insideData.version
-                                          ? `${"v"}${insideData.version}`
-                                          : t("NoTaskFound")}{" "}
+                                        ? `${"v"}${insideData.version}`
+                                        : t("NoTaskFound")}{" "}
                                     </HvTypography>
                                   </div>
 
@@ -453,17 +456,12 @@ const WorkspaceDrawer = (props) => {
                                     <div
                                       className={classes.descriptionListStyle}
                                     >
-                                      <HvTypography
-                                        placement="bottom-start"
-                                      >
                                         <HvTypography
-                                          variant="vizText"
-                                          className={classes.descriptionStyle}
+                                          variant='caption1'
                                         >
-                                          <HvOverflowTooltip data={insideData.description
+                                          <HvOverflowTooltip classes={{tooltipAnchor:classes.descriptionStyle}} data={insideData.description
                                             ? insideData.description : t("TaskDescriptionMissing")} />
-                                        </HvTypography>
-                                      </HvTypography>
+                                            </HvTypography>
 
                                     </div>
                                   )}
@@ -475,7 +473,7 @@ const WorkspaceDrawer = (props) => {
                           <div className={classes.headerContent}>
                             <Info />
                             <HvLabel>{`${t("NoTaskFound")} ${data?.name
-                              }`}</HvLabel>
+                            }`}</HvLabel>
                           </div>
                         )}
                       </HvListContainer>

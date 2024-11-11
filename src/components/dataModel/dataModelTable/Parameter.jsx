@@ -8,7 +8,7 @@ import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { Caution } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import useStyles from "./styles";
+import styles from "./styles";
 import { updateControlPanelValues, setControlPanelDirty } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   AC_DC_ARRESTOR_GROUP_IDS,
@@ -153,7 +153,7 @@ const Parameter = (props) => {
     keyPath,
   } = props;
 
-  const styling = useStyles(props.parentPaddingLeft);
+  const styling = styles; //useStyles(props.parentPaddingLeft); NEED TO FIND ALTERNATIVE FOR THIS AS THIS IS NOT FUNCTION ANY MORE
 
   const { getControlPermission } = useControlPermissionService();
   const hasAccessPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
@@ -210,7 +210,7 @@ const Parameter = (props) => {
       <div>
         <div className={styling.headerStyles}>
           <Caution />
-          <HvTypography variant="xsTitle">{t("DataValidation")}</HvTypography>
+          <HvTypography variant="title3">{t("DataValidation")}</HvTypography>
         </div>
         {errorMessages.map((e) => (
           <div className={styling.bodyStyles}>

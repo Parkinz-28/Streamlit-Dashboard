@@ -1,5 +1,4 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvButton,
@@ -7,7 +6,8 @@ import {
   HvGrid,
   HvInput,
   HvTypography,
-  HvDropdown
+  HvDropdown,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Filters, Add } from "@hitachivantara/uikit-react-icons";
 
@@ -18,6 +18,7 @@ import Projects from "./components/projects/Projects";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
 function ProjectManagementView() {
   const {
@@ -53,28 +54,25 @@ function ProjectManagementView() {
     allPinnedProjectsData
   } = useProjectManagement();
   const { t } = useTranslation();
-  const useStyles = makeStyles((theme) => ({
-    container: {
+  const styles = {
+    container: css({
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      padding: "16px",
-    },
-    dropdownListContainer: {
-        minWidth: "165px",
-    },
-    rightBase: {
+      backgroundColor: theme.colors.atmo1,
+      padding: "16px !important",
+    }),
+    rightBase: css({
       display: "flex",
       justifyContent: "flex-end",
-    },
-    buttonMargin: {
+    }),
+    buttonMargin: css({
       margin: "0px 10px",
       width: "210px",
       height: "32px"
-    },
-    containerStyling: {
+    }),
+    containerStyling: css({
       padding: "0",
-    },
-    gridItemtopPadding: {
+    }),
+    gridItemtopPadding: css({
       paddingTop: "10px",
       overflowY: "auto",
       overflowX: "hidden",
@@ -82,36 +80,36 @@ function ProjectManagementView() {
       "& .HvEmptyState-root": {
         height: "50%"
       }
-    },
-    gridItemFilterPadding: {
+    }),
+    gridItemFilterPadding: css({
       overflowY: "auto",
       overflowX: "hidden",
-    },
-    panelStyling: {
+    }),
+    panelStyling: css({
       zIndex: "9",
-      background: `${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    filterContainerStyling: {
+      background: theme.colors.atmo2,
+    }),
+    filterContainerStyling: css({
       zIndex: "9",
-      background: `${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    filterIcon: {
+      background: theme.colors.atmo2,
+    }),
+    filterIcon: css({
       marginRight: "8px",
       "& svg .color0": {
-        fill: displayClearAll ? theme.hv.palette.accent.acce8 : theme.hv.palette.accent.acce1,
+        fill: displayClearAll ? theme.colors.primary_80 : theme.colors.secondary, //acce8 is used erlier but have issue
       },
       backgroundColor: `${
-        displayClearAll ? theme.hv.palette.viz.sequential.cviz2 : ""
+        displayClearAll ? theme.colors.primary_20 : "" /// replacement for cviz2 color
       }`,
-    },
-    projectCount:{
+    }),
+    projectCount:css({
       display: "flex"
-    },
-    dropdownList: {
+    }),
+    dropdownList: css({
       width: "150px",
       marginLeft: "8px",
-     },
-     filterDropDown:{
+     }),
+     filterDropDown:css({
       width: "auto",
       borderRadius:"2px",
       height:'32px',
@@ -120,7 +118,6 @@ function ProjectManagementView() {
         "& .HvBaseDropdown-selection" : {
           paddingLeft:"8px"
         }
-
       },
       "& .HvBaseDropdown-header:hover" : {
         border: "none",
@@ -134,19 +131,19 @@ function ProjectManagementView() {
         letterSpacing: "0.36px",
         textAlign: "left"
       }
-     },
-    splitter: {
-      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+     }),
+    splitter: css({
+      borderLeft: `2px solid ${theme.colors.atmo3}`,
       padding: 0,
       minWidth: 2,
-    },
-    createSpace:{
+    }),
+    createSpace:css({
       marginRight:"7px"
-    }
-  }));
+    })
+  };
 
-  const styling = useStyles();
-  const appStyles = defaultAppStyles();
+  const styling = styles;
+  const appStyles = defaultAppStyles;
   const projectSortingDropdownOptions = [
     { label: t("Recent"), value: t("Recent") },
     { label: t("Alphabetical"), value: t("Alphabetical") }
@@ -166,9 +163,6 @@ function ProjectManagementView() {
                 <HvDropdown
                   id="Project-type"
                    className={styling.filterDropDown}
-                   classes={{
-                     rootList: styling.dropdownListContainer,
-                   }}
                   hasTooltips={true}
                   values={projectDropdownValues.map(item =>
                   ({
@@ -180,6 +174,7 @@ function ProjectManagementView() {
                   )}
                   onChange={handleProjectTypeChange}
                   singleSelectionToggle={false}
+                  variableWidth
                 />
               </HvTypography>
             </div>
@@ -188,7 +183,7 @@ function ProjectManagementView() {
             {displayNewProjectButton && (
                <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}
-                category="primary"
+                variant="primary"
                 onClick={() => {
                   handleCreateProjectDialog(true);
                 }}

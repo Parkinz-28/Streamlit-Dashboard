@@ -11,11 +11,11 @@ import {
   HvGrid,
   HvWarningText,
   HvButton,
+  theme,
   HvInput,
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
-import { makeStyles } from "@mui/styles";
-
+import { css } from '@emotion/css';
 import { ICONS } from "@assets/icons/icons";
 import useMinMaxDialog from "./useMinMaxDialog";
 import { PARAMETER } from "@core/constants";
@@ -25,15 +25,15 @@ import { AccessData, AccessType } from '@core/controlAccessIds';
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { applySearchOnGroups } from '@core/utilities/searchDataModelUtilities';
 
-const useStyles = makeStyles((theme) => ({
-  accordionContainer: {
+const styles = {
+  accordionContainer: css({
     width: "100%",
     maxHeight: "32px",
     minHeight: "32px !important",
     margin: "0",
-    backgroundColor: theme.hv.palette.atmosphere.atmo2,
+    backgroundColor: theme.colors.atmo2,
     flexDirection: "row-reverse",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    border: `1px solid ${theme.colors.atmo4}`,
     "&:hover": {
       "& $rightBase": {
         visibility: "visible",
@@ -46,82 +46,115 @@ const useStyles = makeStyles((theme) => ({
       marginLeft: theme.spacing(1),
       display: "flow-root",
     },
-  },
-  dialogPopUp: {
+  }),
+  dialogPopUp: css({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "100%",
       minWidth: "50%",
+      borderRadius:"4px"
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto ",
     },
-  },
-  contentBox: {
+  }),
+  contentBox: css({
     marginTop: "0px",
     overflowY: "scroll",
     height: "56vh",
     padding: '16px 0 0 0',
-  },
-  dialogSubTitle: {
+  }),
+  dialogSubTitle: css({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
     marginBottom: "8px",
     letterSpacing: "0.36px",
-  },
-  dialogTitle: {
+  }),
+  dialogTitle: css({
     flex: "none !important",
     padding: "20px 0 20px 0",
     margin: "0px 20px 0px 20px",
-    borderBottom: `3px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  dropDownContainer: {
+    borderBottom: `3px solid ${theme.colors.atmo2}`,
+  }),
+  dropDownContainer: css({
     marginBottom: "8px",
     paddingRight: "4px"
-  },
-  dataAccordionTable: {
+  }),
+  dataAccordionTable: css({
     padding: "0",
-    borderLeft: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-    borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  checkBoxContainer: {
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    borderRight: `1px solid ${theme.colors.atmo4}`,
+  }),
+  checkBoxContainer: css({
+    borderBottom: `1px solid ${theme.colors.atmo4}`,
     padding: "5px 16px 5px 16px",
-  },
-  accordionRoot: {
+  }),
+  accordionRoot: css({
     borderLeft: 0,
-  },
-  dialogTitlePara: {
+  }),
+  dialogTitlePara: css({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.36px",
     paddingLeft: "16px"
-  },
-  parameterEmpty: {
+  }),
+  parameterEmpty: css({
     fontSize: "10px",
     fontWeight: 700,
     lineHeight: "14px",
     color: "#CCCED0",
     letterSpacing: "0.36px",
     margin: "51px 0 20px 0",
-  },
-  levelDropDown: {
+  }),
+  levelDropDown: css({
     paddingTop: "5px",
-  },
-  accordionHeader: {
+  }),
+  accordionHeader: css({
     margin: "0 !important",
-    padding: "0px 16px 16px 16px"
-  },
-  checkBox: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  inputTagContainer: {
+    padding: "0px 16px 16px 16px",
+    boxShadow: "none"
+  }),
+  checkBox: css({
+    borderTop: `1px solid ${theme.colors.atmo4}`,
+  }),
+  tagsInput: css({
+    display: "block",
+    height: "30px",
+    "& .HvTagsInput-singleLine": {
+      overflowX: "auto",
+      overflowY: "hidden",
+    },
+    "& .HvTagsInput-singleLine::-webkit-scrollbar": {
+      display: "none",
+    },
+  }),
+  inputTagContainer: css({
     marginTop: "28px",
     paddingLeft: "4px !important"
-  },
-  buttonsWrapper: {
+  }),
+  panelRoot: css({
+    padding: "0",
+    maxHeight: "116px",
+    minHeight: "50px",
+    overflow: "auto",
+    position: "relative",
+    marginTop: "23px",
+    zIndex: "9",
+    width: "100%",
+    border: `1px solid ${theme.colors.atmo4}`,
+  }),
+  selectionListRoot: css({
+    width: "100%",
+    "& .HvSelectionList-listbox": {
+      paddingBottom: "0",
+    },
+  }),
+  tagCheckBox: css({
+    padding: "3px 0",
+  }),
+  buttonsWrapper: css({
     display: "flex",
     width: "98%",
     height: "inherit",
@@ -129,41 +162,42 @@ const useStyles = makeStyles((theme) => ({
     marginRight: "10px",
     alignItems: "center",
     flexFlow: "column",
-  },
-  dropDown: {
+  }),
+  dropDown: css({
+    height: "110px",
     paddingLeft: "16px",
     paddingRight: "16px"
-  },
-  searchBox:{
+  }),
+  searchBox:css({
     paddingRight: "16px",
     width: '200px',
     float: 'right'
-  },
-  emptySearchResult:{
+  }),
+  emptySearchResult:css({
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  emptySearchResultMessage:{
+  }),
+  emptySearchResultMessage:css({
     fontSize: '12px',
     fontWeight: 400,
     lineHeight: "18px",
     letterSpacing: "0.36px",
-  },
-  infoIcon_mr_right16:{
+  }),
+  infoIcon_mr_right16:css({
     marginRight: "10px",
-  },
-  marginTopZero:{
+  }),
+  marginTopZero:css({
     marginTop: '0px'
-  },
-  paddingTopZero:{
+  }),
+  paddingTopZero:css({
     paddingTop: '0px !important'
-  },
-  titleSearchSection:{
+  }),
+  titleSearchSection:css({
     minHeight: '32px',
     alignItems: 'center',
     marginBottom:'8px'
-  }
-}));
+  })
+};
 
 const MinMaxDialogView = (props) => {
   const {
@@ -185,8 +219,8 @@ const MinMaxDialogView = (props) => {
     loading,
   } = useMinMaxDialog(props);
 
-  const appStyles = defaultAppStyles();
-  const styling = useStyles();
+  const appStyles = defaultAppStyles;
+  const styling = styles;
   const { t } = useTranslation();
 
   const [searchText, setSearchText] = useState(''); 
@@ -405,12 +439,12 @@ const MinMaxDialogView = (props) => {
           )}
         </HvDialogContent>
         <HvDialogActions>
-          <HvButton id="cancel" category="ghost" onClick={onMinMaxCloseClick}>
+          <HvButton id="cancel" variant="secondaryGhost" onClick={onMinMaxCloseClick}>
             {t("Cancel")}
           </HvButton>
           <HvButtonWrapper {...AccessData.selectParameters}
             id="Submit"
-            category="primary"
+            variant="primary"
             type="submit"
             onClick={onSubmit}
           >

@@ -1,24 +1,25 @@
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 import {
   HvButton,
   HvDatePicker,
   HvTypography,
-  HvStack,
+  HvStack
 } from "@hitachivantara/uikit-react-core";
 
 import useDatePoppers from "./useDatePoppers";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  buttonsGroup: {
+const styles = {
+  buttonsGroup: css({
     display: "flex",
     gap: "10px",
     marginTop: "20px",
-  },
-  dateTitle: {
+    flexDirection: "row"
+  }),
+  dateTitle: css({
     marginBottom: "10px",
-  },
-  datePicker: {
+  }),
+  datePicker: css({
     "& .HvBaseDropdown-selection": {
       padding: "0px 0px 0px 10px",
     },
@@ -54,8 +55,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvComposedNavigation-navigationContainer": {
       padding: "0px 10px",
     },
-  },
-}));
+  }),
+};
 const DatePopperView = ({
   setShowContextMenu,
   applyFilterData,
@@ -65,7 +66,7 @@ const DatePopperView = ({
   setFilterGroupOpen,
 }) => {
   const { t } = useTranslation();
-  const pageStyles = useStyles();
+  const pageStyles = styles;
   const {
     dateChange,
     applyDateHandler,
@@ -107,13 +108,13 @@ const DatePopperView = ({
         }}
       />
       <HvStack className={pageStyles.buttonsGroup}>
-        <HvButton id="filter-date-clear" category="secondary" onClick={dateClearFilter}>
+        <HvButton id="filter-date-clear" variant="secondarySubtle" onClick={dateClearFilter}>
           {t("Clear")}
         </HvButton>
         {startDate && endDate ? (
           <HvButton
             id="filter-date-apply"
-            category="primary"
+            variant="primary"
             onClick={() =>
               applyDateHandler(
                 setShowContextMenu,

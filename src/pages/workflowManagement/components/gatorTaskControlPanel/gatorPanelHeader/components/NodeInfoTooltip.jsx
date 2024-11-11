@@ -1,34 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Info } from "@hitachivantara/uikit-react-icons";
-import { HvButton, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvButton, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
-import { makeStyles } from '@mui/styles';
 import { useSelector } from 'react-redux';
 import { Popper } from '@mui/material';
 import { GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useLazyQuery } from '@apollo/client';
 import PropTypes from 'prop-types';
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  popperStyle: {
+
+const styles = {
+  popperStyle: css({
     boxShadow: "0 2px 12px rgb(65 65 65 / 12%)",
     padding: 15,
     borderRadius: 4,
     width: 255,
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
-  },
-  taskGroupTitle: {
+    backgroundColor: theme.colors.atmo1,
+  }),
+  taskGroupTitle: css({
     paddingBottom: 10,
-  },
-  versionGroup: {
+  }),
+  versionGroup: css({
     paddingTop: "5px",
-  },
-}));
+  }),
+};
 
 function NodeInfoTooltip({ updateTrigger }) {
 
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const [showTooltip, setShowTooltip] = useState(false);
   const ref = useRef(null);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -44,7 +45,7 @@ function NodeInfoTooltip({ updateTrigger }) {
   );
 
   // invoke the query to get the modified status
-  useEffect(getModifiedStatus, [updateTrigger]);
+  useEffect(() => { getModifiedStatus() }, [updateTrigger]);
 
   // helper fn that checks data returned by query to see if data model is modified or not
   const isModifiedDataModel = () => {
@@ -56,7 +57,7 @@ function NodeInfoTooltip({ updateTrigger }) {
   return (
     <>
       <HvButton
-        category="semantic"
+        variant="semantic"
         icon
         aria-label="Info"
         ref={ref}
@@ -84,16 +85,16 @@ function NodeInfoTooltip({ updateTrigger }) {
       >
         <HvTypography
           className={classes.taskGroupTitle}
-          variant="highlightText"
+          variant="label"
         >
           {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel() && <span>({t("Modified")})</span>}
         </HvTypography>
-        <HvTypography variant="normalText">
+        <HvTypography variant="body">
           {selectedTaskNodeDetails?.data?.description}
         </HvTypography>
         <HvTypography
           className={classes.versionGroup}
-          variant="normalText"
+          variant="body"
         >
           {t("version")} {selectedTaskNodeDetails?.data?.version} 
         </HvTypography>
