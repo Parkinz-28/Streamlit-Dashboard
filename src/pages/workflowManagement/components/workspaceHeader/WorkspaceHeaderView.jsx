@@ -687,7 +687,7 @@ const WorkspaceHeaderView = (props) => {
           offset={0}
           variant={"error"}
           showIcon
-          customIcon={<Fail color={["brand", "secondary"]} size="s" aria-label="Error" />}
+          customIcon={<Fail color={["brand", "secondary"]} size="s" id="Fail-Icon-Obsolete" aria-label="Error" />}
           label={t("Outdated_Canvas")}
           actions={[{ id: "Update", label: "Update" }]}
           actionsPosition="bottom-right"
