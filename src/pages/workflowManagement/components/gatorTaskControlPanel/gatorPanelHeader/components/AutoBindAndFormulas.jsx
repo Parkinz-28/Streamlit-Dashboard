@@ -2,27 +2,33 @@ import React from "react";
 import { useState } from "react";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
-import { makeStyles } from '@mui/styles';
 import { AccessData } from "@core/controlAccessIds";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { useSelector } from 'react-redux';
 import FormulasWindow from "@components/formulaDialog/FormulasWindow";
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  autoBindButton: {
+const styles = {
+  autoBindButton: css({
     margin: "0px 10px 0px 10px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`
-  },
-  formulaButtonStyle: ({ isFormulaGenerated }) => ({
-    color: isFormulaGenerated ? theme.hv.palette.accent.acce2 : "",
-    border: isFormulaGenerated ? `1px solid ${theme.hv.palette.accent.acce2}` : `1px solid ${theme.hv.palette.accent.acce1}`,
-    backgroundColor: isFormulaGenerated ? theme.hv.palette.semantic.sema7 : "",
+    border: `1px solid ${theme.colors.secondary}`
   }),
-  formulaIconStyle: {
+  formulaButtonStyleGenerated: css({
+    color: theme.colors.primary ,
+    border: `1px solid ${theme.colors.primary}`,
+    backgroundColor: theme.colors.neutral_20 ,
+  }),
+  formulaButtonStyleNotGenerated: css({
+    color:  "",
+    border: `1px solid ${theme.colors.secondary}`,
+    backgroundColor:  "",
+  }),
+  formulaIconStyle: css({
     margin: "0px 10px",
-  },
-}))
+  }),
+}
 
 function AutoBindAndFormulas({
   readOnly,
@@ -33,7 +39,7 @@ function AutoBindAndFormulas({
   const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
 
   const { t } = useTranslation();
-  const classes = useStyles({ isFormulaGenerated });
+  const classes = styles;
 
   const [openFormulaDialog, setOpenFormulaDialog] = useState(false);
 
@@ -47,7 +53,7 @@ function AutoBindAndFormulas({
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="autoBind-gators"
         onClick={() => autoBindClickHandler()}
-        variant="secondary"
+        variant="secondarySubtle"
         className={classes.autoBindButton}
         startIcon={<img alt="" src={ICONS.AUTOBIND} />}
       >
@@ -56,8 +62,8 @@ function AutoBindAndFormulas({
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="formula-btn"
         onClick={handleFormulasButtonClick}
-        variant="secondary"
-        className={classes.formulaButtonStyle}
+        variant="secondarySubtle"
+        className={isFormulaGenerated? classes.formulaButtonStyleGenerated : classes.formulaButtonStyleNotGenerated}
         startIcon={
           <img
             alt=""

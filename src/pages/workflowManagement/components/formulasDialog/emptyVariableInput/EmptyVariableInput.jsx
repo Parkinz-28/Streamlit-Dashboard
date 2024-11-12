@@ -1,49 +1,47 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { makeStyles, useTheme } from "@mui/styles";
 import { taskExecutionStatus } from "@core/enums";
 import { useSelector } from "react-redux";
 
 import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
 const EmptyVariableInput = (props) => {
-  const theme = useTheme();
   const { t } = useTranslation();
-  const useStyles = makeStyles((theme) => ({
-    emptyContentStyles: {
+  const styles = {
+    emptyContentStyles: css({
       alignItems: "center",
       display: "flex",
       flexDirection: "column",
       height: "260px",
-    },
-    imageStyles: {
+    }),
+    imageStyles: css({
       display: "flex",
       justifyContent: "center",
       marginTop: "50px",
-    },
-    buttonStyles: {
-      border: `1px solid ${theme.hv.palette.accent.acce6}`,
+    }),
+    buttonStyles: css({
+      border: `1px solid ${theme.colors.primary}`,
       borderRadius: "2px",
-    },
-    btnDisplayNone: {
+    }),
+    btnDisplayNone: css({
       display:"none"
-    },
-    textStyles: {
+    }),
+    textStyles: css({
       fontWeight: "bold",
       fontSize: "10px",
-      color: theme.hv.palette.atmosphere.atmo8,
+      color: theme.colors.secondary_60,
       padding: "20px",
-    },
-    buttonTextStyles: {
-      color: theme.hv.palette.accent.acce6,
-    },
-  }));
-  const classes = useStyles();
+    }),
+    buttonTextStyles: css({
+    }),
+  };
+  const classes = styles;
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   return (    
     <div className={classes.emptyContentStyles}>
@@ -55,14 +53,12 @@ const EmptyVariableInput = (props) => {
       </HvTypography>
       <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
         id="new-variable-btn"
-        startIcon={<Add color={theme.hv.palette.accent.acce8} />}
-        variant="secondary"
+        startIcon={<Add color={theme.colors.secondary_60} />}
+        variant="primarySubtle"
         className={props.isProjectArchived || isViewerRole || props.currentNodeStatus === taskExecutionStatus.Success || props.currentNodeStatus === taskExecutionStatus.Failed ?classes.btnDisplayNone:classes.buttonStyles} 
         onClick={props.addVariableClickHandler}
       >
-        <HvTypography variant="body" className={classes.buttonTextStyles}>
           {`${t("NewVariable")}`}
-        </HvTypography>
       </HvButtonWrapper>
     </div>
   );

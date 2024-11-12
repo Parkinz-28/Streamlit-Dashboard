@@ -36,7 +36,7 @@ const RequestToJoinProject = (props) => {
         closeJoinProjectDialogHandler 
     } = useRequestToJoinProject(props);
 
-    const appStyles = defaultAppStyles();
+    const appStyles = defaultAppStyles;
 
     //To render role description input field.
     const renderRoleDesInput = () => {
@@ -111,7 +111,7 @@ const RequestToJoinProject = (props) => {
             <HvDialogActions className={classes.actionStyle} id= "requested-dialog-action">
                 <HvButton
                     id="cancel"
-                    category="ghost"
+                    variant="secondaryGhost"
                     onClick={closeJoinProjectDialogHandler}
                 >
                     {t("Cancel")}
@@ -119,7 +119,7 @@ const RequestToJoinProject = (props) => {
                 <HvButton
                     id="submit-btn"
                     type="submit"
-                    category="primary"
+                    variant="primary"
                 >
                     {t("SendRequest")}
                 </HvButton>

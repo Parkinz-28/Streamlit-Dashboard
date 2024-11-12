@@ -101,8 +101,8 @@ const usePredefinedTemplate = () => {
     setDisplayTemplateError(false);
   };
 
-  const handleDelete = async () => {
-    await deleteTemplate({ variables: { template_id: selectedTemplate } })
+  const handleDelete = () => {
+     deleteTemplate({ variables: { template_id: selectedTemplate } })
       .then(({ data }) => {
         displaySuccessSnackBar(t("TemplateDeleted"));
         setIsDelete(true);

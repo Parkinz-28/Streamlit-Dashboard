@@ -10,7 +10,7 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import { REQUEST_TO_JOIN_PROJECT } from "@core/services/dataService/projects/mutations";
 import { closeRequestTojoinDialog } from "@pages/projectDashboard/dialog/RequestToJoin/store/requestToJoinSlice";
 import * as yup from "yup";
-import useStyles from "../styles";
+import styles from "../styles";
 
 const formFieldNames = {
     ROLE_DESCRIPTION: "roleDescription",
@@ -25,7 +25,7 @@ const initialDetails = {
 };
 
 const useRequestToJoinProject = () => {
-    const classes = useStyles();
+    const classes = styles;
     const { t } = useTranslation();
     const dispatch = useDispatch();
     const { displayErrorSnackBar, displaySuccessSnackBar } = useSnackBarService();

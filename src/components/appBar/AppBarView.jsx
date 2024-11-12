@@ -7,9 +7,9 @@ import {
   HvHeaderActions,
   HvBannerContent,
   HvTooltip,
-  HvTypography
+  HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import useAppBar from "./useAppBar";
 import ProfilePopup from "../profilePopup/ProfilePopup";
 import HitachiLogo from "./component/HitachiLogo";
@@ -17,6 +17,7 @@ import ProfilePic from "../profilePic/ProfilePic";
 import SnackBarView from "../snackBar/SnackBarView";
 import { ERROR_CODE_NO_ACCESS, BANNER_VARIENT_MAP, INFO_TYPE, URL_PROJECT, ERROR_CODE_NOT_FOUND } from "@core/constants"
 import { useTranslation } from "react-i18next";
+import { css } from "@emotion/css";
 
 const AppBarView = () => {
   const {
@@ -32,77 +33,77 @@ const AppBarView = () => {
     navigateToBannerDashboard,
     hasAccessPermissionBannerSettingsBtn
   } = useAppBar();
-  const useStyles = makeStyles((theme) => ({
-    appBorder: {
+  const styles ={
+    appBorder: css({
       borderTop: "none",
       "& .HvHeader-header": {
         padding: "0px 10px",
       },
-    },
-    noBoxShadow: {
+    }),
+    noBoxShadow: css({
       boxShadow: "none",
-    },
-    gridStarIcon: {
+    }),
+    gridStarIcon: css({
       padding: "0px",
       "&:hover": {
         background: "none",
       },
-    },
-    disabledStudy: {
+    }),
+    disabledStudy: css({
       opacity: "0.4",
-    },
-    avatarIcon: {
+    }),
+    avatarIcon:css( {
       opacity: 1,
       pointerEvents: 1,
-    },
-    avatarTextStyles: {
-      color: theme.hv.palette.base.base1,
+    }),
+    avatarTextStyles: css({
+      color: theme.colors.base_light,
       fontSize: "9px",
-    },
-    projectNameText: {
+    }),
+    projectNameText:css({
       fontSize: "12px",
       lineHeight: "18px",
       fontWeight: "600",
-      color: theme.hv.palette.accent.acce2,
+      color: theme.colors.primary,
       padding: 6,
-    },
-    projectDetails: {
+    }),
+    projectDetails: css({
       display: "flex",
       flexDirection: "row",
       gap: 0,
-      background: theme.hv.palette.accent.acce5,
+      background: theme.colors.primarySubtle,
       marginLeft: "20px",
       padding: "0 10px",
-    },
-    homeWrapper: {
+    }),
+    homeWrapper: css({
       width: "42px",
       height: "32px",
-    },
-    homeWrapperBackground: {
-      background: theme.hv.palette.accent.acce5,
+    }),
+    homeWrapperBackground: css({
+      background: theme.colors.primarySubtle,
       marginLeft: '4px',
       "&:hover": {
-        background: theme.hv.palette.accent.acce5,
+        background: theme.colors.primarySubtle,
       },
-    },
-    homeIconsHover: {
+    }),
+    homeIconsHover: css({
       "&:hover": {
-        background: theme.hv.palette.atmosphere.atmos,
+        background: theme.colors.secondary_60,
       },
-    },
-    variantTestStyle: {
-      "& .HvTypography-normalText": {
+    }),
+    variantTestStyle: css({
+      "& .HvTypography-body": {
         lineHeight: "21px !important"
       }
-    },
-    BannerContentStyle: {
+    }),
+    BannerContentStyle: css({
       display: "flex",
       float: "left",
       width: "100%",
       "& .HvBannerContent-baseVariant": {
         height: "48px !important"
       },
-      "& .HvActionContainer-actionContainer": {
+      "& .HvBannerActionContainer-actionContainer": {
         height: "32px",
         display: "none"
       },
@@ -118,16 +119,16 @@ const AppBarView = () => {
       "& .HvBannerContent-outContainer": {
         float: "left"
       },
-    },
-    templateButton: {
+    }),
+    templateButton: css({
       padding: "0px",
       minWidth: "0px",
       "& .HvButton-startIcon": {
         marginLeft: "0px"
       },
-    },
-  }));
-  const classes = useStyles();
+    }),
+  };
+  const classes = styles;
   const { t } = useTranslation();
 
   const homePage = window.location.pathname === URL_PROJECT;
@@ -143,15 +144,14 @@ const AppBarView = () => {
         />
       </div>}
       <HvHeader
-        position="fixed"
-        className={classes.appBorder}
+        className={`${classes.appBorder} ${classes.noBoxShadow}`}
         classes={{
           header: classes.noBoxShadow,
         }}
       >
         <HvButton
           id="gridStarLogoBtn"
-          category="ghost"
+          variant="secondaryGhost"
           className={classes.gridStarIcon}
           disabled={window.location.pathname === ERROR_CODE_NO_ACCESS}
         >
@@ -168,7 +168,7 @@ const AppBarView = () => {
                 <HvButton
                   onClick={() => navigateToTemplate()}
                   className={classes.templateButton}
-                  variant="ghost"
+                  variant="secondaryGhost"
                   startIcon={<Template />}
                   id="template-management-btn"
                 />
@@ -181,8 +181,9 @@ const AppBarView = () => {
               <HvButton
                 onClick={() => navigateToBannerDashboard()}
                 className={classes.templateButton}
-                variant="ghost"
+                variant="secondaryGhost"
                 startIcon={<Settings />}
+                id="banner-dashboard-btn"
               />
             </HvTooltip>
           }

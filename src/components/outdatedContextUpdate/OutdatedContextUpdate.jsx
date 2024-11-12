@@ -9,8 +9,9 @@ import {
   HvGrid,
   HvTag,
   HvLoading,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useOutdatedContextUpdate from "./useOutdatedContextUpdate";
@@ -18,62 +19,62 @@ import { REMOVE_MOD_SUFFIX } from "@core/utilities/regex";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from '@core/controlAccessIds';
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "auto",
       minHeight: "200px",
       height: "auto",
     },
-  },
-  dialogTitle: {
+  }),
+  dialogTitle: css({
     paddingTop: "20px",
-  },
-  dialogActionsBorder: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
-  },
-  dialogContent: {
+  }),
+  dialogActionsBorder: css({
+    borderTop: `1px solid ${theme.colors.atmo3}`,
+  }),
+  dialogContent: css({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "21px",
-    color: theme.hv.palette.accent.acce1,
+    color: theme.colors.secondary,
     paddingLeft: "11%",
-  },
-  highlightText: {
+  }),
+  highlightText: css({
     fontSize: "14px",
     marginTop: "10px",
-  },
-  gridContainer: {
+  }),
+  gridContainer: css({
     marginTop: "5px",
-  },
-  projectInfo: {
+  }),
+  projectInfo: css({
     display: "flex",
-  },
-  tagText: {
+  }),
+  tagText: css({
     marginRight: "5px",
-  },
-  outdated: {
+  }),
+  outdated: css({
     marginRight: "5px",
-  },
-  stationChanges: {
+  }),
+  stationChanges: css({
     display: "flex", 
     marginBottom: "3px"
-  },
-  gridItemStyle: {
+  }),
+  gridItemStyle: css({
     paddingTop: '0px !important'
-  },
-  tagConfig: {
+  }),
+  tagConfig: css({
     marginRight: '5px',
     width: '90px'
-  },
-  labelStyle: {
+  }),
+  labelStyle: css({
     padding: '10px 0'
-  },
-  studiesStyle: {
+  }),
+  studiesStyle: css({
     paddingTop: '10px !important'
-  }
-}));
+  })
+};
 
 const OutdatedContextUpdate = (props) => {
   const {
@@ -89,13 +90,13 @@ const OutdatedContextUpdate = (props) => {
     isViewerRole,
     isEyeCanvasPublished
   } = useOutdatedContextUpdate(props);
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const {getControlPermissionWithoutContextOutdated}= useControlPermissionService()
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.submitBtnUpdate.accessId);
 
   const getColor = (item) => {
-    return item?.startsWith("mod_") ? "sema20" : "";
+    return item?.startsWith("mod_") ? "warning_20" : "";
   };
   return (
     <>
@@ -119,7 +120,7 @@ const OutdatedContextUpdate = (props) => {
           <div>
             <HvTypography
               className={classes.highlightText}
-              variant="highlightText"
+              variant="label"
             >
               {t("Configuration")}
             </HvTypography>
@@ -128,7 +129,7 @@ const OutdatedContextUpdate = (props) => {
             ) : (
               <HvGrid container className={classes.gridContainer}>
                 <HvGrid item xs={6} className={classes.gridItemStyle}>
-                  <HvTypography variant="normalText" className={classes.labelStyle}>
+                  <HvTypography variant="body" className={classes.labelStyle}>
                     {t("ProjectText")}
                   </HvTypography>
                   {outdatedData?.project_context?.stations?.map((item) => {
@@ -168,7 +169,7 @@ const OutdatedContextUpdate = (props) => {
                   })}
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.gridItemStyle}>
-                  <HvTypography variant="normalText" className={classes.labelStyle}>
+                  <HvTypography variant="body" className={classes.labelStyle}>
                     {t("CanvasText")}
                   </HvTypography>
                   {outdatedData?.workspace_context?.stations?.map((item) => {
@@ -208,7 +209,7 @@ const OutdatedContextUpdate = (props) => {
                   })}
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.studiesStyle}>
-                  <HvTypography variant="normalText">
+                  <HvTypography variant="body">
                     {t("ProjectStudiesText")}
                   </HvTypography>
                   {outdatedData?.project_context?.selected_studies?.map(
@@ -227,7 +228,7 @@ const OutdatedContextUpdate = (props) => {
                   )}
                 </HvGrid>
                 <HvGrid item xs={6} className={classes.studiesStyle}>
-                  <HvTypography variant="normalText">
+                  <HvTypography variant="body">
                     {t("CanvasStudiesText")}
                   </HvTypography>
                   {outdatedData?.workspace_context?.selected_studies?.map(
@@ -254,7 +255,7 @@ const OutdatedContextUpdate = (props) => {
           <HvDialogActions className={classes.dialogActionsBorder}>
             <>
               <HvButton
-                category="ghost"
+                variant="secondaryGhost"
                 id={"cancel-update-btn"}
                 onClick={closeContextPopup}
               >
@@ -273,7 +274,7 @@ const OutdatedContextUpdate = (props) => {
           <HvDialogActions className={classes.dialogActionsBorder}>
             <>
               <HvButton
-                category="ghost"
+                variant="secondaryGhost"
                 id={"cancel-update-btn"}
                 onClick={closeContextPopup}
               >

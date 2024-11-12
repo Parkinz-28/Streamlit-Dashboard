@@ -4,7 +4,7 @@ import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { HvDropdown, HvLoading, HvTypography, HvWarningText } from "@hitachivantara/uikit-react-core";
 import TaskControlIcon from '../../TaskControlIcon/TaskControlIcon';
-import useStyles from "./styles";
+import styles from "./styles";
 import useAutoBindSources from './useAutoBindSources';
 import { taskExecutionStatus } from '@core/enums';
 import { Add } from "@hitachivantara/uikit-react-icons";
@@ -15,7 +15,7 @@ import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindSources = (props) => {
     const { t } = useTranslation();
-    const classes = useStyles();
+    const classes = styles;
     const {
         openPrecedenceMenu,
         getBindingsCount,
@@ -231,7 +231,7 @@ const AutoBindSources = (props) => {
                                         }
 
 
-                                        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} category="ghost"  id="removeSource" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS iconSize="S"></CloseXS>
+                                        <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility} variant="secondaryGhost"  id="removeSource" icon className={classes.closeBtn} onClick={() => { onDeleteSourceNode(sourceNode); }} ><CloseXS size="S"></CloseXS>
                                         </HvButtonWrapper>
                                     </div>
                                 </div>
@@ -286,7 +286,7 @@ const AutoBindSources = (props) => {
             <div className={classes.addSourceButton}>
                 <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.visibility}
                     id={"AddSource"}
-                    category="ghost"
+                    variant="secondaryGhost"
                     startIcon={<Add />}
                     onClick={() => {
                         props.onAddSource()

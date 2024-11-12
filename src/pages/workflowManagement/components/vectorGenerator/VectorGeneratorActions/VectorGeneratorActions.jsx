@@ -3,25 +3,18 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { HvButton } from "@hitachivantara/uikit-react-core";
 import { Previous } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import {HvButtonWrapper} from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 
-const useStyles = makeStyles((theme) => ({
-  previwButtonStyle: {
-    border: `1px solid${theme.hv.palette.accent.acce2}`,
-    color: theme.hv.palette.accent.acce2
-  }}));
 const VectorGeneratorActions = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles(); 
   const isPreviewMode = props.isPreviewMode;
 
   return (
     <> 
       <HvButton
         id="cancel-btn"
-        category="ghost"
+        variant="secondaryGhost"
         onClick={() => props.onCloseVectorGenerator(false)}
       >
         {t("Cancel")}
@@ -30,7 +23,7 @@ const VectorGeneratorActions = (props) => {
         <HvButton
           id="edit-btn"
           startIcon={<Previous />}
-          category="ghost"
+          variant="secondaryGhost"
           onClick={() => props.onEditClick()}
         >
           {t("Edit")}
@@ -38,11 +31,9 @@ const VectorGeneratorActions = (props) => {
       )}
       {!isPreviewMode && !props.isProjectArchived && (
         <HvButton
-          className={classes.previwButtonStyle}
           id="preview-btn"
-          category="ghost"
+          variant="primarySubtle"
           onClick={() => props.onPreviewClick()}
-
         >
           {t("Preview")}
         </HvButton>
@@ -51,7 +42,7 @@ const VectorGeneratorActions = (props) => {
         <HvButtonWrapper {...AccessData.addParamSec}
           type="submit"
           id={"vector_Generator_submit"}
-          category="primary"
+          variant="primary"
           onClick={() => props.onOKClick()}
         >
           {t("InsertValues")}

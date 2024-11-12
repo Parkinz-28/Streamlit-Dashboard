@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { Add } from "@hitachivantara/uikit-react-icons";
 import {
   HvDialog,
@@ -11,6 +10,7 @@ import {
   HvGrid,
   HvTypography,
   HvWarningText,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { ICONS } from "@assets/icons/icons";
@@ -22,40 +22,41 @@ import InputParametersContainer from "./InputParametersContainer/InputParameters
 import VectorGeneratorActions from "./VectorGeneratorActions/VectorGeneratorActions";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessType, AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  parameterMainContainer: {
+const styles = {
+  parameterMainContainer: css({
     display: "flex",
     marginTop: "10px",
-  },
-  parameterHolder: {
+  }),
+  parameterHolder: css({
     width: "100",
     minWidth: "190px",
     marginRight: "10px",
     alignItems: "flex-start",
-  },
-  parameterPreviewValuesContainer: {
+  }),
+  parameterPreviewValuesContainer: css({
     width: "90%",
     flexWrap: "wrap",
     wordWrap: "break-word",
     maxWidth: "650px",
-  },
-  addParameterBtn: {
+  }),
+  addParameterBtn: css({
     alignSelf: "auto",
     minWidth: "auto",
-  },
-  addParameterButtonCentered: {
+  }),
+  addParameterButtonCentered: css({
     top: "30px",
     bottom: "5px",
     marginTop: "20px",
-  },
-  titlesContainer: {
+  }),
+  titlesContainer: css({
     display: "flex",
-  },
-  parameterTitle: {
+  }),
+  parameterTitle: css({
     minWidth: "200px",
-  },
-  dialogStyle: {
+  }),
+  dialogStyle: css({
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "100%",
@@ -64,61 +65,65 @@ const useStyles = makeStyles((theme) => ({
     "& .HvDialog-closeButton": {
       minWidth: "auto",
     },
-  },
-  parentGridStyle: {
+  }),
+  parentGridStyle: css({
     display: "flex",
-  },
-  noParam: {
+  }),
+  noParam: css({
     marginTop: "20px"
-  },
-  titleStyle: {
-    borderBottom: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  titleStyle: css({
+    borderBottom: `1px solid${theme.colors.atmo4}`,
     padding: 16,
-  },
-  contentStyle: {
+  }),
+  contentStyle: css({
     minHeight: 272,
     maxHeight: 300,
     padding: "0px 16px 0px 16px",
     marginTop: 16,
-  },
-  contentStyleNoParam: {
+  }),
+  contentStyleNoParam: css({
     padding: "0px 16px 0px 16px",
     marginTop: 16,
-  },
-  actionStyle: {
+  }),
+  actionStyle: css({
     padding: 16,
-    borderTop: `1px solid${theme.hv.palette.atmosphere.atmo4}`,
-  },
-  titleInfo: {
+    borderTop: `1px solid${theme.colors.atmo4}`,
+  }),
+  titleInfo: css({
     fontSize: "13px",
-  },
-  pTextStyle: {
+  }),
+  pTextStyle:css( {
     width: "100%",
     margin: "0px",
-  },
-  warningStyle: {
+  }),
+  warningStyle: css({
     "& .HvWarningText-topBorder": {
       borderTop: "0px",
       marginTop: "5px",
     },
-  },
-  parameterButtonContainer: {
+  }),
+  parameterButtonContainer: css({
     padding: "0px 16px 16px 16px"
-  },
-  parameterButtonCenteredContainer: {
+  }),
+  parameterButtonCenteredContainer: css({
     textAlign: "center",
     marginTop: "50px",
     marginBottom: "70px",
-  },
-  contentStylePreview: {
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center"
+  }),
+  contentStylePreview: css({
     marginTop: "16px",
     padding: 16
-  },
-}));
+  }),
+};
 
 const VectorGeneratorView = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const [, setParamError] = useState(false)
   
   const {
@@ -263,7 +268,7 @@ const VectorGeneratorView = (props) => {
                 accessType={AccessType.enablement} 
                 andAccess = {isParam}
                 id={ADDPARAMSEC }
-                category="ghost"
+                variant="secondaryGhost"
                 startIcon={<Add />}
                 className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
                 onClick={() => {
@@ -279,12 +284,12 @@ const VectorGeneratorView = (props) => {
             <HvGrid container spacing={2}>
               <HvGrid item md={12} className={classes.parentGridStyle}>
                 <HvTypography
-                  variant="highlightText"
+                  variant="label"
                   className={classes.parameterTitle}
                 >
                   {t("Parameter")}
                 </HvTypography>
-                <HvTypography variant="highlightText">
+                <HvTypography variant="label">
                   {t("Vector")}
                 </HvTypography>
               </HvGrid>
@@ -302,15 +307,15 @@ const VectorGeneratorView = (props) => {
         {isArchivedOrPublished || executionStatusFlag || isViewerRole || !isPreviewMode && checkEnabledOptions(lastParameterValues) && (
           <div className={!hasAnyParameters ? classes.parameterButtonCenteredContainer : classes.parameterButtonContainer}>
             {!hasAnyParameters && (<div className={classes.noParam}><img
-              src={ICONS.NOPARAMETERS}
-              alt={`${t("NoParametres")}`}
+                src={ICONS.NOPARAMETERS}
+                alt={`${t("NoParametres")}`}
             /></div>)}
             {!isPreviewMode  && !isPublished && !hasAnyParameters && <HvButtonWrapper
               accessId = { AccessData.addParamSec.accessId}
               accessType={AccessType.enablement} 
               andAccess = {isParam}
               id="AddParamFirst"
-              category="ghost"
+              variant="secondaryGhost"
               startIcon={<Add />}
               className={!hasAnyParameters ? classes.addParameterButtonCentered : classes.addParameterBtn}
               onClick={() => {

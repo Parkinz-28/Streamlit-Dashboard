@@ -1,126 +1,17 @@
 import React from "react";
 import {
-    HvLoading, HvDialogContent, HvTypography
+    HvLoading, HvDialogContent, HvTypography, HvTimeAgo
 } from "@hitachivantara/uikit-react-core";
-import { HvTimeAgo } from '@hitachivantara/uikit-react-lab';
-import { makeStyles } from "@mui/styles";
+import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from "react-i18next";
 import { WORKSPACE_CREATED, WORKSPACE_EDITED, WORKSPACE_PUBLISHED, COPYVERSION, DUPLICATEPROJECT, TEMPLATE, APPROVED } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
-const useStyles = makeStyles((theme) => ({
-    dialogPopUp: {
-        overflow: "hidden",
-        "& .HvDialog-paper": {
-            width: "500px",
-            height: "80%"
-        }
-    },
-    dialogTitle: {
-        paddingTop: "20px",
-        marginBottom: "20px",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    timeStyle: {
-        margin: "-35px 0px 0px 345px",
-        display: "flex"
-    },
-    timeStyleNoUser: {
-        margin: "-13px 0px 0px 345px",
-        display: "flex"
-    },
-    toolStyle: {
-        margin: "0px 0px 7px 10px",
-        display: "flex"
-    },
-    toolStyleNoUser: {
-        margin: "0px 0px 0px 10px",
-        display: "flex",
-        float: "left"
-    },
-    toolEditStyle: {
-        margin: "0px 0px 0px 3px",
-        display: "flex"
-    },
-    sectionStyle: {
-        margin: "15px 0px -5px 0px"
-    },
-    createdStyle: {
-        margin: "24px 0px -5px 0px"
-    },
-    lastSeenStyle: {
-        margin: "0px 0px 10px 0px"
-    },
-    borderStyle: {
-        display: "flex",
-        flexDirection: "row",
-        borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    loader: {
-        width: 500,
-        height: 395,
-    },
-    toolIconStyle: {
-        margin: "-32px 0px 20px 44px",
-    },
-    toolComputingStyle: {
-        margin: "0px 0px 0px 4px",
-        display: "flex"
-    },
-    toolIconEditStyle: {
-        margin: "-32px 0px 22px 44px",
-    },
-    toolComputingIcon: {
-        margin: "0px 0px 0px 10px",
-        display: "flex"
-    },
-    timeStamp: {
-        fontSize: "10px",
-        color: theme.hv.palette.atmosphere.atmo5
-    },
-    deleteIcon: {
-        margin: "10px 0px 7px 10px"
-    },
-    taskCreated: {
-        margin: "0px 5px 0px 24px",
-        display: "flex"
-    },
-    taskCreatedNoUser: {
-        margin: "0px 5px 0px 0px",
-        display: "flex"
-    },
-    taskName: {
-        display: "flex",
-        flexWrap: "wrap",
-        margin: "2px 0px 0px 0px"
-    },
-    taskNameNoUser: {
-        display: "flex",
-        flexWrap: "wrap",
-        margin: "-15px 0px 0px 0px"
-    },
-    taskAttempt: {
-        padding: "1px 4px 1px 4px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    copyVersion: {
-        padding: "0px 5px 0px 5px",
-        backgroundColor: `${theme.hv.palette.atmosphere.atmo3}`,
-    },
-    noteContentStyle: {
-        margin: "-15px 0px 0px 16px",
-        display: "flex"
-    },
-    emptyHistory:{
-        padding: "4px 20px 0px 20px",
-        lineHeight: "21px"
-    }
-}));
 
 
 const CanvasHistoryView = (props) => {
-    const styling = useStyles();
+    const styling = styles;
     const { t } = useTranslation();
     const {
         canvasData,
@@ -134,7 +25,7 @@ const CanvasHistoryView = (props) => {
         const isDuplicateProject = canvas?.metadata?.from === DUPLICATEPROJECT;
         return (
             <HvTypography className={isDuplicateProject ? styling.timeStyleNoUser: styling.timeStyle} variant="vizTextDisabled">
-                <HvTimeAgo className={styling.timeStamp} timestamp={canvasDate} id={id} />
+                <HvTimeAgo className={styling.timeStamp} timestamp={new Date(canvasDate).getTime()} id={id} />
             </HvTypography>
         );
     };
@@ -272,7 +163,7 @@ const CanvasHistoryView = (props) => {
              <HvTypography className={styling.emptyHistory}>{t("EmptyHistoryMsg")}</HvTypography>
             }
             {!canvasResponse && canvasInitialData > 0 && canvasData?.length > 0 &&
-                <HvDialogContent>
+                <HvDialogContent indentContent className={styling.contentStyle}>
                     {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                     {canvasData?.filter(canvas => canvasLastSeen < canvas?.audit_id).length > 0 && (
                         <img alt="" id="canvas-sinceLastActive"  src={ICONS.LASTSEEN}></img>
@@ -280,7 +171,7 @@ const CanvasHistoryView = (props) => {
                     {canvasData?.filter(canvas => canvasLastSeen >= canvas?.audit_id)?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>}
             {!canvasResponse && canvasInitialData === 0 &&
-                <HvDialogContent>
+                <HvDialogContent indentContent className={styling.contentStyle}>
                     {canvasData?.map((canvas) => renderRespectiveTask(canvas))}
                 </HvDialogContent>
             }

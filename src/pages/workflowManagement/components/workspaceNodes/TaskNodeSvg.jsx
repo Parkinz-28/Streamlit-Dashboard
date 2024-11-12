@@ -1,24 +1,23 @@
 import React from "react";
-import { useTheme } from "@mui/styles";
 import PropTypes from "prop-types";
 import { ICONS } from "@assets/icons/icons";
 import { useQuery } from "@apollo/client";
 import { GET_NODEICON_BY_STUDYID } from "@core/services/dataService/workSpace/queries.js";
 import { taskNodeStates, taskNodeTypes, taskExecutionStatus } from "@core/enums";
-import { WHITE, BLUE_ICON_PREFIX, WHITE_ICON_PREFIX } from "@core/constants";
+import { BLUE_ICON_PREFIX, WHITE_ICON_PREFIX } from "@core/constants";
+import { theme } from "@hitachivantara/uikit-react-core";
 
 const TaskNodeSvg = (props) => {
-  const theme = useTheme();
-  const { data } = useQuery(GET_NODEICON_BY_STUDYID, {
-    variables: { study_id: props?.selectedStudyId },
-  });
+    const { data } = useQuery(GET_NODEICON_BY_STUDYID, {
+      variables: { study_id: props?.selectedStudyId },
+    });
   const color =
-    props.nodeType === taskNodeTypes.intAggNode ? theme.hv.palette.atmosphere.atmo1 :
+    props.nodeType === taskNodeTypes.intAggNode ? theme.colors.atmo1 :
       props.taskState === taskNodeStates.Executed
-        ? theme.hv.palette.atmosphere.atmo1 : props.taskState === taskExecutionStatus.Success || props.taskState === taskExecutionStatus.Failed
-          ? theme.hv.palette.atmosphere.atom6 : theme.hv.palette.accent.acce1;
+        ? theme.colors.atmo1 : props.taskState === taskExecutionStatus.Success || props.taskState === taskExecutionStatus.Failed
+          ? theme.colors.atmo1 : theme.colors.secondary;
 
-  const nodeColorName = color === WHITE ? WHITE_ICON_PREFIX : BLUE_ICON_PREFIX
+  const nodeColorName = color === theme.colors.secondary ? WHITE_ICON_PREFIX : BLUE_ICON_PREFIX
   const tasksDetails = data?.view_study_groups[0]?.tasks.find((item) => item?.task_id === props?.taskId);
   const taskIconName = tasksDetails?.node_icons || props?.nodeIcon;
 

@@ -1,11 +1,10 @@
+import { theme } from "@hitachivantara/uikit-react-core";
 import React from "react";
-import { useTheme } from "@mui/styles";
 
 const ProjectNavigation = (props) => {
-  const theme = useTheme();
   let color = props.isWorkspacePage
-    ? theme.hv.palette.accent.acce1
-    : theme.hv.palette.accent.acce2;
+    ? theme.colors.secondary
+    : theme.colors.primary;
   return (
     <svg
       width="16"

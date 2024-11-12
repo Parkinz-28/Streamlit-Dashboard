@@ -4,7 +4,7 @@ import { updateControlPanelValues } from "@pages/workflowManagement/components/s
 import { HvCheckBoxWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
-import useStyles from "./styles";
+import styles from "./styles";
 
 function CheckBoxControl(props) {
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -12,7 +12,7 @@ function CheckBoxControl(props) {
   const dispatch = useDispatch();
   const { getControlPermission } = useControlPermissionService();
   const checkBoxPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
-  const styling = useStyles();
+  const styling = styles;
 
   const checkBoxChange = (value,eventType) => {
     dispatch(

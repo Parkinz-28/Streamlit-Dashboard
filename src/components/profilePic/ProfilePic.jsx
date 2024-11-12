@@ -1,20 +1,20 @@
 import React from "react";
 import { HvAvatar, HvLoading } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import PropTypes from "prop-types";
 
 import useProfilePic from "./useProfilePic";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
+const styles = {
   // Added width and height to match HvAvatar
-  loaderWrapper: {
+  loaderWrapper: css({
     width: "40px",
     height: "40px",
-  },
-}));
+  }),
+};
 
 const ProfilePic = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const { image, loading } = useProfilePic(props);
   const getStatusIcon = (props) => {
     const origin_name_char = props["given_name"]?.charAt(0).toUpperCase();
@@ -44,9 +44,5 @@ const ProfilePic = (props) => {
 ProfilePic.propTypes = {
   size: PropTypes.string,
   bgColor: PropTypes.string,
-};
-ProfilePic.defaultProps = {
-  size: "SM",
-  bgColor: "acce1",
 };
 export default React.memo(ProfilePic);

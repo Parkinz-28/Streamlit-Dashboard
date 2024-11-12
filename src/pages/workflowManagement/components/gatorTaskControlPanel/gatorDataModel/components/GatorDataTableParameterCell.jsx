@@ -1,5 +1,4 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import {
   HvTypography,
   HvTooltip,
@@ -12,13 +11,15 @@ import { HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { deleteRow } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice.js";
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  parameterDisplayName: {
+const styles = {
+  parameterDisplayName: css({
     flex: "auto",
     display: "flex",
     alignItems: "center",
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       width: "225px",
       fontSize: "14px",
       fontWeight: 400,
@@ -26,22 +27,22 @@ const useStyles = makeStyles((theme) => ({
       textOverflow: "ellipsis",
       paddingLeft: "7px",
     },
-  },
-  headerStyle: {
+  }),
+  headerStyle: css({
     position: "sticky",
     left: 0,
     zIndex: 1,
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
-  },
-  FontColStyle: {
-    color: theme.hv.palette.accent.acce3,
-  },
-  deleteIcon: {
+    backgroundColor: theme.colors.atmo1,
+  }),
+  FontColStyle: css({
+    color: theme.colors.brand,
+  }),
+  deleteIcon: css({
     width: "11rem",
     "& .HvListItem-disabled": {
-      color: theme.hv.palette.atmosphere.atmo5,
+      color: theme.colors.secondary_60,
       "& .HvTypography-selectedNavText ": {
-        color: theme.hv.palette.atmosphere.atmo5,
+        color: theme.colors.secondary_60,
       },
     },
     "& .HvListItem-gutters": {
@@ -51,8 +52,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-startAdornment": {
       padding: "0px",
     },
-  },
-}));
+  }),
+}
 
 function GatorDataTableParameterCell({
   param,
@@ -64,7 +65,7 @@ function GatorDataTableParameterCell({
 
   const { t } = useTranslation();
 
-  const classes = useStyles();
+  const classes = styles;
 
   const onDeleteRowData = (param) => {
     dispatch(deleteRow(param.key));

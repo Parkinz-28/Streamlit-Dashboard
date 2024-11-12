@@ -1,15 +1,18 @@
+/** @jsx jsx */
+
 import React from "react";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
 const StudyLogo = (props) => {
-  let useStyles = makeStyles((theme) => ({
-    strokeColor: {
-      stroke: theme.hv.palette.accent.acce1,
-    },
-    fillColor: {
-      fill: theme.hv.palette.accent.acce1,
-    },
-  }));
-  const classes = useStyles();
+  let styles = {
+    strokeColor: css({
+      stroke: theme.colors.secondary,
+    }),
+    fillColor: css({
+      fill: theme.colors.secondary,
+    }),
+  };
+  const classes = styles;
   return (
     <svg
       width="21"

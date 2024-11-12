@@ -2,9 +2,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {
     HvVerticalNavigation,
-    HvVerticalNavigationTree
+    HvVerticalNavigationTree,
+    theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { css } from '@emotion/css';
 import { STUDY } from '@core/constants';
 
 const TamplateNavigation = (props) => {
@@ -15,19 +16,19 @@ const TamplateNavigation = (props) => {
         newStudyArray.push({ id: data.study_id, label: data.short_name });
     });
 
-    const useStyles = makeStyles((theme) => ({
-        navigationWidth: {
+    const styles = {
+        navigationWidth: css({
             maxWidth: "200px",
             padding: "24px, 0px, 24px, 16px",
             gap: "24px",
             minHeight: "100vh",
             "& .HvVerticalNavigationTreeViewItem-selected>.HvVerticalNavigationTreeViewItem-content":{
-                borderLeft:`2px solid ${theme.hv.palette.accent.acce1}`
+                borderLeft:`2px solid ${theme.colors.secondary}`
             }
-        }
-    }));
+        })
+    };
 
-    const classes = useStyles();
+    const classes = styles;
 
     return (
         <HvVerticalNavigation className={classes.navigationWidth}>

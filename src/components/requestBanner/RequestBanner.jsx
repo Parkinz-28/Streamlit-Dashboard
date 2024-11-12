@@ -1,13 +1,13 @@
 import React from "react";
 import { HvBannerContent } from "@hitachivantara/uikit-react-core";
 import { Info } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 import PropTypes from "prop-types";
 import { DEFAULT } from "@core/constants";
 
-const useStyles = makeStyles(() => ({
-    bannerContent: {
-        "& .HvActionContainer-iconContainer": {
+const styles ={
+    bannerContent: css({
+        "& .HvBannerActionContainer-actionContainer": {
           display: "none"
         },
         "& .HvBannerContent-default": {
@@ -25,10 +25,10 @@ const useStyles = makeStyles(() => ({
         "& .HvMessageContainer-message":{
           marginRight: "unset"
         }
-      }
-}));
+      })
+};
 const RequestBanner = (props)=> { 
-    const styling = useStyles();
+    const styling = styles;
 
     return  ( 
     <div className={styling.bannerContent}>

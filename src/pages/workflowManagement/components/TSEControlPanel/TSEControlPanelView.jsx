@@ -21,7 +21,7 @@ import {
   Fail,
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
-import useStyles from "./styles";
+import styles from "./styles";
 import SaveDraftView from "../computingTaskControlPanel/ComputingTaskActionPanel/SaveDraft/SaveDraftView";
 
 import { ID, EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
@@ -69,7 +69,7 @@ function TSETaskControlPanelView(props) {
     checkIsValid
   } = useTSEControlPanel(props);
 
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const dropDownMenus = (isEdit === true) ? 
   [
@@ -78,7 +78,7 @@ function TSETaskControlPanelView(props) {
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
-        <img alt="" src={ICONS.HISTORY}></img>
+        <div><img alt="" src={ICONS.HISTORY}></img></div>
       )
     },
     {
@@ -93,7 +93,7 @@ function TSETaskControlPanelView(props) {
       id: "TaskHistoryLabelBtn",
       name: TASK_HISTORY,
       icon: (
-        <img alt="" src={ICONS.HISTORY}></img>
+        <div><img alt="" src={ICONS.HISTORY}></img></div>
       )
     }
   ]
@@ -132,7 +132,7 @@ function TSETaskControlPanelView(props) {
                 {label}
               </HvTypography>
               <HvButton
-                category="semantic"
+                variant="semantic"
                 icon
                 aria-label="Info"
                 onMouseLeave={handleClickInfoLeave}
@@ -158,18 +158,18 @@ function TSETaskControlPanelView(props) {
                 ]}
               >
                 <HvTypography
-                  variant="highlightText"
+                  variant="label"
                   className={classes.taskGroupTitle}
                 >
                   {t("DerivedFrom")}: {taskName} {t("v")}
                   {versionNum?.task?.ts_version}
                 </HvTypography>
-                <HvTypography variant="normalText">
+                <HvTypography variant="body">
                   {description}
                 </HvTypography>
                 <HvTypography
                   className={classes.versionGroup}
-                  variant="normalText"
+                  variant="body"
                 >
                   {versionNum?.task?.gs_version != "1.0.0" ? (
                     <HvTypography variant="placeholderText">
@@ -184,7 +184,7 @@ function TSETaskControlPanelView(props) {
             <div className={classes.calculateAlign}>
               {isInputsHasAnyValidationErrors ? (
                 <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
-                  category="semantic"
+                  variant="semantic"
                   className={classes.validationErrorImg}
                 >
                   <Fail />
@@ -217,7 +217,7 @@ function TSETaskControlPanelView(props) {
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Edit-Button"}
                       icon
-                      category="ghost"
+                      variant="secondaryGhost"
                       startIcon={<Edit />}
                       onClick={handleEditClick}
                       className={classes.editBtnStyle}
@@ -227,10 +227,9 @@ function TSETaskControlPanelView(props) {
                   )}
                 </>
               )}
-              <HvButton
-                category="semantic"
+              <div
                 className={classes.splitter}
-              ></HvButton>
+              ></div>
               {!loadingInOut && !isLoading && 
               <HvDropDownMenu
                 id="download_dropdown"
@@ -240,6 +239,7 @@ function TSETaskControlPanelView(props) {
                 onClick={(e, item) => {
                   onDownloadClick(item);
                 }}
+                
               />}
               <HvButton
                 onClick={() => handleExpandPanel(!panelToggle)}

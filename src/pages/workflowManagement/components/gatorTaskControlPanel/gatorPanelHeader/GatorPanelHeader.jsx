@@ -1,7 +1,6 @@
 import React from 'react';
 import { useState } from "react";
 import { useTranslation } from 'react-i18next';
-import { makeStyles } from '@mui/styles';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
 import {
@@ -9,8 +8,8 @@ import {
   HvButton,
   HvContainer,
   HvTooltip,
-  HvTag,
-  HvDropDownMenu
+  HvDropDownMenu,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import {
   Close,
@@ -23,7 +22,7 @@ import {
 import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
-import { COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
 import { useMutation } from "@apollo/client";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import PropTypes from "prop-types";
@@ -37,83 +36,76 @@ import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagem
 import { useSearchParams } from 'react-router-dom';
 import { createSelector } from "@reduxjs/toolkit";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  panelHeader: {
+const styles = {
+  panelHeader: css({
     display: "flex",
-    borderBottom: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
-    padding: 5,
+    borderBottom: `2px solid ${theme.colors.atmo3}`,
+    padding: "5px !important",
     maxWidth: "100%",
-  },
-  calculateAlign: {
+  }),
+  calculateAlign: css({
     marginLeft: "auto",
     display: "flex",
-  },
-  validationErrorStyle: {
+  }),
+  validationErrorStyle: css({
     marginRight: "5px",
-    backgroundColor: theme.hv.palette.semantic.sema9,
+    backgroundColor: theme.colors.negative_20,
     "&:hover": {
-      backgroundColor: theme.hv.palette.semantic.sema9,
+      backgroundColor: theme.colors.negative_20,
     }
-  },
-  controlPanelButtonStyle:{
-    marginLeft: "5px",
-    marginRight: "5px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
-    "&:first-child": {
-      marginRight: "5px"
-    },
-  },
-  splitter: {
-    borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+  }),
+  splitter: css({
+    borderLeft: `2px solid ${theme.colors.atmo3}`,
     margin: "0 10px",
     padding: 0,
     minWidth: 2,
-  },
-  updatePull:{
+  }),
+  updatePull:css({
     display: 'flex', 
     width: 'auto', 
     height: 32, 
     alignItems: "center", 
     justifyContent: "space-around", 
-    background: `${theme.hv.palette.semantic.sema20}`,
+    background: `${theme.colors.warning_20}`,
     padding: '0 5px'
-  },
-  updateButton:{
+  }),
+  updateButton:css({
     "&:hover":{
       background:"none"
     }
-  },
-  versionDisplay:{
+  }),
+  versionDisplay:css({
     display: 'flex', 
     width: 'auto', 
     height: 32, 
     alignItems: "center"
-  },
-  greenNodeWarningMsg: {
+  }),
+  greenNodeWarningMsg: css({
     display: 'flex', 
     width: 'auto', 
     height: 32, 
     alignItems: "center", 
     justifyContent: "space-around", 
-    background: `${theme.hv.palette.semantic.sema20}`,
+    background: `${theme.colors.warning_20}`,
     padding: '0 5px'
-  },
-  versionText:{
+  }),
+  versionText:css({
     marginLeft: 5,
     fontSize: 10
-  },
-  versionLatest:{
-    color: theme.hv.palette.semantic.sema1
-  },
-  obsoleteRocketIcon: {
-    margin: '15px 0 0 5px'
-  },
-  obsoleteVersionText: {
+  }),
+  versionLatest:css({
+    color: theme.colors.positive
+  }),
+  obsoleteVersionText: css({
     fontSize: 10,
-    color: theme.hv.palette.semantic.sema4
-  },
-}));
+    color: theme.colors.negative
+  }),
+  obsoleteRocketIcon: css({
+    margin: '15px 0 0 5px'
+  })
+};
 
 function GatorPanelHeader({
 isLoading,
@@ -134,7 +126,7 @@ autoBindClickHandler,
 panelToggle, setPanelToggle
 }) {
   const { t } = useTranslation();
-  const classes = useStyles({});
+  const classes = styles;
   const dispatch = useDispatch();
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
@@ -226,7 +218,7 @@ panelToggle, setPanelToggle
             label: t("TaskHistoryLabel"),
             id: "TaskHistoryLabelBtn",
             name: TASK_HISTORY,
-            icon: <img alt="" src={ICONS.HISTORY}></img>,
+            icon: <div><img alt="" src={ICONS.HISTORY}></img></div>,
           },
           {
             label: t("ExportToExcel"),
@@ -282,7 +274,7 @@ panelToggle, setPanelToggle
           <HvButtonWrapper 
             {...AccessData.inputPanelAccess} 
             accessType={AccessType.visibility} 
-            category="semantic" 
+            variant="semantic" 
             className={classes.validationErrorStyle}>
             <Fail/>
             <HvTypography>
@@ -300,13 +292,13 @@ panelToggle, setPanelToggle
               studyId={studyId} 
               setPanelToggle={setPanelToggle}
             />
-            <HvButton category="semantic" className={classes.splitter} />
+            <HvButton variant="semantic" className={classes.splitter} />
             <AutoBindAndFormulas 
               autoBindClickHandler={autoBindClickHandler}
               readOnly={readOnly}
             />
             <HvButton
-              category="semantic"
+              variant="semantic"
               className={classes.splitter}
             />
           </>
@@ -316,7 +308,7 @@ panelToggle, setPanelToggle
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id={t("Edit")}
               startIcon={<Edit color={"atmo1"} />}
-              category={"secondary"}
+              variant={"secondarySubtle"}
               onClick={() => toggleEdit(true)}
               key="edit"
             >
@@ -347,7 +339,7 @@ panelToggle, setPanelToggle
                         {`${studyName} ${t('version')} ${showVersion?.version_num} ${t('OutdatedWarningMsg', {studyName})}`}
                         </HvTypography>
                       <HvButtonWrapper {...AccessData.inputPanelAccess}
-                        category="ghost"
+                        variant="secondaryGhost"
                         classes={{ ghost: classes.updateButton }}
                         onClick={handleUpdatePulledData}
                       >
@@ -357,7 +349,7 @@ panelToggle, setPanelToggle
                     : <>
                       <HvTypography>{t("NewDataAvailable")}</HvTypography>
                       <HvButtonWrapper {...AccessData.inputPanelAccess}
-                        category="ghost"
+                        variant="secondaryGhost"
                         classes={{ ghost: classes.updateButton }}
                         onClick={handleUpdatePulledData}
                       >
@@ -391,7 +383,7 @@ panelToggle, setPanelToggle
                 {t("version") + " " + pulledVersion}
               </HvTypography>
               <HvTypography
-                variant="highlightText"
+                variant="label"
                 className={`
                   ${classes.versionText} 
                   ${pulledStatus === integratorStatus.Latest && !isPublishedOutdated
@@ -413,7 +405,7 @@ panelToggle, setPanelToggle
           !isProjectArchived &&
           selectedTaskNodeDetails?.type === taskNodeTypes.integrator && pulledStatus !== integratorStatus.NotAvailable && releaseStatus !== null &&
           <HvButton
-            category="semantic"
+            variant="semantic"
             icon
             aria-label="Info"
             onClick={handlePublishDialog}
@@ -421,8 +413,7 @@ panelToggle, setPanelToggle
             <Info />
           </HvButton>
         }
-        <HvButton
-          category="semantic"
+        <div
           className={classes.splitter}
         />
         { !isLoading && toShowHistoryDropdown() }

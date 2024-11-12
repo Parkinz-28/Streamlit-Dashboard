@@ -45,6 +45,7 @@ subscription get_aggregator_table_instance_data($workspaceid: Int!, $aggregatori
   workspace: all_workspace_data(where: {workspace_id: {_eq: $workspace_id}}) {
     updated_at
     updated_by
+    any_changes
     updated_by_user{
       email_id
       family_name

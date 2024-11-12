@@ -12,13 +12,13 @@ import PropTypes from "prop-types";
 import useConfirmationDialog from "./useConfirmationDialog";
 import { ON_CANCEL_CONFIMATION_MESSAGE, CONFIRMATION } from "@core/constants";
 import { ICONS } from "@assets/icons/icons";
-import useStyles from "./styles";
+import styles from "./styles";
 
 const ConfirmationDialogView = (props) => {
   const { t } = useTranslation();
   const { handleClose, handleClickOK, handleClickContinue } =
     useConfirmationDialog(props);
-  const classes = useStyles();
+  const classes = styles;
 
   return (
     <HvDialog
@@ -46,15 +46,15 @@ const ConfirmationDialogView = (props) => {
             <HvButton
               id="confirmation-dialog-cancel"
               onClick={handleClose}
-              category="ghost"
+              variant="secondaryGhost"
             >
               {t("cancelPopup")}
             </HvButton>
             <HvButton
-              className={classes.deleteButton}
               id="confirmation-dialog-ok-btn"
               onClick={props?.delete ? handleClickContinue : handleClickOK}
               autoFocus
+              variant="negative"
             >
               {props.isArchive
                 ? t("Archive")
@@ -70,7 +70,7 @@ const ConfirmationDialogView = (props) => {
             <HvButton
               id="ok-confirmation"
               onClick={handleClickOK}
-              category={props?.reverseVarint ? "" : "ghost"}
+              variant={props?.reverseVarint ? "" : "secondaryGhost"}
             >
               {t("OK")}
             </HvButton>
@@ -78,7 +78,7 @@ const ConfirmationDialogView = (props) => {
               id="cancel-confirmation"
               onClick={handleClose}
               autoFocus
-              category={props?.reverseVarint ? "ghost" : ""}
+              variant={props?.reverseVarint ? "secondaryGhost" : ""}
             >
               {t("cancelPopup")}
             </HvButton>

@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useSubscription, useLazyQuery } from "@apollo/client";
 
 import ROUTECONSTANT from "@core/routeConstants";
-import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, TASK_UPGRADE, CURRENTSTATUS } from "@core/constants";
+import { DROPDOWN_VERSION, SAVE_TEMPLATE, EXPORT_CANVAS, DELETE_VERSIONS, VERSION_HISTORY, OUTDATED, ARCHIVED, ID, HISTORY, SELECTED_VERSION, NO_STORAGE_VERSION, NEW_VERSION, CURRENTSTATUS, NODE_UPGRADE } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { displayTemplates } from '@components/predefinedTemplates/store/predefinedTemplatesSlice';
 import { DELETE_VERSION, CANVAS_HISTORY } from "@core/services/dataService/workSpace/mutations";
@@ -328,9 +328,9 @@ const useWorkspaceHeader = (props) => {
       case EXPORT_CANVAS:
         handleConfirmationPopUp();
         break;
-      case TASK_UPGRADE:
+      case NODE_UPGRADE:
         dispatch(setOpenTaskUpgradeDialog(true))
-        break
+        break;
       default: break;
     }
   }
@@ -486,7 +486,8 @@ const useWorkspaceHeader = (props) => {
     isCurrentVersionPublished, 
     showVersionPopup,
     autoUpdateTime: latestUpdatedWorkspaceTime?.workspace[0]?.workspace_updated_at?.updated_at,
-    isWorkSpaceInitialized
+    isWorkSpaceInitialized,
+    isNodeUpgradeAvailable: latestUpdatedWorkspaceTime?.workspace[0]?.any_changes
   };
 }
 export default useWorkspaceHeader;

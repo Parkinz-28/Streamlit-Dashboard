@@ -6,33 +6,33 @@ import {
 import { ICONS } from "@assets/icons/icons";
 import { taskNodeTypes } from "@core/enums";
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@mui/styles';
 import NodeInfoTooltip from '../components/NodeInfoTooltip';
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  title: {
+const styles = {
+  title: css({
     display: "flex",
     alignItems: "center",
-  },
-  nodeImage: {
+  }),
+  nodeImage: css({
     paddingRight: 8,
-  },
-  tagHeight: {
+  }),
+  tagHeight:css ({
     height: "20px"
-  },
-  nodeTileStyle: {
+  }),
+  nodeTileStyle: css({
     fontSize: 14,
     fontWeight: "bold",
     marginRight: "10px"
-  },
-}))
+  })
+}
 
 function PanelHeaderDetails({
   readOnly
 }) {
 
-  const classes = useStyles({});
+  const classes = styles;
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
 
   return (

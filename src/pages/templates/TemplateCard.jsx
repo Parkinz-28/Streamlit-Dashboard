@@ -1,5 +1,4 @@
 import React from 'react';
-import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import { Delete, Edit, Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from 'prop-types';
@@ -8,18 +7,20 @@ import {
     HvTooltip,
     HvTypography,
     HvEmptyState,
+    theme,
 } from "@hitachivantara/uikit-react-core";
 import { t } from "i18next";
 import {EDIT_TEMPLATE_POPUP, DELETE_TEMPLATE_POPUP, PENDING_VISIBILITY, PENDING_PUBLIC, PRIVATE, PENDING_APPROVAL } from '@core/constants';
 import { HvDropDownMenuWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 import useControlPermissionService from '@core/controls/useControlPermissionService';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-    container: {
+const styles = {
+    container: css({
         display: "grid",
         gap: "12px",
-        padding: "8px",
+        padding: "8px !important",
         justifyItems: "center",
         overflowY: "auto", // Ensure this is set
         maxHeight: "75vh",
@@ -44,8 +45,8 @@ const useStyles = makeStyles((theme) => ({
         '@media (max-width: 576px)': {
             gridTemplateColumns: "repeat(1, 1fr)",
         },
-    },
-    templateMain: {
+    }),
+    templateMain: css({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
@@ -55,65 +56,65 @@ const useStyles = makeStyles((theme) => ({
         borderRadius: "4px",
         position: "relative",
         flexDirection: "column"
-    },
-    templateIcon: {
+    }),
+    templateIcon: css({
         width: "90px",
         marginBottom: "50px"
-    },
-    privateFlag: {
+    }),
+    privateFlag: css({
         position: "absolute",
         padding: "0px 10px",
         right: "8px",
         top: "8px",
         lineHeight: "18px",
-        backgroundColor: theme.hv.palette.atmosphere.atmo4,
-    },
-    publicFlag: {
+        backgroundColor: theme.colors.atmo4,
+    }),
+    publicFlag: css({
         position: "absolute",
         padding: "0px 10px",
         right: "8px",
         top: "8px",
         lineHeight: "18px",
-        backgroundColor: theme.hv.palette.semantic.sema7,
-    },
-    templateNameContainer: {
+        backgroundColor: theme.colors.neutral_20,
+    }),
+    templateNameContainer: css({
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-start",
         flexGrow: 1,
         width: "180px",
-    },
-    templateName: {
+    }),
+    templateName: css({
         wordBreak: "break-word",
         fontFamily: "Open Sans",
         fontWeight: "400",
         fontSize: "14px",
         lineHeight: "21px",
         marginTop: "4px",
-    },
-    partlyCompatible: {
-        color: theme.hv.palette.accent.acce11,
+    }),
+    partlyCompatible: css({
+        color: theme.colors.warning_120,
         fontFamily: "Open Sans",
         fontSize: "10px",
         lineHeight: "13.62px",
         fontWeight: "600",
         marginBottom: "2px",
-    },
-    root: {
+    }),
+    root: css({
         position: "relative",
         top: "5px",
         "& .HvPanel-root": {
             width: "131px",
             paddingTop: "20px"
         },
-    },
-    tooltipValue: {
+    }),
+    tooltipValue: css({
         maxHeight: "250px",
         overflow: "auto",
         position: "relative",
         top: "5px"
-    },
-    bottomSection: {
+    }),
+    bottomSection: css({
         display: "flex",
         justifyContent: "space-between",
         alignItems: "flex-end",
@@ -121,11 +122,11 @@ const useStyles = makeStyles((theme) => ({
         position: "absolute",
         bottom: "8px",
         width: "calc(100% - 5px)",
-    },
-}));
+    }),
+};
 
 const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTemplatePopup, previousValueID, containerRef }) => {
-    const classes = useStyles();
+    const classes = styles;
 
     // Extracting the ternary operation into a variable for better readability and to avoid sonar error
     const emptyStateComponent = search !== "" ? (
@@ -137,7 +138,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
     const { userRolePermissions } =  useControlPermissionService();
     const { isStandard, isAdministrator } = userRolePermissions;
     const nodeDataList = (value)=>{
-        const deleteOption = { label: t("Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["acce3", "acce1"]} /> }
+        const deleteOption = { label: t("Delete"), id: DELETE_TEMPLATE_POPUP, icon: <Delete color={["brand", "secondary"]} /> }
         const result = [{ label: t("Edit"), id: EDIT_TEMPLATE_POPUP, icon: <Edit /> }]
         const isPendingWithAdmin = isAdministrator &&  value?.template_visibility_request_status === PENDING_APPROVAL;
         if (!isPendingWithAdmin){

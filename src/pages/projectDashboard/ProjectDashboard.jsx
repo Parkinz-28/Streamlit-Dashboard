@@ -13,8 +13,8 @@ import {
   HvTag,
   HvTooltip,
   HvOverflowTooltip,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles, useTheme } from "@mui/styles";
 import { t } from "i18next";
 import { ICONS } from "@assets/icons/icons";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
@@ -36,9 +36,9 @@ import SelectStageDialog from "./dialog/SelectStageDialog";
 import ProjectMemberDialog from "./dialog/ProjectMemberDialog";
 import { AccessData } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { css } from "@emotion/css";
 
 const ProjectDashboard = (props) => {
-  const theme = useTheme();
 
   const {
     loadingPage,
@@ -62,16 +62,16 @@ const ProjectDashboard = (props) => {
     projectRole
   } = useProjectDashboard(props);
 
-  const useStyles = makeStyles((theme) => ({
-    studyLabel: {
+  const styles = {
+    studyLabel: css({
       fontSize: "16px",
       lineHeight: "24px",
       fontWeight: 400,
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       padding: "16px 0 0 10px",
-    },
-    cardStyle: {
-      background: theme.hv.palette.atmosphere.atmo1,
+    }),
+    cardStyle: css({
+      background: theme.colors.atmo1,
       "& .HvCardContent-content:last-child": {
         padding: "10px 8px 8px 16px",
         height: 90,
@@ -88,16 +88,16 @@ const ProjectDashboard = (props) => {
       "&:hover": {
         cursor: "pointer",
       },
-    },
-    cardHeaderStyle: {
+    }),
+    cardHeaderStyle: css({
       display: "flex",
-    },
-    cardContentStyle: {
+    }),
+    cardContentStyle: css({
       display: "flex",
       flexDirection: "column",
       alignItems: "flex-start",
-    },
-    container: {
+    }),
+    container: css({
       gap: 14,
       display: "grid",
       boxSizing: "border-box",
@@ -114,44 +114,44 @@ const ProjectDashboard = (props) => {
       "@media (min-width: 1180px)": {
         gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
       },
-    },
-    templateIconStyle: {
+    }),
+    templateIconStyle: css({
       width: 80,
       transform: "translate(-50%, 10px)",
       top: "50%",
       left: "50%",
       position: "relative",
-    },
-    templateName: {
+    }),
+    templateName: css({
       wordBreak: "break-word",
       marginBottom: 6,
       width: '97%'
-    },
-    infoIcon: {
+    }),
+    infoIcon: css({
       display: "flex",
       marginLeft: "4px",
-    },
-    appBorder: {
+    }),
+    appBorder: css({
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
       alignItems: "center",
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      backgroundColor: theme.colors.atmo1,
       maxWidth: "100%",
       padding: "16px",
-    },
-    displayProjectName: {
+    }),
+    displayProjectName: css({
       fontSize: "20px",
       fontWeight: 400,
       lineHeight: "30px",
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       display: "flex",
       alignItems: "center",
-    },
-    displayName: {
+    }),
+    displayName: css({
       fontSize: "20px",
       fontWeight: 400,
       maxWidth: "250px",
       lineHeight: "30px",
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       "@media (max-width: 767px)": {
         maxWidth: "150px"
       },
@@ -159,35 +159,35 @@ const ProjectDashboard = (props) => {
         maxWidth: "100%"
       },
       
-    },
-    fadedStyle: {
+    }),
+    fadedStyle: css({
       fontSize: "20px",
       fontWeight: 400,
       lineHeight: "30px",
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       display: "flex",
       alignItems: "center",
       opacity: 0.4,
       cursor: "default",
-    },
-    moreActionsButton: {
+    }),
+    moreActionsButton: css({
       transform: "rotate(0deg)",
-    },
-    headerBarContent: {
+    }),
+    headerBarContent: css({
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
       "& .MuiBreadcrumbs-separator":{
         marginLeft:"0px"
       }
-    },
-    tagDisable: {
+    }),
+    tagDisable: css({
       cursor: "default",
-    },
-    projectMember: {
+    }),
+    projectMember: css({
       margin: "0px 10px 0px 10px"
-    },
-    loadingStyle: {
+    }),
+    loadingStyle: css({
       position:'fixed',
       top: 0,
       left: 0,
@@ -195,9 +195,9 @@ const ProjectDashboard = (props) => {
       height: '100%',
       justifyContent:'center',
       alignItems: 'center'
-    },
-    shortName: {
-      color: theme.hv.palette.accent.acce1,
+    }),
+    shortName: css({
+      color: theme.colors.secondary,
       margin: "0 10px",
       height: 20,
       width: "auto",
@@ -207,24 +207,24 @@ const ProjectDashboard = (props) => {
       lineHeight: '21px',
       fontSize: 14,
       letterSpacing: 0.36,
-    },
-    splitter: {
-      borderLeft: `2px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    }),
+    splitter: css({
+      borderLeft: `2px solid ${theme.colors.atmo3}`,
       margin: "0 16px",
       padding: 0,
       minWidth: 2,
-    },
-    archiveBtn: {
+    }),
+    archiveBtn: css({
       cursor: "default",
-    },
-    noAccessPermission: {
+    }),
+    noAccessPermission: css({
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
       borderRadius: "2px",
       cursor: "default !important"
-    },
-    haveAccessPermission: {
+    }),
+    haveAccessPermission: css({
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
@@ -232,82 +232,90 @@ const ProjectDashboard = (props) => {
       "&:hover": {
         filter: "brightness(95%)"
       }
-    },
-    stageBtnArchived: {
+    }),
+    stageBtnArchived: css({
       fontSize: '12px',
       fontWeight: 700,
       marginRight: '10px',
       cursor: 'not-allowed',
       "&:hover": {
-        background: theme.hv.palette.atmosphere.atmo3,
+        background: theme.colors.atmo3,
         },
-    },
-    emptyName:{
+    }),
+    emptyName:css({
       paddingTop:'23px'
-    },
-    statusTag: {
+    }),
+    statusTag: css({
       margin: '3px 0 0 5px'
-    },
-    optionStyle: {
+    }),
+    optionStyle: css({
       width: "150px",
       lineHeight: "33px"
-    },
-    leaveProjectbtnStyle: {
+    }),
+    leaveProjectbtnStyle: css({
       width: "150px",
       lineHeight: "33px",
-      color: theme.hv.palette.semantic.sema4,
-      borderTop:  `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
-    },
-    publishDetails: {
+      color: theme.colors.negative,
+      borderTop:  `2px solid ${theme.colors.atmo2}`,
+    }),
+    publishDetails: css({
       display:'flex',
       justifyContent:'center',
       height:'20px'
-    },
-    publishedVersion: {
+    }),
+    publishedVersion: css({
       paddingTop: '10px',
       fontSize: '12px',
       fontWeight: 400,
-      color: theme.hv.palette.semantic.sema1
-    },
-    publishedOutput: {
+      color: theme.colors.positive
+    }),
+    publishedOutput: css({
       padding: '10px 0 0 5px',
       fontSize: '10px',
       fontWeight: 700,
-      color: theme.hv.palette.semantic.sema1
-    },
-    obsoleteVersion: {
+      color: theme.colors.positive
+    }),
+    obsoleteVersion: css({
       paddingTop: '10px',
       fontSize: '12px',
       fontWeight: 400,
-      color: theme.hv.palette.semantic.sema4
-    },
-    obsoleteOutput: {
+      color: theme.colors.negative
+    }),
+    obsoleteOutput: css({
       padding: '10px 0 0 5px',
       fontSize: '10px',
       fontWeight: 700,
-      color: theme.hv.palette.semantic.sema4
-    },
-    obsoleteText: {
+      color: theme.colors.negative
+    }),
+    obsoleteText: css({
       fontSize:'12px',
       fontWeight: 400,
-      color: `${theme.hv.palette.semantic.sema4} !important`
-    },
-    obsoleteIcon: {
+      color: `${theme.colors.negative} !important`
+    }),
+    obsoleteIcon: css({
       padding: '10px 0 0 5px'
-    },
-    versionDetails: {
+    }),
+    versionDetails: css({
       height:'20px'
-    },
-    homeButton:{
+    }),
+    homeButton:css({
       padding:"0px",
       minWidth:"0px",
       "& .HvButton-startIcon":{
         marginLeft: "0px"
       } 
-    },
-  }));
+    }),
+    dashboardRight: css({
+      display: "flex",
+      "& .HvBaseDropdown-root":{
+        "& .HvBaseDropdown-panel":{
+                width: 235
+              }
+              }
+    })
+  };
 
-  const classes = useStyles();
+  const classes = styles;
   const uid = uuidv4();
   const { userRolePermissions, getControlPermissionWithoutContextOutdated }=useControlPermissionService();
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.stageButton.accessId);
@@ -328,7 +336,7 @@ const ProjectDashboard = (props) => {
   const leaveProjectButton = {
     id: EXIT_PROJECT,
     label: <HvTypography className={classes.leaveProjectbtnStyle}>{t("LeaveProjectMenu")}</HvTypography>,
-    icon: <LogOut color= {theme.hv.palette.semantic.sema4 }/>,
+    icon: <LogOut color= {theme.colors.negative }/>,
   };
 
   const unArchivedButton = {
@@ -360,10 +368,10 @@ const ProjectDashboard = (props) => {
         <HvLoading id="loading" className={classes.loadingStyle}></HvLoading>
       ) : (
         <>
-          <HvContainer className={classes.appBorder} disableGutters={true}>
+          <HvContainer id="header-container" className={classes.appBorder} disableGutters={true}>
             <div id="header-bar" className={classes.headerBarContent}>
               <Breadcrumbs separator={<Forwards />} fontSize="small"  aria-label="breadcrumb" id="breadCrumbs-forward">
-                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="ghost" startIcon = {<Home />} id="home-icon" />
+                <HvButton className={classes.homeButton} onClick={() => redirectToAllProject()} variant="secondaryGhost" startIcon = {<Home />} id="home-icon" />
                 <div>
                 <HvTypography
                   className={classes.displayProjectName}
@@ -385,9 +393,9 @@ const ProjectDashboard = (props) => {
                 </HvTypography>
                 </div>
               </Breadcrumbs>
-              <div>
+              <div className={classes.dashboardRight}>
                 <HvButton
-                  variant="ghost"
+                  variant="secondaryGhost"
                   startIcon={<Tool />}
                   onClick={() => handleProjectConfig()}
                   id="config-button"
@@ -395,22 +403,21 @@ const ProjectDashboard = (props) => {
                   {t("Configuration")}
                 </HvButton>
                 <HvButton
-                  variant="ghost"
+                  variant="secondaryGhost"
                   startIcon={<img alt="users" src={ICONS.MEMBERS} className={classes.projectMember} />}
                   onClick={() => handleProjectMember()}
                   id="member-button"
                 >
                   {t("UsersFilter")}
                 </HvButton>
-                <HvButton
-                  category="semantic"
+                <div
                   className={classes.splitter}
                   id="splitter"
-                ></HvButton>
+                ></div>
                 {projectInfo?.projectStatus?.toUpperCase() === projectStatus?.Archived?.toUpperCase() && (
                   <HvButton
                     className={classes.archiveBtn}
-                    category="semantic"
+                    variant="semantic"
                     startIcon={<Archives />}
                     id="archive-btn"
                   >
@@ -431,6 +438,7 @@ const ProjectDashboard = (props) => {
                     background: projectInfo?.projectStage?.background_color,
                     color: projectInfo?.projectStage?.fore_color,
                   }}
+                  variant="secondaryGhost"
                   id="stage-button"
                 >
                   {projectInfo?.groupName}
@@ -511,7 +519,7 @@ const ProjectDashboard = (props) => {
                       item?.short_name === HARMONICS_STUDY ? <HvTypography className={classes.emptyName}></HvTypography>
                       :
                     <HvTypography
-                      variant="highlightText"
+                      variant="label"
                       className={classes.templateName}
                       id="study-short-name"
                     >
@@ -519,7 +527,7 @@ const ProjectDashboard = (props) => {
                     </HvTypography>
                     }
                     <HvTypography
-                      variant="highlightText"
+                      variant="label"
                       className={classes.templateName}
                       id="study-desc"
                     >

@@ -5,15 +5,16 @@ import {
   HvLoading,
   HvSimpleGrid,
   HvTypography,
-  HvAccordion
+  HvAccordion,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Info } from "@hitachivantara/uikit-react-icons";
 import PropTypes from "prop-types";
 import useProjectGridView from "./useProjects";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { ACTIVE, IS_EXPANDED_PINNED, IS_EXPANDED_ALL, IS_EXPANDED_ASSIGNED, IS_EXPANDED_ALL_ARCHIVED } from "@core/constants";
+import { css } from "@emotion/css";
 
 function Projects({
   searchDisplay,
@@ -49,28 +50,28 @@ function Projects({
     });
    const allSectionRef = useRef(null); 
    const scrollableDivElement = "scrollableDiv";
-  const useStyles = makeStyles((theme) => ({
-    loadingStyles: {
+  const styles = {
+    loadingStyles: css({
       padding: "10%",
-    },
-    containerStyle: {
-      padding: "10px 20px 0px 20px",
+    }),
+    containerStyle: css({
+      padding: "10px 20px 0px 20px !important",
       height: `calc(100vh - ${displayFilters || isBannerDetail?.is_active ? "170px" : "120px"}) `,
       overflowY: allProjectsLoading ? "hidden" : "scroll",
-    },
-    searchTextStyles: {
+    }),
+    searchTextStyles: css({
       margin: "0px 0px 15px 2px"
-    },
-    rulerStyles: {
+    }),
+    rulerStyles: css({
       margin: "0px 0px 0px 0px",
-      backgroundColor: theme.hv.palette.atmosphere.atmo4,
+      backgroundColor: theme.colors.atmo4,
       height: "1px",
       border: "none",
-    },
-    centerLoader: {
+    }),
+    centerLoader: css({
       height: "calc(100vh - 150px)",
-    },
-    accodionStyle: {
+    }),
+    accodionStyle: css({
       marginTop: 6,
       marginBottom: 12,
       "& .HvAccordion-label.focus-visible": {
@@ -89,9 +90,9 @@ function Projects({
         borderRadius: 2,
         background: 'none',
       }
-    },
-  }));
-  const pageStyles = useStyles();
+    }),
+  };
+  const pageStyles = styles;
   const breakPointsArray = [
     { minWidth: 1090, cols: 4, spacing: "md" },
     { minWidth: 980, cols: 3, spacing: "md" },
@@ -244,6 +245,7 @@ function Projects({
       </InfiniteScroll>
     )
   }
+
   return (
     <HvContainer className={pageStyles.containerStyle} id={scrollableDivElement}>
       {!searchDisplay && checkTheProjectsLength(sortedPinedProjects?.length) && filterStatus === ACTIVE && (

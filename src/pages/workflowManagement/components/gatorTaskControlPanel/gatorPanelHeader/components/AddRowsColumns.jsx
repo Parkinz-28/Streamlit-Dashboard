@@ -4,7 +4,6 @@ import { useDispatch } from 'react-redux';
 import { AccessData } from "@core/controlAccessIds";
 import { ICONS } from "@assets/icons/icons";
 import { useTranslation } from 'react-i18next';
-import { makeStyles } from '@mui/styles';
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { useLazyQuery } from "@apollo/client";
 import { GET_PARAMETER_DATA_TYPE } from "@core/services/dataService/workSpace/queries";
@@ -13,17 +12,19 @@ import { integratorStatus } from "@core/enums";
 import NewParameterView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewParameterView"
 import NewDataDialogView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewDataDialogView"
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  controlPanelButtonStyle: {
+const styles = {
+  controlPanelButtonStyle:css({
     marginLeft: "5px",
     marginRight: "5px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     "&:first-child": {
       marginRight: "5px"
     },
-  },
-}))
+  }),
+}
 
 function AddRowsColumns({
   pulledStatus,
@@ -35,7 +36,7 @@ function AddRowsColumns({
 }) {
 
   const { t } = useTranslation();
-  const classes = useStyles({});
+  const classes = styles;
   const dispatch = useDispatch();
 
   const [openNewParaView, setOpenNewParaView] = useState(false);
@@ -76,7 +77,7 @@ function AddRowsColumns({
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="add-param-btn"
         onClick={() => { addRowClickHandler() }}
-        variant="secondary"
+        variant="secondarySubtle"
         className={classes.controlPanelButtonStyle}
         startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
       >
@@ -85,7 +86,7 @@ function AddRowsColumns({
       <HvButtonWrapper {...AccessData.inputPanelAccess}
         id="addColumn-btn"
         onClick={() => { addColumnClickHandler() }}
-        variant="secondary"
+        variant="secondarySubtle"
         className={classes.controlPanelButtonStyle}
         startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
       >

@@ -1,6 +1,5 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import {
   HvTypography,
@@ -8,6 +7,7 @@ import {
   HvDialogTitle,
   HvDialogContent,
   HvDialogActions,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 
 import { EMPTY_VAL } from "@core/constants";
@@ -16,9 +16,10 @@ import { updatevalues } from "../../store/gatorSlice";
 import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { HvTextAreaWrapper, HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     "& .HvDialog-paper": {
       width: "50%",
     },
@@ -35,30 +36,30 @@ const useStyles = makeStyles((theme) => ({
       },
       "& .HvBaseInput-inputRootMultiline": {
         "& .HvBaseInput-input": {
-          border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+          border: `1px solid ${theme.colors.atmo4}`,
           padding: "5px 6px",
         },
       },
     },
-  },
-  dialogAction: {
+  }),
+  dialogAction: css({
     justifyContent: "center",
     padding: "6px",
     "& .HvButton-ghostDisabled": {
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       pointerEvents: "none",
     },
-  },
-  editTextAreaStyle: {
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo4}`,
+  }),
+  editTextAreaStyle: css({
+    border: `1px solid ${theme.colors.atmo4}`,
     wordBreak: "break-all",
-  },
-  bindingFontStyle: {
+  }),
+  bindingFontStyle: css({
     fontStyle: "italic",
-  },
-}));
+  }),
+};
 const LargeViewModal = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
@@ -95,7 +96,7 @@ const displayDefaultValue = () => {
         }}
       >
         <HvDialogTitle>
-          <HvTypography variant="highlightText" component="h6">
+          <HvTypography variant="label" component="h6">
             {props?.saveGatorTableData?.param?.sourceDisplayName}
           </HvTypography>
         </HvDialogTitle>
@@ -131,7 +132,7 @@ const displayDefaultValue = () => {
               className={styling.okBtnStyle}
               type="submit"
               form="dialog-form-gator-table"
-              category="ghost"
+              variant="secondaryGhost"
             >
               {t("OK")}
             </HvButtonWrapper>

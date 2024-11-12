@@ -1,11 +1,11 @@
 import React, { useRef } from "react";
-import { makeStyles } from "@mui/styles";
 import {
   HvDropDownMenu,
   HvListContainer,
   HvPanel,
   HvListItem,
   HvOverflowTooltip,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import {
   Duplicate,
@@ -35,6 +35,7 @@ import {
 } from "@core/constants";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from "@core/controlAccessIds";
+import { css } from "@emotion/css";
 
 const ContextMenu = (props) => {
   const {
@@ -57,16 +58,16 @@ const ContextMenu = (props) => {
   } = props;
   const { autoSaveCanvasTextNode } = useAutoSave();
 
-  const useStyles = makeStyles((theme) => ({
-    dropdown: {
-      "& .HvIconBase-s": {
-        display: "none",
+  const styles = {
+    dropdown: css({
+      "& .HvButton-icon": {
+        visibility: "hidden",
       },
       "& .HvDropDownMenu-container": {
         visibility: "hidden",
       }
-    },
-    disableRightClick:{
+    }),
+    disableRightClick:css({
       /* Added CSS to hide the right click option on canvas */
       "& .HvBaseDropdown-inputExtensionOpen":{
         height:'0px'
@@ -74,39 +75,39 @@ const ContextMenu = (props) => {
       "& .HvBaseDropdown-anchor":{
        width:'0px'
       }
-    },
-    baseContainer: {
+    }),
+    baseContainer: css({
       "& .HvPanel-root": {
         minWidth:"200px",
         borderRadius:"4px"
       }
-    },
-    fontSizeSmall: {
+    }),
+    fontSizeSmall: css({
         fontSize: "12px",
         lineHeight: "18px",
-    },
-    fontSizeMid: {
+    }),
+    fontSizeMid: css({
         fontSize: "18px",
         lineHeight: "26px",
         paddingTop:"7px"
-    },
-    fontSizeBig: {
+    }),
+    fontSizeBig: css({
         fontSize: "32px",
         lineHeight: "42px"
-    },
-    stationTagFont: {
+    }),
+    stationTagFont: css({
       fontFamily: "Open Sans",
       fontSize: "12px",
       fontWeight: "400",
       letterSpacing: " 0.36px",
       textAlign: "left",
       display: "flex"
-    },
-    stationTooltip:{
+    }),
+    stationTooltip:css({
       width:150, 
       overflow:"hidden"
-    },
-    contextSubmenuStyle:{
+    }),
+    contextSubmenuStyle:css({
       maxWidth: "300px",
       left: "25px",
       bottom: "20px",
@@ -117,22 +118,23 @@ const ContextMenu = (props) => {
       "& .HvListItem-root":{
         height:contextNode?.type === NODE_TASK ? "30px" : contextNode?.type === NODE_TEXT ? "40px" : "30px",
       }
-    },
+    }),
 
-    borderBottomList:{
+    borderBottomList:css({
       "& li:nth-child(1)": {
-        borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+        display:"flex",
+        borderBottom: `1px solid ${theme.colors.atmo3}`,
       }
-    },
-    hidden: {
+    }),
+    hidden: css({
       display: "none"
-    },
-    textMargin:{
+    }),
+    textMargin:css({
       marginRight:"4px"
-    }
-  }));
+    })
+  };
 
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const wrapperRef = useRef(null);
   const element = document.getElementById("dropMenu");
@@ -178,7 +180,7 @@ const ContextMenu = (props) => {
       {
         label: t("Delete"),
         id: 3,
-        icon: <Delete color={["acce3", "acce1"]} />,
+        icon: <Delete color={["brand", "secondary"]} />,
       },
     ];
   } else if (isNodeTask) {
@@ -189,7 +191,7 @@ const ContextMenu = (props) => {
       {
         label: t("Delete"),
         id: 6,
-        icon: <Delete color={["acce3", "acce1"]} />,
+        icon: <Delete color={["brand", "secondary"]} />,
       },
     ];
   }
@@ -204,7 +206,7 @@ const ContextMenu = (props) => {
       {
         label: t("Delete"),
         id: DELETE_MULTIPLE_TASK,
-        icon: <Delete color={["acce3", "acce1"]} />,
+        icon: <Delete color={["brand", "secondary"]} />,
       },
     ];
   }

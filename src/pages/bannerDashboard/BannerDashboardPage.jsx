@@ -9,17 +9,18 @@ import {
   HvTypography,
   HvContainer,
   HvSwitch,
-  HvBannerContent
+  HvBannerContent,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
 import { Info, Forwards, Home } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
+import { css } from "@emotion/css";
 
 const BannerDashboardPage = (props) => {
   const {
@@ -44,33 +45,33 @@ const BannerDashboardPage = (props) => {
 
   const bannerActivate = updatedBanner?.bannerActivate === true;
   const bannerText = updatedBanner?.bannerText || "";
-  const useStyles = makeStyles((theme) => ({
-    bannerWindow: {
+  const styles = {
+    bannerWindow: css({
       padding: "16px",
       maxHeight: "100%",
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
-      borderTop: `2px solid ${theme.hv.palette.accent.acce9}`,
-    },
-    appBorder: {
-      borderTop: `2px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      backgroundColor: theme.colors.atmo1,
+      borderTop: `2px solid ${theme.colors.atmo2}`,
+    }),
+    appBorder: css({
+      borderTop: `2px solid ${theme.colors.atmo2}`,
       boxShadow: `0px 2px 12px rgba(65, 65, 65, 0.12)`,
       height: "64px",
       alignItems: "center",
-      backgroundColor: theme.hv.palette.atmosphere.atmo1,
+      backgroundColor: theme.colors.atmo1,
       maxWidth: "100%",
       padding: "16px",
       zIndex: 1,
       position: "relative",
-    },
-    displayBanner: {
+    }),
+    displayBanner: css({
       fontSize: "20px",
       fontWeight: 400,
       lineHeight: "30px",
-      color: theme.hv.palette.accent.acce1,
+      color: theme.colors.secondary,
       display: "flex",
       alignItems: "center",
-    },
-    headerBarContent: {
+    }),
+    headerBarContent: css({
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
@@ -78,8 +79,8 @@ const BannerDashboardPage = (props) => {
         marginLeft: "0px",
         marginRight: "0px"
       }
-    },
-    loadingStyle: {
+    }),
+    loadingStyle: css({
       position: "fixed",
       top: 0,
       left: 0,
@@ -87,23 +88,23 @@ const BannerDashboardPage = (props) => {
       height: "100%",
       justifyContent: "center",
       alignItems: "center"
-    },
-    inputDefaultStyle: {
+    }),
+    inputDefaultStyle: css({
       maxWidth: "800px",
       minHeight: "56px",
       maxHeight: "64px",
       paddingRight: "16px",
       "& .HvLabel-labelDisabled": {
-        color: theme.hv.palette.accent.acce1
+        color: theme.colors.secondary
       },
       "& .HvBaseInput-inputRootFocused": {
         boxShadow: "none",
       },
       "& .HvBaseInput-inputRoot": {
         height: "32px",
-        border: bannerActivate ? `1px solid ${theme.hv.palette.atmosphere.atmo4}` : "unset",
+        border: bannerActivate ? `1px solid ${theme.colors.atmo4}` : "unset",
         "&:hover": {
-          border: `1px solid ${theme.hv.palette.base.base2}`,
+          border: `1px solid ${theme.colors.base2}`,
         },
       },
       "& .HvBaseInput-input": {
@@ -116,55 +117,55 @@ const BannerDashboardPage = (props) => {
       },
       "& .HvBaseInput-invalid": {
         "& .HvBaseInput-inputRoot": {
-         border: bannerActivate ? `1px solid ${theme.hv.palette.semantic.sema4}` : "unset",
+         border: bannerActivate ? `1px solid ${theme.colors.negative}` : "unset",
           "&:hover": {
-            border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+            border: `1px solid ${theme.colors.negative}`,
           },
         },
       },
       "& .HvWarningText-warningText": {
-        color: theme.hv.palette.accent.acce3,
+        color: theme.colors.brand,
       },
-      "& .HvTypography-highlightText": {
+      "& .HvTypography-label": {
         lineHeight: "18px"
       },
       "& .HvBaseInput-inputRoot:hover": {
         border: bannerActivate ? "": "unset !important"
       }
-    },
-    typeStyle: {
+    }),
+    typeStyle: css({
       "& .HvBaseDropdown-header": {
         width: "200px"
       },
-      "& .HvTypography-highlightText": {
+      "& .HvTypography-label": {
         lineHeight: "18px"
       },
       "& .HvBaseDropdown-selection": {
         width: "148px"
       },
       "& .HvLabel-labelDisabled": {
-        color: theme.hv.palette.accent.acce1
+        color: theme.colors.secondary
       },
-    },
-    timeStyle: {
+    }),
+    timeStyle: css({
       paddingTop: "16px",
       maxWidth: "800px",
-    },
-    homeButton:{
+    }),
+    homeButton:css({
       padding:"0px",
       minWidth:"0px",
       "& .HvButton-startIcon":{
         marginLeft: "0px"
       } 
-    },
-    startDateContaner: {
+    }),
+    startDateContaner: css({
       display: "flex",
       maxHeight: "125px",
       "& .HvDatePicker-dropdown": {
         paddingBottom: "8px",
       }
-    },
-    bannerContentStyle: {
+    }),
+    bannerContentStyle: css({
       display: "flex",
       paddingTop: "8px",
       "& .HvBannerContent-baseVariant": {
@@ -177,23 +178,27 @@ const BannerDashboardPage = (props) => {
       "& .HvMessageContainer-message": {
         maxWidth: "100%"
       },
-      "& HvBannerContent-message": {
+      "& .HvBannerContent-message": {
         padding: "8px"
+      },
+      "& .HvBannerActionContainer-iconContainer":{
+        display: "none"
       }
-    },
-    switchStyle: {
+    }),
+    switchStyle: css({
       display: "flex",
       paddingBottom: "16px",
       width: "135px",
-      "& .HvTypography-normalText": {
+      alignItems:"center",
+      "& .HvTypography-body": {
         padding: "7px 0px 7px 10px",
         lineHeight: "18px"
       }
-    },
-    datePickerStyle: {
+    }),
+    datePickerStyle: css({
       width: "392px",
-      "& .HvTypography-normalText": {
-        color: bannerActivate ? theme.hv.palette.accent.acce1 : theme.hv.palette.atmosphere.atmo8,
+      "& .HvTypography-body": {
+        color: bannerActivate ? theme.colors.secondary : theme.colors.secondary_60,
         lineHeight: "18px",
       },
       "& .HvBaseDropdown-container": {
@@ -211,19 +216,19 @@ const BannerDashboardPage = (props) => {
         marginTop: "-11px"
       },
       "& .HvWarningText-warningText": {
-        color: theme.hv.palette.accent.acce3,
+        color: theme.colors.brand,
       },
-      "& .HvTypography-highlightText": {
+      "& .HvTypography-label": {
         lineHeight: "18px"
       },
       "& .HvLabel-labelDisabled": {
-        color: theme.hv.palette.accent.acce1
+        color: theme.colors.secondary
       },
-    },
-    startDateTimeStyle: {
+    }),
+    startDateTimeStyle: css({
       paddingRight: "8px",
-    },
-    timePickerStyle: {
+    }),
+    timePickerStyle: css({
       width: "392px",
       "& .HvBaseDropdown-panel": {
         width: "174px",
@@ -232,47 +237,45 @@ const BannerDashboardPage = (props) => {
         paddingLeft: "55%"
       },
       "& .HvTypography-placeholderText": {
-        color: bannerActivate ? theme.hv.palette.accent.acce1 : '',
+        color: bannerActivate ? theme.colors.secondary : '',
         lineHeight: "18px",
       },
       "& .HvBaseDropdown-inputExtensionOpen": {
         width: "0px !important"
       },
       "& .HvWarningText-warningText": {
-        color: theme.hv.palette.accent.acce3,
+        color: theme.colors.brand,
       },
       "& .HvTimePicker-formElementRoot": {
         width: "392px !important"
       },
-      "& .HvTypography-highlightText": {
+      "& .HvTypography-label": {
         lineHeight: "18px"
       },
       "& .HvLabel-labelDisabled": {
-        color: theme.hv.palette.accent.acce1
+        color: theme.colors.secondary
       },
-    },
-    typeStyleRoot: {
+    }),
+    typeStyleRoot: css({
       paddingTop: "16px",
       width: "200px"
-    },
-    previewStyle: {
+    }),
+    previewStyle: css({
       paddingTop: "16px",
-      width: "49px",
-      lineHeight: "18px !important"
-    },
-    notActivate: {
-      color: !bannerActivate ? theme.hv.palette.atmosphere.atmo5 : "",
-    },
-    variantTestStyle: {
-      "& .HvTypography-normalText": {
+    }),
+    notActivate: css({
+      color: !bannerActivate ? theme.colors.secondary_60 : "",
+    }),
+    variantTestStyle: css({
+      "& .HvTypography-body": {
         lineHeight: "21px !important"
       }
-    },
-    bannerContainer: {
+    }),
+    bannerContainer: css({
       paddingTop: "1px"
-    }
-  }));
-  const classes = useStyles();
+    })
+  };
+  const classes = styles;
   return (
     <>
       {loading ? (
@@ -286,7 +289,7 @@ const BannerDashboardPage = (props) => {
             <HvContainer className={classes.appBorder} disableGutters={true}>
               <div id={"header-bar"} className={classes.headerBarContent}>
                 <Breadcrumbs separator={<Forwards />} fontSize="medium" aria-label="breadcrumb" id="breadcrumbs-forward" >
-                  <HvButton className={classes.homeButton} onClick={() => redirectToHome()} variant="ghost" startIcon={<Home />} id="home-icon"/>
+                  <HvButton className={classes.homeButton} onClick={() => redirectToHome()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
                     <HvTypography
                       className={classes.displayBanner}
                       variant="highlight"
@@ -305,7 +308,7 @@ const BannerDashboardPage = (props) => {
                     id={"Submit"}
                     type="submit"
                     onClick={updatedBanner?.bannerActivate === false && onSubmit}
-                    category="primary"
+                    variant="primary"
                   >{t("Save")}</HvButton>
                 </div>
               </div>
@@ -378,7 +381,7 @@ const BannerDashboardPage = (props) => {
                         id={"datePicker-second"}
                         disabled={!bannerActivate}
                         label={t("End")}
-                        variant="highlightText"
+                        variant="label"
                         endValue={updatedBanner.endDate}
                         className={classes.datePickerStyle}
                         status={parseStatus(errors, name)}
@@ -421,8 +424,8 @@ const BannerDashboardPage = (props) => {
                   />
                 </div>
               </div>
-              <div>
-                <HvTypography id={"preview"} variant="highlightText" className={classes.previewStyle}>{t("Preview")}</HvTypography>
+              <div className={classes.previewStyle}>
+                <HvTypography id={"preview"} variant="label">{t("Preview")}</HvTypography>
                 <div className={classes.bannerContentStyle}>
                   {!bannerActivate ? <HvTypography id={"notActivated"} className={classes.notActivate}>{t("BannerNotActivated")}</HvTypography> :
                     <HvBannerContent

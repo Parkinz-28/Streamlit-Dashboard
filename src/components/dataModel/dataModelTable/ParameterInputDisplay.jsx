@@ -40,16 +40,16 @@ import useParameterInputDisplay from "./useParameterInputDisplay";
 import EditDataBindingPopup from "../dataBinding/EditDataBindingPopup";
 import EditTextModelPopUp from "./EditTextModelPopUp";
 import PropTypes from "prop-types";
-import useStyles from "./styles";
+import styles from "./styles";
 import { HvInputWrapper, HvButtonWrapper, HvTypographyWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
 function ParameterInputDisplay(props) {
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const appStyles = defaultAppStyles();
+  const appStyles = defaultAppStyles;
   const {
     parameterInputVal,
     setParameterInputVal,
@@ -126,7 +126,7 @@ function ParameterInputDisplay(props) {
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
-            category="ghost"
+            variant="secondaryGhost"
             groupKey
             className={`${inputReadOnlyMode ? styling.readOnlyMode : styling.tableIconStyle}`}
             readOnly = {inputReadOnlyMode}
@@ -152,7 +152,7 @@ function ParameterInputDisplay(props) {
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED)) || isexcutionSuccessorFailed}
             tabIndex={-1}
             id={props.parameterKey + "-button1"}
-            category="ghost"
+            variant="secondaryGhost"
             className={`${currentExecutingStatus || isPreliminaryApproved || !bindingButtonPermission ||
               ( initInputKeys !== null &&
                 (!parameterDetails?.value?.isEnabled ||  workspaceOutdated === ARCHIVED ))
@@ -163,6 +163,7 @@ function ParameterInputDisplay(props) {
             onClick={() => {
               handleBinidngBtnClick(parameterDetails);
             }}
+            icon
             />}         
             focusVisibleClassName={appStyles.bindingButtonShadowStyles}
           ></HvButtonWrapper>)
@@ -293,7 +294,7 @@ function ParameterInputDisplay(props) {
               <HvButton
                 classes={{root: styling.bindedBtnStyle}}
                 className={styling.bindingBtnStyle}
-                category="ghost"
+                variant="secondaryGhost"
                 onClick={(e) => {
                   handleBindNavigation(e,   initInputKeys);
               }}
@@ -335,7 +336,6 @@ function ParameterInputDisplay(props) {
       <div className={styling.bindingBtn}>
         <HvBadge
           id="bindingAmpersandBtn"
-          category="ghost"
           className={
               !parameterDetails?.value?.isEnabled
               ? styling.vectoriconArchiveStyle
@@ -415,7 +415,7 @@ function ParameterInputDisplay(props) {
         >
           <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.enablement}
             andAccess={currentExecutingStatus || outdatedPopup}
-            category="ghost"
+            variant="secondaryGhost"
             className={
                 styling.formulabtn
             }

@@ -1,5 +1,4 @@
 import React from 'react';
-import { makeStyles, useTheme } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 import {
@@ -8,14 +7,16 @@ import {
   HvDialogActions,
   HvDialogContent,
   HvButton,
+  theme,
 } from "@hitachivantara/uikit-react-core";
 import useAddEditColumnModel from "./useAddEditColumnModel";
 import { Fail } from "@hitachivantara/uikit-react-icons";
 import { HvInputWrapper, HvButtonWrapper, HvTextAreaWrapper, HvEmptyStateWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialog_style: {
+const styles = {
+  dialog_style: css({
     "& .HvDialog-paper": {
       minWidth: 800,
       minHeight: 400,
@@ -27,54 +28,53 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4,
     },
-    "& .HvTypography-normalText": {
+    "& .HvTypography-body": {
       fontSize: 14,
       lineHeight: "21px",
     },
-  },
-  title_Style: {
-    borderBottom: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
-  },
-  themeContainer: {
+  }),
+  title_Style: css({
+    borderBottom: `1px solid ${theme.colors.atmo2}`,
+  }),
+  themeContainer: css({
     marginRight: "25px",
    
-  },
-  name_Style: {
+  }),
+  name_Style: css({
     marginTop: "20px",
     marginBottom: "20px",
     "& .HvBaseInput-root": {
-      border: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+      border: `1px solid ${theme.colors.atmo2}`,
     },
     "& .HvBaseInput-inputBorderContainer": {
       display: "none"
     },
-  },
-  hasErrorStyle: {
+  }),
+  hasErrorStyle: css({
     justifyContent: "flex-start",
     marginTop: "-20px",
     "& .HvEmptyState-messageContainer": {
-      color: theme.hv.palette.accent.acce3,
+      color: theme.colors.brand,
       fontSize: "12px",
     }, "& .HvEmptyState-root ": {
       justifyContent: "flex-start",
       marginTop: "-20px"
     }
-  },
-  action_Style: {
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+  }),
+  action_Style: css({
+    borderTop: `1px solid ${theme.colors.atmo2}`,
     padding: 16,
-  },
-  textArea:{
+  }),
+  textArea:css({
     "& .HvBaseInput-input":{
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border:`1px solid ${theme.colors.atmo3}`,
       padding: 8,
     }, 
-  }
+  })
 
-}));
+};
 const AddEditColumnModel = (props) => {
-  const classes = useStyles();
-  const theme = useTheme();
+  const classes = styles;
   const { t } = useTranslation();
   const {
     onCreateClickHandler,
@@ -125,7 +125,7 @@ const AddEditColumnModel = (props) => {
               <HvEmptyStateWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                 className={classes.hasErrorStyle}
                 message={formErrors?.name?.message}
-                icon={<Fail color={theme.hv.palette.accent.acce3} />}
+                icon={<Fail color={theme.colors.brand} />}
               />
             ) : (
               ""
@@ -148,7 +148,7 @@ const AddEditColumnModel = (props) => {
       </HvDialogContent>
       <HvDialogActions className={classes.action_Style}>
         <HvButton
-          category="ghost"
+          variant="secondaryGhost"
           onClick={() => {
             onCloseClickHandler();
           }}

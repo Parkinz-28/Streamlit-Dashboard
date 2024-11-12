@@ -12,7 +12,7 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import AutoBindSources from "./components/AutoBindSources";
 import useAutoBind from './useAutoBind';
-import useStyles from "./styles";
+import styles from "./styles";
 import AutoBindParameterMappings from './components/AutoBindParameterMappings';
 import AutoBindTarget from './components/AutoBindTarget';
 import { INTEGRATOR } from '@core/constants';
@@ -20,7 +20,7 @@ import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
 
 const AutoBindView = (props) => {
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const {
     onCloseClickHandler,
@@ -58,7 +58,7 @@ const AutoBindView = (props) => {
       >
         {`${t("AutoBind")}`}
       </HvDialogTitle>
-      <HvDialogContent className={classes.themeContainer}>
+      <HvDialogContent className={classes.themeContainer} indentContent>
         <div className={classes.flexDisplay}>
           <div className={classes.sourcesContainer}>
             <AutoBindSources workSpaceId={workSpaceId}
@@ -88,7 +88,7 @@ const AutoBindView = (props) => {
         }
       <HvDialogActions className={classes.action_Style}>
         <HvButton
-          category="ghost" onClick={() => { onCloseClickHandler() }}>
+          variant="secondaryGhost" onClick={() => { onCloseClickHandler() }}>
           {t("Cancel")}
         </HvButton>
         <HvButtonWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 

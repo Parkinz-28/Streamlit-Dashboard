@@ -1,6 +1,5 @@
 
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
 import { HvTypography } from "@hitachivantara/uikit-react-core";
@@ -10,58 +9,60 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { deleteColumn } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice.js";
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
+import { css } from '@emotion/css';
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useStyles = makeStyles((theme) => ({
-  firstColumn: {
+const styles = {
+  firstColumn: css({
     textAlign: "left",
     minWidth: "120px",
     fontSize: "14px",
     position: "sticky",
     top: 0,
     left: 0,
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    backgroundColor: theme.colors.atmo1,
     zIndex: 2,
     paddingLeft: 7,
-  },
-  columnTr: {
+  }),
+  columnTr: css({
     position: "sticky",
     top: 0,
-    backgroundColor: theme.hv.palette.atmosphere.atmo1,
+    backgroundColor: theme.colors.atmo1,
     zIndex: 1,
     overflow: "auto",
-  },
-  ColumnStyle: {
+  }),
+  ColumnStyle: css({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-  typoText: {
-    flex: 1
-  },
-  columnDisplayName: {
+  }),
+  typoText:css({
+    flex:1
+  }),
+  columnDisplayName: css({
     fontSize: "14px",
     fontWeight: 600,
     lineHeight: "21px",
     letterSpacing: "0.36px",
-  },
-  rightContents: {
-    display: 'flex',
-    alignItems: 'center'
-  },
-  autoBindIcon: {
-    cursor: 'pointer'
-  },
-  bindingBtn: {
-    minWidth: '32px',
-    padding: '0px',
+  }),
+  rightContents: css({
+    display:'flex',
+    alignItems:'center'
+  }),
+  autoBindIcon: css({
+    cursor:'pointer'
+  }),
+  bindingBtn: css({
+    minWidth:'32px',
+    padding:'0px',
     "&:hover": {
-      background: theme.hv.palette.accent.acce7
+      background: theme.colors.atmo3
     },
-  },
-  FontColStyle: {
-    color: theme.hv.palette.accent.acce3,
-  },
-  deleteColStyle: {
+  }),
+  FontColStyle: css({
+    color: theme.colors.brand,
+  }),
+  deleteColStyle: css({
     "& .HvListItem-gutters": {
       display: "flex",
       alignItems: "center",
@@ -69,8 +70,8 @@ const useStyles = makeStyles((theme) => ({
     "& .HvListItem-startAdornment": {
       padding: "0px",
     },
-  },
-}));
+  }),
+}
 
 function GatorDataTableHeader({
   readOnly,
@@ -81,7 +82,7 @@ function GatorDataTableHeader({
   const autoBindClickHandler = (column) => {
     dispatch(displayAutoBind({ includeAutoSaveDraft: false, selectedTargetColumn: column?.sourceDisplayName, callBackFunc: handleAutoBindResponse }));
   }
-  const classes = useStyles();
+  const classes = styles;
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
@@ -107,7 +108,7 @@ function GatorDataTableHeader({
                 <div className={classes.rightContents}>
                   {!readOnly && (
                     <HvButtonWrapper
-                      variant="ghost"
+                      variant="secondaryGhost"
                       onClick={() => autoBindClickHandler(column)}
                       className={classes.bindingBtn}
                     >

@@ -10,30 +10,30 @@ import {
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
 import Divider from "@mui/material/Divider";
-import { makeStyles } from "@mui/styles";
 import useTaskUpgrade from "./useTaskUpgrade";
 import TaskUpgradeNodeList from "./TaskUpgradeNodeList";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  taskUpgradMsgStyle: {
+const styles = {
+  taskUpgradMsgStyle: css({
     padding: 10,
-  },
-  totalListInfo: {
+  }),
+  totalListInfo: css({
     paddingBottom: 5,
-  },
-  alignListSubElement: {
+  }),
+  alignListSubElement: css({
     display: "flex",
     alignItems: "center",
     marginBottom: 0,
     gap: 5,
-  },
-  releaseNotes: {
+  }),
+  releaseNotes: css({
     "&:last-child": {
       marginLeft: "auto",
       paddingRight: 10,
     },
-  },
-}));
+  }),
+};
 
 const TaskUpgrade = (props) => {
   const {
@@ -49,7 +49,7 @@ const TaskUpgrade = (props) => {
   } = useTaskUpgrade(props);
  
   const { t } = useTranslation();
-  const styling = useStyles();
+  const styling = styles;
   return (
     <HvDialog
       disableBackdropClick
@@ -75,12 +75,12 @@ const TaskUpgrade = (props) => {
         <TaskUpgradeNodeList tasks= {tasks} setSelectAllTaskChkBox={setSelectAllTaskChkBox} setTasks={setTasks} count={count}/>
       </HvDialogContent>
       <HvDialogActions>
-        <HvButton id="cancel" category="ghost" onClick={handleCloseTaskUpgrade}>
+        <HvButton id="cancel" variant="secondaryGhost" onClick={handleCloseTaskUpgrade}>
           {t("Cancel")}
         </HvButton>
         <HvButton
           id="upgrade"
-          category="primary"
+          variant="primary"
           onClick={handleUpgradeBtnClick}
         >
           {`${t("Upgrade")} (${count})`}

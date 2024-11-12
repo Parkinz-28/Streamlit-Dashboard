@@ -1,6 +1,6 @@
 import { useMutation } from '@apollo/client';
-import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvLoading } from '@hitachivantara/uikit-react-core'
-import { makeStyles } from '@mui/styles';
+import { HvButton, HvDialog, HvDialogActions, HvDialogContent, HvDialogTitle, HvGrid, HvInput, HvSwitch, HvTextArea, HvTypography, HvLoading, theme } from '@hitachivantara/uikit-react-core'
+import { css } from '@emotion/css';
 import { ICONS } from '@assets/icons/icons';
 import PropTypes from "prop-types";
 import { DESCRIPTION, INVALID, NAME_SCHEMA, VALID, PENDING_PUBLIC, PUBLIC, PENDING_APPROVAL, PRIVATE, DEFAULT, APPROVED, PENDING, ARCHIVED } from '@core/constants';
@@ -17,8 +17,8 @@ import { HvButtonWrapper} from '@core/controls/Wrappers';
 import { AccessData } from '@core/controlAccessIds';
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles = {
+  dialogPopUp: css({
     "& .HvDialogActions-root":{
       padding: 16
     },
@@ -37,82 +37,82 @@ const useStyles = makeStyles((theme) => ({
       marginTop: -4,
       marginRight: -4,
     },
-  },
-  dialogTitle:{
+  }),
+  dialogTitle:css({
     "& .HvDialogTitle-textWithIcon": {
       marginLeft: 4,
   },
     padding: 16
-  },
-  dialogTitleImg:{  
+  }),
+  dialogTitleImg:css({  
     width: 32,
     height: 32
-  },
-  dialogContent:{
+  }),
+  dialogContent:css({
     display:'grid', 
     gap: 8
-  },
-  textArea:{
+  }),
+  textArea:css({
     "& .HvBaseInput-input":{
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border:`1px solid ${theme.colors.atmo3}`,
       padding: 8,
     },
     "& .HvBaseInput-input::placeholder":{
-      color: `${theme.hv.palette.atmosphere.atmo4}`,
+      color: theme.colors.atmo4,
     },
-  },
-  dialongContentBorder:{
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
-  },
-  dialogActionsBorder:{
-    borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`
-  },
-  toggleStyle:{
+  }),
+  dialongContentBorder:css({
+    borderTop: `1px solid ${theme.colors.atmo2}`
+  }),
+  dialogActionsBorder:css({
+    borderTop: `1px solid ${theme.colors.atmo2}`
+  }),
+  toggleStyle:css({
     marginLeft: 4,
     display: "flex", 
     alignItems: "center",
     flexDirection: "row-reverse",
     justifyContent: "left"
-  },
-  toggleLable:{
+  }),
+  toggleLable:css({
     marginBottom: 0,
     marginLeft: 10,
     fontWeight: 100
-  },
-  inputStyle:{
+  }),
+  inputStyle:css({
     "& .HvBaseInput-input":{
       borderRadius: 2,
-      border:`1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+      border:`1px solid ${theme.colors.atmo3}`,
       margin:0,
       padding:8,
       "&:hover": {
-        border: `1px solid ${theme.hv.palette.base.base2}`,
+        border: `1px solid ${theme.colors.base_dark}`,
       }
     },
     "& .HvBaseInput-input::placeholder":{
-      color: `${theme.hv.palette.atmosphere.atmo4}`,
+      color: theme.colors.atmo4,
     },
     "& .HvBaseInput-invalid":{
       "& .HvBaseInput-inputRoot": {
-        border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+        border: `1px solid ${theme.colors.negative}`,
         "&:hover": {
-            border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+            border: `1px solid ${theme.colors.negative}`,
         }
       },
     },
     "& .HvBaseInput-inputBorderContainer": {
       display: "none",
     },
-  },
-  gridContainer:{
+  }),
+  gridContainer:css({
     display: "block"
-  },
-  textFontStyle:{
+  }),
+  textFontStyle:css({
     marginLeft: 4, 
     fontWeight: 100
-  }
-}));
-const SaveTemplatePopup = (props) => {
+  })
+};
+const SaveTemplatePopup = ({...props}) => {
   const { userRolePermissions, getControlPermissionWithoutContextOutdated } =  useControlPermissionService();
   const hasAccessPermission = getControlPermissionWithoutContextOutdated(AccessData.saveTemplateDialog.accessId);
   const { isAdministrator, isSuperAdmin } = userRolePermissions;
@@ -133,15 +133,15 @@ const SaveTemplatePopup = (props) => {
   };
   const { displayDefaultConfirmation } = useConfirmationService();
   const [saveCanvasApi, {loading}] = useMutation(SAVE_CANVAS_AS_TEMPLATE);
-  const styling = useStyles();
+  const styling = styles;
   const [isFormDirty,setIsFormDirty] = useState(false);
   const [isPublicTemplate, setIsPublicTemplate] = useState(toggle);
  
   const workSpaceId = useSelector((store) => store?.workSpaceSaveInfo?.workSpaceId);
   const {register,handleSubmit, setValue, formState:{errors}} = useForm({
     defaultValues:{
-      name:"",
-      description:""
+      name: props?.name?.template_name,
+      description:props?.name?.template_desc
     }
   });
   const {displayErrorSnackBar,displaySuccessSnackBar} = useSnackBarService();
@@ -222,7 +222,7 @@ const SaveTemplatePopup = (props) => {
   const visibilityTemp = !isPublicTemplate ? PRIVATE : PUBLIC
   const templateBannerMsg = `${t("ApproveRequestMsg")} ${visibilityTemp.toLowerCase()}.`
   const requestMessage = `${t("RequestTemplateMsg")}.`
- 
+
   return (
     <div>
       <HvDialog id={"save-template-dialog"} className={styling.dialogPopUp} open={props?.enable ?  props?.open : props?.open && (hasAccessPermission || isSuperAdmin || isProjectArchived)} onClose={handleCancelButton}>
@@ -250,7 +250,7 @@ const SaveTemplatePopup = (props) => {
                 status={errors?.name ? INVALID : VALID}
                 statusMessage={errors?.name ? errors?.name?.message : ""}
                 label={t("ResourceHeaderName")}
-                defaultValue={props.enable ? props?.name?.template_name : ""}
+                defaultValue={props?.name?.template_name}
                 placeholder={t("EnterName")}
                 inputProps={{ autoComplete: "off" }}
                 onBlur={(e) => handleName(e)}
@@ -311,7 +311,7 @@ const SaveTemplatePopup = (props) => {
          variant={DEFAULT}
           />}
         <HvDialogActions className={styling.dialogActionsBorder}>
-          <HvButton category='ghost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Cancel")}</HvButton>
+          <HvButton variant='secondaryGhost' id = {"cancel-save-template-btn"} onClick={handleCancelButton} disabled={loading}>{t("Cancel")}</HvButton>
          {showCreateTemplateButton()}
         </HvDialogActions>
     </HvDialog>

@@ -146,6 +146,8 @@ import Play from "./Play.svg";
 import TickIconGreen from "./TickIconGreen.svg";
 import CloseIconRed from "./CloseIconRed.svg";
 import People from "./People.svg";
+import Upgrade from "./Upgrade.svg";
+import Dot from "./Dot.svg";
 import Feedback from "./Feedback.svg";
 import Announce from "./Announce.svg";
 import CollectorCustom from "./CollectorCustom.svg";
@@ -155,6 +157,8 @@ import MegerCustom from "./MergerCustom.svg";
 import MergerCustomWhite from "./MergerCustomWhite.svg";
 import MergerCustomBlue from "./MergerCustomBlue.svg";
 import NoParameterBlue from "./NoParameterBlue.svg";
+import MmtV3Icon from "./MmtV3Icon.svg";
+import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -243,6 +247,8 @@ export const ICONS = {
   TEMPLATEICON: NodeType,
   TEMPLATE: Template,
   SAVETEMPLATE: SaveTemplate,
+  UPGRADE: Upgrade,
+  DOT: Dot,
   INFO: Info,
   BLANKTEMPLATE: BlankTemplate,
   OPENSELECTIONAREA: OpenSelectionarea,
@@ -313,6 +319,7 @@ export const ICONS = {
   MERGERCUSTOM: MegerCustom,
   MERGERCUSTOMWHITE: MergerCustomWhite,
   MERGERCUSTOMBLUE: MergerCustomBlue,
-  NO_PARAMETER_BLUE: NoParameterBlue
- 
+  NO_PARAMETER_BLUE: NoParameterBlue,
+  MMNTICON: MmtV3Icon,
+  MMNTICONWHITE: MmtV3WhiteIcon
 };

@@ -24,17 +24,27 @@ export const GET_PROJECT_SELECTED_STUDIES = gql`
 `;
 
 export const GET_RESOURCE_BY_STUDYID = gql`
-query GetAllTaskGroups($study_id: Int!) {
-  view_study_groups(where: {study_id: {_eq: $study_id}}) {
+query GetStudyResourceGroups($study_id: Int!) {
+  view_study_groups(where: {_or: [{study_id: {_eq: $study_id}}, {study_id: {_is_null: true}}]}) {
     study_resource_group_id
     name
-    tasks:task_list(order_by: {task_name: asc}, where: {is_decommisioned: {_eq: false}}) {
+    tasks: task_list(
+      order_by: {task_name: asc},
+      where: {
+        is_decommisioned: {_eq: false},
+        _or: [
+          { study_id: { _is_null: true } },  # Include tasks where study_id is NULL
+          { study_id: { _eq: $study_id } }  # Include tasks where study_id matches the provided study_id
+        ]
+      }
+    ) {
       task_type
       description
       task_id
       task_name
       study_resource_group_id
       task_name
+      study_id  
       version
       filter_type
       node_icons
@@ -50,8 +60,19 @@ query GetAllTaskGroups($study_id: Int!) {
 
 export const GET_NODEICON_BY_STUDYID = gql`
 query GetAllTaskNodeIcon($study_id: Int!) {
-  view_study_groups(where: {study_id: {_eq: $study_id}}) {
-    tasks(order_by: {task_name: asc}, where: {is_decommisioned: {_eq: false}}) {
+  view_study_groups(where: {_or: [{study_id: {_eq: $study_id}}, {study_id: {_is_null: true}}]}) {
+    study_resource_group_id
+    name
+    tasks: task_list(
+      order_by: {task_name: asc},
+      where: {
+        is_decommisioned: {_eq: false},
+        _or: [
+          { study_id: { _is_null: true } },  # Include tasks where study_id is NULL
+          { study_id: { _eq: $study_id } }  # Include tasks where study_id matches the provided study_id
+        ]
+      }
+    ) {
       task_id
       task_name
       study_resource_group_id

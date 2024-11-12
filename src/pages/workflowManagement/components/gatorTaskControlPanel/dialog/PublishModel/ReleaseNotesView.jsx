@@ -4,22 +4,23 @@ import {
   HvDialogTitle,
   HvTypography,
   HvDialogContent,
+  theme,
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { useSelector } from 'react-redux';
 import PropTypes from "prop-types";
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  dialogPopUp: {
+const styles ={
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: 375,
       height: 168,
       borderRadius: 4
     },
-  },
-  outputStatus:{
+  }),
+  outputStatus:css({
     display: "flex",
     alignItems: "center",
     marginTop: 10,
@@ -27,27 +28,27 @@ const useStyles = makeStyles((theme) => ({
     "&.HvDialogContent-root": {
       paddingTop: 9,
     },
-  },
-  outputStatusTextColor:{
-    color: theme.hv.palette.semantic.sema1,
+  }),
+  outputStatusTextColor:css({
+    color: theme.colors.positive,
     fontWeight: 600,
     fontSize: 10,
     textTransform: "uppercase"
-  },
-  contentStyling:{
+  }),
+  contentStyling:css({
     display: "flex",
     flexDirection: "column",
     gap: 10,
     overflow: 'hidden'
-  },
-  releaseNotes:{
+  }),
+  releaseNotes:css({
     margin: 5,
     overflow: "auto"
-  }
-}));
+  })
+};
 
 const ReleaseNotesView = (props) => {
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   let { openPublishDialog, closeDialog } = props;
   const { releaseNotes, releaseStatus } = useSelector(
@@ -67,11 +68,11 @@ const ReleaseNotesView = (props) => {
         className={styling.dialogPopUp}
         onClose={closeDialog}
       >
-        <HvDialogTitle className={styling.outputStatus}>
+        <HvDialogTitle maxHeight={50} className={styling.outputStatus}>
             <HvTypography id={"output-status"} classes={{root: styling.outputStatusTextColor}}>{t("Result") + " " + releaseStatus}</HvTypography>
         </HvDialogTitle>
         <HvDialogContent className={styling.contentStyling}> 
-            <HvTypography variant='highlightText'>{t("ReleaseNotes")}</HvTypography>
+            <HvTypography variant='label'>{t("ReleaseNotes")}</HvTypography>
             <HvTypography className={styling.releaseNotes}>{releaseNotes}</HvTypography>
         </HvDialogContent>
       </HvDialog>

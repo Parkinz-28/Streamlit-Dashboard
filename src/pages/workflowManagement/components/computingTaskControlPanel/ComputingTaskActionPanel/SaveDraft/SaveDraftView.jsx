@@ -1,25 +1,25 @@
 import React from 'react';
 import { useTranslation } from "react-i18next";
-import { HvLoading } from "@hitachivantara/uikit-react-core";
+import { HvLoading, theme } from "@hitachivantara/uikit-react-core";
 import { Save } from "@hitachivantara/uikit-react-icons";
-import { makeStyles } from "@mui/styles";
 import useSaveDraft from "./useSaveDraft";
 import { HvButtonWrapper } from '@core/controls/Wrappers';
 import { AccessData, AccessType } from '@core/controlAccessIds';
+import { css } from '@emotion/css';
 
-const useStyles = makeStyles((theme) => ({
-  loaderDisplay: {
+const styles = {
+  loaderDisplay: css({
     padding: "0 2px 0 2px"
-  },
-  saveDraft: {
+  }),
+  saveDraft: css({
     marginRight: "7px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`
-  },
-}));
+    border: `1px solid ${theme.colors.secondary}`
+  }),
+};
 
 const SaveDraftView = (props) => {
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const {
     handleSaveDraftClick,
     isDirty,
@@ -31,7 +31,7 @@ const SaveDraftView = (props) => {
         andAccess={!isDirty}
         accessType={AccessType.enablement}
         id="my-draft-button"
-        category="secondary"
+        variant="secondarySubtle"
         className={classes.saveDraft}
         startIcon={
           buttonLoader ? (

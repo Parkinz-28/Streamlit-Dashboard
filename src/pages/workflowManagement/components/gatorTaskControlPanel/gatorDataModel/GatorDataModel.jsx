@@ -1,15 +1,18 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import useGatorDataModel from "./useGatorDataModel";
+import {
+  theme,
+} from "@hitachivantara/uikit-react-core";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import GatorTableCell from "./components/GatorTableCell";
 import PropTypes from "prop-types";
 import GatorDataTableHeader from "./components/GatorDataTableHeader";
 import GatorDataTableParameterCell from "./components/GatorDataTableParameterCell";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
+const styles = {
   inputOutputContainer: {
     marginTop: "5px",
     overflowX: "auto",
@@ -21,7 +24,7 @@ const useStyles = makeStyles((theme) => ({
     marginLeft: "auto",
     marginRight: "auto",
   },
-}));
+}
 function GatorDataModel(props) {
   const {
     handleBinidngBtnClick,
@@ -50,7 +53,26 @@ function GatorDataModel(props) {
   } = useGatorDataModel(props);
 
   let { readOnly, pulledStatus, nodeType } = props;
-  const classes = useStyles();
+  const styles = {
+    tableRow: css({
+      border: `1px solid ${theme.colors.atmo4}`,
+      padding: 0,
+      width: '243px',
+      transform: "scale(0.97)"
+    }),
+    inputOutputContainer: css({
+      marginTop: "5px",
+      overflowX: "auto",
+      height: "calc(100% - 52px)",
+    }),
+    gatorTable: css({
+      borderSpacing: "7px",
+      marginTop: -7,
+      marginLeft: "auto",
+      marginRight: "auto",
+    }),
+  };
+  const classes = styles;
   const { t } = useTranslation();
 
   const parameters = gatorData.parameters;

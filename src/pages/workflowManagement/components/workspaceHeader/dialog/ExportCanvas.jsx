@@ -11,87 +11,87 @@ import {
   HvCheckBox,
   HvWarningText
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
 import { useTranslation } from "react-i18next";
 import { DocExcel } from "@hitachivantara/uikit-react-icons";
 import Divider from "@mui/material/Divider";
 
 import useExportCanvas from "./useExportCanvas";
 import { UNINITIALISED, AGGREGATOR } from "@core/constants";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  typographyContainer: {
+const styles ={
+  typographyContainer: css({
     display: "flex",
     justifyContent: "flex-end",
     alignItems: "center",
     paddingBottom: 8
-  },
-  nodeLabel: {
+  }),
+  nodeLabel: css({
     fontSize: "14px",
     fontWeight: 400,
     lineHeight: "20px",
     letterSpacing: "0.02em",
     display: "flex",
     justifyContent: "space-between",
-  },
-  showCheckbox: {
+  }),
+  showCheckbox: css({
     flex: 1,
     textAlign: "right",
-  },
-  dialogPopUp: {
+  }),
+  dialogPopUp: css({
     overflow: "hidden",
     "& .HvDialog-paper": {
       width: "600px",
       overflowY: "hidden",
     },
-  },
-  dialogAction: {
+  }),
+  dialogAction: ({
     padding: 16,
-  },
-  dialogTitle: {
+  }),
+  dialogTitle: css({
     paddingTop: 16,
-  },
-  loaderDisplay: {
+  }),
+  loaderDisplay: css({
     padding: "0 2px 0 2px"
-  },
-  containerStyle: {
+  }),
+  containerStyle: css({
     flex: "none",
     paddingBottom: 8,
     paddingTop: 16
-  },
-  showCheck: {
+  }),
+  showCheck:css( {
     textAlign: "right",
     flex: 4
-  },
-  aggregatorContainerStyle: {
+  }),
+  aggregatorContainerStyle: css({
     flex: "none",
     paddingBottom: 8
-  },
-  mainContainer:{
+  }),
+  mainContainer:css({
     overflowY: "overlay"
-  },
-  onlyAggregatorContainer:{
+  }),
+  onlyAggregatorContainer:css({
     flex: "none",
     paddingBottom: 8,
     paddingTop: 16
-  },
-  showSingleCheckbox: {
+  }),
+  showSingleCheckbox: css({
     textAlign: "right",
     paddingRight: 35,
     flex: 1
-  },
-  aggregatorItem: {
+  }),
+  aggregatorItem: css({
     display: 'flex' 
-  },
-  loadingStyle: {
+  }),
+  loadingStyle: css({
     height: "250px"
-  },
-  selectSingleCheckbox: {
+  }),
+  selectSingleCheckbox: css({
     "& .HvBaseCheckbox-root:hover":{
       backgroundColor : "unset"
     }
-  }
-}));
+  })
+};
 const ExportCanvas = (props) => {
   const {
     closeExportCanvas,
@@ -116,7 +116,7 @@ const ExportCanvas = (props) => {
     isAggregatorCheckboxClick,
     workSpaceNodes
   } = useExportCanvas(props);
-  const styling = useStyles();
+  const styling = styles;
   const { t } = useTranslation();
   const isWorkSpaceContainsAggIntOnly = workSpaceNodes?.filter(
     (item) =>
@@ -281,12 +281,12 @@ const ExportCanvas = (props) => {
           </HvDialogContent>}
         </div>}
         <HvDialogActions className={styling.dialogAction}>
-          <HvButton id="cancel" category="ghost" onClick={closeExportCanvas}>
+          <HvButton id="cancel" variant="secondaryGhost" onClick={closeExportCanvas}>
             {t("Cancel")}
           </HvButton>
           <HvButton
             id="Export"
-            category="primary"
+            variant="primary"
             onClick={onExportClick}
             startIcon={
               isLoading && (

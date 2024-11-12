@@ -10,13 +10,13 @@ import { useTranslation } from "react-i18next";
 
 import { ICONS } from "@assets/icons/icons";
 import useConfirmation from "./useConfirmation";
-import useStyles from "./styles";
+import styles from "./styles";
 import { confirmationVariant } from "@core/enums";
 import { OK } from "@core/constants";
 
 const ConfirmationView = () => {
   const { t } = useTranslation();
-  const classes = useStyles();
+  const classes = styles;
   const {
     openConfirmation,
     titleId,
@@ -27,10 +27,10 @@ const ConfirmationView = () => {
   const actionButtonsVariant = (variant) => {
     if (variant === confirmationVariant.OKDefault) {
       return (<>
-        <HvButton id="ok-confirmation" onClick={handleClickOK} category={""}>
+        <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"primary"}>
         {t("OK")}
       </HvButton>
-      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus category={"ghost"}>
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"secondaryGhost"}>
         {t("cancelPopup")}
       </HvButton>
       </>)
@@ -38,10 +38,10 @@ const ConfirmationView = () => {
 
     if (variant === confirmationVariant.Custom) {
       return (<>
-        <HvButton id="ok-confirmation" onClick={handleClickOK} category={""}>
+        <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"primary"}>
         {t("OK")}
       </HvButton>
-      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus category={"ghost"}>
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"secondaryGhost"}>
         {t("cancelPopup")}
       </HvButton>
       </>)
@@ -52,21 +52,21 @@ const ConfirmationView = () => {
         <HvButton
           id="confirmation-dialog-cancel"
           onClick={handleClose}
-          category="ghost"
+          variant="secondaryGhost"
         >
           {t("cancelPopup")}
         </HvButton>
-        <HvButton className={submitButtonText !== OK && classes.deleteButton}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus category={"ghost"}>
+        <HvButton className={submitButtonText !== OK && classes.deleteButton}  id="confirmation-dialog-ok-btn" onClick={handleClickOK} autoFocus variant={"secondaryGhost"}>
           {t(submitButtonText)}
         </HvButton>
       </>)
     }
     
     return (<>
-      <HvButton id="ok-confirmation" onClick={handleClickOK} category={"ghost"}>
+      <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"secondaryGhost"}>
         {t(submitButtonText)}
       </HvButton>
-      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus category={""}>
+      <HvButton id="cancel-confirmation" onClick={handleClose} autoFocus variant={"primary"}>
         {t("cancelPopup")}
       </HvButton>
     </>)

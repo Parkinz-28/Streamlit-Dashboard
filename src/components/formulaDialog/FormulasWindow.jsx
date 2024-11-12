@@ -8,8 +8,9 @@ import {
   HvDialogTitle,
   HvGrid,
   HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons";
 import useFormulasWindow from "./useFormulasWindow";
@@ -49,87 +50,87 @@ function FormulasWindow(props) {
   } = useFormulasWindow(props);
 
   const isNew = !props.readOnly;
-  const useStyles = makeStyles((theme) => ({
-    dialogStyle: {
+    const styles = {
+    dialogStyle: css({
       "& .MuiPaper-root": {
         minWidth: 1000,
       },
       "& .HvDialog-closeButton": {
         minWidth: 30,
       },
-    },
-    titleStyle: {
+    }),
+    titleStyle: css({
       height: 64,
-      borderBottom: `2px solid ${theme.hv.palette.accent.acce9}`,
-    },
-    contentStyle: {
+      borderBottom: `2px solid ${theme.colors.atmo2}`,
+    }),
+    contentStyle: css({
       minHeight: 272,
       padding: 16,
       "& .MuiDialogContent-root": {
         paddingTop: 8,
       },
-    },
-    actionStyle: {
+    }),
+    actionStyle: css({
       height: 64,
       "& .HvDialogActions-root": {
         borderTop: "none",
       },
-    },
-    evaluateButtonStyles: {
-      border: `1px solid ${theme.hv.palette.accent.acce2}`,
-      color: theme.hv.palette.accent.acce2,
-    },
-    variableAndExpressionLabelStyles: {
+    }),
+    evaluateButtonStyles: css({
+      border: `1px solid ${theme.colors.primary}`,
+      color: theme.colors.primary,
+    }),
+    variableAndExpressionLabelStyles: css({
       fontSize: "16px",
       fontWeight: "400px",
       margin: "5px 10px 5px 0px",
-    },
-    topMargin: {
+    }),
+    topMargin: css({
       marginTop: 8,
       paddingTop: "0px !important"
-    },
-    rightMargin: {
+    }),
+    rightMargin: css({
       marginRight: 10,
-    },
-    variableSection: {
-      borderRight: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    }),
+    variableSection: css({
+      borderRight: `1px solid ${theme.colors.atmo3}`,
       minHeight: 242,
       minWidth: 350,
-    },
-    flexDisplay: {
+    }),
+    flexDisplay: css({
       display: "flex",
-    },
-    variableButtonPosition: {
+    }),
+    variableButtonPosition: css({
       justifyContent: variablesList?.length ? "flex-start" : "center",
-    },
-    parameterButtonPosition: {
+    }),
+    parameterButtonPosition: css({
       justifyContent: expressionList?.length ? "flex-start" : "center",
-    },
-    variableAndExpressionHeight: {
+    }),
+    variableAndExpressionHeight: css({
       minHeight: 242,
-    },
-    variableWidth: {
+    }),
+    variableWidth: css({
       width: 383,
-    },
-    expressionWidth: {
+    }),
+    expressionWidth: css({
       maxWidth: "610px",
       minWidth: 585,
-    },
-    parameterTextWidth: {
+    }),
+    parameterTextWidth: css({
       minWidth: 154,
-    },
-    formulaTextWidth: {
+    }),
+    formulaTextWidth: css({
       minWidth: isNew ? 215 : 254,
-    },
-    containerStyle: {
+    }),
+    containerStyle: css({
       marginTop:"0px !important",
       paddingTop: "0px !important"
-    },
-    itemRootStyle:{
+    }),
+    itemRootStyle:css({
       paddingLeft: "14px !important"
-    }
-  }));
-  const classes = useStyles();
+    })
+  };
+  const classes = styles;
 
   return (
     <HvDialog
@@ -186,7 +187,7 @@ function FormulasWindow(props) {
                 >
                   <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
                     id="add-variable-btn"
-                    variant="secondary"
+                    variant="secondaryGhost"
                     startIcon={<Add />}
                     onClick={addVariableClickHandler}
                   >
@@ -237,7 +238,7 @@ function FormulasWindow(props) {
               >
                 <HvButtonWrapper {...AccessData.inputPanelAccess}
                   id="add-formula-btn"
-                  variant="secondary"
+                  variant="secondaryGhost"
                   startIcon={<Add />}
                   onClick={() => {
                     addParameterClickHandler();
@@ -255,7 +256,7 @@ function FormulasWindow(props) {
         <HvDialogActions className={classes.actionStyle}>
           <HvButton
           id="formula-dialog-cancel"
-            onClick={cancelClickHandler} variant="secondary">
+            onClick={cancelClickHandler} variant="secondaryGhost">
             {t("CancelBtnLabel")}
           </HvButton>
           <HvButtonWrapper {...AccessData.inputPanelAccess}

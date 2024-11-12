@@ -5,10 +5,11 @@ import {
   HvOverflowTooltip,
   HvTooltip,
   HvTypography,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { Close, Fail } from "@hitachivantara/uikit-react-icons";
 import { ICONS } from "@assets/icons/icons";
-import { makeStyles, useTheme } from "@mui/styles";
+import { css } from "@emotion/css";
 import useFormulaVariable from "./useFormulaVariable";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import { FLOAT, MIN_CHAR_INPUT_LIMIT_DMT, EMPTY_VAL } from "@core/constants";
@@ -48,37 +49,36 @@ function FormulaVariable(props) {
   } = useFormulaVariable(props);
 
   const isNew = props.isNew;
-  const theme = useTheme();
-  const useStyles = makeStyles((theme) => ({
-    bindingButton: {
+  const styles ={
+    bindingButton: css({
       minWidth: 45,
       padding: 0,
       backgroundColor: !isNew ? `unset !important`: '',
-    },
-    hasErrorStyle: {
+    }),
+    hasErrorStyle: css({
       height: "20px",
       justifyContent: "flex-start",
       "& .HvEmptyState-messageContainer": {
-        color: theme.hv.palette.accent.acce3,
+        color: theme.colors.brand,
       },
-    },
-    bindedBtnStyle: {
+    }),
+    bindedBtnStyle: css({
       textDecoration: "none",
       display: "flex",
       height: 32,
-      color: theme.hv.palette.accent.acce1,
-      background: theme.hv.palette.semantic.sema7,
+      color: theme.colors.secondary,
+      background: theme.colors.neutral_20,
       flexWrap: "wrap",
       alignContent: "center",
       paddingLeft: 13,
       minWidth: 45,
       fontSize: "large",
-    },
-    bindedTextStyle: {
+    }),
+    bindedTextStyle: css({
       textDecoration: "none",
       fontSize: "small",
       textAlign: "right",
-      background: theme.hv.palette.semantic.sema7,
+      background: theme.colors.neutral_20,
       padding: "8px 10px 0px 0px",
       minWidth: 95,
       marginRight: 2,
@@ -87,24 +87,24 @@ function FormulaVariable(props) {
         bindedValue(props.variableDetails?.value) === null
           ? "italic"
           : "",
-    },
-    variableNameStyles: {
+    }),
+    variableNameStyles: css({
       minWidth: 160,
       marginRight: 2,
-    },
-    variableValueSectionStyles: {
-      border: isNew ? `1px solid ${theme.hv.palette.atmosphere.atmo3}` : "",
+    }),
+    variableValueSectionStyles: css({
+      border: isNew ? `1px solid ${theme.colors.atmo3}` : "",
       minWidth: 140,
       display: "flex",
       marginRight: 2,
       "& .HvBaseInput-input": {
         textAlign: "right",
       },
-    },
-    variableValueStyles: {
+    }),
+    variableValueStyles: css({
       width: 90,
-    },
-    inputDefaultStyles: {
+    }),
+    inputDefaultStyles: css({
       "& .HvBaseInput-inputBorderContainer": {
         display: "none",
         backgroundColor: "none",
@@ -126,21 +126,21 @@ function FormulaVariable(props) {
           outline: "none",
         },
       },
-    },
-    overallSectionStyles: {
+    }),
+    overallSectionStyles: css({
       display: "flex",
       padding: "4px 0px",
       paddingRight: 8
-    },
-    borderStyles: {
+    }),
+    borderStyles: css({
       border: `1px solid ${
         props.variableDetails?.errors
-          ? theme.hv.palette.accent.acce3
-          : theme.hv.palette.atmosphere.atmo3
+          ? theme.colors.brand
+          : theme.colors.atmo3
       }`,
-    },
-  }));
-  const classes = useStyles();
+    }),
+  };
+  const classes = styles;
 
   return (
     <>
@@ -202,7 +202,7 @@ function FormulaVariable(props) {
             <HvButtonWrapper {...AccessData.formaulaBindingAccess} accessType={AccessType.enablement}
               id={"variable-bind-"+ props.variableDetails.order}
               className={classes.bindingButton}
-              category="ghost"
+              variant="secondaryGhost"
               startIcon={<img alt="bindingIcon" src={ICONS.BIND} />}
               onClick={() => { 
                 if(isNew)
@@ -235,7 +235,7 @@ function FormulaVariable(props) {
         <HvEmptyState
           className={classes.hasErrorStyle}
           message={props.variableDetails?.errors}
-          icon={<Fail color={theme.hv.palette.accent.acce3} />}
+          icon={<Fail color={theme.colors.brand} />}
         />
       )}
       {openDataBindingDialog && (

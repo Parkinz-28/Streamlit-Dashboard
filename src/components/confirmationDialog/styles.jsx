@@ -1,7 +1,8 @@
-import { makeStyles } from "@mui/styles";
+import { css } from "@emotion/css";
+import { theme } from "@hitachivantara/uikit-react-core";
 
-const useConfirmationStyles = makeStyles((theme) => ({
-    dialogStyle: {
+const styles = {
+    dialogStyle: css({
       "& .HvDialog-paper": {
         maxWidth: 500,
         borderRadius: 4,
@@ -11,7 +12,7 @@ const useConfirmationStyles = makeStyles((theme) => ({
         marginTop: -4,
         marginRight: -4,
       },
-      "& .HvTypography-normalText": {
+      "& .HvTypography-body": {
         fontSize: 14,
         lineHeight: "21px",
       },
@@ -20,26 +21,26 @@ const useConfirmationStyles = makeStyles((theme) => ({
           marginLeft: 8,
         },
       },
-    },
-    titleStyle: {
+    }),
+    titleStyle: css({
       padding: 16,
       "& .HvDialogTitle-textWithIcon": {
         marginLeft: 4,
       },
-    },
-    contentStyle: {
+    }),
+    contentStyle: css({
       padding: "0px 62px 16px 52px",
-    },
-    actionStyle: {
-      borderTop: `1px solid ${theme.hv.palette.atmosphere.atmo2}`,
+    }),
+    actionStyle: css({
+      borderTop: `1px solid ${theme.colors.atmo2}`,
       padding: 16,
-    },
-    deleteButton: {
+    }),
+    deleteButton: css({
       color: "white",
-      backgroundColor: `${theme.hv.palette.accent.acce3}`,
+      backgroundColor: theme.colors.brand,
       "&:hover": {
-        backgroundColor: `${theme.hv.palette.accent.acce3}`,
+        backgroundColor: theme.colors.brand,
       },
-    },
-  }));
-  export default useConfirmationStyles;
+    }),
+  };
+  export default styles;

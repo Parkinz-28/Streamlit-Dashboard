@@ -1,13 +1,13 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { makeStyles } from "@mui/styles";
 import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvTypography,
   HvWarningText,
   HvTooltip,
-  HvOverflowTooltip
+  HvOverflowTooltip,
+  theme
 } from "@hitachivantara/uikit-react-core";
 
 import {
@@ -32,28 +32,29 @@ import PropTypes from "prop-types";
 import { HvButtonWrapper, HvInputWrapper, HvDropdownWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
+import { css } from "@emotion/css";
 
-const useStyles = makeStyles((theme) => ({
-  autoBindContainer: {
+const styles = {
+  autoBindContainer: css({
     display: "flex",
     justifyContent: "end",
-  },
-  autoBindButton: {
+  }),
+  autoBindButton: css({
     margin: "5px 8px 0px 10px",
-    border: `1px solid ${theme.hv.palette.accent.acce1}`,
+    border: `1px solid ${theme.colors.secondary}`,
     width: "117px"
-  },
-  IconStyle: {
+  }),
+  IconStyle: css({
     margin: "0px 5px",
-  },
-  displayFirstTable: {
+  }),
+  displayFirstTable: css({
     display: "flex",
     flexDirection: "column",
     width: "100%",
     height: 440,
     marginBottom: 10,
-  },
-  displayItems: {
+  }),
+  displayItems: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -65,46 +66,46 @@ const useStyles = makeStyles((theme) => ({
         visibility: "visible",
       },
     },
-  },
-  displayName: {
-    "& .HvTypography-normalText": {
+  }),
+  displayName: css({
+    "& .HvTypography-body": {
       marginLeft: 10,
     },
-  },
-  rightBase: {
+  }),
+  rightBase: css({
     width: "55%",
     height: 34,
-  },
-  rightBaseBorder: {
+  }),
+  rightBaseBorder: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
-    border: `1px solid ${theme.hv.palette.atmosphere.atmo3}`,
+    border: `1px solid ${theme.colors.atmo3}`,
     borderRadius: 2,
     "&[data-error='true']": {
-      border: `1px solid ${theme.hv.palette.semantic.sema4}`,
+      border: `1px solid ${theme.colors.negative}`,
     },
-  },
-  leftBase: {
+  }),
+  leftBase: css({
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     marginLeft: 3,
     width: 200,
     height: 32,
-  },
-  input: {
+  }),
+  input: css({
     display: "flex",
     flexDirection: "row",
     width: "100%",
     height: 33,
-  },
-  inputStyle: {
+  }),
+  inputStyle: css({
     width: "100%",
     justifyContent: "flex-end",
     marginLeft: 0,
     padding: "2px 7px",
-    color: `${theme.hv.palette.accent.acce1}`,
+    color: theme.colors.secondary,
     "& .HvBaseInput-inputRootFocused": {
       boxShadow: "none",
     },
@@ -122,48 +123,48 @@ const useStyles = makeStyles((theme) => ({
         height: 26,
       },
     },
-  },
-  displayOnHover: {
+  }),
+  displayOnHover: css({
     cursor: "pointer",
     visibility: "hidden",
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
-  },
-  guiUnitStyle: {
+  }),
+  guiUnitStyle: css({
     padding: 2,
     height: 21,
     marginRight: 6,
-  },
-  dropDownStyle: {
+  }),
+  dropDownStyle: css({
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "32px",
     },
-  },
-  singleDropDownStyle: {
+  }),
+  singleDropDownStyle: css({
     "& .HvBaseDropdown-header": {
       border: "none",
       height: "32px",
     },
-  },
-  valueWithoutUnitStyle: {
+  }),
+  valueWithoutUnitStyle: css({
     display: "flex",
     flexDirection: "row",
     width: "100%",
     height: 32,
-  },
-  warningStyle: {
+  }),
+  warningStyle: css({
     marginLeft: 245,
     "& .HvWarningText-topBorder": {
       borderTop: 0,
       margin: 0,
     },
-  },
-  opacityClass: {
+  }),
+  opacityClass: css({
     opacity: "0.5",
-  },
-  bindingBtnStyle: {
+  }),
+  bindingBtnStyle: css({
     textDecoration: "none",
     height: 33,
     width: 33,
@@ -174,39 +175,39 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: "wrap",
     fontSize: "small",
     flex: "auto",
-    background: theme.hv.palette.semantic.sema7,
-  },
-  bindingTextStyles: {
+    background: theme.colors.neutral_20,
+  }),
+  bindingTextStyles: css({
     width: "100%",
-    background: theme.hv.palette.semantic.sema7,
+    background: theme.colors.neutral_20,
     height: "33px",
     textDecoration: "none",
     fontSize: "small",
-    textAlign: "right",
+    textAlign: "-webkit-right",
     paddingTop: "8px",
     paddingRight: "12px"
-  },
-  bindingFontStyle: {
+  }),
+  bindingFontStyle: css({
     fontWeight: "bold",
-    color: theme.hv.palette.atmosphere.atmo5,
-    textAlign: "right",
+    color: theme.colors.secondary_60,
+    textAlign: "-webkit-right",
     paddingRight: 15
-  },
-  bindingInput: {
+  }),
+  bindingInput: css({
     display: "flex",
     flexDirection: "row",
     width: "180px",
     height: 32,
-  },
-  disabledBinding: {
+  }),
+  disabledBinding: css({
     opacity: "0.4",
-  },
-}));
+  }),
+};
 
 const FirstTableSelector = (props) => {
   const { t } = useTranslation();
-  const appStyles = defaultAppStyles();
-  const styling = useStyles();
+  const appStyles = defaultAppStyles;
+  const styling = styles;
   const dispatch = useDispatch();
 
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
@@ -227,7 +228,7 @@ const FirstTableSelector = (props) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} 
        andAccess={DISABLED_ARRESTORS.includes(props?.taskID)}
-       category="ghost"
+       variant="secondaryGhost"
        icon
        onClick={() => bindingIconClickHandler(item)}
        className={
@@ -246,7 +247,7 @@ const FirstTableSelector = (props) => {
       <div className={styling.autoBindContainer}>
         <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} andAccess={isPublished}
           id="autobind-btn"
-          variant="secondary"
+          variant="secondarySubtle"
           className={styling.autoBindButton}
           onClick={() => {
             autoBindClickHandler();
@@ -272,8 +273,8 @@ const FirstTableSelector = (props) => {
                 {item.displayName}
               </HvTypography>
               <div style={{ visibility: "hidden" }}>
-                <Favorite iconSize="S" style={{ margin: 2 }} />
-                <Info iconSize="S" style={{ margin: 2 }} />
+                <Favorite size="S" style={{ margin: 2 }} />
+                <Info size="S" style={{ margin: 2 }} />
               </div>
             </div>
             <div className={styling.rightBase}>

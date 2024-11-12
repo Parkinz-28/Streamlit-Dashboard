@@ -1,14 +1,58 @@
 import React from "react";
-import { makeStyles } from "@mui/styles";
 import {
   HvPanel,
   HvLoading,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
+import { css } from "@emotion/css";
+
+const styles = {
+  panelRoot: css({
+    position: "fixed",
+    bottom: 0,
+    height: "calc(100% / 2.5)",
+    padding: 0,
+    margin: "8px 0px 0px 0px",
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+    width: "100%",
+  }),
+  expanded: css({
+    height: "calc(100vh - 111px)",
+    "@media (max-width: 900px)":{
+      height: "calc(100vh - 159px)",
+    },
+  }),
+  expandedWithBanner: css({
+    height: "calc(100vh - 163px)",
+    "@media (max-width: 900px)":{
+      height: "calc(100vh - 211px)",
+    },
+  }),
+  loader: css({
+    height: "calc(100% - 48px)",
+  }),
+  executionStatusBorder: css({
+    backgroundColor: theme.colors.secondary,
+    height: 3,
+  }),
+  publishBorder: css({
+    backgroundColor: theme.colors.positive,
+    height: 3,
+  }),
+  table: css({
+    width: "100%"
+  }),
+  outdatedStatusBorder: css({
+    backgroundColor: theme.colors.warning,
+    height: 3,
+  }),
+};
 
 function GatorTaskControlPanelView(props) {
   const {
@@ -34,54 +78,7 @@ function GatorTaskControlPanelView(props) {
     handleAutoBindResponse
   } = useGatorTaskControlPanel(props);
 
-  const useStyles = makeStyles((theme) => ({
-    panelRoot: {
-      position: "fixed",
-      bottom: 0,
-      height: "calc(100% / 2.5)",
-      padding: 0,
-      margin: "8px 0px 0px 0px",
-      borderTopLeftRadius: 4,
-      borderTopRightRadius: 4,
-      width: "100%",
-    },
-    expanded: {
-      height: "calc(100vh - 111px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 159px)",
-      },
-    },
-    expandedWithBanner:{
-      height: "calc(100vh - 163px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 211px)",
-      },
-    },
-    loader: {
-      height: "calc(100% - 48px)",
-    },
-    executionStatusBorder: {
-      backgroundColor: `${theme.hv.palette.accent.acce1}`,
-      height: 3,
-    },
-    publishBorder: {
-      backgroundColor: `${theme.hv.palette.semantic.sema48}`,
-      height: 3,
-    },
-    table: {
-      width: "100%"
-    },
-    outdatedStatusBorder:{
-      backgroundColor: `${theme.hv.palette.semantic.sema3}`,
-      height: 3,
-    },
-    obsoleteVersionText: {
-      fontSize: 10,
-      color: theme.hv.palette.semantic.sema4
-    },
-  }));
-
-  const classes = useStyles();
+  const classes = styles;
   let statusBorderStyle = (nodeType) => {
     switch(nodeType){
       case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
