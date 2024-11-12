@@ -42,7 +42,7 @@ function AddRowsColumns({
   const [openNewParaView, setOpenNewParaView] = useState(false);
   const [dataType, setDataType] = useState([]);
 
-  const [getParameterDataType, { data }] = useLazyQuery(
+  const [getParameterDataType] = useLazyQuery(
     GET_PARAMETER_DATA_TYPE,
     {
       fetchPolicy: "no-cache",
@@ -122,5 +122,6 @@ AddRowsColumns.propTypes = {
   setOpenNewDataView: PropTypes.func,
   getUpdatedDataForIntegrator: PropTypes.func,
   studyId: PropTypes.number,
-  setPanelToggle: PropTypes.func
+  setPanelToggle: PropTypes.func,
+  pulledStatus: PropTypes.string
 }

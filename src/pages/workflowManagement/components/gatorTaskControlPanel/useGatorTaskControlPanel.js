@@ -41,7 +41,7 @@ const useGatorTaskControlPanel = (props) => {
   const [studyId, setStudyId] = useState(0);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
-  const [showVersion, setShowVersion] = useState(false);
+  const [showVersion, setShowVersion] = useState({});
   const [studyName, setStudyName] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 

@@ -123,7 +123,8 @@ isPublishedOutdated,
 releaseStatus,
 handleExpandPanel,
 autoBindClickHandler,
-panelToggle, setPanelToggle
+panelToggle, 
+setPanelToggle
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -486,6 +487,7 @@ GatorPanelHeader.propTypes = {
   showVersion: PropTypes.shape({
     version_num: PropTypes.string
   }),
+  studyId: PropTypes.number,
   isPublishedOutdated: PropTypes.bool,
   handleUpdatePulledData: PropTypes.func,
   highlightVersionText: PropTypes.string,
@@ -494,6 +496,7 @@ GatorPanelHeader.propTypes = {
   renderIcon: PropTypes.string,
   handlePublishDialog: PropTypes.func,
   panelToggle: PropTypes.bool,
+  setPanelToggle: PropTypes.func,
   handleExpandPanel: PropTypes.func,
   handlePanelClose: PropTypes.func,
   onDownloadClick: PropTypes.func,

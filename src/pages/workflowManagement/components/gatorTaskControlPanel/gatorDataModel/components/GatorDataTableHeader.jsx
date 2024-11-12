@@ -2,7 +2,7 @@
 import React from "react";
 import { ICONS } from "@assets/icons/icons";
 import PropTypes from "prop-types";
-import { HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { HvButtonWrapper, HvDropDownMenuWrapper } from "@core/controls/Wrappers";
 import DeleteIcon from "@pages/workflowManagement/components/gatorTaskControlPanel/gatorDataModel/DeleteIcon.jsx";
 import { useSelector, useDispatch } from "react-redux";
@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { deleteColumn } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice.js";
 import { displayAutoBind } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { css } from '@emotion/css';
-import { theme } from "@hitachivantara/uikit-react-core";
 
 const styles = {
   firstColumn: css({
@@ -148,5 +147,5 @@ export default React.memo(GatorDataTableHeader);
 
 GatorDataTableHeader.propTypes = {
   readOnly: PropTypes.bool.isRequired,
-  autoBindClickHandler: PropTypes.func.isRequired,
+  handleAutoBindResponse: PropTypes.func.isRequired,
 };

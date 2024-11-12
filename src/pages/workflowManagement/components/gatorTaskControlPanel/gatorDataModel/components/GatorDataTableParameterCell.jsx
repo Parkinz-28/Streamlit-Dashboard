@@ -2,6 +2,7 @@ import React from "react";
 import {
   HvTypography,
   HvTooltip,
+  theme
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { useSelector, useDispatch } from "react-redux";
@@ -12,7 +13,6 @@ import { AccessData, AccessType } from "@core/controlAccessIds";
 import { deleteRow } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice.js";
 import PropTypes from "prop-types";
 import { css } from '@emotion/css';
-import { theme } from "@hitachivantara/uikit-react-core";
 
 const styles = {
   parameterDisplayName: css({
