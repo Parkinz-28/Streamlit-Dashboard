@@ -408,7 +408,7 @@ const PredefinedTemplatesPopup = (props) => {
                                   : classes.publicFlag
                               }`}
                             >
-                              <HvTypography>
+                              <HvTypography id={value.template_id + '_' + value.status}>
                                 {value.status}
                               </HvTypography>
                             </div>

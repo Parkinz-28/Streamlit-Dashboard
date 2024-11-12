@@ -413,6 +413,7 @@ const WorkspaceDrawer = (props) => {
                                     ></img></div>
                                   }
                                   onDragStart={(event) => {
+                                    getTaskIcon(insideData?.node_icons )
                                     props.setDropDownOpen(false);
                                     props.setDropDownOpenHeader(false);
                                     event.dataTransfer.setData("text/plain", "");
