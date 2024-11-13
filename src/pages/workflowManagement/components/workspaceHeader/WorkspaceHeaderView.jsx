@@ -196,16 +196,7 @@ const styles = {
   }),
   publishButton: css({
     width: 100,
-    backgroundColor: theme.colors.positive,
-    "&:hover": {
-      backgroundColor: theme.colors.positive,
-    },
-    "&:active": {
-      backgroundColor: theme.colors.positive,
-    },
-    "&:focus": {
-      backgroundColor: theme.colors.positive,
-    },
+    flex: "0 0 auto"
   }),
   publishedButton: css({
     width: 100,
@@ -553,7 +544,7 @@ const WorkspaceHeaderView = (props) => {
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
         <HvGrid container>
-          <HvGrid item xs={12} md={4} lg={4} zeroMinWidth>
+          <HvGrid item xs={12} md={5} lg={4} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
               <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs} >
                 <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
@@ -582,7 +573,7 @@ const WorkspaceHeaderView = (props) => {
               </Breadcrumbs>
             </div>
           </HvGrid>
-          <HvGrid item xs={12} md={8} lg={8}>
+          <HvGrid item xs={12} md={7} lg={8}>
             <div className={classes.workspaceDetailsRight}>
               {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
@@ -656,6 +647,7 @@ const WorkspaceHeaderView = (props) => {
                       andAccess={showTemplatePopup || isCanvasLocked}
                       startIcon={<Deploy color="atmo1" />}
                       id={"publish-study-btn"}
+                      className={classes.publishButton}
                       variant="positive"
                       aria-label="Play"
                       onClick={handlePublishDialog}
