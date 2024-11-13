@@ -16,7 +16,6 @@ import { setAggregatorPanelDirty } from '@pages/workflowManagement/components/ga
 import { CONTEXT_UPDATE_STATUS } from "@core/services/dataService/workSpace/subscription";
 import { GET_LAST_CANVAS_SEEN, GETNODENAME } from "@core/services/dataService/workSpace/queries";
 import { useSearchParams } from 'react-router-dom';
-import { setOpenTaskUpgradeDialog } from "./store/taskUpgradeSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { openProjectHistoryDialog, setOpenCanvasHistoryView, setCanvasData, setCanvasResponse, setCanvasInitialData, setCanvasLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
 import { createSelector } from "@reduxjs/toolkit";
@@ -45,7 +44,7 @@ const useWorkspaceHeader = (props) => {
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
   const updatedAt = useSelector((store) => store.workSpaceSaveInfo.workspaceUpdatedAt);
   const [ getNodeDetails ] = useLazyQuery(GETNODENAME, { fetchPolicy: 'network-only' });
- 
+  const [openTaskUpgradeDialog, setOpenTaskUpgradeDialog] = useState(false);
   const invalidTaskDuplicateNodes = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.invalidTaskDuplicateNodes
   );
@@ -329,7 +328,7 @@ const useWorkspaceHeader = (props) => {
         handleConfirmationPopUp();
         break;
       case NODE_UPGRADE:
-        dispatch(setOpenTaskUpgradeDialog(true))
+        setOpenTaskUpgradeDialog(true);
         break;
       default: break;
     }
@@ -487,7 +486,9 @@ const useWorkspaceHeader = (props) => {
     showVersionPopup,
     autoUpdateTime: latestUpdatedWorkspaceTime?.workspace[0]?.workspace_updated_at?.updated_at,
     isWorkSpaceInitialized,
-    isNodeUpgradeAvailable: latestUpdatedWorkspaceTime?.workspace[0]?.any_changes
+    isNodeUpgradeAvailable: latestUpdatedWorkspaceTime?.workspace[0]?.any_changes,
+    openTaskUpgradeDialog,
+    setOpenTaskUpgradeDialog
   };
 }
 export default useWorkspaceHeader;

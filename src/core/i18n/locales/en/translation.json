@@ -657,11 +657,11 @@
   "RequestAccessToGridStar": "request access to GridStar",
   "RoleDescriptionErrorMsg": "Role Description must be between 1 and 50 characters long.",
   "MemberModified": "Member modified",
-  "TaskUpgrade": "Task upgrades available",
-  "TaskUpgradeMsg": "Upgrading tasks might cause data loss, for example if the new version has removed parameters or changed data type. Refer to release notes for more information.",
+  "NodeUpgrade": "Node upgrades",
+  "NodeUpgradeMsg": "Upgrading task instances and aggregators might cause data loss, for example if the new version has removed parameters or changed data type. Refer to release notes for more information.",
   "ReleaseNote": "Release notes",
   "Upgrade": "Upgrade",
-  "TaskInstances": "task instances",
+  "TaskInstance": "{{count}} task instance{{plural}}",
   "RemovedMember" : " Removed Member",
   "MemberLeft" : "Left the project",
   "NoResultsFound": "no results",
@@ -711,5 +711,8 @@
   "MMnTSearchEmptyMessage" : "Your search \"{{searchText}}\" did not match any results",
   "NoResultMessage": "No results, try adjusting your search or filters.",
   "WhatsNew": "What's new",
-  "AddSources": "Add Sources"
+  "AddSources": "Add Sources",
+  "WillBeDeleted": "- will be deleted",
+  "WillBeAdded": "- will be added",
+  "StationInstance": "{{count}} instance{{plural}} (one per station)"
 }

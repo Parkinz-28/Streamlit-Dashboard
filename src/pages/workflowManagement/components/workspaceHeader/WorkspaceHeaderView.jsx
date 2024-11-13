@@ -350,7 +350,9 @@ const WorkspaceHeaderView = (props) => {
     autoUpdateTime,
     invalidTaskDuplicateNodes,
     isWorkSpaceInitialized,
-    isNodeUpgradeAvailable
+    isNodeUpgradeAvailable,
+    setOpenTaskUpgradeDialog,
+    openTaskUpgradeDialog
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -749,7 +751,7 @@ const WorkspaceHeaderView = (props) => {
           studyID={props.studyId}
         />
       )}
-      <TaskUpgrade/>
+      {openTaskUpgradeDialog && <TaskUpgrade open={openTaskUpgradeDialog} setOpenTaskUpgradeDialog={setOpenTaskUpgradeDialog}/>}
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}
