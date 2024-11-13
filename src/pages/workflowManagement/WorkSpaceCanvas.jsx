@@ -164,7 +164,7 @@ const WorkSpaceCanvas = (props) => {
         }
     };
     return (
-        <>
+        <ReactFlowProvider>
             {workspaceloading ? (
                 <HvLoading className={classes.loaderContainerPostion} />
             ) : (
@@ -197,7 +197,6 @@ const WorkSpaceCanvas = (props) => {
                                 setDropDownOpen={setDropDownOpenHeader}
                                 onHomeClick={redirectToHome}
                             />
-                        <ReactFlowProvider>
                             
                         <div className={classes.wrapperStyle}>
 
@@ -305,7 +304,6 @@ const WorkSpaceCanvas = (props) => {
                                     />
                                 )}
                             </div>
-                        </ReactFlowProvider>
                         {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
@@ -352,7 +350,7 @@ const WorkSpaceCanvas = (props) => {
                     />
                 )
             }
-        </>
+        </ReactFlowProvider>
     );
 };
 
