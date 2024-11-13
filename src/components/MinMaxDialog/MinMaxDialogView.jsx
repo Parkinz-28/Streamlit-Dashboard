@@ -78,7 +78,6 @@ const styles = {
     borderBottom: `3px solid ${theme.colors.atmo2}`,
   }),
   dropDownContainer: css({
-    marginBottom: "8px",
     paddingRight: "4px"
   }),
   dataAccordionTable: css({
@@ -164,7 +163,6 @@ const styles = {
     flexFlow: "column",
   }),
   dropDown: css({
-    height: "110px",
     paddingLeft: "16px",
     paddingRight: "16px"
   }),
@@ -195,7 +193,8 @@ const styles = {
   titleSearchSection:css({
     minHeight: '32px',
     alignItems: 'center',
-    marginBottom:'8px'
+    marginBottom:'8px',
+    marginTop:'16px'
   })
 };
 
