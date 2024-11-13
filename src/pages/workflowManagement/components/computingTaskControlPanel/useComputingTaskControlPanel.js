@@ -200,6 +200,7 @@ const useComputingTaskControlPanel = (props) => {
   }, [currentStatus, controlPanelData]);
   
   useEffect(() => {
+    setExecutionStatus(taskExecutionStatus.New);
     if(taskInstanceId == parseInt(taskInstanceId)){
       getTaskDetailsInOut();
       dispatch(setTaskComponentName(""));
