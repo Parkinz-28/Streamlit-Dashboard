@@ -9,7 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
 import { css } from "@emotion/css";
-import { AGGREGATOR, TASK, TSE_ICON_PREFIX, COLLECTOR, MERGER, STAIONINSTANCED } from "@core/constants";
+import { AGGREGATOR, TSE_ICON_PREFIX, COLLECTOR, MERGER, STAIONINSTANCED } from "@core/constants";
 import PropTypes from "prop-types";
 
 const styles = {
@@ -44,20 +44,20 @@ const TaskUpgradeNodeList = (props) => {
     switch (nodeType) {
       case AGGREGATOR[1]:
         return <img alt={nodeType} src={ICONS.AGGICON} className={styling.aggIcon}/>;
-      case TASK:
-        return <img alt={nodeType} src={ICONS.COMPUTINGTASK} />;
       case TSE_ICON_PREFIX: 
         return <img alt={nodeType} src={ICONS.TSEICON}/>;
       case COLLECTOR:
         return <img alt={nodeType} src={ICONS.COLLECTORCUSTOM}/>;
       case MERGER:
         return <img alt={nodeType} src={ICONS.MERGERCUSTOM}/>;
+      default: 
+        return <img alt={nodeType} src={ICONS.COMPUTINGTASK} />;
     }
   };
 
   return (
     <HvListContainer>
-      {props?.tasks.map((task, index) => {
+      {props?.tasks.map((task) => {
         const taskInstance = t("TaskInstance",{count:task.count, plural:+ task?.count > 1 ? 's' : ""});
         const stationInstance = t("StationInstance",{count:task.count, plural:task.count > 1 ? 's' : ''});
         return (
@@ -71,7 +71,7 @@ const TaskUpgradeNodeList = (props) => {
                 }}
               />
               {taskNodeIcon(task.type)}
-              <HvTypography>{task?.name + " " + `v${task?.latest_version}`}</HvTypography>
+              <HvTypography>{task?.name + " " + `v${task?.latest_version} ${ task.latest_revision !== undefined && task.latest_revision !== null? t("RevisionNumber",{number:task.latest_revision}) :""}`}</HvTypography>
               {task.release_notes && (
                 <HvTypography
                   variant="label"

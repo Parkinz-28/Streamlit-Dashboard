@@ -49,6 +49,7 @@ query GetStudyResourceGroups($study_id: Int!) {
       filter_type
       node_icons
       default_status
+      revision
       __typename
     }
     __typename

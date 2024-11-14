@@ -698,3 +698,4 @@ export const DISCONTINUE_TABLE = "discontinue_tables";
 export const COLLECTOR = "COLLECTORCUSTOM";
 export const MERGER = "MERGERCUSTOM";
 export const STAIONINSTANCED = "StationInstanced";
+export const MAX_TASK_DRAWER_NAME_LENGTH = 23;

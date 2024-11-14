@@ -23,6 +23,7 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
+  MAX_TASK_DRAWER_NAME_LENGTH
 } from "@core/constants";
 import { css } from '@emotion/css';
 
@@ -243,6 +244,9 @@ const styles = {
     width: "calc(98vh / 2)",
     paddingTop: "16px"
   }),
+  longTaskNames:css({
+    width:150
+  })
 };
 
 const WorkspaceDrawer = (props) => {
@@ -432,7 +436,7 @@ const WorkspaceDrawer = (props) => {
                                 >
                                   <div className={classes.rapNameVersion}>
                                     <HvTypography component="span"
-                                      className={`${classes.taskName}`}
+                                      className={`${classes.taskName} ${insideData.task_name?.length > MAX_TASK_DRAWER_NAME_LENGTH && classes.longTaskNames}`}
                                     >
                                       <HvOverflowTooltip data={insideData.task_name
                                             ? insideData.task_name
@@ -447,7 +451,7 @@ const WorkspaceDrawer = (props) => {
                                       insideData?.task_type === INTEGRATOR[1]
                                         ? ""
                                         : insideData.version
-                                        ? `${"v"}${insideData.version}`
+                                        ? `${"v"}${insideData.version} ${t("RevisionNumber",{number:insideData.revision})}`
                                         : t("NoTaskFound")}{" "}
                                     </HvTypography>
                                   </div>
