@@ -30,6 +30,7 @@ import ExportGatorTableToExcel from "../dialog/ExportGatorTableToExcel";
 import PanelHeaderDetails from "./components/PanelHeaderDetails";
 import AddRowsColumns from "./components/AddRowsColumns";
 import AutoBindAndFormulas from "./components/AutoBindAndFormulas";
+import ReleaseNotesView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/PublishModel/ReleaseNotesView"
 import { setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { setOpenTaskHistoryView } from "@components/HistoryDialog/store/projectHistorySlice";
 import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
@@ -124,7 +125,8 @@ releaseStatus,
 handleExpandPanel,
 autoBindClickHandler,
 panelToggle, 
-setPanelToggle
+setPanelToggle,
+handleConfirmationModal
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -201,7 +203,7 @@ setPanelToggle
 
   const handlePanelClose = () => {
     if (isAggregatorPanelDirty === true && !outdatedPopup) {
-      props.handleConfirmationModal();
+      handleConfirmationModal();
       dispatch(setIsAddOrDeleteCol(false));
     }
     else {
@@ -468,16 +470,9 @@ setPanelToggle
 export default React.memo(GatorPanelHeader);
 
 GatorPanelHeader.propTypes = {
-  selectedTaskNodeDetails: PropTypes.shape({
-    type: PropTypes.string,
-    data: PropTypes.shape({
-      label: PropTypes.string
-    })
-  }),
   isLoading: PropTypes.bool,
   unEditable: PropTypes.bool,
   readOnly: PropTypes.bool,
-  isAggregator: PropTypes.bool,
   toggleEdit: PropTypes.func,
   isViewerRole: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
@@ -489,17 +484,11 @@ GatorPanelHeader.propTypes = {
   }),
   studyId: PropTypes.number,
   isPublishedOutdated: PropTypes.bool,
-  handleUpdatePulledData: PropTypes.func,
-  highlightVersionText: PropTypes.string,
   pulledVersion: PropTypes.string,
   releaseStatus: PropTypes.string,
-  renderIcon: PropTypes.string,
-  handlePublishDialog: PropTypes.func,
   panelToggle: PropTypes.bool,
   setPanelToggle: PropTypes.func,
   handleExpandPanel: PropTypes.func,
-  handlePanelClose: PropTypes.func,
-  onDownloadClick: PropTypes.func,
   autoBindClickHandler: PropTypes.func,
   handleConfirmationModal: PropTypes.func
 };

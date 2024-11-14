@@ -124,6 +124,7 @@ function GatorTaskControlPanelView(props) {
             autoBindClickHandler={autoBindClickHandler}
             handleExpandPanel={handleExpandPanel}
             panelToggle={panelToggle} 
+            handleConfirmationModal={props.handleConfirmationModal}
           />
           {isLoading ? (
             <HvLoading className={classes.loader} />

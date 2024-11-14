@@ -12,6 +12,7 @@ import {
   ARROWUP,
   FLOAT,
   ALIAS_START, ALIAS_END,
+  NULL
 } from "@core/constants";
 import { resolveAlias, isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { updatevalues } from "../../store/gatorSlice";
@@ -533,7 +534,7 @@ function GatorTableCell({
     }else {
         return parseFloat(sourceParamValue);
     }
-}
+  }
 
   const boundDataCallBack = (
     boundpath,
@@ -543,54 +544,54 @@ function GatorTableCell({
     origin,
     setButtonLoader,
     name
-) => {
+  ) => {
     const isInvalidValue = isNaN(sourceParamValue) && sourceParamValue !== EMPTY_VAL && !isVectorValidationRequired && currentParam?.value_type === FLOAT;
     if (isInvalidValue) {
-        displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
-        setButtonLoader(false);
+      displayErrorSnackBar(t("BindingDataTypeErrorMsg"));
+      setButtonLoader(false);
     }
-    else{
-    let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-    const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+    else {
+      let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
+      const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
 
-    let metaDataKey = getMetaDataKey(inputMetaDataDetails);   
-     
-    if (allBindingKeys && editBindingKey) {
+      let metaDataKey = getMetaDataKey(inputMetaDataDetails);
+
+      if (allBindingKeys && editBindingKey) {
         allBindingKeys.forEach((data) => {
-            if (data === editBindingKey) {
-                metaDataKey = data
-            }
+          if (data === editBindingKey) {
+            metaDataKey = data
+          }
         })
-    }
+      }
 
-    const aliasesData = {
-        name:name,
+      const aliasesData = {
+        name: name,
         sourceNodeId: parseInt(sourceNodeId),
         path: boundpath,
         sourceValue: aliasesSourceValue(sourceParamValue),
         origin: origin,
         sourceUnit: sourceParamUnitValue,
         valueType: currentParam?.value_type
-    };
-    
-    const newValue = {
+      };
+
+      const newValue = {
         value: `[[${metaDataKey}]]`
-    };
-    setButtonLoader(false);
-    dispatch(
+      };
+      setButtonLoader(false);
+      dispatch(
         updatedBindingValuesinAggIntTable([{
-            groupKey: colAndRow,
-            param: currentParam,
-            value: newValue,
-            metaDataKey: metaDataKey,
-            aliasesData: aliasesData,
-            isVectorValidationRequired: isVectorValidationRequired,
+          groupKey: colAndRow,
+          param: currentParam,
+          value: newValue,
+          metaDataKey: metaDataKey,
+          aliasesData: aliasesData,
+          isVectorValidationRequired: isVectorValidationRequired,
         }])
-    );
-    setOpenDataBindingDialog(false);
-    setUnitValue([]);
+      );
+      setOpenDataBindingDialog(false);
+      setUnitValue([]);
     }
-};
+  };
 
   /*
   * handle keydown event, change focus to input field of prev / next row
