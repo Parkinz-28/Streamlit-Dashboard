@@ -259,7 +259,8 @@ const PredefinedTemplatesPopup = (props) => {
       fontSize: "10px",
       lineHeight: "13.62px",
       fontWeight:"600",
-      alignSelf:"flex-end"
+      alignSelf:"flex-end",
+      display: "block"
     }),
     tooltipValue: css({
       maxHeight: "250px",
@@ -385,7 +386,7 @@ const PredefinedTemplatesPopup = (props) => {
                     <HvCard
                       className={classes.cardStyle}
                       bgcolor={theme.colors.atmo2}
-                      id={value.template_id}
+                      id={"template_" + value.template_id}
                       selected={selectedTemplate === value.template_id}
                       key={value.template_id}
                       onClick={(e) => {

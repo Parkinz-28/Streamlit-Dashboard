@@ -60,12 +60,9 @@ const ContextMenu = (props) => {
 
   const styles = {
     dropdown: css({
-      "& .HvButton-icon": {
+      "& .HvBaseDropdown-inputExtensionOpen": {
         visibility: "hidden",
       },
-      "& .HvDropDownMenu-container": {
-        visibility: "hidden",
-      }
     }),
     disableRightClick:css({
       /* Added CSS to hide the right click option on canvas */
@@ -74,13 +71,20 @@ const ContextMenu = (props) => {
       },
       "& .HvBaseDropdown-anchor":{
        width:'0px'
-      }
+      },
+      "& .HvButton-root": {
+        visibility: "hidden",
+      },
     }),
     baseContainer: css({
       "& .HvPanel-root": {
         minWidth:"200px",
         borderRadius:"4px"
-      }
+      },
+      "& .HvBaseDropdown-inputExtensionOpen": {
+        visibility: "hidden",
+      },    
+      zIndex: "1"
     }),
     fontSizeSmall: css({
         fontSize: "12px",
@@ -296,7 +300,7 @@ const ContextMenu = (props) => {
           keepOpened={true}
           classes={{ 
             baseContainer: classes.baseContainer,
-            root: rootClass 
+            menuList: rootClass 
           }}          
           dataList={nodeDataList}
           onContainerCreation={() => {}}

@@ -304,7 +304,7 @@ const WorkspaceDrawer = (props) => {
               <div className={classes.headerStyle}>
                 <div className={classes.headerContent}>
                   <div className={classes.iconStyleHeader} >
-                    <img alt='' src={ICONS.COMPUTINGTASK} />
+                    <img alt='' src={ICONS.COMPUTINGTASK} draggable={false}/>
                   </div>
                   <HvTypography variant="xxsTitle" className={classes.headingStyle}>
                     {t("TaskDrawer")}

@@ -271,7 +271,7 @@ const WorkSpaceCanvas = (props) => {
                                                         disabled = {drawerButton}
                                                         id = "open-node-drawer"
                                                     >
-                                                        <div><img alt='drawerIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} /></div>
+                                                        <div><img alt='drawerIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK}  draggable={false}/></div>
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}
