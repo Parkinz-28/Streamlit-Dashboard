@@ -270,7 +270,7 @@ const MinMaxDialogView = (props) => {
           >
             <HvGrid container spacing={0}>
               <HvGrid item md={12} lg={12} xl={12}>
-                <HvTypography variant="highlightText">
+                <HvTypography variant="label">
                   {" "}
                   {group.displayName}
                 </HvTypography>

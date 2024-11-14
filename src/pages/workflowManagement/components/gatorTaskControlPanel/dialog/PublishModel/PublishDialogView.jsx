@@ -63,18 +63,6 @@ const styles = {
     marginRight: "10px",
     display: "flex",
   }),
-  publishPreliminary: css({
-    backgroundColor: theme.colors.positive,
-    "&:hover": {
-      backgroundColor: theme.colors.positive,
-    },
-    "&:active": {
-      backgroundColor: theme.colors.positive,
-    },
-    "&:focus": {
-      backgroundColor: theme.colors.positive,
-    },
-  }),
   textArea:css({
     "& .HvBaseInput-inputRootFocused":{
       border:"none",
@@ -178,8 +166,7 @@ const PublishDialogView = (props) => {
             <HvButtonWrapper {...AccessData.resultSwitchToggel}
               id="Submit"
               type="submit"
-              className={styling.publishPreliminary}
-              variant="primary"
+              variant="positive"
             >
               <Deploy color={"atmo1"} />
               {!publishApproveToggle

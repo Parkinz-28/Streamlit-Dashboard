@@ -16,8 +16,7 @@ import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import useBannerDashboard from "./useBannerDashboard";
-import { Info, Forwards, Home } from "@hitachivantara/uikit-react-icons";
-import { ICONS } from "@assets/icons/icons";
+import { Info, Forwards, Home, Settings } from "@hitachivantara/uikit-react-icons";
 import { parseStatus, parseStatusMessage } from "@pages/Utilities/banner.utils";
 import { DEFAULT } from "@core/constants";
 import { css } from "@emotion/css";
@@ -295,10 +294,8 @@ const BannerDashboardPage = (props) => {
                       variant="highlight"
                       id={"banner-settings"}
                     >
-                      <img
+                      <Settings
                       id="gridstar-setting-logo"
-                      src={ICONS.GRIDSTARSETTING}
-                      alt=""
                     />
                       {t("BannerSettings")}
                     </HvTypography>

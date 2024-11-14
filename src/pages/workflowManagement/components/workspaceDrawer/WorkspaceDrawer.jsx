@@ -223,7 +223,7 @@ const styles = {
     paddingRight: "4px"
   }),
   rapNameVersion: css({
-    display: "flex"
+    display: "flex",
   }),
   headingStyle: css({
     marginLeft: 8,

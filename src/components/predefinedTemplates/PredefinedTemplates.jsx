@@ -368,7 +368,7 @@ const PredefinedTemplatesPopup = (props) => {
                   >
                     <HvTypography
                       id={"blank-canvas-text"}
-                      variant="highlightText"
+                      variant="label"
                     >
                       {t("BlankCanvas")}
                     </HvTypography>
@@ -437,12 +437,12 @@ const PredefinedTemplatesPopup = (props) => {
                         <div className={classes.cardContentStyle}>
                           <HvTypography
                             id={value.template_name.replaceAll(" ","_")}
-                            variant="highlightText"
+                            variant="label"
                             className={classes.templateName}
                           >
                              {!value?.is_compatible && (
                           <HvTypography
-                            variant="highlightText"
+                            variant="label"
                             className={classes.partlyCompatible}
                           >
                             {t("PartialyCompatible")}

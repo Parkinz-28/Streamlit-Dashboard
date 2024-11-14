@@ -59,7 +59,7 @@ const AutoBindTarget = (props) => {
                         <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
                             andAccess={sourceSuggestions.length === 0}
                             singleSelectionToggle={false}
-                            maxHeight={180}
+                            height={180}
                             placeholder={t("Select_Column")}
                             className={classes.dropdownColumn}
                             id={"target-column"}

@@ -248,7 +248,7 @@ const NewParameterView = (props) => {
             control={control}
             render={({ field: { name } }) => (
               <HvDropdownWrapper {...AccessData.inputPanelAccess} 
-                maxHeight={200}
+                height={200}
                 name={name}
                 values={dropdownValues?.map((item) => {
                   return {

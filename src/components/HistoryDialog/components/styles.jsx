@@ -369,7 +369,7 @@ oldStateStyle: css({
   padding: "2px 4px 2px 4px",
   backgroundColor: theme.colors.atmo3
 }),
-contentStyle:css({
+contentStyle: css({
   marginLeft: "0px",
   paddingRight: "0px"
 }),

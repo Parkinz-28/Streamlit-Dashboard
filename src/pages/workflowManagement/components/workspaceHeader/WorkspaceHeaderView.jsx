@@ -113,7 +113,7 @@ const styles = {
     width:"100%",
     height:"32px",
     "& .MuiBreadcrumbs-li:not(:first-of-type, :last-of-type)" : {
-      maxWidth:"calc(100% - 242px)"
+      maxWidth:"calc(100% - 250px)"
     },
     "& .MuiBreadcrumbs-separator":{
       margin:"0px"
