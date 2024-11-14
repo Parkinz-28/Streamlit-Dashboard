@@ -432,6 +432,9 @@ const WorkspaceHeaderView = (props) => {
       AccessData.saveTemplateLabel.accessId
     );
 
+  const hideNodeUpgrade = (isPublished || isContextOutdated || isProjectArchived ||
+    isWorkspaceOutdated || isEyeCanvasPublished || isCanvasLocked || outdatedPopup);
+
   const disableExportCanvas =
     (workSpaceNodes?.length === 0 ||
       (isWorkSpaceContainsAggIntOnly === 0 &&
@@ -499,7 +502,7 @@ const WorkspaceHeaderView = (props) => {
       icon: <DocExcel color="secondary" />,
       name: EXPORT_CANVAS
     }] : [],
-    ...isNodeUpgradeAvailable ? [{
+    ...isNodeUpgradeAvailable && !hideNodeUpgrade ? [{
       label: <HvTypography id="node-upgrade-label" className={classes.saveTemplateStyle}>{t("NodeUpgradeLabel")}
         <img alt="" src={ICONS.DOT} className={classes.dotIcon}/>
       </HvTypography>,
@@ -635,7 +638,7 @@ const WorkspaceHeaderView = (props) => {
                 keepOpened={false}
                 onContainerCreation={() => { }}
               />
-              {isNodeUpgradeAvailable && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
+              {isNodeUpgradeAvailable && !hideNodeUpgrade && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
               {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv && !outdatedPopup) ? (
                 <>
