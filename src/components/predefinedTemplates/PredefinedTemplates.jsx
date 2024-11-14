@@ -408,7 +408,7 @@ const PredefinedTemplatesPopup = (props) => {
                                   : classes.publicFlag
                               }`}
                             >
-                              <HvTypography id={value.template_id + '_' + value.status}>
+                              <HvTypography id={value.template_id + '_' + value.status.replaceAll(" ","_")}>
                                 {value.status}
                               </HvTypography>
                             </div>
@@ -435,8 +435,7 @@ const PredefinedTemplatesPopup = (props) => {
                        
                         <div className={classes.cardContentStyle}>
                           <HvTypography
-                          
-
+                            id={value.template_name.replaceAll(" ","_")}
                             variant="highlightText"
                             className={classes.templateName}
                           >
