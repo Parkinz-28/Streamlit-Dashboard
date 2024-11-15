@@ -16,10 +16,12 @@ const useNewDataDialog = (props) => {
   const handleVersionCreation = () => {
     dispatch(setShowVersionPopup(true));
     props.setOpenNewDataView(false);
+    handleClose();
   }
 
   const handleOverrideVersion = () => {
     props.getUpdatedDataForIntegrator();
+    handleClose();
   }
 
     // Create version based on current
