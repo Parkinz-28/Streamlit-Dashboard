@@ -16,7 +16,6 @@ import {
 } from "@core/constants";
 import { resolveAlias, isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { updatevalues } from "../../store/gatorSlice";
-import { getParsedValues } from "@core/utilities/dataModelUtilities";
 import {
   Caution,
   DropRightXS
@@ -41,7 +40,7 @@ import { setSelectedNodeDetails,setControlPanelDirty } from "@pages/workflowMana
 import { css } from '@emotion/css';
 import { setAggregatorPanelDirty, updatedBindingValuesinAggIntTable, removeBindingValueInControlPanel } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import useSnackBarService from "@core/utilities/useSnackBarService";
-import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed, getMetaDataKey, getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 
