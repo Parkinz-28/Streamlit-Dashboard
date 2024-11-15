@@ -193,6 +193,11 @@ handleConfirmationModal
     }
   }
 
+
+  /* controlPanelClose() updates the isPanelOpen state in the store to false and hence closing the control panel and
+      during the re-render, the updated value of pulledStatus is used
+  */
+
   const handleUpdatePulledData = () => {
     if (pulledStatus === integratorStatus.Outdated) {
       setOpenNewDataView(true);
