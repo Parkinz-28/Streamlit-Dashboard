@@ -58,6 +58,9 @@ const styles ={
   }),
   warningMsgStyle: css({
     paddingTop: 20
+  }),
+  disableBtn: css({
+    backgroundColor: "unset !important"
   })
 };
 
@@ -93,6 +96,7 @@ const MmntArresterInitialButton = ({
     const tableIconSrc = isProjectArchived || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
     const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
     const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore.canvas.selectedNode.possibleSources.length === 0) ;
+    const isDisabled = !hasAccess || isAddParameterBtnDisabled;
     
     let buttonProps;
       switch (true) {
@@ -106,7 +110,7 @@ const MmntArresterInitialButton = ({
           iconAlt: t("AddParameterIconAlt"),
           className: classes.buttonsGroup,
           label: t("AddParameters"),
-          disabled: !hasAccess || isAddParameterBtnDisabled,
+          disabled: isDisabled
         };
          break;
         case isGenerateTableButtonVisible: 
@@ -133,11 +137,11 @@ const MmntArresterInitialButton = ({
           buttonProps = {
           id: "Index-Match-parameter",
           category:"primarySubtle",
-          iconSrc: !hasAccess || isAddParameterBtnDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
+          iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
           iconAlt: t("AddParameterIconAlt"),
-          className: classes.addButton,
+          className: `${(isDisabled) && classes.disableBtn} ${classes.addButton}`,
           label: t("AddParameters"),
-          disabled: !hasAccess || isAddParameterBtnDisabled,
+          disabled: isDisabled,
         };
           break;
         default:
