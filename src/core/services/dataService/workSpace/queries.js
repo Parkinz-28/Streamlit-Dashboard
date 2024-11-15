@@ -116,10 +116,8 @@ export const GET_WORKSPACE_DETAIL = gql`
     }
 }`
 
-export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
-     $objects: get_task_instance_data_args!)
-    {
-     get_task_instance_data(args: $objects)
+export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int!, $task_instance_id: Int!,$task_id:Int!) {
+  get_task_instance_data(args: {workspace_id: $workspace_id,task_instance_id: $task_instance_id, task_id: $task_id}) 
     {
       workspace_id
       task_instance_id
@@ -141,6 +139,9 @@ export const GET_TASK_DETAILS = gql`query GetTaskInstanceData(
       ts_version:version
       gs_version:revision
     }
+  }
+  possible_sources: fn_get_sources(args: {workspace_id: $workspace_id, task_id: $task_id, task_instance_id: $task_instance_id}) {
+    task_instance_id
   }
   }`
 

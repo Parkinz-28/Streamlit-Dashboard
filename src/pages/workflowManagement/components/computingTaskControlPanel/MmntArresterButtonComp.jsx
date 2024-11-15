@@ -23,7 +23,7 @@ const MmntArresterButtonComp = ({ id, category, disabled, onClick, startIcon, ic
       <HvButton
         id={id}
         variant={category}
-        disabled={disabled}
+        disabled={Boolean(disabled)}
         onClick={onClick}
         startIcon={startIcon}
         className={className}

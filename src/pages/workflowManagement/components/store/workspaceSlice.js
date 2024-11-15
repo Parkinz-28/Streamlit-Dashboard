@@ -82,7 +82,8 @@ const initialState = {
       OutputToggle: false,
       PreviousOutput: {},
       OutputCopy: {},
-      panelNavigationData:[]
+      panelNavigationData:[],
+      possibleSources: {}
     },
     textNode: {
       fontSize: "",
@@ -118,7 +119,7 @@ const initialState = {
   isEyeCanvasPublished: false,
   assetList: [],
   isWorkspaceOutdated: false,
-  isPanelOpen: false
+  isPanelOpen: false,
 };
 
 PropTypes.checkPropTypes(
@@ -544,6 +545,7 @@ export const workspaceSlice = createSlice({
         OutputToggle: false,
         PreviousOutput: {},
         OutputCopy: {},
+        additional_configuration: {}
       };
     },
     setWorkSpaceData: (state, action) => {
@@ -684,6 +686,9 @@ export const workspaceSlice = createSlice({
     },
     controlPanelClose: (state) => {
       state.isPanelOpen = false;
+    },
+    setPossibleSources: (state, action) => {
+      state.canvas.selectedNode.possibleSources = action.payload;
     }
   },
 });
@@ -739,7 +744,8 @@ export const {
   getStatusOfPublishBtnOnCanvasLoad,
   getFileEstimationOnCtrlPanelLoad,
   controlPanelOpen,
-  controlPanelClose
+  controlPanelClose,
+  setPossibleSources,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

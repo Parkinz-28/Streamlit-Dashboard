@@ -2,13 +2,13 @@ import { css } from "@emotion/css";
  
 const styles = {
   addSourceButtonContainer: css({
-    position: "relative",
-    float: "left",
-    width: "100%",
-    height: "80%",
     display: "flex",
+    width: "98%",
+    justifyContent: "center",
+    marginRight: "10px",
     alignItems: "center",
-    justifyContent: "center"
+    flexFlow: "column",
+    height: "82%"
   }),
   addSourceButtonContent: css({
     width: "115px"
@@ -27,6 +27,9 @@ const styles = {
   disable: css({
     opacity: "0.6",
     border: "none"
+  }),
+  warningMsgStyle: css({
+    paddingTop: 20
   })
 };
  

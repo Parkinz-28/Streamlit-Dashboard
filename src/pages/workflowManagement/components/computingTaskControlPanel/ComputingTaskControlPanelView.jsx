@@ -30,7 +30,8 @@ import {
   CTL_PRE_PROCESSING_TASKID,
   MAT_FILES,
   DRAFT_NODE,
-  FILE_PROCESSING
+  FILE_PROCESSING,
+  INDEX_MATCH
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -131,11 +132,10 @@ function ComputingTaskControlPanelView(props) {
     taskName,
     description,
     label,
-    disableMMntAddParameterBtn,
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
-    additionalConfiguration
+    additionalConfigurationDetails
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -590,17 +590,16 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if ((arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId)) && !isLoading && checkNodeStatus) {
+    if (arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}
           modelData={modelData}
-          disableMMntAddParameterBtn={disableMMntAddParameterBtn}
           onAddParameterClick={onAddParameterClick}
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfiguration?.ControlPanelType === FILE_PROCESSING) {
+    } else if (additionalConfigurationDetails?.ControlPanelType === FILE_PROCESSING) {
       return (
         <AddSourcesComponent />
       )
