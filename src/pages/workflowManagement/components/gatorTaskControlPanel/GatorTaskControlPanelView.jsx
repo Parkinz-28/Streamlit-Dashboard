@@ -57,6 +57,7 @@ const styles = {
 function GatorTaskControlPanelView(props) {
   const {
     panelToggle,
+    setPanelToggle,
     isLoading,
     unEditable,
     readOnly,
@@ -124,6 +125,7 @@ function GatorTaskControlPanelView(props) {
             autoBindClickHandler={autoBindClickHandler}
             handleExpandPanel={handleExpandPanel}
             panelToggle={panelToggle} 
+            setPanelToggle={setPanelToggle}
             handleConfirmationModal={props.handleConfirmationModal}
           />
           {isLoading ? (

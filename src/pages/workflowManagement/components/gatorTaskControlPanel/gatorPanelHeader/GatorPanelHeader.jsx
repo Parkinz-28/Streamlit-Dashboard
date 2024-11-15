@@ -23,19 +23,21 @@ import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
 import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
-import { useMutation } from "@apollo/client";
+import { GET_PARAMETER_DATA_TYPE } from "@core/services/dataService/workSpace/queries";
+import { useMutation, useLazyQuery } from "@apollo/client";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import PropTypes from "prop-types";
 import ExportGatorTableToExcel from "../dialog/ExportGatorTableToExcel";
 import PanelHeaderDetails from "./components/PanelHeaderDetails";
-import AddRowsColumns from "./components/AddRowsColumns";
 import AutoBindAndFormulas from "./components/AutoBindAndFormulas";
 import ReleaseNotesView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/PublishModel/ReleaseNotesView"
-import { setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setIsAddOrDeleteCol, openAddEditColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 import { setOpenTaskHistoryView } from "@components/HistoryDialog/store/projectHistorySlice";
 import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
 import { useSearchParams } from 'react-router-dom';
 import { createSelector } from "@reduxjs/toolkit";
+import NewDataDialogView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewDataDialogView";
+import NewParameterView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewParameterView";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { css } from '@emotion/css';
 
@@ -105,7 +107,15 @@ const styles = {
   }),
   obsoleteRocketIcon: css({
     margin: '15px 0 0 5px'
-  })
+  }),
+  controlPanelButtonStyle:css({
+    marginLeft: "5px",
+    marginRight: "5px",
+    border: `1px solid ${theme.colors.secondary}`,
+    "&:first-child": {
+      marginRight: "5px"
+    },
+  }),
 };
 
 function GatorPanelHeader({
@@ -151,6 +161,8 @@ handleConfirmationModal
   const [openPublishDialog, setPublishDialog] = useState(false);
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [openNewDataView, setOpenNewDataView] = useState(false);
+  const [openNewParaView, setOpenNewParaView] = useState(false);
+  const [dataType, setDataType] = useState([]);
 
   const expandParamLabel = searchParams?.get(EXPAND);
   const taskInstanseID = searchParams?.get(ID);
@@ -187,6 +199,7 @@ handleConfirmationModal
     }
     else {
       getUpdatedDataForIntegrator();
+      dispatch(controlPanelClose());
     }
   };
 
@@ -199,6 +212,36 @@ handleConfirmationModal
     }).then((res) => {
       dispatch(setUpdatePullClicked(true));
     })
+  }
+
+  const [getParameterDataType] = useLazyQuery(
+    GET_PARAMETER_DATA_TYPE,
+    {
+      fetchPolicy: "no-cache",
+      onCompleted: (res) => {
+        const fullResponse = {
+          data: res,
+          loading: false,
+          networkStatus: 7,
+          error: null,
+        };
+        setDataType(fullResponse);
+      },
+      onError: (err) => { },
+    }
+  );
+
+  const getDataTypes = () => {
+    getParameterDataType({ fetchPolicy: "network-only" });
+  };
+
+  const addColumnClickHandler = () => {
+    dispatch(openAddEditColumn(""))
+  }
+
+  const addRowClickHandler = () => {
+    getDataTypes();
+    setOpenNewParaView(true)
   }
 
   const handlePanelClose = () => {
@@ -287,14 +330,24 @@ handleConfirmationModal
         )}
         {!isLoading && !readOnly && (
           <>
-            <AddRowsColumns 
-              pulledStatus={pulledStatus}
-              openNewDataView={openNewDataView} 
-              setOpenNewDataView={setOpenNewDataView}
-              getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
-              studyId={studyId} 
-              setPanelToggle={setPanelToggle}
-            />
+            <HvButtonWrapper {...AccessData.inputPanelAccess}
+              id="add-param-btn"
+              onClick={() => { addRowClickHandler() }}
+              variant="secondarySubtle"
+              className={classes.controlPanelButtonStyle}
+              startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
+            >
+              {t("AddParameter")}
+            </HvButtonWrapper>
+            <HvButtonWrapper {...AccessData.inputPanelAccess}
+              id="addColumn-btn"
+              onClick={() => { addColumnClickHandler() }}
+              variant="secondarySubtle"
+              className={classes.controlPanelButtonStyle}
+              startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
+            >
+              {t("AddColumn")}
+            </HvButtonWrapper>
             <HvButton variant="semantic" className={classes.splitter} />
             <AutoBindAndFormulas 
               autoBindClickHandler={autoBindClickHandler}
@@ -447,6 +500,24 @@ handleConfirmationModal
           </HvButton>
         </HvTooltip>
       </div>
+      {openNewDataView && pulledStatus === integratorStatus.Outdated &&
+        <NewDataDialogView
+          openNewDataView={openNewDataView}
+          setOpenNewDataView={setOpenNewDataView}
+          studyId={studyId}
+          getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
+          setPanelToggle={setPanelToggle}
+        />
+      }
+      {openNewParaView &&
+        <NewParameterView
+          openNewParaView={openNewParaView}
+          setOpenNewDataView={setOpenNewDataView}
+          setOpenNewParaView={setOpenNewParaView}
+          dataType={dataType}
+          setDataType={setDataType}
+        />
+      }
       {openExportDialog && (
         <ExportGatorTableToExcel
           openExportDialog={openExportDialog}

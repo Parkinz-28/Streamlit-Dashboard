@@ -88,7 +88,7 @@ function GatorDataTableParameterCell({
         >
           <HvTypography id={`${param.key}${"_"}${"parameter"}`}>
             {nodeType === taskNodeTypes.integrator &&
-              param?.param.targetDisplayName
+              param?.targetDisplayName
               ? param.targetDisplayName
               : param.sourceDisplayName}
           </HvTypography>
