@@ -27,7 +27,8 @@ const styles = {
     "& .HvDialog-paper": {
       width: "100%",
       maxHeight: "90%",
-      maxWidth: '1000px'
+      maxWidth: '1000px',
+      borderRadius: "4px",
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto",
@@ -64,7 +65,8 @@ const styles = {
     padding: 16,
   }),
   themeContainer:css({
-    margin:0
+    margin:0,
+    paddingRight: 16
   })
 };
 

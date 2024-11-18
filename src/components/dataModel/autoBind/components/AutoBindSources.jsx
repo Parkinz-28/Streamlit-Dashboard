@@ -183,7 +183,6 @@ const AutoBindSources = (props) => {
                             return <div key={sourceNode.precedence}>
                                 <div className={classes.flexDisplay}>
                                     <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement} 
-                                        height={180}
                                         placeholder={t("Select_Task")}
                                         className={isSingleDropdown ? classes.singleDropdown : classes.drodownBox}
                                         id={"autoBindNodeTask"}
@@ -255,19 +254,17 @@ const AutoBindSources = (props) => {
                                  </div> )
                                 }
                                 <div >
-                                {sourceNode?.sourceInstance?.type === INTEGRATOR[0] && 
-                                 sourceNode?.sourceInstance?.selectedColumn.length === 0 &&
-                                 <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
-                                height={180}
-                                placeholder={'select column'}
-                                className={classes.columndrodownBox}
-                                id={"column-selection"}
-                                classes={{ rootList: classes.rootDropdown }}
-                                values={columnSuggestionData(sourceNode)}
-                                onChange={(node) => handleSourceColumnChange(node, sourceNode)}
-                                />
-                                }
-                                
+                                    {sourceNode?.sourceInstance?.type === INTEGRATOR[0] &&
+                                        sourceNode?.sourceInstance?.selectedColumn.length === 0 &&
+                                        <HvDropdownWrapper {...AccessData.autoBindAccess} accessType={AccessType.enablement}
+                                            placeholder={'select column'}
+                                            className={classes.columndrodownBox}
+                                            id={"column-selection"}
+                                            classes={{ rootList: classes.rootDropdown }}
+                                            values={columnSuggestionData(sourceNode)}
+                                            onChange={(node) => handleSourceColumnChange(node, sourceNode)}
+                                        />
+                                    }
                                 </div>
                             </div>
                         }

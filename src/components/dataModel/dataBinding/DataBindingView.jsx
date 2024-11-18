@@ -664,7 +664,6 @@ const DataBindingView = (props) => {
                       control={control}
                       render={({ field: { name } }) => (
                         <HvDropdownWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.readOnly} andAccess = {isParameterDropdownOpen}
-                          height={250}
                           name={name}
                           placeholder={t("Select_Task")}
                           className={classes.drodownBox}
@@ -692,7 +691,6 @@ const DataBindingView = (props) => {
                       render={({ field: { name } }) => (
                         <div>
                           <HvDropdownWrapper accessId ={AccessData.taskParameter.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
-                            height={200}
                             name={name}
                             placeholder={t("Select_Parameter")}
                             id={"taskParameter"}

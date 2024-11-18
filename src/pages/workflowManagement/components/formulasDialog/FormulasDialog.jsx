@@ -322,6 +322,11 @@ const FormulasDialog = (props) => {
       borderTopRightRadius:"0%",
       border: `1px solid ${theme.colors.atmo4}`,
       borderRight:"transparent",
+      minWidth: "-webkit-fill-available",
+      height: 34,
+      "& .HvButton-root":{
+        minWidth: 31
+      }
     })
   };
   const classes = styles;

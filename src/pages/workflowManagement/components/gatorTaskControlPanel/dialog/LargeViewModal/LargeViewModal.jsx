@@ -57,6 +57,10 @@ const styles = {
   bindingFontStyle: css({
     fontStyle: "italic",
   }),
+  dialogbox: css({
+    paddingTop:`4px !important`
+  })
+ 
 };
 const LargeViewModal = (props) => {
   const styling = styles;
@@ -100,7 +104,7 @@ const displayDefaultValue = () => {
             {props?.saveGatorTableData?.param?.sourceDisplayName}
           </HvTypography>
         </HvDialogTitle>
-        <HvDialogContent>
+        <HvDialogContent className={styling.dialogbox}>
           <form
             id="dialog-form-gator-table"
             onSubmit={(evt) => {

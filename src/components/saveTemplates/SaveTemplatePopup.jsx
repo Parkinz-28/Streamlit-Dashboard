@@ -105,7 +105,8 @@ const styles = {
     },
   }),
   gridContainer:css({
-    display: "block"
+    display: "block",
+    marginTop:"20px"
   }),
   textFontStyle:css({
     marginLeft: 4, 

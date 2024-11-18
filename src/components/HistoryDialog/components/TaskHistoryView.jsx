@@ -208,7 +208,7 @@ const TaskHistoryView = (props) => {
                     {taskData?.filter(task => taskLastSeen >= task?.audit_id)?.map((task) => renderRespectiveTasks(task))}
                 </HvDialogContent>}
             {!taskResponse && taskInitialData === 0 &&
-                <HvDialogContent indentContent className={styling.dialogContent}>
+                <HvDialogContent indentContent className={styling.contentStyle}>
                     {taskData?.map((task) => renderRespectiveTasks(task))}
                 </HvDialogContent>
             }
