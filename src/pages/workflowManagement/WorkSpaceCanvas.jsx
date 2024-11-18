@@ -144,9 +144,9 @@ const WorkSpaceCanvas = (props) => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
-            return (<TSEControlPanelView
-                    handleConfirmationModal={handleConfirmationModal}
-                />)
+                return (<TSEControlPanelView
+                        handleConfirmationModal={handleConfirmationModal}
+                    />)
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView

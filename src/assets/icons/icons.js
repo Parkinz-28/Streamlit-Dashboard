@@ -150,13 +150,16 @@ import Upgrade from "./Upgrade.svg";
 import Dot from "./Dot.svg";
 import Feedback from "./Feedback.svg";
 import Announce from "./Announce.svg";
+import MergerNodeIcon from "./MergerNodeIcon.svg";
+import NoParameterBlue from "./NoParameterBlue.svg";
+import NoParameterBlack from "./NoParameterBlack.svg";
+import DocBlack from "./DocBlack.svg";
 import CollectorCustom from "./CollectorCustom.svg";
 import CollectorCustomWhite from "./CollectorCustomWhite.svg";
 import CollectorCustomBlue from "./CollectorCustomBlue.svg";
 import MegerCustom from "./MergerCustom.svg";
 import MergerCustomWhite from "./MergerCustomWhite.svg";
 import MergerCustomBlue from "./MergerCustomBlue.svg";
-import NoParameterBlue from "./NoParameterBlue.svg";
 import MmtV3Icon from "./MmtV3Icon.svg";
 import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
 
@@ -313,13 +316,16 @@ export const ICONS = {
   PEOPLE_ICON: People,
   FEEDBACK: Feedback,
   ANNOUNCE: Announce,
+  MERGER_NODE_ICON: MergerNodeIcon,
+  NO_PARAMETER_BLUE: NoParameterBlue,
+  NO_PARAMETER_BLACK: NoParameterBlack,
+  DOC_BLACK: DocBlack,
   COLLECTORCUSTOM: CollectorCustom,
   COLLECTORCUSTOMWHITE: CollectorCustomWhite,
   COLLECTORCUSTOMBLUE: CollectorCustomBlue,
   MERGERCUSTOM: MegerCustom,
   MERGERCUSTOMWHITE: MergerCustomWhite,
   MERGERCUSTOMBLUE: MergerCustomBlue,
-  NO_PARAMETER_BLUE: NoParameterBlue,
   MMNTICON: MmtV3Icon,
   MMNTICONWHITE: MmtV3WhiteIcon
 };

@@ -56,7 +56,8 @@ import MmntArresterInitialButton from "./MmntArresterInitialButton";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
-import AddSourcesComponent from "../fileControlPanel/components/AddSourcesComponent";
+import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
+
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -135,6 +136,7 @@ function ComputingTaskControlPanelView(props) {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
+    nodeIcons,
     additionalConfigurationDetails
   } = useComputingTaskControlPanel(props);
 
@@ -601,12 +603,29 @@ function ComputingTaskControlPanelView(props) {
       )
     } else if (additionalConfigurationDetails?.ControlPanelType === FILE_PROCESSING) {
       return (
-        <AddSourcesComponent />
+        <AddSourceButtonView />
       )
     } else {
       return renderInputOutputContainer()
     }
-  }
+  };
+
+  /**
+   * This is the method to get the node icon name for the control panel
+   * @returns string
+   */
+  const getNodeIcon = () => {
+    switch(nodeIcons){
+      case "MERGERCUSTOM":
+        return ICONS.MERGERCUSTOM;
+      case "COLLECTORCUSTOM":
+        return ICONS.COLLECTORCUSTOM;
+      default:
+        return ICONS.TASKNODE
+    };
+  };
+
+
   return (
     <>
       {taskInstanceId && displayPanel && (
@@ -628,7 +647,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.TASKNODE}
+                src={getNodeIcon()}
                 alt="tasknode"
               />
               <HvTypography

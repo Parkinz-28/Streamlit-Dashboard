@@ -69,13 +69,12 @@ const useComputingTaskControlPanel = (props) => {
       description: nodeDetails.data?.description,
       taskId: nodeDetails.data?.taskId,
       taskName: nodeDetails.data?.taskName,
-      copiedFrom: nodeDetails?.data?.copiedFrom,
+      nodeIcons: nodeDetails?.data?.node_icons,
       studyResourceGroupId: nodeDetails?.data?.study_resource_group_id,
       nodeDetails: nodeDetails
   }));
 
-  const {label, description, taskId, taskName, copiedFrom, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
-
+  const {label, description, taskId, taskName, nodeIcons, studyResourceGroupId, nodeDetails} = useSelector(getNodeDetails);
   const fileCount = useSelector((state) => state.workspaceStore.assetList);
   const showHideVectorGenerator = useSelector((state) => state.workspaceStore.showVectorGenerator);
   const arresterError = useSelector((state) => state.workspaceStore.arresterError);
@@ -706,6 +705,7 @@ const useComputingTaskControlPanel = (props) => {
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
+    nodeIcons,
     additionalConfigurationDetails
   };
 };

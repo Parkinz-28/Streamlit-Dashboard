@@ -2,34 +2,38 @@ import { css } from "@emotion/css";
  
 const styles = {
   addSourceButtonContainer: css({
+    position: "relative",
+    float: "left",
+    width: "100%",
+    height: "calc(100% - 45px)",
     display: "flex",
-    width: "98%",
-    justifyContent: "center",
-    marginRight: "10px",
-    alignItems: "center",
-    flexFlow: "column",
-    height: "82%"
+    alignItems: "end",
+    justifyContent: "center"
   }),
   addSourceButtonContent: css({
-    width: "115px"
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "column",
+    marginBottom: "25px"
   }),
   noParmeterImage: css({
-    padding: "20px 39px",
-    marginBottom: "5px"  
+    padding: "34px 39px",
+    marginBottom: "20px"  
+  }),
+  addSourcesButtonContent: css({
+    display: "flex",
+    justifyContent: "center"
   }),
   addSourcesButton: css({
     padding: "7px 16px",
-    zIndex: 100
-  }),
-  addSourcesButtonText: css({
-    position: "absolute"
-  }),
-  disable: css({
-    opacity: "0.6",
-    border: "none"
+    width: "115px"
   }),
   warningMsgStyle: css({
     paddingTop: 20
+  }),
+  disabledButton: css({
+    backgroundColor: "unset !important"
   })
 };
  
