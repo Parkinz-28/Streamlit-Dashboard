@@ -9,7 +9,6 @@ import {
   HvLabel,
   HvTypography,
   HvPanel,
-  HvTooltip,
   HvButton,
   HvLoading,
   HvInput,
@@ -344,6 +343,7 @@ function CreateNewProject(props) {
   const {
     onSubmit,
     setValue,
+    getValues,
     control,
     parseStatusMessage,
     parseStatus,
@@ -535,24 +535,6 @@ function CreateNewProject(props) {
                   name={"stationCountry" + [index]}
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvTooltip
-                      title={
-                        element?.stationCountry?.length !== 0 ? (
-                          <HvTypography>
-                            {Array.isArray(element?.stationCountry)
-                              ? [
-                                  ...new Set(
-                                    element?.stationCountry
-                                      .filter((country) => country.selected)
-                                      .map((country) => country.label)
-                                  ),
-                                ].join(", ")
-                              : element?.stationCountry}
-                          </HvTypography>
-                        ) : null
-                      }
-                    >
-                    {
                       hasAccessPermissionStationCountryData ?  (
                           <HvDropdown 
                             height={200}
@@ -578,13 +560,14 @@ function CreateNewProject(props) {
                             }}
                             status={parseStatus(name)}
                             showSearch
+                            hasTooltips={true}
+                            // Set title dynamically based on selected value of dropdown
+                            title={getValues()?.[`stationCountry${index}`]}
                             statusMessage={parseStatusMessage(name)}
                             placeholder={t("DropdownDescriptionPlaceholder")}
                             onToggle={(e, open) => setToggle(open)}
                           />
                         ): renderInputReadOnly(stationCountryLabel, selectedCountryName)
-                    }
-                    </HvTooltip>
                   )}
                 />
             </HvGrid>

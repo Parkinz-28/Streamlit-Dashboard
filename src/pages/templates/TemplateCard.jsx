@@ -91,6 +91,7 @@ const styles = {
         fontSize: "14px",
         lineHeight: "21px",
         marginTop: "4px",
+        paddingBottom: "5px"
     }),
     partlyCompatible: css({
         color: theme.colors.warning_120,
