@@ -51,11 +51,10 @@ const useTSETaskControlPanel = (props) => {
     description: nodeDetails.data?.description,
     taskId: nodeDetails.data?.taskId,
     taskName: nodeDetails.data?.taskName,
-    copiedFrom: nodeDetails?.data?.copiedFrom,
     nodeExecutionStatus: nodeDetails?.execution_status,
     nodeDetails: nodeDetails
   }));
-  const {label, description, taskId, taskName, copiedFrom, nodeExecutionStatus, nodeDetails} = useSelector(getNodeDetails);
+  const {label, description, taskId, taskName, nodeExecutionStatus, nodeDetails} = useSelector(getNodeDetails);
   
   const [isEdit, setIsEdit] = useState(nodeExecutionStatus === t("Success"));
 
@@ -162,12 +161,9 @@ const useTSETaskControlPanel = (props) => {
     setIsLoading(true);
     getTaskDetails({
       variables: {
-        "objects": {
           "workspace_id": workSpaceId,
           "task_instance_id": taskInstanceId,
-          "task_id": taskId,
-          "copy_from_task_instance_id": copiedFrom
-        }
+          "task_id": taskId
       }
     }, {
       fetchPolicy: 'network-only'
