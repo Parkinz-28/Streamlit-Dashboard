@@ -150,7 +150,7 @@ const MmntArresterInitialButton = ({
     return (
       <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
         {buttonProps && <MmntArresterButtonComp {...buttonProps} />}
-        { hasAccess && isAddParameterBtnDisabled && (
+        { buttonProps?.disabled && (
           <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
             {`${indexMatchType ? t("SourcesErrorMsg") : t("NoTaskAvailableOnCanvas")}`}
           </HvTypography>

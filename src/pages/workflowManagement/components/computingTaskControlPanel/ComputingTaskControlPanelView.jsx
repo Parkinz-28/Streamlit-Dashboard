@@ -592,7 +592,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if (arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH && !isLoading && checkNodeStatus ) {
+    if ((arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}
