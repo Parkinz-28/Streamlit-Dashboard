@@ -1,6 +1,4 @@
 import React from "react";
-
-import { ICONS } from "@assets/icons/icons";
 import {
   HvPanel,
   HvLoading,
@@ -8,112 +6,78 @@ import {
 } from "@hitachivantara/uikit-react-core";
 import useGatorTaskControlPanel from "./useGatorTaskControlPanel";
 import GatorDataModel from "./gatorDataModel/GatorDataModel";
-import FormulasWindow from "@components/formulaDialog/FormulasWindow";
-import ExportGatorTableToExcel from "./dialog/ExportGatorTableToExcel";
 import { taskNodeTypes, integratorStatus } from "@core/enums";
-import ReleaseNotesView from "./dialog/PublishModel/ReleaseNotesView";
-import NewDataDialogView from "./dialog/NewDataDialogView";
-import NewParameterView from "./dialog/NewParameterView";
 import AddEditColumnModel from "./dialog/AddEditColumn/AddEditColumnModel";
 import GatorPanelHeader from "./gatorPanelHeader/GatorPanelHeader";
 import { css } from "@emotion/css";
 
+const styles = {
+  panelRoot: css({
+    position: "fixed",
+    bottom: 0,
+    height: "calc(100% / 2.5)",
+    padding: 0,
+    margin: "8px 0px 0px 0px",
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+    width: "100%",
+  }),
+  expanded: css({
+    height: "calc(100vh - 111px)",
+    "@media (max-width: 900px)":{
+      height: "calc(100vh - 159px)",
+    },
+  }),
+  expandedWithBanner: css({
+    height: "calc(100vh - 163px)",
+    "@media (max-width: 900px)":{
+      height: "calc(100vh - 211px)",
+    },
+  }),
+  loader: css({
+    height: "calc(100% - 48px)",
+  }),
+  executionStatusBorder: css({
+    backgroundColor: theme.colors.secondary,
+    height: 3,
+  }),
+  publishBorder: css({
+    backgroundColor: theme.colors.positive,
+    height: 3,
+  }),
+  table: css({
+    width: "100%"
+  }),
+  outdatedStatusBorder: css({
+    backgroundColor: theme.colors.warning,
+    height: 3,
+  }),
+};
+
 function GatorTaskControlPanelView(props) {
   const {
     panelToggle,
-    handlePanelClose,
+    setPanelToggle,
     isLoading,
     unEditable,
     readOnly,
     handleExpandPanel,
     toggleEdit,
     isPublished,
-    openFormulaDialog,
-    handleFormulasButtonClick,
-    setOpenFormulaDialog,
-    InputMetadata,
-    onDownloadClick,
-    openExportDialog,
-    closeDownload,
     pulledStatus,
     releaseStatus,
-    pulledVersion,
-    setPublishDialog,
-    openPublishDialog,
-    handlePublishDialog,
-    isFormulaGenerated,
-    isViewerRole,
-    handleUpdatePulledData,    
-    openNewDataView,
-    setOpenNewDataView,
-    setOpenNewParaView,
+    isViewerRole,  
     studyId,
-    setPanelToggle,
-    getUpdatedDataForIntegrator,
-    openNewParaView,
-    addColumnClickHandler,
-    addRowClickHandler,
-    dataType,
-    setDataType,
     isPublishedOutdated,
     showVersion,
     studyName,
     autoBindClickHandler,
     outdatedPopup,
     isCanvasLocked,
-    tableId,
     selectedTaskNodeDetails,
     isProjectArchived,
-    aggInstanceId,
     handleAutoBindResponse
   } = useGatorTaskControlPanel(props);
-
-  const styles = {
-    panelRoot: css({
-      position: "fixed",
-      bottom: 0,
-      height: "calc(100% / 2.5)",
-      padding: 0,
-      margin: "8px 0px 0px 0px",
-      borderTopLeftRadius: 4,
-      borderTopRightRadius: 4,
-      width: "100%",
-    }),
-    expanded: css({
-      height: "calc(100vh - 111px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 159px)",
-      },
-    }),
-    expandedWithBanner: css({
-      height: "calc(100vh - 163px)",
-      "@media (max-width: 900px)":{
-        height: "calc(100vh - 211px)",
-      },
-    }),
-    loader: css({
-      height: "calc(100% - 48px)",
-    }),
-    executionStatusBorder: css({
-      backgroundColor: theme.colors.secondary,
-      height: 3,
-    }),
-    publishBorder: css({
-      backgroundColor: theme.colors.positive,
-      height: 3,
-    }),
-    table: css({
-      width: "100%"
-    }),
-    outdatedStatusBorder: css({
-      backgroundColor: theme.colors.warning,
-      height: 3,
-    }),
-    obsoleteVersionText: css({
-      fontSize: 10,
-      color: theme.colors.negative
-    }),
-  };
 
   const classes = styles;
   let statusBorderStyle = (nodeType) => {
@@ -132,15 +96,6 @@ function GatorTaskControlPanelView(props) {
     }
   }
 
-  const pulledStatusEqualityCheck = (firstValue, secondValue) => {
-    return firstValue === secondValue 
-  }
-
-  let highlightVersionText = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) && isPublishedOutdated ? classes.obsoleteVersionText : "";
-  let icon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Available) || pulledStatusEqualityCheck(pulledStatus, integratorStatus.Outdated) ? ICONS.PREVIEW : "";
-  let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
-  let isAggregator = pulledStatusEqualityCheck(selectedTaskNodeDetails?.type, taskNodeTypes.aggregator);
-
   
   const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
   return (
@@ -154,34 +109,24 @@ function GatorTaskControlPanelView(props) {
         >
           <div className={statusBorderStyle(selectedTaskNodeDetails?.type)}></div>
           <GatorPanelHeader
-            selectedTaskNodeDetails={selectedTaskNodeDetails}
             isLoading={isLoading}
-            isAggregator={isAggregator}
             isViewerRole={isViewerRole}
             isProjectArchived={isProjectArchived}
             unEditable={unEditable}
             readOnly={readOnly}
             isPublished={isPublished}
-            addRowClickHandler={addRowClickHandler}
-            addColumnClickHandler={addColumnClickHandler}
-            handleFormulasButtonClick={handleFormulasButtonClick}
-            isFormulaGenerated={isFormulaGenerated}
             toggleEdit={toggleEdit}
             studyName={studyName}
             pulledStatus={pulledStatus}
             showVersion={showVersion}
             isPublishedOutdated={isPublishedOutdated}
-            handleUpdatePulledData={handleUpdatePulledData}
-            highlightVersionText={highlightVersionText}
-            pulledVersion={pulledVersion}
             releaseStatus={releaseStatus}
-            renderIcon={renderIcon}
-            handlePublishDialog={handlePublishDialog}
-            panelToggle={panelToggle}
-            handleExpandPanel={handleExpandPanel}
-            handlePanelClose={handlePanelClose}
-            onDownloadClick={onDownloadClick}
+            studyId={studyId} 
             autoBindClickHandler={autoBindClickHandler}
+            handleExpandPanel={handleExpandPanel}
+            panelToggle={panelToggle} 
+            setPanelToggle={setPanelToggle}
+            handleConfirmationModal={props.handleConfirmationModal}
           />
           {isLoading ? (
             <HvLoading className={classes.loader} />
@@ -194,49 +139,6 @@ function GatorTaskControlPanelView(props) {
             />
           )}
         </HvPanel>
-
-      {openExportDialog && (
-        <ExportGatorTableToExcel
-          openExportDialog={openExportDialog}
-          closeExportDialog={closeDownload}
-          aggregatorTaskInstanceId={aggInstanceId}
-          aggregatorTaskInstanceName={selectedTaskNodeDetails?.data?.label}
-          aggregatorTableId={tableId}
-        />
-      )}
-      {openFormulaDialog && (
-        <FormulasWindow
-          formulaWindowDisplay={openFormulaDialog}
-          updateFormulaWindowDisplay={setOpenFormulaDialog}
-          metaData={InputMetadata}
-          readOnly={readOnly}
-        />
-      )}
-      {openPublishDialog && (
-        <ReleaseNotesView
-          openPublishDialog={openPublishDialog}
-          setPublishDialog={setPublishDialog}
-          closeDialog={handlePublishDialog}
-        />
-      )}
-      {openNewDataView && pulledStatus === integratorStatus.Outdated && 
-        <NewDataDialogView 
-          openNewDataView={openNewDataView} 
-          setOpenNewDataView={setOpenNewDataView} 
-          studyId={studyId} 
-          getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
-          setPanelToggle={setPanelToggle}
-        />
-      }
-      {openNewParaView && 
-        <NewParameterView
-          openNewParaView={openNewParaView} 
-          setOpenNewDataView={setOpenNewDataView} 
-          setOpenNewParaView={setOpenNewParaView}
-          dataType = {dataType} 
-          setDataType = {setDataType}
-        />
-      }
       <AddEditColumnModel />
     </>
   );

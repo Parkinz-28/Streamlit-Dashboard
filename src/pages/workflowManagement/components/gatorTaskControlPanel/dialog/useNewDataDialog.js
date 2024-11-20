@@ -13,13 +13,20 @@ const useNewDataDialog = (props) => {
     props.setPanelToggle(false);
   }
 
+  /* handleClose() is called in handleVersionCreation and handleOverrideVersion and 
+      update isPanelClose in the store and close the control panel .
+      when the page re-renders, it renders with the new updated value of the pulledStatus.
+  */
+
   const handleVersionCreation = () => {
     dispatch(setShowVersionPopup(true));
     props.setOpenNewDataView(false);
+    handleClose();
   }
 
   const handleOverrideVersion = () => {
     props.getUpdatedDataForIntegrator();
+    handleClose();
   }
 
     // Create version based on current
