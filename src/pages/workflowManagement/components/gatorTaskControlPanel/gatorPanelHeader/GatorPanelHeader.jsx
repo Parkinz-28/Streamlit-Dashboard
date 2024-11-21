@@ -1,5 +1,4 @@
-import React from 'react';
-import { useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
@@ -23,7 +22,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
 import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
-import { GET_PARAMETER_DATA_TYPE } from "@core/services/dataService/workSpace/queries";
+import { GET_PARAMETER_DATA_TYPE, GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useMutation, useLazyQuery } from "@apollo/client";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import PropTypes from "prop-types";
@@ -40,6 +39,7 @@ import NewDataDialogView from "@pages/workflowManagement/components/gatorTaskCon
 import NewParameterView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewParameterView";
 import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { css } from '@emotion/css';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const styles = {
   panelHeader: css({
@@ -116,6 +116,9 @@ const styles = {
       marginRight: "5px"
     },
   }),
+  disableButton: css({
+    filter: "opacity(0.5)"
+  }),
 };
 
 function GatorPanelHeader({
@@ -136,7 +139,9 @@ handleExpandPanel,
 autoBindClickHandler,
 panelToggle, 
 setPanelToggle,
-handleConfirmationModal
+handleConfirmationModal,
+updateModifiedTag,
+resetAggregatorTable
 }) {
   const { t } = useTranslation();
   const classes = styles;
@@ -175,6 +180,41 @@ handleConfirmationModal
   let icon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Available) || pulledStatusEqualityCheck(pulledStatus, integratorStatus.Outdated) ? ICONS.PREVIEW : "";
   let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
   let isAggregator = pulledStatusEqualityCheck(selectedTaskNodeDetails?.type, taskNodeTypes.aggregator);
+
+  const { displayResetConfirmation } = useConfirmationService();
+
+  const openResetConfirmation = () => {
+    displayResetConfirmation({ titleId: "ResetAggregatorTittle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
+  }
+
+  const handleResetButton = () => {
+   return resetAggregatorTable(
+      {
+        variables: {
+          p_aggregator_instance_id: aggInstanceId,
+          p_workspace_id: workSpaceId
+        },
+      }
+    )
+  }
+
+  // query to check whether the data model is modified from the original template
+  const [getModifiedStatus, { data }] = useLazyQuery(
+    GET_MODIFIED_STATUS, 
+    {
+      variables: { aggregatorInstanceId: aggInstanceId },
+      fetchPolicy: 'no-cache' 
+    }
+  );
+
+  // invoke the query to get the modified status
+  useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
+  // helper fn that checks data returned by query to see if data model is modified or not
+  const isModifiedDataModel = () => {
+    if (!data) { return false }
+    if (!data.aggregator_instance?.length) { return false; }
+    return !!data.aggregator_instance[0].updated_data_model;
+  }
 
   const handlePublishDialog = () => {
     setPublishDialog(prevState => !prevState);
@@ -335,6 +375,16 @@ handleConfirmationModal
         )}
         {!isLoading && !readOnly && (
           <>
+            <HvButtonWrapper {...AccessData.inputPanelAccess}
+              id="resetToDefualt-btn"
+              onClick={() => { openResetConfirmation() }}
+              variant="secondaryGhost"
+              className={classes.resetButton}
+              disabled={!isModifiedDataModel()}
+              startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
+            >
+              {t("ResetToDefualt")}
+            </HvButtonWrapper>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="add-param-btn"
               onClick={() => { addRowClickHandler() }}

@@ -411,5 +411,31 @@ mutation copyNodes($copied_nodes: jsonb, $workspaceid: Int) {
     workspace_id
   }
 }
-
+`
+export const RESET_AGGREGATOR_DATA = gql`
+ mutation resetAggregator($p_aggregator_instance_id: Int, $p_workspace_id: Int) {
+  fn_reset_aggregator(args: {p_aggregator_instance_id: $p_aggregator_instance_id, p_workspace_id: $p_workspace_id}) {
+    aggregator_instance_data
+    aggregator_instance_metadata
+    aggregator_instance_status
+    aggregator_table_id
+    additional_configuration
+    aggregator_data_model
+    gator_type
+    is_published_outdated
+    opened_workspace_id
+    opened_node_id
+    publish_release_notes
+    publish_ts
+    publish_type
+    published_workspace_id
+    pulled_status
+    pulled_workspace_version
+    station_id
+    station_name
+    station_short_name
+    study_id
+    study_name
+  }
+}
 `

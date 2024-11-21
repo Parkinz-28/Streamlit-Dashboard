@@ -21,6 +21,6 @@ export const OPTIONCODES = createEnum(['empty', 'template', 'based']);
 export const aggregatorPanelStatus = createEnum(["New", "Draft"]);
 export const readOnlyExecutionStatus = createEnum(['Initiated','Queued', 'Calculating', 'Success', 'Failed']);
 export const messageKeys = createEnum(["InvalidInput","DimensionMismatch"]);
-export const confirmationVariant = createEnum(["Default","OKDefault","Custom","Alert"]);
+export const confirmationVariant = createEnum(["Default","OKDefault","Custom","Alert", "Reset"]);
 export const appRoles = createEnum(["Restricted", "Standard", "Administrator", "SuperAdministrator"]);
 export const approvalVisibilityActions = createEnum(APPROVAL_VISIBILITY_ACTIONS);

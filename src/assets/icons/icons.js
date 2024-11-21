@@ -162,6 +162,7 @@ import MergerCustomWhite from "./MergerCustomWhite.svg";
 import MergerCustomBlue from "./MergerCustomBlue.svg";
 import MmtV3Icon from "./MmtV3Icon.svg";
 import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
+import Reset from "./Reset.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -327,5 +328,6 @@ export const ICONS = {
   MERGERCUSTOMWHITE: MergerCustomWhite,
   MERGERCUSTOMBLUE: MergerCustomBlue,
   MMNTICON: MmtV3Icon,
-  MMNTICONWHITE: MmtV3WhiteIcon
+  MMNTICONWHITE: MmtV3WhiteIcon,
+  RESET_TO_DEFUALT: Reset,
 };
