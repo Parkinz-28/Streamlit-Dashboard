@@ -700,3 +700,4 @@ export const MERGER = "MERGERCUSTOM";
 export const STAIONINSTANCED = "StationInstanced";
 export const MAX_TASK_DRAWER_NAME_LENGTH = 23;
 export const INDEX_MATCH = "IndexMatch";
+export const MIN_REVISION_NUMBER = '1.0.0';

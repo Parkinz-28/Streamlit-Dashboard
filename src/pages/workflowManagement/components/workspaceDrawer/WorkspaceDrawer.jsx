@@ -23,7 +23,8 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
-  MAX_TASK_DRAWER_NAME_LENGTH
+  MAX_TASK_DRAWER_NAME_LENGTH,
+  MIN_REVISION_NUMBER
 } from "@core/constants";
 import { css } from '@emotion/css';
 
@@ -401,7 +402,9 @@ const WorkspaceDrawer = (props) => {
                               } else
                                 return insideData;
                             })
-                            .map((insideData, index) => (
+                            .map((insideData, index) => {
+                              let revisionNumber = insideData.revision !== MIN_REVISION_NUMBER ? t("RevisionNumber",{number:insideData.revision}) : "";
+                              return(
                               <>
                                 <HvListItem
                                   draggable
@@ -451,7 +454,7 @@ const WorkspaceDrawer = (props) => {
                                       insideData?.task_type === INTEGRATOR[1]
                                         ? ""
                                         : insideData.version
-                                        ? `${"v"}${insideData.version} ${t("RevisionNumber",{number:insideData.revision})}`
+                                        ? `${"v"}${insideData.version} ${revisionNumber}`
                                         : t("NoTaskFound")}{" "}
                                     </HvTypography>
                                   </div>
@@ -473,7 +476,7 @@ const WorkspaceDrawer = (props) => {
                                 </HvListItem>
                               </>
 
-                            ))
+                            )})
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />
