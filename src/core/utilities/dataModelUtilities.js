@@ -700,3 +700,50 @@ export const getMetaDataKey = (inputMetaDataDetails) => {
         ) + 1
       }`;
 };
+
+// method setup all the data which is required for node data binding
+export const setupNodeBindingData = (nodeData) => {
+  const { 
+    boundpath, sourceParamValue, sourceParamUnitValue, sourceNodeId, origin, sourceParamName,
+    inputMetaDataDetails, bindingItemValue, parameterDetails 
+  } = nodeData;
+
+  const allBindingKeys = inputMetaDataDetails?.aliases ? Object.keys(inputMetaDataDetails.aliases) : [];
+  const editBindingKey = bindingItemValue ? bindingItemValue.replace(/\[\[|\]\]/g, "") : "";
+  
+  // creating metadata key (ex: v1)
+  let metaDataKey = getMetaDataKey(inputMetaDataDetails);
+  
+  // checking whether current binding key already exists in aliases data ( edit flow )
+  if (allBindingKeys.includes(editBindingKey)) {
+    metaDataKey = editBindingKey;
+  }
+
+  // creating aliases data for input
+  const sourceValue = 
+    sourceParamValue === EMPTY_VAL || sourceParamValue === null
+      ? null
+      : (sourceParamValue.includes(",") || sourceParamValue.includes(";") || isNaN(sourceParamValue))
+        ? sourceParamValue
+        : parseFloat(sourceParamValue);
+
+  const aliasesData = {
+    sourceNodeId: parseInt(sourceNodeId),
+    path: boundpath,
+    sourceValue,
+    origin,
+    sourceUnit: sourceParamUnitValue,
+    valueType: parameterDetails?.value?.value_type,
+    name: sourceParamName
+  };
+
+  // create meta data value ex: [[v1]]
+  const newMetaDataValue = {
+    value: `[[${metaDataKey}]]`
+  };
+
+  // newMetaDataValue---> alias value ex: [[v1]]
+  // metaDataKey---> alias key ex: [[v1]]
+  // aliasesData-- > complete info regarding node and alias
+  return { newMetaDataValue, metaDataKey, aliasesData };
+};

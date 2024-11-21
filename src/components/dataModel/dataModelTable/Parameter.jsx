@@ -29,6 +29,7 @@ import { InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { orderSelectedObject } from "@core/utilities/arresterTableUtilities";
 import ParameterInputDisplay from "./ParameterInputDisplay";
+import TaskSelectorDropdown from "./TaskSelectorDropdown";
 import CheckBoxControl from "./CheckBoxControl";
 import DropDownControl from "./DropDownControl";
 import { readOnlyExecutionStatus, publishType } from "@core/enums";
@@ -344,9 +345,25 @@ const Parameter = (props) => {
           />
         )}
 
-        {parameterDetails?.value?.ui_type === "Textbox" &&
+        {/* {parameterDetails?.value?.ui_type === "Textbox" &&
           Object.keys(initInputValues).length !== 0 && (
             <ParameterInputDisplay
+              groupKey={groupKey}
+              parameterKey={parameterKey}
+              keyPath={keyPath}
+              parameterDetails={parameterDetails}
+              nodeStatus={nodeStatus}
+              displayFormulaDialogWindow={props.displayFormulaDialogWindow}
+              executionStatus={props.executionStatus}
+              initInputKeys={initInputValues[parameterKey]}
+            />
+          )} */}
+
+
+{/* task selector ui type which is used for the task nodes which has only one default paramter */}
+{parameterDetails?.value?.ui_type === "Textbox" &&
+          Object.keys(initInputValues).length !== 0 && (
+            <TaskSelectorDropdown
               groupKey={groupKey}
               parameterKey={parameterKey}
               keyPath={keyPath}
@@ -355,6 +372,7 @@ const Parameter = (props) => {
               nodeStatus={nodeStatus}
               displayFormulaDialogWindow={props.displayFormulaDialogWindow}
               executionStatus={props.executionStatus}
+              nodeFilterParams = {["Computing"]}
               initInputKeys={initInputValues[parameterKey]}
             />
           )}
@@ -384,7 +402,7 @@ const Parameter = (props) => {
             />
           ))}
 
-        {"guiunit" in parameterDetails ? (
+        {parameterDetails?.value?.ui_type !== "Textbox" && ("guiunit" in parameterDetails ? (
           <div>
             {false ? (
               <div className={styling.textboxUnit}>
@@ -428,7 +446,7 @@ const Parameter = (props) => {
           <div className={` ${styling.emptyDropdown} ${!hasAccessPermission ? styling.cursorInput : ''} `}></div>
         ) : (
           ""
-        )}
+        ))}
 
         {"tolPctMax" in parameterDetails && (
           <div className={styling.inputPropertyMinMax}>

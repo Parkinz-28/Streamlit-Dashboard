@@ -59,7 +59,6 @@ function ParameterInputDisplay(props) {
     setUnitValue,
     hasBinding,
     boundDataCallBack,
-    handleBinidngBtnClick,
     parameterDetails,
     handleBindingRightClick,
     anchorEl,
@@ -74,7 +73,6 @@ function ParameterInputDisplay(props) {
     setShowTextModel,
     sourceNodeName,
     setSourceNodeName,
-    handleBindNavigation,
     keyDownHandler,
     boundedPathValue,
     handleArresterBtnClick,
@@ -106,6 +104,8 @@ function ParameterInputDisplay(props) {
   isexcutionSuccessorFailed  || isViewerRole || isProjectArchived;
 
   const { getControlPermission } = useControlPermissionService();
+  // method to handle navigation on binded node 
+  const { validateAndNavigateToNode } = useHandleTaskNodeBindNavigation({inputMetaDataDetails, workSpaceNodes})
   const hasAccessPermission = getControlPermission(AccessData.canvasAccess.accessId);
   const bindingButtonPermission = getControlPermission(AccessData.inputPanelAccess.accessId);
   
@@ -295,8 +295,8 @@ function ParameterInputDisplay(props) {
                 classes={{root: styling.bindedBtnStyle}}
                 className={styling.bindingBtnStyle}
                 variant="secondaryGhost"
-                onClick={(e) => {
-                  handleBindNavigation(e,   initInputKeys);
+                onClick={( ) => {
+                  validateAndNavigateToNode(initInputKeys);
               }}
               >
                  <img alt="binded-value" src={ICONS.AMPERSAND} />

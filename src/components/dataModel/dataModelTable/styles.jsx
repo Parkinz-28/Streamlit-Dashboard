@@ -198,6 +198,15 @@ const styles = {
       pointerEvents: "none"
     }
   }),
+  taskSelectorBindingBtn: css({
+    width: 221,
+    display: "flex",
+    borderLeft: `1px solid ${theme.colors.atmo4}`,
+    "& .HvButton-ghostDisabled": {
+      color: theme.colors.secondary,
+      pointerEvents: "none"
+    }
+  }),
   bindingBtnBorder: css({
     display: "flex",
     border: `1px solid ${theme.colors.atmo4}`,
@@ -224,6 +233,26 @@ const styles = {
       height: "31px",
       borderLeft: `1px solid ${theme.colors.atmo4}`,
     },
+  }),
+  dropDownWithIcon: css({
+    width: "184px",
+    "& .HvBaseDropdown-header": {
+      border: "none",
+      marginTop:"1px",
+      background: "transparent"
+    },
+    "& .HvTypography-placeholderText": {
+      color: "#414141",
+    },
+    "& .HvBaseDropdown-selection":  {
+      paddingLeft: 0,
+      display: "flex",
+      alignItems: "center"
+    },
+    "& .HvBaseDropdown-inputExtensionOpen": {
+      boxShadow: "none",
+      height: "3px"
+    }
   }),
   bodyTextStyles: css({
     color: `${theme.colors.brand} !important`,
@@ -286,6 +315,10 @@ const styles = {
     "& .HvButton-root": {
       width: "1px"
     }
+  }),
+  taskSelectorBindedBtnStyle : css({
+    paddingLeft: "21px",
+    marginRight: "0px"
   }),
   singleOutTextbox: css({
     borderLeft: `1px solid ${theme.colors.atmo4}`,
@@ -707,6 +740,15 @@ const styles = {
     fontSize: "small",
     textAlign: "-webkit-right",
     width: 150
+  }),
+  dropdownBindingStyle:css({
+    background: theme.colors.neutral_20,
+    width: 221,
+    height: 31,
+    justifyContent: "flex-end",
+     '& .HvBaseDropdown-header':{
+      background: "#D3E3F6",
+    }
   }),
   fontItalicStyle: css({
     fontWeight: "bold",
