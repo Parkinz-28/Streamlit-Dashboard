@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
 import { Handle } from "reactflow";
 import AggNodeSvg from "./AggNodeSvg";
@@ -7,12 +8,14 @@ import useAggIntNodes from "./useAggIntNodes";
 import { integratorStatus } from "@core/enums";
 import { AGGREGATOR, INTEGRATOR } from "@core/constants";
 import { css } from "@emotion/css";
-import { theme } from "@hitachivantara/uikit-react-core";
+import { HvTooltip, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 
 
 const AggIntNodes = (props) => {
+  const { t } = useTranslation();
   const { statusData, gatorId } = useAggIntNodes(props);
-
+  const invalidGator = statusData?.get_aggregator_table_instance_data[0]?.invalid_gator;
+  const pulledStatus = statusData?.get_aggregator_table_instance_data[0]?.pulled_status;
 
   const styles = {
     notExecutedStyle: css({
@@ -74,7 +77,7 @@ const AggIntNodes = (props) => {
       },
     }),
     outdatedSelectedNode:css({
-      boxShadow: `rgb(253 186 6) 0px 2px 4px, rgb(241 185 37 / 48%) 0px 0px 0px 5px`,
+      boxShadow: `rgba(0, 0, 0, 0.16) 0px 1px 4px, rgb(65, 65, 65, 0.5) 0px 0px 0px 5px;`,
       "& $labelWrapper": {
         marginTop: "4px",
       },
@@ -93,12 +96,6 @@ const AggIntNodes = (props) => {
       backgroundColor: theme.colors.positive,
       "&:hover": {
         backgroundColor: theme.colors.positive,
-      },
-    }),
-    outdatedStyle: css({
-      backgroundColor: theme.colors.warning,
-      "&:hover": {
-        backgroundColor: theme.colors.warning,
       },
     }),
     notActiveStatus: css({
@@ -125,16 +122,32 @@ const AggIntNodes = (props) => {
     }),
 
     commonTagStyleIntegrator:css({
-      color: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? theme.colors.secondary :theme.colors.atmo1}`,
-      backgroundColor: `${statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available ? "rgba(62,62,62,0.1)" : "rgba(252,252,252,0.2)"}`
+      color: theme.colors.atmo1,
+      backgroundColor: "rgba(252,252,252,0.2)"
     }),
     
     stationTagTextstyle:css({
       position:"relative",  
-      lineHeight:`${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? "13px" : "16px"}`
+      lineHeight:`${statusData && invalidGator !== null ? "13px" : "16px"}`
     }),
     invalidNode:css({
       border: `2px solid ${theme.colors.negative}`,
+    }),
+    outdatedNodeCircle: css({
+      position: "absolute",
+      backgroundColor: theme.colors.warning,
+      height: "12px",
+      width: "12px",
+      top: "-4px",
+      right: "-4px",
+      borderRadius: "50%",
+    }),
+    outdatedToolTipMsg: css({
+      width: "245px"
+    }),
+    outdatedMsgHeading: css({
+      color: theme.colors.warning_120,
+      marginBottom: "5px"
     })
   };
 
@@ -142,18 +155,16 @@ const AggIntNodes = (props) => {
   const isSelected = props?.data?.id === gatorId;
   const checkClassesIfPublished = props?.data?.isPublished ? classes.selectedExecutedNode : classes.selectedNotExecutedNode;
 
-  const checkPulledStatusApplyClass = (statusData) => {
+  const checkPulledStatusApplyClass = () => {
     const isSelected = props?.data?.id === gatorId;
     if (isSelected) {
-      if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Outdated || statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Available) {
+      if (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) {
         return classes.outdatedSelectedNode
+      } else if (pulledStatus === integratorStatus.Latest ||
+        (pulledStatus !== integratorStatus.NotAvailable)) {
+        return classes.selectedExecutedNode;
       } else {
-        if (statusData?.get_aggregator_table_instance_data[0]?.pulled_status === integratorStatus.Latest ||
-          (props?.data?.isPublished && statusData?.get_aggregator_table_instance_data[0]?.pulled_status !== integratorStatus.NotAvailable)) {
-          return classes.selectedExecutedNode;
-        } else {
-          return classes.selectedNotExecutedNode
-        }
+        return classes.selectedNotExecutedNode
       }
     } else {
       return '';
@@ -165,12 +176,7 @@ const AggIntNodes = (props) => {
     if( pulledStatus === undefined || pulledStatus === integratorStatus.NotAvailable ){
       return nodeColor;
     }
-    if (
-      pulledStatus === integratorStatus.Outdated ||
-      pulledStatus === integratorStatus.Available 
-    ) {
-      nodeColor = classes.outdatedStyle;
-    } else if (
+    if(
       pulledStatus === integratorStatus.Latest || isPublished 
     ) {
       nodeColor = classes.activeStatus;
@@ -179,6 +185,13 @@ const AggIntNodes = (props) => {
     }
     return nodeColor;
   };
+
+  const outdatedTooltipMessage = (
+    <div className={classes.outdatedToolTipMsg}>
+      <HvTypography className={classes.outdatedMsgHeading} variant="caption1">{t("NewDataAvailable")}</HvTypography>
+      <HvTypography variant="caption2">{t("PublishedNewData")}</HvTypography>
+    </div>
+  );
 
   return (
     <>
@@ -207,7 +220,7 @@ const AggIntNodes = (props) => {
                 position="left"
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? classes.invalidNode : ''}`}>
+              <div className={`${classes.commonTagStyleAggrigator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
                 <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
               </div>
             </div>
@@ -217,13 +230,19 @@ const AggIntNodes = (props) => {
         
           <>
             <div
-              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(statusData?.get_aggregator_table_instance_data[0]?.pulled_status, props?.data?.isPublished)
+              className={`${classes.notExecutedStyle} ${classes.nodeWrapper} ${ getNodeColor(pulledStatus, props?.data?.isPublished)
               }
               ${
-                checkPulledStatusApplyClass(statusData)
+                checkPulledStatusApplyClass()
               }`
             }
             >
+              {
+                (pulledStatus === integratorStatus.Outdated || pulledStatus === integratorStatus.Available) &&
+                <HvTooltip title={outdatedTooltipMessage}>
+                  <span className={classes.outdatedNodeCircle}></span>
+                </HvTooltip>
+              }
               <IntNodeSvg
                 nodeType={props?.type}
                 className={classes.iconWrapper}
@@ -234,7 +253,7 @@ const AggIntNodes = (props) => {
                 position="right"
                 onClick={(e) => e.stopPropagation()}
               />
-              <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && statusData?.get_aggregator_table_instance_data[0]?.invalid_gator !== null ? classes.invalidNode : ''}`}>
+              <div className={`${classes.commonTagStyleIntegrator} ${classes.tagStyle} ${statusData && invalidGator !== null ? classes.invalidNode : ''}`}>
                 <span className={classes.stationTagTextstyle}>{props?.data?.station}</span>
               </div>
             </div>

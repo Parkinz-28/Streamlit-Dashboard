@@ -81,18 +81,15 @@ function GatorTaskControlPanelView(props) {
 
   const classes = styles;
   let statusBorderStyle = (nodeType) => {
-    switch(nodeType){
-      case taskNodeTypes.aggregator:  return isPublished ? `${classes.publishBorder}` :
-       `${classes.executionStatusBorder}`;
-      case taskNodeTypes.integrator : 
-      if(pulledStatus === integratorStatus.Latest){
-        return `${classes.publishBorder}`;
-       }else if(pulledStatus === integratorStatus.Available || pulledStatus === integratorStatus.Outdated){
-        return `${classes.outdatedStatusBorder}`;
-      }
-      else{
-        return `${classes.executionStatusBorder}`;
-      }
+    switch (nodeType) {
+      case taskNodeTypes.aggregator:
+        return isPublished ? `${classes.publishBorder}` : `${classes.executionStatusBorder}`;
+      case taskNodeTypes.integrator:
+        if (pulledStatus === integratorStatus.Latest) {
+          return `${classes.publishBorder}`;
+        } else {
+          return `${classes.executionStatusBorder}`;
+        }
     }
   }
 

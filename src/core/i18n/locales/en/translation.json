@@ -720,5 +720,6 @@
   "WillBeAdded": "- will be added",
   "StationInstance": "{{count}} instance{{plural}} (one per station)",
   "RevisionNumber": "r{{number}}",
-  "SourcesErrorMsg": "No compatible sources in canvas."
+  "SourcesErrorMsg": "No compatible sources in canvas.",
+  "PublishedNewData": "Upstream study has published new data."
 }
