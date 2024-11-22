@@ -164,6 +164,9 @@ import MmtV3Icon from "./MmtV3Icon.svg";
 import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
 import parameterSmallIcon from "./ParameterSmallIcon.svg";
 import parameterLargeIcon from "./ParameterLargeIcon.svg";
+import MatHatIcon from "./MatHatIcon.svg";
+import MatHatIconWhite from "./MatHatIconWhite.svg";
+import MatHatIconBlue from "./MatHatIconBlue.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -331,5 +334,8 @@ export const ICONS = {
   MMNTICON: MmtV3Icon,
   MMNTICONWHITE: MmtV3WhiteIcon,
   PARAMETER_SMALL_ICON: parameterSmallIcon,
-  PARAMETER_LARGE_ICON: parameterLargeIcon
+  PARAMETER_LARGE_ICON: parameterLargeIcon,
+  MATHATICON: MatHatIcon,
+  MATHATICONWHITE: MatHatIconWhite,
+  MATHATICONBLUE: MatHatIconBlue
 };
