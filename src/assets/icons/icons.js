@@ -162,6 +162,8 @@ import MergerCustomWhite from "./MergerCustomWhite.svg";
 import MergerCustomBlue from "./MergerCustomBlue.svg";
 import MmtV3Icon from "./MmtV3Icon.svg";
 import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
+import parameterSmallIcon from "./ParameterSmallIcon.svg";
+import parameterLargeIcon from "./ParameterLargeIcon.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -271,7 +273,7 @@ export const ICONS = {
   TSEICONWHITE:TSEIconWhite,
   TSEICON: TseDrawerNodes,
   ROWADDGATOR: RowAddGator,
-  ADDCOLUMN : AddColumn , 
+  ADDCOLUMN : AddColumn ,
   AUTOBIND: AutoBind,
   UPARROW: UpArrow,
   DOWNARROW: DownArrow,
@@ -327,5 +329,7 @@ export const ICONS = {
   MERGERCUSTOMWHITE: MergerCustomWhite,
   MERGERCUSTOMBLUE: MergerCustomBlue,
   MMNTICON: MmtV3Icon,
-  MMNTICONWHITE: MmtV3WhiteIcon
+  MMNTICONWHITE: MmtV3WhiteIcon,
+  PARAMETER_SMALL_ICON: parameterSmallIcon,
+  PARAMETER_LARGE_ICON: parameterLargeIcon
 };
