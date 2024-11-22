@@ -102,7 +102,8 @@ const useGatorTaskControlPanel = (props) => {
     onCompleted: (res) => {
       const resetResponse = res?.fn_reset_aggregator;
       processResponseData(resetResponse);
-      setUpdateModifiedTag(resetResponse[0]?.aggregator_instance_status === aggregatorPanelStatus.New);
+      dispatch(setAggregatorPanelDirty(false));
+      setUpdateModifiedTag(resetResponse[0]?.aggregator_instance_status === aggregatorPanelStatus.Draft);
       displaySuccessSnackBar(t("AggregatorResetSuccess"));
     },
     onError: () => {
