@@ -24,3 +24,4 @@ export const messageKeys = createEnum(["InvalidInput","DimensionMismatch"]);
 export const confirmationVariant = createEnum(["Default","OKDefault","Custom","Alert"]);
 export const appRoles = createEnum(["Restricted", "Standard", "Administrator", "SuperAdministrator"]);
 export const approvalVisibilityActions = createEnum(APPROVAL_VISIBILITY_ACTIONS);
+export const aliasPrefix = createEnum(["V", "N"]);

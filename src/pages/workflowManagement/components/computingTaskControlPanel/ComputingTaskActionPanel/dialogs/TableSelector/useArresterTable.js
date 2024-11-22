@@ -241,7 +241,7 @@ const useArresterTable = (props) => {
     setOpenDataBindingPopup(false);
     setButtonLoader(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
-    const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split("[[").join("").split("]]").join("") : "";
+    const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split(ALIAS_START).join("").split(ALIAS_END).join("") : "";
 
     let metaDataKey =
       Object.keys(tempInputMetaData?.aliases || {})?.length === 0
@@ -262,7 +262,7 @@ const useArresterTable = (props) => {
     }
 
     const newValue = {
-      "value": `[[${metaDataKey}]]`,
+      "value": ALIAS_START + metaDataKey + ALIAS_END,
       "isBinding": true,
       "path": path
     }
@@ -446,7 +446,7 @@ const useArresterTable = (props) => {
               : `V${newAliasNumber}`;
 
           const newValue = {
-            "value": `[[${metaDataKey}]]`,
+            "value": ALIAS_START + metaDataKey + ALIAS_END,
             "isBinding": true,
             "path": map.target_group
           }

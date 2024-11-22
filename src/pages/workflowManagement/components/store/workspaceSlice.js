@@ -16,7 +16,7 @@ import {
   isCTLModulationParameter
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
-import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
+import { ALIAS_END, ALIAS_START, DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
   CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
@@ -366,7 +366,6 @@ export const workspaceSlice = createSlice({
         parameterKey,
         valueKey,
         updateKey,
-        value,
         metaDataKey,
         aliasesData,
       } = action.payload;
@@ -376,7 +375,7 @@ export const workspaceSlice = createSlice({
         ];
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
       state.OperatingPoint = getOperatingPoint(parameterKey);
-      initParamObject[updateKey] = value.value;
+      initParamObject[updateKey] = ALIAS_START + metaDataKey + ALIAS_END;
       initParamObject["isBinding"] = true;
       initParamObject["isVectorGenerated"] = false;
       initParamObject["isFormulaGenerated"] = false;

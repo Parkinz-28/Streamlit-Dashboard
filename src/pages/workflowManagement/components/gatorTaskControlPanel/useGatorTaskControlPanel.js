@@ -330,7 +330,7 @@ const useGatorTaskControlPanel = (props) => {
 
       // the new value of the gator table cell
       const newValue = {
-        value: `[[${metaDataKey}]]`,
+        value: ALIAS_START + metaDataKey + ALIAS_END,
         isBinding: true,
         path: map.target_group
       };

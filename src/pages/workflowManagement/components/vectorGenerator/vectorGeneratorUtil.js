@@ -225,12 +225,12 @@ export const checkEmptyValidations = (inputArrya) => {
 }
 
 export const resolveTooltipAliases = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName.replace(ALIAS_START, "").replace(ALIAS_END, "");
   return inputMetaData?.aliases?.[bindingKey]?.path
 }
 
 export const getAliasesData = (parameterName, inputMetaData) => {
-  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace(ALIAS_START, "").replace(ALIAS_END, "");
   const path = inputMetaData?.aliases?.[bindingKey]?.path;
   const value = inputMetaData?.aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = inputMetaData?.aliases?.[bindingKey]?.sourceNodeId;
@@ -247,7 +247,7 @@ export const getAliasesData = (parameterName, inputMetaData) => {
 }
 
 export const getAliasesDataWithAlias = (parameterName, aliases) => {
-  const bindingKey = parameterName?.replace("[[", "").replace("]]", "");
+  const bindingKey = parameterName?.replace(ALIAS_START, "").replace(ALIAS_END, "");
   const path = aliases?.[bindingKey]?.path;
   const value = aliases?.[bindingKey]?.sourceValue;
   const sourceNodeId = aliases?.[bindingKey]?.sourceNodeId;
@@ -443,7 +443,7 @@ export const validateVectorGenerator = (initValues, inputMetaData) => {
   Object.keys(vectorgeneratorSource).forEach((key, index) => {
     const parameter = vectorgeneratorSource[key]?.values;
     for (let i = 0; i < parameter?.length; i++) {
-      if (parameter[i]?.toString()?.includes('[[')) {
+      if (parameter[i]?.toString()?.includes(ALIAS_START)) {
         const value = resolveAlias(parameter[i], inputMetaData?.aliases);
         if (Array.isArray(value)) {
           vectorGeneratorButtonFlag = true;
@@ -479,8 +479,8 @@ export const getModifiedMetaData = (newinitValues, metaData, vectorGeneratorSour
   if (Object.keys(matchedObject).length) {
     const data = { ...metaData.aliases };
     for (const key in matchedObject) {
-      if (matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes("[[")) {
-        const aliasKey = matchedObject[key]["value"]?.replace("[[", "").replace("]]", "");
+      if (matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes(ALIAS_START)) {
+        const aliasKey = matchedObject[key]["value"]?.replace(ALIAS_START, "").replace(ALIAS_END, "");
         delete data[aliasKey];
       }
     }
