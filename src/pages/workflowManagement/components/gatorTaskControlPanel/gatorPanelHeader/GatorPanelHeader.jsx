@@ -356,7 +356,7 @@ resetAggregatorTable
     <HvContainer className={classes.panelHeader}>
       {/* left side items */}
       <PanelHeaderDetails 
-        readOnly = {readOnly}
+        isModifiedDataModel = {isModifiedDataModel()}
       />
 
       {/* right side items */}
@@ -616,5 +616,7 @@ GatorPanelHeader.propTypes = {
   setPanelToggle: PropTypes.func,
   handleExpandPanel: PropTypes.func,
   autoBindClickHandler: PropTypes.func,
-  handleConfirmationModal: PropTypes.func
+  handleConfirmationModal: PropTypes.func,
+  resetAggregatorTable: PropTypes.func,
+  updateModifiedTag: PropTypes.bool
 };

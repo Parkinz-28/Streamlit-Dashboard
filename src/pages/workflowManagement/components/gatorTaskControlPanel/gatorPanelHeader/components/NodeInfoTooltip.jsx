@@ -1,10 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Info } from "@hitachivantara/uikit-react-icons";
 import { HvButton, HvTypography, theme } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { Popper } from '@mui/material';
-import { GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
 import { useLazyQuery } from '@apollo/client';
 import PropTypes from 'prop-types';
 import { css } from "@emotion/css";
@@ -26,34 +25,14 @@ const styles = {
   }),
 };
 
-function NodeInfoTooltip({ updateTrigger }) {
+function NodeInfoTooltip({ isModifiedDataModel }) {
 
   const { t } = useTranslation();
   const classes = styles;
   const [showTooltip, setShowTooltip] = useState(false);
   const ref = useRef(null);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
-
-  // query to check whether the data model is modified from the original template
-  const [getModifiedStatus, { data }] = useLazyQuery(
-    GET_MODIFIED_STATUS, 
-    {
-      variables: { aggregatorInstanceId: aggInstanceId },
-      fetchPolicy: 'no-cache' 
-    }
-  );
-
-  // invoke the query to get the modified status
-  useEffect(() => { getModifiedStatus() }, [updateTrigger]);
-
-  // helper fn that checks data returned by query to see if data model is modified or not
-  const isModifiedDataModel = () => {
-    if (!data) { return false }
-    if (!data.aggregator_instance?.length) { return false; }
-    return !!data.aggregator_instance[0].updated_data_model;
-  }
-
+  
   return (
     <>
       <HvButton
@@ -87,7 +66,7 @@ function NodeInfoTooltip({ updateTrigger }) {
           className={classes.taskGroupTitle}
           variant="label"
         >
-          {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel() && <span>({t("Modified")})</span>}
+          {t("DerivedFrom")}: {selectedTaskNodeDetails?.data?.taskName} {isModifiedDataModel && <span>({t("Modified")})</span>}
         </HvTypography>
         <HvTypography variant="body">
           {selectedTaskNodeDetails?.data?.description}
@@ -106,5 +85,5 @@ function NodeInfoTooltip({ updateTrigger }) {
 export default React.memo(NodeInfoTooltip);
 
 NodeInfoTooltip.propTypes = {
-  updateTrigger: PropTypes.bool
+  isModifiedDataModel: PropTypes.bool
 };
