@@ -4,7 +4,6 @@ import { HvButton, HvTypography, theme } from "@hitachivantara/uikit-react-core"
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { Popper } from '@mui/material';
-import { useLazyQuery } from '@apollo/client';
 import PropTypes from 'prop-types';
 import { css } from "@emotion/css";
 
@@ -32,7 +31,7 @@ function NodeInfoTooltip({ isModifiedDataModel }) {
   const [showTooltip, setShowTooltip] = useState(false);
   const ref = useRef(null);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
-  
+
   return (
     <>
       <HvButton
