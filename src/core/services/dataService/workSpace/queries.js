@@ -44,7 +44,7 @@ query GetStudyResourceGroups($study_id: Int!) {
       task_name
       study_resource_group_id
       task_name
-      study_id  
+      study_id
       version
       filter_type
       node_icons
@@ -96,7 +96,7 @@ export const GET_WORKSPACE_DETAIL = gql`
         short_name
         project_stations{
           station_name
-          station_shortname        
+          station_shortname
         }
       }
       version_num,
@@ -117,7 +117,7 @@ export const GET_WORKSPACE_DETAIL = gql`
 }`
 
 export const GET_TASK_DETAILS = gql`query GetTaskInstanceData($workspace_id: Int!, $task_instance_id: Int!,$task_id:Int!) {
-  get_task_instance_data(args: {workspace_id: $workspace_id,task_instance_id: $task_instance_id, task_id: $task_id}) 
+  get_task_instance_data(args: {workspace_id: $workspace_id,task_instance_id: $task_instance_id, task_id: $task_id})
     {
       workspace_id
       task_instance_id
@@ -252,7 +252,7 @@ query GetIntegratorColumnList($aggregatorTaskInstanceId: Int, $workspaceId: Int!
             cell_key
             column_source_display_name
             value_type
-        }  
+        }
 }`
 
 export const PREDEFINED_LIPL_SIPL_LIST = gql`
@@ -274,7 +274,7 @@ query IsLocalDataOutdated($workspace_id: Int!) {
 export const GET_PREDEFINED_VARIABLES = gql`query GetPredefineVariables($workspaceid:Int!,$taskinstanceid: Int) {
   predefined_variables: fn_get_predefined_variables_auto_binding(args:
     {workspaceid:$workspaceid,taskinstanceid: $taskinstanceid},distinct_on:variable) {
-      variable     
+      variable
       Predefined_variable_record:Predefined_variable_records{
        task_id
        origin
@@ -323,7 +323,7 @@ export const GETNODENAME = gql`query GetSavedNodesDetails($workspaceId: Int!, $p
   project:view_project(where: {project_id: {_eq: $projectId}}) {
     project_name
   }
-}` 
+}`
 
 export const GET_AGGREGATOR_NODE = gql`query GetAggregatorNodeList($workspaceid: Int!) {
   fn_get_aggregator_node_details(args: {workspaceid: $workspaceid}) {
@@ -377,13 +377,13 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     gator_type
     aggregator_table_id
     aggregator_data_model
-    
+
     station_id
     station_name
     station_short_name
     study_id
     study_name
-    
+
     aggregator_data_model
     aggregator_instance_data
     aggregator_instance_metadata
@@ -392,7 +392,7 @@ query get_aggregator_table_instance_data($workspaceid: Int!, $aggregatorinstance
     publish_ts
     publish_release_notes
     publish_type
-    
+
     pulled_workspace_version
     pulled_status
     additional_configuration
@@ -427,7 +427,7 @@ query PublishedStudies($projectId: Int!) {
 
 export const GET_PARAMETER_DATA_TYPE = gql`
 query GetUnitParameterListWithUnit {
-  UnitParameterList:fn_get_unit_parameter_list {  
+  UnitParameterList:fn_get_unit_parameter_list {
     unit
   }
   DataType:parameter_data_type{
@@ -477,5 +477,13 @@ export const GET_LAST_CANVAS_SEEN = gql`
 query GetLastAuditSeenCanvas($workspaceId: Int!) {
   workspace_audit_seen(where: {workspace_id: {_eq: $workspaceId}}) {
     last_audit_id_seen
+  }
+}`;
+
+export const GET_TASK_LIST = gql`query GetWorkspaceTasks($p_workspace_id: Int!) {
+  get_workspace_tasks(args: { p_workspace_id: $p_workspace_id }) {
+    workspace_id
+    task_name
+    tasks
   }
 }`

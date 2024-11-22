@@ -42,7 +42,7 @@ const styles = {
     height: 32
   }),
   listPostion: css({
-    padding: "0px 3px",
+    padding: "3px 3px",
     "& .HvListItem-gutters": {
       padding: 0,
       userSelect: "none",

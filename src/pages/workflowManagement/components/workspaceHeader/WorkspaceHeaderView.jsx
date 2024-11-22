@@ -94,7 +94,10 @@ const styles = {
   }),
   dropdownListContainer: css({
     "& .HvDropdownList-listContainer": {
-      padding: 11
+      padding: 11,
+      "& .HvListContainer-root":{
+        maxHeight: "none"
+      }
     },
     maxHeight: 300,
     overflow: "auto",
