@@ -721,5 +721,12 @@
   "StationInstance": "{{count}} instance{{plural}} (one per station)",
   "RevisionNumber": "r{{number}}",
   "SourcesErrorMsg": "No compatible sources in canvas.",
-  "PublishedNewData": "Upstream study has published new data."
+  "PublishedNewData": "Upstream study has published new data.",
+  "ResetToDefualt": "Reset to default",
+  "ResetAggregatorConfirmation": "Are you sure you want to reset this aggregator to its base version? Data on modified columns and parameters will be lost.",
+  "ResetAggregatorTitle": "Reset Aggregator?",
+  "Reset": "Reset",
+  "AggregatorResetSuccess": "Reset aggregator successful.",
+  "FailedToResetAggregator": "Failed to reset aggregator table",
+  "AggregatorReset": "Aggregator Reset"
 }

@@ -76,7 +76,9 @@ function GatorTaskControlPanelView(props) {
     isCanvasLocked,
     selectedTaskNodeDetails,
     isProjectArchived,
-    handleAutoBindResponse
+    handleAutoBindResponse,
+    resetAggregatorTable,
+    updateModifiedTag
   } = useGatorTaskControlPanel(props);
 
   const classes = styles;
@@ -124,6 +126,8 @@ function GatorTaskControlPanelView(props) {
             panelToggle={panelToggle} 
             setPanelToggle={setPanelToggle}
             handleConfirmationModal={props.handleConfirmationModal}
+            resetAggregatorTable={resetAggregatorTable}
+            updateModifiedTag={updateModifiedTag}
           />
           {isLoading ? (
             <HvLoading className={classes.loader} />

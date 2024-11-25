@@ -6,7 +6,7 @@ import { styles } from './styles';
 import { ICONS } from "@assets/icons/icons";
 import { Add, Play, Save, Edit } from "@hitachivantara/uikit-react-icons";
 import { useTranslation } from "react-i18next";
-import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA } from "@core/constants";
+import { TASK_CREATED, GATOR_CREATED, SAVE_DRAFT, DISCARD_DRAFT, CALCULATED, NEW_CALCULATION, MARK_COMPLETED, AGGREGATOR, WORKSPACE, DUPLICATEPROJECT, COPY_PASTE_NODE, MCA, RESET } from "@core/constants";
 import useHistoryDialog from "../useHistoryDialog";
 
 
@@ -122,6 +122,23 @@ const TaskHistoryView = (props) => {
         );
     };
 
+    const renderResetTask = (task) => {
+        return (
+            <div className={styling.sectionStyle}>
+                <HvTypography className={styling.toolStyle} variant="vizTextDisabled">
+                            <Edit />
+                </HvTypography>
+                { renderUserName(task) }
+                { renderTaskDate(task) }
+                <HvDialogContent className={styling.taskName}>
+                    <HvTypography className={styling.taskCreated}>
+                        {t("AggregatorReset")}
+                    </HvTypography>
+                </HvDialogContent>
+            </div>
+        );
+    }
+
     const renderCalculated = (task) => {
         return (
             <div className={styling. TaskHistorySectionStyle}>
@@ -186,6 +203,7 @@ const TaskHistoryView = (props) => {
                 {(action === TASK_CREATED || action === GATOR_CREATED) && renderTaskCreated(task)}
                 {action === SAVE_DRAFT && renderSaveDraft(task)}
                 {action === DISCARD_DRAFT && renderDiscardDraft(task)}
+                {action === RESET && renderResetTask(task)}
                 {action === CALCULATED && renderCalculated(task)}
                 {action === NEW_CALCULATION && renderNewCalculation(task)}
                 {action === MARK_COMPLETED && renderMarkCompleted(task)}

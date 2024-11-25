@@ -179,7 +179,11 @@ const styles = {
     },
     "& .HvListItem-startAdornment": {
       padding: "0px"
-    }
+    },
+    "& li:nth-child(3)": {
+      borderBottom: `1px solid ${theme.colors.atmo3}`,
+      paddingBottom: "2px"
+    },
   }),
   deleteVersionTextStyle: css({
     "& .HvFocus-focusDisabled": {
@@ -282,12 +286,6 @@ const styles = {
     "& .HvButton-startIcon":{
       marginLeft: "0px"
     } 
-  }),
-  divider:css({
-    "& li:nth-child(3)": {
-      borderBottom: `1px solid ${theme.colors.atmo3}`,
-      paddingBottom: "2px"
-    },
   }),
   autoSavedText: css({
     fontSize: "10px",
@@ -631,7 +629,6 @@ const WorkspaceHeaderView = (props) => {
                 dataList={isViewerRole ? dropdownListForViewerRole : dropdownList}
                 id={"app-bar-drop-down-menu"}
                 classes={{
-                  root:classes.divider,
                   menuList: classes.deleteIcon,
                   container: classes.dropDownMenu,
                 }}
