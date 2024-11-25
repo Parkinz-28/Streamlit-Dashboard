@@ -19,7 +19,7 @@ import {
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { resolveAlias, 
   isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateArresterTableData,setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   addArresterTableRecord,
@@ -389,6 +389,7 @@ const useArresterTable = (props) => {
     setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     dispatch(resetGeneralData());
     dispatch(setToggleTableArresterWindow(false));
+    dispatch(setSelectedNodeDetails(result));
     props.handleArresterTableDialogPopup();
   };
 
