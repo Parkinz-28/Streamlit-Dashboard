@@ -365,6 +365,12 @@ const styles = {
   }),
   loaderDisplay: css({
     padding: "0 2px 0 2px"
+  }),
+  paramListContainer: css({
+    display: "flex"
+  }),
+  paramLogo: css({
+    minWidth: "32px"
   })
 };
 
@@ -471,9 +477,9 @@ const DataBindingView = (props) => {
     return (
       <div
         style={{ display: "flex" }}
-        className={disabled ? classes.disable : ""}
+        className={disabled ? `${classes.paramListContainer} ${classes.disable}` : classes.paramListContainer}
       >
-        <span>
+        <span className={classes.paramLogo}>
           {type === INPUT ? (
             <img alt="" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
           ) : (

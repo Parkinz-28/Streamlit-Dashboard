@@ -105,29 +105,46 @@ const useDataBinding = (props) => {
 
   
   const getNodeData = (nodes) => {
-    const selectedData = suggestedVariablesSource.find((sv) => sv?.path === props?.title);
-    const nodesDetails = props?.formulaBinding && suggestedVariables?.includes(props?.title) || selectedData?.path === props?.title ? getFormulaData(nodes) : nodes
-    nodesDetails?.forEach((arr) => {
-      if (
-        (arr.type === TASK.toLowerCase() || arr.node_type === TASK.toLowerCase() ||
-          arr.node_type === taskNodeTypes.integrator) && parseInt(selectedNodeData?.id) !== arr?.node_id
-      ) {
-        suggestions.push({
-          type: arr?.node_type || arr?.type,
-          id: arr?.node_id?.toString() || arr?.id,
-          label: arr?.node_label || arr?.data?.label,
-          taskId: arr?.task_id || arr?.data?.taskId,
-          status: arr?.node_status,
-          station: arr?.station_name || arr?.data?.station,
-          tableId: arr?.table_id,
-          selected: selectedTaskId === arr.node_id,
-          aggregatorInstanceId: arr?.aggregator_instance_id,
-         });
-         
-         setSuggestionList(suggestions);
-         
-       }
-    });
+    if (!nodes) return;
+  
+    const selectedData = suggestedVariablesSource.find(
+      (sv) => sv?.path === props?.title
+    );
+  
+    const isFormulaBinding =
+      props?.formulaBinding &&
+      suggestedVariables?.includes(props?.title) ||
+      selectedData?.path === props?.title;
+  
+    const nodesDetails = isFormulaBinding ? getFormulaData(nodes) : nodes;
+  
+    const filteredSuggestions = nodesDetails
+      ?.filter((arr) => {
+        const isTaskNode =
+          arr.type === TASK.toLowerCase() ||
+          arr.node_type === TASK.toLowerCase() ||
+          arr.node_type === taskNodeTypes.integrator;
+  
+        const isNotSelectedNode =
+          parseInt(selectedNodeData?.id) !== arr?.node_id;
+  
+        return isTaskNode && isNotSelectedNode;
+      })
+      ?.map((arr) => ({
+        type: arr?.node_type || arr?.type,
+        id: arr?.node_id?.toString() || arr?.id,
+        label: arr?.node_label || arr?.data?.label,
+        taskId: arr?.task_id || arr?.data?.taskId,
+        status: arr?.node_status,
+        station: arr?.station_name || arr?.data?.station,
+        tableId: arr?.table_id,
+        selected: selectedTaskId === arr.node_id,
+        aggregatorInstanceId: arr?.aggregator_instance_id,
+      }));
+  
+    if (filteredSuggestions?.length) {
+      setSuggestionList(filteredSuggestions);
+    }
   };
   /* 
   fillter node for formula Dialog
