@@ -29,7 +29,6 @@ import {
 import { taskExecutionStatus, publishType } from "@core/enums";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { getParsedValues, replaceNulltoItalic } from "@core/utilities/dataModelUtilities";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   setControlPanelDirty,
   updateControlPanelValues,
@@ -68,7 +67,6 @@ function ParameterInputDisplay(props) {
     bindingItemData,
     setBindingItemData,
     isAggregatorPanel,
-    boundedValue,
     onDeleteBindingHandler,
     showTextModel,
     setShowTextModel,
@@ -171,7 +169,7 @@ function ParameterInputDisplay(props) {
         <HvTooltip
           placement="right-start"
           title={
-            parameterInputVal?.toString()?.length >
+            parameterInputVal?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (
                  initInputKeys?.value == null ||
                  initInputKeys?.value == "" ? (
@@ -183,7 +181,7 @@ function ParameterInputDisplay(props) {
               ) : (
                 <div className={styling.tooltipStyling}>
                   <HvTypography>
-                    {parameterInputVal?.toString()}
+                    {parameterInputVal}
                   </HvTypography>
                 </div>
               )
@@ -198,11 +196,9 @@ function ParameterInputDisplay(props) {
               id={props.parameterKey + "-input1"}
               inputProps={{autoComplete: "off"}}
               disabled={ parameterOrGroupkeyCheck  ? false : !parameterDetails?.value?.isEnabled || !bindingButtonPermission}
-              value={hasBinding(initInputKeys) ? resolveAlias(initInputKeys.value,
-                inputMetaDataDetails?.aliases,
-                true) : parameterInputVal}
+              value={parameterInputVal}
               className={`${styling.modelInputStyle} ${!bindingButtonPermission ? styling.inputCursorIconStyle : ''}
-              ${resolveAlias( initInputKeys?.value, inputMetaDataDetails?.aliases, true) === EMPTY_VAL && initInputKeys?.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
+              ${parameterInputVal === EMPTY_VAL && initInputKeys?.isBinding && props?.parameterKey !== ARRESTERTABLE ? styling.fontItalicStyle : ""}
                ${ initInputKeys?.value === EMPTY_VAL && 
                   ( isexcutionSuccessorFailed ||
                   ((parameterDetails?.isArresterTable ||
@@ -306,10 +302,10 @@ function ParameterInputDisplay(props) {
         }
         <HvTooltip
           title={
-            boundedValue( initInputKeys)?.toString()?.length >
+            parameterInputVal?.length >
               MIN_CHAR_INPUT_LIMIT_DMT ? (
               <HvTypography className={styling.tooltipStyle}>
-                {boundedValue( initInputKeys)}
+                {parameterInputVal}
               </HvTypography>
             ) : (
               ""
@@ -319,11 +315,11 @@ function ParameterInputDisplay(props) {
           <HvTypography
             variant="link"
             className={`${(parameterDetails?.errors?.length) === true ? styling.inputLinkStyle : styling.bindingStyle} 
-                        ${boundedValue( initInputKeys) === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
+                        ${parameterInputVal === EMPTY_VAL ? styling.fontItalicStyle : ""}`}
           >
             <HvOverflowTooltip
               open={false}
-              data={boundedValue( initInputKeys)}
+              data={parameterInputVal}
             />
           </HvTypography>
         </HvTooltip>
@@ -362,17 +358,9 @@ function ParameterInputDisplay(props) {
         ></HvBadge>
         <HvTooltip
           title={
-            resolveAlias(
-              parameterDetails?.value?.value,
-              inputMetaDataDetails?.aliases,
-              true
-            )?.toString()?.length > MIN_CHAR_INPUT_LIMIT_DMT ? (
+            parameterInputVal?.length > MIN_CHAR_INPUT_LIMIT_DMT ? (
               <HvTypography>
-                {resolveAlias(
-                  parameterDetails?.value?.value,
-                  inputMetaDataDetails?.aliases,
-                  true
-                )}
+                {parameterInputVal}
               </HvTypography>
             ) : (
               ""
@@ -389,11 +377,7 @@ function ParameterInputDisplay(props) {
                   ? `${styling.modelInputStyle} ${styling.vectoroutputArchiveStyle}`
                   : `${styling.modelInputStyle} ${styling.vectoriconStyleBgc} ${styling.vectoroutputStyle}`
               }
-              value={resolveAlias(
-                initInputKeys?.value,
-                inputMetaDataDetails?.aliases,
-                true
-              )}
+              value={parameterInputVal}
               endAdornment={
                 <DropRightXS
                   className={styling.inputEditIconStyle}

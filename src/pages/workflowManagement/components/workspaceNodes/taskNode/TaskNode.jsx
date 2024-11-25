@@ -97,7 +97,7 @@ const TaskNode = (props) => {
       backgroundColor: theme.colors.primary,
       borderRadius: "10%",
       "&:hover": {
-        backgroundColor: theme.colors.shad2,  // Need to map to correct color
+        backgroundColor: theme.colors.primary_80,
       },
       "& $labelWrapper": {
         marginTop: "4px",

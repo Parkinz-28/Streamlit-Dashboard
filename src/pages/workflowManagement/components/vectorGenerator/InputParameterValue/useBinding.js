@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID} from "@core/constants";
+import { ALIAS_START, ALIAS_END, CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID} from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
@@ -70,7 +70,7 @@ const useBinding = (props) => {
               
                 const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
                 const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
-                selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
+                selectedTaskArray.values[selectedIndex] = ALIAS_START + bindingKey + ALIAS_END
                 props.setVectorGeneratorSource((prevState) => {
                     return { ...prevState, [selectedParameterName]: selectedTaskArray }
                 })

@@ -90,6 +90,9 @@ const styles ={
       display: "block",
       position: "relative",
       overflowY: "scroll",
+      "& .HvListContainer-root":{
+        maxHeight: "nones"
+      }
     },
   }),
 
@@ -248,7 +251,6 @@ const NewParameterView = (props) => {
             control={control}
             render={({ field: { name } }) => (
               <HvDropdownWrapper {...AccessData.inputPanelAccess} 
-                height={200}
                 name={name}
                 values={dropdownValues?.map((item) => {
                   return {

@@ -217,7 +217,7 @@ const useVectorGenerator = (props) => {
         const lastParameterValues = vectorGeneratorSource[lastParameterName];
         const groupAndParameterNames = getGroupAndParameterNames(selectedParameter?.label);
         for (let i = 0; i < lastParameterValues?.values.length; i++) {
-            if (lastParameterValues?.values[i]?.toString()?.includes('[[') && parameterType !== FLOAT) {
+            if (lastParameterValues?.values[i]?.toString()?.includes(ALIAS_START) && parameterType !== FLOAT) {
                 lastParameterValues.values[i] = '';
             }
         }
@@ -268,7 +268,7 @@ const useVectorGenerator = (props) => {
             }
             else{
                 for (let i = 0; i < parameter?.length; i++) {
-                    const isBinding = parameter[i].toString().includes('[[');
+                    const isBinding = parameter[i].toString().includes(ALIAS_START);
                     if (parameter[i] === '') {
                         formErrors[key] = INVALID_INPUT;
                         tempArray.push(i);
@@ -296,7 +296,7 @@ const useVectorGenerator = (props) => {
                          * if condition for checking MCT to should be removed in future and handled in datamodel
                          * Bug ids #28117 & #28134
                          */
-                        if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes('[[')) {
+                        if (parameterType == FLOAT && !isFloatNumber(parameter[i], true) && !parameter[i].toString().includes(ALIAS_START)) {
                             formErrors[key] = INVALID_NUMBER;
                             tempInvalidNumArray.push(i);
                             parameterValuseErrors[key] = tempInvalidNumArray;
@@ -351,13 +351,13 @@ const useVectorGenerator = (props) => {
         const duplicateIndexes = [];
 
         parameterValues.forEach((paramValue, paramindex) => {
-            const isBinding = paramValue.toString().includes('[[');
+            const isBinding = paramValue.toString().includes(ALIAS_START);
             if (isBinding) {
                 const currentaliasKey = extractAliasKey(paramValue);
                 const BindingValue = aliases[currentaliasKey]?.sourceValue;
                 const CurrentBindingPath = aliases[currentaliasKey]?.sourceNodeId + '.' + aliases[currentaliasKey]?.path
                 if (BindingValue === '' || BindingValue === EMPTY_VAL) {
-                    const allOtherBindings = parameterValues?.filter((param) => param != paramValue && param.toString().includes('[['));
+                    const allOtherBindings = parameterValues?.filter((param) => param != paramValue && param.toString().includes(ALIAS_START));
                     let foundDuplicate = false;
                     const allParameterPaths = allOtherBindings?.map((otherparameterExpression) => {
                         const aliasKey1 = extractAliasKey(otherparameterExpression);
@@ -378,9 +378,9 @@ const useVectorGenerator = (props) => {
                     parameterValues.forEach((otherparameter, otherparamindex) => {
                         if (otherparamindex != paramindex) {
                             let foundDuplicate = false;
-                            const isBinding = otherparameter.toString().includes('[[');
+                            const isBinding = otherparameter.toString().includes(ALIAS_START);
                             if (isBinding) {
-                                const bindingValues = parameterValues.filter((param) => param != paramValue && param.toString().includes('[['));
+                                const bindingValues = parameterValues.filter((param) => param != paramValue && param.toString().includes(ALIAS_START));
                                 const allParameterPaths = bindingValues.map((otherparameterExpression) => {
                                     const aliasKey3 = extractAliasKey(otherparameterExpression);
                                     const otherBindingPath = aliases[aliasKey3].sourceNodeId + '.' + aliases[aliasKey3].path

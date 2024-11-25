@@ -1,6 +1,6 @@
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
 import { convertBindingValueToString, convertVectorToArray } from "@core/utilities/misc";
-import { NULL_BINDING, EMPTY_VAL, EMPTY_VALUE, OBJECT, FLOAT, ALIAS_START, STRING, COMPLEX } from "@core/constants";
+import { ALIAS_END, NULL_BINDING, EMPTY_VAL, EMPTY_VALUE, OBJECT, FLOAT, ALIAS_START, STRING, COMPLEX } from "@core/constants";
 
 export const handleErrors = (isVectorValidationRequired, value, param, hasBinding, bindingValue, additionalConfData) => {
   let validatableObj;
@@ -153,8 +153,8 @@ export const getUpdatedAliases = (gatorValues, keysToUpdate, aliasesList) => {
   if (Object.keys(matchedObject).length) {
     const data = {...aliasesList};
     for (const key in matchedObject){
-      if(matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes("[[")){
-        const aliasKey = matchedObject[key]["value"]?.replace("[[", "").replace("]]", "");
+      if(matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes(ALIAS_START)){
+        const aliasKey = matchedObject[key]["value"]?.replace(ALIAS_START, "").replace(ALIAS_END, "");
         delete data[aliasKey];
       }
     }

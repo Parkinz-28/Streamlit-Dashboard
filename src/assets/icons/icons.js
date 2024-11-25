@@ -165,6 +165,9 @@ import MmtV3WhiteIcon from "./MmtV3WhiteIcon.svg";
 import Reset from "./Reset.svg";
 import parameterSmallIcon from "./ParameterSmallIcon.svg";
 import parameterLargeIcon from "./ParameterLargeIcon.svg";
+import MatHatIcon from "./MatHatIcon.svg";
+import MatHatIconWhite from "./MatHatIconWhite.svg";
+import MatHatIconBlue from "./MatHatIconBlue.svg";
 
 export const ICONS = {
   NOPARAMETERS: NoParameters,
@@ -333,5 +336,8 @@ export const ICONS = {
   MMNTICONWHITE: MmtV3WhiteIcon,
   RESET_TO_DEFUALT: Reset,
   PARAMETER_SMALL_ICON: parameterSmallIcon,
-  PARAMETER_LARGE_ICON: parameterLargeIcon
+  PARAMETER_LARGE_ICON: parameterLargeIcon,
+  MATHATICON: MatHatIcon,
+  MATHATICONWHITE: MatHatIconWhite,
+  MATHATICONBLUE: MatHatIconBlue
 };

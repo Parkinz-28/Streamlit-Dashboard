@@ -99,13 +99,20 @@ const useWorkspaceHeader = (props) => {
   const historyParamId = searchParams?.get(HISTORY);
 
   useEffect(() => {
-    props.selectedStudies?.project[0]?.selected_studies?.map((data) => {
-      props.selectedStudies?.study?.map((studyData, index) => {
-        if (data === studyData.study_id) {
-          setSelectedStudyData(oldValue => [...oldValue, studyData]);
-        }
-      })
-    });
+    if (!props.selectedStudies) return;
+
+    const { project, study } = props.selectedStudies;
+
+    // Ensure `project` and `study` exist and are arrays
+    if (Array.isArray(project) && Array.isArray(study)) {
+      const selectedStudyIds = project[0]?.selected_studies || [];
+      const uniqueSelectedStudies = study.filter((studyData) =>
+        selectedStudyIds.includes(studyData.study_id)
+      );
+
+      // Set only unique values to avoid duplicates
+      setSelectedStudyData(uniqueSelectedStudies);
+    }
   }, [props.selectedStudies]);
 
   useEffect(() => {

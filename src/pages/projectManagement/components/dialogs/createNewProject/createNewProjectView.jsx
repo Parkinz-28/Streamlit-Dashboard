@@ -310,6 +310,9 @@ const styles = {
   dropDownList: css({
     "& .HvDropdownList-listContainer": {
       padding: 10,
+      "& .HvListContainer-root":{
+        maxHeight: "none"
+      }
     },
     "& .HvListItem-gutters": {
       padding: 0,
