@@ -342,7 +342,8 @@ const styles = {
   wrapper: css({
     display: 'flex',
     width: '80%',
-    border: `1px solid ${theme.colors.atmo4}`
+    border: `1px solid ${theme.colors.atmo4}`,
+    borderRadius:'2px 2px 0px 0px',
   }),
   targetValuesInput: css({
     width: '40%',
@@ -517,11 +518,14 @@ const styles = {
     }
   }),
   columndrodownBox: css({
-    width: "79%",
-    margin: "0px 0 0 16px",
+    width: "calc(80% - 4px)",
+    margin: "-1px 0 0 16px",
     "&.HvDropdown-selection":{
       maxWidth: "300 px",
       marginLeft: "20px"
+    },
+    "& .HvBaseDropdown-header":{
+      borderRadius:'0px 0px 2px 2px',
     }
   }),
   sourceDropdown: css({
@@ -532,9 +536,10 @@ const styles = {
     height:'30px'
   }),
   sourcesDropdown: css({
-    width: '79%',
+    width: "calc(80% - 4px)",
     border: `1px solid ${theme.colors.atmo4}`,
-    margin: '0 0 0 16px'
+    borderRadius:'0px 0px 2px 2px',
+    margin: '-1px 0 0 16px'
   })
 };
 

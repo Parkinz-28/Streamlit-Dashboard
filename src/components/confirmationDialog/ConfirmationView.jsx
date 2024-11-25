@@ -61,6 +61,21 @@ const ConfirmationView = () => {
         </HvButton>
       </>)
     }
+
+    if(variant === confirmationVariant.Reset) {
+      return (<>
+        <HvButton
+          id="confirmation-dialog-cancel"
+          onClick={handleClose}
+          variant="secondaryGhost"
+        >
+          {t("cancelPopup")}
+        </HvButton>
+        <HvButton id="confirmation-dialog-reset-btn" onClick={handleClickOK} autoFocus variant={"primary"}>
+          {t(submitButtonText)}
+        </HvButton>
+      </>)
+    }
     
     return (<>
       <HvButton id="ok-confirmation" onClick={handleClickOK} variant={"secondaryGhost"}>

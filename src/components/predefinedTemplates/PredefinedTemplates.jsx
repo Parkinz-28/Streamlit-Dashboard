@@ -259,7 +259,8 @@ const PredefinedTemplatesPopup = (props) => {
       fontSize: "10px",
       lineHeight: "13.62px",
       fontWeight:"600",
-      alignSelf:"flex-end"
+      alignSelf:"flex-end",
+      display: "block"
     }),
     tooltipValue: css({
       maxHeight: "250px",
@@ -367,7 +368,7 @@ const PredefinedTemplatesPopup = (props) => {
                   >
                     <HvTypography
                       id={"blank-canvas-text"}
-                      variant="highlightText"
+                      variant="label"
                     >
                       {t("BlankCanvas")}
                     </HvTypography>
@@ -385,7 +386,7 @@ const PredefinedTemplatesPopup = (props) => {
                     <HvCard
                       className={classes.cardStyle}
                       bgcolor={theme.colors.atmo2}
-                      id={value.template_id}
+                      id={"template_" + value.template_id}
                       selected={selectedTemplate === value.template_id}
                       key={value.template_id}
                       onClick={(e) => {
@@ -408,7 +409,7 @@ const PredefinedTemplatesPopup = (props) => {
                                   : classes.publicFlag
                               }`}
                             >
-                              <HvTypography>
+                              <HvTypography id={value.template_id + '_' + value.status.replaceAll(" ","_")}>
                                 {value.status}
                               </HvTypography>
                             </div>
@@ -435,14 +436,13 @@ const PredefinedTemplatesPopup = (props) => {
                        
                         <div className={classes.cardContentStyle}>
                           <HvTypography
-                          
-
-                            variant="highlightText"
+                            id={value.template_name.replaceAll(" ","_")}
+                            variant="label"
                             className={classes.templateName}
                           >
                              {!value?.is_compatible && (
                           <HvTypography
-                            variant="highlightText"
+                            variant="label"
                             className={classes.partlyCompatible}
                           >
                             {t("PartialyCompatible")}

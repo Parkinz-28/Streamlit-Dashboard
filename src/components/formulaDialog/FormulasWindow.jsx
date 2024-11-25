@@ -64,6 +64,7 @@ function FormulasWindow(props) {
       borderBottom: `2px solid ${theme.colors.atmo2}`,
     }),
     contentStyle: css({
+      marginLeft: 0,
       minHeight: 272,
       padding: 16,
       "& .MuiDialogContent-root": {
@@ -146,7 +147,7 @@ function FormulasWindow(props) {
       >
         {t("Formulas")}
       </HvDialogTitle>
-      <HvDialogContent className={classes.contentStyle}>
+      <HvDialogContent indentContent className={classes.contentStyle}>
         <HvGrid container classes={{ root: classes.containerStyle }}>
           <HvGrid
             item

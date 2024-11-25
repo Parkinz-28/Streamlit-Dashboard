@@ -6,6 +6,8 @@ import {
   HvTypography,
   HvButton,
   HvDialogActions,
+  HvTooltip,
+  HvGrid,
 } from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
@@ -13,10 +15,21 @@ import Divider from "@mui/material/Divider";
 import useTaskUpgrade from "./useTaskUpgrade";
 import TaskUpgradeNodeList from "./TaskUpgradeNodeList";
 import { css } from "@emotion/css";
+import { DISCONTINUE_TABLE, NEW_TABLE } from "@core/constants";
+import PropTypes from "prop-types";
 
 const styles = {
-  taskUpgradMsgStyle: css({
-    padding: 10,
+  dialogPopUp: css({
+    "& .HvDialog-paper": {
+      width: "600px",
+    },
+  }),
+  dialogTitle: css({
+    height:'fit-content'
+  }),
+  dialogContent:css({
+    padding:10,
+    margin:0,
   }),
   totalListInfo: css({
     paddingBottom: 5,
@@ -33,6 +46,21 @@ const styles = {
       paddingRight: 10,
     },
   }),
+  title:css({
+    fontSize: 14,
+    lineHeight: "21px",
+    letterSpacing: 0.36
+  }),
+  titleGroup:css({
+    display:"flex",
+    flexDirection:"row",
+    alignItems:"center", 
+    gap:3,
+    marginBottom: 7
+  }),
+  infoTooltip:css({
+    width:300
+  })
 };
 
 const TaskUpgrade = (props) => {
@@ -42,10 +70,8 @@ const TaskUpgrade = (props) => {
     handleCloseTaskUpgrade,
     handleUpgradeBtnClick,
     handleAllCheck,
-    selectAllTaskChkBox,
-    setSelectAllTaskChkBox,
-    setTasks,
-    openTaskUpgradeDialog
+    handleCheckBoxClick,
+    totalTaskLength
   } = useTaskUpgrade(props);
  
   const { t } = useTranslation();
@@ -54,25 +80,42 @@ const TaskUpgrade = (props) => {
     <HvDialog
       disableBackdropClick
       id="taskUpgradeDialog"
-      open={openTaskUpgradeDialog}
+      className={styling.dialogPopUp}
+      open={props.open}
       onClose={handleCloseTaskUpgrade}
     >
-      <HvDialogTitle customIcon={<img alt="" src={ICONS.TASK_UPGRAD}></img>}>
-        <HvTypography variant="xxsTitle">{t("TaskUpgrade")}</HvTypography>
+      <HvDialogTitle customIcon={<img alt="" src={ICONS.TASK_UPGRAD}></img>} className={styling.dialogTitle}>
+      <HvGrid display='flex' flexDirection='row' alignItems='center' width='calc(300% - 32px)' justifyContent='space-between'>
+        <HvTypography variant="xxsTitle">{t("NodeUpgrade")}</HvTypography>
+        <HvTooltip title={t("NodeUpgradeMsg")} classes={{ popper: styling.infoTooltip}}>
+          <img alt="info" src={ICONS.INFO}/>
+        </HvTooltip>
+      </HvGrid>
       </HvDialogTitle>
       <Divider />
-      <HvDialogContent>
-        <HvTypography className={styling.taskUpgradMsgStyle}>
-          {t("TaskUpgradeMsg")}
-        </HvTypography>
+      <HvDialogContent className={styling.dialogContent} indentContent>
         <HvCheckBox
-          indeterminate={!selectAllTaskChkBox && count !== 0}
+          indeterminate={totalTaskLength !== count && count !== 0}
           label={`${t("All")} (${count})`}
           className={styling.totalListInfo}
-          checked={selectAllTaskChkBox}
+          checked={totalTaskLength === count && count !== 0}
           onClick={handleAllCheck}
         ></HvCheckBox>
-        <TaskUpgradeNodeList tasks= {tasks} setSelectAllTaskChkBox={setSelectAllTaskChkBox} setTasks={setTasks} count={count}/>
+        {Object.entries(tasks).map(([key,value]) => {
+          const totalInstances = value?.reduce((acc,item) => {
+            return acc + item.count;
+          },0);
+          const discontinuedMessage = key === DISCONTINUE_TABLE ? t("WillBeDeleted") : ""
+          const titleMessage = key === NEW_TABLE ? t("WillBeAdded") : discontinuedMessage;
+          return (
+          <>
+            <div className={styling.titleGroup}>
+                <HvTypography variant="xsTitle" className={styling.title}>{`${key} (${totalInstances})`}</HvTypography>
+                <HvTypography>{titleMessage}</HvTypography>
+            </div>
+            <TaskUpgradeNodeList tasks= {value} handleCheckBoxClick={handleCheckBoxClick}/>
+          </>
+        )})}
       </HvDialogContent>
       <HvDialogActions>
         <HvButton id="cancel" variant="secondaryGhost" onClick={handleCloseTaskUpgrade}>
@@ -83,11 +126,13 @@ const TaskUpgrade = (props) => {
           variant="primary"
           onClick={handleUpgradeBtnClick}
         >
-          {`${t("Upgrade")} (${count})`}
+          {t("Submit")}
         </HvButton>
       </HvDialogActions>
     </HvDialog>
   );
 };
-
+TaskUpgrade.propTypes = {
+  open : PropTypes.bool
+}
 export default TaskUpgrade;

@@ -140,6 +140,8 @@ const FormulasDialog = (props) => {
     contentStyle: css({
       height: 300,
       marginBottom: 5,
+      marginLeft: 0,
+      paddingRight: 0,
     }),
     actionStyle: css({
       height: 75,
@@ -320,6 +322,11 @@ const FormulasDialog = (props) => {
       borderTopRightRadius:"0%",
       border: `1px solid ${theme.colors.atmo4}`,
       borderRight:"transparent",
+      minWidth: "-webkit-fill-available",
+      height: 34,
+      "& .HvButton-root":{
+        minWidth: 31
+      }
     })
   };
   const classes = styles;
@@ -437,9 +444,8 @@ const FormulasDialog = (props) => {
                       onClick={() => bindingIconClickHandler(e)}
                       focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                       id="formula-unbinded"
-                    >
-                      <img alt="" src={ICONS.BIND} />
-                    </HvButtonWrapper>
+                      startIcon={<img alt="" src={ICONS.BIND} />}
+                    />
                   </div>
                 )}
               </HvGrid>
@@ -546,7 +552,7 @@ const FormulasDialog = (props) => {
 
     return (
       <div>
-        <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
+        <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }} flexWrap={'nowrap'}>
             <HvTypography
               variant="link"
               className={classes.expressionNameStyles}
@@ -677,7 +683,7 @@ const FormulasDialog = (props) => {
         >
           {`${t("Formulas")}`}
         </HvDialogTitle>
-        <HvDialogContent className={classes.contentStyle}>
+        <HvDialogContent indentContent className={classes.contentStyle}>
           {!loadingPredefinedLiplSipl ? (
             <HvGrid container>
               <HvGrid

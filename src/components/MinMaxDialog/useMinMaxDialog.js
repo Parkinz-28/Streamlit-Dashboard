@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,9 +8,9 @@ import { useLazyQuery } from "@apollo/client";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 
-import { INVALID, VALID, NODE_TEXT, MINMAXTOLERANCES, GROUP, PARAMETER, AGGREGATOR, ID, COMPLEX, STRING } from "@core/constants";
+import { INVALID, VALID, GROUP, PARAMETER, ID, COMPLEX, STRING, MMT_TASKID } from "@core/constants";
 import { getToken } from "@core/services/authService/authService";
-import { GET_TASK_DETAILS_OUTPUT } from "@core/services/dataService/workSpace/queries";
+import { GET_TASK_DETAILS_OUTPUT, GET_TASK_LIST } from "@core/services/dataService/workSpace/queries";
 import postUpdateMinMaxToleranceRequest from "@core/services/executionService/updateMinMaxToleranceRequest";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import useConfirmationService from "@core/utilities/useConfirmationService";
@@ -26,9 +26,16 @@ const useMinMaxDialog = (props) => {
   const [parameterGroups, setParameterGroups] = useState([]);
   const [selectedTaskInstances, setSelectedTaskInstances] = useState([]);
   const [isDirty, setIsDirty] = useState(false);
-  
-  const [getTaskDetailsOut, { loading }] = useLazyQuery(
+
+  // Query to get parameter list
+  const [getTaskDetailsOut, { loading: parameterLoading }] = useLazyQuery(
     GET_TASK_DETAILS_OUTPUT,
+    { fetchPolicy: "no-cache" }
+  );
+
+  // query to get executable task & task instances list
+  const [getMMntExecutableTaskList, {loading: taskLoading}] = useLazyQuery(
+    GET_TASK_LIST,
     { fetchPolicy: "no-cache" }
   );
 
@@ -43,10 +50,14 @@ const useMinMaxDialog = (props) => {
    */
   let schemaDetails = {
     taskField: yup.string().required(t("taskField")),
-    subTask: yup
+    taskInstances: yup
       .array()
       .min(1, t("SelectSubTask"))
-      .required(t("SelectSubTask")),
+      .required(t("SelectSubTask"))
+      .test('sub-task-instance-version-different', t("taskInstanceVersionMismatchErrorMsg"), function (currentTaskInstances) {
+        // return false if different versions task instances are selected
+        return !currentTaskInstances.find((x)=> x.mainTaskId !== currentTaskInstances[0].mainTaskId )
+      }),
     parameter: yup
       .array()
       .min(1, t("ParameterWarningMsg"))
@@ -60,6 +71,7 @@ const useMinMaxDialog = (props) => {
     formState: { errors },
     control,
     setValue,
+    resetField,
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -86,68 +98,77 @@ const useMinMaxDialog = (props) => {
     }
   }, [getNodes]);
 
+
   /**
    * To Process node data, filter the nodes to remove text node and MinMax node and to sort and remove duplicate
    */
   const getTaskExecution = () => {
-    const filteredData = getNodes()?.filter(
-      (v) =>
-        v.type !== NODE_TEXT &&
-        v.data.taskName !== MINMAXTOLERANCES &&
-        v.type !== AGGREGATOR[0]
-    );
-    const getValues = filteredData
-      .map((d) => ({
-        label: d.data.taskName,
-        id: d.data.id,
-        workspaceid: d.data.workspaceId,
-        taskid: d.data.taskId,
-        selected: false,
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-    let removeDuplicate = getValues.filter(
-      (obj, index, self) =>
-        self.findIndex((t) => t.label === obj.label) === index
-    );
-    setTask([...removeDuplicate]);
+     getMMntExecutableTaskList(
+      {
+        variables: {
+            p_workspace_id: currentWorkSpaceId,
+        },
+      },
+      {
+        fetchPolicy: "network-only",
+      }
+    )
+      .then((res) => {
+        if (res?.data?.get_workspace_tasks) {
+          let getValues = res?.data?.get_workspace_tasks.map((d) => ({
+            label: d.task_name,
+            workspaceid: d.workspace_id,
+            taskid: d?.tasks[0]?.taskId,
+            selected: false,
+            tasks: d.tasks
+          })).filter((taskData)=>MMT_TASKID.indexOf(taskData?.taskid) === -1).sort((a, b) => a.label.localeCompare(b.label));
+          setTask(getValues);
+        }else{
+          setTask([]);
+        }
+      })
+      .catch((err) => {});
   };
 
   /**
    * To handle Task Executable drop down change
    */
-  const handleTaskChange = (e, item) => {
+  const handleTaskChange = (e) => {
     if (e?.selected) {
       const selected = task.map((v) => {
-        if (v.id === e.id) {
+        if (v.taskid === e.taskid) {
           return { ...v, selected: true };
         } else {
           return { ...v, selected: false };
         }
       });
+
       setTask(selected);
       setTaskSelected(true);
-      const filteredData = selected.filter((v) => v.selected);
-      const subTask =
-        filteredData.length > 0 &&
-        getNodes()
-          ?.filter((v) => v.data.taskName === filteredData[0].label)
-          .map((d) => ({
-            label: d.data.label,
-            id: d.data.id,
-            workspaceid: d.data.workspaceId,
-            taskid: d.data.taskId,
-            selected: false,
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label));
-      setTaskIntancesList(subTask);
+      const filteredData = selected.find((v) => v.selected);
+      if (filteredData) {
+      const filteredTaskInstances = filteredData?.tasks
+        .map((d) => ({
+          label: d.taskInstanceName,
+          workspaceid: filteredData.workspaceid,
+          taskid: d.taskInstanceId,
+          mainTaskId: d.taskId,
+          selected: false,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+      setTaskIntancesList(filteredTaskInstances);
       setSelectedTaskInstances([]);
-      getTaskDetailsOutput(filteredData);
+    }
       setIsDirty(true);
+
     } else {
       setTaskIntancesList([]);
       setTaskSelected(false);
       setSelectedTaskInstances([]);
     }
+
+    //resetting error message for task instance dropdown
+    resetField('taskInstances');
   };
 
   /**
@@ -156,27 +177,35 @@ const useMinMaxDialog = (props) => {
    */
   const onTaskInstanceChange = (selectedSubTaskList) => {
     setSelectedTaskInstances(selectedSubTaskList);
+   // checking different versions, tasks instances are selected or not
+    if ( selectedSubTaskList?.length && !selectedSubTaskList.find((x)=>x.mainTaskId !== selectedSubTaskList[0].mainTaskId)) {
+      // calling the api function to get the parameter data
+      getTaskDetailsOutput(selectedSubTaskList)
+    } else {
+      setParameterGroups([])
+    }
+
     setIsDirty(true);
-    setValue("subTask", selectedSubTaskList, { shouldValidate: true });
+    setValue("taskInstances", selectedSubTaskList, { shouldValidate: true });
+
+    //resetting error message for parameter list
+    resetField("parameter")
   };
 
   /**
    * API call to get paramter data
-   * @data - it is selected executable task details
+   * @taskInstances - it is selected executable task details
    */
-  const getTaskDetailsOutput = (data) => {
+  const getTaskDetailsOutput = (taskInstances) => {
     getTaskDetailsOut(
       {
         variables: {
           objects: {
-            workspace_id: data[0].workspaceid,
-            task_id: data[0].taskid,
-            task_instance_id: data[0].id,
+            workspace_id: currentWorkSpaceId,
+            task_id: taskInstances[0].mainTaskId,
+            task_instance_id: taskInstances[0].taskid,
           },
         },
-      },
-      {
-        fetchPolicy: "network-only",
       }
     )
       .then((res) => {
@@ -224,7 +253,7 @@ const useMinMaxDialog = (props) => {
     });
     const modifiedObject = output.map((group) => {
       const modifiedGroup = {};
-      Object.keys(group).forEach((key) => {       
+      Object.keys(group).forEach((key) => {
         if (group[key]?.type === PARAMETER) {
           // Removing the objects which has value type 'complex' and 'string'
           if (group[key]?.value?.value_type !== COMPLEX && group[key]?.value?.value_type !== STRING) {
@@ -248,23 +277,11 @@ const useMinMaxDialog = (props) => {
    * To handle parameter checkBox change
    * @event - clicked parameter checkbox data
    */
-  const parameterCheckboxChange = (event) => {
-    const modifiedObject = parameterGroups.map((group) => {
-      const modifiedGroup = { ...group };
-      Object.keys(modifiedGroup).forEach((key) => {
-        if (
-          modifiedGroup[key].type === PARAMETER &&
-          modifiedGroup[key].displayName === event.target.value
-        ) {
-          modifiedGroup[key].checked = !modifiedGroup[key].checked;
-        }
-      });
-      return modifiedGroup;
-    });
-    setParameterGroups(modifiedObject);
-    const selectedParameter = getSelectedParameter(modifiedObject);
-    setValue("parameter", selectedParameter, { shouldValidate: true });
-    setIsDirty(true);
+  const parameterCheckboxChange = (parameterObject) => {
+    // update the checked flag to object and setting the parameters again
+    parameterObject.checked = !parameterObject.checked;
+    setParameterGroups([...parameterGroups]);
+    updateSelectedParameterData();
   };
 
   /**
@@ -296,7 +313,7 @@ const useMinMaxDialog = (props) => {
     // Return the error message if it exists, or an empty string if there is no error.
     if(errors?.[name]?.message) {
       return errors?.[name]?.message;
-       } else { 
+       } else {
         return "";
       }
   };
@@ -353,7 +370,7 @@ const useMinMaxDialog = (props) => {
       workspaceId: currentWorkSpaceId,
       taskInstanceId: taskInstanceId,
       taskInfo: {
-        taskInstances: selectedTaskInstances.map((d) => ({ name: d.label, sourceNodeId: d.id })),
+        taskInstances: selectedTaskInstances.map((d) => ({ name: d.label, sourceNodeId: d.taskid })),
         parameters: getSelectedData(parameterGroups),
       },
     };
@@ -365,6 +382,52 @@ const useMinMaxDialog = (props) => {
       });
     });
   };
+
+  /* is all parameter checkbox change */
+  const isAllParameterCheckboxChange = (event) => {
+    const modifiedObject = parameterGroups.map((group) => {
+      const modifiedGroup = { ...group };
+      // updating checked status of all paramters
+      Object.keys(modifiedGroup).forEach((key) => {
+        if ( modifiedGroup[key].type === PARAMETER){
+          modifiedGroup[key].checked = event.target.checked;
+        }
+      });
+      return modifiedGroup;
+    });
+    setParameterGroups(modifiedObject);
+    updateSelectedParameterData();
+  }
+
+  /* updated selected paramter data and run the validation*/
+  const updateSelectedParameterData = () => {
+    const selectedParameter = getSelectedParameter([...parameterGroups]);
+    setValue("parameter", selectedParameter, { shouldValidate: true });
+    setIsDirty(true);
+  }
+
+
+  /* check all parameters are checked or not. This is calling on every paramter checkbox check */
+  const checkAllParamtersChecked = () => {
+    // check all paramters are checked or not from all group
+    const checkedStatusOfParamGroup = parameterGroups.map(( group ) => {
+      const isAllChecked = Object.keys(group).filter((key) => group[key].type === PARAMETER).every((element) => group[element].checked === true);
+      const isPartiallyChecked = Object.keys(group).filter((key) => group[key].type === PARAMETER).some((element) => group[element].checked === true);
+      return { isAllChecked, isPartiallyChecked } ;
+    });
+
+    if (checkedStatusOfParamGroup?.length && checkedStatusOfParamGroup.every((element) => element.isAllChecked)) {
+      return true;
+    } else if (checkedStatusOfParamGroup?.length && checkedStatusOfParamGroup.some((element) => element.isPartiallyChecked)) {
+      return null;
+    } else {
+      return false;
+    }
+  }
+
+  const isAllParameterSelected = useMemo(()=>{
+    return checkAllParamtersChecked()
+  },[ parameterGroups ])
 
   return {
     onMinMaxCloseClick,
@@ -382,9 +445,12 @@ const useMinMaxDialog = (props) => {
     setValue,
     taskSelected,
     parameterCheckboxChange,
-    loading,
+    parameterLoading,
     setIsDirty,
     outdatedPopup,
+    isAllParameterSelected,
+    isAllParameterCheckboxChange,
+    taskLoading
   };
 };
 

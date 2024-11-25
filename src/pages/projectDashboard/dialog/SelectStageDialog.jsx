@@ -76,6 +76,7 @@ const SelectStageDialog = (props) => {
       gap: 8,
     }),
     dialongContentBorder: css({
+      padding: "16px !important",
       borderTop: `1px solid ${theme.colors.atmo2}`,
     }),
     dialogActionsBorder: css({

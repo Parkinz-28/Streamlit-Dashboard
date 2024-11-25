@@ -40,8 +40,9 @@ const styles = {
     lineHeight: "21px",
     color: theme.colors.secondary,
     paddingLeft: "11%",
+    marginLeft: "0px"
   }),
-  highlightText: css({
+  label: css({
     fontSize: "14px",
     marginTop: "10px",
   }),
@@ -115,11 +116,12 @@ const OutdatedContextUpdate = (props) => {
         <HvDialogContent
           id="context-dialog-content"
           className={classes.dialogContent}
+          indentContent
         >
           {isPublished?  t("publishUpdateCanvasWarningMsg") : t("UpdateCanvasWarningMsg")}
           <div>
             <HvTypography
-              className={classes.highlightText}
+              className={classes.label}
               variant="label"
             >
               {t("Configuration")}

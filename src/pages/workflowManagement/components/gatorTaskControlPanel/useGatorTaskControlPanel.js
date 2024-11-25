@@ -15,7 +15,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import {
   GET_AGGREGATOR_DATA ,GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
-import { SAVE_AGGREGATOR_DATA, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { SAVE_AGGREGATOR_DATA, AGG_INSTANCE_HISTORY, RESET_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
@@ -44,6 +44,7 @@ const useGatorTaskControlPanel = (props) => {
   const [showVersion, setShowVersion] = useState({});
   const [studyName, setStudyName] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [updateModifiedTag, setUpdateModifiedTag] = useState(false);
 
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
@@ -94,6 +95,22 @@ const useGatorTaskControlPanel = (props) => {
       displayErrorSnackBar(t("FailedToSaveData"));
     }
   });
+
+  
+  const [resetAggregatorTable] = useMutation(
+    RESET_AGGREGATOR_DATA, {
+    onCompleted: (res) => {
+      const resetResponse = res?.fn_reset_aggregator;
+      processResponseData(resetResponse);
+      dispatch(setAggregatorPanelDirty(false));
+      setUpdateModifiedTag(resetResponse[0]?.aggregator_instance_status === aggregatorPanelStatus.Draft);
+      displaySuccessSnackBar(t("AggregatorResetSuccess"));
+    },
+    onError: () => {
+      displayErrorSnackBar(t("FailedToResetAggregator"));
+    }
+  }
+  );
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
 
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
@@ -238,25 +255,29 @@ const useGatorTaskControlPanel = (props) => {
         fetchPolicy: "network-only",
       }
     ).then((res) => {
-      if (
-        res?.data?.get_aggregator_table_instance_data?.length !== 0 &&
-        res?.data?.get_aggregator_table_instance_data?.length !== undefined
-      ) {
-        if (res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata?.formulas?.parameters?.length) {
-          const requiredOutputObject = JSON.parse(JSON.stringify(res?.data?.get_aggregator_table_instance_data[0]))
-          const payload = {
-            alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
-            variables: returnVariablesData(requiredOutputObject.aggregator_instance_metadata?.formulas?.variables),
-            expression: returnExpressionData(requiredOutputObject.aggregator_instance_metadata?.formulas?.parameters),
-          };
-          getEvaluatedValues(payload, requiredOutputObject)
-        } else {
-          updateInitialValues(res?.data?.get_aggregator_table_instance_data[0]);
-        }
-      }
+      const aggregatorResponse = res?.data?.get_aggregator_table_instance_data;
+      processResponseData(aggregatorResponse);
     });
   };
 
+  const processResponseData = (responseData) => {
+    if (
+      responseData?.length !== 0 &&
+      responseData?.length !== undefined
+    ) {
+      if (responseData[0].aggregator_instance_metadata?.formulas?.parameters?.length) {
+        const requiredOutputObject = JSON.parse(JSON.stringify(responseData[0]))
+        const payload = {
+          alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
+          variables: returnVariablesData(requiredOutputObject.aggregator_instance_metadata?.formulas?.variables),
+          expression: returnExpressionData(requiredOutputObject.aggregator_instance_metadata?.formulas?.parameters),
+        };
+        getEvaluatedValues(payload, requiredOutputObject)
+      } else {
+        updateInitialValues(responseData[0]);
+      }
+    }
+  }
 
   // wrapper function that calls the apollo client mutation
   // this will actually be called by the async thunk defined in gator slice saveGatorData
@@ -330,7 +351,7 @@ const useGatorTaskControlPanel = (props) => {
 
       // the new value of the gator table cell
       const newValue = {
-        value: `[[${metaDataKey}]]`,
+        value: ALIAS_START + metaDataKey + ALIAS_END,
         isBinding: true,
         path: map.target_group
       };
@@ -392,7 +413,9 @@ const useGatorTaskControlPanel = (props) => {
     selectedTaskNodeDetails,
     isProjectArchived,
     aggInstanceId,
-    handleAutoBindResponse
+    handleAutoBindResponse,
+    resetAggregatorTable,
+    updateModifiedTag
   };
 };
 

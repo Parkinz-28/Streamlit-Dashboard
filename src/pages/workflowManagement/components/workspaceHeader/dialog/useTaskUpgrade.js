@@ -1,42 +1,71 @@
 import { useState } from "react";
-import { setOpenTaskUpgradeDialog } from "../store/taskUpgradeSlice";
-import { useDispatch, useSelector } from "react-redux";
-const useTaskUpgrade = ()=>{
-    const dispatch = useDispatch();
-    
-  const openTaskUpgradeDialog = useSelector((appStore) => appStore.taskUpgradeStore.openTaskUpgradeDialog);
-    const [selectAllTaskChkBox, setSelectAllTaskChkBox] = useState(false)
-    const [tasks, setTasks] = useState([{id: 1, name: "MCT v2.1", time: "52 minutes ago", instances: 23, checked: false},
-        {id: 2, name: "MCT v3.0", time: "Yesterday at 8:33 PM", instances: 23, checked: false},
-        {id: 3, name: "Precalculation v2.1", time: "05/07/2024 3:24 PM", instances: 23, checked: false},
-        {id: 4, name: "AC Cable Data v1.3", time: "16/07/2024 1:24 AM", instances: 23, checked: false},
-        {id: 5, name: "Other Cool Task v2.1", time: "10/01/2022 minutes ago", instances: 23, checked: false},
-    ]);
+import { useSelector } from "react-redux";
+import { useSubscription } from "@apollo/client";
+import { NODE_UPGRADE_DATA } from "@core/services/dataService/workSpace/subscription";
 
-    const count = tasks.filter((task)=> task.checked === true)?.length || 0;
+const useTaskUpgrade = (props) => {
+  const workspaceId = useSelector((store) => store.workSpaceSaveInfo?.workSpaceId);
 
-    const handleCloseTaskUpgrade = ()=>{
-        dispatch(setOpenTaskUpgradeDialog(false));
-    };
+  const [tasks, setTasks] = useState({});
+  const totalTaskLength = Object.values(tasks).reduce((acc,val) => {
+    return acc + val?.length;
+  },0);
 
-    const handleUpgradeBtnClick = ()=>{
-    };
+  const count =  Object.values(tasks).reduce((acc,val) => {
+    return acc + val?.filter(item => item.checked).length;
+  },0);
 
-    const handleSelectAllCheckBoxs = (value)=>{
-        const selectAllCheckBoxs = tasks.map((item)=>{ 
-            return({...item , checked : value})
-         });
-         setTasks(selectAllCheckBoxs); 
+  useSubscription(NODE_UPGRADE_DATA,{
+    variables:{
+      workspaceId : workspaceId
+    },
+    onData:(result) => {
+      let data = result?.data?.data?.fn_get_node_upgrades[0];
+      let newData = {};
+      for (let key in data) {
+        if (data[key] !== null && typeof data[key] !== 'string') {
+          newData[key] = data[key]?.map((item) => {
+            let updatedItem = { ...item };
+            updatedItem.checked = false;
+            return updatedItem;
+          });
+        }
+      }
+      setTasks(newData);
     }
-    const handleAllCheck = (event)=>{
-        handleSelectAllCheckBoxs(event.target.checked);
-        setSelectAllTaskChkBox(event.target.checked);
-    };
+  });
 
-    return {
-        count, tasks, handleCloseTaskUpgrade, handleUpgradeBtnClick, handleAllCheck, 
-        selectAllTaskChkBox, setSelectAllTaskChkBox, setTasks, openTaskUpgradeDialog
-    }
+  const handleCloseTaskUpgrade = () => {
+    props.setOpenTaskUpgradeDialog(false);
+  };
+
+  const handleUpgradeBtnClick = () => {};
+
+  const handleSelectAllCheckBoxs = (value) => {
+    let updatedObj = {...tasks};
+    Object.keys(tasks).forEach((key) => {
+      let updatedValue = updatedObj[key]?.map((item) => ({...item,checked:value}));
+      updatedObj[key] = [...updatedValue];
+    });
+    setTasks(updatedObj);
+  };
+  const handleAllCheck = (event) => {
+    handleSelectAllCheckBoxs(event.target.checked);
+  };
+  const handleCheckBoxClick = (event, task) => {
+    task.checked = event?.target.checked;
+    setTasks(prevState => ({...prevState}));
+  }
+
+  return {
+    count,
+    tasks,
+    handleCloseTaskUpgrade,
+    handleUpgradeBtnClick,
+    handleAllCheck,
+    handleCheckBoxClick,
+    totalTaskLength
+  };
 };
 
 export default useTaskUpgrade;

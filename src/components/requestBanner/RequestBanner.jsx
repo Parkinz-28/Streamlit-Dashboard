@@ -33,6 +33,7 @@ const RequestBanner = (props)=> {
     return  ( 
     <div className={styling.bannerContent}>
     <HvBannerContent
+     id={"request-banner"}
      content={props?.status}
      customIcon={<Info />}
      open 

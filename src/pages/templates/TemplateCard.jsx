@@ -91,6 +91,7 @@ const styles = {
         fontSize: "14px",
         lineHeight: "21px",
         marginTop: "4px",
+        paddingBottom: "5px"
     }),
     partlyCompatible: css({
         color: theme.colors.warning_120,
@@ -112,7 +113,6 @@ const styles = {
         maxHeight: "250px",
         overflow: "auto",
         position: "relative",
-        top: "5px"
     }),
     bottomSection: css({
         display: "flex",
@@ -168,7 +168,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
                                         <HvTypography
-                                            variant="highlightText"
+                                            variant="label"
                                             className={classes.templateName}
                                         >
                                             {data?.template_name}

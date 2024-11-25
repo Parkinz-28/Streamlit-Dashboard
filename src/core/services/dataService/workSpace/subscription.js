@@ -92,4 +92,12 @@ subscription GetWorkspaceEdges($workspace_id: Int!) {
     edges: workspace_jsonb(path: "edges")
   }
 }
-`
+`;
+
+export const NODE_UPGRADE_DATA = gql`subscription GetNodeUpgradeData($workspaceId: Int!) {
+  fn_get_node_upgrades(args: {p_workspace_id: $workspaceId}) {
+    New:new_tables  
+    Discontinued:discontinue_tables
+    Upgrades:upgrades
+  }
+}`

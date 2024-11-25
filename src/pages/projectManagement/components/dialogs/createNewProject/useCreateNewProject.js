@@ -748,7 +748,8 @@ const useCreateNewProject = (props) => {
     setToggle,
     getControlPermissionWithoutContextOutdated,
     setIsRequestApprove,
-    isApprovalRequest
+    isApprovalRequest,
+    getValues
   };
 };
 

@@ -42,7 +42,7 @@ const doesGroupHaveAnyParams = (group) => {
 export const applySearchOnGroups = (groups, searchText) => {
   if (!searchText) { return groups; }
   if (Array.isArray(groups)) {
-    return groups.map(group => applySearchOnSingleGroup(group, searchText)).filter(doesGroupHaveAnyParams);
+    return groups.map(group => applySearchOnSingleGroup(group, searchText.trim())).filter(doesGroupHaveAnyParams);
   }
 }
 

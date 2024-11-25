@@ -29,7 +29,7 @@ const styles = {
       },
     }),
     contentStyle: css({
-      padding: "0px 62px 16px 52px",
+      padding: "0px 62px 16px 60px",
     }),
     actionStyle: css({
       borderTop: `1px solid ${theme.colors.atmo2}`,

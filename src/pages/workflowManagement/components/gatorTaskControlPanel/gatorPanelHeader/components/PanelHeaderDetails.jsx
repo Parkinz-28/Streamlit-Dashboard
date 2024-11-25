@@ -29,7 +29,7 @@ const styles = {
 }
 
 function PanelHeaderDetails({
-  readOnly
+  isModifiedDataModel
 }) {
 
   const classes = styles;
@@ -59,7 +59,7 @@ function PanelHeaderDetails({
             : "Study Aggregation"
         }
       />
-      <NodeInfoTooltip updateTrigger={readOnly} />
+      <NodeInfoTooltip isModifiedDataModel={isModifiedDataModel} />
     </div>
   )
 }
@@ -67,5 +67,5 @@ function PanelHeaderDetails({
 export default React.memo(PanelHeaderDetails);
 
 PanelHeaderDetails.propTypes = {
-  readOnly: PropTypes.bool,
+  isModifiedDataModel: PropTypes.bool,
 }

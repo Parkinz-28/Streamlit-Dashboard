@@ -30,7 +30,8 @@ import {
   CTL_PRE_PROCESSING_TASKID,
   MAT_FILES,
   DRAFT_NODE,
-  FILE_PROCESSING
+  FILE_PROCESSING,
+  INDEX_MATCH
 } from "@core/constants";
 import { taskExecutionStatus } from "@core/enums";
 import { checkPrivileges } from "@core/utilities/privileges";
@@ -55,7 +56,8 @@ import MmntArresterInitialButton from "./MmntArresterInitialButton";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
-import AddSourcesComponent from "../fileControlPanel/components/AddSourcesComponent";
+import AddSourceButtonView from "../fileControlPanel/components/AddSourceButtonView";
+
 function ComputingTaskControlPanelView(props) {
   const {
     isPublished,
@@ -131,11 +133,11 @@ function ComputingTaskControlPanelView(props) {
     taskName,
     description,
     label,
-    disableMMntAddParameterBtn,
     taskInstanceId,
     outdatedPopup,
     isCanvasLocked,
-    additionalConfiguration
+    nodeIcons,
+    additionalConfigurationDetails
   } = useComputingTaskControlPanel(props);
 
   const dispatch = useDispatch();
@@ -160,7 +162,7 @@ function ComputingTaskControlPanelView(props) {
   const matFiles = fileCount?.filter(item => item?.fileName?.endsWith(MAT_FILES));
   const outPutControlPanelLoader = statusEqualityCheck(executionStatus, taskExecutionStatus.Queued) || statusEqualityCheck(executionStatus, taskExecutionStatus.Calculating) || loadingInOut || loadingOut || isLoading || outputUpdate;
   const ifRenderVectorGeneratorButton = isVectorValidationRequired && !MMT_TASKID?.includes(taskId) && !CTL_HARMONICS_TASKID?.includes(taskId) && taskId !== CTL_PRE_PROCESSING_TASKID;
-  const isAutoBindButtonVisible = 
+  const isAutoBindButtonVisible =
         !isPublished &&
         !arresterTaskIdExists(studyResourceGroupId) &&
         !isArchivedOrPublished &&
@@ -170,7 +172,7 @@ function ComputingTaskControlPanelView(props) {
         !MMT_TASKID?.includes(taskId) &&
         !currentExecutingStatus(nodeStatus) &&
         !newCalculateButtonVisible;
-        
+
   const isValidateVectorGeneratorFlag = `1px solid ${theme.colors.brand}`
   const isNotvalidateVectorGeneratorFlag = `1px solid ${theme.colors.secondary}`
   const styles = {
@@ -287,7 +289,7 @@ function ComputingTaskControlPanelView(props) {
     formulaButtonTextStyles: css({
       margin: "5px 10px 0px -5px",
     }),
-    
+
     formulaGeneratedStyles: css({
       "&:hover": {
         backgroundColor: theme.colors.neutral_20,
@@ -367,14 +369,14 @@ function ComputingTaskControlPanelView(props) {
   const getPrivilegesData = useSelector((appSlice) => appSlice.appPrivileges);
   const checkEditWorkSpacePriv = checkPrivileges(getPrivilegesData, ROLE_PRIVILEGES.EDIT_WORKSPACE, urlProjectId !== undefined ? parseInt(urlProjectId) : 0);
 
-  const checkNodeStatus = (nodeStatus === taskExecutionStatus.Uninitialized || 
+  const checkNodeStatus = (nodeStatus === taskExecutionStatus.Uninitialized ||
     nodeStatus === taskExecutionStatus.NotSaved ||
     nodeStatus === taskExecutionStatus.PreparationNeeded);
 
-  const checkCalculatingStatus = (nodeStatus === taskExecutionStatus.Initiated || 
+  const checkCalculatingStatus = (nodeStatus === taskExecutionStatus.Initiated ||
     nodeStatus === taskExecutionStatus.Queued ||
     nodeStatus === taskExecutionStatus.Calculating ||
-    nodeStatus === taskExecutionStatus.Success 
+    nodeStatus === taskExecutionStatus.Success
   )
 
   const checkInputOutputContainerRender = MMT_TASKID?.includes(taskId) &&
@@ -392,7 +394,7 @@ function ComputingTaskControlPanelView(props) {
     }
   };
   const bannerDisplayed = isCanvasLocked || outdatedPopup ? classes.expandedWithBanner : classes.expanded;
-  
+
   const renderHarmonicsOutputDataModel = () => {
     return CTL_HARMONICS_TASKID.includes(taskId) ?
       <HarmonicsOutputDataModel
@@ -463,7 +465,7 @@ function ComputingTaskControlPanelView(props) {
     return !loadingInOut &&
       // Commenting showFormulaIcon Formula for automation testing
       // showFormulaIcon &&
-      isOtherEquipmentsOrPhVoltageTask && 
+      isOtherEquipmentsOrPhVoltageTask &&
       (
         <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility} andAccess={executionStatus === taskExecutionStatus.Calculating || currentExecutingStatus(nodeStatus)}
           id="formula-btn"
@@ -478,7 +480,7 @@ function ComputingTaskControlPanelView(props) {
           }
           className={`
             ${isFormulaGenerated && classes.formulaGeneratedStyles
-            } 
+            }
                ${hasFormulaErrors(inputMetaDataDetails) && classes.formulaBtnErrorGeneratedStyles
             }
                ${!isFormulaGenerated && !hasFormulaErrors(inputMetaDataDetails) && classes.formulaButtonTextStyles
@@ -516,7 +518,7 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderInputOutputContainer = () => {
-    return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) : 
+    return checkInputOutputContainerRender ? (<HvLoading className={classes.loader} />) :
     (
       <div className={classes.inputOutputContainer}>
         <div className={classes.inputOutputItem}>
@@ -590,24 +592,40 @@ function ComputingTaskControlPanelView(props) {
   };
 
   const renderControlPanelContent = () => {
-    if (arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) && !isLoading && checkNodeStatus) {
+    if ((arresterTaskIdExists(studyResourceGroupId) || MMT_TASKID?.includes(taskId) || additionalConfigurationDetails?.ControlPanelType === INDEX_MATCH) && !isLoading && checkNodeStatus ) {
       return (
         <MmntArresterInitialButton
           panelToggle={panelToggle}
           modelData={modelData}
-          disableMMntAddParameterBtn={disableMMntAddParameterBtn}
           onAddParameterClick={onAddParameterClick}
           onGenerateTableClick={onGenerateTableClick}
         />
       )
-    } else if (additionalConfiguration?.ControlPanelType === FILE_PROCESSING) {
+    } else if (additionalConfigurationDetails?.ControlPanelType === FILE_PROCESSING) {
       return (
-        <AddSourcesComponent />
+        <AddSourceButtonView />
       )
     } else {
       return renderInputOutputContainer()
     }
-  }
+  };
+
+  /**
+   * This is the method to get the node icon name for the control panel
+   * @returns string
+   */
+  const getNodeIcon = () => {
+    switch(nodeIcons){
+      case "MERGERCUSTOM":
+        return ICONS.MERGERCUSTOM;
+      case "COLLECTORCUSTOM":
+        return ICONS.COLLECTORCUSTOM;
+      default:
+        return ICONS.TASKNODE
+    };
+  };
+
+
   return (
     <>
       {taskInstanceId && displayPanel && (
@@ -629,7 +647,7 @@ function ComputingTaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.TASKNODE}
+                src={getNodeIcon()}
                 alt="tasknode"
               />
               <HvTypography
@@ -828,7 +846,7 @@ function ComputingTaskControlPanelView(props) {
           currentNodeStatus={executionStatus}
           setFormulaDialogResults={handleFormulaDialogResults}
           requiredVariableDetails={requiredVariableDetails}
-          
+
         />
       )}
       {creepageVoltageSLD && (
@@ -854,7 +872,7 @@ function ComputingTaskControlPanelView(props) {
           closeDialog={closeAsset}
         />
       )}
-         
+
     </>
   );
 }

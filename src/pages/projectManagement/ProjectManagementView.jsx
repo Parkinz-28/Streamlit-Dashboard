@@ -157,7 +157,7 @@ function ProjectManagementView() {
     <>
       <HvContainer className={styling.container}>
         <HvGrid container>
-          <HvGrid xs={12} sm={6} item>
+          <HvGrid xs={12} sm={2} md={2} lg={2} item>
             <div className = {styling.projectCount}>
               <HvTypography className={styling.createSpace} id="projectTitle" variant="sTitle">
                 <HvDropdown
@@ -179,7 +179,7 @@ function ProjectManagementView() {
               </HvTypography>
             </div>
           </HvGrid>
-          <HvGrid item xs={6} className={styling.rightBase}>
+          <HvGrid item xs={12} sm={10} md={10} lg={10} className={styling.rightBase}>
             {displayNewProjectButton && (
                <HvButtonWrapper {...AccessData.newProject}
                 startIcon={<Add color="white" />}

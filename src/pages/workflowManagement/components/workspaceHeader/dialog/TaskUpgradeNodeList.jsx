@@ -1,59 +1,104 @@
-import { HvListContainer, HvListItem, HvTypography, HvCheckBox, theme } from "@hitachivantara/uikit-react-core";
-import useTaskUpgradeNodeList from "./useTaskUpgradeNodeList";
+import {
+  HvListContainer,
+  HvListItem,
+  HvTypography,
+  HvCheckBox,
+  HvTimeAgo,
+  theme,
+} from "@hitachivantara/uikit-react-core";
 import { useTranslation } from "react-i18next";
 import { ICONS } from "@assets/icons/icons.js";
 import { css } from "@emotion/css";
+import { AGGREGATOR, TSE_ICON_PREFIX, COLLECTOR, MERGER, STAIONINSTANCED } from "@core/constants";
+import PropTypes from "prop-types";
 
 const styles = {
-    alignListElement: css({
-        backgroundColor: theme.colors.atmo2,
-        borderRadius: 4,
-        padding: 4,
-        marginBottom: 10,
-        "& .HvListItem-root": {
-          marginBottom: 0,
-        },
-      }),
-      alignListSubElement: css({
-        display: "flex",
-        alignItems: "center",
-        marginBottom: 0,
-        gap: 5,
-      }),  
-}
+  alignListElement: css({
+    backgroundColor: theme.colors.atmo2,
+    borderRadius: 4,
+    padding: 4,
+    marginBottom: 10,
+    "& .HvListItem-root": {
+      marginBottom: 0,
+    },
+  }),
+  alignListSubElement: css({
+    display: "flex",
+    alignItems: "center",
+    marginBottom: 0,
+    gap: 5,
+  }),
+  releaseNoteStyle: css({
+    right: 8,
+    position: "absolute",
+  }),
+  aggIcon:css({
+    margin:4
+  })
+};
 const TaskUpgradeNodeList = (props) => {
-  const {handleCheckBoxClick} = useTaskUpgradeNodeList(props);
   const { t } = useTranslation();
   const styling = styles;
 
+  const taskNodeIcon = (nodeType) => {
+    switch (nodeType) {
+      case AGGREGATOR[1]:
+        return <img alt={nodeType} src={ICONS.AGGICON} className={styling.aggIcon}/>;
+      case TSE_ICON_PREFIX: 
+        return <img alt={nodeType} src={ICONS.TSEICON}/>;
+      case COLLECTOR:
+        return <img alt={nodeType} src={ICONS.COLLECTORCUSTOM}/>;
+      case MERGER:
+        return <img alt={nodeType} src={ICONS.MERGERCUSTOM}/>;
+      default: 
+        return <img alt={nodeType} src={ICONS.COMPUTINGTASK} />;
+    }
+  };
+
   return (
     <HvListContainer>
-      {props?.tasks.map((task) => (
+      {props?.tasks.map((task) => {
+        const taskInstance = t("TaskInstance",{count:task.count, plural:+ task?.count > 1 ? 's' : ""});
+        const stationInstance = t("StationInstance",{count:task.count, plural:task.count > 1 ? 's' : ''});
+        return (
         <div key={task?.id} className={styling.alignListElement}>
           <HvListItem disableGutters>
             <div className={styling.alignListSubElement}>
               <HvCheckBox
                 checked={task?.checked}
                 onClick={(event) => {
-                  handleCheckBoxClick(event, task);
+                  props.handleCheckBoxClick(event, task);
                 }}
               />
-              <img alt="" src={ICONS.COMPUTINGTASK} />
-              <HvTypography>{task?.name}</HvTypography>
-              <HvTypography
-                variant="label"
-                className={styling.releaseNotes}
-              >
-                {t("ReleaseNote")}
-              </HvTypography>
+              {taskNodeIcon(task.type)}
+              <HvTypography>{task?.name + " " + `v${task?.latest_version} ${ task.latest_revision !== undefined && task.latest_revision !== null? t("RevisionNumber",{number:task.latest_revision}) :""}`}</HvTypography>
+              {task.release_notes && (
+                <HvTypography
+                  variant="label"
+                  className={styling.releaseNoteStyle}
+                >
+                  <a href={task.release_notes} target="_blank">
+                    {t("ReleaseNote")}
+                  </a>
+                </HvTypography>
+              )}
             </div>
           </HvListItem>
-          <HvTypography variant="vizTextDisabled">{`${task?.time} . ${
-            task?.instances
-          } ${t("TaskInstances")}`}</HvTypography>
+          <HvTypography variant="vizTextDisabled">
+            <HvTimeAgo
+              timestamp={new Date(task.release_date).getTime()}
+              justText
+            />
+            . {task.instance_type === STAIONINSTANCED? stationInstance : taskInstance}
+          </HvTypography>
         </div>
-      ))}
+      )})}
     </HvListContainer>
   );
 };
+TaskUpgradeNodeList.propTypes = {
+  tasks: PropTypes.array,
+  handleCheckBoxClick: PropTypes.func
+
+}
 export default TaskUpgradeNodeList;

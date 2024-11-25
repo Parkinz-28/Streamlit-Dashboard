@@ -4,8 +4,6 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AGGREGATOR,
-  ALIAS_END,
-  ALIAS_START,
   ARCHIVED,
   ARROWDOWN,
   ARROWUP,
@@ -22,25 +20,26 @@ import {
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import useGenerateArresterData from "@core/utilities/arresterTableUtilities";
-import { isDimensionsAllowed, getMetaDataKey } from "@core/utilities/dataModelUtilities";
+import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import { setData, setToggleTableArresterWindow, setInitArresterInputData } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import { getAliasesData, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import {
   removeBindingValueInControlPanel,
   updatedBindingValueInControlPanel,
   setAggregatorPanelDirty,
-  updateNavigationNodeDetails,
   setSelectedNodeDetails,
   showVectorGenerator,
   setControlPanelDirty
 } from "@pages/workflowManagement/components/store/workspaceSlice";
 import { createSelector } from "@reduxjs/toolkit";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import useMetaDataService from "@core/utilities/useMetaDataService";
+import { getAliasKey } from "@core/utilities/metaDataUtilities";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
   const {  displayDefaultConfirmation } = useConfirmationService();
-
+  const { resolveValue, getNewBindingAlias } = useMetaDataService();
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -104,12 +103,11 @@ const useParameterInputDisplay = (props) => {
     (state) => state.workspaceStore,
     (workSpaceStore) => ({
       isPublished: workSpaceStore.isPublished,
-      confirmtionModalPopup: workSpaceStore.confirmtionModalPopup,
       isCanvasLocked: workSpaceStore.isCanvasLocked,
     })
   );
 
-  const {isPublished, confirmtionModalPopup, isCanvasLocked} = useSelector(getWorkSpaceStore);
+  const {isPublished, isCanvasLocked} = useSelector(getWorkSpaceStore);
 
   const dispatch = useDispatch();
   const [, setSearchParams] = useSearchParams();
@@ -120,9 +118,10 @@ const useParameterInputDisplay = (props) => {
   let isVectorValidationRequired = isDimensionsAllowed(additional_configuration);
 
   useEffect(() => {
+    const resolvedValue = resolveValue(initInputKeys?.value,true)
     setParameterInputVal(
       typeof initInputKeys === OBJECT
-        ? returnStringValue(initInputKeys?.value)
+        ? returnStringValue(resolvedValue)
         : EMPTY_VALUE
     );
   }, [initInputKeys]);
@@ -156,9 +155,9 @@ const useParameterInputDisplay = (props) => {
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
       let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-      const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+      const editBindingKey = getAliasKey(bindingItemData?.value?.value)
 
-      let metaDataKey = getMetaDataKey(inputMetaDataDetails);
+      let metaDataKey = getNewBindingAlias();
 
       if (allBindingKeys && editBindingKey) {
         allBindingKeys.forEach((data) => {
@@ -183,10 +182,6 @@ const useParameterInputDisplay = (props) => {
         name: name
       };
 
-      const newValue = {
-        value: `[[${metaDataKey}]]`
-      };
-
       setButtonLoader(false);
       if (checkCircular === "false" || checkCircular === null) {
         dispatch(
@@ -195,7 +190,6 @@ const useParameterInputDisplay = (props) => {
             parameterKey: parameterKey,
             valueKey: "value",
             updateKey: "value",
-            value: newValue,
             metaDataKey: metaDataKey,
             aliasesData: aliasesData,
           })
@@ -268,16 +262,6 @@ const useParameterInputDisplay = (props) => {
     setOpenDataBindingDialog(true);
   };
 
-  const boundedValue = (item) => {
-    if (item?.isVectorGenerated) {
-      return item?.value;
-    }
-    let outPut;
-    const aliaseData = getAliasesData(item?.value, inputMetaDataDetails);
-    outPut = convertBindingValueToString(aliaseData?.sourceValue);
-    return outPut;
-  };
-
   const onDeleteBindingHandler = () => {
     if (taskType === AGGREGATOR[1]) {
       dispatch(setAggregatorPanelDirty(true));
@@ -288,9 +272,7 @@ const useParameterInputDisplay = (props) => {
         parameterKey: parameterKey,
         valueKey: "value",
         updateKey: "value",
-        valueToBeDeleted: bindingItemData?.value?.value
-          ?.replace(ALIAS_START, "")
-          .replace(ALIAS_END  , ""),
+        valueToBeDeleted:  getAliasKey(bindingItemData?.value?.value),
       })
     );
     setUnitValue([]);
@@ -432,7 +414,6 @@ const useParameterInputDisplay = (props) => {
     bindingItemData,
     setBindingItemData,
     isAggregatorPanel,
-    boundedValue,
     onDeleteBindingHandler,
     showTextModel,
     setShowTextModel,

@@ -72,7 +72,8 @@ const styles = {
   dialogContent: css({
     width: "auto",
     padding: "0px 16px 0px 16px",
-    marginTop: 16
+    marginTop: 16,
+    marginLeft: 0,
   }),
   inputStyle: css({
     marginTop: 10,
@@ -145,7 +146,7 @@ const ArresterTable = (props) => {
         <HvDialogTitle className={styling.dialogTitle} customIcon={<Table />} variant="xxsTitle" >
           {!toggleTableArresterWindow ? t("GeneralInputs") : t("ARRESTERTABLE") }
         </HvDialogTitle>
-        <HvDialogContent className={styling.dialogContent}>
+        <HvDialogContent indentContent className={styling.dialogContent}>
           {!toggleTableArresterWindow ? (
             <FirstTableSelector 
              taskLabel={label}

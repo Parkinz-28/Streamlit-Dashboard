@@ -60,7 +60,7 @@ const SortSearchTemplate = ({ handleSearchChange, handleDropDownChange, selected
                 inputProps={{autoComplete:"off"}}
             />
             <div className={classes.infoSortDropDownStyle}>
-            <RequestBanner 
+            <RequestBanner
                 status = {t("TemplateMangementInfoMsg")}
                 variant={DEFAULT}
             />

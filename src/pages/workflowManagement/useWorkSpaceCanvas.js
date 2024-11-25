@@ -966,6 +966,10 @@ const useWorkSpaceCanvas = () => {
     );
     const onDrop = (event) => {
         event.preventDefault();
+        //This on drop function is being invoked whenever any HTML element is dropped on the canvas, but we only care about react flow items being dropped here
+        if (!event?.dataTransfer?.getData("application/reactflow")) {
+          return;
+        }
         let counter = 0;
         let newNode = {};
         let nodeLabelNumber = [];

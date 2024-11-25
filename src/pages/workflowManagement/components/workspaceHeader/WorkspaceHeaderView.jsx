@@ -94,7 +94,10 @@ const styles = {
   }),
   dropdownListContainer: css({
     "& .HvDropdownList-listContainer": {
-      padding: 11
+      padding: 11,
+      "& .HvListContainer-root":{
+        maxHeight: "none"
+      }
     },
     maxHeight: 300,
     overflow: "auto",
@@ -113,7 +116,7 @@ const styles = {
     width:"100%",
     height:"32px",
     "& .MuiBreadcrumbs-li:not(:first-of-type, :last-of-type)" : {
-      maxWidth:"calc(100% - 242px)"
+      maxWidth:"calc(100% - 250px)"
     },
     "& .MuiBreadcrumbs-separator":{
       margin:"0px"
@@ -176,7 +179,11 @@ const styles = {
     },
     "& .HvListItem-startAdornment": {
       padding: "0px"
-    }
+    },
+    "& li:nth-child(3)": {
+      borderBottom: `1px solid ${theme.colors.atmo3}`,
+      paddingBottom: "2px"
+    },
   }),
   deleteVersionTextStyle: css({
     "& .HvFocus-focusDisabled": {
@@ -196,16 +203,7 @@ const styles = {
   }),
   publishButton: css({
     width: 100,
-    backgroundColor: theme.colors.positive,
-    "&:hover": {
-      backgroundColor: theme.colors.positive,
-    },
-    "&:active": {
-      backgroundColor: theme.colors.positive,
-    },
-    "&:focus": {
-      backgroundColor: theme.colors.positive,
-    },
+    flex: "0 0 auto"
   }),
   publishedButton: css({
     width: 100,
@@ -289,12 +287,6 @@ const styles = {
       marginLeft: "0px"
     } 
   }),
-  divider:css({
-    "& li:nth-child(3)": {
-      borderBottom: `1px solid ${theme.colors.atmo3}`,
-      paddingBottom: "2px"
-    },
-  }),
   autoSavedText: css({
     fontSize: "10px",
     color: theme.colors.secondary_60,
@@ -350,7 +342,9 @@ const WorkspaceHeaderView = (props) => {
     autoUpdateTime,
     invalidTaskDuplicateNodes,
     isWorkSpaceInitialized,
-    isNodeUpgradeAvailable
+    isNodeUpgradeAvailable,
+    setOpenTaskUpgradeDialog,
+    openTaskUpgradeDialog
   } = useWorkspaceHeader(props);
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -439,6 +433,9 @@ const WorkspaceHeaderView = (props) => {
       AccessData.saveTemplateLabel.accessId
     );
 
+  const hideNodeUpgrade = (isPublished || isContextOutdated || isProjectArchived ||
+    isWorkspaceOutdated || isEyeCanvasPublished || isCanvasLocked || outdatedPopup);
+
   const disableExportCanvas =
     (workSpaceNodes?.length === 0 ||
       (isWorkSpaceContainsAggIntOnly === 0 &&
@@ -506,7 +503,7 @@ const WorkspaceHeaderView = (props) => {
       icon: <DocExcel color="secondary" />,
       name: EXPORT_CANVAS
     }] : [],
-    ...isNodeUpgradeAvailable ? [{
+    ...isNodeUpgradeAvailable && !hideNodeUpgrade ? [{
       label: <HvTypography id="node-upgrade-label" className={classes.saveTemplateStyle}>{t("NodeUpgradeLabel")}
         <img alt="" src={ICONS.DOT} className={classes.dotIcon}/>
       </HvTypography>,
@@ -551,7 +548,7 @@ const WorkspaceHeaderView = (props) => {
     <>
       <HvContainer className={classes.appBorder} disableGutters={true}>
         <HvGrid container>
-          <HvGrid item xs={12} md={4} lg={4} zeroMinWidth>
+          <HvGrid item xs={12} md={5} lg={4} zeroMinWidth>
             <div className={classes.workspaceDetailsLeft}>
               <Breadcrumbs separator={<Forwards />} aria-label="breadcrumb" className={classes.breadcrumbs} >
                 <HvButton className={classes.homeButton} onClick={() => props?.onHomeClick()} variant="secondaryGhost" startIcon={<Home />} id="home-icon"/>
@@ -580,7 +577,7 @@ const WorkspaceHeaderView = (props) => {
               </Breadcrumbs>
             </div>
           </HvGrid>
-          <HvGrid item xs={12} md={8} lg={8}>
+          <HvGrid item xs={12} md={7} lg={8}>
             <div className={classes.workspaceDetailsRight}>
               {!props.isProjectArchived && !outdatedPopup && !isPublished && isEditWorkSpacePriv && !isCanvasLocked ? (
                 <>
@@ -632,7 +629,6 @@ const WorkspaceHeaderView = (props) => {
                 dataList={isViewerRole ? dropdownListForViewerRole : dropdownList}
                 id={"app-bar-drop-down-menu"}
                 classes={{
-                  root:classes.divider,
                   menuList: classes.deleteIcon,
                   container: classes.dropDownMenu,
                 }}
@@ -642,7 +638,7 @@ const WorkspaceHeaderView = (props) => {
                 keepOpened={false}
                 onContainerCreation={() => { }}
               />
-              {isNodeUpgradeAvailable && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
+              {isNodeUpgradeAvailable && !hideNodeUpgrade && <HvBadge id="badge1" label={1} className={classes.notificationIcon}/>}
 
               {(!isProjectArchived) || (!props.isProjectArchived && isEditWorkSpacePriv && !outdatedPopup) ? (
                 <>
@@ -654,6 +650,7 @@ const WorkspaceHeaderView = (props) => {
                       andAccess={showTemplatePopup || isCanvasLocked}
                       startIcon={<Deploy color="atmo1" />}
                       id={"publish-study-btn"}
+                      className={classes.publishButton}
                       variant="positive"
                       aria-label="Play"
                       onClick={handlePublishDialog}
@@ -687,7 +684,7 @@ const WorkspaceHeaderView = (props) => {
           offset={0}
           variant={"error"}
           showIcon
-          customIcon={<Fail color={["brand", "secondary"]} size="s" aria-label="Error" />}
+          customIcon={<Fail color={["brand", "secondary"]} size="s" id="Fail-Icon-Obsolete" aria-label="Error" />}
           label={t("Outdated_Canvas")}
           actions={[{ id: "Update", label: "Update" }]}
           actionsPosition="bottom-right"
@@ -749,7 +746,7 @@ const WorkspaceHeaderView = (props) => {
           studyID={props.studyId}
         />
       )}
-      <TaskUpgrade/>
+      {openTaskUpgradeDialog && <TaskUpgrade open={openTaskUpgradeDialog} setOpenTaskUpgradeDialog={setOpenTaskUpgradeDialog}/>}
       {openPublishDialog && (
         <PublishDialogView
           openPublishDialog={openPublishDialog}

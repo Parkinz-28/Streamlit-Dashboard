@@ -215,7 +215,7 @@ const ExportToCSV = (props) => {
           >
             <HvGrid container spacing={0}>
               <HvGrid item md={12} lg={12} xl={12}>
-                <HvTypography variant="highlightText">
+                <HvTypography variant="label">
                   <FormControlLabel
                     aria-label="accordion"
                     onClick={(event) => {
@@ -279,7 +279,7 @@ const ExportToCSV = (props) => {
           >
             <HvGrid container spacing={0}>
               <HvGrid item md={12} lg={12} xl={12}>
-                <HvTypography variant="highlightText">
+                <HvTypography variant="label">
                   <FormControlLabel
                     aria-label="accordion"
                     onClick={(event) => {

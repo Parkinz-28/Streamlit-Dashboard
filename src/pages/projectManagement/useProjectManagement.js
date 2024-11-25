@@ -57,7 +57,7 @@ const useProjectManagement = () => {
   const [getPinnedProjectsData, { data: allPinnedProjectsData, loading: allPinnedProjectsLoading, refetch: pinnedProjectsRefetch}] = useLazyQuery(GET_PINNED_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
-  
+
   useEffect(() => {
     if (filterStatus === ACTIVE) {
       getPinnedProjects({ orderBy: getSortingOptionFromLocalStorage() });
@@ -129,7 +129,7 @@ const useProjectManagement = () => {
     setSearchValue("");
     setSearchDisplay(false);
   };
-  
+
   const getAssignedToYouProjects = ({ orderBy }) => {
     getAssignedToYouProjectsData(
       {
@@ -264,7 +264,7 @@ const useProjectManagement = () => {
       filterStatusDetails = `{${ARCHIVED}}`;
     }
   };
-  
+
   return {
     allPinnedProjectsData,
     allPinnedProjectsLoading,

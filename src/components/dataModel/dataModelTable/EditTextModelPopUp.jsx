@@ -60,6 +60,9 @@ const styles = {
     fontWeight: "bold",
     color: theme.colors.secondary_60,
   }),
+  contentStyle: css({
+    paddingTop: "10px !important"
+  })
 };
 const EditTextModelPopUp = (props) => {
   const styling = styles;
@@ -117,7 +120,7 @@ const EditTextModelPopUp = (props) => {
             {props?.displayName}
           </HvTypography>
         </HvDialogTitle>
-        <HvDialogContent>
+        <HvDialogContent className={styling.contentStyle}>
           <form
             id="dialog-form"
             onSubmit={(evt) => {

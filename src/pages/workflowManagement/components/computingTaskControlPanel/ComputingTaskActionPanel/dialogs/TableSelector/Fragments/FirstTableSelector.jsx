@@ -1,7 +1,6 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { Favorite, Info } from "@hitachivantara/uikit-react-icons";
 import {
   HvTypography,
   HvWarningText,
@@ -272,10 +271,6 @@ const FirstTableSelector = (props) => {
               <HvTypography id={`${item.displayName}-label`} className={styling.displayName}>
                 {item.displayName}
               </HvTypography>
-              <div style={{ visibility: "hidden" }}>
-                <Favorite size="S" style={{ margin: 2 }} />
-                <Info size="S" style={{ margin: 2 }} />
-              </div>
             </div>
             <div className={styling.rightBase}>
               <div
