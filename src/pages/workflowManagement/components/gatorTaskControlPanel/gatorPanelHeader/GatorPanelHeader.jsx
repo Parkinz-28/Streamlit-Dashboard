@@ -184,7 +184,7 @@ resetAggregatorTable
   const { displayResetConfirmation } = useConfirmationService();
 
   const openResetConfirmation = () => {
-    displayResetConfirmation({ titleId: "ResetAggregatorTittle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
+    displayResetConfirmation({ titleId: "ResetAggregatorTitle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
   }
 
   const handleResetButton = () => {
