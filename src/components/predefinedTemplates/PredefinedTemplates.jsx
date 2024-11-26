@@ -208,7 +208,8 @@ const PredefinedTemplatesPopup = (props) => {
       wordBreak: "break-word",
       justifyContent: 'space-between',
       flexGrow: 1,
-      marginBottom:"6px"
+      marginBottom:"6px",
+      width: "200px"
     }),
     privateFlag: css({
       position: "absolute",

@@ -393,7 +393,6 @@ const styles = {
   joinProjectDialogPopUp: css({
     "& .HvDialog-paper": {
       width: "600px",
-      height: "400px",
       borderRadius: 4,
       overflow: "hidden",
     },

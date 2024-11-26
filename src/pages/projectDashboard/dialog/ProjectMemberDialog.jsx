@@ -225,14 +225,6 @@ const ProjectMemberDialog = (props) => {
         }  
         
     const renderRoleDropdown = (role) => {
-        const roleLabel = (
-            <div className={classes.field_dropdownValues_readOnly_wrap}>
-                <HvTypography id={"projectRole_value"} className={memberDialogCss.dropdownReadonly}>
-                    {role?.project_role}
-                </HvTypography>
-            </div>
-        );
-
         const isUserRoleRestricted = role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED);
         return (
             <Controller
@@ -252,7 +244,7 @@ const ProjectMemberDialog = (props) => {
                         className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userRole}`}
                         values={getDropdownValues(role, isUserRoleRestricted)}
                         disabled={(isUserRoleRestricted && role?.project_role === VIEWER)}
-                        labelContent={roleLabel}
+                        labelContent={role?.project_role}
                         singleSelectionToggle={false}
                         onChange={(selection) => {
                           const value = selection?.label;

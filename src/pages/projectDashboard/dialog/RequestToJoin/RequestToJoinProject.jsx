@@ -131,7 +131,7 @@ const RequestToJoinProject = (props) => {
         <HvDialog id = "request-to-join-popup" open={isOpenRequestToJoinDialog} onClose={closeJoinProjectDialogHandler} className={classes.joinProjectDialogPopUp}>
             <HvDialogTitle id="join-project-title" className={classes.dialogTitle}>{t("RequestToJoin")}</HvDialogTitle>
             <form onSubmit={handleSubmit(onSubmitHandler)} autoComplete="off">
-                <HvDialogContent className={classes.contentScrollStyle}>
+                <HvDialogContent className={classes.contentScrollStyle}> 
                     <div className={containerCss.container}>
                         <div className={classes.joinProjectField}>
                             <HvTypography

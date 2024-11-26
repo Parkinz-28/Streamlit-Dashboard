@@ -57,7 +57,7 @@ const ApproveReject = (props) => {
       <div className={styling.pendingApprovalContainer}>
         <HvTypography className={styling.pendingApprovalMessageContainer}>
           <img alt="user-info" src={ICONS.INFO} />
-          <div className={styling.approvalNameAndText}>
+          <div id={"approval_name_and_text"} className={styling.approvalNameAndText}>
           <span className={styling.approvalUserName}>
             <a href={`mailto:${props?.reuesterEmail}`}>{props?.reuesterName}</a>
             <span>{`${" "}${props?.newStatus}`}</span>

@@ -168,6 +168,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
                                         <HvTypography
+                                            id={"template_name"}
                                             variant="label"
                                             className={classes.templateName}
                                         >
@@ -175,6 +176,7 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                         </HvTypography>
                                     </div>
                                     <HvTooltip
+                                        id={"template_desctiption"}
                                         placement="right"
                                         className={classes.tooltipValue}
                                         title={<HvTypography>{data?.template_desc}</HvTypography>}

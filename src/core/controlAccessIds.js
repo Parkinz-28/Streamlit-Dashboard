@@ -31,6 +31,7 @@ export const AccessData = {
     addStation: { accessId: "addStation", accessType: AccessType.visibility }, 
     editAddStation: { accessId: "editAddStation", accessType: AccessType.visibility }, 
     newProjectPublicTemplateSwitch: { accessId: "new-project-public-template-switch", accessType: AccessType.enablement }, 
+    newprojectPrivateTemplateSwitch: { accessId: "new-project-private-template-switch", accessType: AccessType.enablement }, 
     editProjectPublicTemplateSwitch: { accessId: "edit-project-public-template-switch", accessType: AccessType.enablement }, 
     editRemoveStation: { accessId: "editRemoveStation", accessType: AccessType.visibility },
     leaveProject: { accessId: "LeaveProject", accessType: AccessType.enablement },

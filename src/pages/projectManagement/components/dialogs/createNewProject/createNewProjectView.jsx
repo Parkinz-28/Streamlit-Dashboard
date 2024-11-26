@@ -401,6 +401,7 @@ function CreateNewProject(props) {
   let removeStationData = AccessData.removeStation.accessId;
   let addStationData = AccessData.addStation.accessId;
   let projectPublicTemplateSwitchData = AccessData.newProjectPublicTemplateSwitch.accessId;
+  let projectPrivateTemplateSwitchData = AccessData.newprojectPrivateTemplateSwitch.accessId;
   let hasAccessPermissionProjectNameData = getControlPermissionWithoutContextOutdated(projectNameData);
   let hasAccessPermissionProjectShortNameData = getControlPermissionWithoutContextOutdated(projectShortNameData);
   let hasAccessPermissionStationNameData = getControlPermissionWithoutContextOutdated(AccessData.stationName.accessId);
@@ -847,7 +848,7 @@ function CreateNewProject(props) {
           <div id={"public_project"}>
           <HvSwitch
               disabled={!(isProjectNotArchived && hasAccessPermissionProjectPublicSwitchData) || (isAdminOrSuper && isPendingApproval && approveReject)}
-              id={projectPublicTemplateSwitchData}
+              id={ isPublicProject ? projectPublicTemplateSwitchData : projectPrivateTemplateSwitchData}
               label={t("PublicProject")}
               classes={{
                 root: styling.toggleStyle,
