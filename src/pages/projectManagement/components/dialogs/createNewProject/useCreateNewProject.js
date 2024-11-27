@@ -688,9 +688,9 @@ const useCreateNewProject = (props) => {
   }
 
   const approveRequest = ()=>{
-      setIsPublicProject(!isPublicProject);
-      setIsDirty(true);
-      setIsRequestApprove(!isPublicProject && isApprovalRequest ? APPROVED : PENDING)
+    setIsPublicProject(!isPublicProject);
+    setIsDirty(true);
+    setIsRequestApprove(APPROVED);
   }
  
 
