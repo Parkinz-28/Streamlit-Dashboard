@@ -4,16 +4,15 @@ import { ICONS } from "@assets/icons/icons";
 import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { HvButton, HvInput, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
+import EmptyOutputFolderView from "./EmptyOutputFolderView";
 
 /**
  * Component design to render the layout of output section of file task control panel.
  */
-const FileMergerOutputSectionView = () => {
+const FileOutputSectionView = () => {
   const classes = fileInputOutputStyles;
   const appStyles = defaultAppStyles;
   const { t } = useTranslation();
-
-  const toggle = true;
 
   return (
     <div className={classes.output}>
@@ -23,6 +22,13 @@ const FileMergerOutputSectionView = () => {
           <HvTypography>{t("Outputs")}</HvTypography>
         </div>
         <div className={classes.bannerRightAlign}>
+          <div className={classes.collectorOutputBtnSection}>
+            <HvTypography className={classes.fileCount}>{"13 FILES"}</HvTypography>
+            <HvButton variant="semantic" className={classes.downloadAssetsBtn}>
+              <img alt="download-assets-icon" src={ICONS.DOWNLOADBLUE} className={classes.downloadBtnIcon} />
+              {t("DownloadAssests")}
+            </HvButton>
+          </div>
           <HvInput
             id="search-output"
             type="search"
@@ -31,23 +37,9 @@ const FileMergerOutputSectionView = () => {
           />
         </div>
       </div>
-      <div className={classes.outputContent}>
-        <div className={classes.outputFileSection}>
-          <img src={toggle ? ICONS.DOC : ICONS.DOCBLUE} alt="doc-icon" />
-          <HvTypography className={toggle ? classes.outputFolderText : classes.downloadTextColor}>
-            {toggle ? t("CalculateToMergeFile") : "THE MOST AMAZING FILE.FILE"}
-          </HvTypography>
-          {
-            !toggle && (
-              <HvButton className={classes.downloadButton} variant="primaryGhost">
-                {t("Download")}
-              </HvButton>
-            )
-          }
-        </div>
-      </div>
+      <EmptyOutputFolderView />
     </div>
   );
 };
 
-export default FileMergerOutputSectionView;
+export default FileOutputSectionView;

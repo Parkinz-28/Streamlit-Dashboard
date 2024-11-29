@@ -26,7 +26,7 @@ const styles = {
   }),
   checkBoxListContainer: css({
     "&.MuiContainer-root.HvContainer-root": css({
-      padding: "10px 13px"
+      padding: "10px 20px 10px 11px"
     }),
   }),
   checkBoxStyle: css({
@@ -52,9 +52,7 @@ const styles = {
     width: "100%"
   }),
   actionStyle: css({
-    "&.HvDialogActions-root": {
-      borderTop: `1px solid${theme.colors.atmo4}`
-    }
+    borderTop: `1px solid ${theme.colors.atmo3}`
   }),
   dropdownContainer: css({
     width: "400px",

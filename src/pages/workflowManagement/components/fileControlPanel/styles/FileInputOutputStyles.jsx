@@ -47,7 +47,7 @@ const styles = {
   editSourceBtnIcon: css({
     marginRight: "10px"
   }),
-  outputContent: css({
+  folderOutputContent: css({
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
@@ -120,9 +120,10 @@ const styles = {
     display: "flex",
     height: "100%",
     alignItems: "center",
-    padding: "0 20px",
+    width: "260px",
+    minWidth: "180px",
     borderLeft: `1px solid ${theme.colors.atmo3}`,
-    borderRight: `1px solid ${theme.colors.atmo3}`,
+    borderRight: `1px solid ${theme.colors.atmo3}`
   }),
   inputItemCheckbox: css({
     width: "94%"
@@ -131,14 +132,16 @@ const styles = {
     height: "95%",
     display: "flex",
     alignItems: "center",
-    padding: "0 7px",
+    paddingRight: "7px",
     backgroundColor: theme.colors.neutral_20
   }),
   inputItemNavIcon: css({
-    fontSize: "17px"
+    fontSize: "17px",
+    minWidth: "unset",
+    width: "32px"
   }),
   inputDocIcon: css({
-    padding: "0 15px"
+    padding: "8px 10px"
   }),
   inputFileText: css({
     fontWeight: "bold"
@@ -146,6 +149,38 @@ const styles = {
   inputRowLabel: css({
     fontSize: "12px",
     fontWeight: 600
+  }),
+  collectorOutputBtnSection: css({
+    marginRight: "5px",
+    display: "flex",
+    alignItems: "center"
+  }),
+  fileCount: css({
+    color: theme.colors.secondary,
+    fontSize: "10px",
+    fontWeight: "700",
+    marginRight: "5px"
+  }),
+  downloadAssetsBtn: css({
+    color: theme.colors.primary,
+    fontSize: "12px",
+    fontWeight: "600"
+  }),
+  downloadBtnIcon: css({
+    marginRight: "10px"
+  }),
+  collectorOutputContainer: css({
+    overflowY: "auto",
+    height: "calc(100% - 42px)"
+  }),
+  outputFileRow: css({
+    display: "flex",
+    alignItems: "center",
+    borderBottom: `1px solid ${theme.colors.atmo3}`,
+
+    "&:not(:last-child)": css({
+      marginBottom: "0"
+    })
   })
 };
 

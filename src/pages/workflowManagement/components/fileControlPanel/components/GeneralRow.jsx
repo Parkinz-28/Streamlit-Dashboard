@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { HvAccordion, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
+import { HvAccordion, HvInput, HvListContainer, HvListItem, HvTypography } from "@hitachivantara/uikit-react-core";
 import fileInputOutputStyles from "../styles/FileInputOutputStyles";
 
 /**
@@ -16,8 +16,8 @@ const GeneralRow = () => {
       <HvListContainer>
         <HvListItem className={classes.listItemGeneral}>
           <div className={classes.itemGeneralRow}>
-            <HvTypography>{"Merged file name"}</HvTypography>
-            <HvTypography className={classes.generalFileSection}>{"File Merger_A_[Date]-[time]"}</HvTypography>
+            <HvTypography>{t("MergedFileName")}</HvTypography>
+            <HvInput type={"text"} className={classes.generalFileSection} defaultValue={"File Merger_A_[Date]-[time]"} />
           </div>
         </HvListItem>
       </HvListContainer>
