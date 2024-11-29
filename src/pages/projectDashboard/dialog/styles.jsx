@@ -123,6 +123,11 @@ const styles = {
       pointerEvents: "none",
     },
   }),
+  requestContentScrollStyle: css({
+    marginTop:15,
+    marginLeft:0,
+    paddingRight:16
+  }),
   loader: css({
     width: "100%",
     height: "260px",
@@ -394,7 +399,6 @@ const styles = {
     "& .HvDialog-paper": {
       width: "600px",
       borderRadius: 4,
-      overflow: "hidden",
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto ",
