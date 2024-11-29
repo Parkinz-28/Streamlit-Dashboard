@@ -128,3 +128,17 @@ spec:
             name: react-svc
             port:
               number: 80
+---
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: webapphpa
+  namespace: gridstar-$(rgName)
+spec: 
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: gridstarapp
+  minReplicas: $(minReplicasWebapp)
+  maxReplicas: $(maxReplicawebapp)
+  targetCPUUtilizationPercentage: $(cpuUtilization)
