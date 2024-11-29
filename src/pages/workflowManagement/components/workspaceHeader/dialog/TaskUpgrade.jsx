@@ -28,7 +28,7 @@ const styles = {
     height:'fit-content'
   }),
   dialogContent:css({
-    padding:10,
+    padding:16,
     margin:0,
   }),
   totalListInfo: css({
