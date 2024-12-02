@@ -176,14 +176,14 @@ const ProjectMemberDialog = (props) => {
         </div>
     }
 
-    const renderRoleDescInputValues = (role, name, labelContent,id) => {
+    const renderRoleDescInputValues = (role, name, labelContent,index) => {
       return (!hasAccessPermissionMemberRoleDesc ?
         (<HvTypography className={memberDialogCss.userDescription}>
           {role?.role_desc}
         </HvTypography>) :
         (
           <HvInput
-            id={`member-role-description-${id}`}
+            id={`member-role-description-${index}`}
             key={role?.user_id}
             className={`${appStyles.inputDefaultStyle} ${memberDialogCss.userDescription}`}
             name={name}
@@ -200,7 +200,7 @@ const ProjectMemberDialog = (props) => {
         ));
     };
 
-    const renderRoleDesInput = (role, id) => {
+    const renderRoleDesInput = (role, index) => {
         const labelContent = (
             <div className={classes.field_inputValues_readOnly_wrap}>
                 <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 20) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
@@ -217,14 +217,14 @@ const ProjectMemberDialog = (props) => {
                     control={control}
                     render={({ field: { name } }) => (
                         <HvTooltip title={(role?.role_desc !== "" && role?.role_desc?.length > 30) ? (<HvTypography>{role?.role_desc}</HvTypography>) : ""}>
-                            {renderRoleDescInputValues(role, name, labelContent, id)}
+                            {renderRoleDescInputValues(role, name, labelContent, index)}
                         </HvTooltip>
                     )}
                 />
             );
         }  
         
-    const renderRoleDropdown = (role, id) => {
+    const renderRoleDropdown = (role, index) => {
         const isUserRoleRestricted = role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED);
         return (
             <Controller
@@ -237,7 +237,7 @@ const ProjectMemberDialog = (props) => {
                     </HvTypography>)) :
                     (
                       <HvDropdown
-                        id={`member-role-${id}`}
+                        id={`member-role-${index}`}
                         name={name}
                         status={parseStatus(name)}
                         statusMessage={parseStatusMessage(name)}
@@ -285,11 +285,11 @@ const ProjectMemberDialog = (props) => {
         </div>
     );
 
-    const renderMember = (role, id) =>
+    const renderMember = (role, index) =>
     (
         <div className={memberDialogCss.inputContainer} key={role?.user_id}>
             <div className={memberDialogCss.userProfile}>
-                <span id={`profilePic-${id}`} className={memberDialogCss.userProfilePic}>
+                <span id={`profilePic-${index}`} className={memberDialogCss.userProfilePic}>
                     <ProfilePic value={getProfilePic(role?.user_id, role?.app_user?.given_name, role?.app_user?.family_name)} size={"48x48"}></ProfilePic>
                 </span>
                 {role?.savyintRoles?.length === 1 && role?.savyintRoles?.includes(RESTRICTED) ?
@@ -297,11 +297,11 @@ const ProjectMemberDialog = (props) => {
                         {role?.app_user?.given_name + " " + role?.app_user?.family_name}
                         <HvTypography className={classes.restrictedUser}>{t("RestrictedUser")}</HvTypography>
                     </HvTypography> :
-                    <HvTypography id={`username-${id}`} className={memberDialogCss.userProfileName}>{role?.app_user?.given_name + " " + role?.app_user?.family_name}</HvTypography>
+                    <HvTypography id={`username-${index}`} className={memberDialogCss.userProfileName}>{role?.app_user?.given_name + " " + role?.app_user?.family_name}</HvTypography>
                 }
             </div>
-            {renderRoleDesInput(role, id)}
-            {renderRoleDropdown(role, id)}
+            {renderRoleDesInput(role, index)}
+            {renderRoleDropdown(role, index)}
             { renderRoleRevoke(role) }
         </div>
     );

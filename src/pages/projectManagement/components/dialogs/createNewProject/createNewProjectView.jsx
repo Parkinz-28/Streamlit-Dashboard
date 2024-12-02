@@ -847,9 +847,8 @@ function CreateNewProject(props) {
           <div id={"public_project"}>
           <HvSwitch
               disabled={!(isProjectNotArchived && hasAccessPermissionProjectPublicSwitchData) || (isAdminOrSuper && isPendingApproval && approveReject)}
-              id={projectPublicTemplateSwitchData}
+              id={"project-public-private-switch"}
               label={t("PublicProject")}
-              name={ isPublicProject ? "public-switch" : "private-switch"}
               classes={{
                 root: styling.toggleStyle,
                 label: styling.toggleLable,

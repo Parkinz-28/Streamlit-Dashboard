@@ -304,12 +304,12 @@ const styles = {
     paddingBottom: "10px",
   }),
   bodyStyles: css({
-    border: `1px solid ${theme.colors.acce3}`,
+    border: `1px solid ${theme.colors.brand}`,
     display: "flex",
     marginBottom: "5px",
   }),
   bodyTextStyles: css({
-    color: theme.colors.acce3,
+    color: theme.colors.brand,
     padding: "5px",
   }),
   bindingButton: css({
