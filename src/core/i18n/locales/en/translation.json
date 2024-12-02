@@ -729,6 +729,7 @@
   "AggregatorResetSuccess": "Reset aggregator successful.",
   "FailedToResetAggregator": "Failed to reset aggregator table",
   "AggregatorReset": "Reset aggregator to default",
+  "DELETE_COLUMN":"Delete Column",
   "DownloadAssests": "Download Assests",
   "MergedFileName": "Merged file name"
 }
