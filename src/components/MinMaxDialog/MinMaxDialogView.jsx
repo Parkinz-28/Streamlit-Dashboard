@@ -13,7 +13,8 @@ import {
   HvButton,
   theme,
   HvInput,
-  HvLoading
+  HvLoading,
+  HvDropdown
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { css } from '@emotion/css';
@@ -62,7 +63,8 @@ const styles = {
   contentBox: css({
     marginTop: "0px",
     overflowY: "scroll",
-    height: "56vh",
+    minHeight: '400px',
+    maxHeight: '56vh',
     padding: '16px 0 0 0',
   }),
   dialogSubTitle: css({
@@ -362,13 +364,13 @@ const MinMaxDialogView = (props) => {
                     )}
                   />
                 </HvGrid>
-                {taskSelected && (
+                {
                   <HvGrid item xs={6} className={styling.inputTagContainer}>
                     <Controller
                       name="taskInstances"
                       control={control}
                       render={({ field: { name } }) => (
-                        <HvDropdownWrapper {...AccessData.selectParameters}
+                        <HvDropdown
                         name={name}
                         id="SubTask-Selection"
                         aria-label="Single selection"
@@ -384,11 +386,12 @@ const MinMaxDialogView = (props) => {
                           onTaskInstanceChange(_evt);
                           setSearchText('');
                         }}
+                        disabled={!taskSelected}
                       />
                     )}
                     />
                   </HvGrid>
-                )}
+                }
               </HvGrid>
 
             <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
