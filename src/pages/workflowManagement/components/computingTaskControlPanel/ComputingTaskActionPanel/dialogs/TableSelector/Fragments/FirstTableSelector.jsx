@@ -120,6 +120,7 @@ const styles = {
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
         height: 26,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
   }),

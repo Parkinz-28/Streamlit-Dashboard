@@ -706,3 +706,4 @@ export const aliasPrefixMap = {
   'V': 'aliases',
   'N': 'nodeAliases',
 }
+export const FORMULA_VARIABLE_INPUT_ID = "formula-variable-input";

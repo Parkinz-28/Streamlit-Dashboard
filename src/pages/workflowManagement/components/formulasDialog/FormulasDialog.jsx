@@ -35,7 +35,8 @@ import {
   PIPE,
   COMMA,
   FLOAT,
-  NULL_BINDING
+  NULL_BINDING,
+  FORMULA_VARIABLE_INPUT_ID
 } from "@core/constants";
 import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
@@ -306,7 +307,7 @@ const FormulasDialog = (props) => {
         left: "1px !important",
       },
       "& .HvSuggestions-list": {
-        maxHeight: "180px",
+        maxHeight: "165px",
         overflowY: "auto",
         width: "97%",
         padding: "5px",
@@ -391,7 +392,7 @@ const FormulasDialog = (props) => {
                         filteredSuggestions?.length !== 0
                       }
                       anchorEl={inputRef?.current?.parentElement}
-                      onClose={() => setShowExpanded(false)}
+                      onClose={(e)=>{if(e.target.id !== FORMULA_VARIABLE_INPUT_ID) setShowExpanded(false)}}
                       onSuggestionSelected={(e, val) =>
                         handleSelectedVariableSelection(val, index)
                       }

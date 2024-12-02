@@ -128,6 +128,7 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         height: 29,
         marginTop: 1,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -138,6 +139,7 @@ const styles = {
     },
     "& .HvBaseInput-inputRootFocused": {
         boxShadow: `0 0 0 1px ${theme.colors.cat16}, 0 0 0 2px rgba(29,155,209,.3)`,
+        border: "none" // override during upgrade need to remove after complete
       },
     "& .HvBaseInput-inputRoot:hover": {
       border: "none",
@@ -175,6 +177,7 @@ const styles = {
         height: 29,
         marginTop: 1,
         backgroundColor: theme.colors.positive_20,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -207,6 +210,7 @@ const styles = {
         height: 29,
         marginTop: 1,
         backgroundColor: theme.colors.warning_20,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {

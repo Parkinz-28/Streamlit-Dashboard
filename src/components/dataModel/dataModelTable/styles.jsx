@@ -304,8 +304,9 @@ const styles = {
     },
     "& .HvBaseInput-root": {
       "& .HvBaseInput-inputRoot": {
-        height: 31,
-        background: "none"
+        height: 30,
+        marginTop: 1,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "&:hover ": {
@@ -330,6 +331,7 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         height: 30,
         marginTop: 1,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "& .HvBaseInput-readOnly": {
@@ -557,6 +559,7 @@ const styles = {
       "& .HvBaseInput-inputRoot": {
         height: 29,
         marginTop: 1,
+        border: "none", // override during upgrade need to remove after complete
       },
     },
     "&:hover": {
