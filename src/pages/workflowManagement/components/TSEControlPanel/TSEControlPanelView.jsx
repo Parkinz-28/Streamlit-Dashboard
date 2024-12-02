@@ -217,7 +217,7 @@ function TSETaskControlPanelView(props) {
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Edit-Button"}
                       icon
-                      variant="secondaryGhost"
+                      variant="secondarySubtle"
                       startIcon={<Edit />}
                       onClick={handleEditClick}
                       className={classes.editBtnStyle}

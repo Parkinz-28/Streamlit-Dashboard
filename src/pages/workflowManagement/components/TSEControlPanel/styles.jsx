@@ -88,7 +88,6 @@ const styles = {
       display: "flex",
     }),
     editBtnStyle:css({
-      border: `1px solid ${theme.colors.base2}`,
       padding: "0 10px"
   
     }),

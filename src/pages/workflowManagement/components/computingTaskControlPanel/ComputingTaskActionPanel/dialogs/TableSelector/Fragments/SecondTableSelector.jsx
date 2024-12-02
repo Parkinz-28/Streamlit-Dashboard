@@ -702,7 +702,7 @@ const SecondTableSelector = (props) => {
           <img alt="table-icon" src={ICONS.TABLE} className={classes.iconStyle} />
           <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement}
             id="regenerateTableBtn"
-            variant="secondarySubtle"
+            variant="primarySubtle"
             classes={{ secondary: classes.generateTable }}
             onClick={() => {
               setCheckedIndex(null);
