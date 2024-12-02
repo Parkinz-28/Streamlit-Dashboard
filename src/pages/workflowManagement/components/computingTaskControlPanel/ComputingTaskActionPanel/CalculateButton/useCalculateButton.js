@@ -36,7 +36,6 @@ const useCalculateButton = (props) => {
   const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
   const [selectOption, setSelectOption] = useState("");
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [calculateClicked, setCalculateClicked] = useState(false);
  
   const updatedAt = useSelector((workspaceManagementSlice) => workspaceManagementSlice.workSpaceSaveInfo.workspaceUpdatedAt);
@@ -58,8 +57,6 @@ const useCalculateButton = (props) => {
   });
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
-  const openTaskHistoryView = useSelector((state) => state.workspaceStore.openTaskHistoryView);
-  const openHistoryDialogView = useSelector((state) => state.workspaceStore.openHistoryDialogView);
   const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isArchivedOrPublished = currentProjectStatus === projectStatus.Archived.toUpperCase() || workspaceOutdated === projectStatus.Archived.toUpperCase()|| isPublished;
@@ -237,7 +234,6 @@ const useCalculateButton = (props) => {
     } else if (item.name == DOWNLOAD_ASSETS) {
       setIsAssetDialogOpened(true);
     }
-    setIsMenuOpen(false);
   }
 
   const closeDownload = () => {
@@ -264,8 +260,8 @@ const useCalculateButton = (props) => {
   };
 
   return {
-    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, setSelectOption, isAssetDialogOpened, setIsAssetDialogOpened, closeAsset, isMenuOpen, setIsMenuOpen, enableInputControlPanel, openTaskHistoryView, openHistoryDialogView,
-    numberOfFiles, taskId, taskName, isArchivedOrPublished, isDirty, studyResourceGroupId
+    calculateClicked, handleCancelRunningExecution, handleCalculate, calculating, executionStatus, onDownloadClick, isDownloadDialogOpened, closeDownload, selectOption, isAssetDialogOpened, closeAsset, enableInputControlPanel,
+    numberOfFiles, taskId, taskName, isArchivedOrPublished, studyResourceGroupId
   };
 };
 
