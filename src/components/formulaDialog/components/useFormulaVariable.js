@@ -5,8 +5,6 @@ import { useTranslation } from "react-i18next";
 import {
   CIRCULAR_CONNECTION,
   EMPTY_VAL,
-  ALIAS_END,
-  ALIAS_START,
   VALUE,
   EMPTY_VALUE,
   NAME_SCHEMA,
@@ -20,6 +18,7 @@ import {
 } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
 import { setAggregatorPanelDirty } from "@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { extractAliasName, wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useFormulaVariable = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -93,20 +92,14 @@ const useFormulaVariable = (props) => {
       });
     } else {
       const aliasesObject = props.aliasesList;
-      const aliasesKey = props.variableDetails?.value
-        ?.toString()
-        ?.replace(ALIAS_START, EMPTY_VALUE)
-        ?.replace(ALIAS_END, EMPTY_VALUE);
+      const aliasesKey = extractAliasName(props.variableDetails?.value);
       delete aliasesObject?.[aliasesKey];
       props.setAliasesList({ ...aliasesObject });
     }
   };
 
   const bindedObject = (value) => {
-    const updatedKey = value
-      ?.toString()
-      ?.replace(ALIAS_START, EMPTY_VALUE)
-      ?.replace(ALIAS_END, EMPTY_VALUE);
+    const updatedKey = extractAliasName(value);
     return props.aliasesList[updatedKey];
   };
 
@@ -176,7 +169,7 @@ const useFormulaVariable = (props) => {
         );
         updateAliasesList(newAliasesData, false);
         updateValue(
-          `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`,
+          wrapAlias(newAliasesData.newKey),
           props.index,
           VALUE,
           true

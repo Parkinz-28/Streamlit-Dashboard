@@ -38,7 +38,7 @@ import {
   NULL_BINDING,
   FORMULA_VARIABLE_INPUT_ID
 } from "@core/constants";
-import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import {
   replaceNulltoItalic
@@ -117,6 +117,7 @@ const FormulasDialog = (props) => {
     setSourceNodeId,
     sourceNodeId
   } = useFormulasDialog(props);
+  const { resolveValue } = useMetaDataService({aliases:aliasesData});
 
   const styles = {
     dialogStyle: css({
@@ -454,7 +455,7 @@ const FormulasDialog = (props) => {
                 {isBinding ? (
                   <HvTypography
                     variant="link"
-                    className={`${classes.bindingTextStyles} ${resolveAlias(e.value, aliasesData,true) ===
+                    className={`${classes.bindingTextStyles} ${resolveValue(e.value,true) ===
                       EMPTY_VAL
                       ? classes.bindingFontStyle
                       : ""
@@ -462,10 +463,10 @@ const FormulasDialog = (props) => {
                   >
                     <HvOverflowTooltip
                       data={
-                        resolveAlias(e.value, aliasesData,true) ===
+                        resolveValue(e.value,true) ===
                         EMPTY_VAL
                           ? EMPTY_VAL
-                          : resolveAlias(e.value, aliasesData)
+                          : resolveValue(e.value)
                       }
                     />
                   </HvTypography>

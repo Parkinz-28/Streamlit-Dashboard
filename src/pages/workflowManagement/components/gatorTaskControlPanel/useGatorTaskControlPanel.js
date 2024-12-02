@@ -27,6 +27,7 @@ import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersi
 
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
+import { wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useGatorTaskControlPanel = (props) => {
   const { instance } = useMsal();
@@ -351,7 +352,7 @@ const useGatorTaskControlPanel = (props) => {
 
       // the new value of the gator table cell
       const newValue = {
-        value: ALIAS_START + metaDataKey + ALIAS_END,
+        value: wrapAlias(metaDataKey),
         isBinding: true,
         path: map.target_group
       };

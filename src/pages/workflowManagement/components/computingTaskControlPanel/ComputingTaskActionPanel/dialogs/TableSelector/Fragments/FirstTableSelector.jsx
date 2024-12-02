@@ -24,7 +24,7 @@ import { defaultAppStyles } from "@core/themes/defaultAppStyles";
 import { replaceNulltoItalic, getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
-import { resolveAlias } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 import { setIsDirtyArresterTable } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useArresterTable from "../useArresterTable";
 import PropTypes from "prop-types";
@@ -223,7 +223,7 @@ const FirstTableSelector = (props) => {
   const isElligibleForBinding = (groupKey) => {
     return BINDING_ICON_ARRESTER_GROUP_KEY.includes(groupKey);
   };
-
+  const { resolveValue } = useMetaDataService(tempInputMetaData);
   const renderDisabledBinding = (item) => {
    return isElligibleForBinding(item?.groupKey) ? (
      <HvButtonWrapper {...AccessData.arresterTableAccess} accessType={AccessType.enablement} 
@@ -242,6 +242,18 @@ const FirstTableSelector = (props) => {
      </HvButtonWrapper>
    ) : null;
   }
+
+  const displayLabel = (key) => {
+    const value = resolveValue(initArresterInputData?.[key]?.value);
+    const isNullValue = value === EMPTY_VAL || value === null;
+    const emptyValueStyle = isNullValue ? styling.bindingFontStyle : "";
+    return (<div className={styling.input}>
+      <HvTypography variant="link" className={`${styling.bindingTextStyles} ${emptyValueStyle}`}>
+        <HvOverflowTooltip data={isNullValue ? EMPTY_VAL : value} />
+      </HvTypography>
+    </div>)
+  }
+
     return (
     <div className={styling.displayFirstTable}>
       <div className={styling.autoBindContainer}>
@@ -350,18 +362,7 @@ const FirstTableSelector = (props) => {
                 {
                   isElligibleForBinding(item?.groupKey) && initArresterInputData?.[item?.groupKey]?.isBinding ?
                     (
-                      <div
-                        className={styling.input}
-                      >
-                        <HvTypography
-                          variant="link"
-                          className={`${styling.bindingTextStyles} ${resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === EMPTY_VAL || resolveAlias(initArresterInputData?.[item.groupKey]?.value, tempInputMetaData?.aliases) === null ? styling.bindingFontStyle : ""}`}
-                        >
-                          <HvOverflowTooltip
-                            data={resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === 'null' || resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases) === null ? EMPTY_VAL : resolveAlias(initArresterInputData?.[item?.groupKey]?.value, tempInputMetaData?.aliases)}
-                          />
-                        </HvTypography>
-                      </div>
+                     displayLabel(item?.groupKey)
                     )
                     :
                     item?.value?.ui_type === "Textbox" &&

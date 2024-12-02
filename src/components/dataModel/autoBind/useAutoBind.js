@@ -5,11 +5,12 @@ import { closeAutoBind, addNewSource, loadSourceDetails, setErrorState, updateLo
 import { GET_AUTOBIND_SOURCES } from "@core/services/dataService/workSpace/queries";
 import { useLazyQuery } from "@apollo/client";
 import { processAutoBindings, autoSaveDraft } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_START, ALIAS_END, ALIAS_PREFIX, AGGREGATOR, INTEGRATOR } from "@core/constants";
+import { VALUE, TEXTBOX, DEFAULT_ALIAS, ALIAS_PREFIX, AGGREGATOR, INTEGRATOR } from "@core/constants";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { createSelector } from "@reduxjs/toolkit";
 import useDisplayMessage from "./autobind.utils";
+import { wrapAlias, extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 
 const useAutoBind = () => {
     const dispatch = useDispatch();
@@ -124,9 +125,9 @@ const useAutoBind = () => {
                         const param = initParamObject[map.target_param_key];
                         if (property?.ui_type === TEXTBOX) {
                             const value = param?.value;
-                            const isBinding = value?.toString()?.includes(ALIAS_START);
+                            const isBinding = hasBinding(value);
                             if (isBinding) {
-                                const bindingKey = value?.replace(ALIAS_START, "").replace(ALIAS_END, "");
+                                const bindingKey = extractAliasName(value);
                                 bindingsToBeRemoved.push({
                                     groupKey: targetGroupKey,
                                     parameterKey: map?.target_param_key,
@@ -144,7 +145,7 @@ const useAutoBind = () => {
                                 : `${ALIAS_PREFIX}${newAliasNumber}`;
 
                         const newValue = {
-                            value: `${ALIAS_START}${metaDataKey}${ALIAS_END}`
+                            value: wrapAlias(metaDataKey)
                         };
                         tempBindingKeys = tempBindingKeys + 1;
                         sourceNodes = [...sourceNodes, map?.sourcenodeid];

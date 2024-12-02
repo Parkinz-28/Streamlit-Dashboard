@@ -12,7 +12,6 @@ import { useState } from "react";
 
 
 
-
 //This function is to flatten the object
 export const flattenJSON = (modelData,inputMetaDataAliases, initArresterData , isError) => {
   let res = {};

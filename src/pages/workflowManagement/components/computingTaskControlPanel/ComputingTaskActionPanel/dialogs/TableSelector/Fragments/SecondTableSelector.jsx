@@ -32,9 +32,9 @@ import {
 import useArresterTable from "../useArresterTable";
 import { HvButtonWrapper, HvInputWrapper, HvRadioWrapper } from "@core/controls/Wrappers";
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import { getActualValue } from "@core/services/executionService/ArresterUtils";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { css } from "@emotion/css";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 
 const styles = {
   firstLayout: css({
@@ -346,13 +346,12 @@ const SecondTableSelector = (props) => {
   const [urefdcmin, setUrefdcmin] = useState();
   const [tableHeaderDisplayName,setTableHeaderDisplayName] = useState({});
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
-  const tempInputMetaData = useSelector(
-    (state) => state.workspaceStore.canvas.selectedNode.InputMetadata
-); 
   let currentIndex = useSelector(
     (store) => store.arresterTableStore.selectedArresterTableRecord?.index
   );
   const { getControlPermissionWithoutContextOutdated } = useControlPermissionService();
+  const inputMetaData = useSelector((state) => state.workspaceStore.canvas.selectedNode.InputMetadata); 
+  const { resolveValue } = useMetaDataService(inputMetaData);
   const hasAccess = getControlPermissionWithoutContextOutdated(AccessData.arresterTableAccess.accessId)
   const getArresterTableData = generateArresterData?.Arrester_Table;
   let indexColumn = 0;
@@ -563,7 +562,7 @@ const SecondTableSelector = (props) => {
                     inputProps={{ autocomplete: "off" }}
                     id="second-table-arrester"
                     label={<HvTypography className={classes.displayName}>{e?.displayName}</HvTypography>}
-                    value={getActualValue(tempInputMetaData, e?.value?.value)}
+                    value={resolveValue(e?.value?.value)}
                     classes={{
                       label: `${classes.label}`,
                       input: `${e.groupKey === ENERGYFACTOR || isArchivedOrPublished ||  props.isViewerRole ? classes.readonlyInput : classes.input}`,

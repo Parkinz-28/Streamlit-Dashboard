@@ -34,12 +34,11 @@ import {
 import { createSelector } from "@reduxjs/toolkit";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useMetaDataService from "@core/utilities/useMetaDataService";
-import { getAliasKey } from "@core/utilities/metaDataUtilities";
+import { extractAliasName } from "@core/utilities/metaDataUtilities";
 
 const useParameterInputDisplay = (props) => {
   const { groupKey, parameterKey, parameterDetails, initInputKeys } = props;
   const {  displayDefaultConfirmation } = useConfirmationService();
-  const { resolveValue, getNewBindingAlias } = useMetaDataService();
   const [parameterInputVal, setParameterInputVal] = useState("");
   // States for dataBinding
   const [displayEdit, setDisplayEdit] = useState(true);
@@ -85,7 +84,7 @@ const useParameterInputDisplay = (props) => {
   );
 
   const {inputMetaDataDetails, additional_configuration, panelNavigationData} = useSelector(getSelectedNode);
-
+  const { resolveValue, getNewBindingAlias } = useMetaDataService(inputMetaDataDetails);
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
 
@@ -155,7 +154,7 @@ const useParameterInputDisplay = (props) => {
     setTimeout(() => {
       const checkCircular = sessionStorage.getItem(CIRCULAR_CONNECTION);
       let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-      const editBindingKey = getAliasKey(bindingItemData?.value?.value)
+      const editBindingKey =  extractAliasName(bindingItemData?.value?.value)
 
       let metaDataKey = getNewBindingAlias();
 
@@ -272,7 +271,7 @@ const useParameterInputDisplay = (props) => {
         parameterKey: parameterKey,
         valueKey: "value",
         updateKey: "value",
-        valueToBeDeleted:  getAliasKey(bindingItemData?.value?.value),
+        valueToBeDeleted:   extractAliasName(bindingItemData?.value?.value),
       })
     );
     setUnitValue([]);

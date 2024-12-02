@@ -1,6 +1,7 @@
 import { getValidationRuleErrors } from "@core/utilities/dataModelUtilities";
 import { convertBindingValueToString, convertVectorToArray } from "@core/utilities/misc";
-import { ALIAS_END, NULL_BINDING, EMPTY_VAL, EMPTY_VALUE, OBJECT, FLOAT, ALIAS_START, STRING, COMPLEX } from "@core/constants";
+import { NULL_BINDING, EMPTY_VAL, EMPTY_VALUE, OBJECT, FLOAT, STRING, COMPLEX } from "@core/constants";
+import { extractAliasName, hasBinding } from "@core/utilities/metaDataUtilities";
 
 export const handleErrors = (isVectorValidationRequired, value, param, hasBinding, bindingValue, additionalConfData) => {
   let validatableObj;
@@ -122,7 +123,7 @@ export const clearInputForGatorTable = (
       currentParam?.hasOwnProperty("value_type") &&
       currentParam["value_type"] === FLOAT &&
       !value?.value?.toString().includes("Inf") &&
-      !value?.value?.toString().includes(ALIAS_START)
+      !hasBinding(value?.value)
     ) {
       if (value?.value !== "" && value?.value !== undefined) {
         const convertedNumber = parseFloat(value?.value);
@@ -153,8 +154,8 @@ export const getUpdatedAliases = (gatorValues, keysToUpdate, aliasesList) => {
   if (Object.keys(matchedObject).length) {
     const data = {...aliasesList};
     for (const key in matchedObject){
-      if(matchedObject[key]["isBinding"] && matchedObject[key]["value"].includes(ALIAS_START)){
-        const aliasKey = matchedObject[key]["value"]?.replace(ALIAS_START, "").replace(ALIAS_END, "");
+      if(matchedObject[key]["isBinding"] && hasBinding(matchedObject[key]["value"])){
+        const aliasKey = extractAliasName(matchedObject[key]["value"]);
         delete data[aliasKey];
       }
     }

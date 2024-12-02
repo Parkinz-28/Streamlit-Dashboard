@@ -11,10 +11,10 @@ import {
   ARROWDOWN,
   ARROWUP,
   FLOAT,
-  ALIAS_START, ALIAS_END,
   NULL
 } from "@core/constants";
-import { resolveAlias, isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 import { updatevalues } from "../../store/gatorSlice";
 import {
   Caution,
@@ -43,6 +43,7 @@ import useSnackBarService from "@core/utilities/useSnackBarService";
 import { isDimensionsAllowed, getMetaDataKey, getParsedValues } from "@core/utilities/dataModelUtilities";
 import DataBindingView from "@components/dataModel/dataBinding/DataBindingView";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
+import { extractAliasName, wrapAlias } from '@core/utilities/metaDataUtilities';
 
 const styles = {
   tableRow: css({
@@ -406,12 +407,12 @@ function GatorTableCell({
   const additionalConfData = useSelector((state) => state.gatorStore.additionalConfData);
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const { displayErrorSnackBar } = useSnackBarService();
-
   const boundFormulaValue = useSelector((state) => 
     state.gatorStore?.InputMetadata?.formulas?.parameters?.find((parameter) => parameter?.expressionPath === cellKey)?.expressionValue
-  );
-  const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
-  const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
+);
+const data = useSelector((state) => state.gatorStore.gatorDataValues ? state.gatorStore.gatorDataValues[cellKey] : null);
+const inputMetaDataDetails = useSelector((state) => state.gatorStore.InputMetadata);
+const { resolveValue  } = useMetaDataService(inputMetaDataDetails);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
   const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
   const workSpaceNodes = useSelector((state) => state.workspaceStore.canvas.workSpace.Nodes);
@@ -421,7 +422,7 @@ function GatorTableCell({
 
   const srcNodeId = resolveAliases(data?.value, inputMetaDataDetails, SOURCENODEID);
   const isSourceNodeUndefined = isSourceNodeAvailable(srcNodeId, availableNodesForBinding);
-  const resolvedValue = resolveAlias(data?.value, inputMetaDataDetails?.aliases, true);
+  const resolvedValue = resolveValue(data?.value, true);
 
   //get source node path 
   const sourceNodeDetails = (item) => {
@@ -514,9 +515,7 @@ function GatorTableCell({
     dispatch(
         removeBindingValueInControlPanel({
             groupKey: colAndRow,
-            valueToBeDeleted: bindingItemData?.value.value
-                ?.replace(ALIAS_START, "")
-                .replace(ALIAS_END, ""),
+            valueToBeDeleted: extractAliasName(bindingItemData?.value.value),
         })
     );
     setBindingItemData({});
@@ -555,7 +554,7 @@ function GatorTableCell({
     }
     else {
       let allBindingKeys = Object.keys(inputMetaDataDetails?.aliases)
-      const editBindingKey = bindingItemData?.value?.value?.split("[[").join("").split("]]").join("")
+      const editBindingKey = extractAliasName(bindingItemData?.value?.value)
 
       let metaDataKey = getMetaDataKey(inputMetaDataDetails);
 
@@ -578,7 +577,7 @@ function GatorTableCell({
       };
 
       const newValue = {
-        value: `[[${metaDataKey}]]`
+        value: wrapAlias(metaDataKey)
       };
       setButtonLoader(false);
       dispatch(
