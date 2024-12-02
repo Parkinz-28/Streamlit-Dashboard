@@ -117,7 +117,6 @@ const styles = {
       maxHeight: "calc(330px - ((850px - 100vh) / 2))",
     },
     overflowY: "auto",
-    overflow: "hidden",
     "& .HvButton-ghost.HvButton-ghostDisabled": {
       border: `1px solid ${theme.colors.atmo4}`,
       pointerEvents: "none",
