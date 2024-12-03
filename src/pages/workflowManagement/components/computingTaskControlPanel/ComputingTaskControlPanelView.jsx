@@ -368,7 +368,13 @@ function ComputingTaskControlPanelView(props) {
       display : "flex" , 
       alignItems : "center" , 
       gap: "8px"
+   }) ,
+   toggleStyle : css({
+    "& .HvBaseSwitch-switch":{
+      overflow :"unset"
+    }
    })
+
   };
   const classes = styles;
   const { t } = useTranslation();
@@ -572,6 +578,7 @@ function ComputingTaskControlPanelView(props) {
                 !(CTL_HARMONICS_TASKID.includes(taskId)) && (
                   <div className={classes.outputToggle}>
                     <HvSwitch
+                      className={classes.toggleStyle}
                       onChange={(e) => {
                         setOutputUpdate(true);
                         dispatch(updateToggleView(!outputToggleValue));
