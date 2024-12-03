@@ -136,6 +136,6 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: gridstarapp
-  minReplicas: $(minReplicasWebapp)
-  maxReplicas: $(maxReplicawebapp)
+  minReplicas: $(minReplicaWebapp)
+  maxReplicas: $(maxReplicaWebapp)
   targetCPUUtilizationPercentage: $(cpuUtilization)
