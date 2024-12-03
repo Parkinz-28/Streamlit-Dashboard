@@ -12,7 +12,6 @@ import { theme } from "@hitachivantara/uikit-react-core";
 
 const styles = {
   autoBindButton: css({
-    margin: "0px 10px 0px 10px",
     border: `1px solid ${theme.colors.secondary}`
   }),
   formulaButtonStyleGenerated: css({

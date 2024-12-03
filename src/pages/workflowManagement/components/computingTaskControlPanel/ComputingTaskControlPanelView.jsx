@@ -270,6 +270,8 @@ function ComputingTaskControlPanelView(props) {
     calculateAlign: css({
       marginLeft: "auto",
       display: "flex",
+      gap : "8px" ,
+      marginRight:"16px"
     }),
     executionStatusBorder: css({
       backgroundColor: theme.colors.primary,
@@ -361,7 +363,12 @@ function ComputingTaskControlPanelView(props) {
       fontWeight:600,
       color: theme.colors.secondary,
       paddingLeft:'5px'
-    })
+    }) , 
+    leftPanelHeader : css({
+      display : "flex" , 
+      alignItems : "center" , 
+      gap: "8px"
+   })
   };
   const classes = styles;
   const { t } = useTranslation();
@@ -707,6 +714,7 @@ function ComputingTaskControlPanelView(props) {
             </div>
             <div className={classes.calculateAlign}>
               <>
+                <div className ={classes.leftPanelHeader} >
                 {!loadingInOut && !isLoading &&
                   (isInputsHasAnyValidationErrors ||
                     validateVectorGeneratorFlag ||
@@ -720,6 +728,8 @@ function ComputingTaskControlPanelView(props) {
                 ) : (
                   ""
                 )}
+                </div>
+                <div className ={classes.leftPanelHeader} > 
                 {checkEditWorkSpacePriv &&
                   !isArchivedOrPublished &&
                   !loadingInOut && !isLoading &&
@@ -782,7 +792,8 @@ function ComputingTaskControlPanelView(props) {
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                   />
                 )}
-
+                </div>
+                <div className ={classes.leftPanelHeader}>
                 <HvButton
                   onClick={() => handleExpandPanel(!panelToggle)}
                   id="toggle"
@@ -811,6 +822,7 @@ function ComputingTaskControlPanelView(props) {
                     <Close />
                   </HvButton>
                 </HvTooltip>
+                </div>
               </>
             </div>
           </HvContainer>
