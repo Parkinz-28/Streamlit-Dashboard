@@ -113,6 +113,7 @@ const useComputingTaskControlPanel = (props) => {
   const [executionStatus, setExecutionStatus] = useState(taskExecutionStatus.NotStarted); 
   const [isAssetDialogOpened, setIsAssetDialogOpened] = useState(false);
   const [versionNum, setVersionNum] = useState(); 
+  const [isDecommissioned, setIsDecommissioned] = useState(false);
 
   const taskInstanceId = searchParams?.get(ID);
 
@@ -356,8 +357,9 @@ const useComputingTaskControlPanel = (props) => {
     if (res?.data?.get_task_instance_data?.length !== 0 && res?.data?.get_task_instance_data) {
       isInstanceData = true;
       responseData = res?.data?.get_task_instance_data[0];
+      setIsDecommissioned(responseData?.task?.is_decommisioned)
       setVersionNum(responseData)
-       enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
+      enableOrDisableParameters(res?.data?.get_task_instance_data[0], isInstanceData);
       setInputMetaData(Object.keys(responseData?.in_metadata).length > 0 ? responseData?.in_metadata : initialInputMetaData);
     } else if (!res?.data?.fn_discard_draft && res?.data?.fn_new_calculation && res?.data?.fn_new_calculation?.length !== 0) {
       responseData = res?.data?.fn_new_calculation[0];
@@ -467,6 +469,9 @@ const useComputingTaskControlPanel = (props) => {
      * To Open the MinMax Dialog on Add Parameters click
   */
   const onAddParameterClick = () => {
+    if (isDecommissioned) {
+      return displayErrorSnackBar(t("DecommissionedErrorMsg"));
+    }
     setOpenMinMaxDialog(true);
   }
 

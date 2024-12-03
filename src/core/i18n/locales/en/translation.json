@@ -731,5 +731,6 @@
   "AggregatorReset": "Reset aggregator to default",
   "DELETE_COLUMN":"Delete Column",
   "DownloadAssests": "Download Assests",
-  "MergedFileName": "Merged file name"
+  "MergedFileName": "Merged file name",
+  "DecommissionedErrorMsg": "This version of the task has been decommissioned."
 }

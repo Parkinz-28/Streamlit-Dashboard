@@ -19,12 +19,10 @@ const TaskNodeSvg = (props) => {
 
   const nodeColorName = color === theme.colors.secondary ? WHITE_ICON_PREFIX : BLUE_ICON_PREFIX
   const tasksDetails = data?.view_study_groups?.flatMap(group => group.tasks) ?? [];
-  const taskIconName = tasksDetails?.find((task) => task?.task_id === props?.taskId)?.node_icons || props?.nodeIcon;  
-  const iconKey = taskIconName ? taskIconName + nodeColorName : null;
-  const iconSrc = iconKey && ICONS[iconKey] ? ICONS[iconKey] : null;
+  const taskIconName = tasksDetails?.find((task) => task?.task_id === props?.taskId)?.node_icons || props?.nodeIcon;
   
-  return iconSrc ? (
-    <img alt="icon" src={iconSrc} className={props.className} />
+  return taskIconName ? (
+    <img alt="icon" src={ICONS[taskIconName + nodeColorName]} className={props.className} />
   ) : (
       <svg
         width={props.size}
