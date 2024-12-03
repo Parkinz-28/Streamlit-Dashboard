@@ -23,7 +23,7 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
@@ -104,7 +104,8 @@ const useGatorTaskControlPanel = (props) => {
       const resetResponse = res?.fn_reset_aggregator;
       processResponseData(resetResponse);
       dispatch(setAggregatorPanelDirty(false));
-      setUpdateModifiedTag(resetResponse[0]?.aggregator_instance_status === aggregatorPanelStatus.Draft);
+      setUpdateModifiedTag(false);
+      dispatch(setIsAddOrDeleteCol(false));
       displaySuccessSnackBar(t("AggregatorResetSuccess"));
     },
     onError: () => {
@@ -136,6 +137,7 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
     if (isAddOrDeleteCol) {
       dispatch(saveGatorData(saveRequestWrapper));
+      setUpdateModifiedTag(true);
     }
   }, [isAddOrDeleteCol]);
 
