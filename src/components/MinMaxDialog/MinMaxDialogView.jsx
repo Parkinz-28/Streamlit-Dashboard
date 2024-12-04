@@ -76,9 +76,8 @@ const styles = {
   }),
   dialogTitle: css({
     flex: "none !important",
-    padding: "20px 0 20px 0",
-    margin: "0px 20px 0px 20px",
-    borderBottom: `3px solid ${theme.colors.atmo2}`,
+    padding: "20px",
+    borderBottom: `3px solid ${theme.colors.atmo2}`
   }),
   dropDownContainer: css({
     paddingRight: "4px"
@@ -116,7 +115,10 @@ const styles = {
   accordionHeader: css({
     margin: "0 !important",
     padding: "0px 16px 16px 16px",
-    boxShadow: "none"
+    boxShadow: "none",
+    '&:before':{
+      height: '0px'
+    }
   }),
   checkBox: css({
     borderTop: `1px solid ${theme.colors.atmo4}`,
