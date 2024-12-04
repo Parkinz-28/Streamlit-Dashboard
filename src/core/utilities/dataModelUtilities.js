@@ -3,6 +3,8 @@ import { convertVectorArrayToString, splitByChar, hasAnEntry } from './misc';
 import { trimSpecialchars, getVectorType } from './vectorValidation';
 import { floatRegex, NumberwithSeparator, COMPLEXNUMBERREGEX, ExponentialRegex } from '@core/utilities/regex';
 import { vectorType, messageKeys } from "../enums";
+import { extractAliasName } from "@core/utilities/metaDataUtilities";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 
 
 export const isDimensionsAllowed = (additional_configuration) => {
@@ -706,6 +708,7 @@ export const setupNodeBindingData = ({ sourceParamValue, sourceParamUnitValue, s
   sourceParameterPath, sourceParameterName, inputMetaDataDetails, bindingItemValue,
   targetParameterDetails }) => {
 
+  const { getNewBindingAlias } = useMetaDataService(inputMetaDataDetails);
   const allBindingKeys = inputMetaDataDetails?.aliases ? Object.keys(inputMetaDataDetails.aliases) : [];
   const editBindingKey =  extractAliasName(bindingItemValue)
 
