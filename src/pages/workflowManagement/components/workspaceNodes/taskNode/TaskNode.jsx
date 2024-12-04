@@ -57,7 +57,6 @@ const SpinnerAnimation = keyframes`
 const TaskNode = (props) => {
   const {
     statusData,
-    statusLoading,
     open,
     anchorEl,
     handleClickInfoLeave,
@@ -80,8 +79,8 @@ const TaskNode = (props) => {
     getControlPermission
   } = useTaskNode(props);
   
-  const Success = statusData?.task_instance_execution[0]?.execution_status  === taskExecutionStatus.Success;
-  const Fail = statusData?.task_instance_execution[0]?.execution_status === taskExecutionStatus.Failed;
+  const Success = statusData?.task_instance_execution?.[0]?.execution_status  === taskExecutionStatus.Success;
+  const Fail = statusData?.task_instance_execution?.[0]?.execution_status === taskExecutionStatus.Failed;
   const isProjectArchived = useSelector((state) => state.workspaceStore.selectedProject?.projectStatus === ARCHIVED);
   const isPublished = useSelector((state) => state.workspaceStore.isPublished);
   const isViewerRole = useSelector((appSlice) => appSlice.appPrivileges.isViewerRole);
@@ -279,14 +278,14 @@ const TaskNode = (props) => {
   const workSpaceSliceInfo = useSelector(
     (workspaceManagementSlice) => workspaceManagementSlice?.workSpaceSaveInfo?.reactFlowInstance
   );
-  const taskNodeStatus = statusData?.task_instance_execution[0]?.execution_status ?? props?.data?.current_status ?? props?.data?.default_status
+  const taskNodeStatus = statusData?.task_instance_execution?.[0]?.execution_status ?? props?.data?.current_status ?? props?.data?.default_status
   const classes = styles;
   let reactFlowInstance = workSpaceSliceInfo;
   let className = "";
   
   switch (true) {
     case MMT_TASKID?.includes(props?.data?.taskId) &&
-      statusData?.task_instance_execution[0]?.execution_status ===
+      statusData?.task_instance_execution?.[0]?.execution_status ===
       taskExecutionStatus.New:
       className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
         }`;
@@ -295,19 +294,19 @@ const TaskNode = (props) => {
       className = `${classes.uninitializedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedMinMaxNode : ""
         } ${classes.nodeWrapper}`;
       break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
+    case statusData?.task_instance_execution?.[0]?.execution_status ===
       taskExecutionStatus.Draft &&
       arresterTaskIdExists(props?.data?.study_resource_group_id):
       className = `${classes.notExecutedStyle} ${props?.data?.id === taskInstanceId ? classes.selectedNotExecutedNode : ""
         }`;
       break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
+    case statusData?.task_instance_execution?.[0]?.execution_status ===
       taskExecutionStatus.Calculating:
       className = `${classes.executedStyle} ${classes.calculatingNode}`;
       break;
-    case statusData?.task_instance_execution[0]?.execution_status ===
+    case statusData?.task_instance_execution?.[0]?.execution_status ===
       taskExecutionStatus.Success ||
-      statusData?.task_instance_execution[0]?.execution_status ===
+      statusData?.task_instance_execution?.[0]?.execution_status ===
       taskExecutionStatus.Failed:
       className = `${classes.executedStyle} ${classes.successfulNode} ${props?.data?.id === taskInstanceId ? classes.selectedExecutedNode : ""
         } `;
@@ -317,10 +316,10 @@ const TaskNode = (props) => {
         }`;
   }
   
-  const invalidMetadata = statusData?.task_instance_execution[0]?.invalid?.length > 0 && 
-  findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_METADETA);
+  const invalidMetadata = statusData?.task_instance_execution?.[0]?.invalid?.length > 0 && 
+  findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_METADETA);
 
-  const invalidDuplicateData =  (statusData?.task_instance_execution[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution[0]?.invalid, TASK_STATUS_DUPLICATE));
+  const invalidDuplicateData =  (statusData?.task_instance_execution?.[0]?.invalid?.length > 0 && findDuplicateORStationTaggingError(statusData?.task_instance_execution?.[0]?.invalid, TASK_STATUS_DUPLICATE));
 
   return (
     
@@ -331,10 +330,9 @@ const TaskNode = (props) => {
       <div className={`${classes.commonTagStyle} ${(props?.data?.station===undefined || props?.data?.station === NO_TAG) ? classes.hiddenTag : "" } ${ invalidMetadata ? classes.invalidNode : "" }`}>
         {props?.data?.station && props?.data?.station}
       </div>
-        {!statusLoading &&
-          statusData &&
+        {statusData &&
           statusData?.task_instance_execution?.length > 0 &&
-          (statusData?.task_instance_execution[0]?.execution_status ===
+          (statusData?.task_instance_execution?.[0]?.execution_status ===
             TASK_STATUS_FAILED || invalidDuplicateData
           ) && (
             <CurrentStep
@@ -361,7 +359,7 @@ const TaskNode = (props) => {
           ]}
         >
         {
-          statusData?.task_instance_execution[0]?.execution_status ===
+          statusData?.task_instance_execution?.[0]?.execution_status ===
           TASK_STATUS_FAILED &&
           <>
             <HvTypography
@@ -382,13 +380,13 @@ const TaskNode = (props) => {
             </HvTypography>
         }
         </Popper>
-        {statusData?.task_instance_execution[0]?.execution_status ===
+        {statusData?.task_instance_execution?.[0]?.execution_status ===
           taskExecutionStatus.Calculating && <Spinner theme={theme}/>}
         <TaskNodeSvg
           className={classes.iconWrapper}
-          taskState={statusData?.task_instance_execution[0]?.execution_status}
+          taskState={statusData?.task_instance_execution?.[0]?.execution_status}
           size={
-            statusData?.task_instance_execution[0]?.execution_status ===
+            statusData?.task_instance_execution?.[0]?.execution_status ===
             taskExecutionStatus.Calculating
               ? 20
               : 30

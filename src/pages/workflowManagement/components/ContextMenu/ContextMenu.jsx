@@ -12,6 +12,7 @@ import {
   Delete,
   FontSize,
   Doc,
+  Play
 } from "@hitachivantara/uikit-react-icons";
 import Popper from "@mui/material/Popper";
 import { useTranslation } from "react-i18next";
@@ -31,11 +32,15 @@ import {
   NO_TAG,
   MULTI_SELECTION,
   DELETE_MULTIPLE_TASK,
-  COPY_NODES
+  COPY_NODES,
+  CALCULATE,
+  RECALCULATE,
+  HIDE_CALCULATE_CONTEXT_GROUPS,
 } from "@core/constants";
 import useControlPermissionService from "@core/controls/useControlPermissionService";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
+import { taskExecutionStatus } from "@core/enums";
 
 const ContextMenu = (props) => {
   const {
@@ -56,7 +61,18 @@ const ContextMenu = (props) => {
     setDropDownOpen,
     allSelectedNodes
   } = props;
+  const { t } = useTranslation();
   const { autoSaveCanvasTextNode } = useAutoSave();
+  const currentState = useSelector((state) => state.workspaceStore.nodeStatusObject);
+
+  const calculateContextOptions = (id) => {
+    let status = currentState[id] ?? props.contextNode?.data?.current_status ?? props.contextNode?.data?.default_status
+    if (id === -1 || HIDE_CALCULATE_CONTEXT_GROUPS.includes(props?.contextNode?.data?.study_resource_group_id)) return []
+    if (status === taskExecutionStatus.Success || status === taskExecutionStatus.Failed) return [{ label: t("Recalculate"), id: RECALCULATE, icon: <Play /> }]
+    if (status === taskExecutionStatus.New || status === taskExecutionStatus.Draft) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play /> }]
+    if (status === taskExecutionStatus.Initiated || status === taskExecutionStatus.Queued || status === taskExecutionStatus.Calculating) return [{ label: t("Calculate"), id: CALCULATE, icon: <Play />, disabled: true }]
+    return []
+  }
 
   const styles = {
     dropdown: css({
@@ -128,7 +144,11 @@ const ContextMenu = (props) => {
       "& li:nth-child(1)": {
         display:"flex",
         borderBottom: `1px solid ${theme.colors.atmo3}`,
-      }
+      },
+      "& li:nth-child(2)": {
+        display: (calculateContextOptions(props?.contextNode?.data?.id ?? -1)).length && "flex",
+        borderBottom: (calculateContextOptions(props?.contextNode?.data?.id ?? -1)).length && `1px solid ${theme.colors.atmo3}`,
+      },
     }),
     hidden: css({
       display: "none"
@@ -139,7 +159,6 @@ const ContextMenu = (props) => {
   };
 
   const classes = styles;
-  const { t } = useTranslation();
   const wrapperRef = useRef(null);
   const element = document.getElementById("dropMenu");
 
@@ -190,6 +209,7 @@ const ContextMenu = (props) => {
   } else if (isNodeTask) {
 
     nodeDataList = [
+      ...(calculateContextOptions(props?.contextNode?.data?.id ?? -1)),
       { label:t("StationTagging"), id: STATION_SELECTION, showNavIcon: true },
       { label: t("Copy"), id: COPY_NODE, icon: <Duplicate /> },
       {

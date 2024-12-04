@@ -322,11 +322,11 @@ const useTSETaskControlPanel = (props) => {
   }
 
   const handleMarkAsCompleted = async()=>{
-    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true}))
+    dispatch(initiateCalculation({aliasError: false, triggerCalculate: true, setSearchParams: false}))
   }
 
   const checkIsValid = async(triggerCalculate) => {
-    dispatch(initiateCalculation({aliasError: false, triggerCalculate: triggerCalculate}));
+    dispatch(initiateCalculation({aliasError: false, triggerCalculate: triggerCalculate, setSearchParams: false}));
     return false;
   }
 

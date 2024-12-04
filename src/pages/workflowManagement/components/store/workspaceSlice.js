@@ -17,7 +17,7 @@ import {
 } from "./store.utils";
 import { deleteKeyFromPath, handleTSERules } from "./tse.utils";
 import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, TSE_TASK_IDS, FORMULA, EMPTY_VALUE, VALUE, VARIABLES, ARCHIVED,
-  CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P
+  CTL_HARMONICS_TASKID, PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P, CONTEXT_CLICKED_FLAG
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
@@ -84,7 +84,9 @@ const initialState = {
       PreviousOutput: {},
       OutputCopy: {},
       panelNavigationData:[],
-      possibleSources: {}
+      possibleSources: {},
+      versionDetails: {},
+      isVectorValidationRequired: false
     },
     textNode: {
       fontSize: "",
@@ -121,6 +123,7 @@ const initialState = {
   assetList: [],
   isWorkspaceOutdated: false,
   isPanelOpen: false,
+  nodeStatusObject: {}
 };
 
 PropTypes.checkPropTypes(
@@ -199,7 +202,9 @@ export const workspaceSlice = createSlice({
         state.OperatingPoint = ctlOperatingPoint[0]
       }
       state.canvas.selectedNode.Input.initInputValues = action.payload.in_jsonb;
-      state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb
+      state.canvas.selectedNode.Input.initOutputValue = action.payload.out_jsonb;
+      state.canvas.selectedNode.versionDetails = action.payload.task;
+      state.canvas.selectedNode.isVectorValidationRequired = action.payload?.is_vector_validation ?? false;
       state.canvas.selectedNode.Input.isInputsHasAnyValidationErrors = false;
       state.canvas.selectedNode.Input.Input_jsonb = newInputPayload;
       state.canvas.selectedNode.panelNavigationData = getNavigationDetails(newInputPayload);
@@ -545,7 +550,9 @@ export const workspaceSlice = createSlice({
         OutputToggle: false,
         PreviousOutput: {},
         OutputCopy: {},
-        additional_configuration: {}
+        additional_configuration: {},
+        versionDetails: {},
+        isVectorValidationRequired: false
       };
     },
     setWorkSpaceData: (state, action) => {
@@ -569,7 +576,7 @@ export const workspaceSlice = createSlice({
       };
     },
     initiateCalculation: (state, action) => {
-      const { aliasError, triggerCalculate} = action.payload;
+      const { aliasError, triggerCalculate, setSearchParams } = action.payload;
       state.canvas.selectedNode.OutputToggle = false;
       const isVectorValidationRequired = isDimensionsAllowed(state.canvas.selectedNode.additional_configuration);
       let hasAnyError = updateAllParameterErrors(
@@ -584,6 +591,11 @@ export const workspaceSlice = createSlice({
         hasAnyError;
       if (!hasAnyError) {
         state.shouldTriggerCalculation = triggerCalculate;
+      }
+      if (hasAnyError && !!setSearchParams) {
+        let nodeDetails = state.canvas.selectedNode.nodeDetails
+        sessionStorage.setItem(CONTEXT_CLICKED_FLAG, true)
+        setSearchParams({ expand: nodeDetails?.data?.label.toLowerCase(), id: nodeDetails?.data?.id})
       }
     },
     resetCalculationTrigger: (state, action) => {
@@ -689,7 +701,14 @@ export const workspaceSlice = createSlice({
     },
     setPossibleSources: (state, action) => {
       state.canvas.selectedNode.possibleSources = action.payload;
-    }
+    },
+    updateNodeStatusObject: (state, action) => {
+      const { id, status } = action.payload
+      state.nodeStatusObject[id] = status;
+    },
+    resetNodeStatusObject: (state) => {
+      state.nodeStatusObject = {};
+    },
   },
 });
 
@@ -746,6 +765,8 @@ export const {
   controlPanelOpen,
   controlPanelClose,
   setPossibleSources,
+  updateNodeStatusObject,
+  resetNodeStatusObject,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

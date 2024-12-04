@@ -81,7 +81,6 @@ function ComputingTaskControlPanelView(props) {
     isVectorValidationRequired,
     setNewCalculateButtonVisible,
     newCalculateButtonVisible,
-    handlePanelResponseData,
     isLoading,
     setIsLoading,
     onAddParameterClick,
@@ -703,7 +702,7 @@ function ComputingTaskControlPanelView(props) {
                   variant="label"
                   className={classes.taskGroupTitle}
                 >
-                  {t("DerivedFrom")}: {taskName} {t("v")}{versionNum?.task?.ts_version}
+                  {t("DerivedFrom")}: {taskName} {t("v")}{versionNum?.ts_version}
                 </HvTypography>
                 <HvTypography variant="body">
                   {description}
@@ -711,9 +710,9 @@ function ComputingTaskControlPanelView(props) {
                 <HvTypography
                   className={classes.versionGroup}
                 >
-                  {(versionNum?.task?.gs_version != "1.0.0") ?
+                  {(versionNum?.gs_version != "1.0.0") ?
                     <HvTypography variant="placeholderText">
-                      {t("GridStarRevision")} {versionNum?.task?.gs_version}
+                      {t("GridStarRevision")} {versionNum?.gs_version}
                     </HvTypography> : ""
                   }
                 </HvTypography>
@@ -794,7 +793,6 @@ function ComputingTaskControlPanelView(props) {
                     executionStatus={executionStatus}
                     newCalculateButtonVisible={newCalculateButtonVisible}
                     setNewCalculateButtonVisible={setNewCalculateButtonVisible}
-                    handlePanelResponseData={handlePanelResponseData}
                     setIsLoading={setIsLoading}
                     hasFormulaErrors={hasFormulaErrors(inputMetaDataDetails)}
                   />

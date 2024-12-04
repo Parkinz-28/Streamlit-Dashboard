@@ -706,3 +706,13 @@ export const aliasPrefixMap = {
   'N': 'nodeAliases',
 }
 export const FORMULA_VARIABLE_INPUT_ID = "formula-variable-input";
+export const UN_INITIALIZED_STATES = [
+  "Uninitialized",
+  "NotSaved",
+  "CopiedNotSaved",
+  "New",
+];
+export const CALCULATE = "Calculate";
+export const RECALCULATE = "Recalculate";
+export const CONTEXT_CLICKED_FLAG = "contextClicked";
+export const HIDE_CALCULATE_CONTEXT_GROUPS = [10, 12, 13];

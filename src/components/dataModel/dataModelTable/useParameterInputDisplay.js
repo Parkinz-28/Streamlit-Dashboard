@@ -15,7 +15,8 @@ import {
   EMPTY_VALUE,
   Arrester_Table_First_Step,
   Arrester_Table_Second_Step,
-  INTEGRATOR
+  INTEGRATOR,
+  CONTEXT_CLICKED_FLAG,
 } from "@core/constants";
 import { convertBindingValueToString, returnStringValue } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -290,6 +291,7 @@ const useParameterInputDisplay = (props) => {
 
   // Handle binding navigation
   const handleBindNavigation = (e, item) => {
+    sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
     const selectedNodeData = sourceNodeDetails(item);
 
     if (selectedNodeData === undefined) {

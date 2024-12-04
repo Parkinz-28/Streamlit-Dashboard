@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 
-import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID} from "@core/constants";
+import { CIRCULAR_CONNECTION, EMPTY_VAL, SOURCENODEID, ID, CONTEXT_CLICKED_FLAG } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 import { getParameterByName } from "@core/utilities/dataModelUtilities";
@@ -104,6 +104,7 @@ const useBinding = (props) => {
     }
 
     const handleBindNavigation = (e, parameterValue, index) => {
+        sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
         let nodes = getNodes();
         let sourceNodeId = resolveAliases(parameterValue, props.inputMetaData, SOURCENODEID);
         let isSourceNodeUndefined = isSourceNodeAvailable(sourceNodeId, nodes);

@@ -27,7 +27,6 @@ import {
     NEXT_NODEID,
     EXPAND,
     ID,
-    MMT_TASKID,
     STATION_SELECTION,
     COPY_NODE,
     DEFAULT_STATION,
@@ -37,7 +36,10 @@ import {
     SELECTED_VERSION,
     NO_STORAGE_VERSION,
     COPY_NODES,
-    ACTIVE
+    ACTIVE,
+    CALCULATE,
+    OTHER_EQUIPMENTS_PH_PH_GROUP_IDS,
+    CONTEXT_CLICKED_FLAG,
 } from "@core/constants";
 import {
     setProjectIconClick,
@@ -67,10 +69,9 @@ import { GET_PROJECT_SELECTED_STUDIES, GET_PROJECT_NAME, GET_WORKSPACE_DETAIL, G
     from "@core/services/dataService/workSpace/queries.js";
 import { UPDATE_TIME_SUBSCRIPTION, CONTEXT_UPDATE_STATUS, GET_EDGES } from "@core/services/dataService/workSpace/subscription";
 import { displayTemplates, loadSelectedStudies, resetTemplates, updateSelectedStudyId, cancelTemplate } from "@components/predefinedTemplates/store/predefinedTemplatesSlice.js";
-import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, removingNodeInWorkspace, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, callSaveDraft, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, controlPanelOpen, controlPanelClose } from "./components/store/workspaceSlice";
+import { setSelectedNodeDetails, setWorkSpaceData, setControlPanelDirty, addingNodeToWorkspace, setInitialNodesData, confirmtionModalPopup, updateIsPublished, updateNavigationNodeDetails, setselectedNodeId, setArresterError, loadProjectDetails, setStationData, lockCanvasOutdated, setOpenOutdatedContextPopup, getStatusOfPublishBtnOnCanvasLoad, controlPanelOpen, controlPanelClose, resetSelectedNode, setPossibleSources, initiateCalculation, resetCalculationTrigger, resetNodeStatusObject } from "./components/store/workspaceSlice";
 import { setAggregatorPanelDirty, setGatorRenderData, setGatorValuesData } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
-import { arresterTaskIdExists } from "@core/utilities/arresterTableUtilities";
 import { GET_USER_ROLE_PRIVILEGES } from "@core/services/dataService/role/queries";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
@@ -79,6 +80,10 @@ import useConfirmationService from "@core/utilities/useConfirmationService";
 import useAutoSave from "./useAutoSave";
 import { removeAllSelection } from "./components/store/store.utils";
 import CustomEdge from "./components/workspaceEdges/customEdge";
+import useDataProcessing from "@customHooks/useDataProcessing";
+import { GET_TASK_DETAILS } from "@core/services/dataService/workSpace/queries";
+import useCalculate from "@customHooks/useCalculate";
+import { formulaEvaluationWrapperRequest } from "@core/services/executionService/formulaEvaluationRequest";
 const nodeTypes = {
     text: planeTextNode,
     task: TaskNode,
@@ -92,6 +97,7 @@ const edgeTypes = {
 const useWorkSpaceCanvas = () => {
     const { instance } = useMsal();
     //mangement usestates start
+    const { handlePanelResponseData } = useDataProcessing();
     const { displayAlertConfirmation, displayDefaultConfirmation, closeConfirmationPopUp } = useConfirmationService();
     const { urlProjectId, studyShortName, versionNumber } = useParams();
     const workSpaceSliceInfo = useSelector(
@@ -143,6 +149,7 @@ const useWorkSpaceCanvas = () => {
     //mangement usestates end
 
     const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
+    const { onCalculate } = useCalculate();
     const reactFlowWrapper = useRef(null);
     const [study, setStudy] = useState();
     const [nodes, setNodes, onNodesChange] = useNodesState(
@@ -206,6 +213,8 @@ const useWorkSpaceCanvas = () => {
     const openOutdatedContextPopup = useSelector((store) => store.workspaceStore.openOutdatedContextPopup);
     const isWorkspaceOutdated = useSelector((store) => store.workspaceStore.isWorkspaceOutdated);
     const isPanelOpen = useSelector(  (state) => state.workspaceStore.isPanelOpen);
+    const shouldTriggerCalculation = useSelector((state) => state.workspaceStore.shouldTriggerCalculation);
+    const nodeDetails = useSelector((state) => state?.workspaceStore?.canvas?.selectedNode?.nodeDetails)
 
     const checkToDisplayConfMessage = isAggregatorPanelDirty  ? "AggregatorDirtyWarningMsg" : "DirtyWarningMsg"
 
@@ -259,6 +268,13 @@ const useWorkSpaceCanvas = () => {
             dispatch(setSelectedNodeDetails({}));
         };
     }, [searchParams]);
+
+    useEffect(() => {
+        if (shouldTriggerCalculation) {
+          onCalculate();
+          dispatch(resetCalculationTrigger());
+        }
+    }, [shouldTriggerCalculation])
 
     useEffect(() => {
         if(isContextOutdated) {
@@ -317,6 +333,10 @@ const useWorkSpaceCanvas = () => {
             setSelectedInegratorBtnData(sourceStudyId?.data);
         };
     };
+
+    const [getTaskData] = useLazyQuery(GET_TASK_DETAILS, {
+        fetchPolicy: "no-cache",
+      });
 
     const getWorkspaceDetailsApi = () => {
         let version = "";
@@ -451,6 +471,7 @@ const useWorkSpaceCanvas = () => {
                 if (isUpdatePullClicked) {
                     dispatch(setUpdatePullClicked(false));
                 }
+                dispatch(resetNodeStatusObject())
             });
     }
 
@@ -842,6 +863,7 @@ const useWorkSpaceCanvas = () => {
 
     const openControlPanelClick = useCallback((event, node) => {
         event?.stopPropagation();
+        sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
         if (!isDirty && !isAggregatorPanelDirty) {
             dispatch(setSelectedNodeDetails(node));
             dispatch(setArresterError(false));
@@ -1152,6 +1174,7 @@ const useWorkSpaceCanvas = () => {
                     isNodeRightClicked: true,
                 }));
             } else {
+                dispatch(setSelectedNodeDetails(node));
                 setPositionAndOpenContextMenu(e, node);
             }
         }
@@ -1392,7 +1415,48 @@ const useWorkSpaceCanvas = () => {
             reactFlowWrapper.current.focus();
     };
 
+    const getTaskDetails = () => {
+      getTaskData({
+        variables: {
+          workspace_id: currentWorkspaceId,
+          task_instance_id: nodeDetails?.id,
+          task_id: nodeDetails?.data?.taskId,
+        },
+      })
+        .then(async (res) => {
+          await handlePanelResponseData(res, null);
+          dispatch(setPossibleSources(res?.data?.possible_sources));
+          dispatch(initiateCalculation({ aliasError: false, triggerCalculate: true, setSearchParams: setSearchParams }));
+        })
+        .catch((err) => {});
+    };
+
+    const getTaskDetailsInOut = async () => {
+      dispatch(resetSelectedNode());
+      const isOtherEquipmentsOrPhVoltageTask = OTHER_EQUIPMENTS_PH_PH_GROUP_IDS.includes(nodeDetails?.data?.study_resource_group_id);
+      if (isOtherEquipmentsOrPhVoltageTask) {
+        await getToken(instance, utilityServiceApiRequest).then((data) => {
+          const token = data?.accessToken;
+          const payload = {
+            workspaceId: parseInt(currentWorkspaceId),
+            taskInstanceId: parseInt(nodeDetails?.id),
+          };
+          const res = formulaEvaluationWrapperRequest(token, payload);
+          res.then(() => {
+            getTaskDetails();
+          });
+        });
+      } else {
+        getTaskDetails();
+      }
+    };
+
     const handleDropdownClick = (event, item) => {
+        if (item.id === CALCULATE) {
+            getTaskDetailsInOut();
+            setAnchorEl(null);
+            setOpenContext(false);
+        }
         if (item.id === 2) {
             setAnchorEl(anchorEl ? null : event.currentTarget);
         }

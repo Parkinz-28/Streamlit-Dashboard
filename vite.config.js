@@ -18,7 +18,8 @@ export default defineConfig(() => {
         { find: '@core', replacement: '/src/core' },
         { find: '@app', replacement: '/src/app' },
         { find: '@routes', replacement: '/src/routes' },
-        { find: '@redux', replacement: '/src/redux' }
+        { find: '@redux', replacement: '/src/redux' },
+        { find: '@customHooks', replacement: '/src/customHooks' }
       ],
     },
     plugins: [

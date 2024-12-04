@@ -1,5 +1,5 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
+import { GUIUNIT, SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
@@ -817,4 +817,46 @@ export const isCTLModulationParameter = (parameterKey, initValues, selectedNode)
   } else if (fileCount === 0) {
     return fileCount;
   }
+};
+
+export const loopOverRules = (rules, resolvedValueObject, in_data_model) => {
+  rules?.forEach((rule) => {
+    applyJsonRule(rule, resolvedValueObject, in_data_model)
+  });
+}
+
+export const applyJsonRule = (rule, resolvedValueObject, in_data_model) => {
+  rule?.target?.forEach((item) => {
+    let isConditionalRenderingRequiredOnDataModel = item?.toLowerCase()?.endsWith(isenabled) || item?.toLowerCase()?.endsWith(isrequired) || item?.toLowerCase()?.endsWith(options);
+    if(isConditionalRenderingRequiredOnDataModel) {
+      let result = jsonLogic.apply(rule?.condition, resolvedValueObject);
+      updateValue(in_data_model, result, item)
+    }
+  });
+}
+
+export const enableOrDisableParameters = (resultObject) => {
+  const updateObject = JSON.parse(JSON.stringify(resultObject));
+  const valuesObject = JSON.parse(JSON.stringify(resultObject?.in_jsonb));
+  const inputMetaData = JSON.parse(JSON.stringify(resultObject?.in_metadata)) ?? {};
+  const resolvedValueObject = resolveInput(valuesObject, inputMetaData);
+  if(updateObject?.in_data_model !== null ){
+   Object.entries(updateObject?.in_data_model).forEach(([gKey, gValue], gIndex) => {
+      if (gValue.type === MODEL_KEYS.Group) {
+        Object.entries(gValue).forEach(([pKey, pValue], pIndex) => {
+          if (pValue.type === MODEL_KEYS.Parameter) {
+            Object.entries(pValue).forEach(([propertyKey, propertyValue], propertyIndex) => {
+              if (propertyValue.type === MODEL_KEYS.Property && propertyKey !== GUIUNIT) {
+                if(MODEL_KEYS.rules in propertyValue) {
+                  loopOverRules(propertyValue?.rules, resolvedValueObject, updateObject?.in_data_model)
+                }
+              }
+            })
+          }
+        });
+      }
+    }
+  );
+  } 
+  return updateObject
 };

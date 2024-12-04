@@ -8,7 +8,8 @@ import {
   VALUE,
   EMPTY_VALUE,
   NAME_SCHEMA,
-  BEFORE_UNLOAD
+  BEFORE_UNLOAD,
+  CONTEXT_CLICKED_FLAG,
 } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import useSnackBarService from "@core/utilities/useSnackBarService";
@@ -237,6 +238,7 @@ const useFormulaVariable = (props) => {
     dispatch(setAggregatorPanelDirty(false));
   };
   const handleBindNavigation = () => {
+    sessionStorage.removeItem(CONTEXT_CLICKED_FLAG)
     const aliaseData = bindedObject(props.variableDetails?.value);
     let isSourceNodeUndefined = isSourceNodeAvailable(
       aliaseData?.sourceNodeId,

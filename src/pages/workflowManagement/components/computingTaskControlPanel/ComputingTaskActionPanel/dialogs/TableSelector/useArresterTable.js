@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
-import { projectStatus } from "@core/enums";
+import { projectStatus, taskExecutionStatus } from "@core/enums";
 import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
@@ -18,7 +18,7 @@ import {
 } from "@core/utilities/arresterTableUtilities";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
 import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updateArresterTableData,setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { updateArresterTableData,setSelectedNodeDetails, updateNodeStatusObject } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   addArresterTableRecord,
   setArresterErrorMessage,
@@ -206,6 +206,7 @@ const useArresterTable = (props) => {
       dispatch(updateArresterTableData({initArresterInputData : initArresterInputData,general_inputs:arrestInputJSON, sipl_and_lipl_inputs:siplandliplinputs, sipl_lipl_margins: siplandliplMargins, air_clearance: siplandliplAirClearance, inputMetaData: tempInputMetaData, isDirty:isDirtyArresterTable}));
       dispatch(setToggleTableArresterWindow(false));
       dispatch(setIsDirtyArresterTable(false));
+      dispatch(updateNodeStatusObject({ id: taskInstanceId, status: taskExecutionStatus.New}))
       props.handleArresterTableDialogPopup();
     }
   };
