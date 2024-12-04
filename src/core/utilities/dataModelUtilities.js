@@ -705,17 +705,18 @@ export const getMetaDataKey = (inputMetaDataDetails) => {
 export const setupNodeBindingData = ({ sourceParamValue, sourceParamUnitValue, sourceNodeId, sourceParamterOrigin,
   sourceParameterPath, sourceParameterName, inputMetaDataDetails, bindingItemValue,
   targetParameterDetails }) => {
+
   const allBindingKeys = inputMetaDataDetails?.aliases ? Object.keys(inputMetaDataDetails.aliases) : [];
-  const editBindingKey = bindingItemValue ? bindingItemValue.replace(/\[\[|\]\]/g, "") : "";
+  const editBindingKey =  extractAliasName(bindingItemValue)
 
   // creating metadata key (ex: v1)
-  let metaDataKey = getMetaDataKey(inputMetaDataDetails);
+  let metaDataKey = getNewBindingAlias();
 
   // checking whether current binding key already exists in aliases data ( edit flow )
   if (allBindingKeys.includes(editBindingKey)) {
     metaDataKey = editBindingKey;
   }
-
+  
   // creating aliases data for input
   const sourceValue =
     sourceParamValue === EMPTY_VAL || sourceParamValue === null
