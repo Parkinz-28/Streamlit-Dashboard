@@ -31,6 +31,7 @@ const styles = {
     borderTop: `10px solid ${theme.colors.atmo1}`,
     borderBottom: `10px solid ${theme.colors.atmo1}`,
     minHeight: "calc(100% - 180px)",
+    marginLeft:"10px"
   }),
   dialogTitle: css({
     flex: "none !important",

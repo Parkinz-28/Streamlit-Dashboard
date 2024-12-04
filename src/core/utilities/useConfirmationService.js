@@ -21,11 +21,15 @@ const useConfirmationService = () => {
         dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Alert }));
     }
 
+    const displayResetConfirmation = (payload) => {
+        dispatch(displayConfirmation({ ...payload, variant: confirmationVariant.Reset }));
+    }
+
     const closeConfirmationPopUp = () => {
         dispatch(closeConfirmation());
     }
 
-    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation, displayAlertConfirmation, closeConfirmationPopUp }
+    return { displayDefaultConfirmation, displayOKDefaultConfirmation, displayCustomConfirmation, displayAlertConfirmation, closeConfirmationPopUp, displayResetConfirmation }
 }
 
 export default useConfirmationService;

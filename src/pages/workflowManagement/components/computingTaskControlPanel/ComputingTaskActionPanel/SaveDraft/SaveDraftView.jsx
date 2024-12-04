@@ -12,7 +12,6 @@ const styles = {
     padding: "0 2px 0 2px"
   }),
   saveDraft: css({
-    marginRight: "7px",
     border: `1px solid ${theme.colors.secondary}`
   }),
 };

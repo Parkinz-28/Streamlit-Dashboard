@@ -1,6 +1,7 @@
-import { ALIAS_START, EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID, TSEMODEL_KEYS } from "../constants";
+import { EMPTY_VALUE, EMPTY_VAL, OBJECT, FORMULA_SPLITTING_SYMBOL, MCT_TASKID, TSEMODEL_KEYS } from "../constants";
 import { orderSelectedObject } from "./arresterTableUtilities";
 import { appRoles } from "@core/enums";
+import { hasBinding } from "./metaDataUtilities";
 
 export function createEnum(values) {
   const enumObject = {};
@@ -30,7 +31,7 @@ export const getRolesByTitleCase = (string) => {
 
 export const convertVectorToArray = (value) => {
   let array = value.split(';').map(item => {
-    return item && item.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || i.includes(ALIAS_START)) ? i.toString() : parseFloat(i) })
+    return item?.split(',').map(i => { return (i.includes("i") || i.includes("Inf") || hasBinding(i)) ? i.toString() : parseFloat(i) })
   }).filter(item => { return item });
   return array.length == 1 ? array[0] : array;
 }

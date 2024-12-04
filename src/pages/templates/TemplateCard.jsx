@@ -91,6 +91,7 @@ const styles = {
         fontSize: "14px",
         lineHeight: "21px",
         marginTop: "4px",
+        paddingBottom: "5px"
     }),
     partlyCompatible: css({
         color: theme.colors.warning_120,
@@ -102,17 +103,16 @@ const styles = {
     }),
     root: css({
         position: "relative",
-        top: "5px",
         "& .HvPanel-root": {
             width: "131px",
             paddingTop: "20px"
         },
     }),
     tooltipValue: css({
+        minWidth:"32px",
         maxHeight: "250px",
         overflow: "auto",
         position: "relative",
-        top: "5px"
     }),
     bottomSection: css({
         display: "flex",
@@ -168,19 +168,23 @@ const TemplateCard = ({ templateData, search, handleClick, handleToggle, editTem
                                 <div className={classes.bottomSection}>
                                     <div className={classes.templateNameContainer}>
                                         <HvTypography
-                                            variant="highlightText"
+                                            id={"template_name"}
+                                            variant="label"
                                             className={classes.templateName}
                                         >
                                             {data?.template_name}
                                         </HvTypography>
                                     </div>
+                                    <div>
                                     <HvTooltip
+                                        id={"template_desctiption"}
                                         placement="right"
                                         className={classes.tooltipValue}
                                         title={<HvTypography>{data?.template_desc}</HvTypography>}
                                     >
                                         <img alt="" src={ICONS.INFO} />
                                     </HvTooltip>
+                                    </div>
                                     <HvDropDownMenuWrapper {...AccessData.templateMoreOption} accessType={AccessType.visibility}
                                         orAccess={(isStandard && isCreator(data?.status))}
                                         placement="left"

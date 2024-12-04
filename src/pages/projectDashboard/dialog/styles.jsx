@@ -117,11 +117,15 @@ const styles = {
       maxHeight: "calc(330px - ((850px - 100vh) / 2))",
     },
     overflowY: "auto",
-    overflow: "hidden",
     "& .HvButton-ghost.HvButton-ghostDisabled": {
       border: `1px solid ${theme.colors.atmo4}`,
       pointerEvents: "none",
     },
+  }),
+  requestContentScrollStyle: css({
+    marginTop:15,
+    marginLeft:0,
+    paddingRight:16
   }),
   loader: css({
     width: "100%",
@@ -393,9 +397,7 @@ const styles = {
   joinProjectDialogPopUp: css({
     "& .HvDialog-paper": {
       width: "600px",
-      height: "400px",
       borderRadius: 4,
-      overflow: "hidden",
     },
     "& .HvDialog-closeButton": {
       minWidth: "auto ",

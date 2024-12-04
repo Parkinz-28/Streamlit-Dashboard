@@ -6,11 +6,9 @@ import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useQuery } from "@apollo/client";
 
 import {
-  ALIAS_END,
   EMPTY_VAL,
   LIPL,
   SIPL,
-  ALIAS_START,
   STRING,
   CUSTOM,
   PIPE,
@@ -61,6 +59,7 @@ import {
   isSourceNodeAvailable
 } from "../vectorGenerator/vectorGeneratorUtil";
 import useConfirmationService from "@core/utilities/useConfirmationService";
+import { wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useFormulasDialog = (props) => {
   const { displayDefaultConfirmation } = useConfirmationService();
@@ -470,7 +469,7 @@ const useFormulasDialog = (props) => {
           name
         )
         const index = formulaVariables.findIndex((e) => e.order === selectedOrder);
-        dispatch(updateVariableValue({ Value: `${ALIAS_START}${newAliasesData.newKey}${ALIAS_END}`, index, bindingKey: true }));
+        dispatch(updateVariableValue({ Value: wrapAlias(newAliasesData.newKey) , index, bindingKey: true }));
         dispatch(updateFormulaMetaData({ key: newAliasesData.newKey, value: newAliasesData.aliasesData }))
         setUnitValue([]);
         setIsFormulaBinding(false);

@@ -13,6 +13,8 @@ import {
   HvButton,
   theme,
   HvInput,
+  HvLoading,
+  HvDropdown
 } from "@hitachivantara/uikit-react-core";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { css } from '@emotion/css';
@@ -61,7 +63,8 @@ const styles = {
   contentBox: css({
     marginTop: "0px",
     overflowY: "scroll",
-    height: "56vh",
+    minHeight: '400px',
+    maxHeight: '56vh',
     padding: '16px 0 0 0',
   }),
   dialogSubTitle: css({
@@ -73,12 +76,10 @@ const styles = {
   }),
   dialogTitle: css({
     flex: "none !important",
-    padding: "20px 0 20px 0",
-    margin: "0px 20px 0px 20px",
-    borderBottom: `3px solid ${theme.colors.atmo2}`,
+    padding: "20px",
+    borderBottom: `3px solid ${theme.colors.atmo2}`
   }),
   dropDownContainer: css({
-    marginBottom: "8px",
     paddingRight: "4px"
   }),
   dataAccordionTable: css({
@@ -106,7 +107,7 @@ const styles = {
     lineHeight: "14px",
     color: "#CCCED0",
     letterSpacing: "0.36px",
-    margin: "51px 0 20px 0",
+    margin: "20px 0px",
   }),
   levelDropDown: css({
     paddingTop: "5px",
@@ -114,7 +115,10 @@ const styles = {
   accordionHeader: css({
     margin: "0 !important",
     padding: "0px 16px 16px 16px",
-    boxShadow: "none"
+    boxShadow: "none",
+    '&:before':{
+      height: '0px'
+    }
   }),
   checkBox: css({
     borderTop: `1px solid ${theme.colors.atmo4}`,
@@ -164,18 +168,19 @@ const styles = {
     flexFlow: "column",
   }),
   dropDown: css({
-    height: "110px",
     paddingLeft: "16px",
     paddingRight: "16px"
   }),
   searchBox:css({
     paddingRight: "16px",
     width: '200px',
-    float: 'right'
+    marginLeft: '8px'
   }),
   emptySearchResult:css({
     justifyContent: 'center',
     alignItems: 'center',
+    width: 'inherit',
+    margin: '0px 16px'
   }),
   emptySearchResultMessage:css({
     fontSize: '12px',
@@ -195,8 +200,19 @@ const styles = {
   titleSearchSection:css({
     minHeight: '32px',
     alignItems: 'center',
-    marginBottom:'8px'
-  })
+    marginBottom:'8px',
+    marginTop:'16px'
+  }),
+  paramTitleRightSection:css({
+    display: 'flex',
+    justifyContent: 'end'
+  }),
+  parameterErroMessageClass:css({
+    padding: '0px 16px'
+  }),
+  loader: css({
+    height: "100%",
+  }),
 };
 
 const MinMaxDialogView = (props) => {
@@ -216,14 +232,17 @@ const MinMaxDialogView = (props) => {
     setValue,
     taskSelected,
     parameterCheckboxChange,
-    loading,
+    parameterLoading,
+    isAllParameterSelected,
+    isAllParameterCheckboxChange,
+    taskLoading
   } = useMinMaxDialog(props);
 
   const appStyles = defaultAppStyles;
   const styling = styles;
   const { t } = useTranslation();
 
-  const [searchText, setSearchText] = useState(''); 
+  const [searchText, setSearchText] = useState('');
   const filteredGroups = useMemo(() => {
     return applySearchOnGroups(parameterGroups, searchText)
   }, [parameterGroups, searchText]);
@@ -248,7 +267,7 @@ const MinMaxDialogView = (props) => {
               checked={parameter.checked}
               value={parameter.displayName}
               onChange={(e) => {
-                parameterCheckboxChange(e);
+                parameterCheckboxChange(parameter);
               }}
             />
           )}
@@ -271,7 +290,7 @@ const MinMaxDialogView = (props) => {
           >
             <HvGrid container spacing={0}>
               <HvGrid item md={12} lg={12} xl={12}>
-                <HvTypography variant="highlightText">
+                <HvTypography variant="label">
                   {" "}
                   {group.displayName}
                 </HvTypography>
@@ -303,7 +322,7 @@ const MinMaxDialogView = (props) => {
       <HvDialogTitle
         id="min-max-title"
         className={styling.dialogTitle}
-        customIcon={<img alt='' src={ICONS.BINDTITLE} />}
+        customIcon={<img alt='' src={ICONS.PARAMETER_SMALL_ICON} />}
       >
         {t("SelectParameters")}
       </HvDialogTitle>
@@ -313,130 +332,152 @@ const MinMaxDialogView = (props) => {
         autoComplete="off"
       >
         <HvDialogContent className={styling.contentBox}>
-          <HvGrid container spacing={1} className={styling.dropDown}>
-            <HvGrid item xs={6} className={styling.dropDownContainer}>
-              <HvTypography
-                variant={"xxsTitle"}
-                className={styling.dialogSubTitle}
-              >
-                {t("SourcesDatasetLabel")}
-              </HvTypography>
-              <Controller
-                name="taskField"
-                control={control}
-                render={({ field: { name } }) => (
-                  <HvDropdownWrapper {...AccessData.selectParameters} 
-                    name={name}
-                    id="dropdownOperator"
-                    aria-label="Single selection"
-                    hasTooltips={true}
-                    label={t("TaskExecutableLabel")}
-                    values={task}
-                    disablePortal={true}
-                    status={parseStatus(name)}
-                    statusMessage={parseStatusMessage(name)}
-                    onChange={(e, item) => {
-                      setValue(name, e ? e.id : "", { shouldValidate: true });
-                      handleTaskChange(e, item, name);
-                      setSearchText('');
-                    }}
+        {
+          taskLoading ? (<HvLoading className={styling.loader} />) : (
+            <>
+              <HvGrid container spacing={1} className={styling.dropDown}>
+                <HvGrid item xs={6} className={styling.dropDownContainer}>
+                  <HvTypography
+                    variant={"xxsTitle"}
+                    className={styling.dialogSubTitle}
+                  >
+                    {t("Sources")}
+                  </HvTypography>
+                  <Controller
+                    name="taskField"
+                    control={control}
+                    render={({ field: { name } }) => (
+                      <HvDropdownWrapper {...AccessData.selectParameters}
+                        name={name}
+                        id="dropdownOperator"
+                        aria-label="Single selection"
+                        hasTooltips={true}
+                        label={t("TaskExecutableLabel")}
+                        values={task}
+                        disablePortal={true}
+                        status={parseStatus(name)}
+                        statusMessage={parseStatusMessage(name)}
+                        onChange={(e, item) => {
+                          setValue(name, e ? e.taskid : "", { shouldValidate: true });
+                          handleTaskChange(e);
+                          setSearchText('');
+                        }}
+                      />
+                    )}
                   />
-                )}
-              />
-            </HvGrid>
-            {taskSelected && (
-              <HvGrid item xs={6} className={styling.inputTagContainer}>
-                <Controller
-                  name="subTask"
-                  control={control}
-                  render={({ field: { name } }) => (
-                    <HvDropdownWrapper {...AccessData.selectParameters} 
-                    name={name}
-                    id="SubTask-Selection"
-                    aria-label="Single selection"
-                    hasTooltips={true}
-                    label={t("Tasks")}
-                    values={taskIntancesList}
-                    placeholder={t("SelectTaskLabel")}
-                    status={parseStatus(name) }
-                    statusMessage={parseStatusMessage(name)}                
-                    multiSelect
-                    showSearch
-                    onChange={(_evt) =>{
-                      onTaskInstanceChange(_evt);
-                      setSearchText('');
-                    }}
-                  />
-                )}
-                />
+                </HvGrid>
+                {
+                  <HvGrid item xs={6} className={styling.inputTagContainer}>
+                    <Controller
+                      name="taskInstances"
+                      control={control}
+                      render={({ field: { name } }) => (
+                        <HvDropdown
+                        name={name}
+                        id="SubTask-Selection"
+                        aria-label="Single selection"
+                        hasTooltips={true}
+                        label={t("Tasks")}
+                        values={taskIntancesList}
+                        placeholder={t("SelectTaskLabel")}
+                        status={parseStatus(name) }
+                        statusMessage={parseStatusMessage(name)}
+                        multiSelect
+                        showSearch
+                        onChange={(_evt) =>{
+                          onTaskInstanceChange(_evt);
+                          setSearchText('');
+                        }}
+                        disabled={!taskSelected}
+                      />
+                    )}
+                    />
+                  </HvGrid>
+                }
               </HvGrid>
-            )}
-          </HvGrid>
-          
-         <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
-            <HvGrid className={styling.paddingTopZero} item xs={6} sm={6} md={6} lg={6}>
-              <HvTypography
-                variant={"xxsTitle"}
-                className={styling.dialogTitlePara}
-                id="ParametersBtn"
-              >
-                {t("Parameters")}
-              </HvTypography>
+
+            <HvGrid container className={`${styling.marginTopZero} ${styling.titleSearchSection}`}>
+                <HvGrid className={styling.paddingTopZero} item xs={5} sm={5} md={5} lg={5}>
+                  <HvTypography
+                    variant={"xxsTitle"}
+                    className={styling.dialogTitlePara}
+                    id="ParametersBtn"
+                  >
+                    {t("Parameters")}
+                  </HvTypography>
+                  </HvGrid>
+
+                  <HvGrid item className={`${styling.paddingTopZero} ${styling.paramTitleRightSection}`} xs={7} sm={7} md={7} lg={7}>
+                  <HvCheckBoxWrapper {...AccessData.selectParameters}
+                    accessType={AccessType.readOnly}
+                    label={t("SelectAllLabel")}
+                    checked={isAllParameterSelected}
+                    className={`${appStyles.parameterAllCheckbox}` }
+                    disabled={!parameterGroups.length || !selectedTaskInstances.length}
+                    indeterminate={isAllParameterSelected === null}
+                    onChange={(e) => {
+                      isAllParameterCheckboxChange(e);
+                    }}
+                    />
+                    <HvInput
+                        id="searchMMntModalParameter"
+                        type="search"
+                        value={searchText}
+                        placeholder={t("Search")}
+                        onChange={(e)=>{setSearchText(e.target.value || '')}}
+                        inputProps={{ autoComplete: "off" }}
+                        className={`${appStyles.inputDefaultStyle} ${styling.searchBox}` }
+                        disabled={!selectedTaskInstances?.length || !parameterGroups?.length}
+                      />
+                </HvGrid>
               </HvGrid>
-              <HvGrid item className={styling.paddingTopZero} xs={6} sm={6} md={6} lg={6}>
-                <HvInput
-                    id="searchMMntModalParameter"
-                    type="search"
-                    value={searchText}
-                    placeholder={t("Search")}                   
-                    onChange={(e)=>{setSearchText(e.target.value || '')}}
-                    inputProps={{ autoComplete: "off" }}
-                    className={`${appStyles.inputDefaultStyle} ${styling.searchBox}` }
-                    disabled={!selectedTaskInstances?.length || !parameterGroups?.length}
-                  />
-            </HvGrid>            
-          </HvGrid>
 
-          {/* Search result not found message */ }
-          {(!filteredGroups.length && searchText && selectedTaskInstances?.length > 0 &&
-            (<HvGrid container className={`${styling.emptySearchResult} ${styling.marginTopZero}`}>
-              <Info className={styling.infoIcon_mr_right16} />
-              <HvTypography
-                  variant={"xxsTitle"}
-                  className={styling.emptySearchResultMessage}
-                >
-                  {t("MMnTSearchEmptyMessage",{searchText})}                 
-                </HvTypography>
-                
-            </HvGrid>)
-          )}
+              {/* Search result not found message */ }
+              {(!filteredGroups.length && searchText && selectedTaskInstances?.length > 0 &&
+                (<HvGrid container className={`${styling.emptySearchResult}`}>
+                  <Info className={styling.infoIcon_mr_right16} />
+                  <HvTypography
+                      variant={"xxsTitle"}
+                      className={styling.emptySearchResultMessage}
+                    >
+                      {t("MMnTSearchEmptyMessage",{searchText})}
+                    </HvTypography>
 
-          <HvWarningText
-            isVisible={
-              parseStatusMessage("parameter") &&
-                selectedTaskInstances.length > 0 && filteredGroups.length
-                ? true
-                : false
-            }
-          >
-            {parseStatusMessage("parameter")}
-          </HvWarningText>
-          {selectedTaskInstances &&
-            !loading &&
-            selectedTaskInstances.length > 0 ? (
-            getAccordion()
-          ) : (
-            <div className={styling.buttonsWrapper} role="button" tabIndex={0}>
-              <img alt='' src={ICONS.LIST} />
-              <HvTypography
-                variant={"sectionTitle"}
-                component="p"
-                className={styling.parameterEmpty}
+                </HvGrid>)
+              )}
+
+              <HvWarningText className={`${styling.parameterErroMessageClass}`}
+                isVisible={
+                  parseStatusMessage("parameter") &&
+                    selectedTaskInstances.length > 0 && filteredGroups.length
+                    ? true
+                    : false
+                }
               >
-                {t("AddSourcetoselectParameters")}
-              </HvTypography>
-            </div>
-          )}
+                {parseStatusMessage("parameter")}
+              </HvWarningText>
+              { parameterLoading && (<HvLoading className={styling.loader} />) }
+              {
+                selectedTaskInstances &&
+                !parameterLoading &&
+                selectedTaskInstances.length > 0 ? (
+                getAccordion()
+              ) : (
+                <div className={styling.buttonsWrapper} role="button" tabIndex={0}>
+                  <img alt='' src={ICONS.PARAMETER_LARGE_ICON} />
+                  <HvTypography
+                    variant={"sectionTitle"}
+                    component="p"
+                    className={styling.parameterEmpty}
+                  >
+                    {t("AddSourcetoselectParameters")}
+                  </HvTypography>
+                </div>
+              )}
+            </>
+          )
+        }
+
         </HvDialogContent>
         <HvDialogActions>
           <HvButton id="cancel" variant="secondaryGhost" onClick={onMinMaxCloseClick}>

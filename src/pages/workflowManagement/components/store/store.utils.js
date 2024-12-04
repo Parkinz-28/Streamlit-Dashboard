@@ -1,10 +1,11 @@
 import { isDimensionsAllowed, hasCommaOrSemiColon, getValidationRuleErrors, getValidationRuleErrorsForMMT } from "@core/utilities/dataModelUtilities";
-import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, ALIAS_START, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
+import { SOURCENODEID, OBJECT, MODEL_KEYS, FLOAT, COMPLEX, ERRORS_MESSAGES, AGGREGATOR, SOURCEVALUE, MMT_TASKID, VALUE, EMPTY_VAL, TEXTBOX, AC_DC_ARRESTOR_TASKIDS, MANDATORY_PARAMETER_ARRESTER, ARRESTER_INFO, ALIAS_NAME, PATH, TSE_TASK_IDS, ARRESTERTABLE, isenabled, isrequired, options, PARAMETER_KEY_MAX, PARAMETER_KEY_MIN, PARAMETER_KEY_STEP, PARAMETER_KEY_Q, PARAMETER_KEY_P } from '@core/constants';
 import { isVectorSizeValid, resetRowsandColumns} from "@core/utilities/vectorValidation";
 import { convertBindingValueToString, convertVectorArrayToString, hasAnEntry } from '@core/utilities/misc';
 import { resolveAliases, isSourceNodeAvailable, validateVectorGenerator } from "../vectorGenerator/vectorGeneratorUtil";
 import jsonLogic from "json-logic-js-enhanced";
 import { taskExecutionStatus, messageKeys } from "@core/enums";
+import { hasBinding } from "@core/utilities/metaDataUtilities";
 
 export const updateAllParameterErrors = (NodeObj, isVectorValidationRequired, selectedNode, Nodes, aliasError, flatJsonInput) => {
   if (selectedNode?.nodeDetails) {
@@ -146,7 +147,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
                 if (
                   paramObj[paramkey]?.isEnabled &&
                   "isBinding" in paramObj[paramkey] && paramObj[paramkey]["isBinding"] &&
-                  paramObj[paramkey][VALUE].startsWith(ALIAS_START)
+                  hasBinding(paramObj[paramkey][VALUE])
                 ) {
                   if (paramObj[paramkey].hasOwnProperty(MODEL_KEYS.ValidationRules)) {
                     delete paramObj[MODEL_KEYS.Errors];
@@ -187,7 +188,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
         if (
           general_inputs[paramkey]?.value.hasOwnProperty(MODEL_KEYS.ValidationRules) &&
           MODEL_KEYS.isBinding in general_inputs[paramkey]?.value && general_inputs[paramkey]?.value[MODEL_KEYS.isBinding] &&
-          general_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
+          hasBinding(general_inputs[paramkey]?.value[VALUE])
         ) {
           delete general_inputs[paramkey][MODEL_KEYS.Errors];
           const validatableObj = { ...general_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
@@ -214,7 +215,7 @@ export const updateBindingErrors = (NodeObj, isVectorValidationRequired, selecte
         if (
           sipl_lipl_inputs[paramkey]?.value?.hasOwnProperty(MODEL_KEYS.ValidationRules) &&
           MODEL_KEYS.isBinding in sipl_lipl_inputs[paramkey]?.value && sipl_lipl_inputs[paramkey]?.value[MODEL_KEYS.isBinding] &&
-          sipl_lipl_inputs[paramkey]?.value[VALUE].startsWith(ALIAS_START)
+          hasBinding(sipl_lipl_inputs[paramkey]?.value[VALUE])
         ) {
           delete sipl_lipl_inputs[paramkey][MODEL_KEYS.Errors];
           const validatableObj = { ...sipl_lipl_inputs[paramkey]?.value, value: initValuesJson[pkey]?.value };
@@ -275,7 +276,7 @@ export const updateErrorsWhileDeletion = (
 const validateVectorSizeValidaion = (props, selectedNode) => {
     let isVectorSizeErrorFound = false;
     let prop = { ...props };
-    if (prop?.isBinding && prop?.value?.toString()?.startsWith(ALIAS_START)) {
+    if (prop?.isBinding && hasBinding(prop?.value)) {
       const resolvedValue = resolveAliases(
         prop.value,
         selectedNode.InputMetadata,
@@ -377,7 +378,7 @@ const isEnabledTextBox = (prop) => {
 
 const isEligibleVectorProperty = (props, selectedNode) => {
     let prop = { ...props };
-    if (prop?.isBinding && prop?.value?.toString()?.startsWith(ALIAS_START)) {
+    if (prop?.isBinding && hasBinding(prop?.value)) {
       const resolvedValue = resolveAliases(
         prop.value,
         selectedNode.InputMetadata,

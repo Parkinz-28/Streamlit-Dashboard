@@ -38,6 +38,7 @@ const ExportGatorTableToExcel = (props) => {
       display: 'flex'
     }),
     dialogTitle: css({
+      maxHeight: "68px",
       paddingTop: "16px",
       "& .HvDialogTitle-textWithIcon": {
         marginLeft: 4
@@ -70,6 +71,7 @@ const ExportGatorTableToExcel = (props) => {
       lineHeight: "24px"
     }),
     dialogContentStyle: css({
+      marginLeft: "0px",
       padding: "16px 0 16px 16px"
     }),
     selectAllCheckbox: css({
@@ -155,7 +157,7 @@ const ExportGatorTableToExcel = (props) => {
       </HvDialogTitle>
       <Divider />
 
-      <HvDialogContent className={styling.dialogContentStyle}>
+      <HvDialogContent indentContent className={styling.dialogContentStyle}>
         <HvTypography
           variant="xxsTitle"
           className={styling.typographyContainer}

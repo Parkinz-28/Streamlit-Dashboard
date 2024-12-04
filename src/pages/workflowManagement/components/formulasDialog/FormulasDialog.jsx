@@ -35,9 +35,10 @@ import {
   PIPE,
   COMMA,
   FLOAT,
-  NULL_BINDING
+  NULL_BINDING,
+  FORMULA_VARIABLE_INPUT_ID
 } from "@core/constants";
-import { resolveAlias } from "../vectorGenerator/vectorGeneratorUtil";
+import useMetaDataService from "@core/utilities/useMetaDataService";
 import EditDataBindingPopup from "@components/dataModel/dataBinding/EditDataBindingPopup";
 import {
   replaceNulltoItalic
@@ -116,6 +117,7 @@ const FormulasDialog = (props) => {
     setSourceNodeId,
     sourceNodeId
   } = useFormulasDialog(props);
+  const { resolveValue } = useMetaDataService({aliases:aliasesData});
 
   const styles = {
     dialogStyle: css({
@@ -140,6 +142,8 @@ const FormulasDialog = (props) => {
     contentStyle: css({
       height: 300,
       marginBottom: 5,
+      marginLeft: 0,
+      paddingRight: 0,
     }),
     actionStyle: css({
       height: 75,
@@ -304,7 +308,7 @@ const FormulasDialog = (props) => {
         left: "1px !important",
       },
       "& .HvSuggestions-list": {
-        maxHeight: "180px",
+        maxHeight: "165px",
         overflowY: "auto",
         width: "97%",
         padding: "5px",
@@ -320,6 +324,11 @@ const FormulasDialog = (props) => {
       borderTopRightRadius:"0%",
       border: `1px solid ${theme.colors.atmo4}`,
       borderRight:"transparent",
+      minWidth: "-webkit-fill-available",
+      height: 34,
+      "& .HvButton-root":{
+        minWidth: 31
+      }
     })
   };
   const classes = styles;
@@ -384,7 +393,7 @@ const FormulasDialog = (props) => {
                         filteredSuggestions?.length !== 0
                       }
                       anchorEl={inputRef?.current?.parentElement}
-                      onClose={() => setShowExpanded(false)}
+                      onClose={(e)=>{if(e.target.id !== FORMULA_VARIABLE_INPUT_ID) setShowExpanded(false)}}
                       onSuggestionSelected={(e, val) =>
                         handleSelectedVariableSelection(val, index)
                       }
@@ -437,9 +446,8 @@ const FormulasDialog = (props) => {
                       onClick={() => bindingIconClickHandler(e)}
                       focusVisibleClassName={appStyles.bindingButtonShadowStyles}
                       id="formula-unbinded"
-                    >
-                      <img alt="" src={ICONS.BIND} />
-                    </HvButtonWrapper>
+                      startIcon={<img alt="" src={ICONS.BIND} />}
+                    />
                   </div>
                 )}
               </HvGrid>
@@ -447,7 +455,7 @@ const FormulasDialog = (props) => {
                 {isBinding ? (
                   <HvTypography
                     variant="link"
-                    className={`${classes.bindingTextStyles} ${resolveAlias(e.value, aliasesData,true) ===
+                    className={`${classes.bindingTextStyles} ${resolveValue(e.value,true) ===
                       EMPTY_VAL
                       ? classes.bindingFontStyle
                       : ""
@@ -455,10 +463,10 @@ const FormulasDialog = (props) => {
                   >
                     <HvOverflowTooltip
                       data={
-                        resolveAlias(e.value, aliasesData,true) ===
+                        resolveValue(e.value,true) ===
                         EMPTY_VAL
                           ? EMPTY_VAL
-                          : resolveAlias(e.value, aliasesData)
+                          : resolveValue(e.value)
                       }
                     />
                   </HvTypography>
@@ -546,7 +554,7 @@ const FormulasDialog = (props) => {
 
     return (
       <div>
-        <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }}>
+        <HvGrid container id={key} spacing={0} style={{ paddingTop: 10 }} flexWrap={'nowrap'}>
             <HvTypography
               variant="link"
               className={classes.expressionNameStyles}
@@ -677,7 +685,7 @@ const FormulasDialog = (props) => {
         >
           {`${t("Formulas")}`}
         </HvDialogTitle>
-        <HvDialogContent className={classes.contentStyle}>
+        <HvDialogContent indentContent className={classes.contentStyle}>
           {!loadingPredefinedLiplSipl ? (
             <HvGrid container>
               <HvGrid

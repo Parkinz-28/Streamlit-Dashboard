@@ -84,7 +84,6 @@ export const styles = {
     display: "flex",
   }),
   toolStyle: css({
-    margin: "0px 0px 7px 10px",
     display: "flex",
   }),
   toolStyleNoUser: css({
@@ -369,7 +368,7 @@ oldStateStyle: css({
   padding: "2px 4px 2px 4px",
   backgroundColor: theme.colors.atmo3
 }),
-contentStyle:css({
+contentStyle: css({
   marginLeft: "0px",
   paddingRight: "0px"
 }),

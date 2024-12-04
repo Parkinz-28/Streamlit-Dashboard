@@ -78,7 +78,7 @@ function useTemplateMain() {
         setLoadingState(false);
       }
     };
-  
+
     if (!state.editTemplatePopup) {
       fetchData();
     }
@@ -89,16 +89,16 @@ function useTemplateMain() {
       onChangeStudies(state.userSelectedNav ?? state.navValue);
     }
   }, [state.userSelectedNav, state.navValue, state.initialLoadTemplates]);
-  
+
   // Function to set loading state
   const setLoadingState = (isLoading) => {
     setState(prevState => ({ ...prevState, isLoading }));
   };
-  
+
   // Function to handle the response data
   const handleResponseData = (data) => {
     const filterStudyId = state.userSelectedNav ?? data.study[0]?.study_id;
-  
+
     // Sort templates by updated_at, newest first
     const sortedTemplates = getSortTemplatesByLocalStorage(data.view_predefined_templates_management);
     setState(prevState => ({
@@ -109,7 +109,7 @@ function useTemplateMain() {
       isLoading: false,
     }));
   };
-  
+
   const getSortTemplatesByLocalStorage = (templates) => {
     let sortBy = getSortingOptionFromLocalStorage();
     let sortedTemplates = [...templates];
@@ -120,7 +120,7 @@ function useTemplateMain() {
     }
   }
 
-  
+
   // Function to filter templates by study_id
   const filterTemplatesByStudyId = (templates, studyId) => {
     return templates.filter(data => data?.study_id === studyId);
@@ -139,7 +139,7 @@ function useTemplateMain() {
     // Filter templates based on selected studyId
     const specificStudyData = state.initialLoadTemplates
       ?.filter(data => data?.study_id === studyId);
-    const sortTemplates = getSortTemplatesByLocalStorage(specificStudyData)  
+    const sortTemplates = getSortTemplatesByLocalStorage(specificStudyData)
     setState(prevState => ({
       ...prevState,
       previousValueID: -1,
@@ -177,14 +177,16 @@ function useTemplateMain() {
   // Handle item click for edit/delete
   const handleClick = useCallback((event, item, value) => {
     event.preventDefault();
-    
+
     if (item.id === DELETE_TEMPLATE_POPUP) {
       // Handle delete action
       setState(prevState => ({
         ...prevState,
         enable: true,
-        selectedTemplate: value.template_id
-      }));
+        selectedTemplate: value.template_id,
+        previousValueID: -1
+      }),
+    );
     } else if (item.id === EDIT_TEMPLATE_POPUP) {
       // Handle edit action
       setState(prevState => ({
@@ -240,15 +242,15 @@ function useTemplateMain() {
 
   const handleSearchChange = useCallback((searchTerm) => {
     const studyId = state.userSelectedNav ?? state.navValue;
-    const studyFilteredTemplates = state.initialLoadTemplates.filter(template => 
+    const studyFilteredTemplates = state.initialLoadTemplates.filter(template =>
       template.study_id === studyId
     );
-  
+
     // Filter the templates based on the search term
     const filteredTemplates = studyFilteredTemplates.filter(template =>
-      template.template_name.toLowerCase().includes(searchTerm.toLowerCase())
+      template.template_name.toLowerCase().includes(searchTerm.toLowerCase().trim())
     );
-  
+
     const sortedFilteredTemplates = getSortTemplatesByLocalStorage(filteredTemplates);
 
     setState(prevState => ({
@@ -257,28 +259,28 @@ function useTemplateMain() {
       allTemplates: sortedFilteredTemplates // Update allTemplates with filtered and sorted results
     }));
   }, [state.initialLoadTemplates, state.userSelectedNav, state.navValue, getSortTemplatesByLocalStorage]);
-  
+
 
   const handleSortChange = useCallback((selectedOption) => {
     const sortBy = selectedOption?.value;
     if (!sortBy) {
       return;
     }
-  
+
     let sortedTemplates = [...state.allTemplates];
-  
+
     if (sortBy === ALPHABATICAL) {
       sortedTemplates.sort((a, b) => a.template_name.localeCompare(b.template_name));
     } else if (sortBy === RECENT) {
       sortedTemplates.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
     }
-  
+
     setState(prevState => ({
       ...prevState,
       allTemplates: sortedTemplates,
     }));
   }, [state.allTemplates]);
-  
+
 
   const handleSlectedValue = (selectedOption) => {
     let newArr = [];
@@ -295,7 +297,7 @@ function useTemplateMain() {
       selectedSortOption: newArr
     }));
   };
-  
+
 
   const handleDropDownChange = (selectedOption) => {
     if (selectedOption) {

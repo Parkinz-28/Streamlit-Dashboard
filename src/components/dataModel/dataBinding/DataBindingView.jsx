@@ -365,6 +365,12 @@ const styles = {
   }),
   loaderDisplay: css({
     padding: "0 2px 0 2px"
+  }),
+  paramListContainer: css({
+    display: "flex"
+  }),
+  paramLogo: css({
+    minWidth: "32px"
   })
 };
 
@@ -471,9 +477,9 @@ const DataBindingView = (props) => {
     return (
       <div
         style={{ display: "flex" }}
-        className={disabled ? classes.disable : ""}
+        className={disabled ? `${classes.paramListContainer} ${classes.disable}` : classes.paramListContainer}
       >
-        <span>
+        <span className={classes.paramLogo}>
           {type === INPUT ? (
             <img alt="" src={ICONS.INPUTICON} className={classes.paraInputIcon} />
           ) : (
@@ -664,7 +670,6 @@ const DataBindingView = (props) => {
                       control={control}
                       render={({ field: { name } }) => (
                         <HvDropdownWrapper accessId ={AccessData.nodeTask.accessId} accessType={AccessType.readOnly} andAccess = {isParameterDropdownOpen}
-                          maxHeight={250}
                           name={name}
                           placeholder={t("Select_Task")}
                           className={classes.drodownBox}
@@ -692,7 +697,6 @@ const DataBindingView = (props) => {
                       render={({ field: { name } }) => (
                         <div>
                           <HvDropdownWrapper accessId ={AccessData.taskParameter.accessId} accessType={AccessType.enablement} andAccess={taskValue !== "" && !suggestionParamList.length}
-                            maxHeight={200}
                             name={name}
                             placeholder={t("Select_Parameter")}
                             id={"taskParameter"}

@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import PropTypes from "prop-types";
 import MmntArresterButtonComp from './MmntArresterButtonComp';
 import {
-  MMT_TASKID
+  MMT_TASKID,
+  INDEX_MATCH
 } from "@core/constants";
 import { useSelector } from "react-redux";
 import { projectStatus } from "@core/enums";
@@ -52,12 +53,20 @@ const styles ={
       width: 32
     }
   }),
+  addButton: css({
+    padding: "7px 16px"
+  }),
+  warningMsgStyle: css({
+    paddingTop: 20
+  }),
+  disableBtn: css({
+    backgroundColor: "unset !important"
+  })
 };
 
 const MmntArresterInitialButton = ({
     panelToggle,
     modelData,
-    disableMMntAddParameterBtn,
     onAddParameterClick,
     onGenerateTableClick,
   }) => {
@@ -73,8 +82,8 @@ const MmntArresterInitialButton = ({
     const { getControlPermission }=useControlPermissionService();
     const isPublished = useSelector((state) => state.workspaceStore.isPublished);
     const hasAccess = getControlPermission(AccessData.arresterTableAccess.accessId) && !isPublished;
-
-
+    const additionalConfiguration = useSelector((state) => state.workspaceStore.canvas.selectedNode?.additional_configuration);
+  
     const currentProjectStatus = useSelector((state) => state.workspaceStore.selectedProject.projectStatus);
     const workspaceOutdated = useSelector((store) => store.workSpaceSaveInfo.workspaceOutdated);
   
@@ -85,9 +94,14 @@ const MmntArresterInitialButton = ({
   
     const tableIconAlt = isProjectArchived ? t("ArchivedTableIconAlt") : t("ActiveTableIconAlt");
     const tableIconSrc = isProjectArchived || !hasAccess ? ICONS.TABLE : ICONS.BLUEARRESTERTABLE;
-  
-    const buttonProps = isAddParameterButtonVisible
-      ? {
+    const indexMatchType = additionalConfiguration?.ControlPanelType === INDEX_MATCH;
+    const isAddParameterBtnDisabled = useSelector((state) =>  state.workspaceStore.canvas.selectedNode.possibleSources.length === 0) ;
+    const isDisabled = !hasAccess || isAddParameterBtnDisabled;
+    
+    let buttonProps;
+      switch (true) {
+        case isAddParameterButtonVisible:
+          buttonProps = {
           id: "MMnT-add-parameter",
           category: "secondaryGhost",
           onClick: onAddParameterClick,
@@ -96,10 +110,11 @@ const MmntArresterInitialButton = ({
           iconAlt: t("AddParameterIconAlt"),
           className: classes.buttonsGroup,
           label: t("AddParameters"),
-          disabled: !hasAccess || disableMMntAddParameterBtn,
-        }
-      : isGenerateTableButtonVisible
-      ? {
+          disabled: isDisabled
+        };
+         break;
+        case isGenerateTableButtonVisible: 
+          buttonProps = {
           id: "generate-table-btn",
           category: "secondaryGhost",
           disabled: !hasAccess,
@@ -116,15 +131,28 @@ const MmntArresterInitialButton = ({
             </span>
           ),
           label: t("GenerateTable")
-        }
-      : null;
-  
+        };
+         break;
+        case indexMatchType :
+          buttonProps = {
+          id: "Index-Match-parameter",
+          category:"primarySubtle",
+          iconSrc: isDisabled ? ICONS.NOPARAMETERS : ICONS.NO_PARAMETER_BLUE,
+          iconAlt: t("AddParameterIconAlt"),
+          className: `${(isDisabled) && classes.disableBtn} ${classes.addButton}`,
+          label: t("AddParameters"),
+          disabled: isDisabled,
+        };
+          break;
+        default:
+          buttonProps = null;
+      }
     return (
       <div className={`${classes.buttonsWrapper} ${panelToggle ? classes.buttonsHeight : classes.buttonsCenter}`}>
         {buttonProps && <MmntArresterButtonComp {...buttonProps} />}
-        { hasAccess && disableMMntAddParameterBtn && (
-          <HvTypography variant="placeholderText">
-            {t("NoTaskAvailableOnCanvas")}
+        { buttonProps?.disabled && (
+          <HvTypography className={classes.warningMsgStyle} variant="placeholderText">
+            {`${indexMatchType ? t("SourcesErrorMsg") : t("NoTaskAvailableOnCanvas")}`}
           </HvTypography>
         )}
       </div>
@@ -134,9 +162,8 @@ const MmntArresterInitialButton = ({
   MmntArresterInitialButton.propTypes = {
     panelToggle: PropTypes.bool.isRequired,
     modelData: PropTypes.object,
-    disableMMntAddParameterBtn: PropTypes.bool,
     onAddParameterClick: PropTypes.func.isRequired,
-    onGenerateTableClick: PropTypes.func.isRequired,
+    onGenerateTableClick: PropTypes.func.isRequired
   };
   
   export default MmntArresterInitialButton;

@@ -10,6 +10,7 @@ import { getParameterByName } from "@core/utilities/dataModelUtilities";
 import { resolveParamValues, addBindingToMetaData, getAliasesData, resolveAliases, isSourceNodeAvailable } from '../vectorGeneratorUtil';
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import { setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
+import { wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useBinding = (props) => {
     const { displayDefaultConfirmation } = useConfirmationService();
@@ -70,7 +71,7 @@ const useBinding = (props) => {
               
                 const bindingKey = addBindingToMetaData(inputMetaData, setInputMetaData, path, sourceNodeId, sourceParamValue, sourceParamUnitValue, selectedParameterName, "", origin, name)
                 const selectedTaskArray = vectorGeneratorSource[selectedParameterName];
-                selectedTaskArray.values[selectedIndex] = `[[${bindingKey}]]`
+                selectedTaskArray.values[selectedIndex] =  wrapAlias(bindingKey)
                 props.setVectorGeneratorSource((prevState) => {
                     return { ...prevState, [selectedParameterName]: selectedTaskArray }
                 })

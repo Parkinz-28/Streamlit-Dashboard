@@ -144,9 +144,9 @@ const WorkSpaceCanvas = (props) => {
         const expandDescription = searchParams.get(ID);
         switch (true) {
             case TSE_TASK_IDS.includes(selectedNode?.data?.taskId): 
-            return (<TSEControlPanelView
-                    handleConfirmationModal={handleConfirmationModal}
-                />)
+                return (<TSEControlPanelView
+                        handleConfirmationModal={handleConfirmationModal}
+                    />)
             case (selectedNode?.type === taskNodeTypes.aggregator || selectedNode?.type === taskNodeTypes.integrator) && expandDescription !== null:
                 return (
                     <GatorTaskControlPanelView
@@ -164,7 +164,7 @@ const WorkSpaceCanvas = (props) => {
         }
     };
     return (
-        <>
+        <ReactFlowProvider>
             {workspaceloading ? (
                 <HvLoading className={classes.loaderContainerPostion} />
             ) : (
@@ -197,7 +197,6 @@ const WorkSpaceCanvas = (props) => {
                                 setDropDownOpen={setDropDownOpenHeader}
                                 onHomeClick={redirectToHome}
                             />
-                        <ReactFlowProvider>
                             
                         <div className={classes.wrapperStyle}>
 
@@ -272,7 +271,7 @@ const WorkSpaceCanvas = (props) => {
                                                         disabled = {drawerButton}
                                                         id = "open-node-drawer"
                                                     >
-                                                        <div><img alt='drawerIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK} /></div>
+                                                        <div><img alt='drawerIcon' src={openDrawer && ICONS.OPENSELECTIONAREA || ICONS.COMPUTINGTASK}  draggable={false}/></div>
                                                     </Fab>
                                                 <Fab
                                                     ref={wrapperRef}
@@ -305,7 +304,6 @@ const WorkSpaceCanvas = (props) => {
                                     />
                                 )}
                             </div>
-                        </ReactFlowProvider>
                         {isPanelOpen && displayControlPanel()}
                         {/* Node and Canvas context menu */}
                         {!propsisProjectArchived && !isPublished && openContext && !isViewerRole && (
@@ -352,7 +350,7 @@ const WorkSpaceCanvas = (props) => {
                     />
                 )
             }
-        </>
+        </ReactFlowProvider>
     );
 };
 

@@ -9,7 +9,6 @@ import {
   HvLabel,
   HvTypography,
   HvPanel,
-  HvTooltip,
   HvButton,
   HvLoading,
   HvInput,
@@ -311,6 +310,9 @@ const styles = {
   dropDownList: css({
     "& .HvDropdownList-listContainer": {
       padding: 10,
+      "& .HvListContainer-root":{
+        maxHeight: "none"
+      }
     },
     "& .HvListItem-gutters": {
       padding: 0,
@@ -344,6 +346,7 @@ function CreateNewProject(props) {
   const {
     onSubmit,
     setValue,
+    getValues,
     control,
     parseStatusMessage,
     parseStatus,
@@ -535,24 +538,6 @@ function CreateNewProject(props) {
                   name={"stationCountry" + [index]}
                   control={control}
                   render={({ field: { name } }) => (
-                    <HvTooltip
-                      title={
-                        element?.stationCountry?.length !== 0 ? (
-                          <HvTypography>
-                            {Array.isArray(element?.stationCountry)
-                              ? [
-                                  ...new Set(
-                                    element?.stationCountry
-                                      .filter((country) => country.selected)
-                                      .map((country) => country.label)
-                                  ),
-                                ].join(", ")
-                              : element?.stationCountry}
-                          </HvTypography>
-                        ) : null
-                      }
-                    >
-                    {
                       hasAccessPermissionStationCountryData ?  (
                           <HvDropdown 
                             height={200}
@@ -578,13 +563,14 @@ function CreateNewProject(props) {
                             }}
                             status={parseStatus(name)}
                             showSearch
+                            hasTooltips={true}
+                            // Set title dynamically based on selected value of dropdown
+                            title={getValues()?.[`stationCountry${index}`]}
                             statusMessage={parseStatusMessage(name)}
                             placeholder={t("DropdownDescriptionPlaceholder")}
                             onToggle={(e, open) => setToggle(open)}
                           />
                         ): renderInputReadOnly(stationCountryLabel, selectedCountryName)
-                    }
-                    </HvTooltip>
                   )}
                 />
             </HvGrid>
@@ -861,7 +847,7 @@ function CreateNewProject(props) {
           <div id={"public_project"}>
           <HvSwitch
               disabled={!(isProjectNotArchived && hasAccessPermissionProjectPublicSwitchData) || (isAdminOrSuper && isPendingApproval && approveReject)}
-              id={projectPublicTemplateSwitchData}
+              id={"project-public-private-switch"}
               label={t("PublicProject")}
               classes={{
                 root: styling.toggleStyle,

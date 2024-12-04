@@ -551,12 +551,11 @@ export const IS_LOGGED_IN = 'isLoggedIn';
 export const ARRESTER_BLOCK_SELECTION = "Selected arrester block combination";
 export const BOOLEAN = "boolean";
 export const PROJECT_HISTORY = "Project History";
-export const CTL_HARMONICS_TASKID = [46, 50];
+export const CTL_HARMONICS_TASKID = [46, 50, 86];
 export const CTL_PRE_PROCESSING_TASKID =49;
 export const VERSION_HISTORY = "versionHistory";
 export const TASK_HISTORY = "taskHistory";
 export const NO_TAG = "No Tag";
-export const HARMONICS_STUDY = 'Harmonics';
 export const COPY_NODE="copyNode";
 export const STATION_SELECTION="stationSelection";
 export const DELETE_EDIT_PUBLIC_TEMPLATE = "DELETE_EDIT_PUBLIC_TEMPLATE";
@@ -692,4 +691,18 @@ export const TASK_STATUS_METADETA ="metadata";
 export const PENDING = "Pending";
 export const REJECTED = "Rejected";
 export const WHITE_ICON_PREFIX = "WHITE";
-export const FILE_PROCESSING = "FileProcessing"
+export const FILE_PROCESSING = "FileProcessing";
+export const NEW_TABLE = "new_tables";
+export const DISCONTINUE_TABLE = "discontinue_tables";
+export const COLLECTOR = "COLLECTORCUSTOM";
+export const MERGER = "MERGERCUSTOM";
+export const STAIONINSTANCED = "StationInstanced";
+export const MAX_TASK_DRAWER_NAME_LENGTH = 23;
+export const INDEX_MATCH = "IndexMatch";
+export const MIN_REVISION_NUMBER = '1.0.0';
+export const RESET = "RESET";
+export const aliasPrefixMap = {
+  'V': 'aliases',
+  'N': 'nodeAliases',
+}
+export const FORMULA_VARIABLE_INPUT_ID = "formula-variable-input";

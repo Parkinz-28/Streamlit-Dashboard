@@ -53,7 +53,6 @@ const useCreateNewProject = (props) => {
     } 
     else return false;
 }
-  const [open, setOpen] = useState(false);
   const { displayDefaultConfirmation } = useConfirmationService();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
   const [listOfTags, setListOfTags] = useState([]);
@@ -570,14 +569,6 @@ const useCreateNewProject = (props) => {
     resolver: yupResolver(schema),
   });
 
-  function handleKeyUp(event) {
-    //key code for enter
-    if (event.keyCode === 13) {
-      event.preventDefault();
-      event.target.blur();
-    }
-  }
-
   //Function to display error message
   const parseStatus = (name) => {
     return errors?.[name] ? INVALID : VALID;
@@ -688,17 +679,14 @@ const useCreateNewProject = (props) => {
   }
 
   const approveRequest = ()=>{
-      setIsPublicProject(!isPublicProject);
-      setIsDirty(true);
-      setIsRequestApprove(!isPublicProject && isApprovalRequest ? APPROVED : PENDING)
+    setIsPublicProject(!isPublicProject);
+    setIsDirty(true);
+    setIsRequestApprove(APPROVED);
   }
  
 
   return {
-    open,
-    setOpen,
     setValue,
-    errors,
     control,
     parseStatusMessage,
     parseStatus,
@@ -710,10 +698,6 @@ const useCreateNewProject = (props) => {
     handleCancelDialog,
     stations,
     addStation,
-    countryData,
-    environmentData,
-    configurationData,
-    setListOfStation,
     countryList,
     environmentList,
     configurationList,
@@ -726,11 +710,9 @@ const useCreateNewProject = (props) => {
     stationCount,
     studyData,
     studySelectionCheck,
-    studyCountCheck,
     handleStationCheck,
     studyCount,
     onKeyDownInput,
-    handleKeyUp,
     handlePublicSwitch,
     isPublicProject,
     checkProjectConfigClicked,
@@ -742,13 +724,13 @@ const useCreateNewProject = (props) => {
     setApproveReject,
     isStandardApproved,
     isAdminOrSuper,
-    projectRole,
     loading,
     isAdministrator,
     setToggle,
     getControlPermissionWithoutContextOutdated,
     setIsRequestApprove,
-    isApprovalRequest
+    isApprovalRequest,
+    getValues
   };
 };
 

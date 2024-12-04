@@ -81,7 +81,7 @@ stages:
           - group: hvdcgridstar-test
     jobs:
       - job: Build
-        displayName: "BuildStandard"
+        displayName: "${{ parameters.EnvName }}-BuildStandard"
         workspace:
           clean: all
         steps:
@@ -103,7 +103,7 @@ stages:
 
       - ${{ if and(ne(parameters.securityScan, true), ne(parameters.dockerScan, true)) }}:
         - deployment: DeployWeb
-          displayName: "DeployStandard"
+          displayName: "${{ parameters.EnvName }}-DeployStandard"
           dependsOn: Build
           environment: ${{parameters.Deploymentype}}
           strategy:
@@ -133,7 +133,7 @@ stages:
                          configuration: '$(Pipeline.Workspace)/s/KubernetesManifest/webapp.yaml'
 
   - stage: Build_DeployNonStandard
-    displayName: Build&DeployNonStandard
+    displayName: "Build&DeployNonStandard"
     condition: and(eq('${{ parameters.Deploymentype }}','NonStandard'),notIn('${{ parameters.EnvName }}', 'stage'),ne(variables['build.sourceBranch'],'refs/heads/main'))
     variables:
       - ${{ if and(eq(variables['build.sourceBranch'],'refs/heads/dev'),eq(parameters.EnvName, 'test')) }}:
@@ -142,7 +142,7 @@ stages:
         - group: hvdcgridstar-${{parameters.EnvName}}
     jobs:
     - job: Build
-      displayName: "BuildNonStandard"
+      displayName: "${{ parameters.EnvName }}-BuildNonStandard"
       workspace:
         clean: all
       steps:
@@ -159,7 +159,7 @@ stages:
            
     - deployment: DeployWeb
       dependsOn: Build
-      displayName: "DeployNonStandard"
+      displayName: "${{ parameters.EnvName }}-DeployNonStandard"
       environment: ${{parameters.Deploymentype}}
       strategy:
          runOnce:

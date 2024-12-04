@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { taskNodeTypes, integratorStatus } from "@core/enums";
 import { ICONS } from "@assets/icons/icons";
@@ -7,7 +7,6 @@ import {
   HvButton,
   HvContainer,
   HvTooltip,
-  HvTag,
   HvDropDownMenu,
   theme
 } from "@hitachivantara/uikit-react-core";
@@ -19,13 +18,28 @@ import {
   DocExcel,
   Fail
 } from "@hitachivantara/uikit-react-icons";
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { AccessData, AccessType } from "@core/controlAccessIds";
-import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY } from "@core/constants";
+import {  EXPORT_TABLE_TO_EXCEL, TASK_HISTORY, EXPAND, ID } from "@core/constants";
+import { COPY_DATA_MASTER_TO_LOCAL } from "@core/services/dataService/workSpace/mutations";
+import { GET_PARAMETER_DATA_TYPE, GET_MODIFIED_STATUS } from "@core/services/dataService/workSpace/queries";
+import { useMutation, useLazyQuery } from "@apollo/client";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
-import NodeInfoTooltip from './components/NodeInfoTooltip';
 import PropTypes from "prop-types";
+import ExportGatorTableToExcel from "../dialog/ExportGatorTableToExcel";
+import PanelHeaderDetails from "./components/PanelHeaderDetails";
+import AutoBindAndFormulas from "./components/AutoBindAndFormulas";
+import ReleaseNotesView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/PublishModel/ReleaseNotesView"
+import { setIsAddOrDeleteCol, openAddEditColumn } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setOpenTaskHistoryView } from "@components/HistoryDialog/store/projectHistorySlice";
+import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
+import { useSearchParams } from 'react-router-dom';
+import { createSelector } from "@reduxjs/toolkit";
+import NewDataDialogView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewDataDialogView";
+import NewParameterView from "@pages/workflowManagement/components/gatorTaskControlPanel/dialog/NewParameterView";
+import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
 import { css } from '@emotion/css';
+import useConfirmationService from "@core/utilities/useConfirmationService";
 
 const styles = {
   panelHeader: css({
@@ -34,62 +48,23 @@ const styles = {
     padding: "5px !important",
     maxWidth: "100%",
   }),
-  title: css({
-    display: "flex",
-    alignItems: "center",
-  }),
-  nodeImage: css({
-    paddingRight: 8,
-  }),
-  tagHeight:css ({
-    height: "20px"
-  }),
-  nodeTileStyle: css({
-    fontSize: 14,
-    fontWeight: "bold",
-    marginRight: "10px"
-  }),
   calculateAlign: css({
+    gap:"16px",
     marginLeft: "auto",
     display: "flex",
+    marginRight :"16px"
   }),
   validationErrorStyle: css({
-    marginRight: "5px",
     backgroundColor: theme.colors.negative_20,
     "&:hover": {
       backgroundColor: theme.colors.negative_20,
     }
-  }),
-  controlPanelButtonStyle:css({
-    marginLeft: "5px",
-    marginRight: "5px",
-    border: `1px solid ${theme.colors.secondary}`,
-    "&:first-child": {
-      marginRight: "5px"
-    },
   }),
   splitter: css({
     borderLeft: `2px solid ${theme.colors.atmo3}`,
     margin: "0 10px",
     padding: 0,
     minWidth: 2,
-  }),
-  autoBindButton: css({
-    margin: "0px 10px 0px 10px",
-    border: `1px solid ${theme.colors.secondary}`
-  }),
-  formulaButtonStyleGenerated: css({
-    color: theme.colors.primary ,
-    border: `1px solid ${theme.colors.primary}`,
-    backgroundColor: theme.colors.neutral_20 ,
-  }),
-  formulaButtonStyleNotGenerated: css({
-    color:  "",
-    border: `1px solid ${theme.colors.secondary}`,
-    backgroundColor:  "",
-  }),
-  formulaIconStyle: css({
-    margin: "0px 10px",
   }),
   updatePull:css({
     display: 'flex', 
@@ -127,44 +102,208 @@ const styles = {
   versionLatest:css({
     color: theme.colors.positive
   }),
+  obsoleteVersionText: css({
+    fontSize: 10,
+    color: theme.colors.negative
+  }),
   obsoleteRocketIcon: css({
     margin: '15px 0 0 5px'
   }),
+  controlPanelButtonStyle:css({
+    border: `1px solid ${theme.colors.secondary}`,
+    "&:first-child": {
+      marginRight: "5px"
+    },
+  }),
+  disableButton: css({
+    filter: "opacity(0.5)"
+  }),
+  panelHeaderStyles : css({
+    display : "flex" , 
+    alignItems : "center" , 
+    gap: "8px"
+  }
+  )
 };
 
 function GatorPanelHeader({
-  selectedTaskNodeDetails,
-  isLoading,
-  unEditable,
-  readOnly,
-  isAggregator,
-  toggleEdit,
-  isViewerRole,
-  isProjectArchived,
-  isPublished,
-  addRowClickHandler,
-  addColumnClickHandler,
-  handleFormulasButtonClick,
-  isFormulaGenerated,
-  studyName,
-  pulledStatus,
-  showVersion,
-  isPublishedOutdated,
-  handleUpdatePulledData,
-  highlightVersionText,
-  pulledVersion,
-  releaseStatus,
-  renderIcon,
-  handlePublishDialog,
-  panelToggle,
-  handleExpandPanel,
-  handlePanelClose,
-  onDownloadClick,
-  autoBindClickHandler
+isLoading,
+unEditable,
+readOnly,
+isViewerRole,
+isProjectArchived,
+isPublished,
+toggleEdit,
+studyName,
+studyId,
+pulledStatus,
+showVersion,
+isPublishedOutdated,
+releaseStatus,
+handleExpandPanel,
+autoBindClickHandler,
+panelToggle, 
+setPanelToggle,
+handleConfirmationModal,
+updateModifiedTag,
+resetAggregatorTable
 }) {
   const { t } = useTranslation();
   const classes = styles;
+  const dispatch = useDispatch();
   const isInputsHasAnyValidationErrors = useSelector(state => state.gatorStore.isInputsHasAnyValidationErrors);
+  const selectedTaskNodeDetails = useSelector((state) => state.workspaceStore.canvas.selectedNode.nodeDetails);
+  const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
+  const tableId = selectedTaskNodeDetails?.data?.tableId;
+  const pulledVersion = useSelector((state) => state.gatorStore.gatorPulledWorkspaceVersion);
+  const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
+  const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
+  const getWorkSpaceSaveInfo = createSelector( (state)=> state.workSpaceSaveInfo, (store)=>({
+    outdatedPopup : store?.outdatedPopup,
+    workSpaceId : store?.workSpaceId,
+    })
+  );
+  const {outdatedPopup, workSpaceId } = useSelector(getWorkSpaceSaveInfo);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [openPublishDialog, setPublishDialog] = useState(false);
+  const [openExportDialog, setOpenExportDialog] = useState(false);
+  const [openNewDataView, setOpenNewDataView] = useState(false);
+  const [openNewParaView, setOpenNewParaView] = useState(false);
+  const [dataType, setDataType] = useState([]);
+
+  const expandParamLabel = searchParams?.get(EXPAND);
+  const taskInstanseID = searchParams?.get(ID);
+  
+  const pulledStatusEqualityCheck = (firstValue, secondValue) => {
+    return firstValue === secondValue 
+  }
+
+  let highlightVersionText = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) && isPublishedOutdated ? classes.obsoleteVersionText : "";
+  let icon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Available) || pulledStatusEqualityCheck(pulledStatus, integratorStatus.Outdated) ? ICONS.PREVIEW : "";
+  let renderIcon = pulledStatusEqualityCheck(pulledStatus, integratorStatus.Latest) ? ICONS.PUBLISHED : icon;
+  let isAggregator = pulledStatusEqualityCheck(selectedTaskNodeDetails?.type, taskNodeTypes.aggregator);
+
+  const { displayResetConfirmation } = useConfirmationService();
+
+  const openResetConfirmation = () => {
+    displayResetConfirmation({ titleId: "ResetAggregatorTitle", message: "ResetAggregatorConfirmation", submitButtonText: "Reset", onSubmitCallBackFn: () => { handleResetButton(); }});
+  }
+
+  const handleResetButton = () => {
+   return resetAggregatorTable(
+      {
+        variables: {
+          p_aggregator_instance_id: aggInstanceId,
+          p_workspace_id: workSpaceId
+        },
+      }
+    )
+  }
+
+  // query to check whether the data model is modified from the original template
+  const [getModifiedStatus, { data }] = useLazyQuery(
+    GET_MODIFIED_STATUS, 
+    {
+      variables: { aggregatorInstanceId: aggInstanceId },
+      fetchPolicy: 'no-cache' 
+    }
+  );
+
+  // invoke the query to get the modified status
+  useEffect(() => {getModifiedStatus()}, [readOnly || updateModifiedTag]);
+  // helper fn that checks data returned by query to see if data model is modified or not
+  const isModifiedDataModel = () => {
+    if (!data) { return false }
+    if (!data.aggregator_instance?.length) { return false; }
+    return !!data.aggregator_instance[0].updated_data_model;
+  }
+
+  const handlePublishDialog = () => {
+    setPublishDialog(prevState => !prevState);
+  }
+
+  const closeDownload = () => {
+    setOpenExportDialog(false);
+  }
+
+  const onDownloadClick = (item) => {
+    if(item?.name === EXPORT_TABLE_TO_EXCEL){
+      setOpenExportDialog(true);
+    }else{
+      dispatch(setOpenTaskHistoryView(true));
+      setSearchParams({ expand: expandParamLabel, id: taskInstanseID, history: "1" })
+    }
+  }
+
+
+  /* controlPanelClose() updates the isPanelOpen state in the store to false and hence closing the control panel and
+      during the re-render, the updated value of pulledStatus is used
+  */
+
+  const handleUpdatePulledData = () => {
+    if (pulledStatus === integratorStatus.Outdated) {
+      setOpenNewDataView(true);
+    }
+    else {
+      getUpdatedDataForIntegrator();
+      dispatch(controlPanelClose());
+    }
+  };
+
+  const getUpdatedDataForIntegrator = () => {
+    getPulledData({
+      variables: {
+        workspace_id: workSpaceId,
+        study_id: studyId
+      }
+    }).then((res) => {
+      dispatch(setUpdatePullClicked(true));
+    })
+  }
+
+  const [getParameterDataType] = useLazyQuery(
+    GET_PARAMETER_DATA_TYPE,
+    {
+      fetchPolicy: "no-cache",
+      onCompleted: (res) => {
+        const fullResponse = {
+          data: res,
+          loading: false,
+          networkStatus: 7,
+          error: null,
+        };
+        setDataType(fullResponse);
+      },
+      onError: (err) => { },
+    }
+  );
+
+  const getDataTypes = () => {
+    getParameterDataType({ fetchPolicy: "network-only" });
+  };
+
+  const addColumnClickHandler = () => {
+    dispatch(openAddEditColumn(""))
+  }
+
+  const addRowClickHandler = () => {
+    getDataTypes();
+    setOpenNewParaView(true)
+  }
+
+  const handlePanelClose = () => {
+    if (isAggregatorPanelDirty === true && !outdatedPopup) {
+      handleConfirmationModal();
+      dispatch(setIsAddOrDeleteCol(false));
+    }
+    else {
+      dispatch(controlPanelClose());
+      dispatch(setSelectedNodeDetails({}));
+      setSearchParams({})
+    }
+  }
+  
 
   const dropDownMenus =
     isAggregator
@@ -219,36 +358,15 @@ function GatorPanelHeader({
   return(
     <HvContainer className={classes.panelHeader}>
       {/* left side items */}
-      <div className={classes.title}>
-        <img
-          className={classes.nodeImage}
-          src={selectedTaskNodeDetails?.type === taskNodeTypes.integrator ? ICONS.INTEGRATERNODES : ICONS.AGGREGATORTASK}
-          alt="tasknode"
-        />
-        <HvTypography
-          variant="xxsTitle"
-          component="p"
-          classes={{
-            xxsTitle: classes.nodeTileStyle,
-          }}
-        >
-          {selectedTaskNodeDetails?.data?.label}
-        </HvTypography>
-        <HvTag
-          className={classes.tagHeight}
-          label={
-            selectedTaskNodeDetails?.type === taskNodeTypes.integrator
-              ? "Study Integration"
-              : "Study Aggregation"
-          }
-        />
-        <NodeInfoTooltip updateTrigger={readOnly}/>
-      </div>
+      <PanelHeaderDetails 
+        isModifiedDataModel = {isModifiedDataModel()}
+      />
 
       {/* right side items */}
       <div className={classes.calculateAlign}>
         {isInputsHasAnyValidationErrors && (
-          <HvButtonWrapper 
+          <div>
+               <HvButtonWrapper 
             {...AccessData.inputPanelAccess} 
             accessType={AccessType.visibility} 
             variant="semantic" 
@@ -258,64 +376,50 @@ function GatorPanelHeader({
               {t("ValidationError")}
             </HvTypography>
           </HvButtonWrapper>
+          </div>
         )}
         {!isLoading && !readOnly && (
           <>
+            <div className = {classes.panelHeaderStyles}>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="add-param-btn"
-              onClick={()=>{addRowClickHandler()}}
-              variant="secondarySubtle"
-              className={classes.controlPanelButtonStyle}
-              startIcon={<img alt="" src={ICONS.ROWADDGATOR}/>}
+              id="resetToDefualt-btn"
+              onClick={() => { openResetConfirmation() }}
+              variant="secondaryGhost"
+              className={classes.resetButton}
+              disabled={!isModifiedDataModel()}
+              startIcon={<img alt="" src={ICONS.RESET_TO_DEFUALT} className={!isModifiedDataModel() && classes.disableButton} />}
             >
-              {t("AddParameter")}
-              
+              {t("ResetToDefualt")}
             </HvButtonWrapper>
             <HvButtonWrapper {...AccessData.inputPanelAccess}
+              id="add-param-btn"
+              onClick={() => { addRowClickHandler() }}
+              variant="secondarySubtle"
+              className={classes.controlPanelButtonStyle }
+              startIcon={<img alt="" src={ICONS.ROWADDGATOR} />}
+            >
+              {t("AddParameter")}
+            </HvButtonWrapper>
+
+            <HvButtonWrapper {...AccessData.inputPanelAccess}
               id="addColumn-btn"
-              onClick={()=>{addColumnClickHandler()}}
+              onClick={() => { addColumnClickHandler() }}
               variant="secondarySubtle"
               className={classes.controlPanelButtonStyle}
-              startIcon={<img alt="" src={ICONS.ADDCOLUMN}/>}
+              startIcon={<img alt="" src={ICONS.ADDCOLUMN} />}
             >
               {t("AddColumn")}
             </HvButtonWrapper>
-            <HvButton variant="semantic" className={classes.splitter} />
-            
-            <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="autoBind-gators"
-              onClick={()=>autoBindClickHandler()}
-              variant="secondarySubtle"
-              className={classes.autoBindButton}
-              startIcon={<img alt="" src={ICONS.AUTOBIND}/>}
-            >
-              {t("AutoBind")}
-            </HvButtonWrapper>
-            <HvButtonWrapper {...AccessData.inputPanelAccess}
-              id="formula-btn"
-              onClick={handleFormulasButtonClick}
-              variant="secondarySubtle"
-              className={isFormulaGenerated? classes.formulaButtonStyleGenerated : classes.formulaButtonStyleNotGenerated}
-              startIcon={
-                <img
-                  alt=""
-                  src={
-                    isFormulaGenerated
-                      ? ICONS.FORMULAICONEXECUTED
-                      : ICONS.FORMULAICON
-                  }
-                  className={classes.formulaIconStyle}
-                />
-              }
-            >
-              {t("Formulas")}
-            </HvButtonWrapper>
-            <HvButton
-              variant="semantic"
-              className={classes.splitter}
+            </div>
+            <div className = {classes.panelHeaderStyles} >
+            <AutoBindAndFormulas 
+              autoBindClickHandler={autoBindClickHandler}
+              readOnly={readOnly}
             />
+            </div>
           </>
         )}
+        <div className = {classes.panelHeaderStyles} >
         {!isLoading && !unEditable &&
           (readOnly ? (
             <HvButtonWrapper {...AccessData.inputPanelAccess}
@@ -337,6 +441,7 @@ function GatorPanelHeader({
               {t("Done")}
             </HvButtonWrapper>
           ))}
+        </div>
         {!isLoading && !isViewerRole &&
           !isProjectArchived && !isPublished &&
           selectedTaskNodeDetails?.type === taskNodeTypes.integrator &&
@@ -426,9 +531,7 @@ function GatorPanelHeader({
             <Info />
           </HvButton>
         }
-        <div
-          className={classes.splitter}
-        />
+        <div className = {classes.panelHeaderStyles} >
         { !isLoading && toShowHistoryDropdown() }
         <HvButton
           onClick={() => handleExpandPanel(!panelToggle)}
@@ -440,7 +543,8 @@ function GatorPanelHeader({
             src={panelToggle ? ICONS.COLLAPSE : ICONS.EXPAND}
             alt="toggle"
           />
-        </HvButton>
+        </HvButton> 
+
         <HvTooltip
           placement="bottom"
           title={
@@ -456,7 +560,42 @@ function GatorPanelHeader({
             <Close />
           </HvButton>
         </HvTooltip>
+        </div>
       </div>
+      {openNewDataView && pulledStatus === integratorStatus.Outdated &&
+        <NewDataDialogView
+          openNewDataView={openNewDataView}
+          setOpenNewDataView={setOpenNewDataView}
+          studyId={studyId}
+          getUpdatedDataForIntegrator={getUpdatedDataForIntegrator}
+          setPanelToggle={setPanelToggle}
+        />
+      }
+      {openNewParaView &&
+        <NewParameterView
+          openNewParaView={openNewParaView}
+          setOpenNewDataView={setOpenNewDataView}
+          setOpenNewParaView={setOpenNewParaView}
+          dataType={dataType}
+          setDataType={setDataType}
+        />
+      }
+      {openExportDialog && (
+        <ExportGatorTableToExcel
+          openExportDialog={openExportDialog}
+          closeExportDialog={closeDownload}
+          aggregatorTaskInstanceId={aggInstanceId}
+          aggregatorTaskInstanceName={selectedTaskNodeDetails?.data?.label}
+          aggregatorTableId={tableId}
+        />
+      )}
+      {openPublishDialog && (
+        <ReleaseNotesView
+          openPublishDialog={openPublishDialog}
+          setPublishDialog={setPublishDialog}
+          closeDialog={handlePublishDialog}
+        />
+      )}
     </HvContainer>
   )
 }
@@ -464,39 +603,27 @@ function GatorPanelHeader({
 export default React.memo(GatorPanelHeader);
 
 GatorPanelHeader.propTypes = {
-  selectedTaskNodeDetails: PropTypes.shape({
-    type: PropTypes.string,
-    data: PropTypes.shape({
-      label: PropTypes.string
-    })
-  }),
   isLoading: PropTypes.bool,
   unEditable: PropTypes.bool,
   readOnly: PropTypes.bool,
-  isAggregator: PropTypes.bool,
   toggleEdit: PropTypes.func,
   isViewerRole: PropTypes.bool,
   isProjectArchived: PropTypes.bool,
   isPublished: PropTypes.bool,
-  addRowClickHandler: PropTypes.func,
-  addColumnClickHandler: PropTypes.func,
-  handleFormulasButtonClick: PropTypes.func,
-  isFormulaGenerated: PropTypes.bool,
   studyName: PropTypes.string,
   pulledStatus: PropTypes.string,
   showVersion: PropTypes.shape({
     version_num: PropTypes.string
   }),
+  studyId: PropTypes.number,
   isPublishedOutdated: PropTypes.bool,
-  handleUpdatePulledData: PropTypes.func,
-  highlightVersionText: PropTypes.string,
   pulledVersion: PropTypes.string,
   releaseStatus: PropTypes.string,
-  renderIcon: PropTypes.string,
-  handlePublishDialog: PropTypes.func,
   panelToggle: PropTypes.bool,
+  setPanelToggle: PropTypes.func,
   handleExpandPanel: PropTypes.func,
-  handlePanelClose: PropTypes.func,
-  onDownloadClick: PropTypes.func,
-  autoBindClickHandler: PropTypes.func
+  autoBindClickHandler: PropTypes.func,
+  handleConfirmationModal: PropTypes.func,
+  resetAggregatorTable: PropTypes.func,
+  updateModifiedTag: PropTypes.bool
 };

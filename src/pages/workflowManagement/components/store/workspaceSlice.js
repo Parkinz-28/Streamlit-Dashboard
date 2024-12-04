@@ -21,6 +21,7 @@ import { DEFAULTVECTORTABNAME, EMPTY_VAL, NULL_BINDING, EventType, MODEL_KEYS, T
  } from "@core/constants";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
+import { wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const ctlOperatingPoint = [PARAMETER_KEY_MAX,PARAMETER_KEY_MIN,PARAMETER_KEY_STEP,PARAMETER_KEY_Q,PARAMETER_KEY_P];
 const getOperatingPoint = (parameterKey)=>{
@@ -82,7 +83,8 @@ const initialState = {
       OutputToggle: false,
       PreviousOutput: {},
       OutputCopy: {},
-      panelNavigationData:[]
+      panelNavigationData:[],
+      possibleSources: {}
     },
     textNode: {
       fontSize: "",
@@ -118,7 +120,7 @@ const initialState = {
   isEyeCanvasPublished: false,
   assetList: [],
   isWorkspaceOutdated: false,
-  isPanelOpen: false
+  isPanelOpen: false,
 };
 
 PropTypes.checkPropTypes(
@@ -365,7 +367,6 @@ export const workspaceSlice = createSlice({
         parameterKey,
         valueKey,
         updateKey,
-        value,
         metaDataKey,
         aliasesData,
       } = action.payload;
@@ -375,7 +376,7 @@ export const workspaceSlice = createSlice({
         ];
       let initParamObject = state.canvas.selectedNode?.Input?.initInputValues[parameterKey];
       state.OperatingPoint = getOperatingPoint(parameterKey);
-      initParamObject[updateKey] = value.value;
+      initParamObject[updateKey] =  wrapAlias(metaDataKey);
       initParamObject["isBinding"] = true;
       initParamObject["isVectorGenerated"] = false;
       initParamObject["isFormulaGenerated"] = false;
@@ -544,6 +545,7 @@ export const workspaceSlice = createSlice({
         OutputToggle: false,
         PreviousOutput: {},
         OutputCopy: {},
+        additional_configuration: {}
       };
     },
     setWorkSpaceData: (state, action) => {
@@ -684,6 +686,9 @@ export const workspaceSlice = createSlice({
     },
     controlPanelClose: (state) => {
       state.isPanelOpen = false;
+    },
+    setPossibleSources: (state, action) => {
+      state.canvas.selectedNode.possibleSources = action.payload;
     }
   },
 });
@@ -739,7 +744,8 @@ export const {
   getStatusOfPublishBtnOnCanvasLoad,
   getFileEstimationOnCtrlPanelLoad,
   controlPanelOpen,
-  controlPanelClose
+  controlPanelClose,
+  setPossibleSources,
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

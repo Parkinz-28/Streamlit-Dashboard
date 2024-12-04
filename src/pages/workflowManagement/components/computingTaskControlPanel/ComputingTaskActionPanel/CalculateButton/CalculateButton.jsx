@@ -91,6 +91,9 @@ function CalculateButton(props) {
     }),
     playButton: css({
       marginRight: "10px"
+    }),
+    dropdownStyles: css({
+      marginLeft : "8px"
     })
   };
 
@@ -183,10 +186,10 @@ function CalculateButton(props) {
               <img alt="" src={ICONS.PLAY} className={classes.playButton}></img>
               {t("Calculate")}
             </HvButtonWrapper>
-          )}
-          <HvButton variant="semantic" className={classes.splitter}></HvButton>
-          <HvDropDownMenu
+          )} 
+           <HvDropDownMenu
             id="download_dropdown"
+            className = {classes.dropdownStyles}
             keepOpened={false}
             dataList={dropDownMenus}
             value={selectOption}

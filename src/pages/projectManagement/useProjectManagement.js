@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { projectListDisplayType } from "@core/enums";
 import ROUTECONSTANT from "@core/routeConstants";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ARCHIVED_PROJECTS, ROLE_PRIVILEGES, SORTING_PREFERENCE, EMPTY_VALUE, ACTIVE, ARCHIVED } from "@core/constants";
+import { ARCHIVED_PROJECTS, SORTING_PREFERENCE, ACTIVE, ARCHIVED } from "@core/constants";
 import { GET_PINNED_PROJECTS, GET_ASSIGNED_TO_YOU_PROJECTS, GET_ALL_PROJECTS } from "@core/services/dataService/projects/queries";
 import { useLazyQuery } from "@apollo/client";
 import { useMsal } from "@azure/msal-react";
@@ -25,18 +25,13 @@ const useProjectManagement = () => {
   const { displaySuccessSnackBar } = useSnackBarService();
   const filterStatus = useSelector((state) => state?.projectDetailsSaveInfo?.filterStatus)
   const isHomeButtonClicked = useSelector((state) => state?.workSpaceSaveInfo?.projectIconClick)
-  const [projectDisplayType, setProjectDisplayType] = useState(projectListDisplayType?.Grid);
-  const [listOfProjects, setListOfProjects] = useState([]);
+  const [projectDisplayType] = useState(projectListDisplayType?.Grid);
   const [searchValue, setSearchValue] = useState("")
   const [openCreateProjectDialog, setOpenCreateProjectDialog] = useState(false);
   const [displayFilters, setDisplayFilters] = useState(false)
   const { t } = useTranslation();
   const [searchDisplay, setSearchDisplay] = useState(false);
-  const [projectRoles, setProjectRoles] = useState("");
-  const [applicationRoles, setApplicationRoles] = useState("")
-  const roles = useSelector((appSlice) => appSlice?.appPrivileges);
   const [applyFilterData, setApplyFilterData] = useState(initialFilterState)
-  const verifyingPrivileges = applicationRoles !== EMPTY_VALUE ? applicationRoles[0]?.privileges?.includes(ROLE_PRIVILEGES.EDIT_PROJECT) : null
   const [isPinnedClicked, setIsPinnedClicked] = useState(false);
   let filterStatusDetails = (filterStatus === ACTIVE || filterStatus === "")  ? `{${ACTIVE}}` : `{${ARCHIVED}}`;
   const filterStartDateDetails = (Object.keys(applyFilterData.date).length === 0 || applyFilterData.date.startDate === null) ? null : dateFormating(applyFilterData.date.startDate)
@@ -57,7 +52,7 @@ const useProjectManagement = () => {
   const [getPinnedProjectsData, { data: allPinnedProjectsData, loading: allPinnedProjectsLoading, refetch: pinnedProjectsRefetch}] = useLazyQuery(GET_PINNED_PROJECTS,
     { fetchPolicy: "no-cache" }
   );
-  
+
   useEffect(() => {
     if (filterStatus === ACTIVE) {
       getPinnedProjects({ orderBy: getSortingOptionFromLocalStorage() });
@@ -93,15 +88,6 @@ const useProjectManagement = () => {
   }, [isHomeButtonClicked])
 
   useEffect(() => {
-    if (roles?.application.length > 0) {
-      setApplicationRoles(roles?.application)
-    }
-    if (roles?.projects.length > 0) {
-      setProjectRoles(roles?.projects)
-    }
-  },[roles])
-
-  useEffect(() => {
     const hasValue = Object.keys(applyFilterData.date).length > 0 || applyFilterData?.visibility?.length > 0 || searchValue?.length > 0;
     getProjects({ shortname: searchValue, projectname: searchValue, itemLabel: getSortingOptionFromLocalStorage() });
     setSearchDisplay(hasValue );
@@ -129,7 +115,7 @@ const useProjectManagement = () => {
     setSearchValue("");
     setSearchDisplay(false);
   };
-  
+
   const getAssignedToYouProjects = ({ orderBy }) => {
     getAssignedToYouProjectsData(
       {
@@ -171,11 +157,6 @@ const useProjectManagement = () => {
       }
     )
   }
-
-
-  const onProjectDisplayTypeChange = (displayType) => {
-    setProjectDisplayType(displayType);
-  };
 
   /**
    * show study dialog and set snackbar
@@ -264,7 +245,7 @@ const useProjectManagement = () => {
       filterStatusDetails = `{${ARCHIVED}}`;
     }
   };
-  
+
   return {
     allPinnedProjectsData,
     allPinnedProjectsLoading,
@@ -276,10 +257,7 @@ const useProjectManagement = () => {
     handleProjectTypeChange,
     selectProjectTypeOption,
     projectDisplayType,
-    listOfProjects,
-    setListOfProjects,
     openCreateProjectDialog,
-    onProjectDisplayTypeChange,
     handleCreateProjectDialog,
     openFilterComponent,
     displayFilters,
@@ -290,18 +268,14 @@ const useProjectManagement = () => {
     applyFilterData,
     setApplyFilterData,
     searchValue,
-    projectRoles,
-    applicationRoles,
     allProjectsLoading,
     displayClearAll,
     isPinnedClicked,
     setIsPinnedClicked,
-    verifyingPrivileges,
     allProjectsCalled,
     allProjectsRefetch,
     handleChange,
     filterStatusDetails,
-    roles,
     displayNewProjectButton
   };
 };

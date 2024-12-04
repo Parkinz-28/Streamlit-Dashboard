@@ -13,7 +13,6 @@ const useExportToCSV = (props) => {
     const { instance } = useMsal();
     const [searchParams] = useSearchParams();
 
-    const [isDownloadDialogOpened, setIsDownloadDialogOpened] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [inputData, setInputData] = useState([]);
     const [isSwitchClicked, setIsSwitchClicked] = useState(true);
@@ -264,8 +263,6 @@ const useExportToCSV = (props) => {
       isSwitchClicked,
       handleSwitchClick,
       inputData,
-      isDownloadDialogOpened,
-      setIsDownloadDialogOpened,
       onDownloadCloseClick,
       dataExport,
       onExportClick,

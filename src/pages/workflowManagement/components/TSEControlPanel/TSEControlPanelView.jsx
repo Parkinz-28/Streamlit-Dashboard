@@ -119,7 +119,7 @@ function TSETaskControlPanelView(props) {
             <div className={classes.title}>
               <img
                 className={classes.nodeImage}
-                src={ICONS.TSEDRAWERNODES}
+                src={ICONS.TSEICON}
                 alt="tasknode"
               />
               <HvTypography
@@ -182,6 +182,7 @@ function TSETaskControlPanelView(props) {
               </Popper>
             </div>
             <div className={classes.calculateAlign}>
+              <div className={classes.leftPanelHeader} >  
               {isInputsHasAnyValidationErrors ? (
                 <HvButtonWrapper {...AccessData.inputPanelAccess} accessType={AccessType.visibility}
                   variant="semantic"
@@ -193,6 +194,8 @@ function TSETaskControlPanelView(props) {
               ) : (
                 ""
               )}
+              </div>
+              <div className={classes.leftPanelHeader} >
               {!isViewerRole &&
                 !isArchivedOrPublished &&
                 !loadingInOut &&
@@ -217,7 +220,7 @@ function TSETaskControlPanelView(props) {
                     <HvButtonWrapper {...AccessData.inputPanelAccess}
                       id={"Mark-Edit-Button"}
                       icon
-                      variant="secondaryGhost"
+                      variant="secondarySubtle"
                       startIcon={<Edit />}
                       onClick={handleEditClick}
                       className={classes.editBtnStyle}
@@ -227,9 +230,8 @@ function TSETaskControlPanelView(props) {
                   )}
                 </>
               )}
-              <div
-                className={classes.splitter}
-              ></div>
+              </div>
+              <div className={classes.leftPanelHeader}>
               {!loadingInOut && !isLoading && 
               <HvDropDownMenu
                 id="download_dropdown"
@@ -270,6 +272,7 @@ function TSETaskControlPanelView(props) {
                   <Close />
                 </HvButton>
               </HvTooltip>
+              </div>
             </div>
           </HvContainer>
           <div className={classes.inputOutputContainer}>

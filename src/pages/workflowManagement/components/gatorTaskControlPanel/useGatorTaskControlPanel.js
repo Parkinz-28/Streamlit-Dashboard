@@ -6,16 +6,16 @@ import { createSelector } from "@reduxjs/toolkit";
 import { useMsal } from "@azure/msal-react";
 import { useLazyQuery, useMutation } from "@apollo/client";
 
-import { EXPORT_TABLE_TO_EXCEL, HISTORY, EXPAND, ARCHIVED, ID, AGGREGATOR, ALIAS_PREFIX, EMPTY_VAL } from "@core/constants";
-import { aggregatorPanelStatus, projectStatus, integratorStatus, taskNodeTypes } from "@core/enums";
+import { HISTORY, ARCHIVED, AGGREGATOR, ALIAS_PREFIX, EMPTY_VAL } from "@core/constants";
+import { aggregatorPanelStatus, projectStatus, taskNodeTypes } from "@core/enums";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { isDimensionsAllowed } from "@core/utilities/dataModelUtilities";
 import useSnackBarService from "@core/utilities/useSnackBarService";
 
 import {
-  GET_AGGREGATOR_DATA, GET_PARAMETER_DATA_TYPE  ,GET_LAST_AGG_AUDIT_SEEN
+  GET_AGGREGATOR_DATA ,GET_LAST_AGG_AUDIT_SEEN
 } from "@core/services/dataService/workSpace/queries";
-import { SAVE_AGGREGATOR_DATA, COPY_DATA_MASTER_TO_LOCAL, AGG_INSTANCE_HISTORY } from "@core/services/dataService/workSpace/mutations";
+import { SAVE_AGGREGATOR_DATA, AGG_INSTANCE_HISTORY, RESET_AGGREGATOR_DATA } from "@core/services/dataService/workSpace/mutations";
 import { getToken } from "@core/services/authService/authService";
 import { utilityServiceApiRequest } from "@core/services/authService/authConfig";
 import { postFormulaEvaluationRequest } from "@core/services/executionService/formulaEvaluationRequest";
@@ -23,35 +23,29 @@ import { postFormulaEvaluationRequest } from "@core/services/executionService/fo
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
 import { displayAutoBind, closeAutoBind, loadTargetDetails } from "@components/dataModel/autoBind/store/autoBindSlice";
 import { openProjectHistoryDialog, setOpenTaskHistoryView, setTaskComponentName, setTaskData, setTaskResponse, setTaskInitialData, setTaskLastSeen, setHistoryTitle } from "@components/HistoryDialog/store/projectHistorySlice";
-import { controlPanelClose, setSelectedNodeDetails} from "@pages/workflowManagement/components/store/workspaceSlice";
-import { setUpdatePullClicked } from "@pages/workflowManagement/workspaceManagementSlice";
-import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, openAddEditColumn, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
+import { setAggregatorPanelDirty, resetAggregatorErrors, setReleaseNotesAndVersion, setIsAddOrDeleteCol } from '@pages/workflowManagement/components/gatorTaskControlPanel/store/gatorSlice';
 
 import { setAdditionalConfData, setGatorRenderData, setGatorValuesData, setAggregatorMetaData, updatedBindingValuesinAggIntTable, saveGatorData } from "./store/gatorSlice";
 import { returnAliasesData, returnExpressionData, returnExpressionValue, returnVariablesData, clearInputForGatorTable, returnExpressionError } from "./store/gator.utils";
+import { wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useGatorTaskControlPanel = (props) => {
   const { instance } = useMsal();
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const { getDisplayMessage } = useDisplayMessage();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { displaySuccessSnackBar, displayErrorSnackBar } = useSnackBarService();
 
-  const [openFormulaDialog, setOpenFormulaDialog] = useState(false)
   const [panelToggle, setPanelToggle] = useState(false);
-  const [openExportDialog, setOpenExportDialog] = useState(false);
   const [pulledStatus, setPulledStatus] = useState("");
   const [studyId, setStudyId] = useState(0);
-  const [openPublishDialog, setPublishDialog] = useState(false);
-  const [openNewDataView, setOpenNewDataView] = useState(false);
-  const [openNewParaView, setOpenNewParaView] = useState(false);
   const [showNewParameterDail , setNewParameterDail] = useState(false);
-  const [dataType, setDataType] = useState([]);
   const [isPublishedOutdated, setIsPublishedOutdated] = useState(false);
-  const [showVersion, setShowVersion] = useState(false);
+  const [showVersion, setShowVersion] = useState({});
   const [studyName, setStudyName] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [updateModifiedTag, setUpdateModifiedTag] = useState(false);
 
   const isAggregatorPanelDirty = useSelector((state) => state.gatorStore.IsAggreInputDirty);
   const isPublished = useSelector((store) => store.workspaceStore.isPublished);
@@ -102,7 +96,23 @@ const useGatorTaskControlPanel = (props) => {
       displayErrorSnackBar(t("FailedToSaveData"));
     }
   });
-  const [getPulledData] = useMutation(COPY_DATA_MASTER_TO_LOCAL);
+
+  
+  const [resetAggregatorTable] = useMutation(
+    RESET_AGGREGATOR_DATA, {
+    onCompleted: (res) => {
+      const resetResponse = res?.fn_reset_aggregator;
+      processResponseData(resetResponse);
+      dispatch(setAggregatorPanelDirty(false));
+      setUpdateModifiedTag(false);
+      dispatch(setIsAddOrDeleteCol(false));
+      displaySuccessSnackBar(t("AggregatorResetSuccess"));
+    },
+    onError: () => {
+      displayErrorSnackBar(t("FailedToResetAggregator"));
+    }
+  }
+  );
   const [taskHistory] = useMutation(AGG_INSTANCE_HISTORY);
 
   const [GetLastAuditSeen] = useLazyQuery(GET_LAST_AGG_AUDIT_SEEN, { fetchPolicy: 'no-cache' });
@@ -110,18 +120,12 @@ const useGatorTaskControlPanel = (props) => {
     GET_AGGREGATOR_DATA,
     { fetchPolicy: "no-cache" }
   );
-  const [getParameterDataType] = useLazyQuery(
-    GET_PARAMETER_DATA_TYPE,
-     { fetchPolicy: "no-cache" }
-  );
 
   const isVectorValidationRequired = isDimensionsAllowed(additionalConfData);
   const isProjectArchived = isProjectArchive || workspaceOutdated?.toUpperCase() === projectStatus.Archived.toUpperCase();  
   const tableId = selectedTaskNodeDetails?.data?.tableId;
   const historyParamId = searchParams?.get(HISTORY);
-  const expandParamLabel = searchParams?.get(EXPAND);
   const aggInstanceId = selectedTaskNodeDetails?.data?.aggregator_instance_id;
-  const taskInstanseID =searchParams?.get(ID);
 
   useEffect(() => {
     if (gatorRenderData?.columns){
@@ -133,6 +137,7 @@ const useGatorTaskControlPanel = (props) => {
   useEffect(() => {
     if (isAddOrDeleteCol) {
       dispatch(saveGatorData(saveRequestWrapper));
+      setUpdateModifiedTag(true);
     }
   }, [isAddOrDeleteCol]);
 
@@ -253,58 +258,27 @@ const useGatorTaskControlPanel = (props) => {
         fetchPolicy: "network-only",
       }
     ).then((res) => {
-      if (
-        res?.data?.get_aggregator_table_instance_data?.length !== 0 &&
-        res?.data?.get_aggregator_table_instance_data?.length !== undefined
-      ) {
-        if (res?.data?.get_aggregator_table_instance_data[0].aggregator_instance_metadata?.formulas?.parameters?.length) {
-          const requiredOutputObject = JSON.parse(JSON.stringify(res?.data?.get_aggregator_table_instance_data[0]))
-          const payload = {
-            alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
-            variables: returnVariablesData(requiredOutputObject.aggregator_instance_metadata?.formulas?.variables),
-            expression: returnExpressionData(requiredOutputObject.aggregator_instance_metadata?.formulas?.parameters),
-          };
-          getEvaluatedValues(payload, requiredOutputObject)
-        } else {
-          updateInitialValues(res?.data?.get_aggregator_table_instance_data[0]);
-        }
-      }
+      const aggregatorResponse = res?.data?.get_aggregator_table_instance_data;
+      processResponseData(aggregatorResponse);
     });
   };
 
-  const handleUpdatePulledData = () => {
-    if (pulledStatus === integratorStatus.Outdated) {
-      setOpenNewDataView(true);
-    } else if (pulledStatus === integratorStatus.Outdated) {
-      setOpenNewDataView(true);
-    } else {
-      getUpdatedDataForIntegrator();
-    }
-  };
-
-  const getUpdatedDataForIntegrator = () => {
-    getPulledData({
-      variables: {
-        workspace_id: workSpaceId,
-        study_id: studyId
+  const processResponseData = (responseData) => {
+    if (
+      responseData?.length !== 0 &&
+      responseData?.length !== undefined
+    ) {
+      if (responseData[0].aggregator_instance_metadata?.formulas?.parameters?.length) {
+        const requiredOutputObject = JSON.parse(JSON.stringify(responseData[0]))
+        const payload = {
+          alias: returnAliasesData(requiredOutputObject.aggregator_instance_metadata?.aliases),
+          variables: returnVariablesData(requiredOutputObject.aggregator_instance_metadata?.formulas?.variables),
+          expression: returnExpressionData(requiredOutputObject.aggregator_instance_metadata?.formulas?.parameters),
+        };
+        getEvaluatedValues(payload, requiredOutputObject)
+      } else {
+        updateInitialValues(responseData[0]);
       }
-    }).then((res) => {
-      dispatch(setUpdatePullClicked(true));
-    })
-  }
-
-  const isFormulaGenerated = InputMetadata?.formulas?.parameters?.length;
-
-  const handlePanelClose = () => {
-    if (isAggregatorPanelDirty === true && !outdatedPopup) {
-      props.handleConfirmationModal();
-      dispatch(setIsAddOrDeleteCol(false));
-    }
-    else {
-      setPanelToggle(false);
-      dispatch(controlPanelClose());
-      dispatch(setSelectedNodeDetails({}));
-      setSearchParams({})
     }
   }
 
@@ -352,48 +326,6 @@ const useGatorTaskControlPanel = (props) => {
     setPanelToggle(event);
   }
 
-  const onDownloadClick = (item) => {
-    if(item?.name === EXPORT_TABLE_TO_EXCEL){
-      setOpenExportDialog(true);
-    }else{
-      dispatch(setOpenTaskHistoryView(true));
-      setSearchParams({ expand: expandParamLabel, id: taskInstanseID, history: "1" })
-    }
-  }
-
-  const closeDownload = () => {
-    setOpenExportDialog(false);
-  }
-
-  const handleFormulasButtonClick = () => {
-    setOpenFormulaDialog(true)
-  }
-
-  const handlePublishDialog = () => {
-    setPublishDialog(prevState => !prevState);
-  }
-
-  const addColumnClickHandler = () => {
-    dispatch(openAddEditColumn(""))
-  }
-
-  const addRowClickHandler =() =>{
-    getDataTypes();
-    setOpenNewParaView(true)
-  }
-
-  const getDataTypes = ()=>{
-    getParameterDataType(
-      {
-        fetchPolicy: "network-only",
-      }
-    )
-    .then((res) => {
-      setDataType(res);
-    })
-    .catch((err) => {});
-  }
-
   const handleAutoBindResponse = useCallback((appliedMappings, targetColumnKey) => {
     const gatorTableAvailableParameters = gatorRenderData?.parameters?.map(item => item?.sourceDisplayName);
     let existingAliases = parseInt(Object.keys(InputMetadata?.aliases)?.pop()?.replace(ALIAS_PREFIX, '')) || 0;
@@ -422,7 +354,7 @@ const useGatorTaskControlPanel = (props) => {
 
       // the new value of the gator table cell
       const newValue = {
-        value: `[[${metaDataKey}]]`,
+        value: wrapAlias(metaDataKey),
         isBinding: true,
         path: map.target_group
       };
@@ -460,7 +392,6 @@ const useGatorTaskControlPanel = (props) => {
   
   return {
     isViewerRole,
-    handlePanelClose,
     isLoading,
     unEditable,
     readOnly,
@@ -468,35 +399,13 @@ const useGatorTaskControlPanel = (props) => {
     handleExpandPanel,
     toggleEdit,
     isPublished,
-    onDownloadClick,
-    openExportDialog,
-    closeDownload,
-    handleFormulasButtonClick,
-    openFormulaDialog,
-    setOpenFormulaDialog,
-    InputMetadata,
     pulledStatus,
     pulledVersion,
     releaseNotes,
     releaseStatus,
-    openPublishDialog,
-    setPublishDialog,
-    handlePublishDialog,
-    isFormulaGenerated,
-    handleUpdatePulledData,
-    openNewDataView,
-    setOpenNewDataView,
-    setOpenNewParaView,
-    openNewParaView,
     studyId,
-    getUpdatedDataForIntegrator,
     setNewParameterDail,
     showNewParameterDail,
-    addColumnClickHandler,
-    addRowClickHandler,
-    getDataTypes,
-    dataType,
-    setDataType,
     isPublishedOutdated,
     showVersion,
     studyName,
@@ -507,7 +416,9 @@ const useGatorTaskControlPanel = (props) => {
     selectedTaskNodeDetails,
     isProjectArchived,
     aggInstanceId,
-    handleAutoBindResponse
+    handleAutoBindResponse,
+    resetAggregatorTable,
+    updateModifiedTag
   };
 };
 

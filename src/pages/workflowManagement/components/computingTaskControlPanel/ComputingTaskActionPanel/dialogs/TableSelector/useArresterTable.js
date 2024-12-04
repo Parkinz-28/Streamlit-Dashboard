@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMsal } from "@azure/msal-react";
 import { projectStatus } from "@core/enums";
-import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, ALIAS_START, ALIAS_END, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
+import { DEFAULT_ALIAS, ALIAS_PREFIX, SOURCENODEID, GENERAL_INPUTS, EMPTY_VAL, ERRORS, OBJECT, VALUE, FLOAT, DCOV, TEXTBOX, ID } from "@core/constants.js";
 import { convertBindingValueToString } from "@core/utilities/misc";
 import { getArresterData } from "@core/services/executionService/ArresterUtils";
 import { getToken } from "@core/services/authService/authService";
@@ -17,10 +17,8 @@ import {
   processObjectToArray,
 } from "@core/utilities/arresterTableUtilities";
 import { closeAutoBind, displayAutoBind } from '@components/dataModel/autoBind/store/autoBindSlice';
-import { resolveAlias, 
-  isSourceNodeAvailable, resolveAliases } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
-import { updateArresterTableData } from "@pages/workflowManagement/components/store/workspaceSlice";
-import { getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { isSourceNodeAvailable, resolveAliases, getAliasesData } from "@pages/workflowManagement/components/vectorGenerator/vectorGeneratorUtil";
+import { updateArresterTableData,setSelectedNodeDetails } from "@pages/workflowManagement/components/store/workspaceSlice";
 import {
   addArresterTableRecord,
   setArresterErrorMessage,
@@ -43,6 +41,8 @@ import {
 } from "@pages/workflowManagement/components/computingTaskControlPanel/ComputingTaskActionPanel/dialogs/TableSelector/store/arresterTableSlice";
 import useConfirmationService from "@core/utilities/useConfirmationService";
 import useDisplayMessage from "@components/dataModel/autoBind/autobind.utils";
+import useMetaDataService from "@core/utilities/useMetaDataService";
+import { extractAliasName, hasBinding, wrapAlias } from "@core/utilities/metaDataUtilities";
 
 const useArresterTable = (props) => {
   const { t } = useTranslation();
@@ -102,7 +102,7 @@ const useArresterTable = (props) => {
   let parameters = processObjectToArray(arrestInputJSON);
   let filter = [];
   let errorParamKey = [];
-
+  const { resolveValue } = useMetaDataService(tempInputMetaData);
   //This function is to check validation of each parameter in the First Table Arrester
   const checkValidationRules = (selectedNode, item, index) => {
     let errors = getValidationRuleErrors(selectedNode, item);
@@ -126,7 +126,7 @@ const useArresterTable = (props) => {
         if (parameter.hasOwnProperty(VALUE)) {
           if (initArresterInputData[key].isBinding) {
             if (key != DCOV){
-              let resolvedValue = resolveAlias(initArresterInputData[key]?.value, tempInputMetaData.aliases);
+              let resolvedValue = resolveValue(initArresterInputData[key]?.value);
             errors = getValidationRuleErrors(selectedNode,{...parameter.value,value:resolvedValue});
          } } else {
             errors = getValidationRuleErrors(selectedNode,{...parameter?.value,value : initArresterInputData[key]?.value});
@@ -241,7 +241,7 @@ const useArresterTable = (props) => {
     setOpenDataBindingPopup(false);
     setButtonLoader(false);
     let allBindingKeys = Object.keys(tempInputMetaData?.aliases)
-    const editBindingKey =bindingItemData?.value?.isBinding === true ? bindingItemData?.value?.value?.split("[[").join("").split("]]").join("") : "";
+    const editBindingKey =bindingItemData?.value?.isBinding === true ? extractAliasName(bindingItemData?.value?.value) : "";
 
     let metaDataKey =
       Object.keys(tempInputMetaData?.aliases || {})?.length === 0
@@ -262,7 +262,7 @@ const useArresterTable = (props) => {
     }
 
     const newValue = {
-      "value": `[[${metaDataKey}]]`,
+      "value": wrapAlias(metaDataKey),
       "isBinding": true,
       "path": path
     }
@@ -344,9 +344,7 @@ const useArresterTable = (props) => {
         parameterKey: bindingItemData?.groupKey,
         valueKey: "value",
         updateKey: "value",
-        valueToBeDeleted: bindingItemData?.value?.value
-          ?.replace(ALIAS_START, "")
-          .replace(ALIAS_END, ""),
+        valueToBeDeleted: extractAliasName(bindingItemData?.value?.value),
       })
     );
     resetBindingData();
@@ -389,6 +387,7 @@ const useArresterTable = (props) => {
     setSearchParams({ expand: result?.data?.label.toLowerCase(), id: result?.data?.id });
     dispatch(resetGeneralData());
     dispatch(setToggleTableArresterWindow(false));
+    dispatch(setSelectedNodeDetails(result));
     props.handleArresterTableDialogPopup();
   };
 
@@ -413,9 +412,9 @@ const useArresterTable = (props) => {
           const property = getValueByPath(targetInputModel, `${targetGroupKey}.${map.target_param_key}.${VALUE}`);
           if (property.ui_type === TEXTBOX) {
             const paramValue = initArresterInputData[map.target_param_key]?.value;
-            const isBinding = paramValue?.toString()?.includes(ALIAS_START);
+            const isBinding = hasBinding(paramValue);
             if (isBinding) {
-              const bindingKey = paramValue.replace(ALIAS_START, "").replace(ALIAS_END, "");
+              const bindingKey = extractAliasName(paramValue);
               dispatch(
                 removeBindingValueInTempData({
                   groupKey: 'general_inputs',
@@ -446,7 +445,7 @@ const useArresterTable = (props) => {
               : `V${newAliasNumber}`;
 
           const newValue = {
-            "value": `[[${metaDataKey}]]`,
+            "value": wrapAlias(metaDataKey),
             "isBinding": true,
             "path": map.target_group
           }

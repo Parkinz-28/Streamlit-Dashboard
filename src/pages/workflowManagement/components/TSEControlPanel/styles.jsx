@@ -86,11 +86,12 @@ const styles = {
     calculateAlign: css({
       marginLeft: "auto",
       display: "flex",
+      gap : "16px",
+      marginRight:"16px"
     }),
     editBtnStyle:css({
       border: `1px solid ${theme.colors.base2}`,
-      padding: "0 10px"
-  
+      padding: "0 10px",
     }),
     executionStatusBorder: css({
       backgroundColor: theme.colors.primary,
@@ -105,6 +106,12 @@ const styles = {
       padding: 0,
       minWidth: 2,
     }),
+ 
+  leftPanelHeader:css({
+    display : "flex" , 
+    alignItems : "center" , 
+    gap: "8px" ,
+  })
   };
 
   export default styles; 

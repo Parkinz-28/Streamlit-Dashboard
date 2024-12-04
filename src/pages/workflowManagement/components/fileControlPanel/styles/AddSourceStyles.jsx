@@ -5,28 +5,35 @@ const styles = {
     position: "relative",
     float: "left",
     width: "100%",
-    height: "80%",
+    height: "calc(100% - 45px)",
     display: "flex",
-    alignItems: "center",
+    alignItems: "end",
     justifyContent: "center"
   }),
   addSourceButtonContent: css({
-    width: "115px"
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "column",
+    marginBottom: "25px"
   }),
   noParmeterImage: css({
-    padding: "20px 39px",
-    marginBottom: "5px"  
+    padding: "34px 39px",
+    marginBottom: "20px"  
+  }),
+  addSourcesButtonContent: css({
+    display: "flex",
+    justifyContent: "center"
   }),
   addSourcesButton: css({
     padding: "7px 16px",
-    zIndex: 100
+    width: "115px"
   }),
-  addSourcesButtonText: css({
-    position: "absolute"
+  warningMsgStyle: css({
+    paddingTop: 20
   }),
-  disable: css({
-    opacity: "0.6",
-    border: "none"
+  disabledButton: css({
+    backgroundColor: "unset !important"
   })
 };
  

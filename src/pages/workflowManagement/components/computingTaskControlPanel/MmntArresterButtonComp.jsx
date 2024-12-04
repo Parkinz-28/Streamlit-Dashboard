@@ -8,10 +8,10 @@ const MmntArresterButtonComp = ({ id, category, disabled, onClick, startIcon, ic
 
   const styles = {
     iconStyle: css({
-      width: "40px",
-      height: "50px",
-      marginTop: "50px",
-      marginBottom: "30px",
+      marginBottom: "20px", 
+      width: "32px",
+      padding: "34px 0px 25px 0px",
+      marginTop: "34px"
     }),
   };
 
@@ -23,7 +23,7 @@ const MmntArresterButtonComp = ({ id, category, disabled, onClick, startIcon, ic
       <HvButton
         id={id}
         variant={category}
-        disabled={disabled}
+        disabled={Boolean(disabled)}
         onClick={onClick}
         startIcon={startIcon}
         className={className}

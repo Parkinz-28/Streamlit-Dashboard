@@ -23,6 +23,8 @@ import useWorkSpaceDrawer from "./useWorkSpaceDrawer";
 import {
   AGGREGATOR,
   INTEGRATOR,
+  MAX_TASK_DRAWER_NAME_LENGTH,
+  MIN_REVISION_NUMBER
 } from "@core/constants";
 import { css } from '@emotion/css';
 
@@ -40,7 +42,7 @@ const styles = {
     height: 32
   }),
   listPostion: css({
-    padding: "0px 3px",
+    padding: "3px 3px",
     "& .HvListItem-gutters": {
       padding: 0,
       userSelect: "none",
@@ -222,7 +224,7 @@ const styles = {
     paddingRight: "4px"
   }),
   rapNameVersion: css({
-    display: "flex"
+    display: "flex",
   }),
   headingStyle: css({
     marginLeft: 8,
@@ -243,6 +245,9 @@ const styles = {
     width: "calc(98vh / 2)",
     paddingTop: "16px"
   }),
+  longTaskNames:css({
+    width:150
+  })
 };
 
 const WorkspaceDrawer = (props) => {
@@ -304,7 +309,7 @@ const WorkspaceDrawer = (props) => {
               <div className={classes.headerStyle}>
                 <div className={classes.headerContent}>
                   <div className={classes.iconStyleHeader} >
-                    <img alt='' src={ICONS.COMPUTINGTASK} />
+                    <img alt='' src={ICONS.COMPUTINGTASK} draggable={false}/>
                   </div>
                   <HvTypography variant="xxsTitle" className={classes.headingStyle}>
                     {t("TaskDrawer")}
@@ -397,7 +402,9 @@ const WorkspaceDrawer = (props) => {
                               } else
                                 return insideData;
                             })
-                            .map((insideData, index) => (
+                            .map((insideData, index) => {
+                              let revisionNumber = insideData.revision !== MIN_REVISION_NUMBER ? t("RevisionNumber",{number:insideData.revision}) : "";
+                              return(
                               <>
                                 <HvListItem
                                   draggable
@@ -413,6 +420,7 @@ const WorkspaceDrawer = (props) => {
                                     ></img></div>
                                   }
                                   onDragStart={(event) => {
+                                    getTaskIcon(insideData?.node_icons )
                                     props.setDropDownOpen(false);
                                     props.setDropDownOpenHeader(false);
                                     event.dataTransfer.setData("text/plain", "");
@@ -431,7 +439,7 @@ const WorkspaceDrawer = (props) => {
                                 >
                                   <div className={classes.rapNameVersion}>
                                     <HvTypography component="span"
-                                      className={`${classes.taskName}`}
+                                      className={`${classes.taskName} ${insideData.task_name?.length > MAX_TASK_DRAWER_NAME_LENGTH && classes.longTaskNames}`}
                                     >
                                       <HvOverflowTooltip data={insideData.task_name
                                             ? insideData.task_name
@@ -446,7 +454,7 @@ const WorkspaceDrawer = (props) => {
                                       insideData?.task_type === INTEGRATOR[1]
                                         ? ""
                                         : insideData.version
-                                        ? `${"v"}${insideData.version}`
+                                        ? `${"v"}${insideData.version} ${revisionNumber}`
                                         : t("NoTaskFound")}{" "}
                                     </HvTypography>
                                   </div>
@@ -468,7 +476,7 @@ const WorkspaceDrawer = (props) => {
                                 </HvListItem>
                               </>
 
-                            ))
+                            )})
                         ) : (
                           <div className={classes.headerContent}>
                             <Info />

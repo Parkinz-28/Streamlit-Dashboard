@@ -17,6 +17,7 @@ import { ICONS } from "@assets/icons/icons";
 import { HvButtonWrapper } from "@core/controls/Wrappers";
 import { AccessData } from "@core/controlAccessIds";
 import { css } from "@emotion/css";
+import { hasBinding } from "@core/utilities/metaDataUtilities";
 
 const styles = {
   parameterMainContainer: css({
@@ -115,7 +116,7 @@ const InputParametersContainer = (props) => {
         : [];
       const displayInputValues = parameterValues?.map(
         (parameterValue, index) => {
-          const isBinding = parameterValue?.toString()?.includes("[[");
+          const isBinding = hasBinding(parameterValue);
           let paramterType = FLOAT;
           let parameterTypeObj = proptsInputParameterWithType.filter((item) => {
             return item.name === parameterName;
